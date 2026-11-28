@@ -111,6 +111,8 @@ stop and say in NOTES.md which instructions are left.
 - `func_XXXXXXXX` and `D_XXXXXXXX` are the resident executable;
   `func_LNN_XXXXXXXX` is level overlay code, named after the first level it
   occurs in: an L01 function may call `func_L00_...`, and that is right.
+- A `j func_XXXXXXXX` at the end of a body is still a call: the callee's
+  declaration belongs in the candidate, exactly as for `jal`.
 - Small globals (`-G8`, up to 8 bytes), as the build's assembler step
   (tools/ps2eeas_sdata.py) treats them, like retail's assembler:
   - reached with `lui` + `%lo` whose temporary is the destination
@@ -194,9 +196,15 @@ From rac1-decomp (the same compiler family, verified there):
   fills it, and no rewording moves it: note it, do not chase it.
 - More saved registers or a bigger frame than retail with the instructions
   otherwise right, after `-mno-split-addresses` was tried: note it.
-- The function ends in a tail call to another function — `ld $ra, 0($sp)`,
-  `j func_XXXXXXXX`, `addiu $sp, ...` — rather than `jal` plus an epilogue:
-  SN GCC 2.95.3 v1.36 emits no `j` for a C call and has no sibling-call
-  option (it rejects `-foptimize-sibling-calls`), and no matched function
-  here contains one. Over 200 functions in the US image end this way. Note
-  it and stop; the C is not the problem.
+- A tail call to another function — `ld $ra, 0($sp)`, `j func_XXXXXXXX`,
+  `addiu $sp, ...` — rather than `jal` plus an epilogue is a *sibling call*,
+  and SN GCC 2.95.3 v1.36 does emit it: when the last statement is a call to
+  a `void` function whose arguments already sit where the callee wants them,
+  it drops the epilogue and jumps. At least one matched function here ends
+  that way (`src/overlays/l00_multiplayer_menu/L00_00547F20.c`). Write it as
+  an ordinary body first; the wall is not the jump. It becomes one when
+  retail reloads `$ra` *before* the argument moves, or the callee takes a
+  different argument set: the compiler must then `jal` and return, the C
+  cannot ask for the jump, and `-foptimize-sibling-calls` is rejected. Over
+  200 functions in the US image end with a `j`, so the count is a pool, not
+  a wall.
