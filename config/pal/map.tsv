@@ -11136,3 +11136,5 @@ func_L00_00527A98	src/pal/overlays/l00_multiplayer_menu/L00_00527A98.c	match	fun
 func_L02_004C1B00	src/pal/overlays/l02_catacrom_graveyard/L02_004C1B00.c	match	func_L02_004C1B00	level_02:.text:004C1B00:348	100.00
 func_L15_004E5100	src/pal/overlays/l15_control_level/L15_004E5100.c	match	func_L15_004E5100	level_15:.text:004E5100:216	100.00
 func_L01_004ED090	src/pal/overlays/shared/L01_004ED090.c	match	func_L01_004ED090	level_01:.text:004ED090:60,level_02:.text:00485568:60,level_04:.text:004A6D48:60,level_05:.text:00447D60:60,level_06:.text:003EAB30:60,level_08:.text:00490370:60,level_10:.text:0048BC08:60,level_11:.text:00482218:60,level_13:.text:004D02C0:60,level_14:.text:004C30A0:60,level_15:.text:00488EC8:60,level_41:.text:0047E6C8:60	100.00
+func_L02_004C1948	src/pal/overlays/l02_catacrom_graveyard/L02_004C1948.c	match	func_L02_004C1948	level_02:.text:004C1948:348	100.00
+func_L08_004CE6C8	src/pal/overlays/l08_mining_facility/L08_004CE6C8.c	match	func_L08_004CE6C8	level_08:.text:004CE6C8:396	100.00

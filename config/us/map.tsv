@@ -11136,3 +11136,5 @@ func_L00_00527A98	src/pal/overlays/l00_multiplayer_menu/L00_00527A98.c	other	-	-
 func_L02_004C1B00	src/pal/overlays/l02_catacrom_graveyard/L02_004C1B00.c	other	-	-	0.00
 func_L15_004E5100	src/pal/overlays/l15_control_level/L15_004E5100.c	other	-	-	0.00
 func_L01_004ED090	src/pal/overlays/shared/L01_004ED090.c	other	-	-	0.00
+func_L02_004C1948	src/pal/overlays/l02_catacrom_graveyard/L02_004C1948.c	other	-	-	0.00
+func_L08_004CE6C8	src/pal/overlays/l08_mining_facility/L08_004CE6C8.c	other	-	-	0.00
