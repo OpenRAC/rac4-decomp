@@ -1,7 +1,7 @@
 #include "pal/menu_flow.h"
+#include "pal/player_slots.h"
 #include "pal/record_003D6498.h"
 
-extern u8 *D_003367B8[10];
 extern s32 *D_0021DE2C;
 extern u8 *func_00511CC0(s32);
 extern void func_00498090(s32, s32, s32);
@@ -30,7 +30,7 @@ void func_004B31D8(u8 *arg) {
     s32 i;
     u8 *p;
 
-    for (i = 0, p = D_003367B8[0]; i < 10; p = D_003367B8[++i]) {
+    for (i = 0, p = D_003367B8[0]; i < PAL_PLAYER_SLOT_COUNT; p = D_003367B8[++i]) {
         if (p != NULL) {
             func_00439550(i, *(u8 **)(p + 0x2F00));
         }
