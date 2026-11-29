@@ -89,6 +89,11 @@ s32 func_L00_0050E158(void *buffer, const void *field0, const void *field8, cons
                                     func_L00_0050DCA0, func_L00_0050DE98, func_L00_0050DF00);
 }
 
+s32 func_L00_0050E2B8(void *buffer, const void *field0, const void *field8, const void *field10, u32 position, u32 options, u32 count) {
+    return run_transfer_from_fields(buffer, field0, field8, field10, position, options, count,
+                                    func_L00_0050DCA0, func_L00_0050DE98, func_L00_0050DF00);
+}
+
 s32 func_L00_0050DF18(void *buffer, u32 source, u32 position, u32 count)
 {
     return run_transfer(buffer, source, position, count, func_L00_0050D1F8,
