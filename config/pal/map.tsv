@@ -11141,3 +11141,5 @@ func_L08_004CE6C8	src/pal/overlays/l08_mining_facility/L08_004CE6C8.c	match	func
 func_L00_00757640	src/pal/overlays/l00_multiplayer_menu/L00_00757590.c	match	func_L00_00757640	level_00:.text:00757640:120	100.00
 func_L00_00757A90	src/pal/overlays/l00_multiplayer_menu/L00_00757590.c	match	func_L00_00757A90	level_00:.text:00757A90:156	100.00
 func_L00_0075A970	src/pal/overlays/l00_multiplayer_menu/L00_0075A970.c	match	func_L00_0075A970	level_00:.text:0075A970:136	100.00
+func_L05_004F3DF0	src/pal/overlays/l05_dark_cathedral/L05_004F3DF0.c	match	func_L05_004F3DF0	level_05:.text:004F3DF0:356	100.00
+func_L05_004F4D60	src/pal/overlays/l05_dark_cathedral/L05_004F4D60.c	match	func_L05_004F4D60	level_05:.text:004F4D60:264	100.00
