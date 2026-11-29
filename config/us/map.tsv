@@ -11129,3 +11129,5 @@ func_L00_0051F1F0	src/pal/overlays/l00_multiplayer_menu/L00_0051F150.c	other	-	-
 func_L00_0051F270	src/pal/overlays/l00_multiplayer_menu/L00_0051F150.c	other	-	-	0.00
 func_L00_0050E2B8	src/pal/overlays/l00_multiplayer_menu/L00_0050DF18.c	other	-	-	0.00
 func_00511D30	src/pal/game/00511D30.c	other	-	-	0.00
+func_L41_0040E888	src/pal/overlays/l41_battledome_tower/L41_0040E7C0.c	other	-	-	0.00
+func_L41_0040EC70	src/pal/overlays/l41_battledome_tower/L41_0040E7C0.c	other	-	-	0.00
