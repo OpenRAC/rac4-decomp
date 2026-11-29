@@ -394,7 +394,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_00427B10`](pal/shared/func_L01_00427B10.c) | pal/shared | 364 | SIZE ours 360 / disc 364; bindings/semantics unapproved |
 | [`func_L01_00428B58`](pal/l01_dreadzone_station/func_L01_00428B58.c) | pal/l01_dreadzone_station | 120 | 20/30 (66.67%) relocation-masked positional words; 124/120 candidate/target bytes, one extra word. Pointee bounds and return usage remain unproved. |
 | [`func_L01_00434608`](pal/l01_dreadzone_station/func_L01_00434608.c) | pal/l01_dreadzone_station | 80 | 8/20 (40.00%) relocation-masked positional words; 76/80 candidate/target bytes. Shared context type needs reconciliation across existing callers. |
-| [`func_L01_0044B218`](pal/shared/func_L01_0044B218.c) | pal/shared | 140 | MATCH (masked text only); bindings/semantics unapproved |
 | [`func_L01_0044BC50`](shared/func_L01_0044BC50.c) | shared | 264 | SIZE ours 260 / retail 264 |
 | [`func_L01_0045C538`](pal/l01_dreadzone_station/func_L01_0045C538.c) | pal/l01_dreadzone_station | 104 | 15/26 (57.69%) relocation-masked positional words; 104/104 candidate/target bytes. Pointee bounds, alignment and return usage remain unproved. |
 | [`func_L01_0045D358`](pal/shared/func_L01_0045D358.c) | pal/shared | 40 | SIZE ours 36 / disc 40; bindings/semantics unapproved |
