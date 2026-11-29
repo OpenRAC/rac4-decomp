@@ -56,6 +56,25 @@ class PalNativeRelocationTests(unittest.TestCase):
             "ours": 0x4000, "retail": 0x2000,
         }])
 
+    def test_audits_each_shared_placement(self):
+        payload = elf_bytes(
+            [ElfSection(".text", words(0x0C000000))],
+            [ElfSymbol(FUNCTION, 1, 0, 4), ElfSymbol(CALLEE, 0, 0, 0)],
+            relocations=[(1, [(0, audit_relocs.R_26, 2)])],
+        )
+        row = {"name": FUNCTION, "places": [("level_01", ".text", 0x1000, 4),
+                                             ("level_02", ".text", 0x4000, 4)]}
+        catalogue = [(CALLEE, "shared", 4, "", False, [(1, 0x2000), (2, 0x5000)])]
+        checker = pal.PalChecker([row], catalogue=catalogue, gp=PAL_GP)
+        sections = {"level_01": [(0x1000, 4, ".text", words(0x0C000800))],
+                    "level_02": [(0x4000, 4, ".text", words(0x0C001800))]}
+        checker.sections = sections.__getitem__
+        checker.check_function(ELFFile(BytesIO(payload)), Path("synthetic.o"), row)
+        self.assertEqual(checker.checked, 2)
+        self.assertEqual(checker.unresolved, [])
+        self.assertEqual([(m["ours"], m["retail"]) for m in checker.mismatches], [(0x3000, 0x6000)])
+        self.assertEqual(checker.places[FUNCTION], (0x1000, "level_01"))
+
     def test_wrong_global_is_reported(self):
         wrong = "D_002214E8"
         payload = elf_bytes(

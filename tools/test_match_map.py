@@ -47,6 +47,7 @@ class NativeUpdateTests(unittest.TestCase):
         for version in ["us", "pal"]:
             (self.root / "config" / version).mkdir(parents=True)
             (self.root / "config" / version / "map.tsv").write_bytes(UNRELATED)
+            (self.root / "config" / version / "functions.tsv").write_text("")
         (self.root / "config/functions.tsv").write_text("")
         self.patches = [patch.object(match_map, "ROOT", str(self.root)),
                         patch.object(levels, "ROOT", str(self.root)),
@@ -117,6 +118,26 @@ class NativeUpdateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "bytes or object definition differ"):
             self.update()
         self.assertEqual(self.map_path.read_bytes(), UNRELATED)
+
+    def test_shared_pal_row_only_adds_raw_matches_without_relocations(self):
+        relative = self.prepare()
+        primary = ("level_01", ".text", 0x00100000, len(FIRST_CODE))
+        identical = ("level_02", ".text", 0x00200000, len(FIRST_CODE))
+        different = ("level_03", ".text", 0x00300000, len(FIRST_CODE))
+        self.tables["pal"][FIRST] = (*primary, "shared")
+        self.discs["pal"].update({primary: FIRST_CODE, identical: FIRST_CODE,
+                                  different: FIRST_CODE[:-1] + b"\x01"})
+        catalogue = self.root / "config/pal/functions.tsv"
+        catalogue.write_text(
+            f"{FIRST}\tshared\t12\t-\t0\t3\t01:00100000,02:00200000,03:00300000\n"
+        )
+        shared = match_map.native_shared_places()[FIRST]
+        for masks, expected in (({}, [primary, identical]), ({0: 0xFFFF}, [primary])):
+            with self.subTest(masks=masks):
+                row = match_map.native_row(FIRST, relative, {FIRST: (FIRST_CODE, masks)},
+                                           self.tables["pal"], shared)
+                self.assertEqual(row[2], "match")
+                self.assertEqual(row[4], ",".join("%s:%s:%08X:%d" % place for place in expected))
 
     def test_invalid_admissions_preserve_the_baseline(self):
         cases = ["collision", "duplicate", "removed", "moved", "catalogue", "object", "alias", "outside"]

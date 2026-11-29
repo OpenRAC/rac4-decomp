@@ -375,7 +375,17 @@ def closeness(path):
     return round(100.0 * (1 - int(m.group(1)) / int(m.group(2))), 2) if m else 0.0
 
 
-def native_row(name, source, built, table):
+def native_shared_places():
+    """All catalogue places of each shared overlay function on the selected disc."""
+    import level_catalogue
+    return {
+        name: [("level_%02d" % level, ".text", address, size) for level, address in places]
+        for name, kind, size, _, _, places in level_catalogue.read_catalogue()
+        if kind == "shared"
+    }
+
+
+def native_row(name, source, built, table, shared=()):
     """Compare C named by this disc's catalogue, or inventory PAL C on US."""
     import levels
     if source.startswith("src/pal/") and levels.V == "us":
@@ -389,8 +399,13 @@ def native_row(name, source, built, table):
     want = check_func.disc_bytes(place[:4])
     ok = (len(code) == len(want) == place[3]
           and retail.fields(code, masks, 0) == retail.fields(want, masks, 0))
+    places = [place[:4]]
+    # A raw match without relocations proves the same extent in each matching copy.
+    if ok and not masks and code == want:
+        places.extend(copy for copy in shared if copy != place[:4]
+                      and check_func.disc_bytes(copy) == code)
     return (name, source, "match" if ok else "nomatch", name,
-            "%s:%s:%08X:%d" % place[:4], 100.0 if ok else 0.0)
+            ",".join("%s:%s:%08X:%d" % copy for copy in places), 100.0 if ok else 0.0)
 
 
 def serialize_row(row):
@@ -464,9 +479,10 @@ def write():
     rows = []
     import check_func
     table = check_func.places()
+    shared = native_shared_places() if levels.V == "pal" else {}
     for name, f in sorted(src.items()):
         if f.startswith("src/pal/") or (levels.V == "us" and name in new):
-            rows.append(native_row(name, f, built, table))
+            rows.append(native_row(name, f, built, table, shared.get(name, ())))
             continue
         if name not in built:
             rows.append((name, f, "differs", "-", "-", 0.0))
@@ -563,6 +579,7 @@ def update_native(paths):
             tables[native_version] = check_func.places()
     finally:
         levels.select(version)
+    shared = native_shared_places() if version == "pal" else {}
     replacements = {}
     for path in sorted(selected):
         native_version = "pal" if path.startswith("src/pal/") else "us"
@@ -578,7 +595,7 @@ def update_native(paths):
                 raise ValueError("missing compiled object for %s: %s" % (path, obj))
             built = compiled([obj])
         for name in names:
-            row = native_row(name, path, built, table)
+            row = native_row(name, path, built, table, shared.get(name, ()))
             if row[2] not in ("match", "other"):
                 raise ValueError("native bytes or object definition differ: %s" % name)
             replacements[name] = serialize_row(row)

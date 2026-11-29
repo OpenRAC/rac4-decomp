@@ -210,12 +210,13 @@ def main(argv=()):
 def read_catalogue(path=None):
     """[(name, kind, size, fingerprint, remnant, [(level, address)])]"""
     out = []
-    for line in open(path or levels.cfg("functions.tsv")):
-        if line.startswith("#"):
-            continue
-        name, kind, size, fp, rem, _, places = line.rstrip("\n").split("\t")
-        out.append((name, kind, int(size), fp, rem == "1",
-                    [(int(p[:2]), int(p[3:], 16)) for p in places.split(",")]))
+    with open(path or levels.cfg("functions.tsv"), encoding="utf-8") as stream:
+        for line in stream:
+            if line.startswith("#"):
+                continue
+            name, kind, size, fp, rem, _, places = line.rstrip("\n").split("\t")
+            out.append((name, kind, int(size), fp, rem == "1",
+                        [(int(p[:2]), int(p[3:], 16)) for p in places.split(",")]))
     return out
 
 

@@ -58,12 +58,9 @@ class PalChecker(audit_relocs.Checker):
         self.places = {}
         self.ovl = {}
         for row in rows:
-            if len(row["places"]) != 1:
-                raise ValueError("expected one PAL place for " + row["name"])
-            program, _, address, size = row["places"][0]
-            self.places[row["name"]] = (address, program)
-            if program.startswith("level_"):
-                self.ovl[row["name"]] = ("L" + program[-2:], address, size)
+            if not row["places"]:
+                raise ValueError("missing PAL place for " + row["name"])
+            self.set_place(row["name"], row["places"][0])
         if catalogue is None:
             catalogue = level_catalogue.read_catalogue()
         self.level_places = {
@@ -75,6 +72,21 @@ class PalChecker(audit_relocs.Checker):
         self.alias, self.lib_syms = {}, {}
         self.mismatches, self.unresolved, self.checked = [], [], 0
         self.by_code = {"unique": 0, "twin": 0, "catalogue": 0}
+
+    def set_place(self, name, place):
+        program, _, address, size = place
+        self.places[name] = (address, program)
+        if program.startswith("level_"):
+            self.ovl[name] = ("L" + program[-2:], address, size)
+        else:
+            self.ovl.pop(name, None)
+
+    def check_function(self, elf, path, row):
+        name = row["name"]
+        for place in row["places"]:
+            self.set_place(name, place)
+            self.check_elf(elf, path, {name}, set())
+        self.set_place(name, row["places"][0])
 
     def sections(self, program):
         if program not in self.sections_cache:
@@ -103,10 +115,11 @@ def audit(rows, object_for=object_path):
         if not path.is_file():
             raise FileNotFoundError("missing compiled object: %s (run tools/build.sh)" % path)
         with open(path, "rb") as stream:
-            names = {function.name for function in elf_layout.functions(ELFFile(stream))}
-        if row["name"] not in names:
-            raise ValueError("compiled object %s does not define %s" % (path, row["name"]))
-        checker.check_object(path, {row["name"]}, set())
+            elf = ELFFile(stream)
+            names = {function.name for function in elf_layout.functions(elf)}
+            if row["name"] not in names:
+                raise ValueError("compiled object %s does not define %s" % (path, row["name"]))
+            checker.check_function(elf, path, row)
     return checker
 
 

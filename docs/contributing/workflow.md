@@ -160,6 +160,9 @@ global addresses, `$gp` accesses, literals and jump tables against the PAL
 dump. It reads PAL's `$gp` from the main ELF's `.reginfo` (PAL uses
 `0x2259FF`, versus US's `0x22597F`). It fails on a wrong target, an
 unresolved reference or a missing object.
+For PAL-native shared functions without relocations, the map also records
+each catalogue placement whose bytes exactly equal the compiled function.
+This preserves their boundaries when regenerating the catalogue.
 With no function names it checks every exact PAL-native function and requires
 the full `tools/build.sh` build. The PAL 49/49 assembly reference build does
 not compile the C sources, so it does not replace this check. Existing PAL
