@@ -193,7 +193,9 @@ python3 tools/match_map.py --version us --update-native src/pal/.../SOURCE.c --c
 
 This checks every native definition in the selected files and retains unrelated
 map bytes. PAL sources on US are recorded as `other` without reading US binaries.
-US sources on PAL and moved or removed definitions require the full `--write`
+When a native source is removed because every function in it moved to the
+selected native files, pass `--allow-source-moves` to both map updates.
+US sources on PAL and other moves or removals require the full `--write`
 workflow. Resolve colliding names before either workflow. Regenerate both
 progress reports after either map update.
 

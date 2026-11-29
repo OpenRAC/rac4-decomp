@@ -80,9 +80,9 @@ class NativeUpdateTests(unittest.TestCase):
         self.map_path.write_bytes(UNRELATED)
         return relative
 
-    def update(self, sources=None):
+    def update(self, sources=None, allow_source_moves=False):
         with redirect_stdout(io.StringIO()):
-            match_map.update_native(sources or [str(self.source)])
+            match_map.update_native(sources or [str(self.source)], allow_source_moves=allow_source_moves)
 
     def test_us_and_pal_grouped_native_sources_preserve_unrelated_bytes(self):
         for native in ["us", "pal"]:
@@ -118,6 +118,35 @@ class NativeUpdateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "bytes or object definition differ"):
             self.update()
         self.assertEqual(self.map_path.read_bytes(), UNRELATED)
+
+    def test_complete_native_source_move_requires_opt_in_and_removed_source(self):
+        relative = self.prepare()
+        old_path = "src/pal/game/old.c"
+        previous = match_map.serialize_row(
+            (FIRST, old_path, "match", FIRST, "main:.text:00100000:12", 100.0)
+        )
+        self.map_path.write_bytes(UNRELATED + previous)
+        with self.assertRaisesRegex(ValueError, "belongs to another source"):
+            self.update()
+        old_source = self.root / old_path
+        old_source.touch()
+        with self.assertRaisesRegex(ValueError, "belongs to another source"):
+            self.update(allow_source_moves=True)
+        old_source.unlink()
+        self.assertEqual(self.map_path.read_bytes(), UNRELATED + previous)
+        missing = match_map.serialize_row(
+            ("func_00100080", old_path, "match", "func_00100080", "main:.text:00100080:12", 100.0)
+        )
+        self.map_path.write_bytes(UNRELATED + previous + missing)
+        with self.assertRaisesRegex(ValueError, "removed or moved existing definition"):
+            self.update(allow_source_moves=True)
+        self.assertEqual(self.map_path.read_bytes(), UNRELATED + previous + missing)
+        self.map_path.write_bytes(UNRELATED + previous)
+        self.update(allow_source_moves=True)
+        rows = {row["name"]: row for row in match_map.read_map(self.map_path)}
+        self.assertEqual(rows[FIRST]["file"], relative)
+        self.assertEqual(rows[FIRST]["status"], "match")
+        self.assertTrue(self.map_path.read_bytes().startswith(UNRELATED))
 
     def test_shared_pal_row_only_adds_raw_matches_without_relocations(self):
         relative = self.prepare()
@@ -184,7 +213,7 @@ class NativeUpdateTests(unittest.TestCase):
                 self.assertRaises(SystemExit) as error:
             match_map.main()
         self.assertEqual(error.exception.code, 0)
-        update.assert_called_once_with(["source.c"])
+        update.assert_called_once_with(["source.c"], allow_source_moves=False)
         check.assert_called_once_with()
 
 

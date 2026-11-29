@@ -521,7 +521,7 @@ def write():
         "%d %s" % (c[k], k) for k in ("match", "differs", "nomatch", "other", "near", "none") if c[k])))
 
 
-def update_native(paths):
+def update_native(paths, allow_source_moves=False):
     """Update selected native sources only, keeping every unrelated baseline byte."""
     import check_func
     import gen_progress_report as g
@@ -565,11 +565,18 @@ def update_native(paths):
     rows = read_map(map_path)
     if len({row["name"] for row in rows}) != len(rows):
         raise ValueError("baseline map contains duplicate function names")
+    moved = {row["file"] for row in rows
+             if row["name"] in chosen and row["file"] != chosen[row["name"]]}
+    for old_path in sorted(moved):
+        if (not allow_source_moves or not old_path.startswith("src/")
+                or os.path.exists(os.path.join(root, old_path))):
+            raise ValueError("existing definition belongs to another source: %s" % old_path)
+    checked_paths = selected | moved
     for row in rows:
-        if row["file"] in selected and row["name"] not in chosen:
+        if row["file"] in checked_paths and row["name"] not in chosen:
             raise ValueError("removed or moved existing definition: %s" % row["name"])
-        if row["name"] in chosen and row["file"] != chosen[row["name"]]:
-            raise ValueError("existing definition belongs to another source: %s" % row["name"])
+        if row["file"] in moved and row["file"].startswith("src/pal/") != chosen[row["name"]].startswith("src/pal/"):
+            raise ValueError("native move changes disc for %s" % row["name"])
 
     version = levels.V
     tables = {}
@@ -651,13 +658,17 @@ def main():
     mode.add_argument("--write", action="store_true")
     mode.add_argument("--update-native", nargs="+", metavar="SOURCE",
                       help="check selected native C sources and retain unrelated map rows")
+    ap.add_argument("--allow-source-moves", action="store_true",
+                    help="allow a removed native source if all its definitions are in the selected files")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
+    if a.allow_source_moves and not a.update_native:
+        ap.error("--allow-source-moves requires --update-native")
     if a.write:
         write()
     elif a.update_native:
         try:
-            update_native(a.update_native)
+            update_native(a.update_native, allow_source_moves=a.allow_source_moves)
         except ValueError as error:
             ap.error(str(error))
     if a.check or not (a.write or a.update_native):
