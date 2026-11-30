@@ -11154,3 +11154,9 @@ func_01EED598__pal	src/pal/net/01EED598.c	other	-	-	0.00
 func_01EF587C__pal	src/pal/net/01EF587C.c	other	-	-	0.00
 func_L00_00519010__pal	src/pal/overlays/l00_multiplayer_menu/L00_00518F98.c	other	-	-	0.00
 func_L00_0051A350__pal	src/pal/overlays/l00_multiplayer_menu/L00_0051A350.c	other	-	-	0.00
+func_00159718__pal	src/pal/core/00159718.c	other	-	-	0.00
+func_00163448__pal	src/pal/core/00163448.c	other	-	-	0.00
+func_L00_005667C8	src/pal/overlays/l00_multiplayer_menu/L00_005667C8.c	other	-	-	0.00
+func_L00_005667F0	src/pal/overlays/l00_multiplayer_menu/L00_005667C8.c	other	-	-	0.00
+func_L00_00566818	src/pal/overlays/l00_multiplayer_menu/L00_005667C8.c	other	-	-	0.00
+func_L00_005668B0	src/pal/overlays/l00_multiplayer_menu/L00_005667C8.c	other	-	-	0.00
