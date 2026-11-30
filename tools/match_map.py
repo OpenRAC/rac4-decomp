@@ -55,6 +55,7 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import elf_layout
+from layout import pal_catalogue_name
 NAME = re.compile(r"^func_(?:(L\d\d)_|FB_)?([0-9A-F]{8})$")
 HEAD = """# Each function of src/ (and each near miss in nonmatching/) on the %s disc (tools/match_map.py --write):
 # source name (US names; PAL names in src/pal/), source file, status (match: its C builds to this disc's bytes;
@@ -87,12 +88,26 @@ def read_map(path=None):
 
 # --- what src/ and nonmatching/ define (no build needed) -------------------------------
 
-def source_functions():
-    """{US name: source file} of src/ (as tools/gen_progress_report.py finds them), the libgcc
-    and libm functions under their config/functions.tsv names."""
+def source_definitions():
+    """Read C definitions and validate the PAL-specific symbol names."""
     import gen_progress_report as g
+    definitions = g.source_functions()
+    pal = {}
+    for path, names in definitions.items():
+        for name in names:
+            catalogue = pal_catalogue_name(name)
+            if path.startswith("src/pal/"):
+                if pal.setdefault(catalogue, name) != name:
+                    raise ValueError("multiple PAL definitions for catalogue function: %s" % catalogue)
+            elif catalogue != name:
+                raise ValueError("PAL-specific symbol outside src/pal/: %s" % name)
+    return definitions
+
+
+def source_functions():
+    """Map each C symbol to its source file, using catalogue names for libgcc and libm."""
     out = {}
-    for path, names in g.source_functions().items():
+    for path, names in source_definitions().items():
         src = path.split(":")[0]
         for n in names:
             out.setdefault(n, src)
@@ -142,7 +157,7 @@ def compiled(paths=None):
                 s = function.symbol
                 name = alias.get((os.path.splitext(os.path.basename(path))[0], s.name))
                 if name is None:
-                    if not NAME.match(s.name):
+                    if not NAME.fullmatch(pal_catalogue_name(s.name)):
                         continue
                     name = s.name
                 start, code = function.start, function.code
@@ -392,7 +407,8 @@ def native_row(name, source, built, table, shared=()):
         return (name, source, "other", "-", "-", 0.0)
     import check_func
     import retail
-    place = table.get(name)
+    catalogue = pal_catalogue_name(name)
+    place = table.get(catalogue)
     if name not in built or place is None:
         return (name, source, "nomatch", "-", "-", 0.0)
     code, masks = built[name]
@@ -405,7 +421,7 @@ def native_row(name, source, built, table, shared=()):
     if ok and not masks and code == want:
         places.extend(copy for copy in shared if copy != place[:4]
                       and check_func.disc_bytes(copy) == code)
-    return (name, source, "match" if ok else "nomatch", name,
+    return (name, source, "match" if ok else "nomatch", catalogue,
             ",".join("%s:%s:%08X:%d" % copy for copy in places), 100.0 if ok else 0.0)
 
 
@@ -483,7 +499,7 @@ def write():
     shared = native_shared_places() if levels.V == "pal" else {}
     for name, f in sorted(src.items()):
         if f.startswith("src/pal/") or (levels.V == "us" and name in new):
-            rows.append(native_row(name, f, built, table, shared.get(name, ())))
+            rows.append(native_row(name, f, built, table, shared.get(pal_catalogue_name(name), ())))
             continue
         if name not in built:
             rows.append((name, f, "differs", "-", "-", 0.0))
@@ -525,7 +541,6 @@ def write():
 def update_native(paths, allow_source_moves=False):
     """Update selected native sources only, keeping every unrelated baseline byte."""
     import check_func
-    import gen_progress_report as g
     import levels
 
     root = os.path.realpath(ROOT)
@@ -545,7 +560,7 @@ def update_native(paths, allow_source_moves=False):
     if levels.V == "pal" and any(not path.startswith("src/pal/") for path in selected):
         raise ValueError("US sources on PAL require the full --write search")
 
-    definitions = g.source_functions()
+    definitions = source_definitions()
     owners = collections.defaultdict(list)
     for path, names in definitions.items():
         for name in names:
@@ -556,7 +571,7 @@ def update_native(paths, allow_source_moves=False):
         if not names:
             raise ValueError("no canonical function definitions in %s" % path)
         for name in names:
-            if not NAME.fullmatch(name) or owners[name] != [path] or name in chosen:
+            if not NAME.fullmatch(pal_catalogue_name(name)) or owners[name] != [path] or name in chosen:
                 raise ValueError("duplicate, colliding or noncanonical function: %s" % name)
             chosen[name] = path
 
@@ -594,7 +609,7 @@ def update_native(paths, allow_source_moves=False):
         names = [name for name, source in chosen.items() if source == path]
         table = tables[native_version]
         for name in names:
-            if name not in table:
+            if pal_catalogue_name(name) not in table:
                 raise ValueError("not a native %s catalogue function: %s" % (native_version, name))
         built = {}
         if native_version == version:
@@ -603,7 +618,7 @@ def update_native(paths, allow_source_moves=False):
                 raise ValueError("missing compiled object for %s: %s" % (path, obj))
             built = compiled([obj])
         for name in names:
-            row = native_row(name, path, built, table, shared.get(name, ()))
+            row = native_row(name, path, built, table, shared.get(pal_catalogue_name(name), ()))
             if row[2] not in ("match", "other"):
                 raise ValueError("native bytes or object definition differ: %s" % name)
             replacements[name] = serialize_row(row)
@@ -665,15 +680,15 @@ def main():
     a = ap.parse_args()
     if a.allow_source_moves and not a.update_native:
         ap.error("--allow-source-moves requires --update-native")
-    if a.write:
-        write()
-    elif a.update_native:
-        try:
+    try:
+        if a.write:
+            write()
+        elif a.update_native:
             update_native(a.update_native, allow_source_moves=a.allow_source_moves)
-        except ValueError as error:
-            ap.error(str(error))
-    if a.check or not (a.write or a.update_native):
-        sys.exit(check())
+        if a.check or not (a.write or a.update_native):
+            sys.exit(check())
+    except ValueError as error:
+        ap.error(str(error))
 
 
 if __name__ == "__main__":

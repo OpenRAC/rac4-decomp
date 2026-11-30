@@ -26,11 +26,11 @@ UNRELATED = (b"# retain this header\r\n"
              b"# retain this footer\r\n")
 
 
-def grouped_object(second=SECOND_CODE):
+def grouped_object(second=SECOND_CODE, first_name=FIRST):
     return elf_bytes(
         [ElfSection(".text", b""), ElfSection(".text.first", FIRST_CODE),
          ElfSection(".text.second", second), ElfSection(".sdata", b"\0", flags=3)],
-        [ElfSymbol(FIRST, 2, 0, len(FIRST_CODE)), ElfSymbol(SECOND, 3, 0, len(second)),
+        [ElfSymbol(first_name, 2, 0, len(FIRST_CODE)), ElfSymbol(SECOND, 3, 0, len(second)),
          ElfSymbol("D_00200000", 4, 0, 1, symbol_type=1)],
         relocations=[(2, [(0, 7, 3)]), (3, [(4, 4, 1)])])
 
@@ -111,6 +111,46 @@ class NativeUpdateTests(unittest.TestCase):
         self.assertEqual([rows[name]["status"] for name in [FIRST, SECOND]], ["other", "other"])
         self.assertEqual(levels.V, "us")
         self.assertTrue(self.map_path.read_bytes().startswith(UNRELATED))
+
+    def test_pal_source_alias_keeps_the_other_us_definition_and_place(self):
+        relative = self.prepare()
+        alias = FIRST + "__pal"
+        self.source.write_text(f"void {alias}(void) {{}}\nvoid {SECOND}(void) {{}}\n")
+        self.definitions[relative] = [alias, SECOND]
+        us_source = "src/game/collision.c"
+        self.definitions[us_source] = [FIRST]
+        old_place = ("main", ".text", 0x00100080, len(FIRST_CODE))
+        previous = match_map.serialize_row(
+            (FIRST, us_source, "match", "func_00100080", "main:.text:00100080:12", 100.0))
+        self.map_path.write_bytes(UNRELATED + previous)
+        Path(match_map.object_of(relative)).write_bytes(grouped_object(first_name=alias))
+        self.update()
+        self.assertTrue(self.map_path.read_bytes().startswith(UNRELATED + previous))
+        rows = {row["name"]: row for row in match_map.read_map(self.map_path)}
+        pal_place = self.tables["pal"][FIRST][:4]
+        self.assertEqual(rows[alias]["status"], "match")
+        self.assertEqual(rows[alias]["names"], [FIRST])
+        self.assertEqual(rows[alias]["places"], [pal_place])
+        self.assertEqual(check_func.place_of(alias), pal_place)
+        self.assertEqual(check_func.place_of(FIRST), old_place)
+
+        levels.select("us")
+        self.update()
+        rows = {row["name"]: row for row in match_map.read_map()}
+        self.assertEqual(rows[alias]["status"], "other")
+        self.assertNotIn(FIRST, rows)
+
+    def test_pal_alias_scope_and_catalogue_ownership_are_checked(self):
+        relative = self.prepare()
+        for path, name, message in (
+            ("src/game/other.c", FIRST + "__pal", "outside src/pal/"),
+            ("src/pal/game/other.c", FIRST + "__pal", "multiple PAL definitions"),
+        ):
+            with self.subTest(path=path):
+                self.definitions = {relative: [FIRST, SECOND], path: [name]}
+                with self.assertRaisesRegex(ValueError, message):
+                    self.update()
+                self.assertEqual(self.map_path.read_bytes(), UNRELATED)
 
     def test_unrelocated_mutation_aborts_the_whole_update(self):
         changed = struct.pack("<I", 0x24820003) + SECOND_CODE[4:]

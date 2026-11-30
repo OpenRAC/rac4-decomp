@@ -56,6 +56,20 @@ class PalNativeRelocationTests(unittest.TestCase):
             "ours": 0x4000, "retail": 0x2000,
         }])
 
+    def test_pal_callee_alias_resolves_at_its_catalogue_addresses(self):
+        alias = CALLEE + "__pal"
+        payload = elf_bytes(
+            [ElfSection(".text", words(0x0C000000))],
+            [ElfSymbol(FUNCTION, 1, 0, 4), ElfSymbol(alias, 0, 0, 0)],
+            relocations=[(1, [(0, audit_relocs.R_26, 2)])],
+        )
+        catalogue = [(CALLEE, "shared", 4, "", False, [(0, 0x3000), (1, 0x2000)])]
+        self.assertIsNone(audit_relocs.name_addr(alias))
+        result = check(payload, words(0x0C000C00), [])
+        self.assertEqual((result.checked, result.mismatches, result.unresolved), (1, [], []))
+        result = check(payload, words(0x0C000800), catalogue)
+        self.assertEqual((result.checked, result.mismatches, result.unresolved), (1, [], []))
+
     def test_audits_each_shared_placement(self):
         payload = elf_bytes(
             [ElfSection(".text", words(0x0C000000))],

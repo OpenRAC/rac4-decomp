@@ -27,6 +27,7 @@ import elf_layout
 import level_catalogue
 import levels
 import match_map
+from layout import pal_catalogue_name
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -45,6 +46,10 @@ def object_path(row):
 
 class PalChecker(audit_relocs.Checker):
     """Use the existing relocation checker with PAL native placements."""
+
+    @staticmethod
+    def named_address(name):
+        return audit_relocs.name_addr(pal_catalogue_name(name))
 
     def __init__(self, rows, catalogue=None, gp=None):
         levels.select("pal")
@@ -102,7 +107,7 @@ class PalChecker(audit_relocs.Checker):
 
     def same_code(self, name, level, target):
         # An overlay function keeps its first level's name in every other level.
-        base = re.sub(r"(?:__gp|__lui|_)$", "", name)
+        base = pal_catalogue_name(re.sub(r"(?:__gp|__lui|_)$", "", name))
         if self.level_places.get((base, level)) == target:
             return "catalogue"
         return None

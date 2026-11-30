@@ -15,6 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OVERLAY_NAME = re.compile(r"^func_(L\d\d)_([0-9A-F]{8})$")
 MAIN_NAME = re.compile(r"^func_([0-9A-F]{8})$")
+PAL_SUFFIX = "__pal"
+FUNCTION_SYMBOL = r"func_(?:L\d\d_|FB_)?[0-9A-F]{8}(?:" + PAL_SUFFIX + r")?"
 CORE_END, NET_START = 0x163B80, 0x1E00000
 # libgcc and libm are rebuilt from their own sources, never decompiled.
 LIBGCC_RANGE = (0x12EE30, 0x131A00)
@@ -115,7 +117,13 @@ def nonmatching_path(name: str) -> Path:
     return ROOT / "nonmatching" / info(name)["area"] / f"{name}.c"
 
 
-DEF = re.compile(r"^(?!extern\b|static\s+inline\b)[A-Za-z_][\w \t\*]*?\b(func_(?:L\d\d_|FB_)?[0-9A-F]{8})\s*\([^;]*$")
+def pal_catalogue_name(name: str) -> str:
+    """The disc name of a PAL-specific C symbol."""
+    return name.removesuffix(PAL_SUFFIX) if name.startswith("func_") else name
+
+
+DEF = re.compile(r"^(?!extern\b|static\s+inline\b)[A-Za-z_][\w \t\*]*?\b("
+                 + FUNCTION_SYMBOL + r")\s*\([^;]*$")
 
 
 def definitions(text: str) -> list[str]:

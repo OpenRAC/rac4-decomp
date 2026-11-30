@@ -24,7 +24,17 @@ s32 func_L00_00518FD0(MenuResourceOwner *object)
     return 0;
 }
 
-s32 func_L00_00519000(void *object, s32 value)
+static inline s32 validateResourceValue(s32 value)
 {
     return value == 1 ? 0 : 0x2722;
+}
+
+s32 func_L00_00519000(void *object, s32 value)
+{
+    return validateResourceValue(value);
+}
+
+s32 func_L00_00519010__pal(void *object, s32 value)
+{
+    return validateResourceValue(value);
 }

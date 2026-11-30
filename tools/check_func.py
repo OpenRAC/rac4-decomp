@@ -12,6 +12,7 @@ the resident menu .text, config/<version>/inventory.tsv), func_FB_XXXXXXXX (fron
 lowest-numbered level that has it). On the US disc these are the names src/ already uses. On
 PAL, new C goes in src/pal/ under the PAL name; there the US name of a function of src/ or
 nonmatching/ also works and wins when both read the same (config/pal/map.tsv gives its place).
+A PAL-specific C name ending in __pal selects the native PAL catalogue entry.
 
 The candidate is compiled the way tools/try_func.py compiles (tools/cc.sh: SN ee-gcc 2.95.3
 v1.36, -O2 -G8 -fopt-stack, the assembler passes, the file's own `/* cflags: ... */`; through
@@ -65,6 +66,7 @@ def place_of(name, table=None):
     """(program, section, address, size) of NAME: a name of src/ or nonmatching/ (outside
     src/pal/) through config/<version>/map.tsv first, then the catalogue."""
     import match_map
+    from layout import pal_catalogue_name
     for r in match_map.read_map():
         if r["name"] == name and not r["file"].startswith("src/pal/"):
             if not r["places"]:
@@ -72,8 +74,9 @@ def place_of(name, table=None):
                     name, r["file"], levels.version_id(), levels.V, r["status"]))
             return r["places"][0]
     table = table if table is not None else places()
-    if name in table:
-        return table[name][:4]
+    catalogue = pal_catalogue_name(name) if levels.V == "pal" else name
+    if catalogue in table:
+        return table[catalogue][:4]
     sys.exit("%s: not a %s catalogue name, and config/%s/map.tsv has no place for it" % (
         name, levels.version_id(), levels.V))
 

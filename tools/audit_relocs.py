@@ -111,6 +111,7 @@ def load_tables():
 
 
 class Checker:
+    named_address = staticmethod(name_addr)
     def __init__(self):
         self.sizes, self.ovl, self.ovl_dirs, self.alias, self.lib_syms = load_tables()
         with open(ROOT / "baserom" / "SCUS_974.65.elf", "rb") as f:
@@ -213,7 +214,7 @@ class Checker:
         defined = {}
         for s in syms:
             if isinstance(s["st_shndx"], int) and s["st_info"]["type"] in ("STT_OBJECT", "STT_NOTYPE"):
-                a = name_addr(s.name)
+                a = self.named_address(s.name)
                 if a is not None:
                     defined.setdefault(s["st_shndx"], []).append((s["st_value"], s["st_size"], a))
         inferred = {}  # section index -> {implied base: [where]}
@@ -224,7 +225,8 @@ class Checker:
         def resolve(sym, off):
             """address of sym + off, or ('infer', section index, offset), or None"""
             shn = sym["st_shndx"]
-            if sym["st_info"]["type"] == "STT_SECTION" or (isinstance(shn, int) and NAME.fullmatch(sym.name) is None):
+            a = self.named_address(sym.name)
+            if sym["st_info"]["type"] == "STT_SECTION" or (isinstance(shn, int) and a is None):
                 base = 0 if sym["st_info"]["type"] == "STT_SECTION" else sym["st_value"]
                 if not isinstance(shn, int):
                     return None
@@ -237,7 +239,6 @@ class Checker:
                     d = max(cands, key=lambda d: d[0])
                     return d[2] + o - d[0]
                 return ("infer", shn, o)
-            a = name_addr(sym.name)
             if a is None:
                 a = self.lib_syms.get(sym.name)
             return None if a is None else a + off
