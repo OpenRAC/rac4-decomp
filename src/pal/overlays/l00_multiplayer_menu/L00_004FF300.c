@@ -2,23 +2,6 @@
 #include "pal/menu_packet.h"
 #include "pal/menu_connection.h"
 
-struct PalMenuConnectionState {
-    u8 pad00[0x8C];
-    void *f8C;
-    u8 pad90[0x14];
-    void *fA4;
-    u8 padA8[0x6C];
-    s32 f114;
-    u32 f118;
-    u32 f11C;
-    s32 f120;
-    u8 pad124[0x3C];
-    void *f160;
-    u8 pad164[0x18];
-    MenuEntryArray *f17C;
-    u8 pad180[0x18];
-};
-
 extern s32 *func_0011A1A0(void);
 extern s32 func_L00_00505978(PalMenuConnection *connection, s32 command, void *buffer, s32 count);
 extern s64 func_L00_0051A3F0(void);
@@ -148,7 +131,6 @@ extern void *func_L00_00508260(void);
 extern void *func_0011A518(void *dest, s32 value, u32 size);
 extern void *func_L00_0051AC40(void);
 extern void func_L00_0051ACB8(void *object);
-extern s32 func_L00_00500EF8(PalMenuConnection *connection);
 extern const char D_L00_004AC9D8[];
 
 PalMenuConnection *func_L00_004FFAE0(PalMenuPacketContext *packet)

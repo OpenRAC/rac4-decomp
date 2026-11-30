@@ -1,8 +1,6 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 #include "pal/menu_connection.h"
 
-extern s32 func_L00_00516E90__pal(void *io, u8 *destination, s32 length);
-
 s32 func_L00_004FC1C8(PalMenuConnection *connection, u32 length)
 {
     u32 offset = connection->f4C;

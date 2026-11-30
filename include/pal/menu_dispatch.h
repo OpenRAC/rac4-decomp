@@ -4,7 +4,10 @@
 #include "common.h"
 
 typedef struct {
-    u8 bytes[0x28];
+    s32 f0;
+    u8 pad04[4];
+    s64 f08;
+    u8 pad10[0x18];
 } PalMenuDispatchRecord;
 
 PalMenuDispatchRecord *func_L00_004FDF18(u32 index);

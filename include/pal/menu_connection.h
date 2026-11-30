@@ -5,9 +5,22 @@
 #include "pal/menu_session.h"
 
 typedef struct PalConnectionRequest PalConnectionRequest;
+typedef s64 (*PalRequestCallback)(PalConnectionRequest *, s32, u8 *, s32, void *, s32);
+
+typedef struct {
+    u8 pad00[0xC];
+    s32 (*read)(PalConnectionRequest *, u8 *, s32);
+} PalRequestMethods;
+
 struct PalConnectionRequest {
-    u8 pad00[0x24];
+    PalRequestMethods *methods;
+    PalRequestCallback callback;
+    u8 pad08[4];
+    s32 f0C;
+    u8 pad10[0x14];
     PalConnectionRequest *next;
+    u8 pad28[8];
+    s64 f30;
 };
 
 typedef struct PalMenuConnection PalMenuConnection;
@@ -36,6 +49,25 @@ typedef struct {
     u8 pad58[4];
 } PalMenuConnectionMethods;
 
+struct PalMenuConnectionState {
+    u8 pad00[0x8C];
+    void *f8C;
+    u8 pad90[0x14];
+    void *fA4;
+    u8 padA8[0x5C];
+    s32 f104;
+    u8 pad108[0x0C];
+    s32 f114;
+    u32 f118;
+    u32 f11C;
+    s32 f120;
+    u8 pad124[0x3C];
+    void *f160;
+    u8 pad164[0x18];
+    MenuEntryArray *f17C;
+    u8 pad180[0x18];
+};
+
 struct PalMenuConnection {
     s32 type;
     u8 pad04[4];
@@ -45,7 +77,7 @@ struct PalMenuConnection {
     PalConnectionRequest *f14;
     s32 f18;
     s32 f1C;
-    u8 pad20[4];
+    s32 (*f20)(PalMenuConnection *connection);
     u32 f24;
     u8 pad28[4];
     u32 f2C;
@@ -81,6 +113,9 @@ struct PalMenuConnection {
 };
 
 s32 func_L00_005011E0(PalMenuConnection *connection);
+s32 func_L00_00500EF8(PalMenuConnection *connection);
+s32 func_L00_00500060(PalMenuConnection *connection, void *buffer, s32 length);
+s32 func_L00_00516E90__pal(PalConnectionRequest *request, u8 *destination, s32 length);
 
 PalMenuConnectionMethods *func_L00_00502550(void);
 PalMenuConnectionMethods *func_L00_005088B8(void);

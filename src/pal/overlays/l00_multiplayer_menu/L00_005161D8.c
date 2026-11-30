@@ -1,5 +1,6 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "menu_buffered_io.h"
+#include "pal/menu_connection.h"
 
 extern u8 D_0049E930[];
 
@@ -10,7 +11,6 @@ void *func_L00_005161D8(void)
 
 extern void *func_0011A370(void *, const void *, u32);
 extern void func_L00_004F7728(BufferedMenuIo *io);
-extern s32 func_L00_00516E90__pal(void *, u8 *, s32);
 extern void func_L00_00517390(BufferedMenuIo *);
 
 /* Read buffered bytes and forward larger reads to the underlying handler. */

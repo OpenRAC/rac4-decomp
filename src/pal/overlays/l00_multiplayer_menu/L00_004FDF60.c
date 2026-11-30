@@ -11,7 +11,9 @@ typedef struct {
     void *f34;
     u8 pad38[0x10];
     s32 f48;
-    u8 pad4C[0xE4];
+    u8 pad4C[8];
+    s32 f54;
+    u8 pad58[0xD8];
 } MenuStateBlock;
 
 typedef struct {
@@ -186,4 +188,17 @@ PalMenuConnectionMethods *func_L00_004FB2B8(void)
         D_00466A70.f4C = func_L00_004FB258;
     }
     return &D_00466A70;
+}
+
+extern s32 func_L00_005015B0(MenuState *state, void *buffer, s32 length);
+
+s32 func_L00_00501560(MenuState *state, void *buffer, s32 length)
+{
+    s32 count = func_L00_005015B0(state, buffer, length);
+
+    if (count > 0) {
+        state->f50->f48 += count;
+        state->f50->f54 -= count;
+    }
+    return count;
 }
