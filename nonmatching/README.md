@@ -9,12 +9,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_00461690`](game/func_00461690.c) | game | 176 | BYTES 0/176, exact only with inline asm (plzcw and blezl/sub abs), which matched C may not use |
 | [`func_00461740`](game/func_00461740.c) | game | 588 | BYTES 0/588, exact only with inline asm (plzcw), which matched C may not use |
 | [`func_00461EA0`](game/func_00461EA0.c) | game | 476 | BYTES 0/476, exact only with inline asm (plzcw), which matched C may not use |
-| [`func_004979A8`](game/func_004979A8.c) | game | 312 | BYTES 0/308, exact only with inline asm (blezl/sub abs), which matched C may not use |
-| [`func_004E7E58`](game/func_004E7E58.c) | game | 528 | BYTES 0/528, exact only with inline asm (plzcw), which matched C may not use |
-| [`func_004F6EF8`](game/func_004F6EF8.c) | game | 272 | BYTES 0/272, exact only with inline asm (plzcw), which matched C may not use |
-| [`func_004F7008`](game/func_004F7008.c) | game | 1048 | BYTES 0/1048, exact only with inline asm (plzcw), which matched C may not use |
 | [`func_004F7420`](game/func_004F7420.c) | game | 928 | BYTES 0/924, exact only with inline asm (plzcw), which matched C may not use |
-| [`func_004F77C0`](game/func_004F77C0.c) | game | 640 | BYTES 0/636, exact only with inline asm (plzcw), which matched C may not use |
 | [`func_L00_00734A88`](pal/l00_multiplayer_menu/func_L00_00734A88.c) | pal/l00_multiplayer_menu | 72 | 18/18 (100.00%) relocation-masked positional words; 72/72 bytes. PAL data name collides with existing logical owners. |
 | [`func_L00_0075A8E8`](pal/l00_multiplayer_menu/func_L00_0075A8E8.c) | pal/l00_multiplayer_menu | 92 | 19/23 (82.61%) relocation-masked positional words; 96/92 candidate/target bytes. Data ownership and callback target remain unverified. |
 | [`func_L00_0050D780`](pal/l00_multiplayer_menu/func_L00_0050D780.c) | pal/l00_multiplayer_menu | 72 | 13/18 (72.22%) relocation-masked positional words; 72/72 bytes. Callee and buffer contracts remain unproved. |

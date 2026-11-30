@@ -1,19 +1,9 @@
-/* Not matching yet: BYTES 0/528, exact only with inline asm (plzcw), which matched C may not use (tools/check_func.py func_004E7E58). Not part of the build. */
 #include "common.h"
+#include "vu0.h"
 
 extern u32 *D_00221E20;
 
 extern void func_00138E08(void *, s16, s16, s16, s32, s32, s16, s16);
-
-/* plzcw (R5900 MMI): leading sign bits minus one, so 30 - n is floor(log2(x)) for x > 0. No C form
- * gives retail's bare plzcw: SN's __builtin_plzcw works on 128-bit values and adds por copies and a
- * sign extension. */
-static inline s32 lead_sign_bits(s32 x)
-{
-    s32 r;
-    __asm__("plzcw %0, %1" : "=r"(r) : "r"(x));
-    return r;
-}
 
 u64 func_004E7E58(u8 *src, s32 tbp, s32 width, s32 height)
 {
@@ -23,8 +13,8 @@ u64 func_004E7E58(u8 *src, s32 tbp, s32 width, s32 height)
     s32 chunk;
     s32 off;
 
-    log_w = 30 - lead_sign_bits(width);
-    log_h = 30 - lead_sign_bits(height);
+    log_w = 30 - plzcw_asm(width);
+    log_h = 30 - plzcw_asm(height);
     if (width & (width - 1)) {
         log_w++;
     }
