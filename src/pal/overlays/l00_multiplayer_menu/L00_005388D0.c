@@ -105,3 +105,89 @@ s32 func_L00_0053C068(PalBigInteger *integer, void *stream, s32 bits, s32 leadin
     }
     return accepted;
 }
+
+extern u64 func_00130480(u64, u64);
+extern u64 func_0012FEB0(u64, u64);
+
+/* Use the Euclidean algorithm to compute the coefficient modulo the given word. */
+u64 func_L00_00547270(u64 modulus)
+{
+    u64 previous;
+    u64 current;
+    u64 a;
+    s32 sign;
+    u64 b;
+
+    previous = 0;
+    a = modulus;
+    current = 1;
+    sign = -1;
+    b = func_00130480(-modulus, modulus);
+
+    while (b != 0) {
+        u64 quotient = func_0012FEB0(a, b);
+        u64 remainder;
+        u64 coefficient;
+        sign = -sign;
+        remainder = func_00130480(a, b);
+        a = b;
+        coefficient = func_0012FE48(quotient, current) + previous;
+        b = remainder;
+        previous = current;
+        current = coefficient;
+    }
+    if (sign < 0) {
+        previous = modulus - previous;
+    }
+    if (a == 1) {
+        return func_00130480(previous, modulus);
+    }
+    return 0;
+}
+
+extern const s8 D_L00_004B0780[];
+
+/* Count the significant bits in a word using the nibble-width table. */
+s32 func_L00_00547370(u64 value)
+{
+    s32 shift;
+    if ((value & 0xFFFFFFFF00000000UL) != 0) {
+        if ((value & 0xFFFF000000000000UL) != 0) {
+            shift = (value & 0xFF00000000000000UL) != 0 ? 56 : 48;
+        } else {
+            shift = (value & 0x0000FF0000000000UL) != 0 ? 40 : 32;
+        }
+    } else {
+        if ((value & 0x00000000FFFF0000UL) != 0) {
+            shift = (value & 0x00000000FF000000UL) != 0 ? 24 : 16;
+        } else {
+            shift = (value & 0x000000000000FF00UL) != 0 ? 8 : 0;
+        }
+    }
+    value >>= shift;
+    if ((value & 0xF0) != 0) {
+        return D_L00_004B0780[(s32)(value >> 4)] + shift + 4;
+    }
+    return D_L00_004B0780[(s32)value] + shift;
+}
+
+u64 func_L00_00547568(const PalBigInteger *integer, s32 bit)
+{
+    s32 index;
+    s32 position;
+    if (bit >= 0) {
+        index = bit / 64;
+        position = bit % 64;
+        if (index < integer->count) {
+            goto found;
+        }
+    }
+    return 0;
+found:
+    return (integer->words[index] >> position) & 1;
+}
+
+s32 func_L00_005475C0(void)
+{
+    return 0;
+}
