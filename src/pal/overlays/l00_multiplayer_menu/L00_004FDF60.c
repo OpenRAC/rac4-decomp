@@ -80,3 +80,45 @@ s64 func_L00_004FE0C0(void *object, s32 command, u64 value, s32 selector)
 {
     return 0;
 }
+
+s32 func_L00_004FDF50(MenuState *state)
+{
+    return state->f50->f48;
+}
+
+typedef struct {
+    u8 pad00[0x54];
+    u8 *f54;
+} DispatchTable;
+
+extern char D_00499068[];
+extern void *func_L00_00508260(void);
+
+void func_L00_004FDEA8(void)
+{
+    u8 *base = func_L00_00508260();
+    DispatchTable *table = (DispatchTable *)D_00499068;
+
+    if (table->f54 == NULL) {
+        table->f54 = base + 0x10;
+    }
+}
+
+s32 func_L00_004FDEE0(void *object)
+{
+    return 0x12C;
+}
+
+typedef struct {
+    u8 bytes[0x28];
+} DispatchRecord;
+
+extern DispatchRecord D_00498F28[];
+
+DispatchRecord *func_L00_004FDF18(u32 index)
+{
+    if (index < 8) {
+        return &D_00498F28[7 - index];
+    }
+    return NULL;
+}
