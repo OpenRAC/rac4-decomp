@@ -11372,3 +11372,5 @@ func_L00_006F2EF0	src/pal/overlays/shared/L00_006F2EF0.c	match	func_L00_006F2EF0
 func_L00_006F5408	src/pal/overlays/shared/L00_006F5408.c	match	func_L00_006F5408	level_00:.text:006F5408:232	100.00
 func_L00_006ACDA8	src/pal/overlays/shared/L00_006ACDA8.c	match	func_L00_006ACDA8	level_00:.text:006ACDA8:108	100.00
 func_L00_006ACE18	src/pal/overlays/shared/L00_006ACDA8.c	match	func_L00_006ACE18	level_00:.text:006ACE18:148	100.00
+func_L00_0070C470	src/pal/overlays/l00_multiplayer_menu/L00_0070C470.c	match	func_L00_0070C470	level_00:.text:0070C470:308	100.00
+func_L00_0070F180	src/pal/overlays/l00_multiplayer_menu/L00_0070F180.c	match	func_L00_0070F180	level_00:.text:0070F180:156	100.00
