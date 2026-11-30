@@ -9,7 +9,8 @@ typedef struct {
     s32 flags;
 } PalBigInteger;
 
-extern PalBigInteger *func_L00_005387C8(PalBigInteger *, s32);
+extern PalBigInteger *func_L00_005382C8(PalBigInteger *, s32);
+extern void *func_0011A518(void *, s32, u32);
 extern void *func_0011A370(void *, const void *, u32);
 
 /* Copy the limbs and sign into an existing integer, growing it as needed. */
@@ -19,7 +20,7 @@ PalBigInteger *func_L00_005388D0(PalBigInteger *destination, const PalBigInteger
     }
     /* Distinct inputs must point to live integers. */
     if (source->count > destination->capacity) {
-        if (func_L00_005387C8(destination, source->count) == 0) {
+        if (func_L00_005382C8(destination, source->count) == 0) {
             return 0;
         }
     } else if (destination == 0) {
@@ -33,4 +34,9 @@ PalBigInteger *func_L00_005388D0(PalBigInteger *destination, const PalBigInteger
     }
     destination->negative = source->negative;
     return destination;
+}
+
+void func_L00_00538680(PalBigInteger *integer)
+{
+    func_0011A518(integer, 0, sizeof(*integer));
 }

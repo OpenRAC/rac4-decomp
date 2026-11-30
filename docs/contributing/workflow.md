@@ -155,8 +155,8 @@ venv/bin/python tools/audit_pal_relocs.py func_LNN_XXXXXXXX
 ```
 
 `tools/audit_pal_relocs.py` reads the exact `src/pal/` places from the PAL map,
-resolves mapped C callees in the caller's program and uses the PAL catalogue
-for resident copies in overlays. It checks calls,
+resolves mapped C callees and callback addresses in the caller's program,
+and uses the PAL catalogue for resident copies in overlays. It checks calls,
 global addresses, `$gp` accesses, literals and jump tables against the PAL
 dump. It reads PAL's `$gp` from the main ELF's `.reginfo` (PAL uses
 `0x2259FF`, versus US's `0x22597F`). It fails on a wrong target, an

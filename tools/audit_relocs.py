@@ -171,6 +171,10 @@ class Checker:
             return None
         return "unique" if ca[d] == 1 and cb[d] == 1 else "twin"
 
+    def mapped_callee_addresses(self, name, lvl):
+        """Exact mapped addresses usable when a relocation takes a function's address."""
+        return ()
+
     def place(self, name):
         """(retail address, retail sections) of a function name, or None."""
         if name in self.ovl:
@@ -301,7 +305,11 @@ class Checker:
                     hi_used[h] = True
                     a = ((our_word(section_index, h) & 0xFFFF) << 16) + sext16(w & 0xFFFF)
                     ret = ((((retail_word(f, h) & 0xFFFF) << 16) + sext16(rw & 0xFFFF)) & 0xFFFFFFFF)
-                    report(f, off, "HI16/LO16", sym, resolve(sym, a), ret)
+                    ours = resolve(sym, a)
+                    if (ours != ret and a == 0 and sym.name.startswith("func_")
+                            and ret in self.mapped_callee_addresses(sym.name, f[6])):
+                        ours = ret
+                    report(f, off, "HI16/LO16", sym, ours, ret)
                 elif typ == R_GPREL16:
                     a = sext16(w & 0xFFFF) + (gp0 if isinstance(sym["st_shndx"], int) else 0)
                     report(f, off, "GPREL16", sym, resolve(sym, a), (gp + sext16(rw & 0xFFFF)) & 0xFFFFFFFF)

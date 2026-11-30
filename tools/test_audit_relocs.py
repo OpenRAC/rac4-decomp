@@ -35,7 +35,7 @@ def section(address, data):
 
 
 class PalMappedCallTests(unittest.TestCase):
-    def check_call(self, caller_program, target):
+    def check_reference(self, caller_program, target, *, address_taken=False):
         caller = {"name": FIRST, "places": [(caller_program, ".text", 0x1000, 8)]}
         catalogue = [("func_00003000", "main", 8, "digest", False, [(41, 0x5000)])]
         callee = {"name": SECOND, "status": "match", "names": ["func_00003000"],
@@ -43,12 +43,19 @@ class PalMappedCallTests(unittest.TestCase):
                              ("frontbin", ".text", 0x4000, 8)]}
         with patch.object(pal_audit.match_map, "read_map", return_value=[callee]):
             result = pal_audit.PalChecker([caller], catalogue=catalogue, gp=audit.GP)
-        retail = words(0x0C000000 | (target >> 2), 0)
+        if address_taken:
+            retail = words(0x3C040000, 0x24840000 | target)
+            code = words(0x3C040000, 0x24840000)
+            relocs = [(0, audit.R_HI16, 2), (4, audit.R_LO16, 2)]
+        else:
+            retail = words(0x0C000000 | (target >> 2), 0)
+            code = words(0x0C000000, 0)
+            relocs = [(0, audit.R_26, 2)]
         result.sections = lambda program: [section(0x1000, retail)]
         payload = elf_bytes(
-            [ElfSection(".text", words(0x0C000000, 0))],
+            [ElfSection(".text", code)],
             [ElfSymbol(FIRST, 1, 0, 8), ElfSymbol(SECOND, 0, 0, 0, 0)],
-            relocations=[(1, [(0, audit.R_26, 2)])],
+            relocations=[(1, relocs)],
         )
         result.check_function(ELFFile(BytesIO(payload)), Path("synthetic.o"), caller)
         return result
@@ -56,16 +63,24 @@ class PalMappedCallTests(unittest.TestCase):
     def test_mapped_calls_follow_the_caller_program(self):
         for program, target in (("main", 0x3000), ("frontbin", 0x4000), ("level_41", 0x5000)):
             with self.subTest(program=program):
-                result = self.check_call(program, target)
+                result = self.check_reference(program, target)
                 self.assertEqual(result.checked, 1)
                 self.assertEqual(result.mismatches, [])
                 self.assertEqual(result.unresolved, [])
 
     def test_overlay_cannot_use_a_different_copy_when_its_own_is_known(self):
-        result = self.check_call("level_41", 0x3000)
+        result = self.check_reference("level_41", 0x3000)
         self.assertEqual(result.checked, 1)
         self.assertEqual(len(result.mismatches), 1)
         self.assertEqual(result.unresolved, [])
+
+    def test_address_taken_uses_the_mapped_callback_in_the_callers_level(self):
+        correct = self.check_reference("level_41", 0x5000, address_taken=True)
+        self.assertEqual(correct.checked, 1)
+        self.assertEqual(correct.mismatches, [])
+        self.assertEqual(correct.unresolved, [])
+        wrong = self.check_reference("level_41", 0x3000, address_taken=True)
+        self.assertEqual(len(wrong.mismatches), 1)
 
     def test_distinct_pal_data_symbol_resolves_to_its_retail_address(self):
         self.assertEqual(pal_audit.PalChecker.named_address("D_00221818__pal"), 0x00221818)

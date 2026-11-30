@@ -111,7 +111,7 @@ class PalChecker(audit_relocs.Checker):
         address, program = self.places[name]
         return address, self.sections(program)
 
-    def same_code(self, name, level, target):
+    def mapped_callee_addresses(self, name, level):
         # Resolve mapped C callees in the caller's program. For a resident
         # routine in an overlay, follow the PAL name to its copy in that level.
         mapped = self.mapped_places.get((name, self.caller_program))
@@ -120,10 +120,14 @@ class PalChecker(audit_relocs.Checker):
                           for pal_name in self.mapped_names.get(name, ())
                           if (pal_name, level) in self.level_places}
             if candidates:
-                return "catalogue" if target in candidates else None
+                return candidates
             mapped = self.mapped_places.get((name, "main"))
-        if mapped == target:
-            return "catalogue"
+        return () if mapped is None else (mapped,)
+
+    def same_code(self, name, level, target):
+        candidates = self.mapped_callee_addresses(name, level)
+        if candidates:
+            return "catalogue" if target in candidates else None
         # A catalogue name keeps its first level's address in its spelling.
         base = pal_catalogue_name(re.sub(r"(?:__gp|__lui|_)$", "", name))
         if self.level_places.get((base, level)) == target:
