@@ -15,8 +15,10 @@ typedef struct {
 } PalMenuReadoutOutput;
 
 typedef struct {
-    u8 pad00[4];
+    void *encodedValue;
     PalMenuReadout *value;
+    u8 pad08[4];
+    s32 f0C;
 } PalMenuReadoutSlot;
 
 typedef struct {
@@ -40,4 +42,16 @@ s32 func_L00_00517598(PalMenuReadoutOwner *object, PalMenuReadoutOutput *out)
         result = 1;
     }
     return result;
+}
+
+extern s64 func_L00_00535A38(void *encodedValue);
+
+s32 func_L00_0052D9A0(PalMenuReadoutOwner *object)
+{
+    return object->slot->f0C;
+}
+
+s64 func_L00_0052DBF8(PalMenuReadoutOwner *object)
+{
+    return func_L00_00535A38(object->slot->encodedValue);
 }
