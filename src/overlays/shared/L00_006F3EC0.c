@@ -1,4 +1,4 @@
-#include "common.h"
+#include "overlay_table_00358FA0.h"
 
 extern void *func_006A9160(s32);
 extern void func_L00_00670708();
@@ -6,18 +6,18 @@ s32 D_002206C4 = 0;
 extern s32 D_00222308;
 extern s32 D_0021DD9C;
 
-typedef struct Type2 Type2;
+typedef struct ActorTableTarget Type2;
 typedef struct {
     u8 pad0[0x4C];
     s32 (*f4C)(Type2 *);
 } Type3;
-struct Type2 {
+struct ActorTableTarget {
     u8 pad0[0x14];
     Type3 *f14;
     u8 pad18[0x266D - 0x18];
     u8 f266D;
 };
-typedef struct {
+typedef struct ActorTableMethods {
     s32 f0;
     u8 pad4[0xB8 - 4];
     s32 (*fB8)(s32);
@@ -30,23 +30,9 @@ typedef struct {
     u8 pad25D8[0x2FEA - 0x25D8];
     u8 f2FEA;
 } Type5;
-typedef struct {
-    u8 pad0[0x2B0];
-    s32 f2B0;
-    u8 pad2B4[4];
-    Type2 *f2B8;
-    Type2 *f2BC;
-    u8 pad2C0[0x308 - 0x2C0];
-    s32 f308;
-    u8 pad30C[0x324 - 0x30C];
-    Type4 *f324;
-    u8 pad328[0x340 - 0x328];
-} Type1;
-extern Type1 D_00358FA0[];
-
 // Scan the entries for one whose target is flagged; if found, clear the state and notify.
 void func_L00_006F3EC0(void) {
-    Type1 *p;
+    ActorEntry *p;
     Type5 *q;
     Type2 *a;
     Type4 *v;
