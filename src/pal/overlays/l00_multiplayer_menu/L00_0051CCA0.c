@@ -2,8 +2,12 @@
 #include "pal/l00_hash_table.h"
 
 typedef struct {
-    u8 pad00[8];
+    void *f00;
+    void *f04;
     s32 references;
+    u32 length;
+    u8 *data;
+    u32 flags;
 } PalMenuSharedObject;
 
 typedef struct {
@@ -24,11 +28,41 @@ typedef struct {
     void *f14;
 } PalMenuResourceData;
 
-extern void func_L00_00535D98(PalMenuSharedObject *shared);
 extern void func_L00_00526710(void *data);
 extern void func_L00_00519D88(void *data);
 extern void func_L00_00519550(void *data);
 extern void *func_0011A518(void *buffer, s32 value, u32 size);
+
+extern s32 func_L00_005364B0(s32, u32, s32);
+extern void func_L00_00536308(u8 **, s32, u32, s32, s32);
+extern void *func_0011A370(void *, const void *, u32);
+
+void func_L00_00535D98(PalMenuSharedObject *object)
+{
+    if (object == NULL) {
+        return;
+    }
+    if (object->flags & 4) {
+        if (object->f00 != NULL) {
+            func_L00_004FB228(object->f00);
+        }
+        if (object->f04 != NULL) {
+            func_L00_004FB228(object->f04);
+        }
+        object->f04 = NULL;
+        object->f00 = NULL;
+    }
+    if (object->flags & 8) {
+        if (object->data != NULL) {
+            func_L00_004FB228(object->data);
+        }
+        object->data = NULL;
+        object->length = 0;
+    }
+    if (object->flags & 1) {
+        func_L00_004FB228(object);
+    }
+}
 
 void func_L00_0051CCA0(PalMenuObject *object)
 {
@@ -71,4 +105,21 @@ void func_L00_0051D568(PalMenuTypedResource *resource)
 void func_L00_00520868(void *state)
 {
     func_0011A518(state, 0, 0x18);
+}
+
+s32 func_L00_00535AD0(PalMenuSharedObject *object, u8 **destination)
+{
+    u8 *buffer;
+    if (object == NULL || object->data == NULL) {
+        return 0;
+    }
+    if (destination == NULL) {
+        return func_L00_005364B0(0, object->length, 6);
+    }
+    buffer = *destination;
+    func_L00_00536308(&buffer, 0, object->length, 6, 0);
+    func_0011A370(buffer, object->data, object->length);
+    buffer += object->length;
+    *destination = buffer;
+    return object->length;
 }
