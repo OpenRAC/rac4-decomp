@@ -73,3 +73,28 @@ void func_L00_0052E188(PalRegisteredRecord *record)
     }
     func_L00_004FB228(record);
 }
+
+void func_L00_0052E228(PalRegisteredRecord *record, s32 value)
+{
+    record->f10 = value;
+}
+
+s32 func_L00_0052E230(const PalRegisteredRecord *record)
+{
+    return record->f24;
+}
+
+void func_L00_0052E238(PalRegisteredRecord *record, s32 value)
+{
+    record->f24 = value;
+}
+
+s32 func_L00_0052E240(const PalRegisteredRecord *record)
+{
+    return record->f20;
+}
+
+s32 func_L00_0052E248(const PalRegisteredRecord *record)
+{
+    return record->f28;
+}
