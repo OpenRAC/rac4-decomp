@@ -23,7 +23,7 @@ typedef struct Req {
     char x2C[0x20];
 } Req;
 
-extern u16 D_002218A0[];
+#include "pal/l00_request_template.h"
 extern u8 D_0015CD28[];
 
 void func_0011A9EC(void *, void *);
@@ -49,7 +49,7 @@ s32 func_L00_0076CEB0(u8 *arg0, char *arg1) {
 
     c = D_002234A4;
     name = c->x64;
-    r.x0 = D_002218A0[0];
+    r.x0 = D_L00_002218A0[0];
     func_0011A9EC(r.x15, name);
     r.x28 = func_00146D10();
     func_L00_005C2930(r.x2C, arg1, 0x20);

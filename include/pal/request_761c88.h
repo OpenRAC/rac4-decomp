@@ -8,4 +8,6 @@ typedef struct PalRequest761C88 {
     struct PalRequest761C88 *next_19c;
 } PalRequest761C88;
 typedef char PalRequestSizeCheck[(sizeof(PalRequest761C88) == 416) ? 1 : -1];
+extern s32 D_L00_00220B00;
+
 #endif

@@ -18,7 +18,7 @@ typedef struct Req {
     u8 pad3C[0x4];
 } Req;
 
-extern u16 D_002218A0[];
+#include "pal/l00_request_template.h"
 extern char *func_0011A9EC(char *, char *);
 extern s32 func_0012E370(void);
 extern s64 func_0012FEB0(s32, s64);
@@ -38,7 +38,7 @@ s32 func_L00_007704F8(u8 *obj, s32 mode, s32 arg2) {
         name = ((Ctx *)D_002234A4)->x64;
         *(s32 *)(obj + 0x4F4) = arg2;
         obj[0x4F0] = mode;
-        req.x0 = D_002218A0[0];
+        req.x0 = D_L00_002218A0[0];
         func_0011A9EC(req.x15, name);
         req.x28 = *(s32 *)(obj + 0x0);
         req.x2C = ok;

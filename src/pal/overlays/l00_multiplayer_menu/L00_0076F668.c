@@ -31,7 +31,7 @@ typedef struct {
     PalMenuRequestSlot f478;
 } PalMenuRequestSlots;
 
-extern u16 D_002218A0[];
+#include "pal/l00_request_template.h"
 char *func_0011A9EC(char *, char *);
 u64 func_0012E370(void);
 u64 func_0012FEB0(u64, u64);
@@ -48,7 +48,7 @@ static inline void initialize_menu_request(PalMenuRequest *request) {
 
     context = D_002234A4;
     name = context->name;
-    request->operation = D_002218A0[0];
+    request->operation = D_L00_002218A0[0];
     func_0011A9EC(request->name, name);
 }
 
