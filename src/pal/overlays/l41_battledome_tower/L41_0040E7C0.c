@@ -15,8 +15,8 @@ typedef struct {
 extern EffectSlot D_00375CD0[];
 extern s32 D_00381550[];
 extern s32 func_L00_006215A0(s32);
-extern s32 func_00506B70(s32);
-extern s32 func_00506BB8(void);
+extern s32 func_00505AD8(s32);
+extern s32 func_00505B20(void);
 extern void func_L00_006A0CD0(s32, f32);
 
 extern f32 D_L41_00381580[];
@@ -42,11 +42,11 @@ void func_L41_0040E7C0(s32 index, s32 flag)
     D_00375CD0[index].at8.bits = 0;
     if (flag != 0)
         return;
-    saved = func_00506BB8();
-    func_00506B70(index);
+    saved = func_00505B20();
+    func_00505AD8(index);
     which = func_L00_006215A0(index);
     func_L00_006A0CD0(D_00381550[which], 1.0f);
-    func_00506B70(saved);
+    func_00505AD8(saved);
 }
 
 /* While a slot flag is set, pulses its effect scale or clears the slot. */
@@ -58,9 +58,9 @@ void func_L41_0040E888(s32 index) {
     if (D_00375CD0[index].flag == 0) {
         return;
     }
-    saved = func_00506BB8();
+    saved = func_00505B20();
     scale = 1.0f;
-    func_00506B70(index);
+    func_00505AD8(index);
     which = func_L00_006215A0(index);
     if (func_00453DB8(&D_00375CD0[index].at4) != 0) {
         D_00375CD0[index].flag = 0;
@@ -69,7 +69,7 @@ void func_L41_0040E888(s32 index) {
         D_00375CD0[index].at8.value = func_00454328(D_00375CD0[index].at8.value, 0.5235988f);
     }
     func_L00_006A0CD0(D_00381550[which], scale);
-    func_00506B70(saved);
+    func_00505AD8(saved);
 }
 
 /* Reads a slot position and shifts it, unless the slot index is 2. */
@@ -81,10 +81,10 @@ void func_L41_0040EC70(s32 arg0) {
     if (index == 2) {
         return;
     }
-    saved = func_00506BB8();
-    func_00506B70(arg0);
+    saved = func_00505B20();
+    func_00505AD8(arg0);
     func_L00_0069FB20(D_00381550[index], &pos[0], &pos[1]);
     func_L00_0069F6B8(D_00381550[index], pos[0], 0.0f);
     func_L00_0069F6B8(0xA0001, 0.15f, D_L41_00381580[index] + 0.055f);
-    func_00506B70(saved);
+    func_00505AD8(saved);
 }

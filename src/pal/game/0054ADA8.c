@@ -24,13 +24,13 @@ typedef struct {
 } Type3;
 
 extern s32 D_0021EE54;
-extern void *func_0054A290(s32 selector, s32 mode);
+extern void *func_00548D28(s32 selector, s32 mode);
 extern s32 func_004EE7E0(Type1 *object);
 
 // Select the state word for the requested object and progression level.
 void func_0054ADA8(Type1 *object, s32 selector, s32 level)
 {
-    Type3 *description = func_0054A290(selector, 0);
+    Type3 *description = func_00548D28(selector, 0);
     s32 threshold = D_0021EE54 == 1 ? 1 : 9;
 
     if (selector == 15) {

@@ -18,7 +18,7 @@ extern u16 D_00221A18[];
 extern void func_0015D4A8(void);
 extern char *func_0011A9EC(char *, char *);
 extern s32 func_01ED7AF0(void *, void (*callback)(void), s32);
-extern void func_0015B558(s32);
+extern void func_0015B548(s32);
 
 static inline void prepare_request(Request *request)
 {
@@ -45,7 +45,7 @@ s32 func_L00_007819A8(u8 *object)
                 *byte-- = 0xFF;
             } while (--i >= 0);
         }
-        func_0015B558(func_01ED7AF0(&request, func_0015D4A8, 0));
+        func_0015B548(func_01ED7AF0(&request, func_0015D4A8, 0));
         object[0x2F5C] = 1;
         result = 1;
     }
@@ -69,7 +69,7 @@ s32 func_L00_00781A48(u8 *object)
                 *byte-- = 0;
             } while (--i >= 0);
         }
-        func_0015B558(func_01ED7AF0(&request, func_0015D4A8, 0));
+        func_0015B548(func_01ED7AF0(&request, func_0015D4A8, 0));
         object[0x2F5C] = 0;
         result = 1;
     }

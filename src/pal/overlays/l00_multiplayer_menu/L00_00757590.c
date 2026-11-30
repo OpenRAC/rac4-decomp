@@ -11,9 +11,9 @@ void func_L00_00757590(s32 arg0, s32 arg1) {
 }
 
 extern s32 D_001719C8[];
-s32 D_00221494 = 0;
+s32 D_L00_00221494 = 0;
 
-s32 func_L00_006A14B8(s32);
+s32 func_L00_0069DCD8(s32);
 
 /* When card word +8 is 2, open menu page 7 and invoke the object callback; always publish mode 2. */
 void func_L00_00757640(PalMenuHandoffChild *obj) {
@@ -23,14 +23,14 @@ void func_L00_00757640(PalMenuHandoffChild *obj) {
 
     mode = 2;
     if (D_001719C8[2] == mode) {
-        func_L00_006A14B8(0xA);
+        func_L00_0069DCD8(0xA);
         func_0047FEB0(0x10, 1, 3, 0, 0);
         page = 7;
         slot = &D_0021DF08;
         *slot = page;
         obj->methods->refresh(obj);
     }
-    D_00221494 = mode;
+    D_L00_00221494 = mode;
 }
 
 extern u8 D_0021F50C;
@@ -59,7 +59,7 @@ void func_L00_00757A90(PalMenuHandoffChild *obj) {
     methods = obj->methods;
     methods->refresh(obj);
     func_L00_007697C0(0x72);
-    D_00221494 = 0;
+    D_L00_00221494 = 0;
 }
 
 extern void func_L00_007575D0(void *);
@@ -76,7 +76,7 @@ s32 func_L00_00757460(u8 *obj, s32 arg1) {
     u8 *inner;
 
     result = 0;
-    switch (D_00221494) {
+    switch (D_L00_00221494) {
     case 0:
         func_L00_007575D0(obj);
         break;

@@ -136,7 +136,7 @@ s64 func_L00_004FDEE0(void)
 
 extern PalMenuDispatchRecord D_00498F28[];
 
-PalMenuDispatchRecord *func_L00_004FDF18(u32 index)
+PalMenuDispatchRecord *func_L00_004FDF18__pal(u32 index)
 {
     if (index < 8) {
         return &D_00498F28[7 - index];

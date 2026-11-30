@@ -155,7 +155,8 @@ venv/bin/python tools/audit_pal_relocs.py func_LNN_XXXXXXXX
 ```
 
 `tools/audit_pal_relocs.py` reads the exact `src/pal/` places from the PAL map,
-resolves calls to shared functions in the caller's level, and checks calls,
+resolves mapped C callees in the caller's program and uses the PAL catalogue
+for resident copies in overlays. It checks calls,
 global addresses, `$gp` accesses, literals and jump tables against the PAL
 dump. It reads PAL's `$gp` from the main ELF's `.reginfo` (PAL uses
 `0x2259FF`, versus US's `0x22597F`). It fails on a wrong target, an
@@ -197,6 +198,9 @@ When an existing US source owns the same name as a different PAL function,
 append `__pal` to the C symbol in `src/pal/`. Use that symbol with
 `check_func.py` and `audit_pal_relocs.py`. The PAL map records the C symbol
 and the original catalogue name separately.
+Use the existing C symbol when the PAL map identifies an exact callee.
+Use a level-qualified data name for an overlay global, or `__pal` for
+resident PAL storage that would otherwise collide with a different US object.
 If a catalogue entry includes `0xCDCDCDCD` fill after the matched final jump
 and its delay slot, the map records the compiled extent. Regenerate the affected
 catalogue from the proven extent so the report counts only the function's bytes.

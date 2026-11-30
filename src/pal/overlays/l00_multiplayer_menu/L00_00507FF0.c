@@ -2,23 +2,22 @@
 #include "common.h"
 
 #include "pal/menu_packet.h"
+#include "pal/menu_time_callbacks.h"
 #include "pal/l00_record_iteration.h"
 
 typedef struct Type2 Type2;
-typedef struct Type3 Type3;
 
 struct Type2 {
     PalMenuPacketContext *f0;
-    Type3 *f4;
+    TimeValue *f4;
     HashTable *f8;
 };
 
 extern const char D_004ACE68[];
 extern const char D_004ACE80[];
-extern Type3 *func_L00_00521408(void);
-extern void func_L00_00521468(Type3 *);
-extern s32 func_L00_00521510(const char *, s32, s32, Type3 *);
-extern Type3 *func_L00_00520F68(Type3 *);
+extern TimeValue *func_L00_00521408(void);
+extern void func_L00_00521468(TimeValue *);
+extern s32 func_L00_00521510(const char *, s32, s32, TimeValue *);
 extern s32 func_L00_004FAFC0(s32, s32, const char *, s32);
 extern void func_L00_00507F38(void *, void *);
 
@@ -36,7 +35,7 @@ void func_L00_00507FF0(PalMenuPacketContext *arg0, s32 arg1)
         if (arg1 == 0) {
             func_L00_00521510(D_004ACE80, 0x11, 2, context.f4);
         } else {
-            func_L00_00520F68(context.f4);
+            func_L00_00520A68(context.f4);
         }
         file = D_004ACE68;
         func_L00_004FAFC0(9, 12, file, 0x235);

@@ -1,18 +1,12 @@
 /* cflags: -mno-split-addresses */
-#include "common.h"
+#include "l41_spawn.h"
 
-typedef struct Type1 Type1;
-struct Type1 {
-    char _p0[0xAC];
-    s32 fAC;
-};
-
-void func_L41_00445D70(Type1 *arg0) {
+void func_L41_00445D70(L41SpawnObject *object) {
     u32 var_v0;
     s32 var_v1;
 
     var_v1 = 0xF;
-    var_v0 = (u32)(arg0->fAC + 0x3C);
+    var_v0 = (u32)&object->state->entries[15];
     do {
         *(s32 *)var_v0 = -1;
         var_v1 -= 1;

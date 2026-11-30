@@ -18,5 +18,5 @@ PalMenuDispatchRecord *func_L00_004FBE70(u32 index)
     if (index < count) {
         return func_L00_004FE770(index);
     }
-    return func_L00_004FDF18(index - count);
+    return func_L00_004FDF18__pal(index - count);
 }

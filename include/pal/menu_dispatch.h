@@ -10,7 +10,7 @@ typedef struct {
     u8 pad10[0x18];
 } PalMenuDispatchRecord;
 
-PalMenuDispatchRecord *func_L00_004FDF18(u32 index);
+PalMenuDispatchRecord *func_L00_004FDF18__pal(u32 index);
 PalMenuDispatchRecord *func_L00_004FE770(u32 index);
 
 #endif

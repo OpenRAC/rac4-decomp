@@ -20,8 +20,8 @@ s32 func_L41_0040E9B8(s32 index)
 extern f32 D_L41_00381580[];
 extern f32 D_L41_00381598[];
 extern s32 func_L00_006215A0(s32);
-extern void func_00506B70(s32);
-extern s32 func_00506BB8(void);
+extern s32 func_00505AD8(s32);
+extern s32 func_00505B20(void);
 extern void func_00506000(s32, s32);
 extern void func_L00_006A0BE8(s32, s32);
 extern void func_L00_0069FF88(s32, s32);
@@ -37,8 +37,8 @@ void func_L41_0040F900(s32 index) {
     f32 bumped;
     f32 outs[2];
 
-    saved = func_00506BB8();
-    func_00506B70(index);
+    saved = func_00505B20();
+    func_00505AD8(index);
     which = func_L00_006215A0(index);
     value = D_L41_00221388[index] - 0.05f;
     D_L41_00221388[index] = value;
@@ -52,5 +52,5 @@ void func_L41_0040F900(s32 index) {
         outs[1] = bumped;
         func_L00_0069F6B8(0xA0001, outs[0], bumped);
     }
-    func_00506B70(saved);
+    func_00505AD8(saved);
 }

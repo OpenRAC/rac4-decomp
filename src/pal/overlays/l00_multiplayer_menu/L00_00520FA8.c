@@ -10,7 +10,6 @@ typedef struct {
     TimeValue value;
 } TimeRequest;
 
-extern MenuTimeRead D_004A192C;
 extern TimeCallbacks D_004A1948;
 extern void *func_0011A518(void *dest, s32 byte, u32 size);
 extern s32 func_L00_0052D908(TimeRequest *request);

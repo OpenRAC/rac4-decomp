@@ -18,6 +18,9 @@ typedef struct {
     MenuTimeFormat fC;
 } TimeCallbacks;
 
+extern MenuTimeRead D_004A192C;
+
+TimeValue *func_L00_00520A68(TimeValue *out);
 void func_L00_00520FA8(MenuTimeRead callback);
 void func_L00_005214B0(MenuTimeOffset callback);
 void func_L00_00521500(MenuTimeCompare callback);

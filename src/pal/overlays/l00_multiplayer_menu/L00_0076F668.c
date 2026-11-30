@@ -37,8 +37,8 @@ u64 func_0012E370(void);
 u64 func_0012FEB0(u64, u64);
 void func_0015CE68(void);
 void func_0015CEE0(void);
-void func_0015B558(s32);
-s32 func_0015B568(void);
+void func_0015B548(s32);
+s32 func_0015B558(void);
 s32 func_01ED4B98(u8 *, s32, s32);
 s32 func_01ED4C18(u8 *, s32, s32);
 
@@ -64,8 +64,8 @@ s32 func_L00_0076F668(u8 *state) {
         request.count = 1;
         request.value = slots->f440.value;
         slots->f440.timestamp = (s32)func_0012FEB0(func_0012E370(), 0x24000);
-        func_0015B558(func_01ED4C18((u8 *)&request, (s32)func_0015CEE0, 0));
-        if (func_0015B568() != 0) {
+        func_0015B548(func_01ED4C18((u8 *)&request, (s32)func_0015CEE0, 0));
+        if (func_0015B558() != 0) {
             ok = 0;
         }
     }
@@ -84,8 +84,8 @@ s32 func_L00_0076FB48(u8 *state) {
         request.count = 1;
         request.value = slots->f478.value;
         slots->f478.timestamp = (s32)func_0012FEB0(func_0012E370(), 0x24000);
-        func_0015B558(func_01ED4B98((u8 *)&request, (s32)func_0015CE68, 0));
-        if (func_0015B568() != 0) {
+        func_0015B548(func_01ED4B98((u8 *)&request, (s32)func_0015CE68, 0));
+        if (func_0015B558() != 0) {
             ok = 0;
         }
     }

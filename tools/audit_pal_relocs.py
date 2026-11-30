@@ -27,7 +27,7 @@ import elf_layout
 import level_catalogue
 import levels
 import match_map
-from layout import pal_catalogue_name
+from layout import PAL_SUFFIX, pal_catalogue_name
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -49,7 +49,7 @@ class PalChecker(audit_relocs.Checker):
 
     @staticmethod
     def named_address(name):
-        return audit_relocs.name_addr(pal_catalogue_name(name))
+        return audit_relocs.name_addr(name.removesuffix(PAL_SUFFIX))
 
     def __init__(self, rows, catalogue=None, gp=None):
         levels.select("pal")
@@ -73,6 +73,11 @@ class PalChecker(audit_relocs.Checker):
             for name, _, _, _, _, places in catalogue
             for level, address in places
         }
+        matched = [row for row in match_map.read_map() if row["status"] == "match"]
+        self.mapped_places = {(row["name"], program): address
+                              for row in matched for program, _, address, _ in row["places"]}
+        self.mapped_names = {row["name"]: row["names"] for row in matched}
+        self.caller_program = None
         self.sections_cache = {}
         self.alias, self.lib_syms = {}, {}
         self.mismatches, self.unresolved, self.checked = [], [], 0
@@ -89,6 +94,7 @@ class PalChecker(audit_relocs.Checker):
     def check_function(self, elf, path, row):
         name = row["name"]
         for place in row["places"]:
+            self.caller_program = place[0]
             self.set_place(name, place)
             self.check_elf(elf, path, {name}, set())
         self.set_place(name, row["places"][0])
@@ -106,7 +112,19 @@ class PalChecker(audit_relocs.Checker):
         return address, self.sections(program)
 
     def same_code(self, name, level, target):
-        # An overlay function keeps its first level's name in every other level.
+        # Resolve mapped C callees in the caller's program. For a resident
+        # routine in an overlay, follow the PAL name to its copy in that level.
+        mapped = self.mapped_places.get((name, self.caller_program))
+        if mapped is None and level is not None:
+            candidates = {self.level_places[pal_name, level]
+                          for pal_name in self.mapped_names.get(name, ())
+                          if (pal_name, level) in self.level_places}
+            if candidates:
+                return "catalogue" if target in candidates else None
+            mapped = self.mapped_places.get((name, "main"))
+        if mapped == target:
+            return "catalogue"
+        # A catalogue name keeps its first level's address in its spelling.
         base = pal_catalogue_name(re.sub(r"(?:__gp|__lui|_)$", "", name))
         if self.level_places.get((base, level)) == target:
             return "catalogue"

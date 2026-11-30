@@ -20,8 +20,8 @@ typedef struct {
 extern char *func_0011A9EC(void *, void *);
 extern u64 func_0012E370(void);
 extern u64 func_0012FEB0(u64, u64);
-extern void func_0015B558(s32 value);
-extern s32 func_0015B568(void);
+extern void func_0015B548(s32 value);
+extern s32 func_0015B558(void);
 extern s32 func_01ED6E48(void *, void *, s32);
 extern void func_0015D200(void);
 extern u16 D_002218C8[];
@@ -40,8 +40,8 @@ s32 func_L00_00774780(u8 *state)
     request.option = D_001721E0.region20.words.f124;
     state[0x12] = 1;
     *(s32 *)(state + 0x18) = (s32)func_0012FEB0(func_0012E370(), 0x24000);
-    func_0015B558(func_01ED6E48(&request, (void *)func_0015D200, 0));
-    if (func_0015B568() != 0) {
+    func_0015B548(func_01ED6E48(&request, (void *)func_0015D200, 0));
+    if (func_0015B558() != 0) {
         context->result = 0x39;
         if (context->previousResult == 0)
             context->previousResult = 0x39;
