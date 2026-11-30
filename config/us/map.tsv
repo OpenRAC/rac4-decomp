@@ -11143,3 +11143,5 @@ func_L00_00757A90	src/pal/overlays/l00_multiplayer_menu/L00_00757590.c	other	-	-
 func_L00_0075A970	src/pal/overlays/l00_multiplayer_menu/L00_0075A970.c	other	-	-	0.00
 func_L05_004F3DF0	src/pal/overlays/l05_dark_cathedral/L05_004F3DF0.c	other	-	-	0.00
 func_L05_004F4D60	src/pal/overlays/l05_dark_cathedral/L05_004F4D60.c	other	-	-	0.00
+func_L00_0051A2C8	src/pal/overlays/l00_multiplayer_menu/L00_0051A2C8.c	other	-	-	0.00
+func_L00_0051AB68	src/pal/overlays/l00_multiplayer_menu/L00_0051A2C8.c	other	-	-	0.00

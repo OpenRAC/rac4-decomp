@@ -101,9 +101,20 @@ def asm_of(name, place):
     return p
 
 
+def without_trailing_fill(want, size):
+    """Keep the complete last jump and its delay slot, excluding linker fill."""
+    import inventory
+    if size < 8 or size >= len(want) or size % 4 or len(want) % 4:
+        return want
+    if inventory.has_trailing_fill(inventory.words(want), size // 4):
+        return want[:size]
+    return want
+
+
 def verdict(code, masks, start, want, show):
     import retail
     import try_func
+    want = without_trailing_fill(want, len(code))
     if len(code) != len(want):
         return "SIZE ours %d / disc %d" % (len(code), len(want))
     ours, theirs = retail.fields(code, masks, start), retail.fields(want, masks, start)

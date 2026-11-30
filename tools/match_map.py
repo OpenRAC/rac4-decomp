@@ -396,10 +396,11 @@ def native_row(name, source, built, table, shared=()):
     if name not in built or place is None:
         return (name, source, "nomatch", "-", "-", 0.0)
     code, masks = built[name]
-    want = check_func.disc_bytes(place[:4])
-    ok = (len(code) == len(want) == place[3]
+    disc = check_func.disc_bytes(place[:4])
+    want = check_func.without_trailing_fill(disc, len(code))
+    ok = (len(disc) == place[3] and len(code) == len(want)
           and retail.fields(code, masks, 0) == retail.fields(want, masks, 0))
-    places = [place[:4]]
+    places = [(*place[:3], len(code)) if ok else place[:4]]
     # A raw match without relocations proves the same extent in each matching copy.
     if ok and not masks and code == want:
         places.extend(copy for copy in shared if copy != place[:4]

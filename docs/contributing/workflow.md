@@ -193,6 +193,9 @@ python3 tools/match_map.py --version us --update-native src/pal/.../SOURCE.c --c
 
 This checks every native definition in the selected files and retains unrelated
 map bytes. PAL sources on US are recorded as `other` without reading US binaries.
+If a catalogue entry includes `0xCDCDCDCD` fill after the matched final jump
+and its delay slot, the map records the compiled extent. Regenerate the affected
+catalogue from the proven extent so the report counts only the function's bytes.
 When a native source is removed because every function in it moved to the
 selected native files, pass `--allow-source-moves` to both map updates.
 US sources on PAL and other moves or removals require the full `--write`

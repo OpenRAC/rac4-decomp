@@ -119,6 +119,29 @@ class NativeUpdateTests(unittest.TestCase):
             self.update()
         self.assertEqual(self.map_path.read_bytes(), UNRELATED)
 
+    def test_linker_fill_after_delay_slot_records_compiled_extent(self):
+        self.prepare()
+        place = self.tables["pal"][SECOND][:4]
+        padded = SECOND_CODE + b"\xCD" * 4
+        extent = (*place[:3], len(padded))
+        self.tables["pal"][SECOND] = (*extent, ".text")
+        self.discs["pal"][extent] = padded
+        self.update()
+        rows = {row["name"]: row for row in match_map.read_map(self.map_path)}
+        self.assertEqual(rows[SECOND]["status"], "match")
+        self.assertEqual(rows[SECOND]["places"], [place])
+        self.assertEqual(check_func.verdict(SECOND_CODE, {}, 0, padded, False), "MATCH")
+
+    def test_fill_cannot_replace_a_delay_slot_or_follow_live_code(self):
+        for code, suffix in (
+            (SECOND_CODE[:-4], b"\xCD" * 4),
+            (SECOND_CODE[:-8] + struct.pack("<II", 0x24820002, 0), b"\xCD" * 4),
+            (SECOND_CODE, struct.pack("<II", 0x24820002, 0xCDCDCDCD)),
+        ):
+            with self.subTest(code=code, suffix=suffix):
+                self.assertEqual(check_func.without_trailing_fill(code + suffix, len(code)),
+                                 code + suffix)
+
     def test_complete_native_source_move_requires_opt_in_and_removed_source(self):
         relative = self.prepare()
         old_path = "src/pal/game/old.c"
