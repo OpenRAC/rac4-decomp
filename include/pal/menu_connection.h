@@ -19,10 +19,10 @@ typedef struct {
     u32 words[8];
 } PalMenuPacketData;
 typedef struct {
-    u8 pad00[4];
+    s32 type;
     s32 (*f04)(PalMenuConnection *connection);
     void (*f08)(PalMenuConnection *connection);
-    u8 pad0C[4];
+    void (*f0C)(PalMenuConnection *connection);
     s32 (*f10)(PalMenuConnection *connection);
     s32 (*f14)(void *object);
     u8 pad18[8];
@@ -50,7 +50,10 @@ struct PalMenuConnection {
     u8 pad28[4];
     u32 f2C;
     s32 f30;
-    u8 pad34[0x20];
+    u8 pad34[0x14];
+    u8 *f48;
+    u32 f4C;
+    u8 pad50[4];
     PalMenuConnectionState *state;
     u8 pad58[0x2C];
     MenuResources *f84;

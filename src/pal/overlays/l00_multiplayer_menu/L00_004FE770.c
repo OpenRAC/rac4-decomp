@@ -1,9 +1,5 @@
 /* cflags: @ee29 -O2 -G0 */
-#include "common.h"
-
-typedef struct {
-    u8 data[0x28];
-} MenuIndexedRecord;
+#include "pal/menu_dispatch.h"
 
 typedef struct {
     u8 pad[0xB8];
@@ -17,9 +13,9 @@ typedef struct {
     MenuQueryState *state;
 } MenuQuery;
 
-extern MenuIndexedRecord D_004990D0[];
+extern PalMenuDispatchRecord D_004990D0[];
 
-MenuIndexedRecord *func_L00_004FE770(u32 index)
+PalMenuDispatchRecord *func_L00_004FE770(u32 index)
 {
     if (index < 0x23)
         return &D_004990D0[0x22 - index];

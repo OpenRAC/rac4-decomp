@@ -1,6 +1,7 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 #include "pal/l00_hash_table.h"
 #include "pal/menu_connection.h"
+#include "pal/menu_dispatch.h"
 
 typedef struct {
     u8 pad00[4];
@@ -87,31 +88,53 @@ s32 func_L00_004FDF50(MenuState *state)
     return state->f50->f48;
 }
 
-extern char D_00499068[];
+extern PalMenuConnectionMethods D_00498EC0;
+extern PalMenuConnectionMethods D_00499068;
 extern void *func_L00_00508260(void);
 
-void func_L00_004FDEA8(void)
+static inline void initializeMethodStorage(PalMenuConnectionMethods *table, u8 *base)
 {
-    u8 *base = func_L00_00508260();
-    PalMenuConnectionMethods *table = (PalMenuConnectionMethods *)D_00499068;
-
     if (table->f54 == NULL) {
         table->f54 = base + 0x10;
     }
 }
 
-s32 func_L00_004FDEE0(void *object)
+void func_L00_004FDEA8(void)
+{
+    u8 *base = func_L00_00508260();
+    initializeMethodStorage(&D_00499068, base);
+}
+
+void func_L00_004FBDD0(void)
+{
+    u8 *base = func_L00_00508260();
+    initializeMethodStorage(&D_00498EC0, base);
+}
+
+s32 func_L00_004FBE08(PalMenuConnection *connection)
+{
+    return 0;
+}
+
+s64 func_L00_004FBE10(void)
 {
     return 0x12C;
 }
 
-typedef struct {
-    u8 bytes[0x28];
-} DispatchRecord;
+PalMenuConnectionMethods *func_L00_004FBE18(void)
+{
+    func_L00_004FBDD0();
+    return &D_00498EC0;
+}
 
-extern DispatchRecord D_00498F28[];
+s64 func_L00_004FDEE0(void)
+{
+    return 0x12C;
+}
 
-DispatchRecord *func_L00_004FDF18(u32 index)
+extern PalMenuDispatchRecord D_00498F28[];
+
+PalMenuDispatchRecord *func_L00_004FDF18(u32 index)
 {
     if (index < 8) {
         return &D_00498F28[7 - index];
@@ -152,7 +175,6 @@ void *func_L00_004FB258(s32 type)
 
 extern s32 D_00498EB0;
 extern PalMenuConnectionMethods D_00466A70;
-extern PalMenuConnectionMethods *func_L00_004FBE18(void);
 extern s32 func_L00_004FB410(void *object);
 
 PalMenuConnectionMethods *func_L00_004FB2B8(void)
