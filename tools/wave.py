@@ -409,7 +409,10 @@ def land(args) -> None:
             layout.defined.cache_clear()
             check = WAVES / f"{args.name}-{name}.landed.c"
             span = layout.definition_span(dst.read_text(), name)
-            check.write_text("\n".join(dst.read_text().splitlines()[span[0]:span[1]]) + "\n")
+            lines = dst.read_text().splitlines()
+            # keep the file's #include lines (the include/vu0.h helpers) for the re-check
+            includes = [l for l in lines[:span[0]] if l.lstrip().startswith("#include")]
+            check.write_text("\n".join(includes + lines[span[0]:span[1]]) + "\n")
             r = subprocess.run([PY, "tools/try_func.py", name, str(check.relative_to(ROOT)), "--no-budget"],
                                cwd=ROOT, capture_output=True, text=True)
             (WAVES / f"{args.name}-{name}.verify.log").write_text(r.stdout + r.stderr)

@@ -45,11 +45,28 @@ did to its output ([`docs/build/toolchain.md`](docs/build/toolchain.md)). So:
   to one function: GCC 2.95 takes them per translation unit;
 - if one function's nops differ from retail, refine the rule in
   `tools/ps2eeas_nops.py` with evidence from retail, not the C;
-- matched C is plain C: no `volatile`, no inline assembly (`__asm__`, register
-  pins, barriers), no `#define` that renames a global or an address, and no
-  hardcoded addresses (a number cast to a pointer, hardware registers
-  included). A function that only matches with
+- matched C is plain C: no `volatile`, no inline assembly for ordinary EE
+  instructions, no register pins, no barriers, no `#define` that renames a
+  global or an address, and no hardcoded addresses (a number cast to a
+  pointer, hardware registers included). A function that only matches with
   one of them stays in `nonmatching/` ([`docs/agents/levers.md`](docs/agents/levers.md)).
+  Inline assembly is allowed in two cases only, following rac3-decomp:
+  - **the vector-library helpers in [`include/vu0.h`](include/vu0.h)**
+    (`qzero`, `plzcw_asm`, `abs_asm`). These are small macros for
+    instructions that retail proves were asm in the original: the compiler
+    cannot emit the instruction, or cannot place it the way retail does.
+    Each is defined once there with its evidence, and a file uses a helper
+    at all of its sites or none. A new helper needs the same evidence
+    (retail counts and a compiler test, written in the header);
+  - **VU0 code**: the macro-mode/COP2 instructions the compiler cannot emit
+    (`lqc2`, `sqc2`, `vadd*`, `vsub*`, `vmul*`, `vmadd*`, `vdiv`, `vsqrt`,
+    `qmfc2`/`qmtc2`, `ctc2`/`cfc2`, `vcallms`, ...). Write them the way the
+    original plausibly had them: one asm block per VU0 sequence with real
+    operands and clobbers, or a shared helper in `include/vu0.h`.
+
+  Never an asm block whose only job is to steer the compiler (an empty
+  fence, a scheduling barrier, a register pin). Such a function is still not
+  matched.
 
 The check is not link-time yet: `tools/audit_matches.py` masks the fields the
 compiled object relocates (constants and offsets must equal retail), so a
