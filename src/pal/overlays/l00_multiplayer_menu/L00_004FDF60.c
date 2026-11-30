@@ -1,0 +1,82 @@
+/* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
+#include "pal/l00_hash_table.h"
+
+typedef struct {
+    u8 pad00[4];
+    s32 f4;
+    u8 pad08[0x28];
+    char *f30;
+    void *f34;
+    u8 pad38[0x10];
+    s32 f48;
+    u8 pad4C[0xE4];
+} MenuStateBlock;
+
+typedef struct {
+    s32 f0;
+    u8 pad04[0x44];
+    char *f48;
+    s32 f4C;
+    MenuStateBlock *f50;
+} MenuState;
+
+extern void *func_0011A518(void *, s32, u32);
+
+void func_L00_004FE038(MenuState *state);
+
+// Allocates and resets the state block.
+s32 func_L00_004FDF60(MenuState *state)
+{
+    MenuStateBlock *block = func_L00_004FB1D8(sizeof(*block));
+    if (block != NULL) {
+        func_0011A518(block, 0, sizeof(*block));
+        block->f30 = NULL;
+        block->f34 = NULL;
+        state->f50 = block;
+        func_L00_004FE038(state);
+        return 1;
+    }
+    return 0;
+}
+
+// Releases both buffers and the state block.
+void func_L00_004FDFC8(MenuState *state)
+{
+    MenuStateBlock *block = state->f50;
+    if (block->f30 != NULL) {
+        func_L00_004FB228(block->f30);
+    }
+    if (block->f34 != NULL) {
+        func_L00_004FB228(block->f34);
+    }
+    func_0011A518(block, 0, sizeof(*block));
+    func_L00_004FB228(block);
+    state->f50 = NULL;
+}
+
+// Resets the state block while retaining its allocated buffers.
+void func_L00_004FE038(MenuState *state)
+{
+    MenuStateBlock *block = state->f50;
+    char *buffer = block->f30;
+    void *auxiliaryBuffer = block->f34;
+    func_0011A518(block, 0, sizeof(*block));
+    block->f30 = buffer;
+    block->f34 = auxiliaryBuffer;
+    block->f4 = 1;
+    state->f48 = buffer;
+    state->f0 = 2;
+    state->f4C = 0;
+    state->f50->f48 = 0;
+}
+
+/* Fallbacks for commands outside the two dispatch tables. */
+s64 func_L00_004FE0B8(void *object, s32 command, u64 value, s32 selector)
+{
+    return 0;
+}
+
+s64 func_L00_004FE0C0(void *object, s32 command, u64 value, s32 selector)
+{
+    return 0;
+}
