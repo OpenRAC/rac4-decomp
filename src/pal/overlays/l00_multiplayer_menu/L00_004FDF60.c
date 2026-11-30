@@ -1,5 +1,6 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 #include "pal/l00_hash_table.h"
+#include "pal/menu_connection.h"
 
 typedef struct {
     u8 pad00[4];
@@ -86,23 +87,13 @@ s32 func_L00_004FDF50(MenuState *state)
     return state->f50->f48;
 }
 
-typedef struct {
-    u8 pad00[0x14];
-    s32 (*f14)(void *object);
-    u8 pad18[0x34];
-    void *(*f4C)(s32 type);
-    u8 pad50[4];
-    u8 *f54;
-    u8 pad58[4];
-} DispatchTable;
-
 extern char D_00499068[];
 extern void *func_L00_00508260(void);
 
 void func_L00_004FDEA8(void)
 {
     u8 *base = func_L00_00508260();
-    DispatchTable *table = (DispatchTable *)D_00499068;
+    PalMenuConnectionMethods *table = (PalMenuConnectionMethods *)D_00499068;
 
     if (table->f54 == NULL) {
         table->f54 = base + 0x10;
@@ -129,12 +120,12 @@ DispatchRecord *func_L00_004FDF18(u32 index)
 }
 
 extern s32 D_00498F1C[];
-extern DispatchTable D_00466AD0;
-extern DispatchTable *func_L00_004FDEE8(void);
+extern PalMenuConnectionMethods D_00466AD0;
+extern PalMenuConnectionMethods *func_L00_004FDEE8(void);
 extern s32 func_L00_004FC3E8(void *object);
 extern void *func_L00_004FC260(s32 type);
 
-DispatchTable *func_L00_004FC290(void)
+PalMenuConnectionMethods *func_L00_004FC290(void)
 {
     if (D_00498F1C[0] != 0) {
         D_00498F1C[0] = 0;
@@ -144,9 +135,6 @@ DispatchTable *func_L00_004FC290(void)
     }
     return &D_00466AD0;
 }
-
-extern void *func_L00_00502550(void);
-extern void *func_L00_005088B8(void);
 
 void *func_L00_004FB258(s32 type)
 {

@@ -11,14 +11,23 @@ struct PalConnectionRequest {
 
 typedef struct PalMenuConnection PalMenuConnection;
 typedef struct {
-    u8 pad00[0x10];
+    u8 pad00[8];
+    void (*f08)(PalMenuConnection *connection);
+    u8 pad0C[4];
     s32 (*f10)(PalMenuConnection *connection);
-    u8 pad14[0x0C];
+    s32 (*f14)(void *object);
+    u8 pad18[8];
     s32 (*f20)(PalMenuConnection *connection, void *buffer, s32 length);
+    u8 pad24[0x28];
+    void *(*f4C)(s32 type);
+    s32 (*f50)(void);
+    u8 *f54;
+    u8 pad58[4];
 } PalMenuConnectionMethods;
 
 struct PalMenuConnection {
-    u8 pad00[8];
+    s32 type;
+    u8 pad04[4];
     PalMenuConnectionMethods *methods;
     PalConnectionRequest *f0C;
     PalConnectionRequest *f10;
@@ -34,5 +43,8 @@ struct PalMenuConnection {
 };
 
 s32 func_L00_005011E0(PalMenuConnection *connection);
+
+PalMenuConnectionMethods *func_L00_00502550(void);
+PalMenuConnectionMethods *func_L00_005088B8(void);
 
 #endif

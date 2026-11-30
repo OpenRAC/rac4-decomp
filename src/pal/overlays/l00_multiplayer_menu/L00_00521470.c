@@ -1,14 +1,5 @@
 /* cflags: @ee29 -O2 -G0 -Wuninitialized */
-#include "common.h"
-
-typedef struct TimeValue TimeValue;
-
-typedef struct {
-    TimeValue *(*f0)(TimeValue *, const TimeValue *, s32, s32);
-    s32 (*f4)(const TimeValue *, const TimeValue *);
-    s32 (*f8)(const char *, s32, s32, TimeValue *);
-    s32 (*fC)(TimeValue *, s32, u8 *, s32);
-} TimeCallbacks;
+#include "pal/menu_time_callbacks.h"
 
 extern TimeCallbacks D_004A1948;
 
