@@ -11377,3 +11377,10 @@ func_L00_0070F180	src/pal/overlays/l00_multiplayer_menu/L00_0070F180.c	match	fun
 func_L00_005D5710	src/pal/overlays/shared/L00_005D5710.c	match	func_L00_005D5710	level_00:.text:005D5710:216	100.00
 func_L00_005D6218	src/pal/overlays/shared/L00_005D6218.c	match	func_L00_005D6218	level_00:.text:005D6218:104	100.00
 func_L00_005D6280	src/pal/overlays/shared/L00_005D6218.c	match	func_L00_005D6280	level_00:.text:005D6280:104	100.00
+func_L01_0045C8D8	src/pal/overlays/shared/L01_0045C8D8.c	match	func_L01_0045C8D8	level_01:.text:0045C8D8:76	100.00
+func_L01_0045CD68	src/pal/overlays/l01_dreadzone_station/L01_0045CD68.c	match	func_L01_0045CD68	level_01:.text:0045CD68:168	100.00
+func_L01_0045D1C0	src/pal/overlays/l01_dreadzone_station/L01_0045D1C0.c	match	func_L01_0045D1C0	level_01:.text:0045D1C0:124	100.00
+func_L01_0045D418	src/pal/overlays/shared/L01_0045D418.c	match	func_L01_0045D418	level_01:.text:0045D418:168	100.00
+func_L01_0045D4C0	src/pal/overlays/shared/L01_0045D418.c	match	func_L01_0045D4C0	level_01:.text:0045D4C0:192	100.00
+func_L01_0045D588	src/pal/overlays/shared/L01_0045D418.c	match	func_L01_0045D588	level_01:.text:0045D588:208	100.00
+func_L01_0045E818	src/pal/overlays/shared/L01_0045D418.c	match	func_L01_0045E818	level_01:.text:0045E818:192	100.00

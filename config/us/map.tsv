@@ -11377,3 +11377,10 @@ func_L00_0070F180	src/pal/overlays/l00_multiplayer_menu/L00_0070F180.c	other	-	-
 func_L00_005D5710	src/pal/overlays/shared/L00_005D5710.c	other	-	-	0.00
 func_L00_005D6218	src/pal/overlays/shared/L00_005D6218.c	other	-	-	0.00
 func_L00_005D6280	src/pal/overlays/shared/L00_005D6218.c	other	-	-	0.00
+func_L01_0045C8D8	src/pal/overlays/shared/L01_0045C8D8.c	other	-	-	0.00
+func_L01_0045CD68	src/pal/overlays/l01_dreadzone_station/L01_0045CD68.c	other	-	-	0.00
+func_L01_0045D1C0	src/pal/overlays/l01_dreadzone_station/L01_0045D1C0.c	other	-	-	0.00
+func_L01_0045D418	src/pal/overlays/shared/L01_0045D418.c	other	-	-	0.00
+func_L01_0045D4C0	src/pal/overlays/shared/L01_0045D418.c	other	-	-	0.00
+func_L01_0045D588	src/pal/overlays/shared/L01_0045D418.c	other	-	-	0.00
+func_L01_0045E818	src/pal/overlays/shared/L01_0045D418.c	other	-	-	0.00
