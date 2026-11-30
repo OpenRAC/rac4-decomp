@@ -129,3 +129,8 @@ s32 func_L00_0055ADE8(void *buffer, u32 source, u32 position, u32 options, u32 c
     return run_transfer_with_options(buffer, source, position, options, count,
                                      func_003F66F0, func_003F6978, func_003F69F0);
 }
+
+s32 func_L00_0050E1F8(void *buffer, const void *field0, const void *field8, u32 position, u32 options, u32 count)
+{
+    return func_L00_0050E0C8(buffer, field0, field8, field0, position, options, count);
+}
