@@ -87,8 +87,13 @@ s32 func_L00_004FDF50(MenuState *state)
 }
 
 typedef struct {
-    u8 pad00[0x54];
+    u8 pad00[0x14];
+    s32 (*f14)(void *object);
+    u8 pad18[0x34];
+    void *(*f4C)(s32 type);
+    u8 pad50[4];
     u8 *f54;
+    u8 pad58[4];
 } DispatchTable;
 
 extern char D_00499068[];
@@ -119,6 +124,40 @@ DispatchRecord *func_L00_004FDF18(u32 index)
 {
     if (index < 8) {
         return &D_00498F28[7 - index];
+    }
+    return NULL;
+}
+
+extern s32 D_00498F1C[];
+extern DispatchTable D_00466AD0;
+extern DispatchTable *func_L00_004FDEE8(void);
+extern s32 func_L00_004FC3E8(void *object);
+extern void *func_L00_004FC260(s32 type);
+
+DispatchTable *func_L00_004FC290(void)
+{
+    if (D_00498F1C[0] != 0) {
+        D_00498F1C[0] = 0;
+        D_00466AD0 = *func_L00_004FDEE8();
+        D_00466AD0.f14 = func_L00_004FC3E8;
+        D_00466AD0.f4C = func_L00_004FC260;
+    }
+    return &D_00466AD0;
+}
+
+extern void *func_L00_00502550(void);
+extern void *func_L00_005088B8(void);
+
+void *func_L00_004FB258(s32 type)
+{
+    if (type == 2) {
+        return func_L00_004FC290();
+    }
+    if (type == 0x300) {
+        return func_L00_00502550();
+    }
+    if (type == 0x301) {
+        return func_L00_005088B8();
     }
     return NULL;
 }
