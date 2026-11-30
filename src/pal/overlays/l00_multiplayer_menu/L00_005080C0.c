@@ -1,23 +1,10 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
-#include "common.h"
-#include "pal/menu_session.h"
+#include "pal/menu_connection.h"
 
-typedef struct Type1 Type1;
-
-struct Type1 {
-    u8 pad[0x2C];
-    u32 f2C;
-    u8 pad30[0x80];
-    PalMenuSession *fB0;
-    u8 padB4[0x28];
-    void *fDC;
-};
-
-extern s32 func_L00_005011E0(Type1 *);
 extern s32 func_L00_00507D18(void *, void *);
 
 // Marks the active session invalid and removes it when the connection state permits.
-s32 func_L00_005080C0(Type1 *arg0)
+s32 func_L00_005080C0(PalMenuConnection *arg0)
 {
     s32 mode;
 
