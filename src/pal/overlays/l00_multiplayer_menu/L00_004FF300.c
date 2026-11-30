@@ -44,7 +44,6 @@ s32 func_L00_004FF4D8(PalMenuConnection *connection)
     return result;
 }
 
-extern void func_L00_00528288(PalMenuConnection *connection);
 extern void func_L00_00519550(void *object);
 extern void func_L00_00508810(MenuEntryArray *array, MenuEntryRelease release);
 extern void func_L00_004F8128(void *object);

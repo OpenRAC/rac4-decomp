@@ -23,6 +23,7 @@ struct PalConnectionRequest {
     s64 f30;
 };
 
+typedef struct PalMenuBufferHandle PalMenuBufferHandle;
 typedef struct PalMenuConnection PalMenuConnection;
 typedef struct PalMenuConnectionState PalMenuConnectionState;
 typedef struct PalMenuPacketContext PalMenuPacketContext;
@@ -52,9 +53,18 @@ typedef struct {
 struct PalMenuConnectionState {
     u8 pad00[0x8C];
     void *f8C;
-    u8 pad90[0x14];
+    u8 pad90[4];
+    u8 *f94;
+    s32 f98;
+    u8 pad9C[8];
     void *fA4;
-    u8 padA8[0x5C];
+    u8 padA8[4];
+    void *fAC;
+    s32 fB0;
+    u8 padB4[0x44];
+    PalMenuBufferHandle *fF8;
+    PalMenuBufferHandle *fFC;
+    u8 pad100[4];
     s32 f104;
     u8 pad108[0x0C];
     s32 f114;
@@ -65,7 +75,10 @@ struct PalMenuConnectionState {
     void *f160;
     u8 pad164[0x18];
     MenuEntryArray *f17C;
-    u8 pad180[0x18];
+    u8 pad180[4];
+    u32 f184;
+    u8 *f188;
+    u8 pad18C[0xC];
 };
 
 struct PalMenuConnection {
@@ -113,6 +126,7 @@ struct PalMenuConnection {
 };
 
 s32 func_L00_005011E0(PalMenuConnection *connection);
+void func_L00_00528288(PalMenuConnection *connection);
 s32 func_L00_00500EF8(PalMenuConnection *connection);
 s32 func_L00_00500060(PalMenuConnection *connection, void *buffer, s32 length);
 s32 func_L00_00516E90__pal(PalConnectionRequest *request, u8 *destination, s32 length);

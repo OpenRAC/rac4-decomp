@@ -11266,3 +11266,13 @@ func_L00_00500C98	src/pal/overlays/l00_multiplayer_menu/L00_00500C98.c	other	-	-
 func_L00_00500ED0	src/pal/overlays/l00_multiplayer_menu/L00_004FBF60.c	other	-	-	0.00
 func_L00_00516E90__pal	src/pal/overlays/l00_multiplayer_menu/L00_00516E90.c	other	-	-	0.00
 func_L00_00501560	src/pal/overlays/l00_multiplayer_menu/L00_004FDF60.c	other	-	-	0.00
+func_L00_004FE4E0	src/pal/overlays/l00_multiplayer_menu/L00_004FE4E0.c	other	-	-	0.00
+func_L00_004FE5B0	src/pal/overlays/l00_multiplayer_menu/L00_004FE5B0.c	other	-	-	0.00
+func_L00_004FE6F8	src/pal/overlays/l00_multiplayer_menu/L00_004FE4E0.c	other	-	-	0.00
+func_L00_004FE750	src/pal/overlays/l00_multiplayer_menu/L00_004FE4E0.c	other	-	-	0.00
+func_L00_0051ABE8	src/pal/overlays/l00_multiplayer_menu/L00_0051ABE8.c	other	-	-	0.00
+func_L00_0051AC08	src/pal/overlays/l00_multiplayer_menu/L00_0051ABE8.c	other	-	-	0.00
+func_L00_0051ACB8	src/pal/overlays/l00_multiplayer_menu/L00_0051ABE8.c	other	-	-	0.00
+func_L00_0051AE90	src/pal/overlays/l00_multiplayer_menu/L00_0051ABE8.c	other	-	-	0.00
+func_L00_0051AEF0	src/pal/overlays/l00_multiplayer_menu/L00_0051ABE8.c	other	-	-	0.00
+func_L00_00528288	src/pal/overlays/l00_multiplayer_menu/L00_004FE4E0.c	other	-	-	0.00
