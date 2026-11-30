@@ -1,7 +1,7 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 #include "common.h"
 
-extern void func_L00_004F8420(void *entry, s32 value);
+extern s32 func_L00_004F8420(void *entry, s32 value);
 
 /* Store both values, then tail-call the routine at +0x18 when that pointer is set. */
 void func_L00_00500AD0(u8 *obj, s32 kind, s32 value) {
