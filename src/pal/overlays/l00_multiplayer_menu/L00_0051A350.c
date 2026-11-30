@@ -7,7 +7,12 @@ typedef struct {
     HashTable *table;
 } Record;
 
-extern Record *func_L00_00517D08(void);
+extern Record D_0049E9E0;
+
+Record *func_L00_00517D08(void)
+{
+    return &D_0049E9E0;
+}
 extern s32 func_L00_004FAFC0(s32 code, s32 level, const char *file, s32 line);
 extern void func_L00_004F8EB0(HashTable *table);
 extern const char D_004AD218[];

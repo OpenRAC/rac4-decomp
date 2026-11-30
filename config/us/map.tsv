@@ -11173,3 +11173,6 @@ func_L00_004F83D8	src/pal/overlays/l00_multiplayer_menu/L00_004F7EA0.c	other	-	-
 func_L00_004F8420	src/pal/overlays/l00_multiplayer_menu/L00_004F7EA0.c	other	-	-	0.00
 func_L00_005083A8	src/pal/overlays/l00_multiplayer_menu/L00_00508318.c	other	-	-	0.00
 func_L00_00508358	src/pal/overlays/l00_multiplayer_menu/L00_00508358.c	other	-	-	0.00
+func_L00_00508378	src/pal/overlays/l00_multiplayer_menu/L00_0051D410.c	other	-	-	0.00
+func_L00_00517D08	src/pal/overlays/l00_multiplayer_menu/L00_0051A350.c	other	-	-	0.00
+func_L00_0051D410__pal	src/pal/overlays/l00_multiplayer_menu/L00_0051D410.c	other	-	-	0.00
