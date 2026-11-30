@@ -11,7 +11,21 @@ extern MenuEntryArray *D_004A03B4;
 extern MenuEntryArray *D_004A03B8;
 extern MenuEntryArray *D_004A03BC;
 extern s32 D_L00_00476F7C;
-extern void func_L00_0051C968(void);
+extern s32 func_L00_0051C3B0(s32, s32);
+
+typedef struct {
+    s32 index;
+    u32 indirect;
+    void *key;
+    void *value;
+} PalRegistryEntry;
+
+void func_L00_0051C968(const PalRegistryEntry *entry)
+{
+    if (D_L00_00476F7C < 0 || D_L00_00476F7C == entry->index) {
+        func_L00_0051C3B0((s32)entry->key, entry->index);
+    }
+}
 
 void func_L00_0051C998(s32 status)
 {
