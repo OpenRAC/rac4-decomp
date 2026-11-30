@@ -10,4 +10,6 @@ typedef struct {
 
 typedef void (*MenuEntryRelease)(void *entry);
 
+s32 func_L00_005081E0(MenuEntryArray *array, s32 entryAddress);
+
 #endif

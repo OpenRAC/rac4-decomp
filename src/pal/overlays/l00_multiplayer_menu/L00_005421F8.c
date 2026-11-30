@@ -1,10 +1,10 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "pal/l00_hash_table.h"
+#include "menu_entry_array.h"
 
 typedef struct PalItemDescriptor PalItemDescriptor;
 typedef struct PalDescriptorItem PalDescriptorItem;
 typedef struct Type3 Type3;
-typedef struct Type4 Type4;
 
 struct PalItemDescriptor {
     u8 pad00[8];
@@ -17,30 +17,25 @@ struct PalDescriptorItem {
     u8 padC[4];
     void *f10;
 };
-struct Type4 {
-    s32 f0;
-    PalDescriptorItem **f4;
-};
 struct Type3 {
     u8 pad0[8];
     void *f8;
 };
 
-extern s32 func_L00_005086E0(Type4 *, PalDescriptorItem *);
 extern s32 *func_L00_00541B60(s32 *);
 extern void func_L00_005420E0(PalDescriptorItem *);
 
 /* Find an item by descriptor, otherwise create it and append it to the owner. */
 PalDescriptorItem *func_L00_005421F8(Type3 *owner, PalItemDescriptor *descriptor) {
     PalDescriptorItem *item;
-    Type4 *list;
+    MenuEntryArray *list;
     s32 count;
     s32 i;
 
     list = owner->f8;
-    count = list->f0;
+    count = list->count;
     for (i = 0; i < count; i++) {
-        item = list->f4[i];
+        item = list->entries[i];
         if (descriptor == item->descriptor) {
             return item;
         }
@@ -50,7 +45,7 @@ PalDescriptorItem *func_L00_005421F8(Type3 *owner, PalItemDescriptor *descriptor
         return 0;
     }
     item->f10 = owner;
-    if (func_L00_005086E0(owner->f8, item) != 0) {
+    if (func_L00_005081E0(owner->f8, (s32)item) != 0) {
         return item;
     }
     func_L00_005420E0(item);
