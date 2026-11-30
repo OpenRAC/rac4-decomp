@@ -2,7 +2,7 @@
 #include "pal/object_data.h"
 
 extern s16 *D_L06_00288AA0[];
-extern s32 D_00222694;
+extern s32 D_L06_00222694;
 s32 D_L06_002226E0 = 0;
 extern void func_00474368(u8 *, s32, s32);
 extern void func_L06_00401EE0(void *);
@@ -46,7 +46,7 @@ state1:
         if (list[-1] < 0 && list != D_L06_00288AA0[index]) {
             break;
         }
-        object = (u32)D_00222694 + ((*(u16 *)list & 0x7FFF) << 8);
+        object = (u32)D_L06_00222694 + ((*(u16 *)list & 0x7FFF) << 8);
         if (object == 0) {
             break;
         }

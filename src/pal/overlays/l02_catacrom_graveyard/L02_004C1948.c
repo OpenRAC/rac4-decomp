@@ -1,7 +1,7 @@
 /* cflags: -mno-split-addresses */
 #include "pal/effect_0041B550.h"
 
-extern PalEffectQuad D_002226D0;
+extern PalEffectQuad D_L02_002226D0;
 extern void func_00474368(u8 *moby, s32 state, s32 arg2);
 
 /* State 0 primes two fields and advances; state 2 emits one effect and advances. */
@@ -22,7 +22,7 @@ state0:
     func_00474368(moby, 1, -1);
     return;
 state2:
-    func_0041B550(*(PalEffectQuad *)(moby + 0x10), PAL_COLORED_EFFECT_ARGS(2.0f), D_002226D0);
+    func_0041B550(*(PalEffectQuad *)(moby + 0x10), PAL_COLORED_EFFECT_ARGS(2.0f), D_L02_002226D0);
     *(s32 *)(moby + 0x98) = 0;
     *(u8 *)(moby + 0x31) = 0;
     *(u16 *)(moby + 0x34) = (u16)(*(u16 *)(moby + 0x34) | 3);
