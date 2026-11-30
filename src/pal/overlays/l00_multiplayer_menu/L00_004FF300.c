@@ -1,6 +1,5 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
-#include "menu_entry_array.h"
-#include "pal/l00_hash_table.h"
+#include "pal/menu_packet.h"
 #include "pal/menu_connection.h"
 
 struct PalMenuConnectionState {
@@ -80,7 +79,7 @@ void func_L00_004FEA78(PalMenuConnection *connection)
     }
 }
 
-typedef struct {
+struct MenuResources {
     u8 pad00[0x20];
     void *f20;
     void *f24;
@@ -91,7 +90,7 @@ typedef struct {
     void *entries[10];
     MenuEntryArray *f68;
     s32 f6C;
-} MenuResources;
+};
 
 extern s32 func_L00_004FAFF0(s32 *handle, s32 value, s32 group, const char *file, s32 line);
 extern void func_L00_00526710(void *resource);

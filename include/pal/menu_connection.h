@@ -19,7 +19,9 @@ typedef struct {
     s32 (*f14)(void *object);
     u8 pad18[8];
     s32 (*f20)(PalMenuConnection *connection, void *buffer, s32 length);
-    u8 pad24[0x28];
+    u8 pad24[0x18];
+    s32 (*f3C)(void *record, u8 *destination);
+    u8 pad40[0x0C];
     void *(*f4C)(s32 type);
     s32 (*f50)(void);
     u8 *f54;

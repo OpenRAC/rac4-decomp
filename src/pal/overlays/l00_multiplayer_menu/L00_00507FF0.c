@@ -1,20 +1,14 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 #include "common.h"
 
-#include "pal/l00_hash_table.h"
+#include "pal/menu_packet.h"
 #include "pal/l00_record_iteration.h"
 
-typedef struct Type1 Type1;
 typedef struct Type2 Type2;
 typedef struct Type3 Type3;
 
-struct Type1 {
-    u8 pad[0x1C];
-    HashTable *f1C;
-};
-
 struct Type2 {
-    Type1 *f0;
+    PalMenuPacketContext *f0;
     Type3 *f4;
     HashTable *f8;
 };
@@ -29,7 +23,7 @@ extern s32 func_L00_004FAFC0(s32, s32, const char *, s32);
 extern void func_L00_00507F38(void *, void *);
 
 // Flushes expired sessions from the cache with automatic table shrinking disabled.
-void func_L00_00507FF0(Type1 *arg0, s32 arg1)
+void func_L00_00507FF0(PalMenuPacketContext *arg0, s32 arg1)
 {
     Type2 context;
     u64 lowerLoad;
