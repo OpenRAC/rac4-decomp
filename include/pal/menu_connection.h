@@ -10,6 +10,7 @@ struct PalConnectionRequest {
 };
 
 typedef struct PalMenuConnection PalMenuConnection;
+typedef struct PalMenuConnectionState PalMenuConnectionState;
 typedef struct {
     u8 pad00[8];
     void (*f08)(PalMenuConnection *connection);
@@ -33,10 +34,13 @@ struct PalMenuConnection {
     PalConnectionRequest *f10;
     PalConnectionRequest *f14;
     s32 f18;
-    u8 pad1C[0x10];
+    s32 f1C;
+    u8 pad20[0x0C];
     u32 f2C;
     s32 f30;
-    u8 pad34[0x7C];
+    u8 pad34[0x20];
+    PalMenuConnectionState *state;
+    u8 pad58[0x58];
     PalMenuSession *fB0;
     u8 padB4[0x28];
     void *fDC;
