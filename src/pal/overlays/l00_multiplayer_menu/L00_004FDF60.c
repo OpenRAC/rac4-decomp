@@ -149,3 +149,19 @@ void *func_L00_004FB258(s32 type)
     }
     return NULL;
 }
+
+extern s32 D_00498EB0;
+extern PalMenuConnectionMethods D_00466A70;
+extern PalMenuConnectionMethods *func_L00_004FBE18(void);
+extern s32 func_L00_004FB410(void *object);
+
+PalMenuConnectionMethods *func_L00_004FB2B8(void)
+{
+    if (D_00498EB0 != 0) {
+        D_00498EB0 = 0;
+        D_00466A70 = *func_L00_004FBE18();
+        D_00466A70.f14 = func_L00_004FB410;
+        D_00466A70.f4C = func_L00_004FB258;
+    }
+    return &D_00466A70;
+}

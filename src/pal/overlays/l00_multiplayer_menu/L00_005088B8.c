@@ -41,7 +41,7 @@ void *func_L00_00508888(s32 type)
     return NULL;
 }
 
-s32 func_L00_00508A10(void)
+s64 func_L00_00508A10(void)
 {
     return 0x1C20;
 }

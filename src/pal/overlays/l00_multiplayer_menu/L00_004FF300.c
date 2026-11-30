@@ -141,3 +141,78 @@ void func_L00_004FF798(MenuResources *obj)
     }
     func_L00_004FB228(obj);
 }
+
+extern void func_L00_004F89C8(s32 group, s32 code, s32 reason, const char *file, s32 line);
+extern s32 func_L00_004FF9A8(PalMenuConnection *connection, s32 mode);
+extern void *func_L00_00508260(void);
+extern void *func_0011A518(void *dest, s32 value, u32 size);
+extern void *func_L00_0051AC40(void);
+extern void func_L00_0051ACB8(void *object);
+extern s32 func_L00_00500EF8(PalMenuConnection *connection);
+extern const char D_L00_004AC9D8[];
+
+PalMenuConnection *func_L00_004FFAE0(PalMenuPacketContext *packet)
+{
+    PalMenuPacketRegistry *registry = func_L00_00508260();
+    MenuEntryArray *entries = registry->f0;
+    PalMenuConnection *connection;
+
+    if (packet == NULL) {
+        func_L00_004F89C8(0x14, 0xBA, 0xC3, NULL, 0);
+        return NULL;
+    }
+    if (packet->methods == NULL) {
+        func_L00_004F89C8(0x14, 0xBA, 0xE4, NULL, 0);
+        return NULL;
+    }
+    connection = func_L00_004FB1D8(sizeof(*connection));
+    if (connection == NULL) {
+        goto allocation_failed;
+    }
+
+    func_0011A518(connection, 0, sizeof(*connection));
+    if (packet->fA0 != NULL) {
+        func_L00_004FAFF0(&packet->fA0->f6C, 1, 0xD, D_L00_004AC9D8, 0x121);
+        connection->f84 = packet->fA0;
+    } else {
+        connection->f84 = NULL;
+    }
+    connection->f8C = packet->fB4;
+    connection->f90 = packet->fB8;
+    connection->fB4 = packet->fAC;
+    connection->fB8 = packet->fA8;
+    connection->fBC = packet->fB0;
+    func_L00_004FAFF0(&packet->f78, 1, 0xC, D_L00_004AC9D8, 0x12C);
+    connection->fDC = packet;
+    connection->fE8 = 0;
+    connection->methods = packet->methods;
+    if ((connection->f128 = func_L00_0051AC40()) == NULL) {
+        goto clean_connection;
+    }
+    if (connection->methods->f04(connection) != 0) {
+        goto initialized;
+    }
+
+clean_connection:
+    if (connection->f128 != NULL) {
+        func_L00_0051ACB8(connection->f128);
+    }
+    func_L00_005009A8(packet);
+    func_L00_004FB228(connection);
+    goto allocation_failed;
+
+initialized:
+    connection->fFC = 1;
+    connection->f24 = packet->methods->f10 != func_L00_00500EF8;
+    connection->f100 = packet->f08;
+    connection->f114 = connection->fDC->f118;
+    connection->f110 = connection->fDC->f114;
+    connection->f88 = 0;
+    func_L00_004FF9A8(connection, 1);
+    func_L00_0051B248(entries, connection, &connection->fF0);
+    return connection;
+
+allocation_failed:
+    func_L00_004F89C8(0x14, 0xBA, 0x21, NULL, 0);
+    return NULL;
+}
