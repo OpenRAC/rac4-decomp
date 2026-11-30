@@ -11194,3 +11194,5 @@ func_L00_005011E0	src/pal/overlays/l00_multiplayer_menu/L00_00501168.c	match	fun
 func_L00_005011E8	src/pal/overlays/l00_multiplayer_menu/L00_00501168.c	match	func_L00_005011E8	level_00:.text:005011E8:8	100.00
 func_L00_00501208	src/pal/overlays/l00_multiplayer_menu/L00_00501168.c	match	func_L00_00501208	level_00:.text:00501208:32	100.00
 func_L00_005212C8	src/pal/overlays/l00_multiplayer_menu/L00_005212C8.c	match	func_L00_005212C8	level_00:.text:005212C8:52	100.00
+func_L00_004FE230	src/pal/overlays/l00_multiplayer_menu/L00_00501168.c	match	func_L00_004FE230	level_00:.text:004FE230:16	100.00
+func_L00_00501048	src/pal/overlays/l00_multiplayer_menu/L00_00501168.c	match	func_L00_00501048	level_00:.text:00501048:284	100.00
