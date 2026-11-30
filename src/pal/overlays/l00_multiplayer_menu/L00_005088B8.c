@@ -1,4 +1,5 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
+#include "menu_entry_array.h"
 #include "pal/l00_hash_table.h"
 #include "pal/menu_connection.h"
 
@@ -19,11 +20,6 @@ PalMenuConnectionMethods *func_L00_005088B8(void)
     }
     return &D_00466C40;
 }
-
-typedef struct {
-    s32 count;
-    void **entries;
-} MenuEntryArray;
 
 extern void func_L00_00508740(void *array);
 
@@ -55,7 +51,7 @@ PalMenuConnectionMethods *func_L00_00508A18(void)
     return &D_00499DD0;
 }
 
-void func_L00_00508780(MenuEntryArray *array, void (*release)(void *entry))
+void func_L00_00508780(MenuEntryArray *array, MenuEntryRelease release)
 {
     s32 index;
 
