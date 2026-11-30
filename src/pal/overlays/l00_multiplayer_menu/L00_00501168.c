@@ -1,20 +1,20 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 #include "pal/menu_connection.h"
 
-extern PalMenuRequest *func_L00_005172C0(PalMenuRequest *request);
-extern s32 func_L00_00516DB0(PalMenuRequest *request);
+extern PalConnectionRequest *func_L00_005172C0(PalConnectionRequest *request);
+extern s32 func_L00_00516DB0(PalConnectionRequest *request);
 extern s32 D_00499700[];
 
 extern void *func_L00_005161D8(void);
-extern PalMenuRequest *func_L00_00516C68(void *table);
-extern s32 func_L00_00517148(PalMenuRequest *request, s32 command, s32 option, void *value);
-extern s32 func_L00_00517128(PalMenuRequest *request, s32 command, s32 option, s32 value);
-extern PalMenuRequest *func_L00_00517240(PalMenuRequest *request, PalMenuRequest *head);
+extern PalConnectionRequest *func_L00_00516C68(void *table);
+extern s32 func_L00_00517148(PalConnectionRequest *request, s32 command, s32 option, void *value);
+extern s32 func_L00_00517128(PalConnectionRequest *request, s32 command, s32 option, s32 value);
+extern PalConnectionRequest *func_L00_00517240(PalConnectionRequest *request, PalConnectionRequest *head);
 extern void func_L00_004F89C8(s32, s32, s32, const char *, s32);
 
 s32 func_L00_00501048(PalMenuConnection *connection, s32 attach)
 {
-    PalMenuRequest *request;
+    PalConnectionRequest *request;
 
     if (connection->f14 == NULL) {
         request = func_L00_00516C68(func_L00_005161D8());
@@ -48,10 +48,10 @@ s32 func_L00_00501048(PalMenuConnection *connection, s32 attach)
 
 void func_L00_00501168(PalMenuConnection *connection)
 {
-    PalMenuRequest *request = connection->f14;
+    PalConnectionRequest *request = connection->f14;
     if (request != NULL) {
         if (request == connection->f10) {
-            PalMenuRequest *next = func_L00_005172C0(request);
+            PalConnectionRequest *next = func_L00_005172C0(request);
             if (next != NULL) {
                 connection->f10 = next;
             }
@@ -82,4 +82,48 @@ s32 func_L00_004FE230(PalMenuConnection *connection)
 {
     connection->f2C = 3;
     return 1;
+}
+
+extern s32 func_L00_004FF9A8(PalMenuConnection *connection, s32 arg1);
+
+s32 func_L00_004FFF60(PalMenuConnection *connection)
+{
+    if (!(func_L00_005011E0(connection) & 0x3000) ||
+        (func_L00_005011E0(connection) & 0x4000)) {
+        func_L00_004FF9A8(connection, 0);
+    }
+    return connection->methods->f10(connection);
+}
+
+s32 func_L00_00500060(PalMenuConnection *connection, void *buffer, s32 length)
+{
+    if (connection->f2C & 1) {
+        connection->f18 = 1;
+        func_L00_004F89C8(0x14, 0xD1, 0xCF, NULL, 0);
+        return -1;
+    }
+    return connection->methods->f20(connection, buffer, length);
+}
+
+extern void func_L00_00517340(PalConnectionRequest *request);
+
+/* Replace the pending requests, releasing the lists that the connection no longer uses. */
+void func_L00_004FFEB8(PalMenuConnection *connection, PalConnectionRequest *first, PalConnectionRequest *second)
+{
+    PalConnectionRequest *head;
+    if (connection->f14 != NULL && connection->f10 == connection->f14) {
+        PalConnectionRequest *previous = connection->f10;
+        connection->f10 = previous->next;
+        previous->next = NULL;
+    }
+    head = connection->f0C;
+    if (head != NULL && head != first) {
+        func_L00_00517340(head);
+    }
+    head = connection->f10;
+    if (head != NULL && head != second && connection->f0C != head) {
+        func_L00_00517340(head);
+    }
+    connection->f0C = first;
+    connection->f10 = second;
 }
