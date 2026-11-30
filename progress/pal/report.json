@@ -1,15 +1,15 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 21.983808,
-  "total_code": "5810108",
-  "matched_code": "1226040",
-  "matched_code_percent": 21.101845,
-  "total_functions": 18229,
-  "matched_functions": 10291,
-  "matched_functions_percent": 56.454002,
+  "fuzzy_match_percent": 21.985861,
+  "total_code": "5809820",
+  "matched_code": "1226096",
+  "matched_code_percent": 21.103855,
+  "total_functions": 18230,
+  "matched_functions": 10293,
+  "matched_functions_percent": 56.461876,
   "complete_code": "634988",
-  "complete_code_percent": 10.929022,
+  "complete_code_percent": 10.929564,
   "total_units": 5385,
   "complete_units": 5327
  },
@@ -137,13 +137,13 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 17.022016,
-    "total_code": "3607924",
-    "matched_code": "591052",
-    "matched_code_percent": 16.382052,
-    "total_functions": 9277,
-    "matched_functions": 4932,
-    "matched_functions_percent": 53.163738,
+    "fuzzy_match_percent": 17.024927,
+    "total_code": "3607636",
+    "matched_code": "591108",
+    "matched_code_percent": 16.384912,
+    "total_functions": 9278,
+    "matched_functions": 4934,
+    "matched_functions_percent": 53.179565,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 15,
@@ -171,13 +171,13 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 22.855126,
-    "total_code": "1599296",
-    "matched_code": "351552",
-    "matched_code_percent": 21.981672,
-    "total_functions": 4188,
-    "matched_functions": 2537,
-    "matched_functions_percent": 60.577841,
+    "fuzzy_match_percent": 22.862745,
+    "total_code": "1599008",
+    "matched_code": "351608",
+    "matched_code_percent": 21.989133,
+    "total_functions": 4189,
+    "matched_functions": 2539,
+    "matched_functions_percent": 60.611124,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 14,
@@ -188,13 +188,13 @@
    "id": "level_00",
    "name": "Level 00: Multiplayer Menu",
    "measures": {
-    "fuzzy_match_percent": 31.366214,
-    "total_code": "943152",
-    "matched_code": "284260",
-    "matched_code_percent": 30.139362,
-    "total_functions": 2929,
-    "matched_functions": 1946,
-    "matched_functions_percent": 66.439058,
+    "fuzzy_match_percent": 31.381734,
+    "total_code": "942864",
+    "matched_code": "284316",
+    "matched_code_percent": 30.154508,
+    "total_functions": 2930,
+    "matched_functions": 1948,
+    "matched_functions_percent": 66.484642,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -266444,13 +266444,13 @@
   {
    "name": "Level 00: Multiplayer Menu",
    "measures": {
-    "fuzzy_match_percent": 31.366214,
-    "total_code": "943152",
-    "matched_code": "284260",
-    "matched_code_percent": 30.139362,
-    "total_functions": 2929,
-    "matched_functions": 1946,
-    "matched_functions_percent": 66.439058,
+    "fuzzy_match_percent": 31.381734,
+    "total_code": "942864",
+    "matched_code": "284316",
+    "matched_code_percent": 30.154508,
+    "total_functions": 2930,
+    "matched_functions": 1948,
+    "matched_functions_percent": 66.484642,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -277538,7 +277538,7 @@
     },
     {
      "name": "func_L00_0055C2A8",
-     "size": "528",
+     "size": "40",
      "fuzzy_match_percent": 0.0,
      "address": "446120",
      "metadata": {
@@ -277546,9 +277546,18 @@
      }
     },
     {
-     "name": "func_L00_0055C4B8",
-     "size": "44",
+     "name": "func_L00_0055C2D0",
+     "size": "488",
      "fuzzy_match_percent": 0.0,
+     "address": "446160",
+     "metadata": {
+      "virtual_address": "5620432"
+     }
+    },
+    {
+     "name": "func_L00_0055C4B8",
+     "size": "28",
+     "fuzzy_match_percent": 100.0,
      "address": "446648",
      "metadata": {
       "virtual_address": "5620920"
@@ -277556,7 +277565,7 @@
     },
     {
      "name": "func_L00_0055C4E8",
-     "size": "100",
+     "size": "92",
      "fuzzy_match_percent": 0.0,
      "address": "446696",
      "metadata": {
@@ -277565,7 +277574,7 @@
     },
     {
      "name": "func_L00_0055C550",
-     "size": "560",
+     "size": "72",
      "fuzzy_match_percent": 0.0,
      "address": "446800",
      "metadata": {
@@ -277573,9 +277582,18 @@
      }
     },
     {
-     "name": "func_L00_0055C780",
-     "size": "44",
+     "name": "func_L00_0055C598",
+     "size": "488",
      "fuzzy_match_percent": 0.0,
+     "address": "446872",
+     "metadata": {
+      "virtual_address": "5621144"
+     }
+    },
+    {
+     "name": "func_L00_0055C780",
+     "size": "28",
+     "fuzzy_match_percent": 100.0,
      "address": "447360",
      "metadata": {
       "virtual_address": "5621632"
@@ -277583,7 +277601,7 @@
     },
     {
      "name": "func_L00_0055C7B0",
-     "size": "100",
+     "size": "92",
      "fuzzy_match_percent": 0.0,
      "address": "447408",
      "metadata": {
@@ -277592,7 +277610,7 @@
     },
     {
      "name": "func_L00_0055C818",
-     "size": "80",
+     "size": "72",
      "fuzzy_match_percent": 0.0,
      "address": "447512",
      "metadata": {
@@ -277606,15 +277624,6 @@
      "address": "448832",
      "metadata": {
       "virtual_address": "5623104"
-     }
-    },
-    {
-     "name": "func_L00_0055CDD8",
-     "size": "232",
-     "fuzzy_match_percent": 0.0,
-     "address": "448984",
-     "metadata": {
-      "virtual_address": "5623256"
      }
     },
     {
