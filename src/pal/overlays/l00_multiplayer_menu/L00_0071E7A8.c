@@ -1,0 +1,95 @@
+#include "common.h"
+
+typedef struct VTable {
+    u8 _p0[0x18];
+    s32 (*f18)(void *, s32);
+    u8 _p1C[0xCC];
+    void (*fE8)(void *, void *);
+    u8 _pEC[0x8];
+    void *(*fF4)(void *);
+} VTable;
+
+typedef struct Item {
+    u8 _p0[0x58];
+    VTable *vt;
+    u8 _p5C[0x228];
+    u8 x284[0xD8];
+    u8 x35C;
+} Item;
+
+typedef struct Self {
+    u8 _p0[0xB4];
+    Item *xB4;
+    u8 _pB8[0x178];
+    s32 x230;
+    u8 _p234[0x34];
+    Item *x268;
+    u8 _p26C[0x10];
+    s32 x27C;
+    u8 _p280[4];
+    u8 x284;
+    u8 _p285[3];
+    void *x288;
+    u8 x28C[0xD4];
+    u8 x360;
+} Self;
+
+typedef struct Ctx {
+    u8 _p0[0x118];
+    s32 x118;
+} Ctx;
+
+extern Ctx *D_00220DD4;
+extern s32 D_001719D0[];
+
+extern char *func_0011A9EC(void *, void *);
+extern void func_L00_0071EB30(Self *);
+extern s32 func_L00_0071F3B8(Self *, s32);
+extern void func_L00_00757F58(s32, s32, s32, s32, s32);
+
+s32 func_L00_0071E7A8(Self *self, s32 msg)
+{
+    s32 r;
+    s32 m;
+    Item *it;
+    u8 *p;
+
+    if (self->x284 != 0) {
+        func_L00_0071EB30(self);
+        self->x284 = 0;
+    }
+    func_L00_00757F58(1, 0, 0x190, 0, 0x82);
+    if (self->x230 == 2) {
+        it = self->x268;
+        r = it->vt->f18(it, msg);
+        if (self->x268->x35C != 0 || (r != 0 && msg != 1 && msg != 2 && msg != 3 && msg != 4)) {
+            p = self->x28C;
+            func_0011A9EC(p, self->x268->x284);
+            self->xB4->vt->fE8(self->xB4, p);
+            func_L00_0071EB30(self);
+        }
+        if (r != 0) {
+            return 1;
+        }
+    }
+    if (func_L00_0071F3B8(self, msg) != 0) {
+        return 1;
+    }
+    if (self->x360 != 0 && D_001719D0[0] != 2) {
+        *(s32 *)((u8 *)self + 0x27C) = 4;
+        D_00220DD4->x118 = 0x2A;
+        return 1;
+    }
+    if ((msg == 7 && self->x230 == 3) || msg == 5) {
+        *(s32 *)((u8 *)self + 0x27C) = 2;
+        D_00220DD4->x118 = 0x2A;
+        return 1;
+    }
+    if ((u32)(msg - 6) < 2) {
+        self->x27C = 1;
+        func_0011A9EC(self->x288, self->xB4->vt->fF4(self->xB4));
+        D_00220DD4->x118 = 0x2A;
+        return 1;
+    }
+    return 0;
+}
