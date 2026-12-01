@@ -6,13 +6,13 @@ typedef struct {
 
 extern Blk D_003DD338;
 extern Blk D_003DD4C8;
-extern void func_0015BA30(s32, Blk *);
+extern s32 func_0015BA30(s32, Blk *);
 
-void func_L00_00777490(s32 arg0, s32 which, Blk *src) {
+s32 func_L00_00777490(s32 arg0, s32 which, Blk *src) {
     if (which == 0) {
         D_003DD338 = *src;
     } else {
         D_003DD4C8 = *src;
     }
-    func_0015BA30(which, src);
+    return func_0015BA30(which, src);
 }
