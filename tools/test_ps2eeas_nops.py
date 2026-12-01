@@ -204,6 +204,28 @@ class DivPaddingTests(unittest.TestCase):
         self.assertIn("\taddu $8,$9,$10\n\taddu $8,$9,$10\n\tdiv.s", transformed)  # 2 after: 0
         self.assertIn("2 DIV op(s)", log)
 
+    def test_padding_counts_the_nops_already_inserted(self):
+        # ps2eeas: label, div.s, div.s -> `nop nop div.s div.s`, never a nop before the second.
+        source = """\t.ent func_00500000
+func_00500000:
+\t.set reorder
+\taddu $8,$9,$10
+$L1:
+\tdiv.s $f0,$f1,$f2
+\tdiv.s $f0,$f1,$f2
+\t.set noreorder
+\tjr $ra
+\tnop
+\t.end func_00500000
+"""
+        code = words(ADDU, DIVS, DIVS, 0x03E00008, 0)
+        transformed, log = self.transform(
+            source, [(".text", code)],
+            [("func_00500000", ".text", 0, len(code)), ("$L1", ".text", 4, 0, 0)], ["--div"])
+        self.assertIn("$L1:\n\t.set\tnoreorder\n\tnop\n\tnop\n\t.set\treorder\n"
+                      "\tdiv.s $f0,$f1,$f2\n\tdiv.s", transformed)
+        self.assertIn("1 DIV op(s)", log)
+
     def test_div_rule_is_opt_in(self):
         transformed, log = self.div_transform([])
         self.assertEqual(transformed, DIV_SOURCE)

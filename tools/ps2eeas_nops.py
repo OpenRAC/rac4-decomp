@@ -188,8 +188,12 @@ def div_padding(start, size, text, labels):
     entry included) or the end of a B-type branch's delay slot (b, beq..., bal, bc1*, the
     likely forms; not j, jr, jal or jalr). An op k = 0 or 1 instructions after the nearest
     barrier gets DIV_GAP - k nops; one in a delay slot gets none (ps2eeas only warns).
-    LABELS holds the label addresses of the first-pass object (assembled with -L)."""
-    out = []
+    LABELS holds the label addresses of the first-pass object (assembled with -L).
+
+    ps2eeas counts the nops it has just inserted: retail has `nop nop div.s div.s` 20 times
+    and `nop nop div.s nop div.s` never, so nops added before an earlier op between the
+    barrier and this one count as instructions."""
+    out, added = [], {}
     for addr in range(start, start + size, 4):
         if decode(text, addr).getOpcodeName() not in DIV_OPS:
             continue
@@ -209,7 +213,14 @@ def div_padding(start, size, text, labels):
             if branch >= start and decode(text, branch).isBranch():
                 k = dist
                 break
-        out.append((addr, 0 if k is None else DIV_GAP - k))
+        need = 0
+        if k is not None:
+            barrier = addr - 4 * k          # first instruction after the barrier
+            k += sum(n for a, n in added.items() if barrier <= a < addr)
+            need = max(0, DIV_GAP - k)
+        if need:
+            added[addr] = need
+        out.append((addr, need))
     return out
 
 
