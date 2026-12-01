@@ -1,4 +1,4 @@
-/* Not matching yet: BYTES 21/240 (tools/try_func.py func_L00_00775778 --diff). Not part of the build. */
+/* Not matching yet: BYTES 14/240 (tools/try_func.py func_L00_00775778 --diff). Not part of the build. */
 #include "common.h"
 
 typedef struct Type1 Type1;
@@ -23,15 +23,13 @@ static inline u32 align_up(u32 v, u32 a) {
 }
 
 void *func_L00_00775778(Type1 *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    u32 a;
-    s32 size;
-
+    u32 a; s32 size, size2;
     a = align_up((u32)arg0 + 0x34, 4);
     size = func_L00_007755B0(a, arg2);
     arg0->f8 = (s32)func_L00_007755C0((Type1 *)func_15DB80(0x10, a), size, arg2);
     a = align_up(a + size, 4);
-    size = func_L00_007755B0(a, arg3);
-    arg0->f20 = (s32)func_L00_007755C0((Type1 *)func_15DB80(0x10, a), size, arg3);
+    size2 = func_L00_007755B0(a, arg3);
+    arg0->f20 = (s32)func_L00_007755C0((Type1 *)func_15DB80(0x10, a), size2, arg3);
     func_L00_00775868(arg0);
     return arg0;
 }
