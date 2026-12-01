@@ -359,6 +359,10 @@ def move_sites(lines, start, end):
             continue        # a label reached by fallthrough: the read after it still counts, as in scan()
         if stripped.startswith((".stabn", ".stabs", ".stabd")):
             continue        # -g's line notes emit no instruction
+        if stripped.startswith((".p2align", ".align")):
+            # A loop label's alignment. When it pads, the object has no adjacent pair there and
+            # the source/object counts disagree, so the tool still refuses rather than guess.
+            continue
         m = INSN_LINE.match(stripped)
         if not m or stripped.startswith("."):
             pending = None

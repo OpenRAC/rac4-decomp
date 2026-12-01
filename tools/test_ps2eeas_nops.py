@@ -159,6 +159,24 @@ func_00300000:
         self.assertIn("padded 0 short loop(s), 0 FP compare(s), 0 mtc1 use(s)", log)
 
 
+    def test_loop_alignment_does_not_hide_an_mtc1_hazard(self):
+        source = """\t.ent func_00300000
+func_00300000:
+\t.set reorder
+\tmtc1 $4,$f0
+\t.p2align 3
+$Lloop:
+\tadd.s $f2,$f0,$f4
+\tjr $ra
+\tnop
+\t.end func_00300000
+"""
+        code = words(0x44840000, 0x46040080, 0x03E00008, 0)
+        _, log = self.transform(source, [(".text", code)],
+                                [("func_00300000", ".text", 0, len(code))])
+        self.assertIn("1 mtc1 use(s)", log)
+
+
 DIV_SOURCE = """\t.ent func_00400000
 func_00400000:
 \t.set reorder
