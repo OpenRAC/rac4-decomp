@@ -83,7 +83,8 @@ class PalMappedCallTests(unittest.TestCase):
         self.assertEqual(len(wrong.mismatches), 1)
 
     def test_distinct_pal_data_symbol_resolves_to_its_retail_address(self):
-        self.assertEqual(pal_audit.PalChecker.named_address("D_00221818__pal"), 0x00221818)
+        checker = pal_audit.PalChecker([], catalogue=[], gp=0x2259FF)
+        self.assertEqual(checker.named_address("D_00221818__pal"), 0x00221818)
 
 
 def shared_marker_object(*, split=True, wrong_callee=False, marker=MARKER):

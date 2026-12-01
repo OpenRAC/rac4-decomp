@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 *D_L01_003660F8[];
+#include "pal/player_slots.h"
 extern void func_00474368(void *, s32, s32);
 
 /* Find a linked player state that requires changing the object's state to five. */
@@ -12,7 +12,7 @@ s32 func_L01_0044B218(u8 *object) {
         return 1;
     }
     /* The loop's last read-ahead stays in the overlay's mapped table storage. */
-    for (i = 0, player = D_L01_003660F8[0]; i < 10; player = D_L01_003660F8[++i]) {
+    for (i = 0, player = D_003660F8[0]; i < PAL_PLAYER_SLOT_COUNT; player = D_003660F8[++i]) {
         if (player != 0 && *(u8 **)(player + 0x2EC) == object &&
             *(s32 *)(player + 0x2F0) >= 3) {
             func_00474368(object, 5, -1);

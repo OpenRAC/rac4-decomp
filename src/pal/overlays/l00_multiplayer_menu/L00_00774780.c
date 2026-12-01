@@ -1,4 +1,4 @@
-#include "common.h"
+#include "request_status.h"
 #include "pal/global_002234A4.h"
 #include "pal/profile_001721E0.h"
 
@@ -20,8 +20,6 @@ typedef struct {
 extern char *func_0011A9EC(void *, void *);
 extern u64 func_0012E370(void);
 extern u64 func_0012FEB0(u64, u64);
-extern void func_0015B548(s32 value);
-extern s32 func_0015B558(void);
 extern s32 func_01ED6E48(void *, void *, s32);
 extern void func_0015D200(void);
 extern u16 D_002218C8[];

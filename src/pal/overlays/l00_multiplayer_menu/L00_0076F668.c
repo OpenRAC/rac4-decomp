@@ -1,4 +1,4 @@
-#include "common.h"
+#include "request_status.h"
 #include "pal/global_002234A4.h"
 
 typedef struct {
@@ -37,8 +37,6 @@ u64 func_0012E370(void);
 u64 func_0012FEB0(u64, u64);
 void func_0015CE68(void);
 void func_0015CEE0(void);
-void func_0015B548(s32);
-s32 func_0015B558(void);
 s32 func_01ED4B98(u8 *, s32, s32);
 s32 func_01ED4C18(u8 *, s32, s32);
 

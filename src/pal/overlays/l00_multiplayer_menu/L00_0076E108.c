@@ -1,4 +1,4 @@
-#include "common.h"
+#include "request_status.h"
 #include "pal/global_002234A4.h"
 #include "pal/profile_001721E0.h"
 
@@ -29,8 +29,6 @@ void func_0011A9EC(void *, void *);
 s32 func_0012E370(void);
 long func_0012FEB0(s32, long);
 s32 func_01ED4D18(void *, void *, s32);
-void func_0015B558(s32);
-s32 func_0015B568(void);
 void func_0015A080(void);
 s32 func_L00_00779A28(Ctx *c, s32 a);
 s32 func_L00_0076F668(u8 *p);
@@ -52,11 +50,11 @@ s32 func_L00_0076E108(u8 *arg0, s32 arg1) {
     arg0[0xC0] = 1;
     c->x0 = 1;
     c->x8 = func_0012FEB0(func_0012E370(), 0x24000);
-    func_0015B558(func_01ED4D18(&r, D_0015CF80, 0));
+    func_0015B548(func_01ED4D18(&r, D_0015CF80, 0));
     g = (u8 *)&D_001721E0;
     ok = 1;
     while (arg0[0xC0] != 0) {
-        if (func_0015B568() != 0 || *(s32 *)(g + 0x2C4) != 0) {
+        if (func_0015B558() != 0 || *(s32 *)(g + 0x2C4) != 0) {
             c->x10 = 0x1A;
             if (c->x14 == 0) {
                 c->x14 = 0x1A;

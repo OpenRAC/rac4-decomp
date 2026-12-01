@@ -1,4 +1,4 @@
-#include "common.h"
+#include "request_status.h"
 #include "pal/global_002234A4.h"
 
 typedef struct Ctx {
@@ -24,8 +24,6 @@ extern s32 func_0012E370(void);
 extern s64 func_0012FEB0(s32, s64);
 extern void func_0015CE18(void);
 extern s32 func_01ED5118(void *, void *, s32);
-extern void func_0015B558(s32);
-extern s32 func_0015B568(void);
 
 // menu request
 s32 func_L00_007704F8(u8 *obj, s32 mode, s32 arg2) {
@@ -47,8 +45,8 @@ s32 func_L00_007704F8(u8 *obj, s32 mode, s32 arg2) {
         req.x38 = mode;
         obj[0x500] = ok;
         *(s32 *)(obj + 0x504) = func_0012FEB0(func_0012E370(), 0x24000);
-        func_0015B558(func_01ED5118(&req, func_0015CE18, 0));
-        if (func_0015B568() != 0) {
+        func_0015B548(func_01ED5118(&req, func_0015CE18, 0));
+        if (func_0015B558() != 0) {
             ok = 0;
         }
     }

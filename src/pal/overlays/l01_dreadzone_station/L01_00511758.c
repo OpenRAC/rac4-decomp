@@ -3,7 +3,7 @@
 typedef int u128 __attribute__((mode(TI)));
 typedef struct Obj { char pad[0xBC]; s16 fBC; } Obj;
 extern u8 D_00242440[];
-extern u8 *D_003660F8[];
+#include "pal/player_slots.h"
 extern void func_L01_00511A58(s32 arg0, void *arg1);
 
 // Picks the target object for arg1, then copies a 16-byte value into arg0.

@@ -27,7 +27,7 @@ import elf_layout
 import level_catalogue
 import levels
 import match_map
-from layout import PAL_SUFFIX, pal_catalogue_name
+from layout import PAL_SUFFIX, _rows, pal_catalogue_name
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -47,9 +47,9 @@ def object_path(row):
 class PalChecker(audit_relocs.Checker):
     """Use the existing relocation checker with PAL native placements."""
 
-    @staticmethod
-    def named_address(name):
-        return audit_relocs.name_addr(name.removesuffix(PAL_SUFFIX))
+    def named_address(self, name):
+        base = re.sub(r"(?:__gp|__lui|_)$", "", name).removesuffix(PAL_SUFFIX)
+        return self.data_places.get((self.caller_program, base), audit_relocs.name_addr(base))
 
     def __init__(self, rows, catalogue=None, gp=None):
         levels.select("pal")
@@ -78,6 +78,10 @@ class PalChecker(audit_relocs.Checker):
                               for row in matched for program, _, address, _ in row["places"]}
         self.mapped_names = {row["name"]: row["names"] for row in matched}
         self.caller_program = None
+        self.data_places = {
+            (program, name): int(address, 16)
+            for program, name, address in _rows(ROOT / "config/pal/data_symbols.tsv")
+        }
         self.sections_cache = {}
         self.alias, self.lib_syms = {}, {}
         self.mismatches, self.unresolved, self.checked = [], [], 0

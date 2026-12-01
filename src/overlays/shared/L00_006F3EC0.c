@@ -2,7 +2,6 @@
 
 extern void *func_006A9160(s32);
 extern void func_L00_00670708();
-s32 D_002206C4 = 0;
 extern s32 D_00222308;
 extern s32 D_0021DD9C;
 

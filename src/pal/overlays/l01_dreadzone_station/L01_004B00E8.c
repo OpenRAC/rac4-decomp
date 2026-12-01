@@ -4,7 +4,7 @@
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
 extern s32 D_0021DE40;
-extern u8 *D_003660F8[10];
+#include "pal/player_slots.h"
 
 // The opposite of func_L01_004B0068: 0 for the first 50 frames, 1 as soon as one of the 10
 // players of D_003660F8 has +0x2E20 below its highest value kept in vars+0x6C, otherwise 0.

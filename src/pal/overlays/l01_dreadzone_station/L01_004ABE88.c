@@ -7,7 +7,7 @@ typedef struct {
     s32 timer;
 } Vars;
 
-extern u8 *D_003660F8[10];
+#include "pal/player_slots.h"
 extern s32 D_0021DE98;
 extern s32 D_0021EC58;
 extern u8 D_003BC150[];

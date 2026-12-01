@@ -1,4 +1,4 @@
-#include "common.h"
+#include "request_status.h"
 
 #include "pal/global_002234A4.h"
 
@@ -18,7 +18,6 @@ extern u16 D_00221A18[];
 extern void func_0015D4A8(void);
 extern char *func_0011A9EC(char *, char *);
 extern s32 func_01ED7AF0(void *, void (*callback)(void), s32);
-extern void func_0015B548(s32);
 
 static inline void prepare_request(Request *request)
 {

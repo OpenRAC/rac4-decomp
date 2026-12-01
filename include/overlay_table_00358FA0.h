@@ -38,4 +38,8 @@ typedef char ActorTableEntrySizeCheck[(sizeof(ActorEntry) == 0x340) ? 1 : -1];
 
 extern ActorEntry D_00358FA0[ACTOR_TABLE_CAPACITY];
 
+/* SN GCC emits the retail gp accesses for a small-data definition in each
+ * translation unit. The weak definitions share one counter at link time. */
+s32 D_002206C4 __attribute__((weak)) = 0;
+
 #endif

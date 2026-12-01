@@ -1,0 +1,3 @@
+# Shared C data symbols with a different address in the selected PAL program.
+# program	symbol	PAL address
+level_00	D_002206C4	00220774

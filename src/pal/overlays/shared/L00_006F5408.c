@@ -1,6 +1,5 @@
 #include "overlay_table_00358FA0.h"
 
-s32 D_00220774 = 0;
 extern s32 D_L00_0035D0A8[7];
 extern void func_00453E20(void *, s32, s32);
 
@@ -9,7 +8,7 @@ void func_L00_006F5408(void) {
     ActorEntry *entry;
     s32 i;
 
-    D_00220774 = 0;
+    D_002206C4 = 0;
     func_00453E20(D_00358FA0, 0, sizeof(D_00358FA0));
     entry = D_00358FA0;
     do {
