@@ -7,7 +7,7 @@ GNU as this build uses, and ps2eeas inserts nops GNU as does not.
 core_text was assembled by the same GNU as the build runs (the compiler
 driver's ee/bin/as.exe), so this runs on src/game/ objects, plus
 989snd.o, whose retail code has ps2eeas's short-loop padding on loops
-with calls (func_0012E688, func_0012EC60). Three rules:
+with calls (func_0012E688, func_0012EC60). Four rules (the fourth opt-in):
 
 1. Short loops (the R5900 short-loop erratum). Every backward branch
    whose loop -- the target through the branch itself -- is shorter than
@@ -46,9 +46,26 @@ with calls (func_0012E688, func_0012EC60). Three rules:
    retail code is hand-written noreorder assembly (every mtc1 there is
    directly followed by its reader), even where our C reproduces it.
 
-ps2eeas itself cannot be used here: it recurses without end on some of
-the retail stubs that INCLUDE_ASM feeds it, and it has no -G small-data
-expansion (docs/DECOMP_PROGRESS.md).
+4. DIV ops after a label or a branch (with --div only: files marked
+   `@divpad`, see tools/cc.sh). For the R5900 divide-unit erratum ps2eeas
+   pads `div.s`, `sqrt.s`, `rsqrt.s`, `vdiv`, `vsqrt` and `vrsqrt` (not the
+   integer divides) that sit 0 or 1 instruction after a "possible branch
+   destination" -- any label, a function's entry included -- or after the
+   delay slot of a B-type branch (b, beq..., bal, bc1*, the likely forms;
+   not j, jr, jal, jalr), with 2 - that distance nops. Measured on ps2eeas
+   1.9.25 with -Wdivbug-on, which reports each pad (there is no option to
+   turn it off or on). Retail's labels there are mostly -g's line labels
+   ($LM<n>:), so a div.s that starts a source line got two nops; @divpad
+   compiles with -g and tools/ps2eeas_stabs.py drops the stabs but keeps
+   the labels. Not every retail object has these nops (func_L00_00590698
+   starts with a bare div.s, func_004A9CE0's C matches without them), hence
+   opt-in per file. The labels are read from IN.o, which cc.sh assembles
+   with -L to keep them.
+
+ps2eeas itself cannot be used here: it has no -G small-data expansion
+(docs/DECOMP_PROGRESS.md). Its "recursion without end" is probably a stack
+overflow: its PE header reserves only 1 MiB of stack, and a copy with a larger
+reserve assembles the inputs that crashed it under Wine.
 
 Two passes, so that nothing is guessed about macro expansion or delay
 slots: IN.o is IN.s assembled. Everything is measured in it, per compiled
@@ -56,7 +73,7 @@ function (the INCLUDE_ASM stubs are retail's bytes and already padded),
 and the nops go into IN.s before the matching branch. A loop's span
 counts the FP nops inserted inside it.
 
-usage: python tools/ps2eeas_nops.py IN.s IN.o OUT.s
+usage: python tools/ps2eeas_nops.py IN.s IN.o OUT.s [--div]
 """
 import re
 import sys
@@ -158,6 +175,70 @@ def scan(start, size, text):
 
 
 INSN_LINE = re.compile(r"^\s*([a-z][a-z0-9.]*)\s*(.*?)\s*(#.*)?$")
+
+# Rule 4: the ops ps2eeas pads for the R5900 divide-unit erratum (measured: not div/divu/div1,
+# mult, mul.s or madd.s).
+DIV_OPS = ("div.s", "sqrt.s", "rsqrt.s", "vdiv", "vsqrt", "vrsqrt")
+DIV_GAP = 2     # ps2eeas wants this many instructions between a barrier and a DIV op
+
+
+def div_padding(start, size, text, labels):
+    """[(address, nops)] for every DIV op of one function, in order: the nops ps2eeas puts
+    before it. A barrier is any label (a "possible branch destination", the function's own
+    entry included) or the end of a B-type branch's delay slot (b, beq..., bal, bc1*, the
+    likely forms; not j, jr, jal or jalr). An op k = 0 or 1 instructions after the nearest
+    barrier gets DIV_GAP - k nops; one in a delay slot gets none (ps2eeas only warns).
+    LABELS holds the label addresses of the first-pass object (assembled with -L)."""
+    out = []
+    for addr in range(start, start + size, 4):
+        if decode(text, addr).getOpcodeName() not in DIV_OPS:
+            continue
+        before = decode(text, addr - 4) if addr - 4 >= start else None
+        if before is not None and (before.isBranch() or before.isJump()):
+            out.append((addr, 0))
+            continue
+        k = None
+        for dist in range(DIV_GAP):
+            here = addr - 4 * dist
+            if here < start:
+                break
+            if here in labels:
+                k = dist
+                break
+            branch = here - 8
+            if branch >= start and decode(text, branch).isBranch():
+                k = dist
+                break
+        out.append((addr, 0 if k is None else DIV_GAP - k))
+    return out
+
+
+def div_sites(lines, start, end):
+    """Source lines of the function's DIV ops, in order (compiled code writes them in
+    reorder mode, one per line)."""
+    sites = []
+    for j in range(start, end):
+        m = INSN_LINE.match(lines[j].strip())
+        if m and not lines[j].strip().startswith(".") and m.group(1) in DIV_OPS:
+            sites.append(j)
+    return sites
+
+
+def object_labels(obj_path):
+    """{section index: set of addresses} of every symbol in an executable section: functions
+    and, when the object was assembled with -L, the compiler's local labels ($L..., and -g's
+    $LM line labels)."""
+    labels = {}
+    with open(obj_path, "rb") as stream:
+        elf = ELFFile(stream)
+        symtab = elf.get_section_by_name(".symtab")
+        for symbol in symtab.iter_symbols() if symtab else ():
+            shndx = symbol["st_shndx"]
+            if not isinstance(shndx, int) or symbol["st_info"]["type"] in ("STT_SECTION", "STT_FILE"):
+                continue
+            if elf.get_section(shndx)["sh_flags"] & 0x4:   # SHF_EXECINSTR
+                labels.setdefault(shndx, set()).add(symbol["st_value"])
+    return labels
 
 
 def gnu_padding(text, start, branch, lines, j):
@@ -265,6 +346,8 @@ def move_sites(lines, start, end):
             continue        # around tools/ps2eeas_lis.py's $at sequences; no instruction
         if stripped.endswith(":") and not stripped.startswith("."):
             continue        # a label reached by fallthrough: the read after it still counts, as in scan()
+        if stripped.startswith((".stabn", ".stabs", ".stabd")):
+            continue        # -g's line notes emit no instruction
         m = INSN_LINE.match(stripped)
         if not m or stripped.startswith("."):
             pending = None
@@ -280,14 +363,16 @@ def move_sites(lines, start, end):
 
 def main() -> None:
     src_path, obj_path, dst_path = sys.argv[1:4]
+    div_rule = "--div" in sys.argv[4:]
     with open(src_path) as source:
         lines = source.readlines()
     with open(obj_path, "rb") as stream:
         funcs = {function.name: function for function in functions(ELFFile(stream)) if function.size}
 
+    labels = object_labels(obj_path)
     inserts = {}  # line index -> number of nops to put before it
     as_words = set()  # branch lines to write as .word (GNU as over-padded them)
-    loops = fps = moves = 0
+    loops = fps = moves = divs = 0
     hand_written = noreorder_ranges()
     i = 0
     while i < len(lines):
@@ -339,6 +424,20 @@ def main() -> None:
         for j in src_moves:
             inserts[j] = inserts.get(j, 0) + 1
             moves += 1
+        if div_rule:
+            obj_divs = div_padding(start, size, text, labels.get(function.section_index, set()))
+            src_divs = div_sites(lines, i, end)
+        else:
+            obj_divs = src_divs = []
+        if len(obj_divs) != len(src_divs):
+            sys.exit(f"ps2eeas_nops: {name}: object has {len(obj_divs)} DIV ops, source has "
+                     f"{len(src_divs)} -- refusing to guess")
+        for (addr, need), j in zip(obj_divs, src_divs):
+            # An mtc1 hazard nop written before the same line already separates it.
+            need -= inserts.get(j, 0)
+            if need > 0:
+                inserts[j] = inserts.get(j, 0) + need
+                divs += 1
         for (target, branch), j in zip(obj_back, src_back):
             span = (branch - target) // 4 + 1 + sum(1 for a in fp_nops if target <= a <= branch)
             gnu = gnu_padding(text, start, branch, lines, j)
@@ -380,7 +479,8 @@ def main() -> None:
     with open(dst_path, "w") as destination:
         destination.writelines(out)
     print(f"ps2eeas_nops: padded {loops} short loop(s), {fps} FP compare(s), "
-          f"{moves} mtc1 use(s), unpadded {len(as_words)} branch(es) {src_path} -> {dst_path}")
+          f"{moves} mtc1 use(s), {divs} DIV op(s), unpadded {len(as_words)} branch(es) "
+          f"{src_path} -> {dst_path}")
 
 
 if __name__ == "__main__":
