@@ -32,3 +32,19 @@ s32 func_L01_005703B8(PointerList *list, const void *item)
     }
     return 0;
 }
+
+typedef void (*PointerListVisitor)(void *item, void *context);
+
+s32 func_L01_00570328(PointerList *list, PointerListVisitor visitor, void *context)
+{
+    s32 i;
+    PointerListVisitor callback;
+
+    if (visitor == NULL)
+        return 0;
+    callback = visitor;
+
+    for (i = 0; i < list->count; i++)
+        callback(list->items[i], context);
+    return 1;
+}
