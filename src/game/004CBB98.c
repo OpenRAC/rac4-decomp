@@ -25,7 +25,7 @@ typedef struct Widgets {
     s32 first, second, third, fourth;
 } Widgets;
 extern Widgets D_003D2738;
-extern void func_00498C98(Resource *);
+extern void func_00498C98(void *);
 extern s32 func_004A1A60(s32 *, s32);
 extern s32 func_00505328(s32, u32);
 extern s32 func_005054F8(s32, u32);

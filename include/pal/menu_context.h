@@ -10,6 +10,10 @@ typedef struct {
     s32 resource;
 } MenuContext;
 
+extern s32 D_L00_002228A8;
+extern s32 D_L00_002228D8;
+extern s32 D_L00_002228E8;
+
 extern s32 D_002218B0__pal;
 extern s32 D_002218B8__pal;
 

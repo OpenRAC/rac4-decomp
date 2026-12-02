@@ -8,7 +8,8 @@ typedef struct {
     u64 c;
 } __attribute__((packed)) Rec24;
 
-void func_00498C98(Rec24 *arg0) {
+void func_00498C98(void *record) {
+    Rec24 *arg0 = record;
     Rec24 *src;
     src = func_004FBF90(*(s32 *)arg0, *(s32 *)((u8 *)arg0 + 4));
     *arg0 = *src;

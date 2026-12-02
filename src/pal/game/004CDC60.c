@@ -1,7 +1,7 @@
 #include "common.h"
 
-extern s32 func_0047DBB0(s32);
-extern s32 func_004CDE78(s32);
+extern u8 func_0047D278(s32);
+extern s32 func_004CCFD8(s32);
 extern s32 D_0030EA50[];
 
 s32 D_00221A14 = 0;
@@ -21,7 +21,7 @@ s32 func_004CDC60(s32 arg0)
 
     if (arg0 < 8) {
         value = 4;
-        if (func_0047DBB0(5) != 0) {
+        if (func_0047D278(5) != 0) {
             value = 5;
         }
         if (D_00221A14 == 0) {
@@ -45,5 +45,5 @@ s32 func_004CDC60(s32 arg0)
         }
         return D_0030EA50[arg0];
     }
-    return func_004CDE78(arg0);
+    return func_004CCFD8(arg0);
 }

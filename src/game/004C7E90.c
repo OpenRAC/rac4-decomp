@@ -27,7 +27,7 @@ typedef struct {
 extern s32 func_0011D920(char *arg0, char *arg1, ...);
 extern s32 func_0045E038(s32);
 extern void func_004979A8(void *, s32, s32);
-extern void func_00498C98(Type2 *arg0);
+extern void func_00498C98(void *);
 extern s32 func_004A1A60(s32 *arg0, s32 arg1);
 extern s32 func_00505238(s32, void *);
 extern void func_00505328(s32, u32);
