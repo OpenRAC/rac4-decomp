@@ -10,3 +10,177 @@ void func_L00_00757590(s32 arg0, s32 arg1) {
     D_00221478 = arg0;
     D_0022147C = arg1;
 }
+
+typedef struct W W;
+typedef struct VT {
+    u8 pad0[0x74];
+    void (*f74)(W *, s32);
+    s32 (*f78)(W *);
+    u8 pad7C[0xA4 - 0x7C];
+    void (*fA4)(W *, s32);
+    s32 (*fA8)(W *);
+    u8 padAC[0xD0 - 0xAC];
+    void (*fD0)(W *, s32);
+    void (*fD4)(W *, s32);
+    s32 (*fD8)(W *);
+    u8 padDC[0xE8 - 0xDC];
+    void (*fE8)(W *, char *);
+    u8 padEC[0xF4 - 0xEC];
+    char *(*fF4)(W *);
+    u8 padF8[0x11C - 0xF8];
+    s32 (*f11C)(W *, s32);
+    f32 (*f120)(W *);
+} VT;
+struct W {
+    u8 pad0[0x58];
+    VT *vt;
+};
+
+typedef struct Self {
+    u8 pad0[0xB0];
+    W *xB0;
+    W *xB4;
+    W *xB8;
+    W *xBC;
+    W *xC0;
+    W *xC4;
+    W *xC8;
+    W *xCC;
+    W *xD0;
+    W *xD4;
+    W *xD8;
+    W *xDC;
+    W *xE0;
+    u8 padE4[0x240 - 0xE4];
+    s32 x240;
+    u8 pad244[0x26C - 0x244];
+    s32 x26C[5];
+} Self;
+
+typedef struct Team {
+    u8 a;
+    u8 b;
+    u8 pad2[2];
+    s32 c;
+} Team;
+
+typedef struct Entry {
+    s32 x0;
+    Team e[3];
+    u8 x1C;
+    char x1D[0x10];
+    char x2D[0x10];
+    u8 x3D;
+    u8 x3E;
+    u8 x3F;
+    u8 x40;
+    u8 pad41[0x160 - 0x41];
+    u8 x160;
+    u8 x161;
+    s16 x162;
+    u8 pad164[0x1E0 - 0x164];
+} Entry;
+
+extern Entry D_003DB030[];
+s32 D_00221480[1] = {0};
+extern char D_00221668[];
+extern char D_00221670[];
+extern s32 D_004ECA40[];
+extern s32 D_004ECA70[];
+
+extern void func_0011A518(void *, s32, s32);
+extern s32 func_0011AB04(char *);
+extern s32 func_L00_00769700(char *, f32, s32, char *);
+extern void func_0011AFC8(void *, void *, s32);
+extern void func_0011A5D0(char *, char *);
+extern void func_0011A9EC(char *, char *);
+
+#define CALL(o, f) (o)->vt->f(o)
+#define CALL1(o, f, a) (o)->vt->f(o, a)
+
+void func_L00_007581D8(Self *self, s32 load) {
+    Entry *e = &D_003DB030[D_00221478];
+    char buf[0x50];
+    W *w;
+    s32 len;
+    s32 v;
+    s32 n;
+    s32 i;
+
+    if (load == 0) {
+        func_0011A518(buf, 0, 0x50);
+        len = func_0011AB04(e->x1D);
+        w = self->xB0;
+        v = w->vt->f11C(w, self->x240);
+        w = self->xB0;
+        n = func_L00_00769700(e->x1D, w->vt->f120(w), (s32)(v * 0.6f), D_00221668);
+        func_0011AFC8(buf, e->x1D, n);
+        if (n < len) {
+            func_0011A5D0(buf, D_00221670);
+        }
+        w = self->xB0;
+        w->vt->fE8(w, buf);
+        for (i = 0; i < 5; i++) {
+            if (e->x40 & D_004ECA40[i]) {
+                self->x26C[i] = -2;
+                w = self->xD8;
+                w->vt->fD0(w, D_004ECA70[i]);
+            }
+        }
+        w = self->xB4;
+        w->vt->fA4(w, e->x1C);
+        w = self->xB8;
+        w->vt->fA4(w, e->e[e->x1C].b);
+        w = self->xBC;
+        w->vt->fA4(w, e->e[e->x1C].a);
+        w = self->xC0;
+        w->vt->fD4(w, e->e[e->x1C].c);
+        w = self->xC4;
+        w->vt->f74(w, e->x161 != 0);
+        w = self->xC8;
+        w->vt->f74(w, e->x40 & 1);
+        w = self->xCC;
+        w->vt->fE8(w, e->x2D);
+        w = self->xD0;
+        w->vt->fA4(w, e->x3D);
+        w = self->xD4;
+        w->vt->f74(w, e->x3F == 0);
+        w = self->xD8;
+        w->vt->fA4(w, e->x0);
+        w = self->xDC;
+        w->vt->fD4(w, e->x162);
+        D_00221480[0] = e->x160;
+        w = self->xE0;
+        w->vt->fA4(w, e->x3E);
+    } else {
+        w = self->xB4;
+        e->x1C = w->vt->fA8(w);
+        w = self->xB8;
+        e->e[e->x1C].b = w->vt->fA8(w) != 0;
+        w = self->xBC;
+        e->e[e->x1C].a = w->vt->fA8(w) != 0;
+        w = self->xC0;
+        e->e[e->x1C].c = w->vt->fD8(w);
+        w = self->xC4;
+        e->x161 = w->vt->f78(w);
+        w = self->xC8;
+        if (w->vt->f78(w) != 0) {
+            e->x40 |= 1;
+        } else {
+            e->x40 &= ~1;
+        }
+        w = self->xCC;
+        func_0011A9EC(e->x2D, w->vt->fF4(w));
+        w = self->xD0;
+        e->x3D = w->vt->fA8(w);
+        w = self->xD4;
+        e->x3F = w->vt->f78(w) ^ 1;
+        w = self->xD8;
+        e->x0 = w->vt->fA8(w);
+        w = self->xDC;
+        e->x162 = w->vt->fD8(w);
+        e->x160 = D_00221480[0];
+        w = self->xE0;
+        e->x3E = w->vt->fA8(w);
+    }
+}
