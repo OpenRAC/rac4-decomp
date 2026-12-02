@@ -429,7 +429,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_00454328`](pal/game/func_00454328.c) | pal/game | 72 | SIZE ours 68 / disc 72 |
 | [`func_00454370`](pal/game/func_00454370.c) | pal/game | 72 | SIZE ours 68 / disc 72 |
 | [`func_00454410`](pal/game/func_00454410.c) | pal/game | 56 | BYTES 26/56 (10 words differ) Differing instruction offsets include 0x0, 0xC, 0x10, 0x14 and later offsets. |
-| [`func_0045E850`](pal/game/func_0045E850.c) | pal/game | 60 | BYTES 2/60 (2 words differ) Differing instruction offsets include 0x24, 0x28. |
 | [`func_0045E978`](pal/game/func_0045E978.c) | pal/game | 124 | BYTES 72/124 (26 words differ) Differing instruction offsets include 0x8, 0xC, 0x10, 0x14 and later offsets. |
 | [`func_0045EE70`](pal/game/func_0045EE70.c) | pal/game | 180 | BYTES 29/180 (11 words differ) Differing instruction offsets include 0xC, 0x14, 0x18, 0x20 and later offsets. |
 | [`func_00460C38`](pal/game/func_00460C38.c) | pal/game | 80 | SIZE ours 84 / disc 80 |
@@ -485,7 +484,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_004F8B98`](pal/l00_multiplayer_menu/func_L00_004F8B98.c) | pal/l00_multiplayer_menu | 24 | BYTES 2/24 (2 words differ). The right key uses t7 instead of v1. The signed result conversion is in the return delay slot. |
 | [func_L00_004FC120](pal/l00_multiplayer_menu/func_L00_004FC120.c) | pal/l00_multiplayer_menu | 164 | BYTES 10/164. Ten words differ because $s0 and $s2 hold the remaining count and cursor in the reverse order. |
 | [`func_L00_004FE0C8`](pal/l00_multiplayer_menu/func_L00_004FE0C8.c) | pal/l00_multiplayer_menu | 276 | The 280-byte compiled draft and 276-byte executable body differ in the prologue schedule, key construction and return. The listed 376-byte extent includes two further dispatch entries. |
-| [`func_L00_004FE1E0`](pal/l00_multiplayer_menu/func_L00_004FE1E0.c) | pal/l00_multiplayer_menu | 76 | BYTES 2/76 (2 words differ). The two masks are scheduled in the opposite order. The still-open row is an independent callback; the next word is alignment. |
 | [func_L00_004FE418](pal/l00_multiplayer_menu/func_L00_004FE418.c) | pal/l00_multiplayer_menu | 200 | BYTES 44/200. Register allocation and the layout of the allocation-failure path still differ. |
 | [`func_L00_004FE7C8`](pal/l00_multiplayer_menu/func_L00_004FE7C8.c) | pal/l00_multiplayer_menu | 192 | SIZE 160/192. The compiler shares two error exits that the retail layout keeps apart. |
 | [func_L00_004FE948](pal/l00_multiplayer_menu/func_L00_004FE948.c) | pal/l00_multiplayer_menu | 300 | BYTES 4/300. The two saved registers holding fields 0x94 and 0xF8 are exchanged on load and restore. |
