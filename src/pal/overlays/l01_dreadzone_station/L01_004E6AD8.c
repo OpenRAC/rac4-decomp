@@ -1,13 +1,6 @@
 #include "pal/moby_hit_lookup.h"
 #include "dreadzone_station_target.h"
 
-typedef struct {
-    u8 pad0[0x3C];
-    u8 *moby;
-} Target;
-
-extern Target D_002424C0[];
-
 extern void func_00477AD0(u8 *, u8 *);
 extern s32 func_00453D20(s16 *);
 extern void func_004778A8(u8 *, s32, s32, s32);
