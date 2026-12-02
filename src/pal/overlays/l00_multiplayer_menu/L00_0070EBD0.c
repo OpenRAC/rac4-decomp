@@ -2,26 +2,8 @@
 #include "pal/dialog_71d890.h"
 #include "pal/global_002234A4.h"
 #include "pal/multiplayer_menu.h"
+#include "pal/multiplayer_confirmation.h"
 #include "pal/request_761c88.h"
-
-typedef struct ConfirmationPanel ConfirmationPanel;
-
-typedef struct {
-    u8 pad00[0x144];
-    s32 (*status)(ConfirmationPanel *);
-} ConfirmationMethods;
-
-struct ConfirmationPanel {
-    u8 pad00[0x58];
-    ConfirmationMethods *methods;
-};
-
-typedef struct {
-    u8 pad00[0x108];
-    ConfirmationPanel *panel;
-    u8 pad10C[0xC];
-    s32 pendingState;
-} ConfirmationContext;
 
 typedef struct {
     s32 id;
@@ -52,12 +34,12 @@ u8 D_L00_00220B10 = 0;
 /* Handle the response to the peer confirmation and queue the panel state. */
 void func_L00_0070EBD0(void)
 {
-    ConfirmationContext *ctx = (ConfirmationContext *)D_00220DD4;
+    PalConfirmationContext *ctx = (PalConfirmationContext *)D_00220DD4;
     const char *text = func_0045E850(0x33E9);
     s32 result = func_L00_0071D890(ctx, (s32)text, (s32)D_L00_003F3D78, 3, NULL, 0, 0.6f, 0);
 
     if (result == 1) {
-        ConfirmationPanel *panel;
+        PalConfirmationPanel *panel;
         char *label = D_L00_00220B38;
 
         D_L00_00220B10 = result;
@@ -65,7 +47,7 @@ void func_L00_0070EBD0(void)
         func_L00_0071D890(ctx, (s32)label, (s32)text, 4, NULL, 0, 0.6f, 0);
         panel = ctx->panel;
         if (panel->methods->status(panel) != 12) {
-            ctx->pendingState = 12;
+            ctx->pending_state = 12;
         }
     } else {
         func_L00_0070B098();

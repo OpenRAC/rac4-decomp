@@ -1,19 +1,18 @@
 /* cflags: -O2 -G8 -Wuninitialized -Wa,-G0 -ffunction-sections */
 #include "common.h"
 extern int func_0045E850(int);
-extern void func_L00_00713698(int);
 #include "pal/dialog_71d890.h"
-struct Obj { char pad[168]; unsigned char type; };
-struct Context { char pad[264]; struct Obj *obj; };
+#include "pal/multiplayer_menu.h"
+#include "pal/multiplayer_confirmation.h"
 struct Context *D_00220DD4 = 0;
 extern int D_003B1738[];
 int func_L00_00713A78(int a1) {
  int result = 1;
- struct Context *ctx = D_00220DD4;
+ PalConfirmationContext *ctx = (PalConfirmationContext *)D_00220DD4;
  if (a1 == 2) {
-  struct Obj *p = ctx->obj;
-  struct Obj *q = 0;
-  if (p) { if (p->type != 1) p = 0; q = p; }
+  PalConfirmationPanel *p = ctx->panel;
+  PalConfirmationPanel *q = NULL;
+  if (p) { if (p->visible != 1) p = 0; q = p; }
   if (!q) {
    int ok = 0;
    if (D_003B1738[0] != -1) ok = result;

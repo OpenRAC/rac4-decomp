@@ -1,6 +1,6 @@
 #include "common.h"
 
-typedef struct MenuTextItem {
+typedef struct MenuTextItemPrefix {
     s32 id;
     s32 mode;
     s32 transition;
@@ -10,6 +10,10 @@ typedef struct MenuTextItem {
     char text[0x34];
     s32 field_4c;
     s32 field_50;
+} MenuTextItemPrefix;
+
+typedef struct MenuTextItem {
+    MenuTextItemPrefix base;
     u8 pad54[8];
     u32 field_5c;
     u32 field_60;
@@ -24,12 +28,16 @@ typedef struct MenuTextItem {
     u32 field_7c;
 } MenuTextItem;
 
-typedef struct MenuTextSource {
+typedef struct MenuTextSourcePrefix {
     s32 id;
     s32 field_10;
     s32 field_14;
     char text[0x33];
     u8 pad3f;
+} MenuTextSourcePrefix;
+
+typedef struct MenuTextSource {
+    MenuTextSourcePrefix base;
     u32 field_40;
     u32 field_44;
     u8 field_48;
@@ -37,7 +45,7 @@ typedef struct MenuTextSource {
 
 extern char *func_0011AFC8(char *destination, const char *source, u32 length);
 
-void func_L00_00714610__pal(MenuTextItem *item, const MenuTextSource *source)
+void func_L00_00714610__pal(MenuTextItemPrefix *item, const MenuTextSourcePrefix *source)
 {
     s32 id = source->id;
     item->pending = 0;
@@ -52,7 +60,7 @@ void func_L00_00714610__pal(MenuTextItem *item, const MenuTextSource *source)
 
 void func_L00_00715F50(MenuTextItem *item, const MenuTextSource *source)
 {
-    func_L00_00714610__pal(item, source);
+    func_L00_00714610__pal(&item->base, &source->base);
     item->field_5c = source->field_40;
     item->field_60 = source->field_44;
     item->field_6c = source->field_48;
@@ -62,4 +70,95 @@ void func_L00_00715F50(MenuTextItem *item, const MenuTextSource *source)
     item->field_74 = 0;
     item->field_78 = 0;
     item->field_7c = 0x80808080U;
+}
+
+typedef struct MenuTableChild MenuTableChild;
+
+typedef struct {
+    u8 pad00[0x20];
+    void (*f20)(MenuTableChild *, s32, s32);
+} MenuTableChildMethods;
+
+struct MenuTableChild {
+    u8 pad00[4];
+    s32 f4;
+    u8 pad08[0x50];
+    MenuTableChildMethods *f58;
+};
+
+typedef struct {
+    MenuTextItemPrefix base;
+    u8 pad54[8];
+    s32 f5C;
+    u32 f60[16];
+    u32 fA0[16];
+    u32 fE0[16];
+    s32 f120;
+    MenuTableChild *f124[256];
+    s32 f524;
+    u8 pad528[4];
+    s32 f52C;
+    u8 f530;
+    u8 f531;
+} MenuTableItem;
+
+typedef struct {
+    MenuTextSourcePrefix base;
+    s32 f40;
+    const u32 *f44;
+    const u32 *f48;
+    const u32 *f4C;
+    s32 f50;
+    MenuTableChild **f54;
+    s32 f58;
+    s32 f5C;
+} MenuTableSource;
+
+/* Initialize the menu item's table columns and its nested entries. */
+void func_L00_00716450(MenuTableItem *item, const MenuTableSource *source)
+{
+    s32 i;
+
+    func_L00_00714610__pal(&item->base, &source->base);
+    item->f5C = source->f40;
+    if (item->f5C > 16) {
+        item->f5C = 16;
+    }
+    for (i = 0; i < item->f5C; i++) {
+        if (source->f44 != NULL) {
+            item->f60[i] = source->f44[i];
+        } else {
+            item->f60[i] = 0xFFFFFFFFU;
+        }
+        if (source->f48 != NULL) {
+            item->fA0[i] = source->f48[i];
+        } else {
+            item->fA0[i] = 0;
+        }
+        if (source->f4C != NULL) {
+            item->fE0[i] = source->f4C[i];
+        } else {
+            item->fE0[i] = 0;
+        }
+    }
+    item->f120 = source->f50;
+    if (item->f120 > 256) {
+        item->f120 = 256;
+    }
+    for (i = 0; i < item->f120; i++) {
+        MenuTableChild *child = source->f54[i];
+
+        if (child != NULL) {
+            item->f124[i] = child;
+            if (child->f4 != 3) {
+                child->f58->f20(child, 0, 0);
+            }
+        } else {
+            item->f124[i] = NULL;
+        }
+    }
+    item->f524 = source->f58;
+    item->f52C = source->f5C;
+    item->f530 = 1;
+    item->f531 = 1;
 }

@@ -1,3 +1,4 @@
+#include "pal/dialog_71d890.h"
 #include "pal/global_002234A4.h"
 #include "pal/multiplayer_menu.h"
 
@@ -29,7 +30,6 @@ extern void func_L00_00726440(u8 *screen);
 extern s32 func_L00_0071F3B8(PalMultiplayerMenu *menu, s32 action);
 extern char *func_0011AFC8(char *destination, const char *source, u32 length);
 extern u32 func_0011AB04(const char *string);
-extern s32 func_L00_0071D9E8(struct Context *, const char *, char *, s32, s32, s32, s32, s32, u8);
 extern s32 func_L00_0076D7B8(u8 *profile, s32 id);
 extern s32 func_L00_0076D5E8(u8 *profile, s32 id, char *name);
 extern s32 func_L00_0076D408(u8 *profile, char *name);

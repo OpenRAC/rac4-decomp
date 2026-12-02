@@ -11447,3 +11447,11 @@ func_L00_00775B18	src/pal/overlays/l00_multiplayer_menu/L00_00775B18.c	match	fun
 func_L00_0077D958	src/pal/overlays/l00_multiplayer_menu/L00_0077C8F8.c	match	func_L00_0077D958	level_00:.text:0077D958:352	100.00
 func_L00_0071DEE8	src/pal/overlays/l00_multiplayer_menu/L00_0071DEE8.c	match	func_L00_0071DEE8	level_00:.text:0071DEE8:336	100.00
 func_L00_0071E0F8	src/pal/overlays/l00_multiplayer_menu/L00_0071E0F8.c	match	func_L00_0071E0F8	level_00:.text:0071E0F8:284	100.00
+func_L00_00713698	src/pal/overlays/l00_multiplayer_menu/L00_00713698.c	match	func_L00_00713698	level_00:.text:00713698:356	100.00
+func_L00_00716450	src/pal/overlays/l00_multiplayer_menu/L00_00714610.c	match	func_L00_00716450	level_00:.text:00716450:392	100.00
+func_L00_00720FF0	src/pal/overlays/l00_multiplayer_menu/L00_00720FF0.c	match	func_L00_00720FF0	level_00:.text:00720FF0:316	100.00
+func_L00_0072D1C0	src/pal/overlays/l00_multiplayer_menu/L00_0072D1C0.c	match	func_L00_0072D1C0	level_00:.text:0072D1C0:416	100.00
+func_L00_0072DE10	src/pal/overlays/l00_multiplayer_menu/L00_0072DE10.c	match	func_L00_0072DE10	level_00:.text:0072DE10:412	100.00
+func_L00_0073E3D0	src/pal/overlays/l00_multiplayer_menu/L00_0073E3D0.c	match	func_L00_0073E3D0	level_00:.text:0073E3D0:356	100.00
+func_L00_0073E628	src/pal/overlays/l00_multiplayer_menu/L00_0073E628.c	match	func_L00_0073E628	level_00:.text:0073E628:308	100.00
+func_L00_00753758	src/pal/overlays/l00_multiplayer_menu/L00_00753758.c	match	func_L00_00753758	level_00:.text:00753758:416	100.00
