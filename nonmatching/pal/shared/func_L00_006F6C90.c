@@ -1,7 +1,7 @@
+/* cflags: -fno-gcse */
 /* Not matching yet: BYTES 28/268 (11 words differ). Scheduling of the temporary position and two dispatch calls differs.
  * Reproduce with python tools/check_func.py --version pal func_L00_006F6C90 nonmatching/pal/shared/func_L00_006F6C90.c --diff
  */
-/* cflags: -fno-gcse */
 #include "common.h"
 
 typedef int Quadword __attribute__((mode(TI)));

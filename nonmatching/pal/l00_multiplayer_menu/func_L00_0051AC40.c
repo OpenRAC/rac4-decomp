@@ -2,6 +2,7 @@
 /* PAL draft. SIZE 108/116. The compiler omits the second null check before freeing the handle. The catalogue includes a further four bytes of alignment fill.
  * Compare with: python tools/check_func.py --version pal func_L00_0051AC40 nonmatching/pal/l00_multiplayer_menu/func_L00_0051AC40.c --diff
  */
+/* The current stock PAL catalogue comparison reports SIZE ours 108 / disc 120. */
 #include "pal/l00_hash_table.h"
 
 typedef struct {

@@ -31,7 +31,7 @@ s32 func_L00_00713850(s32 status, PalRequest761C88 *request)
         if (func_0011D9A8(request->text_1b, D_L00_00220BF0, &parsed, state) == result) {
             s32 id = request->word_08;
             func_0011D920(message, func_0045E850(0x340a), request->text_0c);
-            if (func_L00_0071D890(0.6f, context, (s32)func_0045E850(0x33fe), (s32)message, 3, func_L00_0071DD50, 0, 0) == result)
+            if (func_L00_0071D890(context, (s32)func_0045E850(0x33fe), (s32)message, 3, func_L00_0071DD50, 0, 0.6f, 0) == result)
                 func_L00_00712AC8(id, parsed);
         }
         D_L00_00220BCA = 0;

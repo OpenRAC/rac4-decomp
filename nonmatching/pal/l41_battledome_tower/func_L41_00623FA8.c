@@ -6,6 +6,7 @@
  */
 /* Reproduce with python3 tools/check_func.py --version pal func_L41_00623FA8
  * nonmatching/pal/l41_battledome_tower/func_L41_00623FA8.c --diff. */
+/* The current stock PAL catalogue comparison reports SIZE ours 248 / disc 240. */
 #include "common.h"
 
 typedef struct __attribute__((packed)) {

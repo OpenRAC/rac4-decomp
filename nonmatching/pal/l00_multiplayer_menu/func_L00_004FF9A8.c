@@ -2,6 +2,7 @@
 /* PAL draft. SIZE 304/308. The final boolean result and the connection field store order still differ.
  * Compare with: python tools/check_func.py --version pal func_L00_004FF9A8 nonmatching/pal/l00_multiplayer_menu/func_L00_004FF9A8.c --diff
  */
+/* The current stock PAL catalogue comparison reports SIZE ours 304 / disc 312. */
 #include "pal/menu_session.h"
 #include "pal/l00_hash_table.h"
 

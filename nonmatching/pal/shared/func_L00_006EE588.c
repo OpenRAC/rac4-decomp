@@ -1,7 +1,7 @@
+/* cflags: @ee296 -O2 -G0 */
 /* Not matching yet: SIZE ours 176 / disc 188. Three scalar loads replace the packed load and unpacking. The argument and flag schedule also differs.
  * Reproduce with python tools/check_func.py --version pal func_L00_006EE588 nonmatching/pal/shared/func_L00_006EE588.c --diff
  */
-/* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 #include "pal/profile_001721E0.h"
 

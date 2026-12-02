@@ -1,5 +1,5 @@
 /* PAL SCES_532.85 near miss.
- * SIZE 308/316. Two register moves are folded away, and the object and context use exchanged saved registers. The callback points inside a catalogue function.
+ * SIZE 308/316. Two register moves are folded away, and the object and context use exchanged saved registers. The predicate resolves to func_L00_0071DD50.
  * Reproduce: python3 tools/check_func.py --version pal func_L00_0075F670 nonmatching/pal/l00_multiplayer_menu/func_L00_0075F670.c --diff
  */
 #include "pal/dialog_71d890.h"
@@ -9,7 +9,6 @@
 
 extern s32 D_003B1738[];
 extern const char *func_0045E850(s32 id);
-extern s32 func_L00_006DDD50(void);
 extern void func_L00_007609A0(u8 *obj, s32 arg1);
 
 /* Show a mode dialog unless the state byte at +0x10E is at least 7, then step the object on accept. */
@@ -57,7 +56,7 @@ void func_L00_0075F670(u8 *obj) {
     first = func_0045E850(0x30FF);
     second = 0x1643;
 show:
-    accepted = func_L00_0071D890(0.6f, context, (s32)first, (s32)func_0045E850(second), 3, func_L00_006DDD50, 0, 0);
+    accepted = func_L00_0071D890(context, (s32)first, (s32)func_0045E850(second), 3, func_L00_0071DD50, 0, 0.6f, 0);
     if (accepted == 1) {
         func_L00_007609A0(object, 0);
     }

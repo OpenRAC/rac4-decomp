@@ -1,9 +1,8 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
-/* SIZE ours 184 / disc 188. The independent four-limb subtraction starts after a nop at 0x0053A40C. One instruction word is missing in the surrounding flow.
- * Compare with tools/check_func.py --version pal func_L00_0053A410; use the retail span (188 bytes) if the catalogue joins entries.
+/* PAL near miss. SIZE ours 184 / disc 188.
+ * The four-limb subtraction compiles to a shorter function.
+ * Reproduce using the explicit PAL text windows in L00_0053A330_0053A410.md.
  */
-/* Reproduce with python3 tools/check_func.py --version pal func_L00_0053A410
- * nonmatching/pal/l00_multiplayer_menu/func_L00_0053A410.c --diff. */
 #include "common.h"
 
 static inline u64 subtractLimb(u64 *destination, u64 left, u64 right, u64 borrow)

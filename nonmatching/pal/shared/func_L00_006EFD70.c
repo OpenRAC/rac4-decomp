@@ -1,7 +1,7 @@
+/* cflags: -fno-schedule-insns2 */
 /* Not matching yet: BYTES 20/116 (10 words differ). Global load, mask registers and entry saves differ. Call sites and length handling agree.
  * Reproduce with python tools/check_func.py --version pal func_L00_006EFD70 nonmatching/pal/shared/func_L00_006EFD70.c --diff
  */
-/* cflags: -fno-schedule-insns2 */
 #include "common.h"
 
 typedef struct {

@@ -3,11 +3,13 @@
  * SIZE 288/284. The failure store and the return are reordered, and a null path needs one extra instruction.
  * Reproduce: python3 tools/check_func.py --version pal func_L00_00725588 nonmatching/pal/l00_multiplayer_menu/func_L00_00725588.c --diff
  */
+#include "common.h"
+#include "pal/dialog_71d890.h"
+
 extern void *D_002234A4;
 extern void *D_00220DD4;
 extern char D_00220F08[];
 extern const char *func_0045E850(s32);
-extern s32 func_L00_0071D890(f32, void *, s32, s32, s32, s32, s32, s32);
 
 /* Gate the menu object: clear a pending prompt, or open the 0x1732 dialog. */
 s32 func_L00_00725588(u8 *obj) {
@@ -62,7 +64,7 @@ s32 func_L00_00725588(u8 *obj) {
     if (kept != 0) {
         return 1;
     }
-    func_L00_0071D890(0.6f, ctx, (s32)func_0045E850(0x1732), (s32)D_00220F08, 4, 0, 0, 0);
+    func_L00_0071D890(ctx, (s32)func_0045E850(0x1732), (s32)D_00220F08, 4, NULL, 0, 0.6f, 0);
     *(s32 *)((u8 *)ctx + 0x118) = 0x2A;
     return 1;
 }

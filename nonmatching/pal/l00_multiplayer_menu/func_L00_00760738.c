@@ -49,8 +49,8 @@ alternate: {
         dialog = D_00220DD4;
         }
     }
-    if (func_L00_0071D890(0.6f, dialog, (s32)func_0045E850(0x3102), (s32)text,
-                         3, NULL, 0, 0) == 1) {
+    if (func_L00_0071D890(dialog, (s32)func_0045E850(0x3102), (s32)text,
+                         3, NULL, 0, 0.6f, 0) == 1) {
         D_0021E070[slot + 0x10E] = 5;
         func_0015F3C8(((s32 *)(D_0021E070 + 0x174))[slot]);
     }

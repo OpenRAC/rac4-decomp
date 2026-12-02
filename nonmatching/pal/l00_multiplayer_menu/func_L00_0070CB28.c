@@ -38,7 +38,7 @@ s32 func_L00_0070CB28(char *name, char *password)
         result = func_L00_0076A2C0((u8 *)state, name, password);
         if (!result && D_00220A98) {
             if (-999 == state->f68) {
-                func_L00_0071D890(0.6f, dialog, 0, (s32)func_0045E850(0x12D4), 4, NULL, 0, 0);
+                func_L00_0071D890(dialog, 0, (s32)func_0045E850(0x12D4), 4, NULL, 0, 0.6f, 0);
             } else {
                 s32 reason = context->f14;
                 const char *title;
@@ -48,12 +48,12 @@ s32 func_L00_0070CB28(char *name, char *password)
                 if (reason == alternate) {
                     title = func_0045E850(0x3114);
                     message = func_0045E850(0x3115);
-                    func_L00_0071D890(0.6f, dialog, (s32)title, (s32)message, 4, NULL, 0, 0);
+                    func_L00_0071D890(dialog, (s32)title, (s32)message, 4, NULL, 0, 0.6f, 0);
                 } else {
                     title = func_0045E850(0x2ED6);
                     message = func_0045E850(0x12D2);
-                    if (func_L00_0071D890(0.6f, dialog, (s32)title, (s32)message,
-                                         24, NULL, 0, 0) == 8)
+                    if (func_L00_0071D890(dialog, (s32)title, (s32)message,
+                                         24, NULL, 0, 0.6f, 0) == 8)
                         done = 0;
                 }
             }

@@ -4,6 +4,7 @@
  */
 /* Reproduce with python3 tools/check_func.py --version pal func_L00_0053D968
  * nonmatching/pal/l00_multiplayer_menu/func_L00_0053D968.c --diff. */
+/* The current stock PAL catalogue comparison reports BYTES 151/328 (54 words differ). */
 #include "common.h"
 
 typedef struct {

@@ -1,7 +1,7 @@
+/* cflags: -ffast-math */
 /* Not matching yet: SIZE ours 448 / disc 488. Packs the angle triplet and conditional coordinates. Packed extraction, scratch stores and scheduling differ.
  * Reproduce with python tools/check_func.py --version pal func_L00_006F2F98 nonmatching/pal/shared/func_L00_006F2F98.c --diff
  */
-/* cflags: -ffast-math */
 #include "common.h"
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))

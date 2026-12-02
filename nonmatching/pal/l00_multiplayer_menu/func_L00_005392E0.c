@@ -5,6 +5,7 @@
  * in the operand register allocation and kernel argument scheduling.
  * python tools/check_func.py --version pal func_L00_005392E0 nonmatching/pal/l00_multiplayer_menu/func_L00_005392E0.c
  */
+/* The current stock PAL catalogue comparison reports BYTES 23/292 (11 words differ). */
 #include "common.h"
 
 typedef struct {

@@ -1,9 +1,8 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
-/* SIZE ours 228 / disc 220. The four-limb carry loop differs in branch delay slots. The catalogue joins the following subtraction at 0x0053A410.
- * Compare with tools/check_func.py --version pal func_L00_0053A330; use the retail span (220 bytes) if the catalogue joins entries.
+/* PAL near miss. SIZE ours 228 / disc 220.
+ * The four-limb addition uses different loop scheduling and branch delay slots.
+ * Reproduce using the explicit PAL text windows in L00_0053A330_0053A410.md.
  */
-/* Reproduce with python3 tools/check_func.py --version pal func_L00_0053A330
- * nonmatching/pal/l00_multiplayer_menu/func_L00_0053A330.c --diff. */
 #include "common.h"
 
 static inline u64 addLimb(u64 *destination, u64 left, u64 right, u64 carry)

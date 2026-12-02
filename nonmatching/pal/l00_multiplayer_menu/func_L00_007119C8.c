@@ -54,7 +54,7 @@ s32 func_L00_007119C8(s32 status, PalRequest761C88 *request)
         if (selected == 0) {
             if (func_0011D9A8(request->text_1b, D_L00_00220C20, &value) == 1 && value == D_L00_00220BCC) {
                 func_0011D920((s8 *)text, (s8 *)func_0045E850(0x33F5), request->text_1b + 9);
-                func_L00_0071D890(0.6f, ctx, (s32)func_0045E850(0x33F6), (s32)text, 4, func_L00_0071DD50, 0, 0);
+                func_L00_0071D890(ctx, (s32)func_0045E850(0x33F6), (s32)text, 4, func_L00_0071DD50, 0, 0.6f, 0);
             }
             result = 2;
         } else {

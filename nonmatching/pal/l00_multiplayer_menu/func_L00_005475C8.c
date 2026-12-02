@@ -4,6 +4,7 @@
  */
 /* Reproduce with python3 tools/check_func.py --version pal func_L00_005475C8
  * nonmatching/pal/l00_multiplayer_menu/func_L00_005475C8.c --diff. */
+/* The current stock PAL catalogue comparison reports SIZE ours 488 / disc 520. */
 #include "common.h"
 
 typedef struct {

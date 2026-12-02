@@ -1,6 +1,6 @@
-/* Not matching yet. BYTES 30/360 (13 words differ).
- * Reproduce with
- * python tools/check_func.py --version pal func_L00_0075ACB0 nonmatching/pal/l00_multiplayer_menu/func_L00_0075ACB0.c --diff
+/* PAL SCES_532.85 near miss.
+ * BYTES 6/360 (6 words differ). Two storage-pointer sequences exchange v0 and v1.
+ * Reproduce: python3 tools/check_func.py --version pal func_L00_0075ACB0 nonmatching/pal/l00_multiplayer_menu/func_L00_0075ACB0.c --diff
  */
 #include "common.h"
 #include "pal/dialog_71d890.h"
@@ -33,12 +33,12 @@ s32 func_L00_0075ACB0(PalMultiplayerMenu *menu)
             dialog = D_00220DD4;
             label = func_0045E850(0x3776);
             scale = 0.6f;
-            func_L00_0071D890(scale, dialog, 0, (s32)label, 4, func_L00_0075AC70, 0, 0);
+            func_L00_0071D890(dialog, 0, (s32)label, 4, func_L00_0075AC70, 0, scale, 0);
             state = D_001719C8;
             if (*(s32 *)(state + 0x1D4) != 0) {
                 dialog = D_00220DD4;
                 label = func_0045E850(0x3789);
-                func_L00_0071D890(scale, dialog, 0, (s32)label, 4, NULL, 0, 0);
+                func_L00_0071D890(dialog, 0, (s32)label, 4, NULL, 0, scale, 0);
                 *(s32 *)(state + 0x1D4) = 0;
             }
         }
@@ -51,6 +51,6 @@ s32 func_L00_0075ACB0(PalMultiplayerMenu *menu)
     D_0021DDF8[0] = 0;
     D_0021DDF8[3] = 0;
     dialog = D_00220DD4;
-    func_L00_0071D890(0.6f, dialog, 0, (s32)func_0045E850(0x3789), 4, NULL, 0, 0);
+    func_L00_0071D890(dialog, 0, (s32)func_0045E850(0x3789), 4, NULL, 0, 0.6f, 0);
     return 0;
 }

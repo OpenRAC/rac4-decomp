@@ -4,6 +4,7 @@
  */
 /* Reproduce with python3 tools/check_func.py --version pal func_L00_0053C1F0
  * nonmatching/pal/l00_multiplayer_menu/func_L00_0053C1F0.c --diff. */
+/* The current stock PAL catalogue comparison reports SIZE ours 472 / disc 492. */
 #include "common.h"
 
 extern s32 func_L00_00547370(u64);

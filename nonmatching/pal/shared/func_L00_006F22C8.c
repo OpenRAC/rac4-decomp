@@ -1,7 +1,7 @@
+/* cflags: -fno-schedule-insns -fno-schedule-insns2 */
 /* Not matching yet: BYTES 3/52 (3 words differ). Candidate and retail both contain the two returns. Registers for the mask loads and AND differ.
  * Reproduce with python tools/check_func.py --version pal func_L00_006F22C8 nonmatching/pal/shared/func_L00_006F22C8.c --diff
  */
-/* cflags: -fno-schedule-insns -fno-schedule-insns2 */
 #include "common.h"
 
 typedef struct {
