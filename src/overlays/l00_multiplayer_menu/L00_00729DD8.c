@@ -1,0 +1,138 @@
+#include "common.h"
+
+extern s32 func_L00_0071B550();
+extern s32 func_L00_0071B7D0(void *, s32);
+extern s32 func_L00_0071B850(void *, s32);
+extern void func_L00_0071B8E8(void *, s32, s32);
+extern s32 func_L00_007647B0(s32 identifier);
+extern void *D_00220D14;
+extern s32 D_00171950[];
+
+/* Menu event handler: steps the index at 0x260 for events 1, 2, 3, 4, 14 and 15, otherwise sets the mode from the state fields and returns 1 when the event is handled. */
+s32 func_L00_00729DD8(void *arg0, s32 arg1)
+{
+    s32 idx;
+    s32 t;
+    s32 flag;
+
+    if (arg1 == 1 || arg1 == 14) {
+        void *obj = *(void **)((u8 *)arg0 + 0xB4);
+        void *vt = *(void **)((u8 *)obj + 0x58);
+        s32 n = ((s32 (*)(void *))*(void **)((u8 *)vt + 0x90))(obj) - 1;
+        ((void (*)(void *, s32))*(void **)((u8 *)vt + 0x88))(*(void **)((u8 *)arg0 + 0xB4), n);
+        return 1;
+    }
+    if (arg1 == 2 || arg1 == 15) {
+        void *obj = *(void **)((u8 *)arg0 + 0xB4);
+        void *vt = *(void **)((u8 *)obj + 0x58);
+        s32 n = ((s32 (*)(void *))*(void **)((u8 *)vt + 0x90))(obj) + 1;
+        ((void (*)(void *, s32))*(void **)((u8 *)vt + 0x88))(*(void **)((u8 *)arg0 + 0xB4), n);
+        return 1;
+    }
+    if (arg1 == 4) {
+        idx = func_L00_0071B7D0(arg0, -1);
+        func_L00_0071B8E8(arg0, idx, 4);
+        func_L00_007647B0(5);
+        return 1;
+    }
+    if (arg1 == 3) {
+        idx = func_L00_0071B850(arg0, -1);
+        func_L00_0071B8E8(arg0, idx, 3);
+        func_L00_007647B0(5);
+        return 1;
+    }
+    if (func_L00_0071B550(arg0, arg1) == 1) {
+        return 1;
+    }
+    if (*(u8 *)((u8 *)arg0 + 0x268) != 0 && D_00171950[0] != 2) {
+        *(s32 *)((u8 *)arg0 + 0x260) = 0x100;
+        *(s32 *)((u8 *)D_00220D14 + 0x118) = 0x2A;
+        return 1;
+    }
+    if (arg1 == 7 && *(s32 *)((u8 *)arg0 + 0x264) < 3
+        && *(s32 *)(*(u8 **)((u8 *)arg0 + 0xC0) + 4) == 2) {
+        *(s32 *)((u8 *)arg0 + 0x260) = 4;
+        *(s32 *)((u8 *)D_00220D14 + 0x118) = 0x2A;
+        return 1;
+    }
+    if (arg1 == 5 && *(s32 *)((u8 *)arg0 + 0x264) == 2
+        && *(s32 *)(*(u8 **)((u8 *)arg0 + 0xC4) + 4) == 2) {
+        *(s32 *)((u8 *)arg0 + 0x260) = 0x10;
+        *(s32 *)((u8 *)D_00220D14 + 0x118) = 0x2A;
+        return 1;
+    }
+    if (arg1 == 8 && *(s32 *)((u8 *)arg0 + 0x264) == 2) {
+        if (*(s32 *)(*(u8 **)((u8 *)arg0 + 0xB8) + 4) == 2) {
+            *(s32 *)((u8 *)arg0 + 0x260) = 1;
+            *(s32 *)((u8 *)D_00220D14 + 0x118) = 0x2A;
+            return 1;
+        }
+        if (*(s32 *)(*(u8 **)((u8 *)arg0 + 0xC8) + 4) == 2) {
+            *(s32 *)((u8 *)arg0 + 0x260) = arg1;
+            *(s32 *)((u8 *)D_00220D14 + 0x118) = 0x2A;
+            return 1;
+        }
+        if (*(s32 *)(*(u8 **)((u8 *)arg0 + 0xD0) + 4) == 2) {
+            *(s32 *)((u8 *)arg0 + 0x260) = 0x40;
+            *(s32 *)((u8 *)D_00220D14 + 0x118) = 0x2A;
+            return 1;
+        }
+    }
+    if (arg1 == 6 && *(s32 *)((u8 *)arg0 + 0x264) == 2) {
+        if (*(s32 *)(*(u8 **)((u8 *)arg0 + 0xBC) + 4) == 2) {
+            *(s32 *)((u8 *)arg0 + 0x260) = 2;
+            *(s32 *)((u8 *)D_00220D14 + 0x118) = 0x2A;
+            return 1;
+        }
+        if (*(s32 *)(*(u8 **)((u8 *)arg0 + 0xCC) + 4) == 2) {
+            *(s32 *)((u8 *)arg0 + 0x260) = 0x20;
+            *(s32 *)((u8 *)D_00220D14 + 0x118) = 0x2A;
+            return 1;
+        }
+        if (*(s32 *)(*(u8 **)((u8 *)arg0 + 0xD4) + 4) == 2) {
+            *(s32 *)((u8 *)arg0 + 0x260) = 0x80;
+            *(s32 *)((u8 *)D_00220D14 + 0x118) = 0x2A;
+            return 1;
+        }
+    }
+    if (arg1 == 7) {
+        t = *(s32 *)((u8 *)arg0 + 0x230);
+        flag = 0;
+        if (t == 2) {
+            *(s32 *)((u8 *)arg0 + 0x260) = 1;
+            flag = 1;
+        } else if (t == 3) {
+            *(s32 *)((u8 *)arg0 + 0x260) = 2;
+            flag = 1;
+        } else if (t == 4) {
+            *(s32 *)((u8 *)arg0 + 0x260) = 4;
+            flag = 1;
+        } else if (t == 5) {
+            *(s32 *)((u8 *)arg0 + 0x260) = 0x10;
+            flag = 1;
+        } else if (t == 6) {
+            *(s32 *)((u8 *)arg0 + 0x260) = 8;
+            flag = 1;
+        } else if (t == 7) {
+            *(s32 *)((u8 *)arg0 + 0x260) = 0x20;
+            flag = 1;
+        } else if (t == 8) {
+            *(s32 *)((u8 *)arg0 + 0x260) = 0x40;
+            flag = 1;
+        } else if (t == 9) {
+            *(s32 *)((u8 *)arg0 + 0x260) = 0x80;
+            flag = 1;
+        }
+        if (flag == 1) {
+            *(s32 *)((u8 *)D_00220D14 + 0x118) = 0x2A;
+            return 1;
+        }
+        return 0;
+    }
+    if (arg1 == 5) {
+        if (*(s32 *)((u8 *)arg0 + 0x264) >= 2) {
+            return 1;
+        }
+    }
+    return 0;
+}
