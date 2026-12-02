@@ -10,9 +10,9 @@ extern s32 func_L00_005211D8(TimeValue *value, s32 mode, u8 *out, s32 size);
 s32 func_L00_00508AA8(void)
 {
     func_L00_00520FA8(func_L00_00520FB8);
-    func_L00_005214B0(func_L00_00521018);
-    func_L00_00521500(func_L00_005210C8);
-    func_L00_00521550(func_L00_00521178);
+    func_L00_00520FB0(func_L00_00521018);
+    func_L00_00521000(func_L00_005210C8);
+    func_L00_00521050(func_L00_00521178);
     func_L00_005215A0(func_L00_005211D8);
     return 1;
 }

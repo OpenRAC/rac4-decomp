@@ -1,7 +1,6 @@
 /* cflags: @ee29 -O2 -G0 -Wuninitialized */
 #include "pal/menu_time_callbacks.h"
 
-extern TimeCallbacks D_004A1948;
 
 /* Apply a time offset through the registered callback. */
 TimeValue *func_L00_00521470(TimeValue *out, const TimeValue *value, s32 seconds, s32 nanoseconds)

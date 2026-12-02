@@ -19,12 +19,13 @@ typedef struct {
 } TimeCallbacks;
 
 extern MenuTimeRead D_004A192C;
+extern TimeCallbacks D_004A1948;
 
 TimeValue *func_L00_00520A68(TimeValue *out);
 void func_L00_00520FA8(MenuTimeRead callback);
-void func_L00_005214B0(MenuTimeOffset callback);
-void func_L00_00521500(MenuTimeCompare callback);
-void func_L00_00521550(MenuTimeParse callback);
+void func_L00_00520FB0(MenuTimeOffset callback);
+void func_L00_00521000(MenuTimeCompare callback);
+void func_L00_00521050(MenuTimeParse callback);
 void func_L00_005215A0(MenuTimeFormat callback);
 
 #endif
