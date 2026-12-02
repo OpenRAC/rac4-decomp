@@ -800,3 +800,23 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L05_00466380`](pal/shared/func_L05_00466380.c) | pal/shared | 20 | BYTES 9/20 (3 words differ) Differing instruction offsets include 0x0, 0x4, 0x8. |
 | [`func_L05_004F0C38`](pal/shared/func_L05_004F0C38.c) | pal/shared | 100 | SIZE ours 96 / disc 100 |
 | [`func_L13_004C6008`](pal/shared/func_L13_004C6008.c) | pal/shared | 20 | BYTES 9/20 (3 words differ) Differing instruction offsets include 0x0, 0x4, 0x8. |
+| [`func_L00_007123A8`](pal/l00_multiplayer_menu/func_L00_007123A8.c) | pal/l00_multiplayer_menu | 444 | SIZE 452/444. Prologue register allocation and the reset store order differ. |
+| [`func_L00_007125E0`](pal/l00_multiplayer_menu/func_L00_007125E0.c) | pal/l00_multiplayer_menu | 436 | SIZE 440/436. The peer-slot index uses different multiply/address code, and the frame differs. |
+| [`func_L00_0071BD10`](pal/l00_multiplayer_menu/func_L00_0071BD10.c) | pal/l00_multiplayer_menu | 472 | BYTES 245/472 (88 words differ). Cursor updates and branch scheduling shift parts of the loop. |
+| [`func_L00_0075AC70`](pal/l00_multiplayer_menu/func_L00_0075AC70.c) | pal/l00_multiplayer_menu | 60 | BYTES 4/60 (1 word differs). The final sign test uses SRL where retail uses signed SLTI after NOR. |
+| [`func_L00_007675A8`](pal/l00_multiplayer_menu/func_L00_007675A8.c) | pal/l00_multiplayer_menu | 488 | SIZE 484/488. The prologue, indexed state loop and final selection are scheduled differently. |
+| [`func_L00_00767FD8`](pal/l00_multiplayer_menu/func_L00_00767FD8.c) | pal/l00_multiplayer_menu | 468 | SIZE 460/468. The paint-loop schedule and the encoding of the all-ones value differ. |
+| [`func_L00_00774210`](pal/l00_multiplayer_menu/func_L00_00774210.c) | pal/l00_multiplayer_menu | 128 | SIZE 124/128. The compiler shares the +0x14 field load across status-code branches. |
+| [`func_L00_00783430`](pal/l00_multiplayer_menu/func_L00_00783430.c) | pal/l00_multiplayer_menu | 140 | BYTES 24/140 (12 words differ). Retail uses two address forms for the length store and reloads the length for the copy. The compiled relocation offsets shift. |
+| [`func_L01_00458438`](pal/l01_dreadzone_station/func_L01_00458438.c) | pal/l01_dreadzone_station | 136 | SIZE 164/136. The six scene parameters use PAL data symbols. The compiler expands their retail GP-relative accesses. |
+| [`func_L01_00530C70`](pal/l01_dreadzone_station/func_L01_00530C70.c) | pal/l01_dreadzone_station | 76 | BYTES 25/76 (16 words differ). The comparison registers and load order differ. The middle record pointer uses its PAL data symbol. |
+| [`func_L06_004212A0`](pal/l06_temple_of_shaar/func_L06_004212A0.c) | pal/l06_temple_of_shaar | 248 | SIZE 256/248. Initializing the vector avoids an indeterminate W input to the point helper and changes code generation. |
+| [`func_L01_004DDB60`](pal/shared/func_L01_004DDB60.c) | pal/shared | 116 | BYTES 8/116 (8 words differ). The state pointer, index and mask pointer use different registers. The pointer addition also reverses its inputs. |
+| [`func_L01_004F1F30`](pal/shared/func_L01_004F1F30.c) | pal/shared | 116 | BYTES 4/116 (2 words differ). The two float loads at +0x40 and +0x44 occur in the opposite order. |
+| [`func_L01_0056D618`](pal/shared/func_L01_0056D618.c) | pal/shared | 128 | SIZE 132/128. Packed float extraction adds stack transfers. |
+| [`func_L01_0056E200`](pal/shared/func_L01_0056E200.c) | pal/shared | 156 | SIZE ours 152 / disc 156 in all 12 PAL placements. Branch and register scheduling differ. |
+| [`func_L01_00571438`](pal/shared/func_L01_00571438.c) | pal/shared | 136 | BYTES 8/136 (6 words differ). The clear of the byte at +0x20 precedes five word clears. Retail clears the byte last. |
+| [`func_L01_005AF720`](pal/shared/func_L01_005AF720.c) | pal/shared | 104 | SIZE 96/104. Packed field extraction spills to SQ/LWC1 in place of retail's PROT3W/MTC1. |
+| [`func_L01_005AF830`](pal/shared/func_L01_005AF830.c) | pal/shared | 120 | SIZE 136/120. Packed union lane extraction uses SQ/LWC1 transfers where retail uses MTC1. |
+| [`func_L01_005AF8A8`](pal/shared/func_L01_005AF8A8.c) | pal/shared | 120 | SIZE 136/120. Packed union lane extraction uses SQ/LWC1 transfers where retail uses MTC1. |
+| [`func_L01_005AF998`](pal/shared/func_L01_005AF998.c) | pal/shared | 104 | SIZE 96/104. Packed field extraction spills to SQ/LWC1 in place of retail's PROT3W/MTC1. |
