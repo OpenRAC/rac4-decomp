@@ -1,6 +1,7 @@
 #include "request_status.h"
 #include "pal/global_002234A4.h"
 #include "pal/profile_001721E0.h"
+#include "pal/l00_request_header.h"
 
 typedef struct {
     u16 operation;
@@ -22,7 +23,6 @@ extern u64 func_0012E370(void);
 extern u64 func_0012FEB0(u64, u64);
 extern s32 func_01ED6E48(void *, void *, s32);
 extern void func_0015D200(void);
-extern u16 D_002218C8[];
 
 s32 func_L00_00774780(u8 *state)
 {
@@ -33,7 +33,7 @@ s32 func_L00_00774780(u8 *state)
     ok = 1;
     context = D_002234A4;
     *(s32 *)(state + 0xF94) = 0;
-    request.operation = D_002218C8[0];
+    request.operation = D_L00_002218C8[0];
     func_0011A9EC(request.name, context->name);
     request.option = D_001721E0.region20.words.f124;
     state[0x12] = 1;
