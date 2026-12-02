@@ -1,6 +1,5 @@
-#include "common.h"
+#include "menu_lookup.h"
 
-typedef struct MenuLookupSpec MenuLookupSpec;
 extern MenuLookupSpec D_L00_004A3940;
 
 MenuLookupSpec *func_L00_005487A8(void)

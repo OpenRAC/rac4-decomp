@@ -5,6 +5,8 @@
 typedef struct {
     u8 pad[4];
     HashTable *table;
+    u8 pad08[0x1C];
+    void (*releaseResource)(void *);
 } Record;
 
 extern Record D_0049E9E0;
@@ -31,4 +33,17 @@ void func_L00_0051A350__pal(void) {
         obj->table = NULL;
     }
     func_L00_004FAFC0(10, 1, file, 0x14D);
+}
+
+extern void func_L00_004F89C8(s32 group, s32 code, s32 reason, const char *file, s32 line);
+
+/* Release typed resource data through the registered callback. */
+void func_L00_00519D88(void *data)
+{
+    void (*callback)(void *) = func_L00_00517D08()->releaseResource;
+    if (callback == NULL) {
+        func_L00_004F89C8(10, 0x67, 14, NULL, 0);
+    } else {
+        callback(data);
+    }
 }

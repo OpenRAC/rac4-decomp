@@ -25,6 +25,11 @@ struct PalConnectionRequest {
     s64 f30;
 };
 
+typedef struct {
+    u8 pad00[4];
+    u8 *data;
+} PalMenuTransferBuffer;
+
 typedef struct PalMenuBufferHandle PalMenuBufferHandle;
 typedef struct PalMenuConnection PalMenuConnection;
 typedef struct PalMenuConnectionState PalMenuConnectionState;
@@ -98,7 +103,10 @@ struct PalMenuConnection {
     u8 pad28[4];
     u32 f2C;
     s32 f30;
-    u8 pad34[0x14];
+    u8 pad34[8];
+    PalMenuTransferBuffer *pendingBuffer;
+    s32 pendingBytes;
+    s32 pendingOffset;
     u8 *f48;
     u32 f4C;
     u8 pad50[4];
@@ -129,6 +137,7 @@ struct PalMenuConnection {
 };
 
 s32 func_L00_005011E0(PalMenuConnection *connection);
+s32 func_L00_00506480(PalMenuConnection *connection, s32 type);
 void func_L00_00528288(PalMenuConnection *connection);
 s32 func_L00_00500EF8(PalMenuConnection *connection);
 s32 func_L00_00500060(PalMenuConnection *connection, void *buffer, s32 length);

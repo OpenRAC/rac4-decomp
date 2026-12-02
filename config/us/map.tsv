@@ -11421,3 +11421,8 @@ func_L00_00623698	src/pal/overlays/l00_multiplayer_menu/L00_00623698.c	other	-	-
 func_01EBF100	src/pal/net/01EBF100.c	other	-	-	0.00
 func_003F1000	src/pal/game/003F1000.c	other	-	-	0.00
 func_003F7160	src/pal/game/003F7160.c	other	-	-	0.00
+func_L00_00519D88	src/pal/overlays/l00_multiplayer_menu/L00_0051A350.c	other	-	-	0.00
+func_L00_00548740	src/pal/overlays/l00_multiplayer_menu/L00_00548740.c	other	-	-	0.00
+func_L00_00715F50	src/pal/overlays/l00_multiplayer_menu/L00_00714610.c	other	-	-	0.00
+func_L00_00506480	src/pal/overlays/l00_multiplayer_menu/L00_00506480.c	other	-	-	0.00
+func_L00_00767148	src/pal/overlays/l00_multiplayer_menu/L00_00767148.c	other	-	-	0.00
