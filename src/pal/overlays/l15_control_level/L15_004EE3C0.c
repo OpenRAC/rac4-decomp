@@ -1,0 +1,115 @@
+#include "common.h"
+
+typedef struct E_001F1480 {
+    u16 count;
+    u16 pad2;
+    u32 unk4;
+    u32 unk8;
+} E_001F1480;
+
+typedef struct {
+    u8 pad0[0x50];
+    f32 x50;
+    s32 x54;
+} Sub;
+
+typedef struct {
+    u8 pad0[0x20];
+    u8 x20;
+    u8 pad21[0x69 - 0x21];
+    u8 x69;
+    u8 pad6A[0xAC - 0x6A];
+    Sub *xAC;
+} Obj;
+
+typedef struct {
+    Obj *x0;
+    s32 x4[10];
+} Vars;
+
+typedef struct {
+    u8 pad0[0x20];
+    u8 x20;
+    u8 pad21[0xAC - 0x21];
+    Vars *xAC;
+} Moby;
+
+extern E_001F1480 D_001F1480[];
+extern u32 D_0021DAF0;
+extern s32 D_0021DE40;
+extern u8 *D_00362C38[];
+
+extern Obj *func_L00_005DE130(void);
+extern void func_00474368(void *, s32, s32);
+extern void func_L00_005CABB0(s32, s32, s32, s32);
+extern s32 func_0045E168(s32, s32, s32);
+
+void func_L15_004EE3C0(Moby *moby)
+{
+    Vars *vars = moby->xAC;
+    Sub *sub;
+    u8 *p;
+    s32 i;
+
+    if (vars->x0 == 0) {
+        vars->x0 = func_L00_005DE130();
+        return;
+    }
+    if (moby->x20 == 0) {
+        D_001F1480[0x264].count = 0;
+        D_001F1480[0x265].count = 0;
+        D_001F1480[0x266].count = 0;
+        D_001F1480[0x25E].count = 0;
+        D_001F1480[0x25A].count = 0;
+        D_001F1480[0x25B].count = 0;
+        D_001F1480[0x261].count = 0;
+        D_001F1480[0x262].count = 0;
+        D_001F1480[0x263].count = 0;
+        D_001F1480[0x25C].count = 0;
+        D_001F1480[0x25D].count = 0;
+        D_001F1480[0x260].count = 0;
+        func_00474368(moby, 1, -1);
+    }
+    sub = vars->x0->xAC;
+    if (vars->x0->x69 == 2) {
+        func_L00_005CABB0(0x28E9, 0x261, 0x7530, 2);
+        func_L00_005CABB0(0x28EA, 0x262, 0x7724, 2);
+        func_L00_005CABB0(0x28EB, 0x263, 0x7918, 2);
+    }
+    switch (vars->x0->x20) {
+    case 2:
+        if (func_0045E168(0x28EC, 0x264, 2) != 0) {
+            func_0045E168(0x28ED, 0x265, 2);
+            func_0045E168(0x28EE, 0x266, 2);
+        } else if (D_0021DAF0 - D_001F1480[0x28EC].unk4 > 5000) {
+            func_L00_005CABB0(0x28E6, 0x25E, 0x7530, 2);
+        }
+        break;
+    case 8:
+    case 9:
+    case 10:
+        func_0045E168(0x28E2, 0x25A, 2);
+        func_0045E168(0x28E3, 0x25B, 2);
+        break;
+    case 5:
+        func_L00_005CABB0(0x28E9, 0x261, 0x7530, 2);
+        func_L00_005CABB0(0x28EA, 0x262, 0x7724, 2);
+        func_L00_005CABB0(0x28EB, 0x263, 0x7918, 2);
+        break;
+    }
+    if (sub->x50 / (f32)sub->x54 < 0.25f) {
+        func_L00_005CABB0(0x28E4, 0x25C, 0x15F90, 2);
+        func_L00_005CABB0(0x28E5, 0x25D, 0x16184, 2);
+    }
+    for (i = 0, p = D_00362C38[0]; i < 10; p = D_00362C38[++i]) {
+        if (p != 0) {
+            f32 hi = *(f32 *)(p + 0x2F24);
+            if (hi / 5.0f < (f32)vars->x4[i] - *(f32 *)(p + 0x2E20) && *(f32 *)(p + 0x2E20) < hi * 0.5f) {
+                func_L00_005CABB0(0x28E8, 0x260, 0x7530, 2);
+            }
+            if (D_0021DE40 % 300 != 0) {
+                vars->x4[i] = *(f32 *)(p + 0x2E20);
+            }
+        }
+    }
+}
