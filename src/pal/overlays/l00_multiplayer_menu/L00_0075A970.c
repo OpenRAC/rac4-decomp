@@ -12,7 +12,7 @@ s32 func_L00_0075A970(PalMenuHandoffChild *obj) {
 
     if (func_L00_005D96A0() == 0xB) {
         func_0047FEB0(0x10, 1, 4, 0, 0);
-        slot = &D_0021DF08;
+        slot = &D_L00_0021DF08;
         *slot = 6;
         methods = obj->methods;
         methods->refresh(obj);
@@ -41,7 +41,7 @@ void func_L00_00759B58(PalMenuHandoffChild *obj) {
         D_0022168C = 3;
     } else {
         func_0047FEB0(0x10, 1, 3, 0, 0);
-        slot = &D_0021DF08;
+        slot = &D_L00_0021DF08;
         *slot = 6;
         obj->methods->refresh(obj);
         D_0022168C = 3;

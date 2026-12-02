@@ -26,7 +26,7 @@ void func_L00_00757640(PalMenuHandoffChild *obj) {
         func_L00_0069DCD8(0xA);
         func_0047FEB0(0x10, 1, 3, 0, 0);
         page = 7;
-        slot = &D_0021DF08;
+        slot = &D_L00_0021DF08;
         *slot = page;
         obj->methods->refresh(obj);
     }
@@ -54,7 +54,7 @@ void func_L00_00757A90(PalMenuHandoffChild *obj) {
     func_L00_007568B8();
     D_0021F50C = 0;
     func_0047FEB0(0x10, 1, 1, 0, 0);
-    slot = &D_0021DF08;
+    slot = &D_L00_0021DF08;
     *slot = 6;
     methods = obj->methods;
     methods->refresh(obj);

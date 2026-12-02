@@ -41,7 +41,7 @@ typedef struct {
 } PalMenuHandoffRecord;
 
 extern PalMenuHandoffRecord D_003DB030[];
-extern s32 D_0021DF08;
+extern s32 D_L00_0021DF08;
 void func_L00_007568E8(void);
 s32 func_0047FEB0(s32, s32, s32, s32, u8 *);
 
