@@ -341,7 +341,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EC8F00`](pal/net/func_01EC8F00.c) | pal/net | 100 | 13/25 (52.00%) relocation-masked positional words; 100/100 candidate/target bytes. Existing caller prototype conflicts; the returned pointer needs a readable +12 word. |
 | [`func_01ECCCD8`](pal/net/func_01ECCCD8.c) | pal/net | 108 | 14/27 (51.85%) relocation-masked positional words; 108/108 candidate/target bytes. Callee interfaces, global ownership and pointer extents remain unproved. |
 | [`func_01ED8528`](net/func_01ED8528.c) | net | 96 | SIZE ours 108 / retail 96 |
-| [`func_01EE39E0`](pal/net/func_01EE39E0.c) | pal/net | 56 | SIZE ours 52 / disc 56; object/name forwarding clarified; traversal and branch scheduling differ |
 | [`func_01EE66B0`](net/func_01EE66B0.c) | net | 188 | SIZE ours 184 / retail 188 |
 | [`func_01EE94F8`](pal/net/func_01EE94F8.c) | pal/net | 100 | 20/25 (80.00%) relocation-masked positional words; 100/100 candidate/target bytes. Callee func_01EF0748 argument contract conflicts with its published void prototype; requires reconciliation. |
 | [`func_01EECC40`](pal/net/func_01EECC40.c) | pal/net | 72 | 10/18 (55.56%) relocation-masked positional words; 72/72 candidate/target bytes. Indirect callee and float/return ABI remain hypotheses. |

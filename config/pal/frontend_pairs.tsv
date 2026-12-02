@@ -1,5 +1,6 @@
 # frontbin .text function	the main image's .text function with its code (tools/level_catalogue.py)
 func_FB_003F0D80	func_003F1000
+func_FB_003F0D98	func_003F1018
 func_FB_003F0DA0	func_003F1020
 func_FB_003F0DB8	func_003F1038
 func_FB_003F16F8	func_003F1978
@@ -36,6 +37,7 @@ func_FB_003F6E10	func_003F7090
 func_FB_003F6E78	func_003F70F8
 func_FB_003F6E98	func_003F7118
 func_FB_003F6EE0	func_003F7160
+func_FB_003F6EF8	func_003F7178
 func_FB_003F6F00	func_003F7180
 func_FB_003F6F88	func_003F7208
 func_FB_003F7010	func_003F7290

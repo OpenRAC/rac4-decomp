@@ -53,3 +53,12 @@ void func_L00_0051AB68(MenuBufferOwner *obj) {
     }
     func_0011A518(obj, 0, 0x90);
 }
+
+void func_L00_0051AB28(MenuBufferOwner *owner)
+{
+    func_L00_0051AB68(owner);
+    if (owner->buffer != NULL) {
+        func_L00_004FB228(owner->buffer);
+    }
+    func_L00_004FB228(owner);
+}
