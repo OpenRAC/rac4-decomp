@@ -16,7 +16,11 @@ struct PalMenuHandoffChild {
     u8 pad5C[0x4C];
     u8 fA8;
     u8 fA9;
-    u8 padAA[0x1A6];
+    u8 padAA[0x18E];
+    u32 f238;
+    u8 pad23C[4];
+    u32 f240;
+    u8 pad244[0xC];
     s32 f250;
     s32 f254;
     u8 pad258[0xC];

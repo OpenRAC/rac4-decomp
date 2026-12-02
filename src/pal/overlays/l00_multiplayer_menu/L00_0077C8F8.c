@@ -2,6 +2,17 @@
 #include "pal/global_002234A4.h"
 #include "pal/profile_001721E0.h"
 
+typedef struct PalMenuRequestText {
+    char text[0x40];
+    char detail[0x20];
+    s32 f60;
+    s32 kind;
+    s32 f68;
+    s32 f6C;
+    s32 f70;
+    s32 f74;
+} PalMenuRequestText;
+
 typedef struct Ctx {
     u8 x0;
     u8 pad1[7];
@@ -46,7 +57,7 @@ void func_0015A080(void);
 s32 func_L00_00779A28(Ctx *c, s32 a);
 
 // Add PAL C for func_L00_0077C8F8
-s32 func_L00_0077C8F8(u8 *st, u8 *info, s32 *out) {
+s32 func_L00_0077C8F8(u8 *st, PalMenuRequestText *info, s32 *out) {
     Req r;
     Ctx *c;
     char *name;
@@ -61,14 +72,14 @@ s32 func_L00_0077C8F8(u8 *st, u8 *info, s32 *out) {
     r.x0 = D_00221970[0];
     func_0011A9EC(r.x15, name);
     r.x28 = func_00146D10();
-    r.x2C = *(s32 *)(info + 0x60);
-    r.x90 = *(s32 *)(info + 0x64);
-    r.x94 = *(s32 *)(info + 0x68);
-    r.x98 = *(s32 *)(info + 0x6C);
-    r.x9C = *(s32 *)(info + 0x70);
-    r.xA0 = *(s32 *)(info + 0x74);
-    func_L00_005C2930(r.x30, (char *)info, 0x40);
-    func_L00_005C2930(r.x70, (char *)(info + 0x40), 0x20);
+    r.x2C = info->f60;
+    r.x90 = info->kind;
+    r.x94 = info->f68;
+    r.x98 = info->f6C;
+    r.x9C = info->f70;
+    r.xA0 = info->f74;
+    func_L00_005C2930(r.x30, info->text, 0x40);
+    func_L00_005C2930(r.x70, info->detail, 0x20);
     st[0xC0] = 1;
     c->x0 = 1;
     c->x8 = func_0012FEB0(func_0012E370(), 0x24000);
@@ -101,7 +112,7 @@ s32 func_L00_0077C8F8(u8 *st, u8 *info, s32 *out) {
         } else if (v == 3 || v == 0) {
             goto skip;
         } else {
-            if (*(s32 *)(info + 0x64) == 6 && v == -0x3CE) {
+            if (info->kind == 6 && v == -0x3CE) {
                 goto skip;
             }
             e = 0x4A;
@@ -121,4 +132,54 @@ skip:
         }
     }
     return ok;
+}
+
+extern u32 func_0011D878(s8 *, u32, s8 *, ...);
+extern s8 D_L00_00221978[];
+extern s8 D_L00_00221988[];
+extern s8 D_L00_00221998[];
+extern s8 D_L00_002219A0[];
+
+/* Format the request text and set its type-specific fields. Kind 1 uses an ID of at least 40. */
+PalMenuRequestText *func_L00_0077D958(PalMenuRequestText *obj, s32 kind, s32 id, s32 extra) {
+    obj->f60 = 0xE0;
+    obj->detail[0] = 0;
+
+    if (kind == 1) {
+        id = (s32)((u32)id - 40U);
+        obj->kind = kind;
+
+        if (id < 32) {
+            obj->f68 = (s32)(1UL << id);
+            obj->f6C = 0;
+            obj->f70 = 0;
+        } else if (id < 64) {
+            obj->f68 = 0;
+            obj->f6C = (s32)(1UL << (id - 32));
+            obj->f70 = 0;
+        }
+
+        func_0011D878((s8 *)obj->text, 0x40, D_L00_00221978, (u32)id, (u32)extra);
+    } else if (kind == 2) {
+        obj->kind = kind;
+        obj->f68 = id;
+        obj->f6C = extra;
+        obj->f70 = 0;
+        func_0011D878((s8 *)obj->text, 0x40, D_L00_00221988, (u32)id, (u32)extra);
+    } else if (kind == 4) {
+        obj->kind = kind;
+        obj->f68 = id;
+        obj->f6C = 0;
+        obj->f70 = 0;
+        func_0011D878((s8 *)obj->text, 0x40, D_L00_00221998, (u32)id);
+    } else if (kind == 6) {
+        obj->kind = kind;
+        obj->f68 = 0;
+        obj->f6C = 0;
+        obj->f70 = 0;
+        func_0011D878((s8 *)obj->text, 0x40, D_L00_002219A0, (u32)id);
+    }
+
+    obj->f74 = 0x20;
+    return obj;
 }

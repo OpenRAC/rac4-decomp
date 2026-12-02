@@ -15,7 +15,7 @@ s32 func_L00_0070CCA0(char *name, char *detail, void *argument, s32 option)
     s32 result = func_L00_0076A4A8(*(void **)((u8 *)D_002234A4 + 0x34), name, detail, argument, option);
     if (!result && D_L00_00220A98) {
         const char *label = func_0045E850(0x12D3);
-        func_L00_0071D890(0.6f, context, (s32)label, (s32)func_0045E850(0x12D0), 4, 0, 0, 0);
+        func_L00_0071D890(context, (s32)label, (s32)func_0045E850(0x12D0), 4, 0, 0, 0.6f, 0);
     }
     return result;
 }

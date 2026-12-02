@@ -21,7 +21,7 @@ int func_L00_00713A78(int a1) {
    if (ok) {
     int x = func_0045E850(13326);
     int y = func_0045E850(13327);
-    func_L00_0071D890(0.6f,ctx,x,y,4,func_L00_0071DD50,0,0);
+    func_L00_0071D890(ctx, x, y, 4, func_L00_0071DD50, 0, 0.6f, 0);
     func_L00_00713698(0);
 
    }
@@ -63,7 +63,7 @@ int func_L00_00761C88(void *arg0, int arg1) {
         finished = func_L00_0070D8B0(&request);
         if (finished) break;
         first = func_0045E850(11990);
-        if (func_L00_0071D890(0.6f,context,first,func_0045E850(13371),24,func_L00_0071DD50,0,0)==16) {
+        if (func_L00_0071D890(context, first, func_0045E850(13371), 24, func_L00_0071DD50, 0, 0.6f, 0)==16) {
             result=0;
             finished=1;
         }

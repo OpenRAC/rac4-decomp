@@ -31,7 +31,7 @@ void func_L00_00756598(s32 value, char *text)
             result = func_L00_0070D8B0(&request);
             if (result == 0) {
                 const char *label = func_0045E850(0x2ED6);
-                if (func_L00_0071D890(0.6f, context, (s32)label, (s32)func_0045E850(0x3430), 24, 0, 0, 0) == 16) {
+                if (func_L00_0071D890(context, (s32)label, (s32)func_0045E850(0x3430), 24, 0, 0, 0.6f, 0) == 16) {
                     finished = 1;
                 }
             } else {
@@ -40,7 +40,7 @@ void func_L00_00756598(s32 value, char *text)
         } while (!finished);
     } else {
         const char *label = func_0045E850(0x3114);
-        func_L00_0071D890(0.6f, context, (s32)label, (s32)func_0045E850(0x3115), 4, 0, 0, 0);
+        func_L00_0071D890(context, (s32)label, (s32)func_0045E850(0x3115), 4, 0, 0, 0.6f, 0);
     }
     if (result) {
         func_L00_007697C0(0xC3);

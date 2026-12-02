@@ -32,7 +32,7 @@ s32 func_L00_0070F180(s32 state) {
         if (panel == NULL) {
             char *label = D_L00_00220B38;
             const char *text = func_0045E850(0x1732);
-            func_L00_0071D890(0.6f, ctx, (s32)label, (s32)text, 4, NULL, 0, 0);
+            func_L00_0071D890(ctx, (s32)label, (s32)text, 4, NULL, 0, 0.6f, 0);
             result = 2;
         }
     }

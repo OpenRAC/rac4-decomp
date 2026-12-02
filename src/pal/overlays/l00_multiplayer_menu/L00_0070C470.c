@@ -27,7 +27,7 @@ s32 func_L00_0070C470(s32 index, s32 option) {
             if (!result && D_L00_00220A98) {
                 title = func_0045E850(0x2ED6);
                 detail = func_0045E850(0x130E);
-                if (func_L00_0071D890(0.6f, ctx, (s32)title, (s32)detail, 24, NULL, 0, 0) == 8) {
+                if (func_L00_0071D890(ctx, (s32)title, (s32)detail, 24, NULL, 0, 0.6f, 0) == 8) {
                     finished = 0;
                 }
             }
@@ -35,7 +35,7 @@ s32 func_L00_0070C470(s32 index, s32 option) {
     } else {
         title = func_0045E850(0x2ED6);
         detail = func_0045E850(0x118F);
-        func_L00_0071D890(0.6f, ctx, (s32)title, (s32)detail, 4, NULL, 0, 0);
+        func_L00_0071D890(ctx, (s32)title, (s32)detail, 4, NULL, 0, 0.6f, 0);
     }
     return result;
 }

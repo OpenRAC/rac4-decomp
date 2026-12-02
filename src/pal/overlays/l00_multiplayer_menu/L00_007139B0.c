@@ -21,7 +21,7 @@ int func_L00_007139B0(int a1) {
    if (ok) {
     int x = func_0045E850(13324);
     int y = func_0045E850(13325);
-    func_L00_0071D890(0.6f,ctx,x,y,4,func_L00_0071DD50,0,0);
+    func_L00_0071D890(ctx, x, y, 4, func_L00_0071DD50, 0, 0.6f, 0);
     func_L00_00713698(0);
 
    }
