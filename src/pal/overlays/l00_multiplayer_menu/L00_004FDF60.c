@@ -1,28 +1,7 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 #include "pal/l00_hash_table.h"
-#include "pal/menu_connection.h"
+#include "pal/menu_state.h"
 #include "pal/menu_dispatch.h"
-
-typedef struct {
-    u8 pad00[4];
-    s32 f4;
-    u8 pad08[0x28];
-    char *f30;
-    void *f34;
-    u8 pad38[0x10];
-    s32 f48;
-    u8 pad4C[8];
-    s32 f54;
-    u8 pad58[0xD8];
-} MenuStateBlock;
-
-typedef struct {
-    s32 f0;
-    u8 pad04[0x44];
-    char *f48;
-    s32 f4C;
-    MenuStateBlock *f50;
-} MenuState;
 
 extern void *func_0011A518(void *, s32, u32);
 

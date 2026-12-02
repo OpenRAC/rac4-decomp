@@ -1,19 +1,6 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 #include "pal/l00_hash_table.h"
-#include "pal/menu_connection.h"
-
-typedef struct {
-    u8 pad00[4];
-    s32 f04;
-    s32 f08;
-} PalMenuBufferMethods;
-
-struct PalMenuBufferHandle {
-    PalMenuBufferMethods *methods;
-    u8 pad04[4];
-    u32 length;
-    void *data;
-};
+#include "pal/menu_buffer_handle.h"
 
 extern void *func_0011A518(void *, s32, u32);
 extern s32 func_L00_0051C998(s32 mode);
