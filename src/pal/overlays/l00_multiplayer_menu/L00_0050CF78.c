@@ -1,14 +1,24 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 
-u64 D_0049E688 = 1;
 extern u64 func_0012FE48(u64 left, u64 right);
+u64 D_0049E688 = 1;
+u64 D_004A8250 = 1;
 
-/* Advance the generator and return the upper 31 bits of the new state. */
+static inline s32 advance_random_state(u64 *state)
+{
+    u64 next = func_0012FE48(*state, 0x5851F42D4C957F2DUL) + 1;
+
+    *state = next;
+    return (s32)((next >> 32) & 0x7FFFFFFFUL);
+}
+
 s32 func_L00_0050CF78(void)
 {
-    u64 next = func_0012FE48(D_0049E688, 0x5851F42D4C957F2DUL) + 1;
+    return advance_random_state(&D_0049E688);
+}
 
-    D_0049E688 = next;
-    return (s32)((next >> 32) & 0x7FFFFFFFUL);
+s32 func_L00_00559D68(void)
+{
+    return advance_random_state(&D_004A8250);
 }

@@ -1,7 +1,5 @@
 /* cflags: @ee296 -O2 -G0 */
-#include "common.h"
-
-typedef struct Request Request;
+#include "pal/menu_transfer.h"
 
 typedef s32 (*PrepareRequest)(u32 source, Request **request);
 typedef s32 (*PrepareRequestWithOptions)(u32 source, u32 options, Request **request);
@@ -12,16 +10,13 @@ typedef s32 (*FinishRequest)(Request *request);
 
 extern s32 func_L00_0050D1F8(u32 source, Request **request);
 extern s32 func_L00_0050D2E8(u32 source, u32 options, Request **request);
-extern s32 func_L00_0050D6F8(Request *request, void *buffer, u32 position, u32 count);
 extern s32 func_L00_0050D780(Request *request);
 
 extern s32 func_L00_0050D930(u32 source, Request **request);
 extern s32 func_L00_0050DA20(u32 source, u32 options, Request **request);
-extern s32 func_L00_0050DE30(Request *request, void *buffer, u32 position, u32 count);
 extern s32 func_L00_0050DEB8(Request *request);
 
 extern s32 func_L00_0055A770(u32 source, Request **request);
-extern s32 func_L00_0055AC70(Request *request, void *buffer, u32 position, u32 count);
 extern s32 func_L00_0055ACF8(Request *request);
 
 extern s32 func_003F66F0(u32 source, u32 options, Request **request);
@@ -30,12 +25,10 @@ extern s32 func_003F69F0(Request *request);
 
 extern s32 func_L00_0050D568(const void *field0, const void *field8,
                              const void *field10, u32 options, Request **request);
-extern s32 func_L00_0050D760(Request *request, void *buffer, u32 position, u32 count);
 extern s32 func_L00_0050D7C8(Request *request);
 
 extern s32 func_L00_0050DCA0(const void *field0, const void *field8,
                              const void *field10, u32 options, Request **request);
-extern s32 func_L00_0050DE98(Request *request, void *buffer, u32 position, u32 count);
 extern s32 func_L00_0050DF00(Request *request);
 
 static inline s32 transfer_and_finish(s32 status, Request **request, void *buffer,
