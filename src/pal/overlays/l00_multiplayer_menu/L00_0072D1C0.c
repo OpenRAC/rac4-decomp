@@ -3,17 +3,6 @@
 #include "pal/multiplayer_menu_items.h"
 
 typedef struct {
-    PalMenuItemMethods base;
-    u8 pad24[0x80 - 0x24];
-    void (*setItems)(PalMenuItem *, s32, void *);
-    u8 pad84[0x10];
-    s32 (*getCount)(PalMenuItem *);
-    u8 pad98[0xC];
-    void (*setValue)(PalMenuItem *, s32);
-    s32 (*getValue)(PalMenuItem *);
-} PalMenuListMethods;
-
-typedef struct {
     PalMultiplayerMenu base;
     u8 pad244[0x2670 - 0x244];
     char *labels[64];
@@ -79,18 +68,18 @@ void func_L00_0072D1C0(Menu *menu)
     } while (index < 64);
 
     widget = menu->base.fB0[ID_WIDGET];
-    if (count == ((PalMenuListMethods *)widget->f58)->getCount(widget)) {
+    if (count == palMenuListMethods(widget)->getCount(widget)) {
         widget = menu->base.fB0[ID_WIDGET];
-        selected = ((PalMenuListMethods *)widget->f58)->getValue(widget);
+        selected = palMenuListMethods(widget)->getValue(widget);
     } else {
         selected = count;
     }
     widget = menu->base.fB0[ID_WIDGET];
-    ((PalMenuListMethods *)widget->f58)->setItems(widget, count, ids);
+    palMenuListMethods(widget)->setItems(widget, count, ids);
     widget = menu->base.fB0[ID_WIDGET];
-    ((PalMenuListMethods *)widget->f58)->setValue(widget, selected);
+    palMenuListMethods(widget)->setValue(widget, selected);
     widget = menu->base.fB0[LABEL_WIDGET];
-    ((PalMenuListMethods *)widget->f58)->setItems(widget, count, labels);
+    palMenuListMethods(widget)->setItems(widget, count, labels);
     widget = menu->base.fB0[LABEL_WIDGET];
-    ((PalMenuListMethods *)widget->f58)->setValue(widget, selected);
+    palMenuListMethods(widget)->setValue(widget, selected);
 }

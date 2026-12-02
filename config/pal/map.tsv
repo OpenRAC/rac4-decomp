@@ -11455,3 +11455,14 @@ func_L00_0072DE10	src/pal/overlays/l00_multiplayer_menu/L00_0072DE10.c	match	fun
 func_L00_0073E3D0	src/pal/overlays/l00_multiplayer_menu/L00_0073E3D0.c	match	func_L00_0073E3D0	level_00:.text:0073E3D0:356	100.00
 func_L00_0073E628	src/pal/overlays/l00_multiplayer_menu/L00_0073E628.c	match	func_L00_0073E628	level_00:.text:0073E628:308	100.00
 func_L00_00753758	src/pal/overlays/l00_multiplayer_menu/L00_00753758.c	match	func_L00_00753758	level_00:.text:00753758:416	100.00
+func_L00_005F44F8	src/pal/overlays/shared/L00_005F44F8.c	match	func_L00_005F44F8	level_00:.text:005F44F8:56,level_01:.text:005A7AF8:56,level_02:.text:005582D0:56,level_04:.text:00557F20:56,level_05:.text:0057E0C0:56,level_06:.text:0054FE50:56,level_07:.text:00543198:56,level_08:.text:0055A8D8:56,level_10:.text:00565370:56,level_11:.text:00552210:56,level_13:.text:0056B9B0:56,level_14:.text:005659B8:56,level_15:.text:00576140:56,level_41:.text:00514858:56	100.00
+func_L00_00750400	src/pal/overlays/l00_multiplayer_menu/L00_00750400.c	match	func_L00_00750400	level_00:.text:00750400:428	100.00
+func_L00_00761A38	src/pal/overlays/l00_multiplayer_menu/L00_00761A38.c	match	func_L00_00761A38	level_00:.text:00761A38:416	100.00
+func_L01_0049CCA8	src/pal/overlays/shared/L01_0049CCA8.c	match	func_L01_0049CCA8	level_01:.text:0049CCA8:60	100.00
+func_L01_004B0868	src/pal/overlays/shared/L01_004B0868.c	match	func_L01_004B0868	level_01:.text:004B0868:56	100.00
+func_L01_004E6DB8	src/pal/overlays/l01_dreadzone_station/L01_004E6DB8.c	match	func_L01_004E6DB8	level_01:.text:004E6DB8:80	100.00
+func_L01_0056EAE8	src/pal/overlays/shared/L01_0056EAE8.c	match	func_L01_0056EAE8	level_01:.text:0056EAE8:52	100.00
+func_L01_00570278	src/pal/overlays/shared/L01_00570278.c	match	func_L01_00570278	level_01:.text:00570278:44,level_02:.text:00522378:44,level_04:.text:00522528:44,level_05:.text:00546C20:44,level_06:.text:00519F50:44,level_07:.text:0050B6C8:44,level_08:.text:005235D8:44,level_10:.text:0052E350:44,level_11:.text:0051AFE8:44,level_13:.text:005349F8:44,level_14:.text:0052D6C0:44,level_15:.text:0053F2B8:44	100.00
+func_L01_005A5040	src/pal/overlays/shared/L01_005A5040.c	match	func_L01_005A5040	level_01:.text:005A5040:52	100.00
+func_L01_005DCBD0	src/pal/overlays/shared/L01_005DCBD0.c	match	func_L01_005DCBD0	level_01:.text:005DCBD0:44	100.00
+func_L01_006B2120	src/pal/overlays/shared/L01_006B2120.c	match	func_L01_006B2120	level_01:.text:006B2120:60	100.00

@@ -1,3 +1,4 @@
+#include "pal/moby_hit_lookup.h"
 #include "common.h"
 
 typedef struct {
@@ -16,7 +17,6 @@ extern Target D_0023EF00[];
 
 extern void func_00477AD0(u8 *, u8 *);
 extern s32 func_00453D20(s16 *);
-extern u8 *func_004756A8(u8 *, s32, s32);
 extern s32 func_L11_00493E18(u8 *);
 extern void func_004778A8(u8 *, s32, s32, s32);
 
@@ -46,7 +46,7 @@ f32 func_L11_00493CF8(u8 *moby) {
     if (moby[0x2C] == 0xFF || (&D_0023EF00[0] + moby[0x2C])->moby != moby) {
         hit = NULL;
     } else {
-        hit = func_004756A8(moby, 0x0FFFFFFF, 0);
+        hit = func_004756A8__pal(moby, 0x0FFFFFFF, 0);
     }
     moby[0x2C] = 0xFF;
     if (hit != NULL && *(u8 **)(hit + 0x20) != NULL && func_L11_00493E18(*(u8 **)(hit + 0x20)) != 0 &&

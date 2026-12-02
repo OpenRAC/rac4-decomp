@@ -1,4 +1,4 @@
-#include "common.h"
+#include "dreadzone_station_target.h"
 
 typedef struct {
     u8 pad0[0x3C];
@@ -8,7 +8,6 @@ typedef struct {
 extern Target D_002423C0[];
 
 extern void func_004771B0(u8 *, u8 *);
-extern s32 func_L01_004E4E50(u8 *);
 extern s32 func_00453508(s16 *);
 extern u8 *func_00474DD0(u8 *, s32, s32);
 extern void func_00476F88(u8 *, s32, s32, s32);
@@ -19,7 +18,7 @@ s32 func_L01_004E4B20(u8 *moby) {
     s32 dmg;
 
     func_004771B0(moby, vars + 0xE0);
-    if (func_L01_004E4E50(moby) != 0 || vars[0xF4] == 0) {
+    if (func_L01_004E4E50((DreadzoneTarget *)moby) != 0 || vars[0xF4] == 0) {
         *(u16 *)(moby + 0x34) &= 0xEFFF;
         return 0;
     }

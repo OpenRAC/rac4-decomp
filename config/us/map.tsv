@@ -11455,3 +11455,14 @@ func_L00_0072DE10	src/pal/overlays/l00_multiplayer_menu/L00_0072DE10.c	other	-	-
 func_L00_0073E3D0	src/pal/overlays/l00_multiplayer_menu/L00_0073E3D0.c	other	-	-	0.00
 func_L00_0073E628	src/pal/overlays/l00_multiplayer_menu/L00_0073E628.c	other	-	-	0.00
 func_L00_00753758	src/pal/overlays/l00_multiplayer_menu/L00_00753758.c	other	-	-	0.00
+func_L00_005F44F8	src/pal/overlays/shared/L00_005F44F8.c	other	-	-	0.00
+func_L00_00750400	src/pal/overlays/l00_multiplayer_menu/L00_00750400.c	other	-	-	0.00
+func_L00_00761A38	src/pal/overlays/l00_multiplayer_menu/L00_00761A38.c	other	-	-	0.00
+func_L01_0049CCA8	src/pal/overlays/shared/L01_0049CCA8.c	other	-	-	0.00
+func_L01_004B0868	src/pal/overlays/shared/L01_004B0868.c	other	-	-	0.00
+func_L01_004E6DB8	src/pal/overlays/l01_dreadzone_station/L01_004E6DB8.c	other	-	-	0.00
+func_L01_0056EAE8	src/pal/overlays/shared/L01_0056EAE8.c	other	-	-	0.00
+func_L01_00570278	src/pal/overlays/shared/L01_00570278.c	other	-	-	0.00
+func_L01_005A5040	src/pal/overlays/shared/L01_005A5040.c	other	-	-	0.00
+func_L01_005DCBD0	src/pal/overlays/shared/L01_005DCBD0.c	other	-	-	0.00
+func_L01_006B2120	src/pal/overlays/shared/L01_006B2120.c	other	-	-	0.00

@@ -20,6 +20,22 @@ struct PalMenuItem {
     PalMenuItemMethods *f58;
 };
 
+typedef struct {
+    PalMenuItemMethods base;
+    u8 pad24[0x80 - 0x24];
+    void (*setItems)(PalMenuItem *, s32, void *);
+    u8 pad84[0x10];
+    s32 (*getCount)(PalMenuItem *);
+    u8 pad98[0xC];
+    void (*setValue)(PalMenuItem *, s32);
+    s32 (*getValue)(PalMenuItem *);
+} PalMenuListMethods;
+
+static inline PalMenuListMethods *palMenuListMethods(PalMenuItem *item)
+{
+    return (PalMenuListMethods *)item->f58;
+}
+
 struct Type1 {
     u8 pad00[0xC];
     PalMenuItem *fC;
@@ -34,5 +50,6 @@ struct Type1 {
 };
 
 void func_L00_0071F230(PalMultiplayerMenu *menu);
+s32 func_L00_0071F750(PalMultiplayerMenu *menu, s32 index, s32 reason);
 
 #endif

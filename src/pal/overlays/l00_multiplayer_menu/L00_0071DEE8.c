@@ -1,4 +1,5 @@
 #include "common.h"
+#include "menu_network_session.h"
 
 typedef struct Type1 {
     s8 f0[11];
@@ -63,7 +64,6 @@ extern const Type1 D_L00_00220DF8;
 extern s8 D_L00_00220DE8[];
 extern char D_L00_004B9AC8[];
 extern const Type7 D_L00_004B9AB0;
-extern u8 *D_0021DF68;
 extern s32 D_0021DFF4__pal;
 extern s32 D_0021DFF8__pal;
 extern s32 D_0021DFFC__pal;

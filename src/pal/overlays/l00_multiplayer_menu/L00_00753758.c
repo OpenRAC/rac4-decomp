@@ -1,32 +1,16 @@
-#include "common.h"
-
-typedef struct ProfileList ProfileList;
+#include "pal/multiplayer_menu_items.h"
 
 typedef struct {
-    u8 pad00[0x80];
-    void (*setItems)(ProfileList *, s32, void *);
-    u8 pad84[0x10];
-    s32 (*getCount)(ProfileList *);
-    u8 pad98[0xC];
-    void (*setSelection)(ProfileList *, s32);
-    s32 (*getSelection)(ProfileList *);
-} ProfileListMethods;
-
-struct ProfileList {
-    u8 pad00[0x58];
-    ProfileListMethods *methods;
-};
-
-typedef struct {
-    u8 pad00[0xC8];
-    ProfileList *nameList;
-    ProfileList *idList;
-    u8 padD0[0x170];
-    u32 category;
-    u8 pad244[0x2FC];
+    PalMultiplayerMenu base;
+    u8 pad244[0x540 - 0x244];
     void *ids[64];
     char *names[64];
 } ProfileMenu;
+
+enum {
+    LABEL_WIDGET = 6,
+    ID_WIDGET = 7,
+};
 
 typedef struct {
     u8 pad00[0x1C];
@@ -51,17 +35,18 @@ void func_L00_00753758(ProfileMenu *menu)
     void *entry;
     void *source;
     char (*name)[16];
-    u8 *slot = (u8 *)menu + 0x640;
+    u8 *slot = (u8 *)menu + sizeof(menu->base) + sizeof(menu->pad244) + sizeof(menu->ids);
     void **ids;
     char **labels;
+    PalMenuItem *widget;
 
     count = func_L00_007098C0();
     name = D_L00_003D3C30;
-    for (; i < 64; ++i, slot += 4, ++name) {
+    for (; i < 64; ++i, slot += sizeof(*menu->ids), ++name) {
         if (func_L00_007098D8(i, NULL, NULL, &entry, &source)) {
             ProfileFont *font;
             f32 scale = 1.0f;
-            font = (ProfileFont *)func_L00_0069D9B8(menu->category | 0x72);
+            font = (ProfileFont *)func_L00_0069D9B8(menu->base.f240 | 0x72);
             if (font != NULL) {
                 scale = font->scale;
             }
@@ -69,23 +54,29 @@ void func_L00_00753758(ProfileMenu *menu)
             ids = menu->ids;
             labels = menu->names;
             *(char **)slot = *name;
-            *(void **)(slot - 0x100) = entry;
+            *(void **)(slot - sizeof(menu->ids)) = entry;
         } else {
-            *(void **)(slot - 0x100) = NULL;
+            *(void **)(slot - sizeof(menu->ids)) = NULL;
             ids = menu->ids;
             *(char **)slot = NULL;
             labels = menu->names;
         }
     }
 
-    currentCount = menu->idList->methods->getCount(menu->idList);
+    widget = menu->base.fB0[ID_WIDGET];
+    currentCount = palMenuListMethods(widget)->getCount(widget);
     if (count == currentCount) {
-        selection = menu->idList->methods->getSelection(menu->idList);
+        widget = menu->base.fB0[ID_WIDGET];
+        selection = palMenuListMethods(widget)->getValue(widget);
     } else {
         selection = count;
     }
-    menu->idList->methods->setItems(menu->idList, count, ids);
-    menu->idList->methods->setSelection(menu->idList, selection);
-    menu->nameList->methods->setItems(menu->nameList, count, labels);
-    menu->nameList->methods->setSelection(menu->nameList, selection);
+    widget = menu->base.fB0[ID_WIDGET];
+    palMenuListMethods(widget)->setItems(widget, count, ids);
+    widget = menu->base.fB0[ID_WIDGET];
+    palMenuListMethods(widget)->setValue(widget, selection);
+    widget = menu->base.fB0[LABEL_WIDGET];
+    palMenuListMethods(widget)->setItems(widget, count, labels);
+    widget = menu->base.fB0[LABEL_WIDGET];
+    palMenuListMethods(widget)->setValue(widget, selection);
 }
