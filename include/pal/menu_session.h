@@ -19,4 +19,20 @@ struct PalMenuSession {
     u8 padCC[4];
 };
 
+struct HashTable;
+typedef struct PalMenuSessionOwner PalMenuSessionOwner;
+
+struct PalMenuSessionOwner {
+    u8 pad00[0x1C];
+    struct HashTable *f1C;
+    u8 pad20[8];
+    PalMenuSession *f28;
+    PalMenuSession *f2C;
+    u8 pad30[0x14];
+    void (*f44)(PalMenuSessionOwner *, PalMenuSession *);
+};
+
+void func_L00_00507C68(PalMenuSessionOwner *owner, PalMenuSession *session);
+void func_L00_005081E0__pal(PalMenuSessionOwner *owner, PalMenuSession *session);
+
 #endif

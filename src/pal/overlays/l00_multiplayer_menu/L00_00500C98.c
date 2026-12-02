@@ -7,7 +7,6 @@ extern PalConnectionRequest *func_L00_00528AB8(PalMenuConnection *connection);
 extern PalConnectionRequest *func_L00_00528AC0(PalMenuConnection *connection);
 extern s32 func_L00_004F7750(PalConnectionRequest *request);
 extern s32 func_L00_004F7760(PalConnectionRequest *request);
-extern s32 func_L00_004F7770(PalConnectionRequest *request);
 extern s32 func_L00_00517338(PalConnectionRequest *request);
 
 s32 func_L00_00500C98(PalMenuConnection *connection, s32 status)

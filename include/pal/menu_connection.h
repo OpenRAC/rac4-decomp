@@ -17,7 +17,9 @@ struct PalConnectionRequest {
     PalRequestCallback callback;
     u8 pad08[4];
     s32 f0C;
-    u8 pad10[0x14];
+    u8 pad10[4];
+    s32 flags;
+    u8 pad18[0xC];
     PalConnectionRequest *next;
     u8 pad28[8];
     s64 f30;
@@ -134,5 +136,9 @@ s32 func_L00_00516E90__pal(PalConnectionRequest *request, u8 *destination, s32 l
 
 PalMenuConnectionMethods *func_L00_00502550(void);
 PalMenuConnectionMethods *func_L00_005088B8(void);
+
+void func_L00_004F7710(PalConnectionRequest *request);
+s32 func_L00_004F7770(PalConnectionRequest *request);
+void func_L00_004F7790(PalConnectionRequest *request, PalRequestCallback callback);
 
 #endif

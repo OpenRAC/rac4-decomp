@@ -19,7 +19,7 @@ typedef struct {
     s32 f2FB4;
     s32 buf;
 } S_006DD4D0;
-void func_L00_0077D0F0(s32, s32, s32, s32);
+s32 func_L00_0077D0F0(s32, s32, s32, s32);
 void func_L00_0077BA28(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     S_006DD4D0 *s = (S_006DD4D0 *)arg0;
     u32 p;
@@ -32,7 +32,7 @@ void func_L00_0077BA28(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         s->n = arg3;
         s->b2F88 = 1;
         size = func_L00_0077D148(p, arg3 * 2, 0x40C, 4);
-        s->f2FB4 = ((s32 (*)(s32, s32, s32, s32))func_L00_0077D0F0)(p, size, 0x40C, 4);
+        s->f2FB4 = func_L00_0077D0F0(p, size, 0x40C, 4);
         p += size;
         {
             u32 x = p;

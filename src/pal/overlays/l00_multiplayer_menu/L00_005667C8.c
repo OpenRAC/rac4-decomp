@@ -29,3 +29,18 @@ s32 func_L00_005668B0(s32 id, RequestParameters *params, s32 mode)
 {
     return func_L00_005678F8(id, params, mode);
 }
+
+extern s32 func_L00_00567E10(s32 handle, void *output, u32 count, u32 flags);
+
+/* Read into the output buffer and return the byte count or error status. */
+s32 func_L00_005668E8(s32 handle, void *output, u32 count, u32 flags)
+{
+    return func_L00_00567E10(handle, output, count, flags);
+}
+
+extern s32 func_L00_00567C40(s32 handle, const void *data, u32 count, u32 flags);
+
+s32 func_L00_00566910__pal(s32 handle, const void *data, u32 count, u32 flags)
+{
+    return func_L00_00567C40(handle, data, count, flags);
+}

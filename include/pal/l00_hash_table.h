@@ -15,7 +15,7 @@ typedef struct HashNode {
 typedef s32 (*HashCompare)(s32, s32);
 typedef u64 (*HashFunction)(s32);
 
-typedef struct {
+typedef struct HashTable {
     HashNode **buckets;
     HashCompare compare;
     HashFunction hash;
@@ -45,6 +45,7 @@ typedef struct {
 extern void *func_L00_004FB1D8(s32 size);
 extern void *func_L00_004FB200(void *buffer, u32 newSize, u32 oldSize);
 extern void func_L00_004FB228(void *memory);
+extern void *func_L00_004F9028(HashTable *table, void *key);
 extern void func_L00_004F91D8(HashTable *table);
 extern void func_L00_004F9350(HashTable *table);
 extern HashNode **func_L00_004F9478(HashTable *table, s32 key, u64 *hash);

@@ -1,5 +1,5 @@
 /* cflags: @ee29 -O2 -G0 */
-#include "common.h"
+#include "menu_packet_parser.h"
 
 typedef void (*EventCallback)(void *);
 typedef void (*EventNotification)(s32, s32, s32 *, s32, u64, s32);
@@ -11,7 +11,9 @@ typedef struct {
     EventCallback f18;
     u8 pad1C[0x40 - 0x1C];
     EventCallback f40;
-    u8 pad44[0x70 - 0x44];
+    u8 pad44[0x50 - 0x44];
+    MenuPacketParser f50;
+    u8 pad54[0x70 - 0x54];
     EventCallback f70;
     u8 pad74[0x7C - 0x74];
     s32 (*f7C)(void *, s32);
@@ -117,4 +119,13 @@ s32 func_L00_004F8420(void *object, s32 value)
         return 0;
     }
     return D_00466800.f7C(object, value);
+}
+
+MenuPacketParseObject *func_L00_004F81B8(MenuPacketParseObject **object, s32 *cursor, s64 length)
+{
+    if (D_00466800.f50 == NULL) {
+        REPORT_UNREGISTERED_CALLBACK(0x7D);
+        return NULL;
+    }
+    return D_00466800.f50(object, cursor, length);
 }
