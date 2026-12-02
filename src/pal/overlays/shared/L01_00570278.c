@@ -13,3 +13,22 @@ void *func_L01_00570278(const PointerList *list, s32 index)
 
     return list->items[index];
 }
+
+extern s32 func_L01_0056D6F8(const u8 *list, const void *item, s32 *index);
+
+/* Remove the item and fill its slot with the previous last entry. */
+s32 func_L01_005703B8(PointerList *list, const void *item)
+{
+    s32 index = -1;
+
+    if (item == NULL)
+        return 0;
+
+    if (func_L01_0056D6F8((const u8 *)list, item, &index) != 0) {
+        s32 last = --list->count;
+        if (index != last)
+            list->items[index] = list->items[last];
+        return 1;
+    }
+    return 0;
+}

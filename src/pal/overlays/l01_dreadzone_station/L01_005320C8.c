@@ -1,8 +1,8 @@
 #include "common.h"
+#include "pal/l01_callback_head.h"
 
 extern s32 D_0023F774[];
 extern f32 D_0023FFF0[];
-extern int D_00222B9C;
 
 extern void func_00449A28(void *, void (*)(), s32);
 extern f32 func_00454158(f32);
