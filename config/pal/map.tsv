@@ -11504,3 +11504,10 @@ func_L01_004DF820	src/pal/overlays/shared/L00_00576DE8.c	match	func_L01_004DF820
 func_L01_00570328	src/pal/overlays/shared/L01_00570278.c	match	func_L01_00570328	level_01:.text:00570328:140,level_02:.text:00522428:140,level_04:.text:005225D8:140,level_05:.text:00546CD0:140,level_06:.text:0051A000:140,level_07:.text:0050B778:140,level_08:.text:00523688:140,level_10:.text:0052E400:140,level_11:.text:0051B098:140,level_13:.text:00534AA8:140,level_14:.text:0052D770:140,level_15:.text:0053F368:140	100.00
 func_L01_00574848	src/pal/overlays/shared/L01_005747C8.c	match	func_L01_00574848	level_01:.text:00574848:144	100.00
 func_L01_00575028	src/pal/overlays/shared/L01_00575028.c	match	func_L01_00575028	level_01:.text:00575028:152,level_02:.text:00527128:152,level_04:.text:00527370:152,level_05:.text:0054BA68:152,level_06:.text:0051ED00:152,level_07:.text:00510510:152,level_08:.text:00528388:152,level_10:.text:00533100:152,level_11:.text:0051FE30:152,level_13:.text:00539840:152,level_14:.text:00532508:152,level_15:.text:00544068:152	100.00
+func_L01_003D72C8	src/pal/overlays/shared/L01_003D72C8.c	match	func_L01_003D72C8	level_01:.text:003D72C8:124,level_02:.text:00479520:124,level_08:.text:003F9E20:124,level_10:.text:004DAB58:124,level_13:.text:004C7EC8:124,level_14:.text:0046C3F8:124,level_15:.text:003C88A0:124	100.00
+func_L01_004019A8	src/pal/overlays/shared/L01_004019A8.c	match	func_L01_004019A8	level_01:.text:004019A8:124	100.00
+func_L01_0045C4C0	src/pal/overlays/shared/L01_0045C4C0.c	match	func_L01_0045C4C0	level_01:.text:0045C4C0:120	100.00
+func_L01_004DB160	src/pal/overlays/shared/L01_004DB160.c	match	func_L01_004DB160	level_01:.text:004DB160:156	100.00
+func_L01_004FFD68	src/pal/overlays/shared/L01_004FFD68.c	match	func_L01_004FFD68	level_01:.text:004FFD68:140	100.00
+func_L01_0056E400	src/pal/overlays/shared/L01_0056E400.c	match	func_L01_0056E400	level_01:.text:0056E400:188	100.00
+func_L01_0058A788	src/pal/overlays/shared/L01_00589AE8.c	match	func_L01_0058A788	level_01:.text:0058A788:116	100.00

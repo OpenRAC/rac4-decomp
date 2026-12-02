@@ -84,3 +84,22 @@ void func_L01_00589AE8(void) {
         D_00171BC0.x0 += n;
     }
 }
+
+/* Check whether the current level and challenge slot allow the state change. */
+s32 func_L01_0058A788(void)
+{
+    s32 level = D_0021DE98;
+
+    if (level == 1 || level == 0x15) {
+        s32 slot = D_0021EC58;
+
+        if (slot == 0xD || slot == 0x11 || slot == 0x15 || slot == 0x1C) {
+            return 1;
+        }
+        return 0;
+    }
+    if (level == 0xF || level == 0x23) {
+        return 0;
+    }
+    return 1;
+}

@@ -55,7 +55,7 @@ void func_L02_004D13D8(u8 *moby) {
         *(s32 *)(vars + 0x78) = 0;
         for (cursor = D_00222894; cursor < D_L02_002228AC; cursor += 0x100) {
             if (((PalMobyClassView *)cursor)->classId == 0x2402) {
-                entry = func_0046DD08(0x2402, 0x14, 8);
+                entry = func_0046D428(0x2402, 0x14, 8);
                 if (entry != 0) {
                     fn = *(s32 (**)(u8 *))((u8 *)entry + 4);
                     if (fn != 0 && fn(cursor) != 0) {

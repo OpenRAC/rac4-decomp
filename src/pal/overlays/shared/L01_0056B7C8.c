@@ -39,7 +39,7 @@ void func_L01_0056B7C8(SceneObject *object)
     s32 i;
     s32 t;
 
-    callback = func_0046DD08(0x20A3, 0x10, 0x1C);
+    callback = func_0046D428(0x20A3, 0x10, 0x1C);
     if (callback != NULL && callback->condition != NULL && callback->condition() != 0)
         return;
     if (object->classId == 0x2726 || object->classId == 0x2727)

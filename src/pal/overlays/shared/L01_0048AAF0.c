@@ -14,7 +14,7 @@ extern u8 D_003AA270[];
 void func_L01_0048AAF0(u8 *arg0) {
     switch (arg0[0x20]) {
     case 0: {
-        Handler *h = func_0046DD08(0x2090, 0, 4);
+        Handler *h = func_0046D428(0x2090, 0, 4);
         if (h != NULL) {
             (*h)(arg0, D_003AA270);
         }

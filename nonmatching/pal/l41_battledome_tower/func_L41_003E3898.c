@@ -45,7 +45,7 @@ s32 func_L41_003E3898(Object *object)
 
     if (owner->slots == 0)
         return 1;
-    if (D_L41_00220FF4 != 0 || (D_L41_00220FF4 = func_0046DD08(0x1C2F, 0, 8)) != 0) {
+    if (D_L41_00220FF4 != 0 || (D_L41_00220FF4 = func_0046D428(0x1C2F, 0, 8)) != 0) {
         if (D_L41_00220FF4->check != 0) {
             count = ((s8 *)D_0021E078)[0x36];
             if (count <= 0)

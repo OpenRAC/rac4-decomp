@@ -1,4 +1,5 @@
 #include "common.h"
+#include "object_record_lookup.h"
 typedef struct Object Object;
 typedef struct {
     s32 f0;
@@ -14,7 +15,6 @@ typedef struct {
     s32 f0;
     u32 flags;
 } Flags;
-extern Entry *func_0046D428(s32, s32, s32);
 extern Flags *func_004765F0(Object *);
 s32 func_00472818(Object *p)
 {

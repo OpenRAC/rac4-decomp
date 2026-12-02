@@ -785,7 +785,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_0044AD68`](pal/shared/func_L01_0044AD68.c) | pal/shared | 156 | BYTES 2/156. The height loads at +0x2C and +0x38 use exchanged FPU registers. |
 | [`func_L01_0044AE08`](pal/shared/func_L01_0044AE08.c) | pal/shared | 156 | BYTES 2/156. The height loads at +0x2C and +0x38 use exchanged FPU registers. |
 | [`func_L01_0044AEA8`](pal/shared/func_L01_0044AEA8.c) | pal/shared | 168 | BYTES 28/168 (7 words differ) Differing instruction offsets include 0x38, 0x3C, 0x40, 0x44 and later offsets. |
-| [`func_L01_0045C4C0`](pal/shared/func_L01_0045C4C0.c) | pal/shared | 120 | BYTES 2/120 (2 words differ). The third flag load and branch use a different register. |
 | [`func_L01_0045D658`](pal/shared/func_L01_0045D658.c) | pal/shared | 220 | SIZE ours 216 / disc 220. Packed coordinates spill to the stack instead of using prot3w and mtc1. |
 | [`func_L01_0045D738`](pal/shared/func_L01_0045D738.c) | pal/shared | 160 | SIZE ours 164 / disc 160. Extra por before the quadword store and different argument scheduling. |
 | [`func_L01_0049C140`](pal/shared/func_L01_0049C140.c) | pal/shared | 208 | BYTES 13/208 (6 words differ) Differing instruction offsets include 0x64, 0x6C, 0x84, 0x88 and later offsets. |

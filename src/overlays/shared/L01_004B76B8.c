@@ -1,9 +1,8 @@
-#include "common.h"
+#include "overlay_object_flags.h"
 
 extern s32 func_L00_005FE300(void *, s32);
 extern void func_L01_004B6CC8(void *);
 extern void func_L01_005B0B70();
-extern s32 func_L01_005B4FE8(void *arg0, s32 arg1, s32 arg2);
 
 typedef struct {
     u8 pad0[0x50];

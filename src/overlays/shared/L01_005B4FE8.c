@@ -1,4 +1,4 @@
-#include "common.h"
+#include "overlay_object_flags.h"
 
 typedef struct {
     u8 pad0[4];
@@ -49,7 +49,8 @@ typedef struct {
 Type5 *func_00595D00();
 
 /* Set or clear a bit in an object's mask and recompute its flags */
-s32 func_L01_005B4FE8(Type0 *arg0, s32 arg1, s32 arg2) {
+s32 func_L01_005B4FE8(void *object, s32 arg1, s32 arg2) {
+    Type0 *arg0 = object;
     Type5 *obj;
     u32 bit;
     s32 mask;

@@ -7,7 +7,7 @@ f32 func_L01_00570B30(void *object)
     if (object == NULL)
         return 0.0f;
 
-    entry = func_0046DD08(*(s16 *)((u8 *)object + 0xBC), 20, 8);
+    entry = func_0046D428(*(s16 *)((u8 *)object + 0xBC), 20, 8);
     if (entry != NULL)
         return entry->value(object);
 
