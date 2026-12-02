@@ -1,20 +1,23 @@
-/* Not matching yet on PAL: 13/18 positional words match (72.22%); 5 differ, size 72/72 bytes (delta 0). */
-/* cflags: -O2 -G8 -fopt-stack -mno-check-zero-division */
-/* Relocation fields are masked. Reproduce: tools/check_func.py --version pal func_L00_0055ACF8 nonmatching/pal/l00_multiplayer_menu/func_L00_0055ACF8.c --diff
- * Derived from rac3-decomp func_L39_004D1BB8 (GPL-3.0); RAC4 callee and buffer contracts remain unproved. */
+/* cflags: -fno-schedule-insns2 */
+/* PAL SCES_532.85 near miss.
+ * BYTES 4/72 (2 words differ). Submits the request and releases the handle. The epilogue restores s0 and ra
+ * in the opposite order.
+ * Reproduce: python3 tools/check_func.py --version pal func_L00_0055ACF8
+ * nonmatching/pal/l00_multiplayer_menu/func_L00_0055ACF8.c --diff
+ */
 #include "common.h"
-typedef struct Obj Obj;
 
+typedef struct Node Node;
 
-extern s32 func_L00_00533118(Obj *, s32 *, s32 *, s32, s32, s32);
-extern void func_003FD538(Obj **);
+extern s32 func_L00_00533118(Node *, void *, s32 *, s32, Node *, s32);
+extern void func_003FD538(Node **request);
 
-s32 func_L00_0055ACF8(Obj *a0) {
-    s32 buf[4];
-    s32 v;
-    s32 r;
+s32 func_L00_0055ACF8(Node *request)
+{
+    u8 output[16];
+    s32 written;
 
-    r = func_L00_00533118(a0, buf, &v, 0, 0, 0);
-    func_003FD538(&a0);
-    return r;
+    s32 status = func_L00_00533118(request, output, &written, 0, NULL, 0);
+    func_003FD538(&request);
+    return status;
 }

@@ -1,0 +1,136 @@
+/* Not matching yet. BYTES 86/500 (40 words differ).
+ * Differing instruction offsets include 0xB4, 0xBC, 0xC0, 0xC8 and later offsets.
+ * Reproduce with
+ * python tools/check_func.py --version pal func_0043B2F8 nonmatching/pal/game/func_0043B2F8.c --diff
+ */
+#include "common.h"
+
+typedef struct {
+    s32 mode;
+    u8 pad04[4];
+    u8 threshold;
+    u8 enabled;
+    s16 bypass;
+} Transition;
+typedef struct Object Object;
+struct Object {
+    u8 pad00[0x74];
+    Transition state;
+    u8 pad80[4];
+    s16 shapeIndex;
+    s16 wantedState;
+    u8 pad88[4];
+    s16 callbackIndex;
+};
+typedef struct {
+    u8 pad00[4];
+    s32 (*test)(Object *, const Object *);
+    u8 pad08[0xC];
+} CallbackRecord;
+typedef struct {
+    u8 pad00[0xC];
+    s32 shape;
+    u8 pad10[0x14];
+    s32 reference;
+} ShapeInfo;
+typedef struct {
+    u8 pad00[0x1C];
+    ShapeInfo *info;
+} ShapeRecord;
+typedef struct {
+    u8 pad00[0x10];
+    s32 key;
+    u8 pad14[0xC];
+} KeyRecord;
+typedef struct {
+    u8 pad00[0x40];
+    u8 position[0x10];
+    u8 pad50[0x420];
+} RegionContext;
+typedef struct {
+    u8 pad00[0x24C];
+    s32 state;
+    u8 pad250[0x4C];
+    s32 f29C;
+    s32 key;
+    u8 pad2A4[0x1CC];
+} Context;
+
+extern CallbackRecord D_003F0F00[];
+extern ShapeRecord *D_00221210;
+extern KeyRecord *D_00221454;
+extern Context D_00229D80[];
+extern RegionContext D_00229ED0[];
+extern s32 func_00472DF8(const u8 *, s32, void *);
+
+s32 func_0043B2F8(s32 context, Object *object, const Object *other)
+{
+    Transition *transition = &object->state;
+    s32 (*test)(Object *, const Object *);
+    const Context *info;
+    s32 result;
+    s32 shape;
+    s32 reference;
+    s32 wanted;
+
+    if (object->state.threshold == 0)
+        return 0;
+
+    test = D_003F0F00[object->callbackIndex].test;
+    if (test != NULL) {
+        result = test(object, other);
+        if (result == -1)
+            return 0;
+        if (result == 1)
+            return 1;
+    }
+
+    switch (transition->mode) {
+    case 1:
+    case 2:
+        if (transition->enabled == 0)
+            return 0;
+        /* fall through */
+    case 0:
+        if (other == NULL || other->state.bypass != 0)
+            return 1;
+        result = other->state.threshold < transition->threshold;
+        goto test_result;
+    case 4:
+        {
+            ShapeInfo *shapeInfo = D_00221210[object->shapeIndex].info;
+            if (other != NULL && other->state.bypass == 0
+                    && other->state.threshold >= transition->threshold)
+                return 0;
+            shape = shapeInfo->shape;
+            result = func_00472DF8(D_00229ED0[context].position, shape, NULL);
+        }
+    test_result:
+        if (result == 0)
+            return 0;
+    accepted:
+        return 1;
+    case 7:
+        info = &D_00229D80[context];
+        wanted = object->wantedState;
+        if (wanted != info->state)
+            return 0;
+        if (other->state.bypass == 0 && other->state.threshold >= transition->threshold)
+            return 0;
+        if (wanted != 3)
+            return 1;
+        reference = D_00221210[object->shapeIndex].info->reference;
+        if (reference < 0)
+            goto accepted;
+        if (info->key != D_00221454[reference].key)
+            return 0;
+        if (info->f29C == 0)
+            goto accepted;
+        return 0;
+    case 3:
+    case 5:
+    case 6:
+    default:
+        return 0;
+    }
+}
