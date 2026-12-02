@@ -194,7 +194,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004766F0`](game/func_004766F0.c) | game | 8 | BYTES 1/8 |
 | [`func_004766F8`](game/func_004766F8.c) | game | 8 | BYTES 1/8 |
 | [`func_004A8CB0`](game/func_004A8CB0.c) | game | 8 | BYTES 1/8 |
-| [`func_01EEF358`](net/func_01EEF358.c) | net | 160 | BYTES 20/160 |
 | [`func_L00_006FAC10`](pal/shared/func_L00_006FAC10.c) | pal/shared | 300 | BYTES 38/300 (18 words differ); bindings/semantics unapproved |
 | [`func_L01_00591730`](shared/func_L01_00591730.c) | shared | 112 | BYTES 14/108 |
 | [`func_L00_0067FB70`](shared/func_L00_0067FB70.c) | shared | 512 | BYTES 67/508 |
