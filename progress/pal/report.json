@@ -1,34 +1,34 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 21.046839,
+  "fuzzy_match_percent": 21.047854,
   "total_code": "5810792",
-  "matched_code": "1168572",
-  "matched_code_percent": 20.110374,
+  "matched_code": "1168804",
+  "matched_code_percent": 20.114367,
   "total_functions": 18136,
-  "matched_functions": 9856,
-  "matched_functions_percent": 54.344949,
-  "complete_code": "629608",
-  "complete_code_percent": 10.835149,
-  "total_units": 5361,
-  "complete_units": 5303
+  "matched_functions": 9858,
+  "matched_functions_percent": 54.355977,
+  "complete_code": "629784",
+  "complete_code_percent": 10.838178,
+  "total_units": 5362,
+  "complete_units": 5304
  },
  "categories": [
   {
    "id": "core",
    "name": "Main program",
    "measures": {
-    "fuzzy_match_percent": 29.977496,
+    "fuzzy_match_percent": 29.977632,
     "total_code": "2202184",
-    "matched_code": "629608",
-    "matched_code_percent": 28.590163,
+    "matched_code": "629784",
+    "matched_code_percent": 28.598155,
     "total_functions": 8952,
-    "matched_functions": 5332,
-    "matched_functions_percent": 59.562109,
-    "complete_code": "629608",
-    "complete_code_percent": 28.590163,
-    "total_units": 5346,
-    "complete_units": 5303
+    "matched_functions": 5333,
+    "matched_functions_percent": 59.57328,
+    "complete_code": "629784",
+    "complete_code_percent": 28.598155,
+    "total_units": 5347,
+    "complete_units": 5304
    }
   },
   {
@@ -103,17 +103,17 @@
    "id": "menu_text",
    "name": "Resident menus (.text)",
    "measures": {
-    "fuzzy_match_percent": 27.240995,
+    "fuzzy_match_percent": 27.241205,
     "total_code": "1422048",
-    "matched_code": "363496",
-    "matched_code_percent": 25.561444,
+    "matched_code": "363672",
+    "matched_code_percent": 25.57382,
     "total_functions": 4797,
-    "matched_functions": 2744,
-    "matched_functions_percent": 57.202418,
+    "matched_functions": 2745,
+    "matched_functions_percent": 57.223265,
     "complete_code": "0",
     "complete_code_percent": 0.0,
-    "total_units": 2759,
-    "complete_units": 2737
+    "total_units": 2760,
+    "complete_units": 2738
    }
   },
   {
@@ -137,13 +137,13 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 15.596828,
+    "fuzzy_match_percent": 15.59838,
     "total_code": "3608608",
-    "matched_code": "538964",
-    "matched_code_percent": 14.93551,
+    "matched_code": "539020",
+    "matched_code_percent": 14.937062,
     "total_functions": 9184,
-    "matched_functions": 4524,
-    "matched_functions_percent": 49.259582,
+    "matched_functions": 4525,
+    "matched_functions_percent": 49.27047,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 15,
@@ -171,13 +171,13 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 19.730553,
+    "fuzzy_match_percent": 19.734053,
     "total_code": "1599976",
-    "matched_code": "301612",
-    "matched_code_percent": 18.851033,
+    "matched_code": "301668",
+    "matched_code_percent": 18.854533,
     "total_functions": 4096,
-    "matched_functions": 2151,
-    "matched_functions_percent": 52.514648,
+    "matched_functions": 2152,
+    "matched_functions_percent": 52.539062,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 14,
@@ -409,13 +409,13 @@
    "id": "level_41",
    "name": "Level 41: Battledome Tower (all 22 multiplayer maps)",
    "measures": {
-    "fuzzy_match_percent": 16.512782,
+    "fuzzy_match_percent": 16.552685,
     "total_code": "140340",
-    "matched_code": "20776",
-    "matched_code_percent": 14.804047,
+    "matched_code": "20832",
+    "matched_code_percent": 14.84395,
     "total_functions": 374,
-    "matched_functions": 201,
-    "matched_functions_percent": 53.743316,
+    "matched_functions": 202,
+    "matched_functions_percent": 54.010695,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -185906,6 +185906,41 @@
    }
   },
   {
+   "name": "pal/game/00540A00",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "176",
+    "matched_code": "176",
+    "matched_code_percent": 100.0,
+    "total_functions": 1,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "176",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_00540A00",
+     "size": "176",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "5507584"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/pal/game/00540A00.c",
+    "progress_categories": [
+     "core",
+     "menu_text"
+    ]
+   }
+  },
+  {
    "name": "pal/game/00549A30",
    "measures": {
     "fuzzy_match_percent": 100.0,
@@ -204931,11 +204966,11 @@
   {
    "name": "main/.text/0054xxxx",
    "measures": {
-    "fuzzy_match_percent": 2.886699,
-    "total_code": "42472",
+    "fuzzy_match_percent": 2.48967,
+    "total_code": "42296",
     "matched_code": "0",
     "matched_code_percent": 0.0,
-    "total_functions": 76,
+    "total_functions": 75,
     "matched_functions": 0,
     "matched_functions_percent": 0.0,
     "complete_code": "0",
@@ -204978,15 +205013,6 @@
      "address": "1600",
      "metadata": {
       "virtual_address": "5507544"
-     }
-    },
-    {
-     "name": "func_00540A00",
-     "size": "176",
-     "fuzzy_match_percent": 98.3,
-     "address": "1640",
-     "metadata": {
-      "virtual_address": "5507584"
      }
     },
     {
@@ -299660,13 +299686,13 @@
   {
    "name": "Level 41: Battledome Tower (all 22 multiplayer maps)",
    "measures": {
-    "fuzzy_match_percent": 16.512782,
+    "fuzzy_match_percent": 16.552685,
     "total_code": "140340",
-    "matched_code": "20776",
-    "matched_code_percent": 14.804047,
+    "matched_code": "20832",
+    "matched_code_percent": 14.84395,
     "total_functions": 374,
-    "matched_functions": 201,
-    "matched_functions_percent": 53.743316,
+    "matched_functions": 202,
+    "matched_functions_percent": 54.010695,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -299793,7 +299819,7 @@
     {
      "name": "func_L41_003BDF18",
      "size": "56",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "8296",
      "metadata": {
       "virtual_address": "3923736"
