@@ -1,12 +1,11 @@
 /* cflags: -mno-split-addresses */
 /* PAL SCES_532.85 near miss.
- * SIZE ours 424 / disc 428. The entry scan now shares its comparison path. The initial table load and scan
- * register allocation still differ. The global relocation matches.
- * Updates the controls when the profile generation changes. The selected ID and profile availability
- * determine their modes. The sole direct reference is D_002234A4. Several words in the scan differ despite
- * the four-byte size gap.
- * Run python3 tools/check_func.py --version pal func_L00_00755F78
- * nonmatching/pal/l00_multiplayer_menu/func_L00_00755F78.c --diff.
+ * BYTES 49/428 (23 words differ). Explicitly initialize the list on each path.
+ * This restores the native function size. Remaining differences are in
+ * the entry scan and the found flag's register allocation.
+ * The only static reference is the profile context pointer D_002234A4.
+ * Reproduce with python3 tools/check_func.py --version pal func_L00_00755F78
+ * nonmatching/pal/l00_multiplayer_menu/func_L00_00755F78.c --diff
  */
 #include "common.h"
 #include "pal/global_002234A4.h"
@@ -77,11 +76,13 @@ void func_L00_00755F78(Screen *screen)
             screen->second->methods->f24(screen->second, 0, 0);
         } else {
             s32 found = 0;
-            List *list = NULL;
+            List *list;
             s32 i = 0;
 
             if (profile->enabled && profile->index >= 0)
                 list = &profile->lists[profile->index];
+            else
+                list = NULL;
             if (list) {
                 if (list->count > 0) {
                     s32 count = list->count;

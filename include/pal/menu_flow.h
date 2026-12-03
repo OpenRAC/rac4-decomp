@@ -19,6 +19,8 @@ typedef struct {
     s32 entryCount;
     PalMenuFlowEntry entries[6];
     u8 started;
+    u8 pad161[3];
+    s32 gate;
 } PalMenuFlow;
 
 extern PalMenuFlow D_003097A8;

@@ -1,26 +1,40 @@
-/* cflags: -fno-strength-reduce */
-/* Not matching yet. SIZE ours 152 / disc 148.
- * Reproduce with
- * python tools/check_func.py --version pal func_L00_0071F6B8 nonmatching/pal/l00_multiplayer_menu/func_L00_0071F6B8.c --diff
+/* cflags: -fno-strength-reduce -fno-expensive-optimizations */
+/* PAL SCES_532.85 near miss.
+ * SIZE ours 152 / disc 148. GCC duplicates the first slot's status test
+ * instead of branching to the loop test, and schedules the exits differently.
+ * Reproduce with python3 tools/check_func.py --version pal func_L00_0071F6B8 nonmatching/pal/l00_multiplayer_menu/func_L00_0071F6B8.c --diff
  */
 #include "common.h"
 
-/* Walks a ring of entries backward from arg1 and returns the first slot whose +4 field is at least 4. */
-s32 func_L00_0071F6B8(void *arg0, s32 arg1) {
+typedef struct {
+    u8 pad00[4];
+    s32 status;
+} MenuRingEntry;
+
+typedef struct {
+    u8 pad00[0xAC];
+    s32 count;
+    MenuRingEntry *entries[0x60];
+    s32 selected;
+} MenuRing;
+
+/* Search backward for the first ring entry whose status is at least 4. */
+s32 func_L00_0071F6B8(MenuRing *ring, s32 start)
+{
     s32 idx;
     s32 count;
     s32 i;
     s32 slot;
-    void **base;
-    void *entry;
+    MenuRingEntry **base;
+    MenuRingEntry *entry;
     s32 result;
 
-    idx = arg1;
+    idx = start;
     result = -1;
     if (idx == -1) {
-        idx = *(s32 *)((u8 *)arg0 + 0x230);
+        idx = ring->selected;
     }
-    count = *(s32 *)((u8 *)arg0 + 0xAC);
+    count = ring->count;
     if (idx == -1) {
         idx = 0;
     }
@@ -28,10 +42,10 @@ s32 func_L00_0071F6B8(void *arg0, s32 arg1) {
     if (count <= 0) {
         return result;
     }
-    base = (void **)((u8 *)arg0 + 0xB0);
+    base = ring->entries;
     slot = (idx - 1 + count) % count;
     entry = base[slot];
-    while (*(s32 *)((u8 *)entry + 4) < 4) {
+    while (entry->status < 4) {
         i++;
         if (i >= count) {
             return result;

@@ -64,6 +64,8 @@ s32 func_L00_005013B8(MenuResources *resources, void *resource)
                     index = (type == 3 ? 4 : 3) * 2;
                     if (secondary[index] != NULL) {
                         release = func_L00_004F86D8(resource, secondary[index]) == 0;
+                    } else {
+                        release = 1;
                     }
                 } else {
                     release = 1;

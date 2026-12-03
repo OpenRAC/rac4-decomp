@@ -1,6 +1,8 @@
+#include "object_record_lookup.h"
+
 /* PAL SCES_532.85 near miss.
  * BYTES 42/272. The saved registers differ in the same way as func_L41_0044D828. The destroy callback uses the other slot.
- * Reproduce: python3 tools/check_func.py --version pal func_L41_0044D938 nonmatching/pal/l41_battledome_tower/func_L41_0044D938.c --diff
+ * Reproduce with python3 tools/check_func.py --version pal func_L41_0044D938 nonmatching/pal/l41_battledome_tower/func_L41_0044D938.c --diff
  */
 typedef struct Manager Manager;
 struct Manager {
@@ -20,11 +22,10 @@ typedef struct {
 } Entity;
 
 extern Entity *D_00379F60[64];
-extern Manager *func_0046DD08(s32, s32, s32);
 
 /* Drops type-0x2628 entities the manager's filter does not keep. */
 void func_L41_0044D938(s32 arg0) {
-    Manager *manager = func_0046DD08(0x2628, 0, 0x20);
+    Manager *manager = func_0046D428(0x2628, 0, 0x20);
     s32 i;
 
     if (manager != 0 && manager->filter != 0) {
