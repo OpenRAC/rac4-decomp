@@ -1,23 +1,32 @@
 /* cflags: -mno-split-addresses */
 /* PAL SCES_532.85 near miss.
- * SIZE 136/140. The sign test and floating-point division are scheduled differently, and the limit loads are exchanged.
- * Reproduce: python3 tools/check_func.py --version pal func_L00_0077FD30 nonmatching/pal/l00_multiplayer_menu/func_L00_0077FD30.c --diff
+ * SIZE ours 136 / disc 140. The sign branch and division use different
+ * scheduling, and the two profile bound loads appear in the opposite order.
+ * Reproduce with python3 tools/check_func.py --version pal func_L00_0077FD30 nonmatching/pal/l00_multiplayer_menu/func_L00_0077FD30.c --diff
  */
 #include "common.h"
+#include "pal/profile_001721E0.h"
 
-extern u8 D_001721E0[];
+typedef struct {
+    Type4 prefix;
+    u8 pad[0x1650 - sizeof(Type4)];
+    f32 scale;
+    f32 lower;
+    f32 upper;
+} ProfileSpanView;
 
-f32 func_L00_0077FCA0(f32 value, f32 low, f32 high);
+extern f32 func_L00_0077A8C0(f32 value, f32 low, f32 high);
 
-// Scale the float span by the profile constants and clamp it, flipping the sign when the first index is below the second.
-f32 func_L00_0077FD30(s32 a, s32 b, f32 x, f32 y) {
+/* Scale the span and clamp it within the bounds for the index difference. */
+f32 func_L00_0077FD30(s32 a, s32 b, f32 x, f32 y)
+{
     s32 d;
     f32 low;
     f32 high;
-    u8 *base;
+    const ProfileSpanView *profile;
     f32 scale;
 
-    d = a - b;
+    d = (s32)((u32)a - (u32)b);
     if (d != 0) {
         x = y - x;
         y = 1.0f;
@@ -25,18 +34,18 @@ f32 func_L00_0077FD30(s32 a, s32 b, f32 x, f32 y) {
             y = -1.0f;
         }
         x = x * y;
-        base = D_001721E0;
-        scale = *(f32 *)(base + 0x1650);
-        high = *(f32 *)(base + 0x1658);
+        profile = (const ProfileSpanView *)&D_001721E0;
+        scale = profile->scale;
+        high = profile->upper;
         x = (x + scale) / scale;
-        low = *(f32 *)(base + 0x1654);
+        low = profile->lower;
     } else {
         x = y - x;
-        scale = *(f32 *)(D_001721E0 + 0x1650);
+        scale = ((const ProfileSpanView *)&D_001721E0)->scale;
         y = -1.0f;
         x = x / scale;
         high = 1.0f;
         low = y;
     }
-    return func_L00_0077FCA0(x, low, high);
+    return func_L00_0077A8C0(x, low, high);
 }

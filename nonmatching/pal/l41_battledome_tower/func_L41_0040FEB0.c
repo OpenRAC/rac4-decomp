@@ -1,4 +1,6 @@
-/* Not matching yet. SIZE ours 160 / disc 164.
+/* PAL SCES_532.85 near miss. SIZE 160/164.
+ * The last nonzero slot selects the numerator. The default result is 1.0f.
+ * The GP load resolves to D_0021E078. The branch and return layout differ.
  * Reproduce with
  * python tools/check_func.py --version pal func_L41_0040FEB0 nonmatching/pal/l41_battledome_tower/func_L41_0040FEB0.c --diff
  */
