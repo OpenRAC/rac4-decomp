@@ -1,6 +1,5 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 /* SIZE ours 488 / disc 516. Uses two entries from the temporary pool, multiplies or squares the input and reduces the product. Register allocation and failure exits differ.
- * Reproduce with tools/check_func.py --version pal func_L00_005475C8.
  */
 /* Reproduce with python3 tools/check_func.py --version pal func_L00_005475C8
  * nonmatching/pal/l00_multiplayer_menu/func_L00_005475C8.c --diff. */

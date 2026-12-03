@@ -1,6 +1,5 @@
 /* cflags: @ee296 -O2 -G0 */
 /* SIZE ours 428 / disc 488. The two routines share one reconstructed preparation flow. Their retail bodies differ only in four label addresses and the final validation call. Stack and descriptor initialization differ from the compiler output.
- * Reproduce with tools/check_func.py --version pal func_L00_0055C2D0.
  */
 /* Reproduce with python3 tools/check_func.py --version pal func_L00_0055C2D0
  * nonmatching/pal/l00_multiplayer_menu/func_L00_0055C2D0.c --diff. */

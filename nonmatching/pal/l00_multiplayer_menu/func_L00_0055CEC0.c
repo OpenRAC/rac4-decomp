@@ -1,6 +1,5 @@
 /* cflags: @ee296 -O2 -G0 */
 /* SIZE ours 208 / disc 216. Selects one of two handlers and flushes both caches. The initial alternate-address calculation and call scheduling differ.
- * Reproduce with tools/check_func.py --version pal func_L00_0055CEC0.
  */
 /* Reproduce with python3 tools/check_func.py --version pal func_L00_0055CEC0
  * nonmatching/pal/l00_multiplayer_menu/func_L00_0055CEC0.c --diff. */

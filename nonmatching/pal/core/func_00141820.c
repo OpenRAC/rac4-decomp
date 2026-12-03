@@ -1,4 +1,4 @@
-/* Not matching yet on PAL: SIZE ours 144 / disc 200 (tools/check_func.py --version pal func_00141820 --diff). Not part of the build. */
+/* Not matching yet on PAL: SIZE ours 144 / disc 200 (tools/check_func.py --version pal func_00141820 nonmatching/pal/core/func_00141820.c --diff). Not part of the build. */
 /* cflags: @ee29 -O2 -G0 */
 /* Retail builds each hardware register's address as a constant (lui/ori, then an access at 0):
  * only a cast of the number, `*(volatile u32 *)0x...`, gives that, and matched C may use neither

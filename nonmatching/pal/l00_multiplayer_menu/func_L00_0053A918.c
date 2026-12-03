@@ -1,6 +1,6 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 /* SIZE ours 164 / disc 168. The compiler changes the loop-entry scheduling and the fallback branch.
- * Compare with tools/check_func.py --version pal func_L00_0053A918; use the retail span (168 bytes) if the catalogue joins entries.
+ * Use the retail span (168 bytes) if the catalogue joins entries.
  */
 /* Reproduce with python3 tools/check_func.py --version pal func_L00_0053A918
  * nonmatching/pal/l00_multiplayer_menu/func_L00_0053A918.c --diff. */

@@ -1,6 +1,5 @@
 /* cflags: @ee29 -O2 -G0 */
 /* SIZE ours 172 / disc 184. Searches descriptor keys and returns three fields. Loop entry and the clearing stores differ.
- * Reproduce with tools/check_func.py --version pal func_L00_0055CF98.
  */
 /* Reproduce with python3 tools/check_func.py --version pal func_L00_0055CF98
  * nonmatching/pal/l00_multiplayer_menu/func_L00_0055CF98.c --diff. */

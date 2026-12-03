@@ -1,6 +1,6 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 /* SIZE ours 328 / disc 324. The two type decoders and ownership-sensitive cleanup are recovered. The reuse path and conditional branches differ.
- * Compare with tools/check_func.py --version pal func_L00_0053D968; use the retail span (324 bytes) if the catalogue joins entries.
+ * Use the retail span (324 bytes) if the catalogue joins entries.
  */
 /* Reproduce with python3 tools/check_func.py --version pal func_L00_0053D968
  * nonmatching/pal/l00_multiplayer_menu/func_L00_0053D968.c --diff. */

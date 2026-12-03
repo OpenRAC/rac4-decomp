@@ -1,6 +1,5 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 /* BYTES 65/392 (36 words differ). Trims encoded input and decodes four-character groups. Table lookups and loop entry still use different registers.
- * Reproduce with tools/check_func.py --version pal func_L00_00540AF8.
  */
 /* Reproduce with python3 tools/check_func.py --version pal func_L00_00540AF8
  * nonmatching/pal/l00_multiplayer_menu/func_L00_00540AF8.c --diff. */

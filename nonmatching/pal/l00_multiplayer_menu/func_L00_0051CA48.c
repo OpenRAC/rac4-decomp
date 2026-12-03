@@ -1,6 +1,5 @@
 /* cflags: @ee29 -O2 -G0 -mcheck-zero-division */
 /* SIZE ours 260 / disc 248. Hashes the tagged value through one of four branches. Dispatch delay slots and the packing of tag and hash differ.
- * Reproduce with tools/check_func.py --version pal func_L00_0051CA48.
  */
 /* Reproduce with python3 tools/check_func.py --version pal func_L00_0051CA48
  * nonmatching/pal/l00_multiplayer_menu/func_L00_0051CA48.c --diff. */

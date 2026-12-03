@@ -1,6 +1,6 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 /* SIZE ours 472 / disc 476. The two quotient digits and correction paths are recovered. The compiler schedules the loop count and product temporaries differently. The catalogue includes 16 bytes beyond the epilogue.
- * Compare with tools/check_func.py --version pal func_L00_0053C1F0; use the retail span (476 bytes) if the catalogue joins entries.
+ * Use the retail span (476 bytes) if the catalogue joins entries.
  */
 /* Reproduce with python3 tools/check_func.py --version pal func_L00_0053C1F0
  * nonmatching/pal/l00_multiplayer_menu/func_L00_0053C1F0.c --diff. */

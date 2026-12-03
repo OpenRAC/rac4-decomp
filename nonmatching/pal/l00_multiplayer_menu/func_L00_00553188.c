@@ -1,6 +1,5 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 /* SIZE ours 324 / disc 332. Dispatches each descriptor word to a method and stops on a terminal opcode or nonzero callback result. Call scheduling and return flow differ.
- * Reproduce with tools/check_func.py --version pal func_L00_00553188.
  */
 /* Reproduce with python3 tools/check_func.py --version pal func_L00_00553188
  * nonmatching/pal/l00_multiplayer_menu/func_L00_00553188.c --diff. */

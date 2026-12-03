@@ -1,6 +1,5 @@
 /* cflags: @ee29 -O2 -G0 */
 /* SIZE ours 264 / disc 276. Grows the word array if necessary, clears the added words and sets the bit. The compiler shares the expansion count with the zeroing loop.
- * Reproduce with tools/check_func.py --version pal func_L00_00547450.
  */
 /* Reproduce with python3 tools/check_func.py --version pal func_L00_00547450
  * nonmatching/pal/l00_multiplayer_menu/func_L00_00547450.c --diff. */

@@ -1,6 +1,5 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 /* SIZE ours 548 / disc 556. Reduces a copied integer in place before shifting it into the result. Carry-loop scheduling and temporary allocation differ.
- * Reproduce with tools/check_func.py --version pal func_L00_005477D0.
  */
 /* Reproduce with python3 tools/check_func.py --version pal func_L00_005477D0
  * nonmatching/pal/l00_multiplayer_menu/func_L00_005477D0.c --diff. */

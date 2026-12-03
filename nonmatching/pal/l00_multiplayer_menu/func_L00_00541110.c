@@ -1,6 +1,5 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 /* SIZE ours 536 / disc 568. Feeds the input and optional salt to the configured digest, then fills the two output buffers from successive digests. Stack layout and loop scheduling differ.
- * Reproduce with tools/check_func.py --version pal func_L00_00541110.
  */
 /* Reproduce with python3 tools/check_func.py --version pal func_L00_00541110
  * nonmatching/pal/l00_multiplayer_menu/func_L00_00541110.c --diff. */

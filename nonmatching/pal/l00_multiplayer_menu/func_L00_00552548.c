@@ -1,6 +1,5 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 /* SIZE ours 624 / disc 608. Builds the target index and allocates operand storage for the descriptor program. Register allocation and the table-growth loop differ.
- * Reproduce with tools/check_func.py --version pal func_L00_00552548.
  */
 /* Reproduce with python3 tools/check_func.py --version pal func_L00_00552548
  * nonmatching/pal/l00_multiplayer_menu/func_L00_00552548.c --diff. */

@@ -5,8 +5,7 @@
 /* 20/30 target positions match (66.67%) under relocation-masked positional
  * comparison; 124/120 bytes with one extra word. Branch scheduling differs.
  * The callee pointer argument follows selected code; input object bounds and
- * return use remain unproved. Verify with
- * tools/diff_func.py --version pal func_L01_00428B58. */
+ * return use remain unproved. */
 typedef s32 M2C_UNK; typedef s8 M2C_UNK8; typedef s16 M2C_UNK16;
 typedef s32 M2C_UNK32; typedef s64 M2C_UNK64;
 typedef long long s128; typedef unsigned long long u128;

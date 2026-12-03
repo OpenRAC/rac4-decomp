@@ -5,8 +5,7 @@
 /* 21/26 target words match (80.77%) under relocation-masked positional
  * comparison; 104/104 bytes. Branch, delay slot and register choices differ.
  * Callees use their matched PAL signatures; the extent and owner of the
- * D_003CCEC0 pointee remain unknown. Verify with
- * tools/diff_func.py --version pal func_003FF720. */
+ * D_003CCEC0 pointee remain unknown. */
 typedef s32 M2C_UNK; typedef s8 M2C_UNK8; typedef s16 M2C_UNK16;
 typedef s32 M2C_UNK32; typedef s64 M2C_UNK64;
 typedef long long s128; typedef unsigned long long u128;

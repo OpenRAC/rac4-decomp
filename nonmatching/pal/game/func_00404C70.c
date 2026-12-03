@@ -1,4 +1,4 @@
-/* Not matching yet: 7/12 (58.33%) relocation-masked positional words; 28/48 candidate/target bytes. Five words after return are omitted; boundary and argument types remain uncertain. Reproduce: python tools/check_func.py --version pal func_00404C70 nonmatching/pal/game/func_00404C70.c --diff. Not part of the build. */
+/* Not matching yet: 7/12 (58.33%) relocation-masked positional words; 28/48 candidate/target bytes. Five words after return are omitted; boundary and argument types remain uncertain. Historical comparison against a 48-byte extent. The current PAL checker selects the mapped 28-byte entry. Not part of the build. */
 /* cflags: -O2 -G8 -Wuninitialized */
 #include "common.h"
 typedef s32 M2C_UNK; typedef s8 M2C_UNK8; typedef s16 M2C_UNK16;

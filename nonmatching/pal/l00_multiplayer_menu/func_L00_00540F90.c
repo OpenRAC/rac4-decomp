@@ -1,6 +1,5 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 /* SIZE ours 368 / disc 372. Flushes the final block, checks the repeated trailing byte and copies the remaining data. Saved registers and loop branches differ.
- * Reproduce with tools/check_func.py --version pal func_L00_00540F90.
  */
 /* Reproduce with python3 tools/check_func.py --version pal func_L00_00540F90
  * nonmatching/pal/l00_multiplayer_menu/func_L00_00540F90.c --diff. */

@@ -1,6 +1,5 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 /* SIZE ours 492 / disc 496. Validates the tag against the supplied bit mask, delegates tag 3 and adopts a copied payload. The reused-record branch and cleanup differ.
- * Reproduce with tools/check_func.py --version pal func_L00_005461B0.
  */
 /* Reproduce with python3 tools/check_func.py --version pal func_L00_005461B0
  * nonmatching/pal/l00_multiplayer_menu/func_L00_005461B0.c --diff. */

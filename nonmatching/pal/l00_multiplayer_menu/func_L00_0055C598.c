@@ -1,6 +1,5 @@
 /* cflags: @ee296 -O2 -G0 */
 /* SIZE ours 428 / disc 488. The retail twin uses the second set of descriptor labels and the second validation call. Stack and descriptor initialization differ from the compiler output.
- * Reproduce with tools/check_func.py --version pal func_L00_0055C598.
  */
 /* Reproduce with python3 tools/check_func.py --version pal func_L00_0055C598
  * nonmatching/pal/l00_multiplayer_menu/func_L00_0055C598.c --diff. */

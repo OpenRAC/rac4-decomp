@@ -1,6 +1,5 @@
 /* cflags: @ee29 -O2 -G0 */
 /* SIZE ours 316 / disc 332. Unpacks the input, invokes the transform callback, serializes the result and releases both temporaries. The compiler schedules the return and save area differently. The catalogue includes the start of a separate routine.
- * Reproduce with tools/check_func.py --version pal func_L00_005456B8.
  */
 /* Reproduce with python3 tools/check_func.py --version pal func_L00_005456B8
  * nonmatching/pal/l00_multiplayer_menu/func_L00_005456B8.c --diff. */
