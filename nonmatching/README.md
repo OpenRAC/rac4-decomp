@@ -5,6 +5,7 @@ Best attempts at functions that do not match yet. They are not built; see
 
 | Function | Directory | Size | What differs |
 |---|---|---|---|
+| [`func_00421C48`](pal/game/func_00421C48.c) | pal/game | 36 | SIZE 44/36, compiler materializes a zero quadword and schedules stores differently |
 | [`func_00461570`](game/func_00461570.c) | game | 284 | BYTES 0/284, exact only with inline asm (plzcw), which matched C may not use |
 | [`func_00461690`](game/func_00461690.c) | game | 176 | BYTES 0/176, exact only with inline asm (plzcw and blezl/sub abs), which matched C may not use |
 | [`func_00461740`](game/func_00461740.c) | game | 588 | BYTES 0/588, exact only with inline asm (plzcw), which matched C may not use |
@@ -52,7 +53,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_0068AC58`](shared/func_L00_0068AC58.c) | shared | 688 | BYTES 9/684 |
 | [`func_L41_0040F218`](shared/func_L41_0040F218.c) | shared | 376 | BYTES 5/376 |
 | [`func_004934F8`](game/func_004934F8.c) | game | 288 | BYTES 4/288 |
-| [`func_00479920`](pal/game/func_00479920.c) | pal/game | 200 | BYTES 3/200 (3 words differ); bindings/semantics unapproved |
 | [`func_L00_005F0BD8`](pal/shared/func_L00_005F0BD8.c) | pal/shared | 200 | BYTES 3/200 (3 words differ); bindings/semantics unapproved |
 | [`func_00147BA8`](core/func_00147BA8.c) | core | 132 | BYTES 2/132 |
 | [`func_0051AE28`](game/func_0051AE28.c) | game | 200 | BYTES 3/196 |
@@ -60,7 +60,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004BF658`](game/func_004BF658.c) | game | 192 | BYTES 3/188 |
 | [`func_004BF718`](game/func_004BF718.c) | game | 192 | BYTES 3/188 |
 | [`func_0053F600`](game/func_0053F600.c) | game | 176 | BYTES 3/176 |
-| [`func_00540A00`](pal/game/func_00540A00.c) | pal/game | 176 | BYTES 3/176 (1 words differ); bindings/semantics unapproved |
 | [`func_01EE992C`](net/func_01EE992C.c) | net | 116 | BYTES 2/116 |
 | [`func_004F9680`](game/func_004F9680.c) | game | 232 | BYTES 4/228 |
 | [`func_004B41F8`](game/func_004B41F8.c) | game | 336 | BYTES 6/332 |
@@ -119,7 +118,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_00528178`](l00_multiplayer_menu/func_L00_00528178.c) | l00_multiplayer_menu | 464 | BYTES 23/464 |
 | [`func_0047EB98`](game/func_0047EB98.c) | game | 24 | BYTES 1/20 - the OR operand order (regmove tie); delay slot fixed by -fno-delayed-branch |
 | [`func_004DC200`](game/func_004DC200.c) | game | 200 | BYTES 10/200 |
-| [`func_L41_003BDF18`](pal/l41_battledome_tower/func_L41_003BDF18.c) | pal/l41_battledome_tower | 56 | BYTES 3/56 (3 words differ); bindings/semantics unapproved |
 | [`func_00548280`](game/func_00548280.c) | game | 280 | BYTES 15/276 |
 | [`func_L01_0047F050`](shared/func_L01_0047F050.c) | shared | 128 | BYTES 7/128 |
 | [`func_00146570`](core/func_00146570.c) | core | 200 | BYTES 11/200 |
@@ -143,7 +141,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004C3140`](game/func_004C3140.c) | game | 104 | BYTES 7/104 |
 | [`func_L00_00528670`](l00_multiplayer_menu/func_L00_00528670.c) | l00_multiplayer_menu | 416 | BYTES 28/416 |
 | [`func_0011C568`](core/func_0011C568.c) | core | 116 | BYTES 8/116 |
-| [`func_L41_004475C0`](pal/l41_battledome_tower/func_L41_004475C0.c) | pal/l41_battledome_tower | 72 | BYTES 5/72 (3 words differ); bindings/semantics unapproved |
 | [`func_L00_00517208`](l00_multiplayer_menu/func_L00_00517208.c) | l00_multiplayer_menu | 104 | BYTES 7/100 |
 | [`func_004F6750`](game/func_004F6750.c) | game | 496 | BYTES 35/496 |
 | [`func_L41_004447E8`](shared/func_L41_004447E8.c) | shared | 168 | BYTES 12/168 |
@@ -199,7 +196,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004766F8`](game/func_004766F8.c) | game | 8 | BYTES 1/8 |
 | [`func_004A8CB0`](game/func_004A8CB0.c) | game | 8 | BYTES 1/8 |
 | [`func_01EEF358`](net/func_01EEF358.c) | net | 160 | BYTES 20/160 |
-| [`func_L00_006FAC10`](pal/shared/func_L00_006FAC10.c) | pal/shared | 300 | BYTES 38/300 (18 words differ); bindings/semantics unapproved |
 | [`func_L01_00591730`](shared/func_L01_00591730.c) | shared | 112 | BYTES 14/108 |
 | [`func_L00_0067FB70`](shared/func_L00_0067FB70.c) | shared | 512 | BYTES 67/508 |
 | [`func_001614C0`](core/func_001614C0.c) | core | 104 | BYTES 14/104 |
@@ -387,7 +383,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_005D5CE0`](shared/func_L00_005D5CE0.c) | shared | 400 | SIZE ours 340 / retail 400 |
 | [`func_L00_006969F0`](pal/shared/func_L00_006969F0.c) | pal/shared | 120 | SIZE ours 124 / disc 120; bindings/semantics unapproved |
 | [`func_L00_006AA5F8`](shared/func_L00_006AA5F8.c) | shared | 280 | SIZE ours 212 / retail 280 |
-| [`func_L00_006BED98`](pal/shared/func_L00_006BED98.c) | pal/shared | 52 | SIZE ours 56 / disc 52; bindings/semantics unapproved |
+| [`func_L00_006BED98`](pal/shared/func_L00_006BED98.c) | pal/shared | 52 | SIZE 56/52, compiler materializes a zero quadword and schedules stores differently |
 | [`func_L00_006CF328`](pal/l00_multiplayer_menu/func_L00_006CF328.c) | pal/l00_multiplayer_menu | 84 | 16/21 (76.19%) relocation-masked positional words; 84/84 candidate/target bytes. The s64 local is a code-generation hypothesis. |
 | [`func_L00_006D1C68`](shared/func_L00_006D1C68.c) | shared | 304 | SIZE ours 288 / retail 304 |
 | [`func_L00_006EE598`](shared/func_L00_006EE598.c) | shared | 368 | SIZE 208/368 |
