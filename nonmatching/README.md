@@ -407,7 +407,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_0055D1C8`](pal/shared/func_L01_0055D1C8.c) | pal/shared | 76 | SIZE ours 72 / disc 76 in all 13 PAL placements. Only the NOP between mtc1 and cvt.s.w remains missing. |
 | [`func_L01_00570278`](pal/l01_dreadzone_station/func_L01_00570278.c) | pal/l01_dreadzone_station | 44 | 10/11 (90.91%) relocation-masked positional instructions; 44/44 bytes; addu operand order differs. |
 | [`func_L01_005724C8`](shared/func_L01_005724C8.c) | shared | 264 | SIZE ours 244 / retail 264 |
-| [`func_L01_005767F8`](pal/shared/func_L01_005767F8.c) | pal/shared | 84 | BYTES 9/84 (5 words differ). The callback and object use exchanged temporaries and the entry stores are reordered. All 36 relocations match after applying the verified PAL bindings. |
 | [`func_L01_005883D8`](pal/l01_dreadzone_station/func_L01_005883D8.c) | pal/l01_dreadzone_station | 72 | 16/18 (88.89%) relocation-masked positional words; 72/72 candidate/target bytes. Global store addressing differs; forwarded callback interface remains uncertain. |
 | [`func_L01_00598DF8`](pal/shared/func_L01_00598DF8.c) | pal/shared | 68 | BYTES 12/68 (4 words differ). The absolute-value sequence and final pointer-store schedule differ in every PAL placement. |
 | [`func_L01_00653F88`](pal/shared/func_L01_00653F88.c) | pal/shared | 76 | BYTES 10/76 (4 words differ). The final return sequence differs in all 13 PAL placements. Every pointer-table relocation matches. |

@@ -1,19 +1,18 @@
-#include "common.h"
+#include "deferred_callback_queue.h"
 
-extern s32 D_00222380;
-extern u8 D_00244F00[];
-extern void func_005CB580();
+extern void func_005CB580(void);
 
-// Call every registered 0xC-byte handler, then run func_005CB580.
-void func_L00_005CB508(void) {
+/* Call each queued handler, then reset the queue. */
+void func_L00_005CB508(void)
+{
     s32 i;
 
     for (i = 0; i < D_00222380; i++) {
-        u8 *e = D_00244F00 + i * 0xC;
-        void (*handler)(s32, u8) = *(void (**)(s32, u8))e;
+        DeferredCallbackEntry *entry = &D_00244F00[i];
+        DeferredCallback handler = entry->action;
 
-        if (handler != 0) {
-            handler(*(s32 *)(e + 0x4), *(e + 0x8));
+        if (handler != NULL) {
+            handler(entry->object, entry->mode);
         }
     }
     func_005CB580();
