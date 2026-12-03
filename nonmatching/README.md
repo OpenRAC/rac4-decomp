@@ -156,6 +156,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_004F1738`](l00_multiplayer_menu/func_L00_004F1738.c) | l00_multiplayer_menu | 24 | BYTES 2/24 |
 | [`func_L00_0070A0C8`](l00_multiplayer_menu/func_L00_0070A0C8.c) | l00_multiplayer_menu | 112 | BYTES 9/108 |
 | [`func_L01_003CF4F0`](shared/func_L01_003CF4F0.c) | shared | 144 | BYTES 12/144 |
+| [`func_L01_003EA5A0`](pal/shared/func_L01_003EA5A0.c) | pal/shared | 80 | BYTES 4/80 (4 words differ) in all 13 PAL placements. Register save and restore slots differ. |
 | [`func_L01_004EF0D8`](pal/shared/func_L01_004EF0D8.c) | pal/shared | 36 | BYTES 3/36 (3 words differ); bindings/semantics unapproved |
 | [`func_L01_004330A8`](shared/func_L01_004330A8.c) | shared | 528 | BYTES 45/524 |
 | [`func_L05_004F24B0`](shared/func_L05_004F24B0.c) | shared | 104 | BYTES 9/104 |
@@ -643,7 +644,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_00783068`](pal/l00_multiplayer_menu/func_L00_00783068.c) | pal/l00_multiplayer_menu | 416 | SIZE ours 408 / disc 416. Output setup, comparison registers and the count load are reordered. The key mappings and terminator behavior are recovered. |
 | [`func_L01_003CFBA8`](pal/l01_dreadzone_station/func_L01_003CFBA8.c) | pal/l01_dreadzone_station | 172 | BYTES 21/172. Seven instruction words differ, including the branch-likely return gate and scheduling in the initialization path. |
 | [`func_L01_003D2488`](pal/l01_dreadzone_station/func_L01_003D2488.c) | pal/l01_dreadzone_station | 216 | BYTES 19/216. The saved object/vector registers are exchanged and the branch-likely bit differs. |
-| [`func_L01_003EA5A0`](pal/l01_dreadzone_station/func_L01_003EA5A0.c) | pal/l01_dreadzone_station | 80 | BYTES 10/80 (5 words). Stores to object offset 0xA8 and data offset 0x44 are swapped. The epilogue save and restore order also differs. |
 | [`func_L01_00457690`](pal/l01_dreadzone_station/func_L01_00457690.c) | pal/l01_dreadzone_station | 156 | SIZE 152/156. The shared return differs by one instruction, with a nop delay and an extra sltiu result copy in retail. |
 | [`func_L01_004580B8`](pal/l01_dreadzone_station/func_L01_004580B8.c) | pal/l01_dreadzone_station | 104 | BYTES 26/104 (8 words differ) The prologue and delay slots differ. The draft reads the state byte before the null check, following the target instruction order. |
 | [`func_L01_00458120`](pal/l01_dreadzone_station/func_L01_00458120.c) | pal/l01_dreadzone_station | 180 | SIZE 164/180. The compiler uses scalar field reads instead of the retail packed vector loads and lane extraction. |
@@ -747,7 +747,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_005D5CC0`](pal/shared/func_L00_005D5CC0.c) | pal/shared | 196 | BYTES 72/196 (23 words differ). Copies and resolves the payload. Address and loop scheduling differ. |
 | [`func_L00_005D5ED8`](pal/shared/func_L00_005D5ED8.c) | pal/shared | 220 | BYTES 33/220 (11 words differ). Copies 0x90 bytes with a source stride of 0x80. Saved registers and loop differ. |
 | [`func_L00_005D5FB8`](pal/shared/func_L00_005D5FB8.c) | pal/shared | 200 | SIZE ours 192 / disc 200. Representative of three 0x80-stride loaders. Stack frame and address scheduling differ. |
-| [`func_L00_00673D78`](pal/shared/func_L00_00673D78.c) | pal/shared | 108 | BYTES 10/108 (6 words differ) Differing instruction offsets include 0x8, 0xC, 0x10, 0x14 and later offsets. |
+| [`func_L00_00673D78`](pal/shared/func_L00_00673D78.c) | pal/shared | 108 | BYTES 2/108 (2 words differ) in all 14 PAL placements. The upper object-table address uses another temporary. |
 | [`func_L00_00698B38`](pal/shared/func_L00_00698B38.c) | pal/shared | 88 | SIZE ours 72 / disc 88. Tests all three lanes below the bound. The vector spills to the stack. |
 | [`func_L00_00698B90`](pal/shared/func_L00_00698B90.c) | pal/shared | 92 | SIZE ours 80 / disc 92. Tests any lane below the bound. The vector spills to the stack. |
 | [`func_L00_00698BF0`](pal/shared/func_L00_00698BF0.c) | pal/shared | 88 | SIZE ours 72 / disc 88. Tests all three lanes above the bound. The vector spills to the stack. |
@@ -777,7 +777,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_004B07F0`](pal/shared/func_L01_004B07F0.c) | pal/shared | 116 | SIZE ours 112 / disc 116. The only missing instruction is a NOP before div.s in all seven PAL placements. |
 | [`func_L01_0053AB18`](pal/shared/func_L01_0053AB18.c) | pal/shared | 72 | BYTES 7/72 (3 words differ). Two global LUI instructions and the index shift are reordered in all 13 PAL placements. |
 | [`func_L01_0056E308`](pal/shared/func_L01_0056E308.c) | pal/shared | 84 | BYTES 8/84 (4 words differ). The final two flag-byte loads use a different register and the compiler emits a conditional move. |
-| [`func_L01_00596FA8`](pal/shared/func_L01_00596FA8.c) | pal/shared | 28 | BYTES 12/28 (6 words differ) Differing instruction offsets include 0x0, 0x4, 0x8, 0xC and later offsets. |
+| [`func_L01_00596FA8`](pal/shared/func_L01_00596FA8.c) | pal/shared | 28 | SIZE ours 32 / disc 28 in all 13 PAL placements. The full-width clear materializes a zero quadword before storing it. |
 | [`func_L04_004A0D98`](pal/shared/func_L04_004A0D98.c) | pal/shared | 20 | BYTES 9/20 (3 words differ) Differing instruction offsets include 0x0, 0x4, 0x8. |
 | [`func_L05_003E2578`](pal/shared/func_L05_003E2578.c) | pal/shared | 88 | BYTES 12/88 (8 words differ) Differing instruction offsets include 0xC, 0x10, 0x14, 0x18 and later offsets. |
 | [`func_L05_00466380`](pal/shared/func_L05_00466380.c) | pal/shared | 20 | BYTES 9/20 (3 words differ) Differing instruction offsets include 0x0, 0x4, 0x8. |

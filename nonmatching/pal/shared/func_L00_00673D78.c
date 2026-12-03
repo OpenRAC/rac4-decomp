@@ -1,14 +1,11 @@
-/* Not matching yet. BYTES 10/108 (6 words differ).
- * Differing instruction offsets include 0x8, 0xC, 0x10, 0x14 and later offsets.
+/* cflags: -mno-split-addresses */
+/* PAL SCES_532.85 near miss. BYTES 2/108 (2 words differ).
+ * A different temporary carries the upper address of the object pointer table at +0x24 and +0x28.
+ * Same result in all 14 PAL placements; 70 address pairs resolve with their per-level PAL addresses.
  * Reproduce with
- * python tools/check_func.py --version pal func_L00_00673D78 nonmatching/pal/shared/func_L00_00673D78.c --diff
+ * python3 tools/check_func.py --version pal func_L00_00673D78 nonmatching/pal/shared/func_L00_00673D78.c --diff
  */
 #include "common.h"
-
-typedef struct {
-    u8 pad0[0x3C];
-    u16 flags;
-} FlaggedObject;
 
 extern u8 D_L00_00222FA8[];
 extern s32 D_L00_00222FB8;
