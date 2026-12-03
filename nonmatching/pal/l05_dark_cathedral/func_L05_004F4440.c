@@ -1,5 +1,7 @@
 /* cflags: @ee296 -O2 -G0 -fno-optimize-sibling-calls */
-/* Not matching yet. SIZE ours 168 / disc 172.
+/* PAL SCES_532.85 near miss. SIZE 168/172.
+ * The canonical interpolator matches its L05 copy. The float save slot,
+ * conversion stall and call delay slots still differ.
  * Reproduce with
  * python tools/check_func.py --version pal func_L05_004F4440 nonmatching/pal/l05_dark_cathedral/func_L05_004F4440.c --diff
  */
@@ -23,7 +25,7 @@ typedef struct {
 
 extern f32 func_00454370(f32, f32);
 extern f32 func_00454328(f32, f32);
-extern f32 func_00475FB0(f32, f32, f32);
+extern f32 func_004756D0(f32, f32, f32);
 extern void func_L05_004F4370(Object *);
 
 void func_L05_004F4440(Object *object)
@@ -36,6 +38,6 @@ void func_L05_004F4440(Object *object)
     state->f464 = func_00454328(state->f464, delta * fraction);
     delta = func_00454370(state->f45C, state->f468);
     state->f468 = func_00454328(state->f468, delta * fraction);
-    state->f460 = func_00475FB0(state->f460, state->f454, fraction);
+    state->f460 = func_004756D0(state->f460, state->f454, fraction);
     func_L05_004F4370(object);
 }

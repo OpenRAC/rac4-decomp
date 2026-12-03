@@ -1,28 +1,30 @@
 /* PAL SCES_532.85 near miss.
- * SIZE 316/320. The reconstructed return gate saves an additional register and schedules the masked flag differently.
- * Reproduce: python3 tools/check_func.py --version pal func_L41_0043B708 nonmatching/pal/l41_battledome_tower/func_L41_0043B708.c --diff
+ * BYTES 142/320 (52 words differ), with 41 aligned differences versus 49 in the prior 316-byte draft.
+ * This uses the native argument and return types and preserves the reject path after the score tests.
+ * The native calls and GP reference were verified independently because call offsets still differ.
+ * Reproduce with python3 tools/check_func.py --version pal func_L41_0043B708 nonmatching/pal/l41_battledome_tower/func_L41_0043B708.c --diff
  */
-extern u8 *D_0021E078;
-extern s32 func_L41_0043B3A8(u8 *);
-extern s32 func_L41_0043B318(u8 *);
-extern u8 *func_L41_0043B598(s32);
-extern u8 func_0054A308(s32, u8 *);
-extern s32 func_00549368(s32, u8 *);
-extern s32 func_00549398(s32, u8 *);
-extern void func_L41_0043B328(u8 *);
+#include "pal/mask_state.h"
+extern s32 func_L41_0043A3B8(s32);
+extern s32 func_L41_0043A328(u8 *);
+extern s32 func_L41_0043A5A8(s32);
+extern s32 func_00548DA0(u8 *, s32);
+extern s16 func_00547E00(u8 *, s32);
+extern s16 func_00547E30(s32, s32);
+extern s32 func_L41_0043A338(u8 *);
 
 /* Accepts arg1 unless the slot, the float gate or the two scores reject it. */
 s32 func_L41_0043B708(u8 *arg0, u8 *arg1) {
     s32 result;
     u8 flag;
     u8 *ptr;
-    u8 *obj;
+    s32 obj;
     s32 scoreA;
     s32 scoreB;
 
     result = 0;
     flag = 0;
-    if (func_L41_0043B3A8(arg1) != 0) {
+    if (func_L41_0043A3B8((s32)arg1) != 0) {
         goto out;
     }
     if (*(s32 *)(arg0 + 0x25D4) == 0x14) {
@@ -41,26 +43,28 @@ s32 func_L41_0043B708(u8 *arg0, u8 *arg1) {
     if (!(*(f32 *)(arg0 + 0x2E20) > 0.0f)) {
         goto out;
     }
-    if (func_L41_0043B318(arg1) == 0) {
-        func_L41_0043B328(arg1);
-        goto out;
+    if (func_L41_0043A328(arg1) == 0) {
+        goto reject;
     }
-    obj = func_L41_0043B598(**(s32 **)(arg1 + 0xAC));
+    obj = func_L41_0043A5A8(**(s32 **)(arg1 + 0xAC));
     if (obj == 0) {
         goto out;
     }
-    if (func_0054A308(*(s32 *)(arg0 + 0x26E4), obj) == 0) {
+    if ((u8)func_00548DA0(*(u8 **)(arg0 + 0x26E4), obj) == 0) {
         result = 1;
         goto out;
     }
-    if (D_0021E078[0x20] != 0) {
+    if (((u8 *)D_0021E078)[0x20] != 0) {
         goto out;
     }
-    scoreA = func_00549368(*(s32 *)(arg0 + 0x26E4), obj);
-    scoreB = func_00549398(*(s32 *)(arg0 + 0x26E4), obj);
+    scoreA = func_00547E00(*(u8 **)(arg0 + 0x26E4), obj);
+    scoreB = func_00547E30(*(s32 *)(arg0 + 0x26E4), obj);
     if (scoreA < scoreB) {
         result = 1;
     }
+    goto out;
+reject:
+    func_L41_0043A338(arg1);
 out:
     return result;
 }

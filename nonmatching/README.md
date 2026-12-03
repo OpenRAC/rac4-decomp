@@ -665,7 +665,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L05_004DD680`](pal/l05_dark_cathedral/func_L05_004DD680.c) | pal/l05_dark_cathedral | 184 | SIZE 200/184. The compiler spills the quadword or widens its scalar components before moving them into floating-point registers. |
 | [`func_L05_004F38A0`](pal/l05_dark_cathedral/func_L05_004F38A0.c) | pal/l05_dark_cathedral | 120 | BYTES 20/120 (9 words differ). Cases remain in a different order and the kind-13 address uses paired loads. All three PAL data addresses were verified. |
 | [`func_L05_004F3F58`](pal/l05_dark_cathedral/func_L05_004F3F58.c) | pal/l05_dark_cathedral | 552 | SIZE 548/552. The effect call schedule matches. The later null branch and delay slot still differ. |
-| [`func_L05_004F4440`](pal/l05_dark_cathedral/func_L05_004F4440.c) | pal/l05_dark_cathedral | 172 | SIZE ours 168 / disc 172 |
+| [`func_L05_004F4440`](pal/l05_dark_cathedral/func_L05_004F4440.c) | pal/l05_dark_cathedral | 172 | SIZE 168/172. Advances two angles and one linear channel, then updates the object. The float save slot and call delay slots differ. |
 | [`func_L05_004F46A0`](pal/l05_dark_cathedral/func_L05_004F46A0.c) | pal/l05_dark_cathedral | 444 | SIZE 436/444. The two random calls are in retail order. The save frame and instructions in the slot scan still differ. |
 | [`func_L05_004F4F00`](pal/l05_dark_cathedral/func_L05_004F4F00.c) | pal/l05_dark_cathedral | 160 | SIZE ours 164 / disc 160 |
 | [`func_L06_00401AE8`](pal/l06_temple_of_shaar/func_L06_00401AE8.c) | pal/l06_temple_of_shaar | 84 | SIZE 80/84. Fast math produces the retail clamp but replaces the divide with reciprocal multiplication. |
@@ -699,7 +699,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L41_0040FEB0`](pal/l41_battledome_tower/func_L41_0040FEB0.c) | pal/l41_battledome_tower | 164 | SIZE ours 160 / disc 164 |
 | [`func_L41_004100E0`](pal/l41_battledome_tower/func_L41_004100E0.c) | pal/l41_battledome_tower | 244 | SIZE 252/244. The stack frame size differs, along with the out-slot address and table addressing. |
 | [`func_L41_00412740`](pal/l41_battledome_tower/func_L41_00412740.c) | pal/l41_battledome_tower | 336 | SIZE 328/336. The masked flag and the shared return are shorter than retail. |
-| [`func_L41_0043B708`](pal/l41_battledome_tower/func_L41_0043B708.c) | pal/l41_battledome_tower | 320 | SIZE 316/320. The reconstructed return gate saves an additional register and schedules the masked flag differently. |
+| [`func_L41_0043B708`](pal/l41_battledome_tower/func_L41_0043B708.c) | pal/l41_battledome_tower | 320 | BYTES 142/320 (52 words differ). Uses the verified argument types and reject path. The aligned diagnostic improves from 49 to 41 words. |
 | [`func_L41_004449E0`](pal/l41_battledome_tower/func_L41_004449E0.c) | pal/l41_battledome_tower | 388 | SIZE 340/388. The clear-bit scan and bounded retry loop are shorter than the branch-likely retail loops. |
 | [`func_L41_004458E8`](pal/l41_battledome_tower/func_L41_004458E8.c) | pal/l41_battledome_tower | 168 | SIZE 164/168. The result of sltu is written directly to the argument register, omitting the result copy. |
 | [`func_L41_004472A8`](pal/l41_battledome_tower/func_L41_004472A8.c) | pal/l41_battledome_tower | 104 | SIZE ours 96 / disc 104 |
