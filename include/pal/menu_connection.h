@@ -99,7 +99,7 @@ struct PalMenuConnectionState {
 
 struct PalMenuConnection {
     s32 type;
-    u8 pad04[4];
+    s32 f04;
     PalMenuConnectionMethods *methods;
     PalConnectionRequest *f0C;
     PalConnectionRequest *f10;
@@ -111,7 +111,8 @@ struct PalMenuConnection {
     u8 pad28[4];
     u32 f2C;
     s32 f30;
-    u8 pad34[8];
+    u8 pad34[4];
+    u32 f38;
     PalMenuTransferBuffer *pendingBuffer;
     s32 pendingBytes;
     s32 pendingOffset;
@@ -119,7 +120,9 @@ struct PalMenuConnection {
     u32 f4C;
     u8 pad50[4];
     PalMenuConnectionState *state;
-    u8 pad58[0x2C];
+    void *f58;
+    u32 f5C;
+    u8 pad60[0x24];
     MenuResources *f84;
     u32 f88;
     u32 f8C;
@@ -128,7 +131,9 @@ struct PalMenuConnection {
     void *fB4;
     s32 fB8;
     void *fBC;
-    u8 padC0[0x1C];
+    u8 padC0[0x14];
+    u32 fD4;
+    u8 padD8[4];
     PalMenuPacketContext *fDC;
     u8 padE0[8];
     u64 fE8;
@@ -136,7 +141,8 @@ struct PalMenuConnection {
     u8 padF4[8];
     u32 fFC;
     u64 f100;
-    u8 pad108[8];
+    u32 f108;
+    s32 f10C;
     s32 f110;
     s32 f114;
     u8 pad118[0x10];

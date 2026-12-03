@@ -1,6 +1,6 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
-#include "pal/menu_packet.h"
 #include "pal/menu_connection.h"
+#include "pal/menu_packet.h"
 
 extern s32 *func_0011A1A0(void);
 extern s32 func_L00_00505978(PalMenuConnection *connection, s32 command, void *buffer, s32 count);
@@ -196,4 +196,53 @@ initialized:
 allocation_failed:
     func_L00_004F89C8(0x14, 0xBA, 0x21, NULL, 0);
     return NULL;
+}
+
+extern s32 func_L00_005080C0(PalMenuConnection *connection);
+extern void func_L00_00507E38(PalMenuSession *session);
+extern void func_L00_00517468(void *object);
+extern void func_L00_00500FA8(PalMenuConnection *connection);
+extern s32 func_L00_00500C08(PalMenuConnection *connection, PalMenuConnectionMethods *methods);
+extern s32 func_L00_004FFF60(PalMenuConnection *connection);
+
+/* Initialize the connection and restart the appropriate request path. */
+s32 func_L00_004FF9A8(PalMenuConnection *connection, s32 mode)
+{
+    s32 state;
+    s32 type;
+
+    if (connection->methods == NULL) {
+        func_L00_004F89C8(0x14, 0xA5, 0xBC, NULL, 0);
+        return 0;
+    }
+    if (func_L00_005080C0(connection) != 0) {
+        func_L00_00507E38(connection->fB0);
+        connection->fB0 = NULL;
+    }
+    state = connection->f24 ? 0x6000 : 0x5000;
+    connection->fD4 = 0;
+    connection->f30 = state;
+    connection->f5C = 0;
+    connection->f2C = 0;
+    connection->f04 = 0;
+    type = connection->methods->type;
+    connection->f18 = 1;
+    connection->type = type;
+    connection->f10C = type;
+    connection->f38 = 0xF0;
+    connection->f58 = connection->fDC->fA4;
+    if (connection->pendingBuffer != NULL) {
+        func_L00_00517468(connection->pendingBuffer);
+        connection->pendingBuffer = NULL;
+    }
+    func_L00_00500FA8(connection);
+    connection->f108 = 0;
+    if (mode == 0 && (connection->fB0 == NULL || connection->f20 == func_L00_004FFF60)) {
+        if (!func_L00_00500C08(connection, connection->fDC->methods)) {
+            return 0;
+        }
+    } else {
+        connection->methods->f08(connection);
+    }
+    return 1;
 }
