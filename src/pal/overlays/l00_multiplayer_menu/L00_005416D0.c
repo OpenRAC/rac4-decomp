@@ -1,13 +1,7 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
-/* SIZE ours 336 / disc 328. The method handles flag 0x800 and otherwise delegates to the existing padding routine. Entry scheduling and the byte-refill loop differ.
- * Reproduce with tools/check_func.py --version pal func_L00_005416D0.
- */
-/* Reproduce with python3 tools/check_func.py --version pal func_L00_005416D0
- * nonmatching/pal/l00_multiplayer_menu/func_L00_005416D0.c --diff. */
 #include "common.h"
 
 extern s32 func_L00_005200D8(void *, u8 *, s32, u8 *, s32, u32);
-extern s32 func_L00_005206F0(u8 *, s32 *, const u8 *, s32, s32, u32);
 extern s32 func_L00_005212C8(void *, s32, s32);
 extern void *func_0011A518(void *, s32, u32);
 
@@ -19,7 +13,7 @@ s32 func_L00_005416D0(void *stream, u8 *output, s32 capacity, u8 *input, s32 len
     s32 overhead;
 
     if (!(flags & 0x800)) {
-        return func_L00_005200D8(stream, output, capacity, input, length, flags & ~0x800U);
+        return func_L00_005200D8(stream, output, capacity, input, length, (s32)flags & ~0x800);
     }
     if (stream == NULL) {
         return 2;
