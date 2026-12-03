@@ -4,55 +4,24 @@
  */
 #include "pal/menu_connection.h"
 
-typedef struct MenuResetState {
-    u8 pad00[0x94];
-    void *f94;
-    s32 f98;
-    u8 pad9C[0x10];
-    void *fAC;
-    void *fB0;
-    u8 padB4[4];
-    s32 fB8;
-    s32 fBC;
-    u8 padC0[8];
-    void *fC8;
-    u8 padCC[0x2C];
-    void *fF8;
-    void *fFC;
-    u8 pad100[0x14];
-    s32 f114;
-    s32 f118;
-    s32 f11C;
-    s32 f120;
-    u8 pad124[0x74];
-} MenuResetState;
-
-typedef struct {
-    s32 type;
-    u8 pad04[0x48];
-    s32 f4C;
-    u8 pad50[4];
-    MenuResetState *f54;
-} MenuResetConnection;
-
 extern void func_L00_004FB228(void *memory);
-extern void func_L00_004FEA78(MenuResetConnection *connection);
+extern void func_L00_004FEA78(PalMenuConnection *connection);
 extern void *func_0011A518(void *dest, s32 value, u32 size);
-extern void func_L00_00501168(MenuResetConnection *connection);
+extern void func_L00_00501168(PalMenuConnection *connection);
 
 /* Wipe the 0x198 state, preserve a few fields, then drop the session request. */
-void func_L00_004FE948(MenuResetConnection *connection)
+void func_L00_004FE948(PalMenuConnection *connection)
 {
-    MenuResetState *state = connection->f54;
+    PalMenuConnectionState *state = connection->state;
     void *savedC8;
-    void *saved94;
+    u8 *saved94;
     void *savedAC;
     s32 saved98;
-    void *savedB0;
-    void *savedF8;
-    void *savedFC;
+    s32 savedB0;
+    PalMenuBufferHandle *savedF8;
+    PalMenuBufferHandle *savedFC;
 
-    savedC8 = state->fC8;
+    savedC8 = *(void **)((u8 *)state + 0xC8);
     savedAC = state->fAC;
     saved98 = state->f98;
     savedB0 = state->fB0;
@@ -62,27 +31,27 @@ void func_L00_004FE948(MenuResetConnection *connection)
 
     if (savedC8 != NULL) {
         func_L00_004FB228(savedC8);
-        connection->f54->fC8 = NULL;
+        *(void **)((u8 *)connection->state + 0xC8) = NULL;
     }
     func_L00_004FEA78(connection);
-    func_0011A518(connection->f54, 0, 0x198);
-    connection->f54->f98 = saved98;
-    connection->f54->fB0 = savedB0;
-    connection->f54->f94 = saved94;
-    connection->f54->fAC = savedAC;
-    connection->f54->fF8 = savedF8;
-    connection->f54->fFC = savedFC;
-    state = connection->f54;
+    func_0011A518(connection->state, 0, 0x198);
+    connection->state->f98 = saved98;
+    connection->state->fB0 = savedB0;
+    connection->state->f94 = saved94;
+    connection->state->fAC = savedAC;
+    connection->state->fF8 = savedF8;
+    connection->state->fFC = savedFC;
+    state = connection->state;
     if (state->f94 != NULL) {
         func_0011A518(state->f94, 0, state->f98);
     }
     func_L00_00501168(connection);
     connection->f4C = 0;
-    connection->f54->f114 = 0;
-    connection->f54->f118 = 0;
-    connection->f54->f11C = 0;
-    connection->f54->f120 = 0;
+    connection->state->f114 = 0;
+    connection->state->f118 = 0;
+    connection->state->f11C = 0;
+    connection->state->f120 = 0;
     connection->type = 0x300;
-    connection->f54->fB8 = 0;
-    connection->f54->fBC = 0;
+    connection->state->fB4.available = 0;
+    connection->state->fB4.offset = 0;
 }
