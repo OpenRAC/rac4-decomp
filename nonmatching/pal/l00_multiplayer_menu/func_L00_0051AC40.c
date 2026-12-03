@@ -1,8 +1,10 @@
-/* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
-/* PAL draft. SIZE 108/116. The compiler omits the second null check before freeing the handle. The catalogue includes a further four bytes of alignment fill.
- * Compare with: python tools/check_func.py --version pal func_L00_0051AC40 nonmatching/pal/l00_multiplayer_menu/func_L00_0051AC40.c --diff
+/* cflags: @ee29 -O2 -G0 -fno-strict-aliasing -fno-thread-jumps */
+/* PAL SCES_532.85 near miss. BYTES 1/116 (1 word differs).
+ * The allocation failure branch at +0x18 goes through the redundant null guard instead of
+ * directly to error reporting. All four call relocations agree. The catalogue ends in one word of fill.
+ * Reproduce with python3 tools/check_func.py --version pal func_L00_0051AC40
+ * nonmatching/pal/l00_multiplayer_menu/func_L00_0051AC40.c --diff.
  */
-/* The current stock PAL catalogue comparison reports SIZE ours 108 / disc 120. */
 #include "pal/l00_hash_table.h"
 
 typedef struct {
@@ -18,7 +20,6 @@ extern void func_L00_004F89C8(s32 group, s32 code, s32 reason, const char *messa
 MenuHandle *func_L00_0051AC40(void)
 {
     MenuHandle *handle = func_L00_004FB1D8(sizeof(*handle));
-
     if (handle != NULL) {
         handle->f0 = NULL;
         handle->fC = 0;

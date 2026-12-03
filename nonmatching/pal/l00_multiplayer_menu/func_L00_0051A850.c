@@ -1,14 +1,13 @@
-/* cflags: @ee29 -O2 -G8 */
-/* PAL SCES_532.85 near miss.
- * SIZE 120/128 with @ee29. The compiler removes the redundant null test before the failure-path free.
- * Reproduce: python3 tools/check_func.py --version pal func_L00_0051A850 nonmatching/pal/l00_multiplayer_menu/func_L00_0051A850.c --diff
+/* cflags: @ee29 -O2 -G8 -fno-thread-jumps */
+/* PAL SCES_532.85 near miss. BYTES 1/128 (1 word differs).
+ * The allocation failure branch at +0x18 goes through the redundant null guard instead of
+ * directly to error reporting. All four call relocations agree.
+ * Reproduce with python3 tools/check_func.py --version pal func_L00_0051A850
+ * nonmatching/pal/l00_multiplayer_menu/func_L00_0051A850.c --diff.
  */
-#include "common.h"
-
-extern void *func_L00_004FB1D8(s32 size);
-extern void func_L00_004FB228(void *memory);
+#include "pal/l00_hash_table.h"
 extern s32 func_L00_0051A758(u8 *obj);
-extern void func_L00_004F89C8(s32, s32, s32, s32, s32);
+extern void func_L00_004F89C8(s32, s32, s32, const char *, s32);
 
 // Allocate a 0x90-byte object, clear its owned fields, and reset it.
 void *func_L00_0051A850(void) {
@@ -25,10 +24,10 @@ void *func_L00_0051A850(void) {
         if (func_L00_0051A758(obj) != 0) {
             return obj;
         }
-        if (obj != 0) {
-            func_L00_004FB228(obj);
-        }
     }
-    func_L00_004F89C8(6, 0x6D, 0x21, 0, 0);
+    if (obj != 0) {
+        func_L00_004FB228(obj);
+    }
+    func_L00_004F89C8(6, 0x6D, 0x21, NULL, 0);
     return 0;
 }
