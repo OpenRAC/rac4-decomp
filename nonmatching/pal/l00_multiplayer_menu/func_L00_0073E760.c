@@ -1,11 +1,8 @@
-/* cflags: -mno-split-addresses */
+/* cflags: -mno-split-addresses -fno-schedule-insns */
 /* PAL SCES_532.85 near miss.
- * BYTES 29/388 (11 words differ). The signed count clamp, counter initialization and second context load are
- * reordered. The filtering loop matches.
- * Refreshes the eligible entries for the selected profile, capping the input count at 64 and saving accepted
- * IDs and labels. Four positional relocation checks agree. The second D_002234A4 pair is hoisted from retail
- * +0xC8/+0xCC to +0xB0/+0xB4. Independent decoding confirms that both original pairs address 002234A4.
- * Run python3 tools/check_func.py --version pal func_L00_0073E760
+ * BYTES 6/388 (6 words differ). Context and count-clamp temporaries differ.
+ * The two context references and the three calls match their retail addresses.
+ * Reproduce with python3 tools/check_func.py --version pal func_L00_0073E760
  * nonmatching/pal/l00_multiplayer_menu/func_L00_0073E760.c --diff.
  */
 #include "common.h"
@@ -81,12 +78,14 @@ void func_L00_0073E760(Menu *menu)
 
             if (revision != menu->revision) {
                 s32 count;
+                s32 inputCount;
                 s32 index = 0;
                 s32 stored = 0;
                 s32 localId;
 
                 menu->revision = revision;
-                count = list->count <= 64 ? list->count : 64;
+                inputCount = list->count;
+                count = inputCount < 65 ? inputCount : 64;
                 menu->count = count;
                 localId = *((Context *)D_002234A4)->localId;
                 if (count > 0) {
@@ -100,7 +99,7 @@ void func_L00_0073E760(Menu *menu)
                             ++stored;
                             func_0011AFC8(*label, entry->label, 14);
                             (*label)[14] = 0;
-                            *(s32 *)((u8 *)label - (sizeof(menu->identifiers) + sizeof(menu->p944))) =
+                            *(s32 *)((u32)label - (sizeof(menu->identifiers) + sizeof(menu->p944))) =
                                 entry->identifier;
                             ++label;
                         }
