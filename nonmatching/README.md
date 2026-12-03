@@ -427,7 +427,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_0043B2F8`](pal/game/func_0043B2F8.c) | pal/game | 500 | BYTES 86/500 (40 words differ) Differing instruction offsets include 0xB4, 0xBC, 0xC0, 0xC8 and later offsets. |
 | [`func_00454328`](pal/game/func_00454328.c) | pal/game | 72 | SIZE ours 68 / disc 72 |
 | [`func_00454370`](pal/game/func_00454370.c) | pal/game | 72 | SIZE ours 68 / disc 72 |
-| [`func_00454410`](pal/game/func_00454410.c) | pal/game | 56 | BYTES 26/56 (10 words differ) Differing instruction offsets include 0x0, 0xC, 0x10, 0x14 and later offsets. |
+| [`func_00454410`](pal/game/func_00454410.c) | pal/game | 56 | BYTES 26/56 (10 words differ) on all 16 placements. The upper branch doubles pi before subtracting the angle distance. Float scheduling still differs. |
 | [`func_0045EE70`](pal/game/func_0045EE70.c) | pal/game | 180 | BYTES 29/180 (11 words differ) Differing instruction offsets include 0xC, 0x14, 0x18, 0x20 and later offsets. |
 | [`func_00460C38`](pal/game/func_00460C38.c) | pal/game | 80 | BYTES 11/80 (5 words differ) in main and frontbin. Only the count load and entry guard differ. |
 | [`func_00460C88`](pal/game/func_00460C88.c) | pal/game | 80 | BYTES 11/80 (5 words differ) in main and frontbin. Only the count load and entry guard differ. |
@@ -655,7 +655,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_004E6BF0`](pal/l01_dreadzone_station/func_L01_004E6BF0.c) | pal/l01_dreadzone_station | 348 | SIZE 344/348. The absolute value is scheduled in the call delay slot. The entry also uses a branch-likely with the register restore in its delay slot. |
 | [`func_L01_004E7850`](pal/l01_dreadzone_station/func_L01_004E7850.c) | pal/l01_dreadzone_station | 460 | SIZE 452/460. The two branch-likely instructions and the division remainder sequences differ. |
 | [`func_L01_00506E00`](pal/l01_dreadzone_station/func_L01_00506E00.c) | pal/l01_dreadzone_station | 144 | BYTES 48/144. The case 0xF delay slot materializes size 0x10 early and moves the table address into the return delay slot. |
-| [`func_L01_005090A0`](pal/l01_dreadzone_station/func_L01_005090A0.c) | pal/l01_dreadzone_station | 224 | SIZE 220/224. The candidate folds the row's owner offset into the base and changes the branch when the hit has no entity. |
+| [`func_L01_005090A0`](pal/l01_dreadzone_station/func_L01_005090A0.c) | pal/l01_dreadzone_station | 224 | SIZE 220/224. Uses the PAL hit lookup and the record mask and owner. Table address scheduling and the missing-hit branches still differ. |
 | [`func_L01_00509318`](pal/l01_dreadzone_station/func_L01_00509318.c) | pal/l01_dreadzone_station | 144 | BYTES 48/144. The same case 0xF delay-slot scheduling as func_L01_00506E00, with four different tables. |
 | [`func_L01_0050DA28`](pal/l01_dreadzone_station/func_L01_0050DA28.c) | pal/l01_dreadzone_station | 288 | SIZE 256/288. The class tests and the two address forms for the same entity schedule differently. |
 | [`func_L02_004007F8`](pal/l02_catacrom_graveyard/func_L02_004007F8.c) | pal/l02_catacrom_graveyard | 432 | SIZE 436/432. Hoisting the callback queue address widens the saved-register frame. |
@@ -667,7 +667,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L05_004C37A0`](pal/l05_dark_cathedral/func_L05_004C37A0.c) | pal/l05_dark_cathedral | 124 | BYTES 22/124 (13 words differ) Differing instruction offsets include 0xC, 0x10, 0x14, 0x18 and later offsets. |
 | [`func_L05_004D2168`](pal/l05_dark_cathedral/func_L05_004D2168.c) | pal/l05_dark_cathedral | 244 | SIZE 236/244. The redundant branch-likely block after the state comparison is missing. |
 | [`func_L05_004DD680`](pal/l05_dark_cathedral/func_L05_004DD680.c) | pal/l05_dark_cathedral | 184 | SIZE 200/184. The compiler spills the quadword or widens its scalar components before moving them into floating-point registers. |
-| [`func_L05_004F38A0`](pal/l05_dark_cathedral/func_L05_004F38A0.c) | pal/l05_dark_cathedral | 120 | BYTES 26/120 (10 words differ) Differing instruction offsets include 0x2C, 0x30, 0x34, 0x38 and later offsets. |
+| [`func_L05_004F38A0`](pal/l05_dark_cathedral/func_L05_004F38A0.c) | pal/l05_dark_cathedral | 120 | BYTES 20/120 (9 words differ). Cases remain in a different order and the kind-13 address uses paired loads. All three PAL data addresses were verified. |
 | [`func_L05_004F3F58`](pal/l05_dark_cathedral/func_L05_004F3F58.c) | pal/l05_dark_cathedral | 552 | SIZE 548/552. The effect call schedule matches. The later null branch and delay slot still differ. |
 | [`func_L05_004F4440`](pal/l05_dark_cathedral/func_L05_004F4440.c) | pal/l05_dark_cathedral | 172 | SIZE ours 168 / disc 172 |
 | [`func_L05_004F46A0`](pal/l05_dark_cathedral/func_L05_004F46A0.c) | pal/l05_dark_cathedral | 444 | SIZE 436/444. The two random calls are in retail order. The save frame and instructions in the slot scan still differ. |
