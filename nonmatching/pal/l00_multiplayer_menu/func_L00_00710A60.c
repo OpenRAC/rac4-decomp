@@ -1,59 +1,55 @@
 /* cflags: -fno-cse-follow-jumps -mno-split-addresses */
-/* PAL SCES_532.85. SIZE 316/320. Request stores and indexed table addressing are scheduled differently. Context and table layouts require verification.
+/* PAL SCES_532.85 near miss. BYTES 166/320 (54 words differ).
+ * The option prefix has 70 words followed by the request records.
+ * The indexed table addresses and both mapped calls agree.
  * Reproduce with python3 tools/check_func.py --version pal func_L00_00710A60 nonmatching/pal/l00_multiplayer_menu/func_L00_00710A60.c --diff
  */
-#include "common.h"
+#include "pal/menu_options.h"
 
 typedef struct {
-    u8 f00;
-    s32 f04;
-    s32 f08;
-} Type1;
+    u8 pending;
+    u8 pad01[3];
+    s32 mode;
+    s32 value;
+} MenuOptionRequest;
 typedef struct {
-    u8 pad00[0x118];
-    Type1 f118[0];
-} Type2;
+    s32 optionValues[0x46];
+    MenuOptionRequest requests[0x46];
+} MenuOptionRequestContext;
 typedef struct {
-    s32 f00;
-    s32 f04;
-    u32 f08;
-    u8 f0C;
-} Type3;
-typedef struct {
-    u8 f00;
-    s32 f04;
-    u32 f08;
-    s32 f0C;
-    u32 f10;
-} Type4;
+    u8 pending;
+    u8 pad01[7];
+    u32 mask;
+    s32 mode;
+    u32 packed;
+} MenuOptionGroup;
 
-extern Type3 D_004B7310[];
-extern Type4 D_003F3F78[];
-extern s32 func_L00_00710230(s32);
-extern void func_L00_007102F0(s32 index, u32 *word, s32 value);
+extern MenuOptionGroup D_003F3F78[];
+extern s32 func_L00_0070C410(s32);
+extern s32 func_L00_0070C4D0(s32 index, s32 wordAddress, s32 value);
 
 /* Record a request and propagate it to the indexed shared entry. */
-s32 func_L00_00710A60(Type2 *context, s32 index, s32 mode, s32 value)
+s32 func_L00_00710A60(MenuOptionRequestContext *context, s32 index, s32 mode, s32 value)
 {
-    s32 row = func_L00_00710230(index);
+    s32 row = func_L00_0070C410(index);
     s32 accepted = 1;
-    Type2 *request = (Type2 *)((u8 *)context + row * sizeof(Type1));
-    Type3 *config = D_004B7310 + row;
-    request->f118[0].f00 = 1;
-    request->f118[0].f04 = mode;
-    request->f118[0].f08 = value;
-    if (config->f0C != 0) {
-        s32 slot = config->f04;
-        if (D_003F3F78[slot].f00 != 0) {
-            if (mode != 2 || D_003F3F78[slot].f0C != mode)
+    MenuOptionRequest *request = &context->requests[row];
+    MenuOption *config = D_L00_004B7310 + row;
+    request->pending = 1;
+    request->mode = mode;
+    request->value = value;
+    if (*(const u8 *)&config->f0C != 0) {
+        s32 slot = config->kind;
+        if (D_003F3F78[slot].pending != 0) {
+            if (mode != 2 || D_003F3F78[slot].mode != mode)
                 accepted = 0;
         } else {
-            D_003F3F78[slot].f00 = 1;
-            D_003F3F78[slot].f0C = mode;
-            D_003F3F78[slot].f08 = 0;
+            D_003F3F78[slot].pending = 1;
+            D_003F3F78[slot].mode = mode;
+            D_003F3F78[slot].mask = 0;
         }
-        D_003F3F78[slot].f08 |= (D_004B7310 + index)->f08;
-        func_L00_007102F0(index, &D_003F3F78[slot].f10, value);
+        D_003F3F78[slot].mask |= (D_L00_004B7310 + index)->f08;
+        func_L00_0070C4D0(index, (s32)&D_003F3F78[slot].packed, value);
     }
     return accepted;
 }
