@@ -303,10 +303,20 @@ A file whose matched code relies on the `.lit4` load can keep it with the token
 `@lit4` in its cflags (`/* cflags: @lit4 */`); `tools/cc.sh` removes the token
 and skips the step for that file.
 
-Not explained yet: retail has two nops before most `div.s` (281 of 435 in level code,
-including library code), while the compilers in the mirrors emit none and `ps2eeas` on
-small test cases adds none either; in the library code the compiler puts the `div.s` in
-a jump's delay slot and retail does not.
+Nops before `div.s`: retail has two before most of them (281 of 435 in level code). They
+come from `ps2eeas`, which always pads the divide-unit ops (`div.s`, `sqrt.s`, `rsqrt.s`,
+`vdiv`, `vsqrt`, `vrsqrt`) that sit 0 or 1 instruction after a label or after a B-type
+branch's delay slot, with 2 minus that distance nops (`-Wdivbug-on` reports each pad; no
+option turns it off). The labels are mostly `-g`'s line labels (`$LM<n>:`): retail was
+compiled with `-g` in those files, then stripped, so a `div.s` that starts a source line has
+two nops and one inside a line has none. `-g` does not change the code (a full build has the
+same `.text` with and without it). A file opts in with `/* cflags: @divpad */`: `tools/cc.sh`
+then compiles with `-g`, `tools/ps2eeas_stabs.py` drops the stabs but keeps the labels, and
+`tools/ps2eeas_nops.py --div` adds the nops (its rule 4). Opt-in, because some retail objects
+lack them (`func_L00_00590698` starts with a bare `div.s`). With it, source lines matter: put a
+division on its own line when retail has two nops before it (`func_L01_004C3660`). In the
+library code the compiler puts the `div.s` in a jump's delay slot and retail does not; not
+explained yet.
 
 Other near misses are a delay slot that retail leaves empty, or a register move
 that retail schedules before a save where the compiler puts it after.
