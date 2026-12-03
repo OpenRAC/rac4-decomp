@@ -429,7 +429,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_00454328`](pal/game/func_00454328.c) | pal/game | 72 | SIZE ours 68 / disc 72 |
 | [`func_00454370`](pal/game/func_00454370.c) | pal/game | 72 | SIZE ours 68 / disc 72 |
 | [`func_00454410`](pal/game/func_00454410.c) | pal/game | 56 | BYTES 26/56 (10 words differ) Differing instruction offsets include 0x0, 0xC, 0x10, 0x14 and later offsets. |
-| [`func_0045E978`](pal/game/func_0045E978.c) | pal/game | 124 | BYTES 72/124 (26 words differ) Differing instruction offsets include 0x8, 0xC, 0x10, 0x14 and later offsets. |
 | [`func_0045EE70`](pal/game/func_0045EE70.c) | pal/game | 180 | BYTES 29/180 (11 words differ) Differing instruction offsets include 0xC, 0x14, 0x18, 0x20 and later offsets. |
 | [`func_00460C38`](pal/game/func_00460C38.c) | pal/game | 80 | SIZE ours 84 / disc 80 |
 | [`func_00460C88`](pal/game/func_00460C88.c) | pal/game | 80 | SIZE ours 72 / disc 80 |
@@ -820,3 +819,4 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_00537B20`](pal/shared/func_L01_00537B20.c) | pal/shared | 136 | BYTES 66/136 (27 words differ). Address formation, register assignments and loop scheduling differ. |
 | [`func_L01_0054FCC0`](pal/shared/func_L01_0054FCC0.c) | pal/shared | 128 | SIZE ours 120 / disc 128. Register assignment differs and the player slot address uses one offset. |
 | [`func_L01_00599B20`](pal/shared/func_L01_00599B20.c) | pal/shared | 136 | SIZE ours 124 / disc 136. Three NOPs before floating-point branches are missing. |
+| [`func_0045EB78`](pal/game/func_0045EB78.c) | pal/game | 108 | SIZE ours 88 / disc 108 in all 16 PAL placements. The loop retains an entry pointer and the state count. |

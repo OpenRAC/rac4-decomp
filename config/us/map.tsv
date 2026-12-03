@@ -11513,3 +11513,5 @@ func_L01_0056E400	src/pal/overlays/shared/L01_0056E400.c	other	-	-	0.00
 func_L01_0058A788	src/pal/overlays/shared/L01_00589AE8.c	other	-	-	0.00
 func_0045E850	src/pal/game/0045E850.c	other	-	-	0.00
 func_L00_004FE1E0	src/pal/overlays/l00_multiplayer_menu/L00_004FE1E0.c	other	-	-	0.00
+func_0045E8E8	src/pal/game/0045D908.c	other	-	-	0.00
+func_0045E978	src/pal/game/0045D908.c	other	-	-	0.00
