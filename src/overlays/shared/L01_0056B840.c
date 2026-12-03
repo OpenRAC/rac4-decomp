@@ -1,0 +1,34 @@
+#include "common.h"
+
+extern s32 func_L00_005C8CF0(s32);
+extern s32 func_L01_0056B640(void *, s32);
+extern s32 func_L01_0056B6E0(void *owner, s32 index);
+extern s32 func_L01_00588C68(s32 arg0);
+
+// Walk the eight 0x24-byte entries at +0x50; return 1 when one passes the id checks.
+s32 func_L01_0056B840(u8 *arg0) {
+    u8 *owner;
+    s32 i;
+    u8 *e;
+
+    owner = arg0;
+    e = owner + 0x50;
+    for (i = 0; i < 8; e += 0x24) {
+        s16 id;
+
+        if (func_L01_0056B640(owner, i) != 0) {
+            i++;
+            continue;
+        }
+        if (func_L01_0056B6E0(owner, i) == 0) {
+            i++;
+            continue;
+        }
+        id = *(s16 *)e;
+        if ((id == 0x253B) ? func_L01_00588C68(0x99C) : func_L01_00588C68(func_L00_005C8CF0(id))) {
+            return 1;
+        }
+        i++;
+    }
+    return 0;
+}
