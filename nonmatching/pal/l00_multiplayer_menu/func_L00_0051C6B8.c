@@ -1,9 +1,11 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
-/* PAL draft. BYTES 90/216. The lookup follows up to ten indirect links. The null checks, loop entry and return branches still differ.
- * Compare with tools/check_func.py --version pal.
+/* PAL SCES_532.85 near miss. BYTES 90/216.
+ * The null checks, loop entry and return branches still differ.
+ * The table initialization and lookup call the mapped C definitions.
+ * The hash and comparison callbacks read the key's fields at +0 and +8.
+ * Reproduce with python3 tools/check_func.py --version pal func_L00_0051C6B8
+ * nonmatching/pal/l00_multiplayer_menu/func_L00_0051C6B8.c --diff.
  */
-/* Reproduce with python3 tools/check_func.py --version pal func_L00_0051C6B8
- * nonmatching/pal/l00_multiplayer_menu/func_L00_0051C6B8.c --diff. */
 #include "pal/l00_hash_table.h"
 
 typedef struct {
@@ -19,9 +21,9 @@ typedef struct {
     void *value;
 } PalMenuLookupEntry;
 
-extern HashTable *D_004A03AC[];
-extern s32 func_L00_0051C580(void);
-extern s32 func_L00_004F90E0(HashTable *table, s32 key);
+extern HashTable *D_004A03AC;
+extern s32 func_L00_0051C080(void);
+extern s32 func_L00_004F8BE0(HashTable *table, s32 key);
 
 void *func_L00_0051C6B8(void *value, u32 type)
 {
@@ -30,7 +32,7 @@ void *func_L00_0051C6B8(void *value, u32 type)
     s32 hops = 0;
     u32 indirect;
 
-    if (value == NULL || (D_004A03AC[0] == NULL && !func_L00_0051C580())) {
+    if (value == NULL || (D_004A03AC == NULL && !func_L00_0051C080())) {
         return NULL;
     }
     indirect = type & 0x8000;
@@ -38,7 +40,7 @@ void *func_L00_0051C6B8(void *value, u32 type)
     type &= ~0x8000;
     key.type = type;
     for (;;) {
-        entry = (PalMenuLookupEntry *)func_L00_004F90E0(D_004A03AC[0], (s32)&key);
+        entry = (PalMenuLookupEntry *)func_L00_004F8BE0(D_004A03AC, (s32)&key);
         if (entry == NULL) {
             return NULL;
         }

@@ -1,9 +1,12 @@
-/* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
-/* BYTES 10/428 executable bytes. The load and store of the flags and the allocator result use different registers. The last catalogue word is fill.
- * Reproduce with tools/check_func.py --version pal func_L00_00535B80 on this file. */
-/* Reproduce with python3 tools/check_func.py --version pal func_L00_00535B80
- * nonmatching/pal/l00_multiplayer_menu/func_L00_00535B80.c --diff. */
-#include "common.h"
+/* cflags: @ee29 -O2 -G0 -fno-strict-aliasing -fno-schedule-insns */
+/* PAL SCES_532.85 near miss. BYTES 9/428 (3 words differ).
+ * All seven relocations agree. At +0x144 through +0x150, the updated input cursor
+ * uses a different temporary and is stored before the return-value move rather than
+ * in the branch delay slot. The final catalogue word is alignment fill.
+ * Reproduce with python3 tools/check_func.py --version pal func_L00_00535B80
+ * nonmatching/pal/l00_multiplayer_menu/func_L00_00535B80.c --diff.
+ */
+#include "pal/l00_hash_table.h"
 
 typedef struct {
     u8 *f0;
@@ -15,9 +18,7 @@ typedef struct {
 } Type1;
 
 extern void *func_0011A370(void *, const void *, u32);
-extern void func_L00_004FB228(void *);
-extern void func_L00_004F89C8(int, int, int, int, int);
-extern void *func_L00_004FB1D8(unsigned int);
+extern void func_L00_004F89C8(s32, s32, s32, const char *, s32);
 extern Type1 *func_L00_00535830(void);
 extern void func_L00_00535D98(Type1 *);
 extern s32 func_L00_00535C18(u8 **pp, long *lenOut, s32 *tagOut, s32 *classOut, long remain);
@@ -79,7 +80,7 @@ copy:
     *pp = p;
     return o;
 fail:
-    func_L00_004F89C8(0xD, 0x81, err, 0, 0);
+    func_L00_004F89C8(0xD, 0x81, err, NULL, 0);
     if (o != 0 && (pobj == 0 || *pobj != o)) {
         func_L00_00535D98(o);
     }
