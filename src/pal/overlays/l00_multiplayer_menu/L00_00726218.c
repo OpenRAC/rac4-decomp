@@ -26,7 +26,7 @@ typedef struct {
 
 extern char D_00220F38[];
 extern s32 func_L00_00726398(u8 *screen);
-extern void func_L00_00726440(u8 *screen);
+extern void func_L00_007223F0(u8 *screen);
 extern s32 func_L00_0071F3B8(PalMultiplayerMenu *menu, s32 action);
 extern char *func_0011AFC8(char *destination, const char *source, u32 length);
 extern u32 func_0011AB04(const char *string);
@@ -45,7 +45,7 @@ s32 func_L00_00726218(ActionScreen *screen, s32 action)
     if (func_L00_00726398((u8 *)screen)) {
         return 1;
     }
-    func_L00_00726440((u8 *)screen);
+    func_L00_007223F0((u8 *)screen);
     if (func_L00_0071F3B8((PalMultiplayerMenu *)screen, action)) {
         return 1;
     }
