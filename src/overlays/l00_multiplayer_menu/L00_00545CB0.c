@@ -1,4 +1,3 @@
-/* Not matching yet: BYTES 9/500 (tools/try_func.py func_L00_00545CB0 --diff). Not part of the build. */
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
 
@@ -10,7 +9,7 @@ typedef struct Type1 {
     s64 f10;
 } Type1;
 
-extern void func_0011A370(u8 *, u8 *, s32);
+extern s32 func_0011A370(u8 *, u8 *, s32);
 extern void func_004FAD28(void *);
 extern void func_005362F8(void *);
 extern void func_L00_004F84C8(int, int, int, int, int);

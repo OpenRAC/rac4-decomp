@@ -1,4 +1,3 @@
-/* Not matching yet: BYTES 57/428 (tools/try_func.py func_L00_00765DA8 --diff). Not part of the build. */
 /* cflags: -O3 -G8 */
 #include "common.h"
 
@@ -57,34 +56,31 @@ extern s32 func_L00_00774650(u8 *arg0, s32 arg1);
 s32 func_L00_00765DA8(Arg0 *arg0, s32 arg1) {
     State *st = D_002233A4;
     Temp tmp;
-    s32 var_s1 = 1;
+    s32 var_s1;
 
     tmp.f0 = D_002217B8[0];
     func_0011A9EC((char *)tmp.f15, st->f64);
     arg0->f2d = 1;
     st->f0 = 1;
+    var_s1 = 1;
     st->f8 = (s32)func_0012FEB0(func_0012E370(), 0x24000);
     func_0015B548(func_01ED6718(&tmp, (void *)func_0015CC28, 0));
 
-    for (;;) {
-        if (arg0->f2d != 0) {
-            if (func_0015B558() != 0 || D_172160.f2c4 != 0) {
-                st->f10 = 0xB;
-                if (st->f14 == 0)
-                    st->f14 = 0xB;
-                goto block_7;
-            }
-            st->f1c = 1;
-            func_0015A050();
-            st->f1c = 0;
-            if (func_L00_00774650((u8 *)st, 1) == 0) {
-block_7:
-                var_s1 = 0;
-                break;
-            }
-            continue;
+    while (arg0->f2d != 0) {
+        if (func_0015B558() != 0 || D_172160.f2c4 != 0) {
+            st->f10 = 0xB;
+            if (st->f14 == 0)
+                st->f14 = 0xB;
+            var_s1 = 0;
+            break;
         }
-        break;
+        st->f1c = 1;
+        func_0015A050();
+        st->f1c = 0;
+        if (func_L00_00774650((u8 *)st, 1) == 0) {
+            var_s1 = 0;
+            break;
+        }
     }
 
     st->f0 = 0;
