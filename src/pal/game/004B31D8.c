@@ -15,7 +15,7 @@ extern void func_004B3B48(void);
 extern void func_004B3CD0(void);
 extern void func_004B4DC0(void);
 extern void func_004B3DB8(void);
-extern void func_004B3E20(void);
+extern void func_004B2F58(void);
 extern void func_004B4098(void);
 extern void func_004B4588(void);
 extern void func_004B4A70(void);
@@ -76,7 +76,7 @@ void func_004B31D8(u8 *arg) {
             func_004B3DB8();
             break;
         case 10:
-            func_004B3E20();
+            func_004B2F58();
             break;
         case 11:
             func_004B4098();

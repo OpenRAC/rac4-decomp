@@ -2,13 +2,13 @@
 #include "pal/record_001F1480.h"
 #include "pal/menu_selection_00327A60.h"
 extern s32 func_001588A8(s32), func_00157FA8(void);
-extern void func_00489F30(void);
+extern void func_00489478(void);
 extern s32 func_0045DFC8(s16, s16, s16, s32, f32, f32, f32, f32);
 extern s32 D_0021EE54;
 void func_004EBDD8(void)
 {
     func_001588A8(0xCD);
-    func_00489F30();
+    func_00489478();
     func_00157FA8();
     if (D_0021EE54 != 1) {
         if (!D_001F1480[1664].f0)
