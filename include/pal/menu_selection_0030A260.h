@@ -13,12 +13,17 @@ typedef struct {
 typedef void (*PalResidentOptionAction)(s32 direction);
 
 typedef struct {
-    u8 pad00[0x10];
+    u8 enabled;
+    u8 pad01[3];
+    s32 first;
+    s32 second;
+    s32 third;
     PalResidentOptionAction action;
 } PalResidentOption;
 
 extern PalResidentOption D_L00_004CA688[];
-extern u8 D_L00_00310060[];
+extern PalResidentOptionState D_L00_00310060[];
+extern s32 D_L00_00221890;
 
 static inline PalResidentOptionState *pal_resident_option_state(s32 context) {
     return (PalResidentOptionState *)((u32)D_L00_00310060 + (u32)context * sizeof(PalResidentOptionState));

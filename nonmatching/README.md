@@ -447,7 +447,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004B34D8`](pal/game/func_004B34D8.c) | pal/game | 220 | BYTES 38/220 (16 words differ) Differing instruction offsets include 0x4, 0x8, 0xC, 0x10 and later offsets. |
 | [`func_004B74C8`](pal/game/func_004B74C8.c) | pal/game | 356 | BYTES 26/356 (12 words differ) Differing instruction offsets include 0x24, 0x2C, 0x44, 0x48 and later offsets. |
 | [`func_004B9818`](pal/game/func_004B9818.c) | pal/game | 184 | SIZE 168/184. Retail recomputes the row address from its base and scaled index, with a larger save frame. |
-| [`func_004B98D0`](pal/game/func_004B98D0.c) | pal/game | 200 | BYTES 1/200 (1 word differs) in all 16 PAL placements. The state address adds the same two registers in the opposite order. |
 | [`func_004BB638`](pal/game/func_004BB638.c) | pal/game | 100 | BYTES 1/100. At +0x44, the sources of the address addition are reversed. Three follow-up forms emitted the same word. |
 | [`func_004BFCC8`](pal/game/func_004BFCC8.c) | pal/game | 136 | SIZE ours 128 / disc 136 |
 | [`func_004C0318`](pal/game/func_004C0318.c) | pal/game | 360 | BYTES 38/360 (14 words differ). Updated PAL state and flags. Setup of the list scan differs. |

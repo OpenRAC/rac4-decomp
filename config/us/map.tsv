@@ -11531,3 +11531,4 @@ func_L01_003CFBA8	src/pal/overlays/l01_dreadzone_station/L01_003CFBA8.c	other	-	
 func_L00_0071FD20	src/pal/overlays/l00_multiplayer_menu/L00_0071FD20.c	other	-	-	0.00
 func_L08_004D2068	src/pal/overlays/l08_mining_facility/L08_004D2068.c	other	-	-	0.00
 func_L00_00546488	src/pal/overlays/l00_multiplayer_menu/L00_00546488.c	other	-	-	0.00
+func_004B98D0	src/pal/game/004B98D0.c	other	-	-	0.00
