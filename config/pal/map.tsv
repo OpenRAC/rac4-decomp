@@ -11532,3 +11532,6 @@ func_L00_0071FD20	src/pal/overlays/l00_multiplayer_menu/L00_0071FD20.c	match	fun
 func_L08_004D2068	src/pal/overlays/l08_mining_facility/L08_004D2068.c	match	func_L08_004D2068	level_08:.text:004D2068:256	100.00
 func_L00_00546488	src/pal/overlays/l00_multiplayer_menu/L00_00546488.c	match	func_L00_00546488	level_00:.text:00546488:592	100.00
 func_004B98D0	src/pal/game/004B98D0.c	match	func_004B98D0	main:.text:004B98D0:200	100.00
+func_L00_0077B2B8	src/pal/overlays/l00_multiplayer_menu/L00_0077B2B8.c	match	func_L00_0077B2B8	level_00:.text:0077B2B8:272	100.00
+func_L00_0077B938	src/pal/overlays/l00_multiplayer_menu/L00_0077B2B8.c	match	func_L00_0077B938	level_00:.text:0077B938:252	100.00
+func_L07_004069F8	src/pal/overlays/l07_valix_lighthouse/L07_004069F8.c	match	func_L07_004069F8	level_07:.text:004069F8:128	100.00
