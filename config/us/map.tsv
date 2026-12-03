@@ -11515,3 +11515,8 @@ func_0045E850	src/pal/game/0045E850.c	other	-	-	0.00
 func_L00_004FE1E0	src/pal/overlays/l00_multiplayer_menu/L00_004FE1E0.c	other	-	-	0.00
 func_0045E8E8	src/pal/game/0045D908.c	other	-	-	0.00
 func_0045E978	src/pal/game/0045D908.c	other	-	-	0.00
+func_00475FF0	src/pal/game/00475FF0.c	other	-	-	0.00
+func_004DD160	src/pal/game/004DCBE8.c	other	-	-	0.00
+func_L00_004FF3E0	src/pal/overlays/l00_multiplayer_menu/L00_004FF3E0.c	other	-	-	0.00
+func_L00_00538CE0	src/pal/overlays/l00_multiplayer_menu/L00_00538CE0.c	other	-	-	0.00
+func_L06_00401BE0	src/pal/overlays/l06_temple_of_shaar/L06_00401BE0.c	other	-	-	0.00

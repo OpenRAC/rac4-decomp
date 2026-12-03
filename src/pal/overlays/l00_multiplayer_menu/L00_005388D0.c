@@ -1,13 +1,6 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
+#include "pal/l00_big_integer.h"
 #include "pal/l00_hash_table.h"
-
-typedef struct {
-    u64 *words;
-    s32 count;
-    s32 capacity;
-    s32 negative;
-    s32 flags;
-} PalBigInteger;
 
 extern PalBigInteger *func_L00_005382C8(PalBigInteger *, s32);
 extern void *func_0011A518(void *, s32, u32);

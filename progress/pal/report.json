@@ -1,34 +1,34 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 22.364425,
+  "fuzzy_match_percent": 22.373824,
   "total_code": "5809488",
-  "matched_code": "1249368",
-  "matched_code_percent": 21.505647,
+  "matched_code": "1250104",
+  "matched_code_percent": 21.518316,
   "total_functions": 18236,
-  "matched_functions": 10450,
-  "matched_functions_percent": 57.304233,
-  "complete_code": "635936",
-  "complete_code_percent": 10.946507,
-  "total_units": 5394,
-  "complete_units": 5336
+  "matched_functions": 10455,
+  "matched_functions_percent": 57.331652,
+  "complete_code": "636180",
+  "complete_code_percent": 10.950707,
+  "total_units": 5396,
+  "complete_units": 5338
  },
  "categories": [
   {
    "id": "core",
    "name": "Main program",
    "measures": {
-    "fuzzy_match_percent": 30.139761,
+    "fuzzy_match_percent": 30.142213,
     "total_code": "2202176",
-    "matched_code": "635936",
-    "matched_code_percent": 28.877619,
+    "matched_code": "636180",
+    "matched_code_percent": 28.888699,
     "total_functions": 8954,
-    "matched_functions": 5370,
-    "matched_functions_percent": 59.973196,
-    "complete_code": "635936",
-    "complete_code_percent": 28.877619,
-    "total_units": 5379,
-    "complete_units": 5336
+    "matched_functions": 5372,
+    "matched_functions_percent": 59.995533,
+    "complete_code": "636180",
+    "complete_code_percent": 28.888699,
+    "total_units": 5381,
+    "complete_units": 5338
    }
   },
   {
@@ -103,17 +103,17 @@
    "id": "menu_text",
    "name": "Resident menus (.text)",
    "measures": {
-    "fuzzy_match_percent": 27.46512,
+    "fuzzy_match_percent": 27.468917,
     "total_code": "1422040",
-    "matched_code": "368928",
-    "matched_code_percent": 25.943574,
+    "matched_code": "369172",
+    "matched_code_percent": 25.960732,
     "total_functions": 4799,
-    "matched_functions": 2772,
-    "matched_functions_percent": 57.762034,
+    "matched_functions": 2774,
+    "matched_functions_percent": 57.803709,
     "complete_code": "0",
     "complete_code_percent": 0.0,
-    "total_units": 2782,
-    "complete_units": 2760
+    "total_units": 2784,
+    "complete_units": 2762
    }
   },
   {
@@ -137,13 +137,13 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 17.617772,
+    "fuzzy_match_percent": 17.631411,
     "total_code": "3607312",
-    "matched_code": "613432",
-    "matched_code_percent": 17.005238,
+    "matched_code": "613924",
+    "matched_code_percent": 17.018877,
     "total_functions": 9282,
-    "matched_functions": 5080,
-    "matched_functions_percent": 54.729584,
+    "matched_functions": 5083,
+    "matched_functions_percent": 54.761905,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 15,
@@ -171,13 +171,13 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 23.709213,
+    "fuzzy_match_percent": 23.739988,
     "total_code": "1598736",
-    "matched_code": "365936",
-    "matched_code_percent": 22.889082,
+    "matched_code": "366428",
+    "matched_code_percent": 22.919857,
     "total_functions": 4196,
-    "matched_functions": 2615,
-    "matched_functions_percent": 62.321258,
+    "matched_functions": 2618,
+    "matched_functions_percent": 62.392755,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 14,
@@ -188,13 +188,13 @@
    "id": "level_00",
    "name": "Level 00: Multiplayer Menu",
    "measures": {
-    "fuzzy_match_percent": 32.811406,
+    "fuzzy_match_percent": 32.851721,
     "total_code": "942592",
-    "matched_code": "298564",
-    "matched_code_percent": 31.674786,
+    "matched_code": "298944",
+    "matched_code_percent": 31.7151,
     "total_functions": 2937,
-    "matched_functions": 2023,
-    "matched_functions_percent": 68.879809,
+    "matched_functions": 2025,
+    "matched_functions_percent": 68.947906,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -273,13 +273,13 @@
    "id": "level_06",
    "name": "Level 06: Temple Of Shaar (and 26)",
    "measures": {
-    "fuzzy_match_percent": 32.846715,
+    "fuzzy_match_percent": 34.048948,
     "total_code": "9316",
-    "matched_code": "3060",
-    "matched_code_percent": 32.846715,
+    "matched_code": "3172",
+    "matched_code_percent": 34.048948,
     "total_functions": 30,
-    "matched_functions": 17,
-    "matched_functions_percent": 56.666667,
+    "matched_functions": 18,
+    "matched_functions_percent": 60.0,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -184279,6 +184279,41 @@
    }
   },
   {
+   "name": "pal/game/00475FF0",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "44",
+    "matched_code": "44",
+    "matched_code_percent": 100.0,
+    "total_functions": 1,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "44",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_00475FF0",
+     "size": "44",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "4677616"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/pal/game/00475FF0.c",
+    "progress_categories": [
+     "core",
+     "menu_text"
+    ]
+   }
+  },
+  {
    "name": "pal/game/004778A8",
    "measures": {
     "fuzzy_match_percent": 100.0,
@@ -185629,6 +185664,41 @@
    "metadata": {
     "complete": true,
     "source_path": "src/pal/game/004DC628.c",
+    "progress_categories": [
+     "core",
+     "menu_text"
+    ]
+   }
+  },
+  {
+   "name": "pal/game/004DCBE8",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "200",
+    "matched_code": "200",
+    "matched_code_percent": 100.0,
+    "total_functions": 1,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "200",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_004DD160",
+     "size": "200",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "5099872"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/pal/game/004DCBE8.c",
     "progress_categories": [
      "core",
      "menu_text"
@@ -195380,11 +195450,11 @@
   {
    "name": "main/.text/0047xxxx",
    "measures": {
-    "fuzzy_match_percent": 0.566922,
-    "total_code": "54684",
+    "fuzzy_match_percent": 0.567378,
+    "total_code": "54640",
     "matched_code": "0",
     "matched_code_percent": 0.0,
-    "total_functions": 161,
+    "total_functions": 160,
     "matched_functions": 0,
     "matched_functions_percent": 0.0,
     "complete_code": "0",
@@ -195859,15 +195929,6 @@
      "address": "24128",
      "metadata": {
       "virtual_address": "4677608"
-     }
-    },
-    {
-     "name": "func_00475FF0",
-     "size": "44",
-     "fuzzy_match_percent": 0.0,
-     "address": "24136",
-     "metadata": {
-      "virtual_address": "4677616"
      }
     },
     {
@@ -200405,11 +200466,11 @@
   {
    "name": "main/.text/004Dxxxx",
    "measures": {
-    "fuzzy_match_percent": 9.69652,
-    "total_code": "24968",
+    "fuzzy_match_percent": 9.0077,
+    "total_code": "24768",
     "matched_code": "0",
     "matched_code_percent": 0.0,
-    "total_functions": 78,
+    "total_functions": 77,
     "matched_functions": 0,
     "matched_functions_percent": 0.0,
     "complete_code": "0",
@@ -200830,15 +200891,6 @@
      "address": "51432",
      "metadata": {
       "virtual_address": "5097864"
-     }
-    },
-    {
-     "name": "func_004DD160",
-     "size": "200",
-     "fuzzy_match_percent": 95.0,
-     "address": "53440",
-     "metadata": {
-      "virtual_address": "5099872"
      }
     },
     {
@@ -266669,13 +266721,13 @@
   {
    "name": "Level 00: Multiplayer Menu",
    "measures": {
-    "fuzzy_match_percent": 32.811406,
+    "fuzzy_match_percent": 32.851721,
     "total_code": "942592",
-    "matched_code": "298564",
-    "matched_code_percent": 31.674786,
+    "matched_code": "298944",
+    "matched_code_percent": 31.7151,
     "total_functions": 2937,
-    "matched_functions": 2023,
-    "matched_functions_percent": 68.879809,
+    "matched_functions": 2025,
+    "matched_functions_percent": 68.947906,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -268485,7 +268537,7 @@
     {
      "name": "func_L00_004FF3E0",
      "size": "180",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "65504",
      "metadata": {
       "virtual_address": "5239776"
@@ -275874,7 +275926,7 @@
     {
      "name": "func_L00_00538CE0",
      "size": "200",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "301280",
      "metadata": {
       "virtual_address": "5475552"
@@ -297926,13 +297978,13 @@
   {
    "name": "Level 06: Temple Of Shaar (and 26)",
    "measures": {
-    "fuzzy_match_percent": 32.846715,
+    "fuzzy_match_percent": 34.048948,
     "total_code": "9316",
-    "matched_code": "3060",
-    "matched_code_percent": 32.846715,
+    "matched_code": "3172",
+    "matched_code_percent": 34.048948,
     "total_functions": 30,
-    "matched_functions": 17,
-    "matched_functions_percent": 56.666667,
+    "matched_functions": 18,
+    "matched_functions_percent": 60.0,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -298014,7 +298066,7 @@
     {
      "name": "func_L06_00401BE0",
      "size": "112",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "201616",
      "metadata": {
       "virtual_address": "4201440"

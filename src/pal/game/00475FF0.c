@@ -1,8 +1,4 @@
-/* cflags: -ffast-math -fno-schedule-insns */
-/* Not matching yet. SIZE ours 36 / disc 44.
- * Reproduce with
- * python tools/check_func.py --version pal func_00475FF0 nonmatching/pal/game/func_00475FF0.c --diff
- */
+/* cflags: @ee29-01 -O2 -G0 -Wa,-G0 -ffast-math */
 #include "common.h"
 
 static inline f32 smaller(f32 value, f32 upper) {
@@ -18,8 +14,8 @@ static inline f32 clamp(f32 value, f32 lower, f32 upper) {
 }
 
 f32 func_00475FF0(f32 value, f32 lower, f32 upper) {
-    f32 span = upper - lower;
     f32 offset = value - lower;
+    f32 span = upper - lower;
 
     return clamp(offset / span, 0.0f, 1.0f);
 }

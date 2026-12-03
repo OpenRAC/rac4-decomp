@@ -11515,3 +11515,8 @@ func_0045E850	src/pal/game/0045E850.c	match	func_0045E850	main:.text:0045E850:60
 func_L00_004FE1E0	src/pal/overlays/l00_multiplayer_menu/L00_004FE1E0.c	match	func_L00_004FE1E0	level_00:.text:004FE1E0:76	100.00
 func_0045E8E8	src/pal/game/0045D908.c	match	func_0045E8E8	main:.text:0045E8E8:140	100.00
 func_0045E978	src/pal/game/0045D908.c	match	func_0045E978	main:.text:0045E978:124	100.00
+func_00475FF0	src/pal/game/00475FF0.c	match	func_00475FF0	main:.text:00475FF0:44	100.00
+func_004DD160	src/pal/game/004DCBE8.c	match	func_004DD160	main:.text:004DD160:200	100.00
+func_L00_004FF3E0	src/pal/overlays/l00_multiplayer_menu/L00_004FF3E0.c	match	func_L00_004FF3E0	level_00:.text:004FF3E0:180	100.00
+func_L00_00538CE0	src/pal/overlays/l00_multiplayer_menu/L00_00538CE0.c	match	func_L00_00538CE0	level_00:.text:00538CE0:200	100.00
+func_L06_00401BE0	src/pal/overlays/l06_temple_of_shaar/L06_00401BE0.c	match	func_L06_00401BE0	level_06:.text:00401BE0:112	100.00

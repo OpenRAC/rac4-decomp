@@ -58,6 +58,13 @@ typedef struct {
     u8 pad58[4];
 } PalMenuConnectionMethods;
 
+typedef struct {
+    s32 command;
+    u32 available;
+    u32 offset;
+    u8 *buffer;
+} PalConnectionBuffer;
+
 struct PalMenuConnectionState {
     u8 pad00[0x8C];
     void *f8C;
@@ -69,7 +76,8 @@ struct PalMenuConnectionState {
     u8 padA8[4];
     void *fAC;
     s32 fB0;
-    u8 padB4[0x44];
+    PalConnectionBuffer fB4;
+    u8 padC4[0x34];
     PalMenuBufferHandle *fF8;
     PalMenuBufferHandle *fFC;
     u8 pad100[4];
