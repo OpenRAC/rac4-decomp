@@ -1,6 +1,7 @@
+/* cflags: -fno-schedule-insns2 */
 /* SCES_532.85 near miss.
- * BYTES 8/116 (8 words differ). The state pointer, index and mask pointer use different registers.
- * The pointer addition also reverses its inputs.
+ * BYTES 3/116 (3 words differ). The pointer addition at +0x38 reverses its inputs.
+ * The record byte is loaded and compared through a different register at +0x3C and +0x40.
  * Same result in all 13 PAL placements. All 39 references resolve with
  * the listed D_0038EAC0 bindings supplied to the audit. D_0021E8A4 uses
  * existing PAL bindings. D_0021E078 uses the same address in all placements.

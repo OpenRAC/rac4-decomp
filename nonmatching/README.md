@@ -470,7 +470,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_0051BFA8`](pal/game/func_0051BFA8.c) | pal/game | 196 | BYTES 3/196 (2 words differ) Differing instruction offsets include 0x84, 0x88. |
 | [`func_00522410`](pal/game/func_00522410.c) | pal/game | 156 | BYTES 42/156 (26 words differ) Differing instruction offsets include 0x0, 0x4, 0x8, 0xC and later offsets. |
 | [`func_005411A0`](pal/game/func_005411A0.c) | pal/game | 260 | SIZE ours 256 / disc 260 |
-| [`func_00549010`](pal/game/func_00549010.c) | pal/game | 64 | BYTES 12/64 (5 words differ) Differing instruction offsets include 0xC, 0x20, 0x24, 0x28 and later offsets. |
+| [`func_00549010`](pal/game/func_00549010.c) | pal/game | 64 | BYTES 3/64 (2 words differ) in all 16 copies. The return value initialization and conditional move differ. |
 | [`func_005497E8`](pal/game/func_005497E8.c) | pal/game | 276 | BYTES 15/276 (5 words differ) Differing instruction offsets include 0x24, 0x28, 0x30, 0x34 and later offsets. |
 | [`func_L00_004F0288`](pal/l00_multiplayer_menu/func_L00_004F0288.c) | pal/l00_multiplayer_menu | 152 | BYTES 12/152 (5 words). Split-address register, branch-likely instruction and status-store scheduling differ. |
 | [`func_L00_004F1C38`](pal/l00_multiplayer_menu/func_L00_004F1C38.c) | pal/l00_multiplayer_menu | 24 | BYTES 2/24 (2 words differ). The mask and OR use a0 instead of v1. The two L00 callers pass 2 and 5 and use the halfword results. |
@@ -795,7 +795,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_00458438`](pal/l01_dreadzone_station/func_L01_00458438.c) | pal/l01_dreadzone_station | 136 | SIZE 164/136. The six scene parameters use PAL data symbols. The compiler expands their retail GP-relative accesses. |
 | [`func_L01_00530C70`](pal/l01_dreadzone_station/func_L01_00530C70.c) | pal/l01_dreadzone_station | 76 | BYTES 25/76 (16 words differ). The comparison registers and load order differ. The middle record pointer uses its PAL data symbol. |
 | [`func_L06_004212A0`](pal/l06_temple_of_shaar/func_L06_004212A0.c) | pal/l06_temple_of_shaar | 248 | SIZE 256/248. Initializing the vector avoids an indeterminate W input to the point helper and changes code generation. |
-| [`func_L01_004DDB60`](pal/shared/func_L01_004DDB60.c) | pal/shared | 116 | BYTES 8/116 (8 words differ). The state pointer, index and mask pointer use different registers. The pointer addition also reverses its inputs. |
+| [`func_L01_004DDB60`](pal/shared/func_L01_004DDB60.c) | pal/shared | 116 | BYTES 3/116 (3 words differ) in all 13 copies. The pointer sum swaps inputs and the record byte uses another register. |
 | [`func_L01_004F1F30`](pal/shared/func_L01_004F1F30.c) | pal/shared | 116 | BYTES 4/116 (2 words differ). The two float loads at +0x40 and +0x44 occur in the opposite order. |
 | [`func_L01_0056D618`](pal/shared/func_L01_0056D618.c) | pal/shared | 128 | SIZE 132/128. Packed float extraction adds stack transfers. |
 | [`func_L01_0056E200`](pal/shared/func_L01_0056E200.c) | pal/shared | 156 | SIZE ours 152 / disc 156 in all 12 PAL placements. Branch and register scheduling differ. |
