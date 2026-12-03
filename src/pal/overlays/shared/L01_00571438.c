@@ -1,10 +1,4 @@
-/* SCES_532.85 near miss.
- * BYTES 8/136 (6 words differ). The clear of the byte at +0x20 precedes five word clears. Retail clears the byte last.
- * Same result in all 12 PAL placements. All 12 call targets resolve.
- * The canonical func_0045D090 maps to the resident PAL func_0045D890 copies.
- * Reproduce:
- * python3 tools/check_func.py --version pal func_L01_00571438 nonmatching/pal/shared/func_L01_00571438.c --diff
- */
+/* cflags: -fno-schedule-insns */
 #include "common.h"
 
 typedef struct {
@@ -21,11 +15,12 @@ typedef struct {
     u8 f22;
 } ObjectState;
 
-extern s32 func_0045D090(void *object);
+extern void *func_0045D090(void *object);
 
+/* Initialize the state supplied by the object. */
 void func_L01_00571438(void *object, void *arg1, void *arg2, void *arg3)
 {
-    ObjectState *state = (ObjectState *)func_0045D090(object);
+    ObjectState *state = func_0045D090(object);
 
     if (object != NULL && state != NULL) {
         u8 mode = 2;

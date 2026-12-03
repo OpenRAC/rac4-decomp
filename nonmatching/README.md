@@ -799,7 +799,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_004F1F30`](pal/shared/func_L01_004F1F30.c) | pal/shared | 116 | BYTES 4/116 (2 words differ). The two float loads at +0x40 and +0x44 occur in the opposite order. |
 | [`func_L01_0056D618`](pal/shared/func_L01_0056D618.c) | pal/shared | 128 | SIZE 132/128. Packed float extraction adds stack transfers. |
 | [`func_L01_0056E200`](pal/shared/func_L01_0056E200.c) | pal/shared | 156 | SIZE ours 152 / disc 156 in all 12 PAL placements. Branch and register scheduling differ. |
-| [`func_L01_00571438`](pal/shared/func_L01_00571438.c) | pal/shared | 136 | BYTES 8/136 (6 words differ). The clear of the byte at +0x20 precedes five word clears. Retail clears the byte last. |
 | [`func_L01_005AF720`](pal/shared/func_L01_005AF720.c) | pal/shared | 104 | SIZE 96/104. Packed field extraction spills to SQ/LWC1 in place of retail's PROT3W/MTC1. |
 | [`func_L01_005AF830`](pal/shared/func_L01_005AF830.c) | pal/shared | 120 | SIZE 136/120. Packed union lane extraction uses SQ/LWC1 transfers where retail uses MTC1. |
 | [`func_L01_005AF8A8`](pal/shared/func_L01_005AF8A8.c) | pal/shared | 120 | SIZE 136/120. Packed union lane extraction uses SQ/LWC1 transfers where retail uses MTC1. |
