@@ -1,10 +1,6 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 #include "pal/l00_hash_table.h"
-
-typedef struct {
-    u8 pad00[8];
-    void *data;
-} PalMenuEncodedData;
+#include "pal/menu_encoded_data.h"
 
 typedef struct {
     PalMenuEncodedData *first;
