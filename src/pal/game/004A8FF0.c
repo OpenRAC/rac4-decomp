@@ -12,7 +12,7 @@ typedef struct State {
 extern u8 D_00308208[];
 extern s32 D_00221750;
 extern s32 func_00506BB8(void);
-extern s32 func_00499650(s32 selector, s32 mode);
+extern u32 func_00499650(s32 selector, s32 mode);
 extern u32 func_004993A8(f32 *phase, u32 first, f32 step, u32 second);
 extern s32 func_004A2798(s32 *base, s32 offset);
 extern s32 func_005063C0(s32 handle, u32 color);

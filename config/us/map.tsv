@@ -10941,3 +10941,5 @@ func_L01_0055B760	src/pal/overlays/shared/L01_0055B760.c	other	-	-	0.00
 func_L01_00575700	src/pal/overlays/shared/L01_00575700.c	other	-	-	0.00
 func_00540A00	src/pal/game/00540A00.c	other	-	-	0.00
 func_L41_003BDF18	src/pal/overlays/l41_battledome_tower/L41_003BDF18.c	other	-	-	0.00
+func_00499650	src/pal/game/00499650.c	other	-	-	0.00
+func_004FD000	src/pal/game/004FD000.c	other	-	-	0.00

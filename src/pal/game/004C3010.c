@@ -7,7 +7,7 @@ s32 func_0045E850(s32);                       /* extern */
 s32 func_00498518(s32);                       /* extern */
 void func_00498818(s32, s32, s32, f32, f32);  /* extern */
 s32 func_00498FA8(s32, s32, s32, s32, s32);   /* extern */
-s32 func_00499650(s32, s32);                  /* extern */
+u32 func_00499650(s32, s32);                  /* extern */
 s32 func_004A2798(void *, s32);               /* extern */
 s32 func_005062D0(u32, const char *);                  /* extern */
 s32 func_00506760(s32, s32, s32, s32, s32);   /* extern */
