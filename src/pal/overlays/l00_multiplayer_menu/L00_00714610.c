@@ -19,9 +19,9 @@ typedef struct MenuTextItem {
     u32 field_60;
     s32 field_64;
     s32 field_68;
-    u8 field_6c;
+    u8 release_both_slots;
     u8 pad6d[3];
-    s32 field_70;
+    s32 actor_slot;
     s32 field_74;
     u8 field_78;
     u8 pad79[3];
@@ -63,10 +63,10 @@ void func_L00_00715F50(MenuTextItem *item, const MenuTextSource *source)
     func_L00_00714610__pal(&item->base, &source->base);
     item->field_5c = source->field_40;
     item->field_60 = source->field_44;
-    item->field_6c = source->field_48;
+    item->release_both_slots = source->field_48;
     item->field_64 = -1;
     item->field_68 = -1;
-    item->field_70 = -1;
+    item->actor_slot = -1;
     item->field_74 = 0;
     item->field_78 = 0;
     item->field_7c = 0x80808080U;
@@ -161,4 +161,53 @@ void func_L00_00716450(MenuTableItem *item, const MenuTableSource *source)
     item->f52C = source->f5C;
     item->f530 = 1;
     item->f531 = 1;
+}
+
+typedef struct Actor Actor;
+
+typedef struct ActorMethods {
+    char pad0[0xC];
+    s32 (*release)(s32 *);
+} ActorMethods;
+
+struct Actor {
+    s32 state;
+    ActorMethods *methods;
+};
+
+extern void *func_004A2990(s32 index);
+
+s32 D_L00_00220CF0[2] = {0, 0};
+
+/* Release the active actor slot, or both slots when the text item owns the pair. */
+void func_L00_007160F0(MenuTextItem *item)
+{
+    s32 index;
+    s32 cleared;
+    Actor *actor;
+
+    index = item->actor_slot;
+    if (index < 0) {
+        return;
+    }
+    if (item->release_both_slots != 0) {
+        actor = func_004A2990(0);
+        actor->methods->release(&actor->state);
+        actor = func_004A2990(1);
+        actor->methods->release(&actor->state);
+        D_L00_00220CF0[0] = 0;
+        D_L00_00220CF0[1] = 0;
+        cleared = -1;
+    } else {
+        ActorMethods *methods;
+        u32 slots_address;
+
+        actor = func_004A2990(index);
+        slots_address = (u32)D_L00_00220CF0;
+        methods = actor->methods;
+        methods->release(&actor->state);
+        cleared = -1;
+        *(s32 *)(slots_address + (u32)item->actor_slot * sizeof(s32)) = 0;
+    }
+    item->actor_slot = cleared;
 }
