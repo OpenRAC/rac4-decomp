@@ -48,3 +48,46 @@ void func_L00_0051C998(s32 status)
         }
     }
 }
+
+typedef void (*PalRegistryRelease)(void *, s32, void *);
+
+extern s32 func_L00_0051C080(void);
+extern void *func_L00_004F8F38(HashTable *, void *);
+
+/* Insert the entry and release the one it replaced. */
+s32 func_L00_0051C790(void *key, s32 index, void *value)
+{
+    PalRegistryEntry *entry;
+    PalRegistryEntry *old;
+    MenuEntryArray *releases;
+    u32 indirect;
+
+    if (D_004A03AC == NULL && !func_L00_0051C080()) {
+        return 0;
+    }
+    indirect = index & 0x8000;
+    index &= ~0x8000;
+    entry = func_L00_004FB1D8(sizeof(*entry));
+    if (entry == NULL) {
+        return 0;
+    }
+    entry->index = index;
+    entry->key = key;
+    entry->indirect = indirect;
+    entry->value = value;
+    old = func_L00_004F8F38(D_004A03AC, entry);
+    if (old != NULL) {
+        releases = D_004A03BC;
+        if (releases != NULL) {
+            s32 count = releases->count;
+            s32 slot = old->index;
+            if (slot < count) {
+                ((PalRegistryRelease)releases->entries[slot])(old->key, slot, old->value);
+            }
+        }
+        func_L00_004FB228(old);
+    } else if (D_004A03AC->allocationFailures != 0) {
+        return 0;
+    }
+    return 1;
+}
