@@ -244,6 +244,27 @@ $L1:
                       "\tdiv.s $f0,$f1,$f2\n\tdiv.s", transformed)
         self.assertIn("1 DIV op(s)", log)
 
+    def test_sqrt_after_a_label_is_padded(self):
+        # rabbitizer's R5900 table decodes sqrt.s (0x46000104 here) as a bare `c1`.
+        source = """\t.ent func_00600000
+func_00600000:
+\t.set reorder
+\taddu $8,$9,$10
+$L1:
+\tsqrt.s $f4,$f0
+\t.set noreorder
+\tjr $ra
+\tnop
+\t.end func_00600000
+"""
+        code = words(ADDU, 0x46000104, 0x03E00008, 0)
+        transformed, log = self.transform(
+            source, [(".text", code)],
+            [("func_00600000", ".text", 0, len(code)), ("$L1", ".text", 4, 0, 0)], ["--div"])
+        self.assertIn("$L1:\n\t.set\tnoreorder\n\tnop\n\tnop\n\t.set\treorder\n"
+                      "\tsqrt.s", transformed)
+        self.assertIn("1 DIV op(s)", log)
+
     def test_div_rule_is_opt_in(self):
         transformed, log = self.div_transform([])
         self.assertEqual(transformed, DIV_SOURCE)

@@ -134,6 +134,18 @@ def decode(text, addr):
                           category=rz.InstrCategory.R5900)
 
 
+def opcode_name(text, addr):
+    """The mnemonic of the instruction at ADDR. rabbitizer's R5900 table has no sqrt.s
+    (it decodes 0x46000004-shaped words as a bare `c1`), though GCC emits it and ps2eeas
+    pads it, so such a word is decoded again with the plain MIPS table."""
+    name = decode(text, addr).getOpcodeName()
+    if name == "c1":
+        plain = rz.Instruction(int.from_bytes(text[addr:addr + 4], "little"), vram=addr)
+        if plain.getOpcodeName() == "sqrt.s":
+            return "sqrt.s"
+    return name
+
+
 def reads_fpr(mnemonic: str, operands: str, reg: str) -> bool:
     """Does this instruction read FP register REG? Normally the first
     operand is the destination; compares, stores (swc1, or s.s as the
@@ -195,7 +207,7 @@ def div_padding(start, size, text, labels):
     barrier and this one count as instructions."""
     out, added = [], {}
     for addr in range(start, start + size, 4):
-        if decode(text, addr).getOpcodeName() not in DIV_OPS:
+        if opcode_name(text, addr) not in DIV_OPS:
             continue
         before = decode(text, addr - 4) if addr - 4 >= start else None
         if before is not None and (before.isBranch() or before.isJump()):
