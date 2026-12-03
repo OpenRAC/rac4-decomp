@@ -11,7 +11,7 @@ typedef struct {
 } PalMenuGrowBuffer;
 
 extern void *func_0011A518(void *, s32, u32);
-extern void func_L00_004F89C8(s32, s32, s32, s32, s32);
+extern void func_L00_004F89C8(s32, s32, s32, const char *, s32);
 
 s32 func_L00_005174C0(PalMenuGrowBuffer *buffer, s32 length)
 {
@@ -29,7 +29,7 @@ s32 func_L00_005174C0(PalMenuGrowBuffer *buffer, s32 length)
                 data = func_L00_004FB200(buffer->data, newCapacity, capacity);
             }
             if (data == NULL) {
-                func_L00_004F89C8(7, 0x64, 0x21, 0, 0);
+                func_L00_004F89C8(7, 0x64, 0x21, NULL, 0);
                 length = 0;
                 goto done;
             }

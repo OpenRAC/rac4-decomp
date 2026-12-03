@@ -1,6 +1,9 @@
 /* cflags: -mno-split-addresses */
 /* PAL SCES_532.85 near miss.
- * BYTES 19/216. The saved object/vector registers are exchanged and the branch-likely bit differs.
+ * BYTES 45/216 (18 words differ) with a defined zero seed.
+ * The retail instruction at +0x64 loads a packed value from the stack.
+ * The transform consumes its W lane.
+ * This candidate uses zero because the original W seed remains unproven.
  * Reproduce: python3 tools/check_func.py --version pal func_L01_003D2488 nonmatching/pal/l01_dreadzone_station/func_L01_003D2488.c --diff
  */
 typedef int u128 __attribute__((mode(TI)));
@@ -19,7 +22,7 @@ void func_L01_003D2488(u8 *moby) {
 
     if (D_00222C8C < 0.9f && func_00472E40(0xF) == 0) {
         scale = *(f32 *)(moby + 0x70);
-        pos[0] = func_L01_005A32E0(moby, pos[0], scale * 0.0f, scale * -5.5f, scale * 6.75f);
+        pos[0] = func_L01_005A32E0(moby, (u128)0, scale * 0.0f, scale * -5.5f, scale * 6.75f);
         func_L01_00555250(D_00222C20, pos[0], *(u128 *)(moby + 0xE0), func_00472EB8(0.3f, 1.0f), 0x7F808080,
                           0x00808080, 0, 0);
     }
