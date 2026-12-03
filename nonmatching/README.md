@@ -464,7 +464,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004F6780`](pal/game/func_004F6780.c) | pal/game | 360 | BYTES 14/360 (6 words differ) Differing instruction offsets include 0x0, 0x4, 0x8, 0xC and later offsets. |
 | [`func_004F79E0`](pal/game/func_004F79E0.c) | pal/game | 380 | BYTES 8/380 (8 words differ) Differing instruction offsets include 0x8, 0x10, 0x18, 0x20 and later offsets. |
 | [`func_004FA700`](pal/game/func_004FA700.c) | pal/game | 228 | BYTES 4/228 (4 words differ) Differing instruction offsets include 0x8, 0x3C, 0x88, 0xA0. |
-| [`func_0050DB58`](pal/game/func_0050DB58.c) | pal/game | 468 | BYTES 8/468 (4 words differ) Differing instruction offsets include 0x104, 0x11C, 0x16C, 0x170. |
 | [`func_00511F00`](pal/game/func_00511F00.c) | pal/game | 128 | SIZE ours 132 / disc 128 |
 | [`func_005120D8`](pal/game/func_005120D8.c) | pal/game | 72 | BYTES 13/72 (6 words differ) Differing instruction offsets include 0x8, 0xC, 0x10, 0x14 and later offsets. |
 | [`func_00512470`](pal/game/func_00512470.c) | pal/game | 176 | BYTES 108/176 (39 words differ) Differing instruction offsets include 0x4, 0x8, 0xC, 0x10 and later offsets. |
