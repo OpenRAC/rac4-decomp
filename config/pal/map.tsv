@@ -11528,3 +11528,5 @@ func_L00_004FF9A8	src/pal/overlays/l00_multiplayer_menu/L00_004FF300.c	match	fun
 func_L01_00571438	src/pal/overlays/shared/L01_00571438.c	match	func_L01_00571438	level_01:.text:00571438:136	100.00
 func_L01_0047F368	src/pal/overlays/l01_dreadzone_station/L01_0047F368.c	match	func_L01_0047F368	level_01:.text:0047F368:136	100.00
 func_L01_003CFBA8	src/pal/overlays/l01_dreadzone_station/L01_003CFBA8.c	match	func_L01_003CFBA8	level_01:.text:003CFBA8:172	100.00
+func_L00_0071FD20	src/pal/overlays/l00_multiplayer_menu/L00_0071FD20.c	match	func_L00_0071FD20	level_00:.text:0071FD20:328	100.00
+func_L08_004D2068	src/pal/overlays/l08_mining_facility/L08_004D2068.c	match	func_L08_004D2068	level_08:.text:004D2068:256	100.00
