@@ -412,7 +412,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_00653F88`](pal/shared/func_L01_00653F88.c) | pal/shared | 76 | BYTES 10/76 (4 words differ). The final return sequence differs in all 13 PAL placements. Every pointer-table relocation matches. |
 | [`func_L01_00666D98`](shared/func_L01_00666D98.c) | shared | 240 | SIZE ours 244 / retail 240 |
 | [`func_L02_003C5B40`](pal/shared/func_L02_003C5B40.c) | pal/shared | 176 | SIZE ours 160 / disc 176; bindings/semantics unapproved |
-| [`func_L02_004D1630`](pal/l02_catacrom_graveyard/func_L02_004D1630.c) | pal/l02_catacrom_graveyard | 36 | SIZE ours 32 / disc 36; bindings/semantics unapproved |
+| [`func_L02_004D1630`](pal/l02_catacrom_graveyard/func_L02_004D1630.c) | pal/l02_catacrom_graveyard | 36 | BYTES 8/36 (2 words differ). The compiler inverts the signed comparison of the second field. There are no relocations. |
 | [`func_L04_00536020`](shared/func_L04_00536020.c) | shared | 32 | NOT IN US (PAL-mapped address; US 0x00536020 holds other code and no US overlay function has these bytes) |
 | [`func_L05_004C3860`](pal/l05_dark_cathedral/func_L05_004C3860.c) | pal/l05_dark_cathedral | 36 | SIZE ours 32 / disc 36; bindings/semantics unapproved |
 | [`func_L05_004DF3B8`](shared/func_L05_004DF3B8.c) | shared | 280 | SIZE ours 296 / retail 280 |
