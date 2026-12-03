@@ -601,7 +601,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_0071D9E8`](pal/l00_multiplayer_menu/func_L00_0071D9E8.c) | pal/l00_multiplayer_menu | 228 | BYTES 21/228 (18 words). The register save area is allocated in the opposite order. The clamp uses a different condition. |
 | [`func_L00_0071DBC0`](pal/l00_multiplayer_menu/func_L00_0071DBC0.c) | pal/l00_multiplayer_menu | 160 | BYTES 8/160. Eight words differ. The saved float registers and locations of the saved return address and object are swapped. |
 | [`func_L00_0071F6B8`](pal/l00_multiplayer_menu/func_L00_0071F6B8.c) | pal/l00_multiplayer_menu | 148 | SIZE ours 152 / disc 148 |
-| [`func_L00_0071FD20`](pal/l00_multiplayer_menu/func_L00_0071FD20.c) | pal/l00_multiplayer_menu | 328 | SIZE 332/328. A reload and extra move remain in the message table argument setup. |
+| [`func_L00_0071FD20`](pal/l00_multiplayer_menu/func_L00_0071FD20.c) | pal/l00_multiplayer_menu | 328 | BYTES 3/328 (3 words differ). The extra-value sentinel uses v0 instead of v1. All 13 relocation targets agree. |
 | [`func_L00_00723CB8`](pal/l00_multiplayer_menu/func_L00_00723CB8.c) | pal/l00_multiplayer_menu | 68 | BYTES 23/68 (11 words differ) Differing instruction offsets include 0x14, 0x18, 0x1C, 0x20 and later offsets. |
 | [`func_L00_00725588`](pal/l00_multiplayer_menu/func_L00_00725588.c) | pal/l00_multiplayer_menu | 284 | SIZE 288/284. The failure store and the return are reordered, and a null path needs one extra instruction. |
 | [`func_L00_007256A8`](pal/l00_multiplayer_menu/func_L00_007256A8.c) | pal/l00_multiplayer_menu | 204 | BYTES 30/204 (22 words differ). The screen and menu-state pointers exchange saved registers, changing the guard branch and register restores. |
