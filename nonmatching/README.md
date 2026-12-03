@@ -462,7 +462,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004D8AD8`](pal/game/func_004D8AD8.c) | pal/game | 384 | SIZE ours 380 / disc 384. The selected entry uses PAL-qualified state and text buffer. Tail setup differs. |
 | [`func_004EE7E0`](pal/game/func_004EE7E0.c) | pal/game | 72 | Current stock checker reports SIZE ours 72 / disc 16. Earlier comparison reported BYTES 6/72 (2 words differ). The global address setup and index initialization trade places in all 16 PAL bodies. The compiler moves the high half out of the first branch delay slot. |
 | [`func_004F6780`](pal/game/func_004F6780.c) | pal/game | 360 | BYTES 14/360 (6 words differ) Differing instruction offsets include 0x0, 0x4, 0x8, 0xC and later offsets. |
-| [`func_004F79E0`](pal/game/func_004F79E0.c) | pal/game | 380 | BYTES 8/380 (8 words differ) Differing instruction offsets include 0x8, 0x10, 0x18, 0x20 and later offsets. |
+| [`func_004F79E0`](pal/game/func_004F79E0.c) | pal/game | 380 | BYTES 8/380 (8 words differ) in all 16 copies. The saved-register stack slots and restores differ. |
 | [`func_004FA700`](pal/game/func_004FA700.c) | pal/game | 228 | BYTES 4/228 (4 words differ) Differing instruction offsets include 0x8, 0x3C, 0x88, 0xA0. |
 | [`func_00511F00`](pal/game/func_00511F00.c) | pal/game | 128 | SIZE ours 132 / disc 128 |
 | [`func_005120D8`](pal/game/func_005120D8.c) | pal/game | 72 | BYTES 13/72 (6 words differ) Differing instruction offsets include 0x8, 0xC, 0x10, 0x14 and later offsets. |
