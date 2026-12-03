@@ -430,9 +430,9 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_00454370`](pal/game/func_00454370.c) | pal/game | 72 | SIZE ours 68 / disc 72 |
 | [`func_00454410`](pal/game/func_00454410.c) | pal/game | 56 | BYTES 26/56 (10 words differ) Differing instruction offsets include 0x0, 0xC, 0x10, 0x14 and later offsets. |
 | [`func_0045EE70`](pal/game/func_0045EE70.c) | pal/game | 180 | BYTES 29/180 (11 words differ) Differing instruction offsets include 0xC, 0x14, 0x18, 0x20 and later offsets. |
-| [`func_00460C38`](pal/game/func_00460C38.c) | pal/game | 80 | SIZE ours 84 / disc 80 |
-| [`func_00460C88`](pal/game/func_00460C88.c) | pal/game | 80 | SIZE ours 72 / disc 80 |
-| [`func_00460CD8`](pal/game/func_00460CD8.c) | pal/game | 80 | SIZE ours 72 / disc 80 |
+| [`func_00460C38`](pal/game/func_00460C38.c) | pal/game | 80 | BYTES 11/80 (5 words differ) in main and frontbin. Only the count load and entry guard differ. |
+| [`func_00460C88`](pal/game/func_00460C88.c) | pal/game | 80 | BYTES 11/80 (5 words differ) in main and frontbin. Only the count load and entry guard differ. |
+| [`func_00460CD8`](pal/game/func_00460CD8.c) | pal/game | 80 | BYTES 11/80 (5 words differ) in main and frontbin. Only the count load and entry guard differ. |
 | [`func_00470970`](pal/game/func_00470970.c) | pal/game | 32 | BYTES 6/32 (4 words differ). The accumulator uses a1 where retail uses v0. All 16 PAL placements are byte-identical and have no relocations. |
 | [`func_004709A8`](pal/game/func_004709A8.c) | pal/game | 40 | BYTES 15/40 (9 words differ). The packed load uses lw instead of lwu and the temporaries use different registers. All 16 PAL placements are byte-identical and have no relocations. |
 | [`func_00476020`](pal/game/func_00476020.c) | pal/game | 88 | BYTES 24/88 (8 words differ) Differing instruction offsets include 0x8, 0xC, 0x10, 0x14 and later offsets. |
