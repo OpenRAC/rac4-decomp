@@ -1,8 +1,9 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
-/* SIZE 72/76. Scans the 12-byte entries by key. The signed-count variant is one word short and lays out the early exits differently.
- * Reproduce with tools/check_func.py --version pal func_L00_00532668 on this file. */
-/* Reproduce with python3 tools/check_func.py --version pal func_L00_00532668
- * nonmatching/pal/l00_multiplayer_menu/func_L00_00532668.c --diff. */
+/* PAL SCES_532.85 near miss. SIZE ours 72 / disc 76. Aligning the instruction streams leaves six words to reconcile,
+ * versus fifteen in the earlier draft. A NOP and the loop decrement/advance scheduling differ.
+ * No relocations. Reproduce with python3 tools/check_func.py --version pal func_L00_00532668
+ * nonmatching/pal/l00_multiplayer_menu/func_L00_00532668.c --diff.
+ */
 #include "common.h"
 
 typedef struct {
@@ -16,20 +17,19 @@ typedef struct {
     PalKeyDescriptor *descriptors;
 } PalKeyDescriptorTable;
 
+/* Scan the table's nonnegative entry count for the supplied key. */
 PalKeyDescriptor *func_L00_00532668(PalKeyDescriptorTable *table, const void *key)
 {
     PalKeyDescriptor *entry;
     s32 count;
 
-    if (key != NULL) {
-        count = table->count;
-        entry = table->descriptors;
-        while (count-- != 0) {
-            if (entry->key == key) {
-                return entry;
-            }
-            ++entry;
-        }
+    if (key == NULL)
+        return NULL;
+    count = table->count;
+    entry = table->descriptors;
+    for (; count-- != 0; ++entry) {
+        if (entry->key == key)
+            return entry;
     }
     return NULL;
 }
