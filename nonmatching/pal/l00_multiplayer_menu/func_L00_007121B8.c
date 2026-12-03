@@ -1,5 +1,5 @@
 /* PAL SCES_532.85 near miss.
- * BYTES 27/248 (12 words). The slot stores and the load before the final call are scheduled in a different order.
+ * SIZE ours 256 / disc 248. The two request-state globals use external declarations. Retail uses GP-relative loads; the isolated C draft emits full addresses.
  * Reproduce: python3 tools/check_func.py --version pal func_L00_007121B8 nonmatching/pal/l00_multiplayer_menu/func_L00_007121B8.c --diff
  */
 #include "pal/request_761c88.h"
@@ -23,8 +23,8 @@ extern s32 func_0011D920(s8 *dst, s8 *format, ...);
 extern s32 func_L00_0070D8B0(PalRequest761C88 *);
 extern void func_L00_00711010(void);
 
-s32 D_L00_00220BCC = 0;
-s32 D_L00_00220BC4 = 0;
+extern s32 D_L00_00220BCC;
+extern s32 D_L00_00220BC4;
 
 /* Submit the slot id and clear that slot once it is found. */
 s32 func_L00_007121B8(s32 id)
