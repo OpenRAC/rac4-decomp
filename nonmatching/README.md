@@ -405,7 +405,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_004FF540`](pal/shared/func_L01_004FF540.c) | pal/shared | 132 | SIZE ours 128 / disc 132; bindings/semantics unapproved |
 | [`func_L01_00527138`](pal/shared/func_L01_00527138.c) | pal/shared | 100 | SIZE ours 96 / disc 100; bindings/semantics unapproved |
 | [`func_L01_005589E0`](shared/func_L01_005589E0.c) | shared | 304 | SIZE ours 320 / retail 304 |
-| [`func_L01_0055D1C8`](pal/shared/func_L01_0055D1C8.c) | pal/shared | 76 | SIZE ours 68 / disc 76. Only two spacing NOPs before div.s remain missing in all 13 PAL placements. |
+| [`func_L01_0055D1C8`](pal/shared/func_L01_0055D1C8.c) | pal/shared | 76 | SIZE ours 72 / disc 76 in all 13 PAL placements. Only the NOP between mtc1 and cvt.s.w remains missing. |
 | [`func_L01_00570278`](pal/l01_dreadzone_station/func_L01_00570278.c) | pal/l01_dreadzone_station | 44 | 10/11 (90.91%) relocation-masked positional instructions; 44/44 bytes; addu operand order differs. |
 | [`func_L01_005724C8`](shared/func_L01_005724C8.c) | shared | 264 | SIZE ours 244 / retail 264 |
 | [`func_L01_005767F8`](pal/shared/func_L01_005767F8.c) | pal/shared | 84 | BYTES 9/84 (5 words differ). The callback and object use exchanged temporaries and the entry stores are reordered. All 36 relocations match after applying the verified PAL bindings. |
@@ -448,7 +448,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004B34D8`](pal/game/func_004B34D8.c) | pal/game | 220 | BYTES 38/220 (16 words differ) Differing instruction offsets include 0x4, 0x8, 0xC, 0x10 and later offsets. |
 | [`func_004B74C8`](pal/game/func_004B74C8.c) | pal/game | 356 | BYTES 26/356 (12 words differ) Differing instruction offsets include 0x24, 0x2C, 0x44, 0x48 and later offsets. |
 | [`func_004B9818`](pal/game/func_004B9818.c) | pal/game | 184 | SIZE 168/184. Retail recomputes the row address from its base and scaled index, with a larger save frame. |
-| [`func_004B98D0`](pal/game/func_004B98D0.c) | pal/game | 200 | SIZE ours 196 / disc 200 |
+| [`func_004B98D0`](pal/game/func_004B98D0.c) | pal/game | 200 | BYTES 1/200 (1 word differs) in all 16 PAL placements. The state address adds the same two registers in the opposite order. |
 | [`func_004BB638`](pal/game/func_004BB638.c) | pal/game | 100 | BYTES 1/100. At +0x44, the sources of the address addition are reversed. Three follow-up forms emitted the same word. |
 | [`func_004BFCC8`](pal/game/func_004BFCC8.c) | pal/game | 136 | SIZE ours 128 / disc 136 |
 | [`func_004C0318`](pal/game/func_004C0318.c) | pal/game | 360 | BYTES 38/360 (14 words differ). Updated PAL state and flags. Setup of the list scan differs. |
@@ -486,7 +486,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [func_L00_004FE948](pal/l00_multiplayer_menu/func_L00_004FE948.c) | pal/l00_multiplayer_menu | 300 | BYTES 4/300. The two saved registers holding fields 0x94 and 0xF8 are exchanged on load and restore. |
 | [func_L00_004FEAE0](pal/l00_multiplayer_menu/func_L00_004FEAE0.c) | pal/l00_multiplayer_menu | 268 | SIZE 256/268. For command 11, the compiler uses a signed word load. Retail loads the 64-bit field, sign-extends its low word, then moves the result. |
 | [func_L00_004FEF10](pal/l00_multiplayer_menu/func_L00_004FEF10.c) | pal/l00_multiplayer_menu | 264 | SIZE ours 252 / disc 264. Pointer-table setup and the key search are reconstructed. The base address and loop schedule still differ. |
-| [func_L00_004FF060](pal/l00_multiplayer_menu/func_L00_004FF060.c) | pal/l00_multiplayer_menu | 328 | SIZE ours 324 / disc 328. The first retry call shares a result test with the later retry, changing the branches and their delay slots. |
+| [func_L00_004FF060](pal/l00_multiplayer_menu/func_L00_004FF060.c) | pal/l00_multiplayer_menu | 328 | SIZE ours 332 / disc 328. All six call sites and relocations match. Flag-test registers and the last retry epilogue differ. |
 | [func_L00_004FF1A8](pal/l00_multiplayer_menu/func_L00_004FF1A8.c) | pal/l00_multiplayer_menu | 344 | BYTES 33/344. The two request paths and pending byte count are reconstructed. Result registers and branch delay slots still differ. |
 | [func_L00_004FF9A8](pal/l00_multiplayer_menu/func_L00_004FF9A8.c) | pal/l00_multiplayer_menu | 308 | Current stock checker reports SIZE ours 304 / disc 312. Earlier comparison reported SIZE 304/308. The final boolean result and the connection field store order still differ. |
 | [func_L00_00500AF8](pal/l00_multiplayer_menu/func_L00_00500AF8.c) | pal/l00_multiplayer_menu | 272 | SIZE 284/272 with ee29. The final flush becomes a sibling jump. The stock SN profile is 276 bytes. |
@@ -668,7 +668,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_00509318`](pal/l01_dreadzone_station/func_L01_00509318.c) | pal/l01_dreadzone_station | 144 | BYTES 48/144. The same case 0xF delay-slot scheduling as func_L01_00506E00, with four different tables. |
 | [`func_L01_0050DA28`](pal/l01_dreadzone_station/func_L01_0050DA28.c) | pal/l01_dreadzone_station | 288 | SIZE 256/288. The class tests and the two address forms for the same entity schedule differently. |
 | [`func_L02_004007F8`](pal/l02_catacrom_graveyard/func_L02_004007F8.c) | pal/l02_catacrom_graveyard | 432 | SIZE 436/432. Hoisting the callback queue address widens the saved-register frame. |
-| [`func_L02_00401080`](pal/l02_catacrom_graveyard/func_L02_00401080.c) | pal/l02_catacrom_graveyard | 444 | SIZE 448/444. Keeping the scale live across the two effects adds an extra floating-point save. |
 | [`func_L05_003E5CA8`](pal/l05_dark_cathedral/func_L05_003E5CA8.c) | pal/l05_dark_cathedral | 480 | BYTES 46/480 (13 words). The state-2 setup schedules the vector move and the level-owned global address differently. The first two states match. |
 | [`func_L05_004C1908`](pal/l05_dark_cathedral/func_L05_004C1908.c) | pal/l05_dark_cathedral | 120 | BYTES 28/120 (20 words differ) The store schedule and registers differ. Level data remains external. |
 | [`func_L05_004C1980`](pal/l05_dark_cathedral/func_L05_004C1980.c) | pal/l05_dark_cathedral | 120 | BYTES 28/120 (20 words differ) The store schedule and registers differ. Level data remains external. |

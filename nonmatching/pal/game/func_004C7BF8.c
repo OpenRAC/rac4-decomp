@@ -42,7 +42,7 @@ typedef struct {
     s32 f14;
 } Type5;
 
-extern s32 func_0045E850(s32);
+extern const char *func_0045E850(s32);
 extern s32 func_0046BBF0(s32, s32);
 extern s32 func_0046BC78(s32, s32);
 extern void func_00498618(void *, s32, s32);

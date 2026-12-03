@@ -1,10 +1,9 @@
+/* cflags: @ee29-01 -O2 -G0 -Wa,-G0 */
 /* PAL SCES_532.85 near miss.
- * SIZE ours 68 / disc 76. Only two spacing NOPs before div.s remain missing in all 13 PAL placements.
- * Clamps the duration to 2 through 255 and stores it and its reciprocal. A diagnostic comparison omitting
- * only the retail NOPs at +0x38 and +0x3C matches all other instructions. The 72-byte older draft used
- * another scheduling profile. There are no relocations.
- * Run python3 tools/check_func.py --version pal func_L01_0055D1C8
- * nonmatching/pal/shared/func_L01_0055D1C8.c --diff from the official clone.
+ * SIZE ours 72 / disc 76 in all 13 catalogue placements. The only omitted instruction is the
+ * NOP at +0x28 between mtc1 and cvt.s.w. The two divide-spacing NOPs are present under EE29-01.
+ * There are no relocations. Reproduce with python3 tools/check_func.py --version pal
+ * func_L01_0055D1C8 nonmatching/pal/shared/func_L01_0055D1C8.c --diff.
  */
 #include "common.h"
 
