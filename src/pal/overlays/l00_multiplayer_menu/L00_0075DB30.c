@@ -1,0 +1,214 @@
+#include "common.h"
+
+typedef struct Widget Widget;
+typedef struct WidgetVt {
+    u8 pad0[0x1C];
+    void (*f1C)(Widget *);
+    void (*setState)(Widget *, s32, s32);
+    u8 pad24[0x48 - 0x24];
+    void (*setScale)(Widget *, f32, f32);
+    u8 pad4C[0xF4 - 0x4C];
+    s32 (*fF4)(Widget *);
+    u8 padF8[0x13C - 0xF8];
+    void (*f13C)(Widget *);
+} WidgetVt;
+struct Widget {
+    u8 pad0[0x58];
+    WidgetVt *vt;
+    u8 pad5C[0xA8 - 0x5C];
+    u8 xA8;
+    u8 xA9;
+    u8 padAA[0x250 - 0xAA];
+    s32 x250;
+    s32 x254;
+    u8 pad258[0x350 - 0x258];
+    s32 x350;
+    u8 pad354[4];
+    s32 x358;
+};
+
+typedef struct Obj {
+    u8 pad0[0xA8];
+    u8 xA8;
+    u8 xA9;
+    u8 padAA[0xB0 - 0xAA];
+    Widget *xB0;
+    Widget *xB4;
+    Widget *xB8;
+    Widget *xBC;
+    Widget *xC0;
+    Widget *xC4;
+    Widget *xC8;
+    Widget *xCC;
+    Widget *xD0;
+    Widget *xD4;
+    u8 padD8[0x178 - 0xD8];
+    Widget *x178;
+    Widget *x17C;
+    Widget *x180;
+    Widget *x184;
+    Widget *x188;
+    Widget *x18C;
+    Widget *x190;
+    u8 pad194[0x240 - 0x194];
+    s32 x240;
+    u8 pad244[0x260 - 0x244];
+    u8 x260;
+    u8 x261;
+    u8 x262;
+    u8 x263;
+    u8 pad264[0x298 - 0x264];
+    u8 x298;
+    u8 x299;
+    u8 pad29A[0x2A0 - 0x29A];
+    s32 x2A0;
+    s32 x2A4;
+    Widget *x2A8;
+    u8 x2AC;
+    u8 x2AD;
+    u8 pad2AE[2];
+    s32 x2B0;
+    s32 x2B4;
+    u8 x2B8;
+    u8 x2B9;
+} Obj;
+
+typedef struct Ctx {
+    u8 pad0[0xB4];
+    Widget *xB4;
+} Ctx;
+
+extern u8 D_00171E75[];
+extern s32 D_001723F8[];
+extern s32 D_0021DE64;
+extern struct { Ctx *p; } D_00220DD4;
+extern u8 D_00220AD0;
+extern u8 D_00220AD1;
+
+extern void func_L00_0071FC90(Obj *, s32, u32);
+extern void func_L00_0071F230(Obj *);
+extern void func_L00_007619F0(Obj *);
+extern void func_L00_0071F750(Obj *, s32, s32);
+extern void func_L00_00760000(Obj *);
+extern void func_L00_00760CC0(Obj *);
+extern void func_L00_0075F898(Obj *);
+extern void func_L00_00601990(s32, s32, s32);
+extern void func_00506000(s32, s32);
+extern s32 func_L00_006A0AF8(s32, char *);
+extern s32 func_L00_0069FB20(s32, f32 *, f32 *);
+extern void func_L00_00745850(Widget *, f32, f32);
+extern void func_L00_00745F08(Widget *, s32);
+extern void func_L00_007461E0(Widget *);
+extern void func_L00_007458E8(Widget *);
+extern void func_L00_00780A00(void);
+
+void func_L00_0075DB30(Obj *self) {
+    f32 x;
+    f32 y;
+    Widget *w;
+
+    func_L00_0071FC90(self, 0x23, 0xFFFFFFFF);
+    func_L00_0071F230(self);
+    self->xB0->vt->setState(self->xB0, 1, 0);
+    self->xB8->vt->setState(self->xB8, 1, 0);
+    self->xBC->vt->setState(self->xBC, 2, 0);
+    self->xC0->vt->setState(self->xC0, 2, 0);
+    self->xC8->vt->setState(self->xC8, 2, 0);
+    self->xCC->vt->setState(self->xCC, 2, 0);
+    self->xC4->vt->setState(self->xC4, 2, 0);
+    self->x180->vt->setState(self->x180, 2, 0);
+    self->x184->vt->setState(self->x184, 2, 0);
+    self->x188->vt->setState(self->x188, 2, 0);
+    self->x18C->vt->setState(self->x18C, 2, 0);
+    self->x190->vt->setState(self->x190, 2, 0);
+    self->x178->vt->setState(self->x178, 4, 0);
+    self->x17C->vt->setState(self->x17C, 2, 0);
+    self->xD0->vt->setState(self->xD0, 2, 0);
+    self->xD4->vt->setState(self->xD4, 2, 0);
+    self->xB4->vt->setState(self->xB4, 1, 0);
+    self->xB0->vt->setState(self->xB0, 1, 0);
+    if (D_00171E75[0] == 3 || D_00171E75[0] == 5) {
+        f32 s = 0.9f;
+        self->x180->vt->setScale(self->x180, s, s);
+        self->x184->vt->setScale(self->x184, s, s);
+        self->x188->vt->setScale(self->x188, s, s);
+        self->x18C->vt->setScale(self->x18C, s, s);
+        self->x190->vt->setScale(self->x190, s, s);
+    }
+    func_L00_007619F0(self);
+    self->x260 = 0;
+    self->x261 = 0;
+    self->x262 = 0;
+    self->x263 = 0;
+    self->x298 = 0;
+    self->x299 = 0;
+    func_L00_0071F750(self, -1, 0);
+    func_L00_00760000(self);
+    func_L00_00760CC0(self);
+    func_L00_0075F898(self);
+    func_L00_00601990(1, 1, 0x400);
+    D_00220AD1 = 0;
+    D_00220AD0 = 1;
+    func_00506000(self->x240 | 0x2, 0);
+    func_00506000(self->x240 | 0xF, 0);
+    func_00506000(self->x240 | 0xE, 0);
+    func_00506000(self->x240 | 0xD, 0);
+    func_00506000(self->x240 | 0xC, 0);
+    func_00506000(self->x240 | 0xB, 0);
+    func_00506000(self->x240 | 0xA, 0);
+    func_00506000(self->x240 | 0x9, 0);
+    func_00506000(self->x240 | 0x8, 0);
+    func_00506000(self->x240 | 0x7, 0);
+    func_00506000(self->x240 | 0x6, 0);
+    func_L00_006A0AF8(self->x240 | 0x76, 0);
+    func_L00_006A0AF8(self->x240 | 0x75, 0);
+    func_L00_006A0AF8(self->x240 | 0x74, 0);
+    func_L00_006A0AF8(self->x240 | 0x73, 0);
+    func_L00_006A0AF8(self->x240 | 0x72, 0);
+    func_L00_006A0AF8(self->x240 | 0x71, 0);
+    func_L00_006A0AF8(self->x240 | 0x70, 0);
+    func_L00_006A0AF8(self->x240 | 0x6F, 0);
+    func_L00_006A0AF8(self->x240 | 0x6E, 0);
+    func_L00_006A0AF8(self->x240 | 0x6D, 0);
+    func_L00_006A0AF8(self->x240 | 0x6A, 0);
+    func_L00_006A0AF8(self->x240 | 0x69, 0);
+    func_L00_006A0AF8(self->x240 | 0x68, 0);
+    func_L00_006A0AF8(self->x240 | 0x67, 0);
+    func_L00_006A0AF8(self->x240 | 0x66, 0);
+    func_L00_006A0AF8(self->x240 | 0x65, 0);
+    func_L00_006A0AF8(self->x240 | 0x64, 0);
+    func_L00_006A0AF8(self->x240 | 0x63, 0);
+    func_L00_006A0AF8(self->x240 | 0x62, 0);
+    func_L00_006A0AF8(self->x240 | 0x61, 0);
+    func_L00_006A0AF8(self->x240 | 0x34, 0);
+    self->x2A0 = -1;
+    D_0021DE64 = 0;
+    self->x2A4 = D_001723F8[0];
+    {
+        Ctx *c = D_00220DD4.p;
+        w = c->xB4;
+    }
+    self->x2A8 = w;
+    self->x2AC = w->xA8;
+    self->x2AD = w->xA9;
+    self->x2B0 = w->x250;
+    self->x2B4 = w->x254;
+    w->xA8 = self->xA8;
+    {
+        u8 t = self->xA9;
+        self->x2A8->xA9 = t;
+    }
+    self->x2A8->vt->f13C(self->x2A8);
+    func_L00_0069FB20(self->x240 | 0x2, &x, &y);
+    func_L00_00745850(self->x2A8, x, y);
+    func_L00_00745F08(self->x2A8, self->x178->vt->fF4(self->x178));
+    self->x2A8->x350 = 0x3F;
+    func_L00_007461E0(self->x2A8);
+    self->x2B8 = 0;
+    self->x2B9 = 0;
+    if (self->x2A8->x358 & 1) {
+        func_L00_007458E8(self->x2A8);
+    }
+    self->x2A8->vt->f1C(self->x2A8);
+    func_L00_00780A00();
+}
