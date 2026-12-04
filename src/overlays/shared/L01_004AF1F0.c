@@ -5,7 +5,7 @@ extern u8 *func_006658C0(s32);
 extern s32 func_L00_005A00F8(void);
 extern void func_L00_0062F820();
 extern void func_L00_0062F9A0();
-extern void func_L00_006CB868(void *, s32);
+extern s32 func_L00_006CB868(void *, s32);
 extern s32 func_L00_006FF6D0(s32, s32);
 extern s32 func_L00_006FF8E8(s32);
 extern void func_L01_004AF358();
