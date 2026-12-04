@@ -25,14 +25,14 @@ typedef struct Opts {
 } Opts;
 
 extern Cfg D_001721E0;
-extern u8 *D_0021E070;
+extern u8 *D_L00_0021E070;
 extern Opts *D_0021E078;
 extern s32 D_0021DE98;
 extern s32 *D_0021DE2C;
 s32 D_0021DFE8 = 0;
 
 void func_L00_006ACB58(void) {
-    u8 *p = D_0021E070;
+    u8 *p = D_L00_0021E070;
     s32 a;
     s32 b;
     s32 t;

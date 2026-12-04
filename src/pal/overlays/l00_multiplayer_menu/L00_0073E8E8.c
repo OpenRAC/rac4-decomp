@@ -11,7 +11,7 @@ typedef struct {
 
 s32 func_L00_0073E8E8(void *unused, s32 value)
 {
-    Type1 *state = (Type1 *)D_0021E070;
+    Type1 *state = (Type1 *)D_L00_0021E070;
     s32 i;
 
     if (state != NULL) {

@@ -20,7 +20,7 @@ typedef struct {
     u8 padBE[0x100 - 0xBE];
 } Moby;
 
-extern Moby *D_00222714;
+extern Moby *D_L08_00222714;
 
 extern s32 func_L08_003E7B60(u8 *);
 extern s32 func_00472E70(s32, s32);
@@ -108,9 +108,9 @@ void func_L08_003E7750(u8 *moby) {
             if (func_00453CE8(&vars->x20) != 0) {
                 for (i = 0; i < 2; i++) {
                     if (vars->x0[i] != -1) {
-                        h = func_0046DD08(D_00222714[vars->x0[i]].oclass, 0x13, 0xC);
+                        h = func_0046DD08(D_L08_00222714[vars->x0[i]].oclass, 0x13, 0xC);
                         if (h != NULL && h->fn != NULL) {
-                            h->fn((u8 *)&D_00222714[vars->x0[i]]);
+                            h->fn((u8 *)&D_L08_00222714[vars->x0[i]]);
                         }
                     }
                 }

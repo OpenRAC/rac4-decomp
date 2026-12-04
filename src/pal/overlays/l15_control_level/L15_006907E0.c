@@ -42,7 +42,7 @@ typedef struct {
     s32 x2F14;
 } Pl;
 
-extern Net *D_0021E070;
+extern Net *D_L00_0021E070;
 extern Opts *D_0021E078;
 extern Score D_0038B600;
 extern s32 D_001723F8[];
@@ -56,7 +56,7 @@ extern s32 func_00548108(s32);
 extern s32 func_00513820(Pl *);
 
 void func_L15_006907E0(void) {
-    s32 mode = D_0021E070->x1A9;
+    s32 mode = D_L00_0021E070->x1A9;
     Opts *o;
     s32 i, j, n, next;
     s32 b, c, cj, cnext, d, e;
@@ -81,7 +81,7 @@ void func_L15_006907E0(void) {
                 sum = 0.0f;
                 next = i + 1;
                 for (; j < 10; j++) {
-                    if ((D_0021E070->x104[j] != 0xFF && D_0021E070->xFA[j] == i) ||
+                    if ((D_L00_0021E070->x104[j] != 0xFF && D_L00_0021E070->xFA[j] == i) ||
                         (g->e[j].b != 0 && D_001729E3.x[j] == i)) {
                         sum += D_0038B600.x4CC[j];
                     }
@@ -90,7 +90,7 @@ void func_L15_006907E0(void) {
             }
         } else {
             for (b = 0; b < 10; b++) {
-                if (D_0021E070->x104[b] != 0xFF && D_00362C38[b] != NULL) {
+                if (D_L00_0021E070->x104[b] != 0xFF && D_00362C38[b] != NULL) {
                     func_L00_0065BA78(D_00362C38[b]->x2F14, (s32)D_0038B600.x4CC[b]);
                 }
             }
@@ -103,7 +103,7 @@ void func_L15_006907E0(void) {
                 cj = 0;
                 cnext = c + 1;
                 for (; cj < 10; cj++) {
-                    if ((D_0021E070->x104[cj] != 0xFF && D_0021E070->xFA[cj] == c) ||
+                    if ((D_L00_0021E070->x104[cj] != 0xFF && D_L00_0021E070->xFA[cj] == c) ||
                         (g2->e[cj].b != 0 && D_001729E3.x[cj] == c)) {
                         total += func_00548108(cj);
                     }
@@ -112,7 +112,7 @@ void func_L15_006907E0(void) {
             }
         } else {
             for (d = 0; d < 10; d++) {
-                if (D_0021E070->x104[d] != 0xFF && D_00362C38[d] != NULL) {
+                if (D_L00_0021E070->x104[d] != 0xFF && D_00362C38[d] != NULL) {
                     func_L00_0065BA78(func_00513820(D_00362C38[d]), func_00548108(d));
                 }
             }

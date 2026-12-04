@@ -61,7 +61,7 @@ typedef struct Type5 {
     s32 f3C;
 } Type5;
 extern Type5 D_00173868;
-extern u8 *D_0021E070;
+extern u8 *D_L00_0021E070;
 
 #define GA8(o) ((o)->f58->fA8(o))
 #define GD8(o) ((o)->f58->fD8(o))
@@ -221,6 +221,6 @@ void func_L00_00748860(Type3 *a) {
     func_0015A1A0(0);
     func_0015AA88();
     D_001721E0.f260 = 0;
-    D_0021E070[0x1A9] = mode;
-    *(s16 *)(D_0021E070 + 0x1A4) = level;
+    D_L00_0021E070[0x1A9] = mode;
+    *(s16 *)(D_L00_0021E070 + 0x1A4) = level;
 }

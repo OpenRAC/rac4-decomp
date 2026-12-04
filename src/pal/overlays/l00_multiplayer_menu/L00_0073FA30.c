@@ -5,7 +5,7 @@ typedef struct List {
     char names[10][16];
 } List;
 
-extern u8 *D_0021E070;
+extern u8 *D_L00_0021E070;
 extern s32 func_0011AB04(char *);
 
 static inline Roster *roster(void) {
@@ -29,8 +29,8 @@ s32 func_L00_0073FA30(List *l, s32 a, s32 b) {
     if (func_0011AB04(l->names[b]) == 0) {
         return 0;
     }
-    if (D_0021E070 != NULL) {
-        q = D_0021E070 + 0x104;
+    if (D_L00_0021E070 != NULL) {
+        q = D_L00_0021E070 + 0x104;
         if (q[a] == 0xFF) {
             return 1;
         }

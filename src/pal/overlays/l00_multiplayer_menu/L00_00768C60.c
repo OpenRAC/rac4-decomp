@@ -51,7 +51,7 @@ typedef struct Game {
 
 extern s32 D_0021DE54;
 extern Ctx *D_00220DD4;
-extern Net *D_0021E070;
+extern Net *D_L00_0021E070;
 extern Game D_001721E0;
 extern s32 D_00221488;
 extern s32 D_0022148C;
@@ -85,7 +85,7 @@ s32 func_L00_00768C60(Self *self, s32 msg) {
     idx = -1;
     count = 0;
     for (i = 0; i < 10; i++) {
-        if (D_0021E070->x104[i] == D_001721E0.x10) {
+        if (D_L00_0021E070->x104[i] == D_001721E0.x10) {
             idx = i;
             count++;
             if (self->x268 == 0 || count >= 2) {
@@ -93,14 +93,14 @@ s32 func_L00_00768C60(Self *self, s32 msg) {
             }
         }
     }
-    if (D_0021E070 != NULL && idx >= 0 && D_0021E070->x10E[idx] == 5) {
+    if (D_L00_0021E070 != NULL && idx >= 0 && D_L00_0021E070->x10E[idx] == 5) {
         sel = 8;
         goto leave;
     }
     ok = 0;
-    if (D_0021E070 != NULL && idx >= 0) {
-        v = D_0021E070->x174[idx];
-        ok = D_0021E070->x10E[idx] < 6;
+    if (D_L00_0021E070 != NULL && idx >= 0) {
+        v = D_L00_0021E070->x174[idx];
+        ok = D_L00_0021E070->x10E[idx] < 6;
         func_L00_00769118(self, idx, buf);
         if (buf[0] == 0) {
             ok = ok || (D_001721E0.x250 != 0 && v != -1);

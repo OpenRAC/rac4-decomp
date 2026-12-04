@@ -29,7 +29,7 @@ typedef struct Profile {
     u8 x7F8;
 } Profile;
 
-extern Roster *D_0021E070;
+extern Roster *D_L00_0021E070;
 extern Profile D_001721E0;
 extern s32 D_0021DC58;
 extern s32 func_00161330(void);
@@ -37,7 +37,7 @@ extern char *func_0011AFC8(char *, char *, s32);
 extern void func_01E9E270(s32, s32, s32, s32, s32, Msg *);
 
 // Stores the name, a 4-character tag and three values of entry id in the
-// table at D_0021E070 when func_00161330 says so; otherwise sends them as a
+// table at D_L00_0021E070 when func_00161330 says so; otherwise sends them as a
 // 0x20-byte message.
 // Always returns 1.
 s32 func_L00_007750B8(s32 arg0, s32 id, char *name, s32 a, s32 b, s32 c, char *tag)
@@ -45,16 +45,16 @@ s32 func_L00_007750B8(s32 arg0, s32 id, char *name, s32 a, s32 b, s32 c, char *t
     Msg m;
 
     if (func_00161330()) {
-        func_0011AFC8(D_0021E070->name[id], name, 16);
-        D_0021E070->name[id][15] = 0;
-        D_0021E070->tag[id][0] = 0;
+        func_0011AFC8(D_L00_0021E070->name[id], name, 16);
+        D_L00_0021E070->name[id][15] = 0;
+        D_L00_0021E070->tag[id][0] = 0;
         if (tag) {
-            func_0011AFC8(D_0021E070->tag[id], tag, 4);
-            D_0021E070->tag[id][4] = 0;
+            func_0011AFC8(D_L00_0021E070->tag[id], tag, 4);
+            D_L00_0021E070->tag[id][4] = 0;
         }
-        D_0021E070->xFA[id] = b;
-        D_0021E070->xF0[id] = a;
-        D_0021E070->x10E[id] = c;
+        D_L00_0021E070->xFA[id] = b;
+        D_L00_0021E070->xF0[id] = a;
+        D_L00_0021E070->x10E[id] = c;
     } else {
         m.c = c;
         m.id = id;

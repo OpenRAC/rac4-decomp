@@ -6,7 +6,7 @@ typedef solver_s128 s128; typedef solver_u128 u128;
 
 s64 func_L01_005DAD78(s32 arg0, s32 arg1);
 float func_L01_005DAE60(s32 arg0, float a, float b, s32 arg1, float c);
-int D_00222714 = 0;
+int D_L08_00222714 = 0;
 extern u32 D_00294140[];
 void func_L08_004CE5F0(void *arg0) {
     s32 temp_4;
@@ -19,7 +19,7 @@ void func_L08_004CE5F0(void *arg0) {
     M2C_FIELD(temp_17, s32 *, 0x24) = (s32) (((func_L01_005DAE60(M2C_FIELD(temp_17, s32 *, 0x14), 0.0f, 0.0f, 1, 100000.0f) * 2.4f * 5.0f) + 2.0f) / 6.0f);
     temp_4 = M2C_FIELD(temp_17, s32 *, 8);
     if (temp_4 != -1) {
-        var_2 = D_00222714 + ((u32) temp_4 << 8);
+        var_2 = D_L08_00222714 + ((u32) temp_4 << 8);
     } else {
         var_2 = 0;
     }

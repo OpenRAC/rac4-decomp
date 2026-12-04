@@ -14,7 +14,7 @@ s32 func_L00_0071DD50(void)
     u8 *teams;
     u8 name;
 
-    state = D_0021E070;
+    state = D_L00_0021E070;
     if (state != 0) {
         profile = &D_001721E0;
         i = 0;

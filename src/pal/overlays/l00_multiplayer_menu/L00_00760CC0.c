@@ -56,7 +56,7 @@ typedef struct Net {
     u8 *x48;
 } Net;
 
-extern u8 *D_0021E070;
+extern u8 *D_L00_0021E070;
 extern Prof D_001721E0;
 extern Net *D_002234A4;
 extern char D_0017237C[];
@@ -86,7 +86,7 @@ void func_L00_00760CC0(Self *s) {
     s32 v;
     u8 *e;
 
-    if (s->x261 == 0 && D_0021E070 == 0) {
+    if (s->x261 == 0 && D_L00_0021E070 == 0) {
         return;
     }
     func_L00_00710188(buf);

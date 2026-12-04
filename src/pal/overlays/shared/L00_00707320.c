@@ -25,7 +25,7 @@ typedef struct {
 
 extern Profile D_001721E0;
 extern s32 *D_0021DE2C;
-extern u8 *D_0021E070;
+extern u8 *D_L00_0021E070;
 extern s32 D_0021E7B4;
 extern u8 D_00171DB8[];
 extern Rec D_00212220[];
@@ -63,8 +63,8 @@ s32 func_L00_00707320(s32 a0, s32 a1, s32 a2, void *src) {
                 func_00453F30(&D_00212220[j], l->x4, 0xC0);
             }
         }
-        func_00453F30(D_00212570, D_0021E070, 0x1C4);
-        D_0021E070 = D_00212570;
+        func_00453F30(D_00212570, D_L00_0021E070, 0x1C4);
+        D_L00_0021E070 = D_00212570;
         func_0015C760(D_001721E0.f10);
         func_0015B380();
         func_01E9E798();

@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 *D_0021E070;
+extern u8 *D_L00_0021E070;
 extern s32 func_0054BA08(void *, s32, s32, s32);
 extern s32 func_0054BAE8(void *, s32, s32);
 extern s32 func_0054A308(void *, s32);
@@ -33,7 +33,7 @@ void func_00517210(u8 *player)
             }
         }
     }
-    *(D_0021E070 + *(s32 *)(player + 0x2F10) + 0xFA) = 0;
+    *(D_L00_0021E070 + *(s32 *)(player + 0x2F10) + 0xFA) = 0;
     *(s32 *)(player + 0x2F14) = 0;
     (*(u8 **)(player + 0x2EF0))[0xBE] |= 0x10;
     *(u8 *)(*(u8 **)(player + 0x2EF0) + 0xBE) &= 0xF7;

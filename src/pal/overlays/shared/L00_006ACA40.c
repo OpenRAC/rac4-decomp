@@ -11,10 +11,10 @@ s32 func_L00_006ACA40(s32 slot) {
     s32 minimum = -1;
     s32 index;
 
-    if (*D_0021DE2C >= 2 || *(D_0021E070 + slot + 0x104) != D_001721E0.f10) {
+    if (*D_0021DE2C >= 2 || *(D_L00_0021E070 + slot + 0x104) != D_001721E0.f10) {
         other = 1;
     }
-    index = *(D_0021E070 + slot + 0xF0);
+    index = *(D_L00_0021E070 + slot + 0xF0);
     if (index <= minimum) {
         index = 0;
     }

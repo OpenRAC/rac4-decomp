@@ -3,7 +3,7 @@
 
 typedef struct Obj Obj;
 
-extern s32 D_00222714;
+extern s32 D_L08_00222714;
 
 extern s32 func_L01_0058A760(void *obj);
 extern void func_0046BDD0(Obj *obj);
@@ -26,7 +26,7 @@ s32 func_L08_004D2068(u8 *obj) {
     if (func_L01_0058A760(obj) != 0) {
         id = state[0];
         if (id != -1) {
-            s32 base = D_00222714;
+            s32 base = D_L08_00222714;
             u32 offset = (u32)id << 8;
             func_0046BDD0((Obj *)(base + offset));
         }

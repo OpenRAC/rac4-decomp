@@ -9,7 +9,7 @@ typedef struct Msg {
     u8 pad7[0x19];
 } Msg;
 
-extern u8 *D_0021E070;
+extern u8 *D_L00_0021E070;
 extern s32 D_0021DC58;
 extern s32 D_001721E0[];
 
@@ -21,7 +21,7 @@ void func_L00_00764088(void) {
     s32 i;
     s32 t;
 
-    if (D_0021E070 != 0) {
+    if (D_L00_0021E070 != 0) {
         g = D_001721E0;
         t = *(u8 *)&g[0x94];
         if (t != 0) {

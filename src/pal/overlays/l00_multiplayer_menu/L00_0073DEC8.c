@@ -39,7 +39,7 @@ typedef struct Prof {
     s32 x10;
 } Prof;
 
-extern u8 *D_0021E070;
+extern u8 *D_L00_0021E070;
 extern Prof D_001721E0;
 extern Ctx *D_00220DD4;
 
@@ -65,7 +65,7 @@ s32 func_L00_0073DEC8(Self *s, s32 msg)
     s32 a;
     s32 v;
 
-    g = D_0021E070;
+    g = D_L00_0021E070;
     if (g != NULL) {
         idx = -1;
         for (i = 0; i < 10; i++) {

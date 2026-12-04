@@ -95,7 +95,7 @@ struct Player {
 extern s32 D_0021EE54;
 extern s32 D_0021EE58;
 extern Game *D_0021E078;
-extern u8 *D_0021E070;
+extern u8 *D_L00_0021E070;
 
 extern void func_0051B910(Player *);
 extern Anim *func_00476F70(Moby *);
@@ -241,7 +241,7 @@ void func_0051B270(Player *p) {
     }
 tail:
     if (D_0021EE54 == 1 && D_0021E078->x32 != 0) {
-        (D_0021E070 + p->x2F10)[0xFA] = 0;
+        (D_L00_0021E070 + p->x2F10)[0xFA] = 0;
         p->x2F24 = 50.0f;
         p->x2FB0 = 1.0f;
         p->x2F14 = 0;
