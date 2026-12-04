@@ -60,8 +60,9 @@ The Up Your Arsenal decomp reports the same compiler (its
 
 Source-level findings: a counter that retail reloads from memory needs a
 call or a store through a pointer between the reads (`volatile` is not allowed
-in matched C, nor are inline assembly, `#define` aliases or hardcoded
-addresses: [`levers.md`](../agents/levers.md)); `p = array + i` gives a different register order than
+in matched C, nor are inline assembly outside the `include/vu0.h` helpers
+and VU0 code, `#define` aliases or hardcoded addresses:
+[`levers.md`](../agents/levers.md)); `p = array + i` gives a different register order than
 `array[i].field`; an `s8` parameter compared with -1 adds sign extensions that
 retail does not have (use `s32`).
 

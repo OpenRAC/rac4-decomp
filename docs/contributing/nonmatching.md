@@ -2,8 +2,9 @@
 
 A function that is close but not exact stays out of `src/`, so the build and
 the progress report only ever hold matches. So does a function that matches only
-with `volatile`, inline assembly, a `#define` alias or a hardcoded address
-([`levers.md`](../agents/levers.md)). Its best attempt goes to
+with `volatile`, inline assembly outside the two allowed cases (the
+`include/vu0.h` helpers and VU0 code, CONTRIBUTING.md), a `#define` alias or a
+hardcoded address ([`levers.md`](../agents/levers.md)). Its best attempt goes to
 `nonmatching/`, which is never built.
 
 ## Where they live

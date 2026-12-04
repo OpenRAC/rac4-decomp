@@ -3,12 +3,14 @@
 What tends to make a function match. These came out of the work so far; add
 yours here. The compiler and its flags are in [`toolchain.md`](../build/toolchain.md).
 
-- **Not allowed in matched C**: `volatile`, inline assembly (`__asm__`,
-  `asm`, register pins, barriers), `#define` aliases that rename a global or
-  an address, and hardcoded addresses (`*(u32 *)0x1000F520`,
-  `((void (*)(void))0x00123450)()`). A function that only matches with one of
-  them is not matched: it stays in `nonmatching/`
-  ([`nonmatching.md`](../contributing/nonmatching.md)).
+- **Not allowed in matched C**: `volatile`, inline assembly for ordinary EE
+  instructions (`__asm__`, `asm`, register pins, barriers), `#define` aliases
+  that rename a global or an address, and hardcoded addresses
+  (`*(u32 *)0x1000F520`, `((void (*)(void))0x00123450)()`). A function that
+  only matches with one of them is not matched: it stays in `nonmatching/`
+  ([`nonmatching.md`](../contributing/nonmatching.md)). The two exceptions,
+  as in rac3-decomp, are the helpers in `include/vu0.h` and VU0 code
+  ([CONTRIBUTING.md](../../CONTRIBUTING.md#build-fidelity), and below).
 - **Globals read with `lui`/`lw`** (not through `$gp`): declare them without a
   size so the compiler keeps them out of small data, and index them where
   they are used:
@@ -63,4 +65,33 @@ yours here. The compiler and its flags are in [`toolchain.md`](../build/toolchai
   call**. Related: byte-offset stores into a global (`*(s32 *)(G + 0x8)`) make
   GCC split the base and re-add `%lo` at the tail — a local `s32 *` into an
   `s32[]` (`p[2] = 0;`) keeps it in one register.
+
+## Vector-library asm helpers
+
+Some instructions in retail cannot come out of SN GCC 2.95.3 from C. The
+vector library had them as small asm helpers, and `include/vu0.h` has those
+helpers, each with its evidence. Include the header and use the helper by
+name; never write your own `__asm__` for them.
+
+| Retail | Plain C gives | Use |
+|---|---|---|
+| `sq $zero, off($x)` | `por` + `sq` from a register | `qzero(p + off)` |
+| `plzcw $d, $s` (as `30 - plzcw(n)`, a log2) | `__builtin_plzcw` on 128 bits adds `por` and a sign extension | `plzcw_asm(n)` |
+| `blezl $x, 1f` + `sub $x, $zero, $x` (integer abs) | `bltzl` + `negu` (the `abs()` builtin) | `abs_asm(x)` |
+
+`prot3w` and `pextuw` (a vector's y and z read from a 128-bit register)
+have no helper yet: the only form found to come close declares the vector
+as an `s32`, which is not plausible C. Treat them as a wall for now.
+
+- A file uses a helper at all of its sites or none.
+- A helper fits only where retail's use fits its evidence. Retail has
+  `sq $zero` in a branch delay slot in three compiled functions
+  (`func_0046D860`, `func_00512940`, `func_L01_00430D08`); `qzero` never
+  lands in a slot, so it is not the form there.
+- A new helper needs the same evidence as the ones there: the count in
+  retail, where it is placed, and a compiler test showing C cannot produce
+  it. Add it to `include/vu0.h` with that evidence, in its own commit.
+- spimdisasm marks a function "Handwritten function" for some patterns, and
+  is sometimes wrong: `func_00161890` is marked yet has an exact C match. The
+  mark is a lead, not proof.
 

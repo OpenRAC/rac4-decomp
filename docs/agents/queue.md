@@ -50,6 +50,10 @@ Run everything from the repository root.
   match that needs one is not a match: stop instead (the function stays in
   `nonmatching/`). A function that reads a register
   it never sets, or branches outside itself, is a fragment: stop at once.
+- The one allowed asm for you: the helpers in `include/vu0.h`, by name,
+  after `#include "vu0.h"` (see "Vector helpers" below). Never write
+  `__asm__` yourself: the landing gate refuses it. VU0 code (`lqc2`,
+  `vadd`, ...) is a wall for you even though it is allowed in the project.
 - The build is fixed: no step may change what the compiler emitted, and
   flags apply only to whole files (GCC 2.95 has no per-function options).
   A function that only matches with a new post-processing step is not a
@@ -187,11 +191,27 @@ From rac1-decomp (the same compiler family, verified there):
 - When one function of a family has matched (the packet's "Matched C
   nearby"), write its siblings in exactly its form first.
 
+## Vector helpers (`include/vu0.h`)
+
+Start the candidate with `#include "vu0.h"` and use these where retail has
+the instruction:
+
+- `sq $zero, off($x)` (a bare quadword zero store): `qzero(p + off);`.
+  Plain C (`*(u128 *)p = 0`) gives `por` + `sq` and never matches.
+- `plzcw $d, $s` (usually as `30 - plzcw(n)`): `plzcw_asm(n)`.
+- `blezl $x, 1f` with `sub $x, $zero, $x` in its slot (integer abs):
+  `abs_asm(x)`. The `abs()` builtin gives `bltzl` + `negu` instead.
+
+Any other MMI instruction (`prot3w`, `pextuw`, `pextlw`, `pcpyld`, `pcpyud`,
+`pexew`, ...) has no helper yet: that is a wall.
+
 ## Walls: stop at once and name the wall in NOTES.md
 
 - `cfc2`/`ctc2`, VU0 macro instructions, `$at` used as an ordinary
   register, trapping `add`/`addi`: the original was assembly or has no C
   form.
+- An MMI instruction without a helper in `include/vu0.h` (see "Vector
+  helpers"): note which one and stop.
 - Retail leaves a branch delay slot empty (a `nop`) where the compiler
   fills it, and no rewording moves it: note it, do not chase it.
 - More saved registers or a bigger frame than retail with the instructions
