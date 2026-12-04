@@ -3,7 +3,7 @@
 # under private/newlib or src/libm) the way Sony's libm.a was built: Sony's
 # 2.9-ee driver. Output: build/libm/<member>.o for every member in config/libm.tsv.
 #   bash tools/docker/run.sh bash tools/build_libm.sh [extra flags]
-set -u
+set -euo pipefail
 cd "$(dirname "$0")/.."
 export WINEDEBUG=-all
 # Windows (Git Bash) runs the 32-bit .exe directly; elsewhere it goes through Wine.
@@ -17,7 +17,16 @@ n=0
 for m in $(grep -v '^#' config/libm.tsv | cut -f1 | sort -u); do
   stem=${m%.o}
   [ -f "$SRC/$stem.c" ] || continue
-  $WINE $CC $FLAGS -c $INC "$SRC/$stem.c" -o build/libm/$stem.o >/dev/null 2>build/libm/$stem.err || true
+  if ! $WINE $CC $FLAGS -c $INC "$SRC/$stem.c" -o build/libm/$stem.o >/dev/null 2>build/libm/$stem.err; then
+    cat build/libm/$stem.err >&2
+    printf 'build_libm: compilation failed for %s.c\n' "$stem" >&2
+    exit 1
+  fi
+  if [ ! -s "build/libm/$stem.o" ]; then
+    printf 'build_libm: missing object for %s.c\n' "$stem" >&2
+    exit 1
+  fi
   n=$((n+1))
 done
+[ "$n" -gt 0 ] || { echo 'build_libm: no source files compiled' >&2; exit 1; }
 echo "compiled $n files"
