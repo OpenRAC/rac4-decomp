@@ -26,6 +26,15 @@ yours here. The compiler and its flags are in [`toolchain.md`](../build/toolchai
   they are defined above the function in the same file (`s32 D_x = 0;`).
   Retail's assembler only took data it had already seen for small
   (`tools/ps2eeas_sdata.py`).
+- **A small table whose `lui`/`addiu` are adjacent**: when retail builds a
+  table's address with `lui` and `addiu` back to back, rebuilt at each use,
+  and schedules other work (an index `sll`) ahead of them, declare the table
+  with a size of 8 bytes or less: `extern s32 D_00222148[2];` with
+  `D_00222148[a0] = -1;`, or a scalar indexed through its address
+  (`(&D_00222148)[a0]`). GCC then emits one `la` macro, a single insn to its
+  scheduler, which the assembler step expands to the adjacent pair. Unsized,
+  the split `%hi`/`%lo` pair is scheduled ahead of the `sll`
+  (`func_L00_0059AA78`; the same rule is in rac3-decomp's matching patterns).
 - **Hardware registers** (0x10000000 and up, the 0x70000000 scratchpad, the
   uncached 0xB0000000 range): retail builds their addresses as constants
   (`lui`/`ori`, then an access at offset 0), which only a cast of the number
