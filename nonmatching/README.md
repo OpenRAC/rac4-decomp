@@ -264,7 +264,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EFAFCC`](net/func_01EFAFCC.c) | net | 204 | BYTES 51/204 |
 | [`func_L00_00554030`](l00_multiplayer_menu/func_L00_00554030.c) | l00_multiplayer_menu | 32 | BYTES 8/32 |
 | [`func_L00_006F6FE0`](shared/func_L00_006F6FE0.c) | shared | 304 | BYTES 78/300 |
-| [`func_01ED5428`](net/func_01ED5428.c) | net | 124 | BYTES 33/124 with @ee296 -O2 -G0 -fno-schedule-insns |
 | [`func_L05_004C2008`](shared/func_L05_004C2008.c) | shared | 40 | BYTES 10/36 |
 | [`func_01ED8338`](net/func_01ED8338.c) | net | 160 | BYTES 45/160 |
 | [`func_L01_0048B600`](shared/func_L01_0048B600.c) | shared | 72 | BYTES 21/72 |
