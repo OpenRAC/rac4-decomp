@@ -1148,3 +1148,6 @@ level_41	D_00222710	00222B40
 level_41	D_00222714	00222B44
 level_41	D_00222718	00222B48
 level_08	D_L08_00222714	00222714
+# Level 11 payload pool and level 14 float are distinct from shared registration guards.
+level_11	D_L11_00222714	00222794
+level_14	D_L14_0022270C	0022270C
