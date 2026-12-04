@@ -74,6 +74,16 @@ yours here. The compiler and its flags are in [`toolchain.md`](../build/toolchai
   call**. Related: byte-offset stores into a global (`*(s32 *)(G + 0x8)`) make
   GCC split the base and re-add `%lo` at the tail — a local `s32 *` into an
   `s32[]` (`p[2] = 0;`) keeps it in one register.
+- **Modules built with Sony's EE GCC (`@ee29`, `@ee296`)**: much of
+  `l00_multiplayer_menu` (446 files) starts with `/* cflags: @ee29 -O2 -G0 */`
+  ([`toolchain.md`](../build/toolchain.md#sony-ee-gcc-29-route-for-whole-file-builds)).
+  Use the route the neighbouring files use; a 16-byte save slot with `$ra`
+  restored first is its frame. Some of these files also need
+  `-fno-strict-aliasing` (95 merged files carry it, nearly all on these
+  routes): when a candidate is a few bytes short because a store or load
+  moved across an access of another type, add it to the line
+  (`/* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */`;
+  `func_L00_005390E0` and `func_L00_00545EA8` matched only with it).
 
 ## Vector-library asm helpers
 
