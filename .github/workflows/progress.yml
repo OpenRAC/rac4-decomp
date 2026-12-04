@@ -31,6 +31,9 @@ jobs:
       - name: Check out the repository
         uses: actions/checkout@v4
 
+      - name: Check local build script syntax
+        run: bash -n tools/build_all.sh tools/build.sh tools/build_libgcc.sh tools/build_libm.sh
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

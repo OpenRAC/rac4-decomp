@@ -172,6 +172,17 @@ If it does not match yet, keep it out of `src/`: see
 
 ## 4. Publish
 
+For the final full build, after preparing both versions' dumps and the
+one-time newlib headers (`bash tools/get_newlib.sh`), run
+`bash tools/docker/run.sh bash tools/build_all.sh` (on Windows Git Bash,
+`bash tools/build_all.sh`). It rebuilds game C, libgcc and libm, then updates
+both maps and reports. Continue to audit the new functions' relocation
+bindings as in step 3. If a match moves an inventory cut, follow the
+additional inventory and catalogue steps in [`levels.md`](../build/levels.md)
+before committing the reports.
+
+If the complete object build already exists, regenerate the reports alone:
+
 ```
 python3 tools/match_map.py --write                  # where src/ matches on the US disc
 python3 tools/match_map.py --version pal --write    # and on PAL
@@ -197,9 +208,10 @@ progress reports after either map update.
 Map searches and native code comparisons need the dumps (`tools/levels.py dump`,
 `docs/build/levels.md`). Commit the regenerated
 `config/us/map.tsv`, `config/pal/map.tsv`, and both reports together with your
-source. CI (`.github/workflows/progress.yml`) runs `tools/progress.py --check` for both versions
-and fails if a report disagrees with `src/`; it cannot build the game, so the report always comes from
-your machine.
+source. CI (`.github/workflows/progress.yml`) checks the local build scripts' Bash
+syntax, runs `tools/progress.py --check` for both versions, and fails if a report
+disagrees with `src/`; it cannot build the game, so the report always comes
+from your machine.
 
 ## Names
 

@@ -347,9 +347,36 @@ toolchain mirror with retail (`config/libm.tsv`: 40 functions, 20,220 bytes);
 
 ## Building the libraries
 
+For a complete local build, including all C objects and both regenerated
+reports, prepare the US and PAL dumps, then run:
+
+```
+bash tools/get_newlib.sh                           # once: the public libm headers
+bash tools/docker/run.sh bash tools/build_all.sh    # Windows Git Bash: bash tools/build_all.sh
+```
+
+`build_all.sh` checks the private prerequisites, including the hashes of the
+isolated compiler profiles, before the long game build. It then runs
+`build.sh`, both library builds, the byte audit, and the US/PAL map
+and report generators. It refuses linked build output directories, so a build
+cannot replace another worktree's objects. `build.sh` remains the game-C-only
+command for iteration. For long full builds, the wrapper enables
+`RAC4_CC_CLEAN_TEMP=1` by default; set it to `0` to retain isolated compiler
+scratch files for diagnosis.
+
+The full command chooses up to eight parallel compiler jobs by default. On
+Windows, set `JOBS=N` before invoking it. For a container build, pass the
+override inside the container command because `tools/docker/run.sh` does not
+forward host environment variables:
+
+```
+bash tools/docker/run.sh env JOBS=16 bash tools/build_all.sh
+```
+
+To rebuild only the libraries after setup:
+
 ```
 bash tools/docker/run.sh bash tools/build_libgcc.sh
-bash tools/get_newlib.sh                           # once: the math library headers
 bash tools/docker/run.sh bash tools/build_libm.sh
 ```
 
@@ -403,4 +430,4 @@ python tools/test_cc_routes.py
 
 The isolated Linux compiler routes normally retain native scratch directories in `/tmp`. Set `RAC4_CC_TMPDIR` to an existing writable native Linux location when that filesystem is unavailable; the route creates a private `rac4-<profile>.*` directory beneath it. Drive-backed Windows paths still do not support the old compiler's filesystem interfaces. The selected path must be absolute, must not be `/`, and must not contain parent traversal.
 
-Set `RAC4_CC_CLEAN_TEMP=1` to remove only the private directory created by each invocation after its output is copied, including on compiler failure. This is opt-in; default diagnostic retention is unchanged. Compiler input, flags and emitted instructions are unchanged. Keep Windows candidate sources, logs and copied assembly when using cleanup. In Git Bash, add `RAC4_CC_TMPDIR` to `MSYS2_ENV_CONV_EXCL` so the native Python process receives the Linux path unchanged.
+Set `RAC4_CC_CLEAN_TEMP=1` to remove only the private directory created by each invocation after its output is copied, including on compiler failure. The low-level compiler helpers retain scratch files by default; `build_all.sh` opts into cleanup for its long run. Compiler input, flags and emitted instructions are unchanged. Keep Windows candidate sources, logs and copied assembly when using cleanup. In Git Bash, add `RAC4_CC_TMPDIR` to `MSYS2_ENV_CONV_EXCL` so the native Python process receives the Linux path unchanged.

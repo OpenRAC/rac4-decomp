@@ -216,7 +216,7 @@ disc. Its main image is the same size in `core.text` (+152 bytes) and `net.text`
 
 ## Carrying the matches (`config/<version>/map.tsv`)
 
-`tools/match_map.py --write` (after `tools/build.sh`, `build_libgcc.sh`, `build_libm.sh`) looks up
+`tools/match_map.py --write` (after `tools/build_all.sh`, or the three component builds) looks up
 every function of `src/` in the disc's programs: its compiled code, with the file's own flags,
 is searched for in the section that holds its kind of code, comparing words with only the fields
 its object relocates masked, exactly as `tools/audit_matches.py` compares (constants and offsets
@@ -317,7 +317,9 @@ code on PAL; `tools/audit_matches.py` lists such names and leaves them to it. Th
 proof on each disc; the audit is the old per-function check of the listed names (it reads the
 US overlays from `private/overlays` or, without a wrench unpack, from `baserom/us/levels/`).
 
-Landing new C (after `tools/build.sh`, `build_libgcc.sh`, `build_libm.sh`):
+For a routine final build, `tools/build_all.sh` runs all three builders and
+the first, fourth and fifth lines below. If a new match moves an inventory
+cut, use the manual steps as well:
 
     python3 tools/match_map.py --write && python3 tools/match_map.py --version pal --write
     python3 tools/inventory.py --write && python3 tools/level_catalogue.py && python3 tools/match_map.py --write
@@ -357,7 +359,8 @@ default-version setting).
 
 After matching new functions:
 
-    JOBS=16 bash tools/docker/run.sh bash tools/build.sh   # and build_libgcc.sh, build_libm.sh
-    python3 tools/match_map.py --write && python3 tools/match_map.py --version pal --write   # needs the dumps
-    python3 tools/inventory.py --write && python3 tools/level_catalogue.py && python3 tools/match_map.py --write   # when a match moved a cut (and --version pal)
-    python3 tools/progress.py --write && python3 tools/progress.py --version pal --write
+    bash tools/docker/run.sh bash tools/build_all.sh    # Windows Git Bash: bash tools/build_all.sh
+
+When a match moves an inventory cut, update that version's inventory and
+catalogue, then regenerate its map and both reports as shown above before
+committing.

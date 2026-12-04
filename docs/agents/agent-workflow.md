@@ -70,14 +70,13 @@ only to compile.
    calls and globals against the assembly. try_func masks them, so a
    wrong callee or global still says EXACT. Reject what is wrong with
    `--reject func_X`.
-5. Land: `wave.py land q1`. Then `tools/build.sh`,
-   `tools/audit_matches.py` (the count goes up by the landed functions),
-   `tools/audit_relocs.py` (0 mismatches: it catches the wrong callees and
-   globals the review missed) and `tools/match_map.py --write` plus
-   `tools/progress.py --write` (each also `--version pal`), once, after
-   every worker has finished. For PAL-native `src/pal/` matches, run
-   `tools/audit_pal_relocs.py` after the PAL map update; the US relocation
-   audit skips those objects.
+5. Land: `wave.py land q1`. After every worker has finished, run
+   `tools/build_all.sh` once: it builds game C, libgcc and libm, runs
+   `tools/audit_matches.py`, and refreshes both version maps and reports.
+   Review the exact count, then run `tools/audit_relocs.py` for the new US
+   functions (it catches wrong callees and globals that a byte match masks).
+   For PAL-native `src/pal/` matches, run `tools/audit_pal_relocs.py` after
+   the PAL map update; the US relocation audit skips those objects.
 6. Stage near misses: `wave.py stage`. The next tier starts from them:
    `wave.py plan q2 --near` gives each one's best attempt and what still
    differs; for the long ones, plan the named functions with

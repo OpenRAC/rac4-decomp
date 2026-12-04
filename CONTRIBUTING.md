@@ -21,10 +21,15 @@ The full procedure is in [`docs/contributing/workflow.md`](docs/contributing/wor
    `venv/bin/python tools/audit_matches.py`. A function that does
    not match yet goes to `nonmatching/`
    ([`docs/contributing/nonmatching.md`](docs/contributing/nonmatching.md)), never into `src/`.
-5. Regenerate the progress reports (`tools/match_map.py --write` and
-   `tools/progress.py --write`, each also with `--version pal`; see
-   [`docs/contributing/workflow.md`](docs/contributing/workflow.md)) and commit them together with your
-   change. CI fails if a report is out of date.
+5. Run the full build with `bash tools/build_all.sh` on Windows Git Bash or
+   `bash tools/docker/run.sh bash tools/build_all.sh` on Linux/macOS. It builds
+   game C, libgcc and libm and regenerates both maps and progress reports.
+   Commit the generated files with your source; CI fails if a report is stale.
+
+The full build needs both versions' dumps and the one-time newlib header setup
+(`bash tools/get_newlib.sh`). Keep `build.sh` for faster C-only iterations;
+still audit new relocation bindings separately (see
+[`docs/contributing/workflow.md`](docs/contributing/workflow.md)).
 
 On macOS and Linux, prefix the build commands with `bash tools/docker/run.sh`.
 m2c and asm-differ are used from local clones (not vendored):
