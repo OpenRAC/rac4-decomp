@@ -35,7 +35,7 @@ void func_L00_00507FF0(PalMenuPacketContext *arg0, s32 arg1)
         if (arg1 == 0) {
             func_L00_00521510(D_004ACE80, 0x11, 2, context.f4);
         } else {
-            func_L00_00520A68(context.f4);
+            func_L00_00520F68__pal(context.f4);
         }
         file = D_004ACE68;
         func_L00_004FAFC0(9, 12, file, 0x235);

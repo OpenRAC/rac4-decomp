@@ -11,7 +11,7 @@ extern void func_00477AD0(void *, int);
 extern void func_004E2EF0(int, int, void *);
 extern int func_00483D30(void *);
 extern void func_00474368(void *, int, int);
-extern void func_L00_00621818(void *, int, int);
+extern void func_L00_0061E5D0(void *, int, int);
 extern void func_L01_005A5EB0(void *);
 extern void func_L00_005F3FC8(void *);
 extern void func_00453D20(void *);
@@ -29,7 +29,7 @@ void func_L01_00496500(void *arg) {
         func_00477AD0(arg, 0);
         if (!v && *(float *)(q + 0x280) < f) func_004E2EF0(20, 0, arg);
         if ((u32)(p[0x69] - 6) >= 2 && func_00483D30(arg)) func_00474368(arg, 19, 6);
-        func_L00_00621818(arg, 5, -1);
+        func_L00_0061E5D0(arg, 5, -1);
         func_L01_005A5EB0(arg);
         func_L00_005F3FC8(arg);
         q[0x482] = 0;

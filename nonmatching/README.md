@@ -934,3 +934,4 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004E8378`](pal/game/func_004E8378.c) | pal/game | 204 | SIZE ours 148 / disc 204. The hardware-register addressing differs. |
 | [`func_004F0670`](pal/game/func_004F0670.c) | pal/game | 152 | BYTES 17/152 (8 words differ). The hardware-register addressing differs. |
 | [`func_004F2078`](pal/game/func_004F2078.c) | pal/game | 488 | SIZE ours 472 / disc 488. The hardware-register addressing differs. |
+| [`func_L41_003E0E80`](pal/l41_battledome_tower/func_L41_003E0E80.c) | pal/l41_battledome_tower | 116 | 116-byte aggregate exact, but overlaps the separately matched 100-byte entry at PAL 003E0E90; resume when dual-entry overlap can be represented without double count. |

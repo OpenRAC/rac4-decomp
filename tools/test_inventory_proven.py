@@ -33,6 +33,12 @@ class ProvenBoundaryTests(unittest.TestCase):
         rows = self.section(words).entries(extra=[0x1010], proven={0x1000: 0x100C})
         self.assertEqual(rows, [(0x1000, 12, 'function'), (0x1010, 12, 'function')])
 
+    def test_proven_tail_jump_excludes_mixed_nops_and_fill(self):
+        words = [0x24020001, 0x08000C00, 0x27BD0020,
+                 0, 0, inventory.FILL, 0x27BDFFE0, inventory.JR_RA, 0]
+        rows = self.section(words).entries(extra=[0x1018], proven={0x1000: 0x100C})
+        self.assertEqual(rows, [(0x1000, 12, 'function'), (0x1018, 12, 'function')])
+
 
 if __name__ == '__main__':
     unittest.main()

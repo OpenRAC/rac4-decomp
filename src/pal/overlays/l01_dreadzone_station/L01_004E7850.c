@@ -7,7 +7,7 @@ extern s32 D_00223E58;
 extern char D_002224C8[];
 extern char D_0039FCC8[];
 extern char D_003B33F0[];
-extern void func_00506B70(s32);
+extern void func_00505AD8(s32);
 extern const char *func_0045E850(s32 id);
 extern s32 func_L00_006A0AF8(s32, const char *);
 extern void func_L01_005DBFA0(s32 a0, const char *a1, s32 a2);
@@ -27,7 +27,7 @@ void func_L01_004E7850(u8 *arg0) {
 
     for (i = 0; i < 10; pp++, i++, pl = *pp) {
         if (pl != 0) {
-        func_00506B70(i);
+        func_00505AD8(i);
         m = D_0021DE40;
         r = m % 200;
         if ((f32)r / k200 < half) {

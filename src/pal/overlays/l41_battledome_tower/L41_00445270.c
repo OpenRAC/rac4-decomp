@@ -14,7 +14,7 @@ extern void func_L00_005CABB0(s32, s32, s32, s32);
 extern void func_L41_00445990(u8 *);
 extern void func_00449A28(void *, void (*)(), u8 *);
 extern void func_L41_00446020();
-extern void func_L00_005FCB68(u8 *, s32, s32);
+extern void func_L00_005C07A8(u8 *, s32, s32);
 
 static inline s32 once(u8 *moby) {
     if ((moby[0xBE] ^ 1) & 1) {
@@ -26,7 +26,7 @@ static inline s32 once(u8 *moby) {
 
 static inline void tail(u8 *moby, u8 *vars) {
     func_00449A28(&D_0022261C, func_L41_00446020, moby);
-    func_L00_005FCB68(moby, 0x12, *(s16 *)(vars + 0x7C) == 10 ? -1 : *(s16 *)(vars + 0x7C));
+    func_L00_005C07A8(moby, 0x12, *(s16 *)(vars + 0x7C) == 10 ? -1 : *(s16 *)(vars + 0x7C));
 }
 
 void func_L41_00445270(u8 *moby) {

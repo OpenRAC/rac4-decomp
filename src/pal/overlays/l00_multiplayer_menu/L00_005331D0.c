@@ -75,7 +75,7 @@ extern void func_003FE6C0(PalRecordObject *object);
 extern void func_003FD508(void *record);
 extern const char D_004A2FA8[];
 
-s32 func_L00_005331D0(PalRecordObject **result)
+s32 func_003FF720(PalRecordObject **result)
 {
     PalRecordObject *object = func_004033B0(sizeof(*object));
     *result = object;

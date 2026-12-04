@@ -28,13 +28,13 @@ extern s32 func_L01_0050C478(u8 *);
 extern s32 func_L01_0050C3C0(u8 *);
 extern void func_L01_0050C350(u8 *);
 extern s32 func_00453D80(void *);
-extern u8 *func_004756A8(u8 *, s32, s32);
+extern u8 *func_004756A8__pal(u8 *, s32, s32);
 extern void func_004E2EF0(s32, s32, u8 *);
 extern s32 func_00472E70(s32, s32);
 extern s32 func_L01_005B2560(void *);
 extern void func_00477AD0(u8 *, s32);
-extern void func_L00_00621818(u8 *, s32, s32);
-extern void func_L00_0065BBA0(f32);
+extern void func_L00_0061E5D0(u8 *, s32, s32);
+extern void func_L00_0065B788(f32);
 extern s32 func_L01_005A5EB0(void *);
 extern void func_L00_005F3FC8(void *);
 extern u8 *func_00511CC0(s32);
@@ -66,7 +66,7 @@ s32 func_L01_0050BA38(u8 *self) {
     if (self[0x2C] == 0xFF || (&D_002424C0[0] + self[0x2C])->moby != self) {
         hit = NULL;
     } else {
-        hit = func_004756A8(self, range, 0);
+        hit = func_004756A8__pal(self, range, 0);
     }
     if (hit != NULL && *(u8 **)(hit + 0x20) != NULL) {
         if (*(s16 *)(*(u8 **)(hit + 0x20) + 0xBC) == 0x2106 || *(s16 *)(*(u8 **)(hit + 0x20) + 0xBC) == 0x210B) {
@@ -94,8 +94,8 @@ s32 func_L01_0050BA38(u8 *self) {
         self[0x2C] = 0xFF;
     }
     func_00477AD0(self, 0);
-    func_L00_00621818(self, 7, -1);
-    func_L00_0065BBA0(*(f32 *)(vars + 0x280) / (f32)*(s32 *)(vars + 0x284));
+    func_L00_0061E5D0(self, 7, -1);
+    func_L00_0065B788(*(f32 *)(vars + 0x280) / (f32)*(s32 *)(vars + 0x284));
     func_L01_005A5EB0(self);
     if (*(s16 *)(vars + 0x2AA) == 0 && *(s32 *)(vars + 0x6C8) <= 0) {
         func_L00_005F3FC8(self);

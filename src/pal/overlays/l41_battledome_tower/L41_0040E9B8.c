@@ -19,7 +19,7 @@ s32 func_L41_0040E9B8(s32 index)
 
 extern f32 D_L41_00381580[];
 extern f32 D_L41_00381598[];
-extern s32 func_L00_006215A0(s32);
+extern s32 func_L00_005C8380(s32);
 extern s32 func_00505AD8(s32);
 extern s32 func_00505B20(void);
 extern void func_00506000(s32, s32);
@@ -39,7 +39,7 @@ void func_L41_0040F900(s32 index) {
 
     saved = func_00505B20();
     func_00505AD8(index);
-    which = func_L00_006215A0(index);
+    which = func_L00_005C8380(index);
     value = D_L41_00221388[index] - 0.05f;
     D_L41_00221388[index] = value;
     if (value <= 0.0f) {

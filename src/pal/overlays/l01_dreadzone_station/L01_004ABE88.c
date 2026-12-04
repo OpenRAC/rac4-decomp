@@ -11,14 +11,14 @@ typedef struct {
 extern s32 D_0021DE98;
 extern s32 D_0021EC58;
 extern u8 D_003BC150[];
-extern void func_L00_0065BB60(s32, s32);
+extern void func_L00_00654088(s32, s32);
 extern s32 func_L01_0062B6C0(s32, u8 *);
 extern s16 func_004E2EF0(s32, s32, u8 *);
 extern u8 *func_L00_005C6790(void);
 extern void func_00453F30(void *, const void *, s32);
 extern s32 func_00453CE8(s32 *);
 
-// First call: func_L00_0065BB60(i, -1) for each present player. Then a countdown in
+// First call: func_L00_00654088(i, -1) for each present player. Then a countdown in
 // the moby's vars (+0xC, reset to (vars[0] * 5 + 2) / 6); when it runs out, every player's
 // +0x2E20 value drops by vars[1], or by vars[2]% of its +0x2F24 value.
 void func_L01_004ABE88(u8 *moby) {
@@ -40,7 +40,7 @@ void func_L01_004ABE88(u8 *moby) {
 
         for (i = 0, q = D_003660F8[0]; i < 10; q = D_003660F8[++i]) {
             if (q != NULL) {
-                func_L00_0065BB60(i, -1);
+                func_L00_00654088(i, -1);
             }
         }
     }

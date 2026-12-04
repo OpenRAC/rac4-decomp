@@ -18,7 +18,7 @@ int D_00220BD8 = 0;
 int D_00220BE0 = 0;
 int D_00220BE4 = 0;
 /* Stored as a byte here (sb through $gp); src/pal/game/0050D870.c defines and reads it as a u32. */
-u8 D_00220BE8 = 1;
+u8 D_L00_00220BE8 = 1;
 
 int func_L00_00713B40(int a0, unsigned char *a1) {
  int result = 1;
@@ -36,11 +36,11 @@ int func_L00_00713B40(int a0, unsigned char *a1) {
     if (func_0011D9A8(a1 + 0x1B, D_00220C60, &D_00220BE0, &D_00220BE4) == a0) {
      int busy;
      char *buf;
-     D_00220BE8 = 0;
+     D_L00_00220BE8 = 0;
      buf = &D_002234B8;
      D_002234B8 = 0;
      if (a1[0x2C] == 0x3A) {
-      D_00220BE8 = result;
+      D_L00_00220BE8 = result;
       func_0011A9EC(buf, (char *)a1 + 0x2D);
      }
      if (!~func_00161138()) busy = func_L00_0070FA00(D_00220BE0, D_00220BE4, buf, 0);

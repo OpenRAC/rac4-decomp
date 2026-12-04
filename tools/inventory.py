@@ -99,9 +99,9 @@ def ends_in_jump(x):
 
 
 def has_trailing_fill(ws, size):
-    """Whether all words beyond a complete delayed jump are linker fill."""
+    """Whether only alignment nops and linker fill follow a complete delayed jump."""
     return (2 <= size < len(ws) and ends_in_jump(ws[size - 2])
-            and all(x == FILL for x in ws[size:]))
+            and all(x in (0, FILL) for x in ws[size:]))
 
 
 def code_words(ws):

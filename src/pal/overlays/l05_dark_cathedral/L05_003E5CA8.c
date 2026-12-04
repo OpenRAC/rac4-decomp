@@ -11,7 +11,7 @@ extern Slot D_0023F400[];
 extern f32 D_00222A8C;
 extern s32 D_00222A20;
 extern void func_00474368(u8 *, s32, s32);
-extern u8 *func_004756A8(u8 *, s32, s32);
+extern u8 *func_004756A8__pal(u8 *, s32, s32);
 extern s32 func_00472E40(s32);
 extern u128 func_004FF0F0(u128, f32);
 extern u128 func_L01_005A32E0(u8 *, u128, f32, f32, f32);
@@ -31,7 +31,7 @@ void func_L05_003E5CA8(u8 *moby) {
         if (moby[0x2C] == 0xFF || (&D_0023F400[0] + moby[0x2C])->x3C != moby) {
             r = 0;
         } else {
-            r = func_004756A8(moby, 0x0FFFFFFF, 0);
+            r = func_004756A8__pal(moby, 0x0FFFFFFF, 0);
         }
         if (r != 0 && *(s16 *)(*(u8 **)(r + 0x20) + 0xBC) == 0x24E0) {
             moby[0x30] = 0x20;

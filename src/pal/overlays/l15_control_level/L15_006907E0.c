@@ -50,8 +50,8 @@ extern Grid D_001729E3;
 extern Pl *D_00362C38[];
 extern u8 D_0038BC4C[];
 
-extern void func_L00_0065BB60(s32);
-extern void func_L00_0065BA78(s32, s32);
+extern void func_L00_00654088(s32);
+extern void func_L00_00652E40(s32, s32);
 extern s32 func_00548108(s32);
 extern s32 func_00513820(Pl *);
 
@@ -64,13 +64,13 @@ void func_L15_006907E0(void) {
     s32 total;
 
     if (D_0038B600.x0 == -1) {
-        func_L00_0065BB60(-1);
+        func_L00_00654088(-1);
     } else {
         n = D_0038B600.x0 - (D_001723F8[0] - D_0038B600.x4);
         if (n < 0) {
             n = 0;
         }
-        func_L00_0065BB60(n);
+        func_L00_00654088(n);
     }
     o = D_0021E078;
     if (o->x1D != 0 || mode == 3) {
@@ -86,12 +86,12 @@ void func_L15_006907E0(void) {
                         sum += D_0038B600.x4CC[j];
                     }
                 }
-                func_L00_0065BA78(i, (s32)sum);
+                func_L00_00652E40(i, (s32)sum);
             }
         } else {
             for (b = 0; b < 10; b++) {
                 if (D_L00_0021E070->x104[b] != 0xFF && D_00362C38[b] != NULL) {
-                    func_L00_0065BA78(D_00362C38[b]->x2F14, (s32)D_0038B600.x4CC[b]);
+                    func_L00_00652E40(D_00362C38[b]->x2F14, (s32)D_0038B600.x4CC[b]);
                 }
             }
         }
@@ -108,18 +108,18 @@ void func_L15_006907E0(void) {
                         total += func_00548108(cj);
                     }
                 }
-                func_L00_0065BA78(c, total);
+                func_L00_00652E40(c, total);
             }
         } else {
             for (d = 0; d < 10; d++) {
                 if (D_L00_0021E070->x104[d] != 0xFF && D_00362C38[d] != NULL) {
-                    func_L00_0065BA78(func_00513820(D_00362C38[d]), func_00548108(d));
+                    func_L00_00652E40(func_00513820(D_00362C38[d]), func_00548108(d));
                 }
             }
         }
     } else if (o->x1A != 0 || mode == 1) {
         for (e = 0; e < 10; e++) {
-            func_L00_0065BA78(e, D_0038BC4C[e]);
+            func_L00_00652E40(e, D_0038BC4C[e]);
         }
     }
 }

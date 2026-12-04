@@ -10,8 +10,8 @@ extern s32 D_00223EE0;
 extern s32 D_0021DE40;
 
 extern void func_L01_00510C28(void);
-extern void func_L00_00621818(u8 *, s32, s32);
-extern u8 *func_004756A8(u8 *, s32, s32);
+extern void func_L00_0061E5D0(u8 *, s32, s32);
+extern u8 *func_004756A8__pal(u8 *, s32, s32);
 extern s32 func_00453CE8(void *);
 extern s32 func_004E2F98(s32, s32, u8 *, s32);
 extern void func_00474368(u8 *, s32, s32);
@@ -30,9 +30,9 @@ s32 func_L01_005102E0(u8 *moby) {
     if (moby[0x2C] == 0xFF || (&D_002424C0[0] + moby[0x2C])->moby != moby) {
         hit = NULL;
     } else {
-        hit = func_004756A8(moby, 0x800, 0);
+        hit = func_004756A8__pal(moby, 0x800, 0);
     }
-    func_L00_00621818(moby, 7, -1);
+    func_L00_0061E5D0(moby, 7, -1);
     func_00453CE8(vars + 0x4A0);
     if (hit != NULL && moby[0x20] != 0 && moby[0x20] != 4) {
         if (*(s16 *)(*(u8 **)(hit + 0x20) + 0xBC) == 0x2106) {

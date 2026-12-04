@@ -3,7 +3,7 @@
 
 extern void func_0046C6B0(u8 *);
 extern void func_00474148(void *, s32, s32, f32);
-extern void func_L00_00521468(u8 *);
+extern void func_L00_00508378(u8 *);
 
 // Update of a moby tied to an owner of class 0x18DF (vars[0]): frees it when the owner is gone
 // or no longer points back at it, otherwise steps its animation states after the owner's state.
@@ -99,5 +99,5 @@ void func_L01_003EED90(u8 *moby) {
         moby[0x20] = 1;
         break;
     }
-    func_L00_00521468(moby);
+    func_L00_00508378(moby);
 }

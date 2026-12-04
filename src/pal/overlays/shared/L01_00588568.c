@@ -49,7 +49,7 @@ extern s32 func_L01_0058A800(void);
 extern void func_L01_006547F8(void);
 extern void func_0045E708(void);
 extern s32 func_00469B80(s32, s32);
-extern void func_L00_0065BA58();
+extern void func_L00_00637818();
 extern s32 func_0045DFC8(s16, s16, s16, s32, f32, f32, f32, f32);
 extern void func_0045CD90(s32, s32, void (*)());
 extern void func_L01_0058ABA0();
@@ -93,7 +93,7 @@ s32 func_L01_00588568(void)
     func_L01_006547F8();
     func_0045E708();
     func_00469B80(0, -1);
-    func_L00_0065BA58(D_0021DE98, D_00269A40[0]);
+    func_L00_00637818(D_0021DE98, D_00269A40[0]);
     if (D_0021EC64 > 0 && D_0021EC64 % 6 == 0 && D_0021DFEC > 0) {
         if (!(D_001F1480[1583].unk8 & (1 << ((D_0021DE98 - 1) % 20)))) {
             func_0045DFC8(0x2F4D, 0x62F, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);

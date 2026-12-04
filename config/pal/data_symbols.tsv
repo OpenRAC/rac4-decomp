@@ -1151,3 +1151,23 @@ level_08	D_L08_00222714	00222714
 # Level 11 payload pool and level 14 float are distinct from shared registration guards.
 level_11	D_L11_00222714	00222794
 level_14	D_L14_0022270C	0022270C
+# Resident copies of PAL menu registry data use the main image addresses.
+main	D_004A3490	003CD008
+main	D_004A34E0	003CD058
+main	D_004A3530	003CD0A8
+main	D_004A2FA8	003CCEC0
+# Distinct PAL menu state, request template and level 01 effect data.
+level_00	D_L00_00220BE8	00220BE8
+level_00	D_L00_00221484	00221484
+level_00	D_L00_002218C8	002218C8
+level_01	D_L01_00221A14	00221A14
+# Resident PAL data locations for regional C sources (retail relocations).
+main	D_0021EC98	0021F3D8
+main	D_00222468	00221488
+main	D_00222648	002215D0
+main	D_002226C4	00221634
+main	D_00222464	00221484
+main	D_00222460	00221480
+main	D_0021E298	0021DE98
+main	D_0021F73C	0021F7DC
+level_00	D_0021DDB4	0021DE3C

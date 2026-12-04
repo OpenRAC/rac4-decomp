@@ -36,7 +36,7 @@ extern void func_L02_004CE5F8(Moby *);
 extern s32 func_L02_004CE680(Moby *);
 extern void *func_L00_005DE138(void);
 extern void func_L02_004CDEF8(void *, s32);
-extern void func_L00_00621640(Moby *, s32, s32);
+extern void func_L00_005F4610(Moby *, s32, s32);
 extern void func_L02_004CDF58(void *, Moby *);
 extern void func_00474368(Moby *, s32, s32);
 extern void func_00449A28(void *, void (*)(), void *);
@@ -83,7 +83,7 @@ void func_L02_004CDFA0(Moby *m)
             if (v->xC != 0) {
                 func_L02_004CDEF8(ctl, v->xC);
             }
-            func_L00_00621640(m, 0x11, -1);
+            func_L00_005F4610(m, 0x11, -1);
             func_L02_004CDF58(ctl, m);
             m->x23 = 0x80;
             v->x4 = 1.0f;
@@ -135,7 +135,7 @@ void func_L02_004CDFA0(Moby *m)
             func_L02_004CDF58(ctl2, m);
             func_00474368(m, 5, -1);
         }
-        func_L00_00621640(m, 0x11, -1);
+        func_L00_005F4610(m, 0x11, -1);
         func_00449A28(&D_0022261C, func_L02_004CF0F8, m);
         break;
     case 4:
@@ -148,7 +148,7 @@ void func_L02_004CDFA0(Moby *m)
             func_L02_004CDF58(ctl2, m);
             func_00474368(m, 5, -1);
         }
-        func_L00_00621640(m, 0x11, -1);
+        func_L00_005F4610(m, 0x11, -1);
         func_00449A28(&D_0022261C, func_L02_004CF0F8, m);
         break;
     case 5:

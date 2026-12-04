@@ -1,7 +1,7 @@
 #include "battledome_effect_slot.h"
 
 extern s32 D_00381550[];
-extern s32 func_L00_006215A0(s32);
+extern s32 func_L00_005C8380(s32);
 extern s32 func_00505AD8(s32);
 extern s32 func_00505B20(void);
 extern void func_L00_006A0CD0(s32, f32);
@@ -31,7 +31,7 @@ void func_L41_0040E7C0(s32 index, s32 flag)
         return;
     saved = func_00505B20();
     func_00505AD8(index);
-    which = func_L00_006215A0(index);
+    which = func_L00_005C8380(index);
     func_L00_006A0CD0(D_00381550[which], 1.0f);
     func_00505AD8(saved);
 }
@@ -48,7 +48,7 @@ void func_L41_0040E888(s32 index) {
     saved = func_00505B20();
     scale = 1.0f;
     func_00505AD8(index);
-    which = func_L00_006215A0(index);
+    which = func_L00_005C8380(index);
     if (func_00453DB8(&D_375CD0[index].at4) != 0) {
         D_375CD0[index].flag = 0;
     } else {
@@ -61,7 +61,7 @@ void func_L41_0040E888(s32 index) {
 
 /* Reads a slot position and shifts it, unless the slot index is 2. */
 void func_L41_0040EC70(s32 arg0) {
-    s32 index = func_L00_006215A0(arg0);
+    s32 index = func_L00_005C8380(arg0);
     s32 saved;
     f32 pos[2];
 

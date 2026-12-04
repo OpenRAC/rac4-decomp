@@ -1,3 +1,4 @@
+/* Not matching as an independent catalogue function: this C emits the 116-byte aggregate entry at PAL 003E0E80, but the 100-byte tail at 003E0E90 is already covered by func_L41_003E06F8. Resume when the catalogue can represent both entries without counting the tail twice. Not part of the build. */
 #include "common.h"
 #include "pal/global_00222894.h"
 #include "pal/moby_class.h"

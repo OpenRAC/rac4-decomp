@@ -34,7 +34,7 @@ typedef struct Req {
     u8 pad54[0x70];
 } Req;
 
-extern u16 D_002218C8[];
+extern u16 D_L00_002218C8[];
 extern u8 D_0015D138[];
 extern s32 D_00172818[];
 
@@ -62,7 +62,7 @@ s32 func_L00_00773688(u8 *st, s32 arg1, char *str, s32 arg3) {
     c = D_002234A4;
     func_0011A518(&r, 0, 0xC4);
     ok = 1;
-    r.x0 = D_002218C8[0];
+    r.x0 = D_L00_002218C8[0];
     func_0011A9EC(r.x15, c->x64);
     r.x28 = arg1;
     if (str != 0) {

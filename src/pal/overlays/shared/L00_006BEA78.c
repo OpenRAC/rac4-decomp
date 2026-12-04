@@ -10,7 +10,7 @@ extern s32 func_L00_006BE570();
 extern s32 func_00523DF0();
 extern s32 func_0054A308();
 extern s32 D_0021E734;
-extern s32 D_0021DDB4;
+extern s32 D_0021DDB4__pal;
 
 #define F(p, T, o) (*(T *)((u8 *)(p) + (o)))
 extern u8 *D_0021E078;
@@ -27,7 +27,7 @@ void func_L00_006BEA78(u8 *p) {
     }
     if (func_00516810(p) || (v = F(p, s32, 0x25CC)) == 0x31 || v == 0x98 ||
         F(p, s32, 0x25D4) == 3 || v == 0x8F || v == 0x12 ||
-        D_0021DDB4 == 1 || D_0021DDB4 == 2) {
+        D_0021DDB4__pal == 1 || D_0021DDB4__pal == 2) {
         F(p, u8, 0x2668) = 1;
         F(p, u8, 0x2663) = 1;
     } else {

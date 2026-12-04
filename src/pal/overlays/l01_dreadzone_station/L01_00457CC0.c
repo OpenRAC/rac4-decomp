@@ -7,11 +7,11 @@ typedef struct {
 
 extern Target D_002424C0[];
 
-extern void func_L00_00621818(u8 *, s32, s32);
+extern void func_L00_0061E5D0(u8 *, s32, s32);
 extern s32 func_00483D08(u8 *);
 extern s32 func_L01_005A4520(u8 *, s32, s32, f32);
 extern s32 func_00472E70(s32, s32);
-extern u8 *func_004756A8(u8 *, s32, s32);
+extern u8 *func_004756A8__pal(u8 *, s32, s32);
 extern void func_00481900(u8 *, s32, void *, s32, s32, s32, f32);
 extern void func_L01_00457FE0(void);
 
@@ -21,7 +21,7 @@ s32 func_L01_00457CC0(u8 *moby) {
     u8 c;
     s32 n;
 
-    func_L00_00621818(moby, 5, -1);
+    func_L00_0061E5D0(moby, 5, -1);
     if (func_00483D08(moby) != 1 && moby[0x20] != 4) {
         if (moby[0x23] < 0x78) {
             moby[0x23] = moby[0x23] + 5.0f;
@@ -39,7 +39,7 @@ s32 func_L01_00457CC0(u8 *moby) {
     if (moby[0x2C] == 0xFF || (&D_002424C0[0] + moby[0x2C])->moby != moby) {
         hit = NULL;
     } else {
-        hit = func_004756A8(moby, 0x800, 0);
+        hit = func_004756A8__pal(moby, 0x800, 0);
     }
     if (hit != NULL && *(s32 *)(vars + 0x29C) != 0 && func_00483D08(moby) == 0 && moby[0x20] != 4 &&
         (*(u16 *)(moby + 0x34) & 0x4000)) {

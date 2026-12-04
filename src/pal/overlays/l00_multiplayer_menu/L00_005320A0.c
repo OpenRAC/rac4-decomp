@@ -25,7 +25,7 @@ extern PalRegistryItem D_004A3490;
 extern PalRegistryItem D_004A34E0;
 extern PalRegistryItem D_004A3530;
 
-s32 func_L00_005320A0(PalRegistryObject *object, PalRegistryItem *item)
+s32 func_003FE5F0(PalRegistryObject *object, PalRegistryItem *item)
 {
     s32 result;
 

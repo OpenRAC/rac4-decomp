@@ -33,7 +33,7 @@ extern s32 func_00474368(Moby *m, s32 a, s32 b);
 extern s32 func_0047C548(s32 a);
 extern s32 func_00481900(Moby *m, s32 a, void *fn, s32 b, s32 c, s32 d, f32 f);
 extern s32 func_00481A48(Moby *m, s32 mode, s32 tmp);
-extern s32 func_00489498(Moby *m, s32 a, f32 f);
+extern s32 func_004889E0(Moby *m, s32 a, f32 f);
 extern s32 func_L00_005A81B0(u128 *v, s32 a, Moby *m, u128 *w, f32 f);
 extern s32 func_L01_00596FA8(u128 *out, Moby *m, s32 a, f32 f);
 extern s32 func_L01_003D76F8(void);
@@ -48,7 +48,7 @@ s32 func_L01_003D7540(Moby *m, s32 state) {
     switch (state) {
     case 0:
         v->x4D8 = 0x53;
-        func_00489498(m, 0x11, 0.0f);
+        func_004889E0(m, 0x11, 0.0f);
         break;
     case 1:
         if (func_00453CE8(&v->x4D8) != 0) {
@@ -67,7 +67,7 @@ s32 func_L01_003D7540(Moby *m, s32 state) {
         }
         break;
     case 4:
-        func_00489498(m, 0, 1.0f);
+        func_004889E0(m, 0, 1.0f);
         v->x4DD = 0;
         break;
     }

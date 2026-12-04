@@ -2,7 +2,7 @@
 #include "common.h"
 typedef unsigned long long u128;
 extern int func_0054BD48(int, int);
-extern unsigned char *func_0054A290(int, int);
+extern unsigned char *func_00548D28(int, int);
 extern int func_0054BCF0(int, int, int);
 extern void func_00474BB0(void *, u128, int, int, float, float, float, int, int);
 /* Build effect flags and adjusted byte count from the actor's weapon data. */
@@ -21,7 +21,7 @@ void func_L01_004133F0(void *actor, u128 position, float scale) {
         flags |= 0x100;
     if (func_0054BD48(*(int *)(*(char **)(data + 0x40) + 0x26E4), 5) == 5)
         flags |= 0x400;
-    count = func_0054A290(5, 0)[0x2F];
+    count = func_00548D28(5, 0)[0x2F];
     extra = func_0054BCF0(*(int *)(*(char **)(data + 0x40) + 0x26E4), 5, 4);
     if (extra > 0) {
         flags |= 0x20;
