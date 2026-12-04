@@ -27,6 +27,12 @@ class ProvenBoundaryTests(unittest.TestCase):
         self.assertEqual(rows, [(0x1000, 12, 'function'),
                                 (0x100C, 16, 'function')])
 
+    def test_proven_tail_jump_excludes_fill_before_next_entry(self):
+        words = [0x24020001, 0x08000C00, 0x27BD0020, inventory.FILL,
+                 0x27BDFFE0, inventory.JR_RA, 0]
+        rows = self.section(words).entries(extra=[0x1010], proven={0x1000: 0x100C})
+        self.assertEqual(rows, [(0x1000, 12, 'function'), (0x1010, 12, 'function')])
+
 
 if __name__ == '__main__':
     unittest.main()

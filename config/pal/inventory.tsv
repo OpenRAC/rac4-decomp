@@ -1700,7 +1700,8 @@ main	core.text	00163AD0	152	function
 main	core.text	00163B68	20	function
 main	core.text	00163B80	8	function
 main	core.text	00163B88	48	function
-main	.text	003F1000	28	function
+main	.text	003F1000	20	function
+main	.text	003F1018	4	remnant
 main	.text	003F1020	20	function
 main	.text	003F1038	2368	function
 main	.text	003F1978	8184	function
@@ -1736,7 +1737,8 @@ main	.text	003F6F00	396	function
 main	.text	003F7090	100	function
 main	.text	003F70F8	28	function
 main	.text	003F7118	72	function
-main	.text	003F7160	28	function
+main	.text	003F7160	20	function
+main	.text	003F7178	4	remnant
 main	.text	003F7180	132	function
 main	.text	003F7208	132	function
 main	.text	003F7290	156	function
@@ -8938,7 +8940,8 @@ main	net.text	01F0C788	76	function
 main	net.text	01F0C7D4	96	function
 main	net.text	01F0C834	8	function
 main	net.text	01F0C83C	8	function
-frontbin	.text	003F0D80	28	function
+frontbin	.text	003F0D80	20	function
+frontbin	.text	003F0D98	4	remnant
 frontbin	.text	003F0DA0	20	function
 frontbin	.text	003F0DB8	2368	function
 frontbin	.text	003F16F8	8184	function
@@ -8974,7 +8977,8 @@ frontbin	.text	003F6C80	396	function
 frontbin	.text	003F6E10	100	function
 frontbin	.text	003F6E78	28	function
 frontbin	.text	003F6E98	72	function
-frontbin	.text	003F6EE0	28	function
+frontbin	.text	003F6EE0	20	function
+frontbin	.text	003F6EF8	4	remnant
 frontbin	.text	003F6F00	132	function
 frontbin	.text	003F6F88	132	function
 frontbin	.text	003F7010	156	function

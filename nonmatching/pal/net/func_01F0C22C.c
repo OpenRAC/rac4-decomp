@@ -5,7 +5,7 @@
 /* 21/24 target words match (87.50%) under relocation-masked positional
  * comparison; 96/96 bytes. Prologue scheduling differs. Matched callee
  * signatures are used; global storage and the indirect method ABI remain
- * unproved. Verify with tools/diff_func.py --version pal func_01F0C22C. */
+ * unproved. */
 typedef s32 M2C_UNK; typedef s8 M2C_UNK8; typedef s16 M2C_UNK16;
 typedef s32 M2C_UNK32; typedef s64 M2C_UNK64;
 typedef long long s128; typedef unsigned long long u128;

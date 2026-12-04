@@ -1,5 +1,5 @@
 /* cflags: @ee296 -O2 -G0 */
-#include "common.h"
+#include "net_reply.h"
 
 extern void func_01EB9880(void *, s32 *, u16 *);
 extern s32 func_01EB9918(char *p);
@@ -10,7 +10,6 @@ extern s32 func_01EBDDE8(s32 o, void *c, s32 which, u32 a3);
 extern s32 func_01EBDEF0(void *arg0, u16 *arg1);
 extern void func_01EBE608(s32 *a0, s32 a1);
 extern void func_01EBF0A0(s32, void *);
-extern void func_01EBF100(s32, void *);
 
 typedef struct {
     s32 f0;
@@ -61,7 +60,7 @@ void func_01EB9360(Type1 *arg0, void *arg1)
             func_01EBDDE8(arg0->f0, arg1, 1, arg0->f1D4);
             return;
         }
-        func_01EBF100(arg0->f0, arg1);
+        func_01EBF100((s32 *)arg0->f0, arg1);
         return;
     }
     func_01EBB8E0(arg0, arg1);

@@ -1,17 +1,6 @@
-#include "common.h"
+#include "menu_object_dispatch.h"
 
-typedef struct {
-    void *f0;
-    void *f4;
-    void *f8;
-    int (*fC)(void *, int, int, int, int, int, int, int);
-} Type1;
-
-typedef struct {
-    Type1 *f0;
-} Type2;
-
-/* Calls the function at offset 0xC of the object pointed to by arg0, passing arg0, 1 and the remaining arguments, and returns its result. */
-int func_L00_0051EC00(Type2 *arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6) {
-    return arg0->f0->fC(arg0, 1, arg1, arg2, arg3, arg4, arg5, arg6);
+s32 func_L00_0051EC00(MenuDispatchObject *object, s32 arg1, s32 *out, u32 arg3, s32 arg4, s32 arg5, s32 arg6)
+{
+    return dispatch_menu(object, 1, arg1, out, arg3, arg4, arg5, arg6);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "object_record_lookup.h"
 
 typedef struct TypeObj TypeObj;
 typedef struct { u8 pad0[0x10]; s32 f10; } TypeState;
@@ -9,7 +10,6 @@ extern TypeObj *D_3367B8[];
 extern TypeChild *D_3284A0[];
 extern s32 D_0021EDD4;
 extern s32 D_0021EDD8;
-extern void *func_0046D428(s32, s32, s32);
 
 // For each of the 10 slots of D_3367B8 whose object is missing or does not
 // match the id, copy the +0x10 word of the state at +0x24 into the +0x98 word

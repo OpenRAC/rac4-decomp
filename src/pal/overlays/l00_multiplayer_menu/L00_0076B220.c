@@ -1,0 +1,71 @@
+#include "pal/global_002234A4.h"
+#include "pal/profile_001721E0.h"
+
+typedef struct {
+    u8 b[0x18];
+    s32 end;
+} Record;
+
+typedef struct {
+    u8 f0[0x10];
+    s32 f10;
+    s32 f14;
+    u8 pad18[5];
+    u8 f1D;
+    u8 pad1E[0x16];
+    u8 *f34;
+} MenuContext;
+
+typedef struct {
+    s32 f0;
+    u8 pad4[0x29];
+    u8 f2D;
+    u8 pad2E[0xE6];
+    Record f114;
+} Target;
+
+/* Post the record status, clear the selected slots, and copy the record into the menu target. */
+void func_L00_0076B220(Record *record) {
+    MenuContext *context;
+    Target *target;
+    s32 code;
+    s32 result;
+
+    context = D_002234A4;
+    target = (Target *)context->f34;
+    if (context->f1D == 0) {
+        code = record->end;
+        if (code == -0x3DC) {
+            code = 1;
+        } else if (code < -0x3DB) {
+            if (code == -0x3DF) {
+                code = 1;
+            } else if (code == -0x3DD) {
+                code = 1;
+            } else if (code >= 0) {
+                goto done;
+            } else {
+                code = 1;
+            }
+        } else if (code == -0x3DB) {
+            code = 1;
+        } else if (code == 0) {
+            goto done;
+        } else {
+            if (code >= 0) {
+                goto done;
+            }
+            code = 1;
+        }
+        context->f10 = code;
+        if (context->f14 == 0) {
+            context->f14 = code;
+        }
+    }
+done:
+    result = -1;
+    target->f0 = result;
+    D_001721E0.region20.words.f34 = result;
+    target->f114 = *record;
+    target->f2D = 0;
+}

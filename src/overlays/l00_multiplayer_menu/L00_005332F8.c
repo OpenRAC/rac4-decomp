@@ -1,11 +1,11 @@
 /* cflags: @ee296 -O2 -G0 */
-#include "common.h"
+#include "menu_record_memory.h"
 
-extern void func_L00_00533548(s32, s32, s32, s32, s32, s32, s32, s32);
+extern void *func_L00_00533548(void *, s32, u32);
 
-void func_L00_005332F8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7)
+void func_L00_005332F8(void *buffer, s32 byte, u32 size)
 {
-    if (arg2) {
-        func_L00_00533548(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+    if (size != 0) {
+        func_L00_00533548(buffer, byte, size);
     }
 }

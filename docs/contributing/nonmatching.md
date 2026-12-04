@@ -19,7 +19,9 @@ The same areas as `src/`, one file per function, named after it:
 
 C written against PAL under its PAL name (`src/pal/`) that stops matching goes
 to `nonmatching/pal/<area>/func_XXXXXXXX.c`, its verdict from
-`tools/check_func.py --version pal`. The tools do not count those yet.
+`tools/check_func.py --version pal`. Update PAL entries in the README by hand.
+When `tools/nonmatching.py` regenerates the index, it keeps those rows in their
+existing order after the generated rows.
 
 Each file starts with a comment saying what still differs (and the command that
 shows it, usually `tools/diff_func.py func_XXXXXXXX`), and gets a row in

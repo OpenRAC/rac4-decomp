@@ -12,7 +12,7 @@ extern s32 D_0021DE3C;
 extern s32 D_0021E894;
 extern u8 *D_00222E14;
 extern u8 *D_00222E2C;
-extern u8 *D_003660F8[10];
+#include "pal/player_slots.h"
 extern s32 D_00171250[];
 extern Slot D_00397320[];
 

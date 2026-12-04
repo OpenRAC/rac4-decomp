@@ -155,11 +155,15 @@ venv/bin/python tools/audit_pal_relocs.py func_LNN_XXXXXXXX
 ```
 
 `tools/audit_pal_relocs.py` reads the exact `src/pal/` places from the PAL map,
-resolves calls to shared functions in the caller's level, and checks calls,
+resolves mapped C callees and callback addresses in the caller's program,
+and uses the PAL catalogue for resident copies in overlays. It checks calls,
 global addresses, `$gp` accesses, literals and jump tables against the PAL
 dump. It reads PAL's `$gp` from the main ELF's `.reginfo` (PAL uses
 `0x2259FF`, versus US's `0x22597F`). It fails on a wrong target, an
 unresolved reference or a missing object.
+For PAL-native shared functions without relocations, the map also records
+each catalogue placement whose bytes exactly equal the compiled function.
+This preserves their boundaries when regenerating the catalogue.
 With no function names it checks every exact PAL-native function and requires
 the full `tools/build.sh` build. The PAL 49/49 assembly reference build does
 not compile the C sources, so it does not replace this check. Existing PAL
@@ -190,9 +194,20 @@ python3 tools/match_map.py --version us --update-native src/pal/.../SOURCE.c --c
 
 This checks every native definition in the selected files and retains unrelated
 map bytes. PAL sources on US are recorded as `other` without reading US binaries.
-US sources on PAL and moved or removed definitions require the full `--write`
-workflow. Resolve colliding names before either workflow. Regenerate both
-progress reports after either map update.
+When an existing US source owns the same name as a different PAL function,
+append `__pal` to the C symbol in `src/pal/`. Use that symbol with
+`check_func.py` and `audit_pal_relocs.py`. The PAL map records the C symbol
+and the original catalogue name separately.
+Use the existing C symbol when the PAL map identifies an exact callee.
+Use a level-qualified data name for an overlay global, or `__pal` for
+resident PAL storage that would otherwise collide with a different US object.
+If a catalogue entry includes `0xCDCDCDCD` fill after the matched final jump
+and its delay slot, the map records the compiled extent. Regenerate the affected
+catalogue from the proven extent so the report counts only the function's bytes.
+When a native source is removed because every function in it moved to the
+selected native files, pass `--allow-source-moves` to both map updates.
+US sources on PAL and other moves or removals require the full `--write`
+workflow. Regenerate both progress reports after either map update.
 
 Map searches and native code comparisons need the dumps (`tools/levels.py dump`,
 `docs/build/levels.md`). Commit the regenerated

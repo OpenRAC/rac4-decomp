@@ -1,4 +1,5 @@
 #include "common.h"
+#include "object_record_lookup.h"
 
 typedef struct Type1 {
     u8 f00[0x88];
@@ -7,7 +8,6 @@ typedef struct Type1 {
     s16 fBC;
 } Type1;
 
-extern s32 func_0046D428(s32 arg0, s32 arg1, s32 arg2);
 
 // Looks up the table entry for this object's id and dispatches to the handler stored at offset 0x88.
 s32 func_0053CC88(Type1 *arg0) {

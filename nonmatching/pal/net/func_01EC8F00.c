@@ -5,8 +5,7 @@
 /* 13/25 target words match (52.00%) under relocation-masked positional
  * comparison; 100/100 bytes. Scheduling and register placement differ.
  * The selected callee matches this declaration; an existing caller has a
- * conflicting prototype. The returned address requires a readable +12 word.
- * Verify with tools/diff_func.py --version pal func_01EC8F00. */
+ * conflicting prototype. The returned address requires a readable +12 word. */
 extern s32 func_01EA47E8(s32 *, u32);
 s32 func_01EC8F00(s32 *arg0, s32 *arg1, u32 arg2) {
     s32 var_2; s32 temp_2;

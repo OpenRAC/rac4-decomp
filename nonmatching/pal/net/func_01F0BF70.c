@@ -5,8 +5,7 @@
 /* 17/27 target words match (62.96%) under relocation-masked positional
  * comparison; 108/108 bytes. Comparison constants are scheduled differently.
  * The copy callee returns its destination pointer; the caller's return ABI
- * and this -O1 recipe remain hypotheses. Verify with
- * tools/diff_func.py --version pal func_01F0BF70. */
+ * and this -O1 recipe remain hypotheses. */
 extern s32 func_0011AB04(char *);
 extern char *func_0011A9EC(char *, char *);
 s32 func_01F0BF70(char *arg0) {

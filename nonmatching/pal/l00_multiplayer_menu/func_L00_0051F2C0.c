@@ -5,8 +5,7 @@
 /* 15/16 target positions match (93.75%) under relocation-masked positional
  * comparison; 60/64 bytes. One trailing word after return is omitted.
  * The table and callback types describe the observed accesses only; allocation,
- * indirect caller and callback ABI remain uncertain. Verify with
- * tools/diff_func.py --version pal func_L00_0051F2C0. */
+ * indirect caller and callback ABI remain uncertain. */
 typedef struct Object Object; typedef struct Table Table;
 struct Table { void *slots[4]; int (*call)(Object *, int, int, int, int, int); }; struct Object { Table *table; };
 int func_L00_0051F2C0(Object *o,int a,int b,int c,int d) { return o->table->call(o,8,a,b,c,d); }

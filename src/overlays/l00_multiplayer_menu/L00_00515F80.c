@@ -1,32 +1,15 @@
 /* cflags: @ee29 -O2 -G0 */
-#include "common.h"
-
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    u8 *f14;
-    s32 f18;
-    s32 f1C;
-} Buf;
-
-typedef struct {
-    u8 pad[0x20];
-    Buf *f20;
-    void *f24;
-} Obj;
+#include "menu_buffered_io.h"
 
 extern void func_0011A370(u8 *, u8 *, s32);
 extern void func_L00_004F7228(void *arg0);
 extern s32 func_L00_00516AB0(void *o, void *a1, s32 a2);
-extern void func_L00_00516E90(Obj *o);
+extern void func_L00_00516E90(BufferedMenuIo *o);
 
 /* buffered write of len bytes from data through o's buffer */
 s32 func_L00_00515F80(void *arg0, u8 *data, s32 len) {
-    Obj *o = arg0;
-    Buf *b;
+    BufferedMenuIo *o = arg0;
+    MenuIoBuffer *b;
     s32 total = 0;
     s32 avail;
     s32 n;

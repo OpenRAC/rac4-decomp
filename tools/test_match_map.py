@@ -26,11 +26,11 @@ UNRELATED = (b"# retain this header\r\n"
              b"# retain this footer\r\n")
 
 
-def grouped_object(second=SECOND_CODE):
+def grouped_object(second=SECOND_CODE, first_name=FIRST):
     return elf_bytes(
         [ElfSection(".text", b""), ElfSection(".text.first", FIRST_CODE),
          ElfSection(".text.second", second), ElfSection(".sdata", b"\0", flags=3)],
-        [ElfSymbol(FIRST, 2, 0, len(FIRST_CODE)), ElfSymbol(SECOND, 3, 0, len(second)),
+        [ElfSymbol(first_name, 2, 0, len(FIRST_CODE)), ElfSymbol(SECOND, 3, 0, len(second)),
          ElfSymbol("D_00200000", 4, 0, 1, symbol_type=1)],
         relocations=[(2, [(0, 7, 3)]), (3, [(4, 4, 1)])])
 
@@ -47,6 +47,7 @@ class NativeUpdateTests(unittest.TestCase):
         for version in ["us", "pal"]:
             (self.root / "config" / version).mkdir(parents=True)
             (self.root / "config" / version / "map.tsv").write_bytes(UNRELATED)
+            (self.root / "config" / version / "functions.tsv").write_text("")
         (self.root / "config/functions.tsv").write_text("")
         self.patches = [patch.object(match_map, "ROOT", str(self.root)),
                         patch.object(levels, "ROOT", str(self.root)),
@@ -79,9 +80,9 @@ class NativeUpdateTests(unittest.TestCase):
         self.map_path.write_bytes(UNRELATED)
         return relative
 
-    def update(self, sources=None):
+    def update(self, sources=None, allow_source_moves=False):
         with redirect_stdout(io.StringIO()):
-            match_map.update_native(sources or [str(self.source)])
+            match_map.update_native(sources or [str(self.source)], allow_source_moves=allow_source_moves)
 
     def test_us_and_pal_grouped_native_sources_preserve_unrelated_bytes(self):
         for native in ["us", "pal"]:
@@ -111,12 +112,124 @@ class NativeUpdateTests(unittest.TestCase):
         self.assertEqual(levels.V, "us")
         self.assertTrue(self.map_path.read_bytes().startswith(UNRELATED))
 
+    def test_pal_source_alias_keeps_the_other_us_definition_and_place(self):
+        relative = self.prepare()
+        alias = FIRST + "__pal"
+        self.source.write_text(f"void {alias}(void) {{}}\nvoid {SECOND}(void) {{}}\n")
+        self.definitions[relative] = [alias, SECOND]
+        us_source = "src/game/collision.c"
+        self.definitions[us_source] = [FIRST]
+        old_place = ("main", ".text", 0x00100080, len(FIRST_CODE))
+        previous = match_map.serialize_row(
+            (FIRST, us_source, "match", "func_00100080", "main:.text:00100080:12", 100.0))
+        self.map_path.write_bytes(UNRELATED + previous)
+        Path(match_map.object_of(relative)).write_bytes(grouped_object(first_name=alias))
+        self.update()
+        self.assertTrue(self.map_path.read_bytes().startswith(UNRELATED + previous))
+        rows = {row["name"]: row for row in match_map.read_map(self.map_path)}
+        pal_place = self.tables["pal"][FIRST][:4]
+        self.assertEqual(rows[alias]["status"], "match")
+        self.assertEqual(rows[alias]["names"], [FIRST])
+        self.assertEqual(rows[alias]["places"], [pal_place])
+        self.assertEqual(check_func.place_of(alias), pal_place)
+        self.assertEqual(check_func.place_of(FIRST), old_place)
+
+        levels.select("us")
+        self.update()
+        rows = {row["name"]: row for row in match_map.read_map()}
+        self.assertEqual(rows[alias]["status"], "other")
+        self.assertNotIn(FIRST, rows)
+
+    def test_pal_alias_scope_and_catalogue_ownership_are_checked(self):
+        relative = self.prepare()
+        for path, name, message in (
+            ("src/game/other.c", FIRST + "__pal", "outside src/pal/"),
+            ("src/pal/game/other.c", FIRST + "__pal", "multiple PAL definitions"),
+        ):
+            with self.subTest(path=path):
+                self.definitions = {relative: [FIRST, SECOND], path: [name]}
+                with self.assertRaisesRegex(ValueError, message):
+                    self.update()
+                self.assertEqual(self.map_path.read_bytes(), UNRELATED)
+
     def test_unrelocated_mutation_aborts_the_whole_update(self):
         changed = struct.pack("<I", 0x24820003) + SECOND_CODE[4:]
         self.prepare(second=changed)
         with self.assertRaisesRegex(ValueError, "bytes or object definition differ"):
             self.update()
         self.assertEqual(self.map_path.read_bytes(), UNRELATED)
+
+    def test_linker_fill_after_delay_slot_records_compiled_extent(self):
+        self.prepare()
+        place = self.tables["pal"][SECOND][:4]
+        padded = SECOND_CODE + b"\xCD" * 4
+        extent = (*place[:3], len(padded))
+        self.tables["pal"][SECOND] = (*extent, ".text")
+        self.discs["pal"][extent] = padded
+        self.update()
+        rows = {row["name"]: row for row in match_map.read_map(self.map_path)}
+        self.assertEqual(rows[SECOND]["status"], "match")
+        self.assertEqual(rows[SECOND]["places"], [place])
+        self.assertEqual(check_func.verdict(SECOND_CODE, {}, 0, padded, False), "MATCH")
+
+    def test_fill_cannot_replace_a_delay_slot_or_follow_live_code(self):
+        for code, suffix in (
+            (SECOND_CODE[:-4], b"\xCD" * 4),
+            (SECOND_CODE[:-8] + struct.pack("<II", 0x24820002, 0), b"\xCD" * 4),
+            (SECOND_CODE, struct.pack("<II", 0x24820002, 0xCDCDCDCD)),
+        ):
+            with self.subTest(code=code, suffix=suffix):
+                self.assertEqual(check_func.without_trailing_fill(code + suffix, len(code)),
+                                 code + suffix)
+
+    def test_complete_native_source_move_requires_opt_in_and_removed_source(self):
+        relative = self.prepare()
+        old_path = "src/pal/game/old.c"
+        previous = match_map.serialize_row(
+            (FIRST, old_path, "match", FIRST, "main:.text:00100000:12", 100.0)
+        )
+        self.map_path.write_bytes(UNRELATED + previous)
+        with self.assertRaisesRegex(ValueError, "belongs to another source"):
+            self.update()
+        old_source = self.root / old_path
+        old_source.touch()
+        with self.assertRaisesRegex(ValueError, "belongs to another source"):
+            self.update(allow_source_moves=True)
+        old_source.unlink()
+        self.assertEqual(self.map_path.read_bytes(), UNRELATED + previous)
+        missing = match_map.serialize_row(
+            ("func_00100080", old_path, "match", "func_00100080", "main:.text:00100080:12", 100.0)
+        )
+        self.map_path.write_bytes(UNRELATED + previous + missing)
+        with self.assertRaisesRegex(ValueError, "removed or moved existing definition"):
+            self.update(allow_source_moves=True)
+        self.assertEqual(self.map_path.read_bytes(), UNRELATED + previous + missing)
+        self.map_path.write_bytes(UNRELATED + previous)
+        self.update(allow_source_moves=True)
+        rows = {row["name"]: row for row in match_map.read_map(self.map_path)}
+        self.assertEqual(rows[FIRST]["file"], relative)
+        self.assertEqual(rows[FIRST]["status"], "match")
+        self.assertTrue(self.map_path.read_bytes().startswith(UNRELATED))
+
+    def test_shared_pal_row_only_adds_raw_matches_without_relocations(self):
+        relative = self.prepare()
+        primary = ("level_01", ".text", 0x00100000, len(FIRST_CODE))
+        identical = ("level_02", ".text", 0x00200000, len(FIRST_CODE))
+        different = ("level_03", ".text", 0x00300000, len(FIRST_CODE))
+        self.tables["pal"][FIRST] = (*primary, "shared")
+        self.discs["pal"].update({primary: FIRST_CODE, identical: FIRST_CODE,
+                                  different: FIRST_CODE[:-1] + b"\x01"})
+        catalogue = self.root / "config/pal/functions.tsv"
+        catalogue.write_text(
+            f"{FIRST}\tshared\t12\t-\t0\t3\t01:00100000,02:00200000,03:00300000\n"
+        )
+        shared = match_map.native_shared_places()[FIRST]
+        for masks, expected in (({}, [primary, identical]), ({0: 0xFFFF}, [primary])):
+            with self.subTest(masks=masks):
+                row = match_map.native_row(FIRST, relative, {FIRST: (FIRST_CODE, masks)},
+                                           self.tables["pal"], shared)
+                self.assertEqual(row[2], "match")
+                self.assertEqual(row[4], ",".join("%s:%s:%08X:%d" % place for place in expected))
 
     def test_invalid_admissions_preserve_the_baseline(self):
         cases = ["collision", "duplicate", "removed", "moved", "catalogue", "object", "alias", "outside"]
@@ -163,7 +276,7 @@ class NativeUpdateTests(unittest.TestCase):
                 self.assertRaises(SystemExit) as error:
             match_map.main()
         self.assertEqual(error.exception.code, 0)
-        update.assert_called_once_with(["source.c"])
+        update.assert_called_once_with(["source.c"], allow_source_moves=False)
         check.assert_called_once_with()
 
 

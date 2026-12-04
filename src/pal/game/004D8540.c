@@ -1,4 +1,5 @@
 #include "common.h"
+#include "object_record_lookup.h"
 typedef struct {
     s32 phase, flags;
 } State;
@@ -10,7 +11,6 @@ extern s32 D_0021FCBC;
 extern s32 func_00506BB8(void);
 extern void func_0045E6A0(void), func_00502520(void *), func_004D8650(void), func_004D8AD8(void), func_004D8808(void);
 extern s32 func_004A2468(void *);
-extern const Hook *func_0046DD08(s32, s32, s32);
 
 void func_004D8540(void *object)
 {
@@ -35,7 +35,7 @@ void func_004D8540(void *object)
     if (state->flags & 2)
         func_004D8808();
     if (phase == 0) {
-        hook = func_0046DD08(0x26CA, 0, 4);
+        hook = func_0046D428(0x26CA, 0, 4);
         if (hook && hook->callback)
             hook->callback(D_0021FCBC);
     }

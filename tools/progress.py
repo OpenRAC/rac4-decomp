@@ -136,7 +136,8 @@ def state():
             if r["status"] == "match":
                 done.add(name)
                 files.setdefault(name, r["file"])
-                pal_of_us[r["name"]] = name
+                if not r["file"].startswith("src/pal/"):
+                    pal_of_us[r["name"]] = name
             elif r["status"] == "near":
                 fuzzy[name] = max(fuzzy[name], r["closeness"])
     # libgcc and libm on PAL: the places of the US functions there

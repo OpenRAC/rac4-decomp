@@ -1,6 +1,7 @@
 #include "common.h"
 #include "pal/global_002234A4.h"
 #include "pal/profile_001721E0.h"
+#include "pal/l00_request_header.h"
 
 typedef struct Ctx {
     u8 x0;
@@ -22,7 +23,6 @@ typedef struct Req {
     s32 x28;
 } Req;
 
-extern u16 D_002218C8[];
 extern u8 D_0015D110[];
 
 char *func_0011A9EC(void *, void *);
@@ -44,7 +44,7 @@ u8 *func_L00_00774AA0(u8 *arg0, s32 arg1, s32 *out) {
 
     c = D_002234A4;
     *(s32 *)(arg0 + 0x1B00) = 0;
-    r.x0 = D_002218C8[0];
+    r.x0 = D_L00_002218C8[0];
     func_0011A9EC(r.x15, c->x64);
     r.x28 = arg1;
     arg0[0x20] = 1;

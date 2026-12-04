@@ -1,4 +1,4 @@
-#include "common.h"
+#include "request_status.h"
 #include "pal/global_002234A4.h"
 #include "pal/profile_001721E0.h"
 
@@ -22,15 +22,13 @@ typedef struct Req {
     s32 x28;
 } Req;
 
-extern u16 D_002218A0[];
+#include "pal/l00_request_template.h"
 extern u8 D_0015D048[];
 
 void func_0011A9EC(void *, void *);
 s32 func_0012E370(void);
 long func_0012FEB0(s32, long);
 s32 func_01ED5098(void *, void *, s32);
-void func_0015B558(s32);
-s32 func_0015B568(void);
 void func_0015A080(void);
 s32 func_L00_00779A28(Ctx *c, s32 a);
 s32 func_L00_007704F8(u8 *p, s32 a, s32 b);
@@ -46,17 +44,17 @@ s32 func_L00_0076DD30(u8 *arg0, s32 arg1) {
 
     c = D_002234A4;
     name = c->x64;
-    r.x0 = D_002218A0[0];
+    r.x0 = D_L00_002218A0[0];
     func_0011A9EC(r.x15, name);
     r.x28 = arg1;
     arg0[0xA0] = 1;
     c->x0 = 1;
     c->x8 = func_0012FEB0(func_0012E370(), 0x24000);
-    func_0015B558(func_01ED5098(&r, D_0015D048, 0));
+    func_0015B548(func_01ED5098(&r, D_0015D048, 0));
     g = (u8 *)&D_001721E0;
     ok = 1;
     while (arg0[0xA0] != 0) {
-        if (func_0015B568() != 0 || *(s32 *)(g + 0x2C4) != 0) {
+        if (func_0015B558() != 0 || *(s32 *)(g + 0x2C4) != 0) {
             c->x10 = 0x22;
             if (c->x14 == 0) {
                 c->x14 = 0x22;

@@ -1,10 +1,10 @@
 /* cflags: -O2 -G8 */
 #include "common.h"
+#include "pal/l01_callback_head.h"
 typedef int s128 __attribute__((mode(TI)));
 extern void func_0046C6B0(void *);
 extern void func_00449A28(void *, void (*)(), void *);
 extern void func_L01_00501590();
-extern int D_00222B9C;
 void func_L01_00501440(void *arg0) {
     void *p = *(void **)((char *)arg0 + 0xAC);
     void *q = *(void **)((char *)p + 4);

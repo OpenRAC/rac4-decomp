@@ -1,21 +1,9 @@
-#include "common.h"
+#include "dreadzone_station_target.h"
 
-typedef struct {
-    u8 pad[0x50];
-    f32 value;
-} LevelData;
-
-typedef struct {
-    u8 pad_00[0x20];
-    u8 mode;
-    u8 pad_21[0xAC - 0x21];
-    LevelData *data;
-} LevelObject;
-
-s32 func_L01_004E4E50(LevelObject *object)
+s32 func_L01_004E4E50(DreadzoneTarget *object)
 {
     u8 mode = object->mode;
-    LevelData *data = object->data;
+    DreadzoneTargetVars *data = object->data;
     s32 result = 0;
 
     if (mode == 3) {

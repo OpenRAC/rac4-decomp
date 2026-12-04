@@ -5,8 +5,7 @@
 /* 15/26 target positions match (57.69%) under relocation-masked positional
  * comparison; 104/104 bytes. Branch and register scheduling differ. A prior
  * candidate used an unsequenced pointer assignment and was corrected here.
- * Pointee alignment, extents and return usage remain unproved. Verify with
- * tools/diff_func.py --version pal func_L01_0045C538. */
+ * Pointee alignment, extents and return usage remain unproved. */
 typedef s32 M2C_UNK; typedef s8 M2C_UNK8; typedef s16 M2C_UNK16;
 typedef s32 M2C_UNK32; typedef s64 M2C_UNK64;
 typedef int solver_s128 __attribute__((mode(TI)));
