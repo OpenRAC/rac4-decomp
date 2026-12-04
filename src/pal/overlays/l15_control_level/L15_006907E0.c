@@ -1,0 +1,125 @@
+#include "common.h"
+
+typedef struct {
+    u8 pad0[0xFA];
+    u8 xFA[10];
+    u8 x104[10];
+    u8 pad10E[0x1A9 - 0x10E];
+    u8 x1A9;
+} Net;
+
+typedef struct {
+    u8 pad0[0x19];
+    u8 x19;
+    u8 x1A;
+    u8 pad1B[0x1D - 0x1B];
+    u8 x1D;
+    u8 pad1E[0x22 - 0x1E];
+    s8 x22;
+    u8 pad23[0x32 - 0x23];
+    s8 x32;
+} Opts;
+
+typedef struct {
+    s32 x0;
+    s32 x4;
+    u8 pad8[0x4CC - 0x8];
+    f32 x4CC[10];
+} Score;
+
+typedef struct {
+    u8 b;
+    u8 pad1[15];
+} Cell;
+
+typedef struct {
+    Cell e[10];
+    u8 x[10];
+} Grid;
+
+typedef struct {
+    u8 pad0[0x2F14];
+    s32 x2F14;
+} Pl;
+
+extern Net *D_0021E070;
+extern Opts *D_0021E078;
+extern Score D_0038B600;
+extern s32 D_001723F8[];
+extern Grid D_001729E3;
+extern Pl *D_00362C38[];
+extern u8 D_0038BC4C[];
+
+extern void func_L00_0065BB60(s32);
+extern void func_L00_0065BA78(s32, s32);
+extern s32 func_00548108(s32);
+extern s32 func_00513820(Pl *);
+
+void func_L15_006907E0(void) {
+    s32 mode = D_0021E070->x1A9;
+    Opts *o;
+    s32 i, j, n, next;
+    s32 b, c, cj, cnext, d, e;
+    f32 sum;
+    s32 total;
+
+    if (D_0038B600.x0 == -1) {
+        func_L00_0065BB60(-1);
+    } else {
+        n = D_0038B600.x0 - (D_001723F8[0] - D_0038B600.x4);
+        if (n < 0) {
+            n = 0;
+        }
+        func_L00_0065BB60(n);
+    }
+    o = D_0021E078;
+    if (o->x1D != 0 || mode == 3) {
+        if (o->x22 != 0) {
+            Grid *g = &D_001729E3;
+            for (i = 0; i < 10; i = next) {
+                j = 0;
+                sum = 0.0f;
+                next = i + 1;
+                for (; j < 10; j++) {
+                    if ((D_0021E070->x104[j] != 0xFF && D_0021E070->xFA[j] == i) ||
+                        (g->e[j].b != 0 && D_001729E3.x[j] == i)) {
+                        sum += D_0038B600.x4CC[j];
+                    }
+                }
+                func_L00_0065BA78(i, (s32)sum);
+            }
+        } else {
+            for (b = 0; b < 10; b++) {
+                if (D_0021E070->x104[b] != 0xFF && D_00362C38[b] != NULL) {
+                    func_L00_0065BA78(D_00362C38[b]->x2F14, (s32)D_0038B600.x4CC[b]);
+                }
+            }
+        }
+    } else if (o->x19 != 0 || mode == 2 || mode == 4) {
+        if (D_0021E078->x22 != 0 && D_0021E078->x32 == 0) {
+            Grid *g2 = &D_001729E3;
+            for (c = 0; c < 10; c = cnext) {
+                total = 0;
+                cj = 0;
+                cnext = c + 1;
+                for (; cj < 10; cj++) {
+                    if ((D_0021E070->x104[cj] != 0xFF && D_0021E070->xFA[cj] == c) ||
+                        (g2->e[cj].b != 0 && D_001729E3.x[cj] == c)) {
+                        total += func_00548108(cj);
+                    }
+                }
+                func_L00_0065BA78(c, total);
+            }
+        } else {
+            for (d = 0; d < 10; d++) {
+                if (D_0021E070->x104[d] != 0xFF && D_00362C38[d] != NULL) {
+                    func_L00_0065BA78(func_00513820(D_00362C38[d]), func_00548108(d));
+                }
+            }
+        }
+    } else if (o->x1A != 0 || mode == 1) {
+        for (e = 0; e < 10; e++) {
+            func_L00_0065BA78(e, D_0038BC4C[e]);
+        }
+    }
+}

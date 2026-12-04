@@ -1,0 +1,49 @@
+#include "common.h"
+
+typedef struct {
+    u8 *data;
+    u8 pad4[0xC];
+    s16 count;
+    u8 pad12[2];
+    u8 f14;
+} Emitter;
+
+typedef struct {
+    u8 pad0[0x10];
+    s32 x;
+    s32 y;
+} Bounds;
+
+extern Bounds D_001D3FC0;
+
+extern void func_004EF3B8(void *, s32, s32, s32);
+extern void func_004EF438(void *, s16, s32, s32, f32, f32);
+extern void func_004EF4F0(void *, s32, s32, s32, f32, f32, f32);
+extern void func_004EF608(Emitter *, u32, s32);
+
+void func_004EF280(Emitter *e, s32 ix, s32 iy, f32 first, f32 second, f32 third, u32 color, f32 time)
+{
+    s32 frame;
+    s32 n;
+    u8 *p;
+    f32 frac;
+
+    if ((color >> 24) == 0) return;
+    second *= 1.0769231f;
+    frame = (s32)time;
+    n = e->count;
+    frac = time - (f32)frame;
+    ix = (ix << 4) + D_001D3FC0.x;
+    iy = (iy << 4) + D_001D3FC0.y;
+    p = e->data + frame * (n << 2);
+    if (frac < 0.001f) {
+        if (first == 1.0f && second == 1.0f) {
+            func_004EF3B8(p, n, ix, iy);
+        } else {
+            func_004EF438(p, e->count, ix, iy, first, second);
+        }
+    } else {
+        func_004EF4F0(p, n, ix, iy, first, second, frac);
+    }
+    func_004EF608(e, color, e->f14);
+}

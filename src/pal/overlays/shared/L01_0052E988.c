@@ -1,0 +1,64 @@
+#include "common.h"
+
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    u8 f10;
+    u8 f11;
+    u8 pad12[2];
+    f32 f14;
+    s32 f18;
+} Type1;
+
+typedef struct {
+    u8 pad0[0x20];
+    s32 f20;
+    u8 pad24[8];
+    s32 f2C;
+    u8 f30;
+    u8 f31;
+    u8 f32;
+} Type2;
+
+extern void func_L01_0052F250(void);
+extern void func_L00_00599F58(void);
+extern void func_L00_00597830(s32, s32, s32, s32, s32, s32, s32);
+extern void func_L00_00597EF8(s32, s32, s32, s32);
+extern Type1 D_0022FFA0[];
+extern Type2 D_003B3A80[];
+extern s16 D_001DFCCA[];
+s32 D_0021E294 = 0;
+s32 D_0021E2F4 = 0;
+
+void func_L01_0052E988(void) {
+    D_0022FFA0[0].f0 = 0;
+    D_0022FFA0[0].f4 = 0;
+    D_0022FFA0[0].f8 = 0;
+    D_0022FFA0[0].fC = 0;
+    D_0022FFA0[0].f10 = 0;
+    D_0022FFA0[0].f11 = 0;
+    D_0022FFA0[0].f14 = 1.0f;
+    D_0022FFA0[0].f18 = 1;
+    D_003B3A80[0].f20 = D_0021E294;
+    D_003B3A80[0].f2C = 1;
+    if (D_0021E2F4 != 0) {
+        D_003B3A80[0].f30 = 9;
+        D_003B3A80[0].f31 = 1;
+        D_003B3A80[0].f32 = 1;
+    } else {
+        D_003B3A80[0].f30 = 0;
+        D_003B3A80[0].f31 = 0;
+        D_003B3A80[0].f32 = 0;
+    }
+    func_L01_0052F250();
+    if (D_001DFCCA[0] != 0) {
+        func_L00_00599F58();
+    }
+    if (D_0022FFA0[0].f0 != 0) {
+        func_L00_00597830(D_0022FFA0[0].f0, D_0022FFA0[0].f8, D_0022FFA0[0].fC, D_0022FFA0[0].f10, 0, 1, 0);
+    } else if (D_0022FFA0[0].f4 != 0) {
+        func_L00_00597EF8(D_0022FFA0[0].f4, D_0022FFA0[0].f8, D_0022FFA0[0].fC, D_0022FFA0[0].f10);
+    }
+}
