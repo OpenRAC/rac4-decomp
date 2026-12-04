@@ -50,7 +50,7 @@ int func_L00_00713B40(int a0, unsigned char *a1) {
      } else {
       int x = func_0045E850(0x33F0);
       int y = func_0045E850(0x3401);
-      func_L00_0071D890(0.6f,ctx,x,y,4,func_L00_0071DD50,0,0);
+      func_L00_0071D890(ctx,x,y,4,func_L00_0071DD50,0,0.6f,0);
       func_L00_00713698(1);
      }
     }

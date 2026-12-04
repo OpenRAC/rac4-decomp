@@ -50,7 +50,7 @@ int func_L00_00713CB0(int a0, unsigned char *a1) {
       {
        int x = func_0045E850(0x2ED6);
        int y = func_0045E850(0x3400);
-       if (func_L00_0071D890(0.6f, ctx, x, y, 0x18, func_L00_0071DD50, 0, 0) == 0x10) {
+       if (func_L00_0071D890(ctx, x, y, 0x18, func_L00_0071DD50, 0, 0.6f, 0) == 0x10) {
         result = 1;
         retry = 0;
        }
