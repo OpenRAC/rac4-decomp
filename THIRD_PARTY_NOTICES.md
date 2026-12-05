@@ -91,6 +91,11 @@ The C of 5 functions (`src/core/00155908.c`, `src/game/0046D6A8.c`, `src/game/00
 request #43 (Shaar-games), and was then checked against this game's SCUS_974.65 bytes. Each file says so in its first-line
 comment.
 
+Additional NTSC-U matches cite their donor function and file in the source.
+They use public [rac3-decomp](https://github.com/OpenRAC/rac3-decomp/tree/5ba01ef347dc45bc973e5e06170416cf52729c35)
+sources as references. Their compiled instructions and relocation targets were
+checked against the RAC4 NTSC-U retail program.
+
 ## PAL engine-family reference reconstructions
 
 The PAL functions listed in [`config/pal/crossgame_sources.tsv`](config/pal/crossgame_sources.tsv)
