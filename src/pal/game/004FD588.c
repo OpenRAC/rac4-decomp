@@ -1,0 +1,46 @@
+#include "common.h"
+
+typedef struct Mission {
+    u8 pad0[0xA];
+    u8 count;
+    u8 padB;
+} Mission;
+
+typedef struct Progress {
+    Mission missions[64];
+    u8 flags;
+    u8 pad301[3];
+} Progress;
+
+extern Progress D_001F8878[];
+extern s32 func_0054C070(s32, s32);
+extern u8 *func_0054BF00(s32);
+
+// Adds up the counts of the missions the player has started in levels 1 to 15, skipping
+// missions whose record has a non-zero word at +0x18 and the first nine missions of levels
+// 1 and 0x15. The sum goes through a temporary; retail keeps the count as the first operand.
+s32 func_004FD588(void) {
+    s32 lvl;
+    s32 m;
+    s32 total;
+
+    total = 0;
+    for (lvl = 1; lvl < 16; lvl++) {
+        for (m = 0; m < 64; m++) {
+            if ((D_001F8878[(lvl - 1) % 20].missions + m)->count - 1 < 0) {
+                continue;
+            }
+            if (*(s32 *)(func_0054BF00(func_0054C070(lvl, m)) + 0x18) != 0) {
+                continue;
+            }
+            if ((lvl == 1 || lvl == 0x15) && m < 9) {
+                continue;
+            }
+            {
+                s32 t = (D_001F8878[(lvl - 1) % 20].missions + m)->count + total;
+                total = t;
+            }
+        }
+    }
+    return total;
+}
