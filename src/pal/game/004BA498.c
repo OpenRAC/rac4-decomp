@@ -1,12 +1,10 @@
-#include "common.h"
+#include "pal/menu_context.h"
 
 typedef struct {
     f32 x;
     f32 y;
 } Position;
 extern const Position D_003D1E70[];
-extern s32 D_002218B0;
-extern s32 func_004A2798(s32 *, s32);
 extern s32 func_004A1720(s32);
 extern s32 func_005052D0(s32, f32, f32);
 extern s32 func_00506978(s32, f32, f32);
@@ -22,7 +20,7 @@ void func_004BA498(void)
     const Position *position = D_003D1E70;
 
     for (i = 0; i < 13; i++, position++) {
-        s32 handle = func_004A2798(&D_002218B0, i + 0xB4);
+        s32 handle = func_004A1A60(&D_002218B0__pal, i + 0xB4);
 
         func_004A1720(handle);
         func_005052D0(handle, position->x, position->y);
@@ -31,6 +29,6 @@ void func_004BA498(void)
         func_00506000(handle, 1);
         func_00505F00(handle, 1 + (i <= 4), 3);
         func_005063C0(handle, 0x80D0D0D0);
-        func_00506E68(D_002218B0, handle);
+        func_00506E68(D_002218B0__pal, handle);
     }
 }

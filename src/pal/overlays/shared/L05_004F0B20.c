@@ -1,3 +1,4 @@
+#include "pal/moby_hit_lookup.h"
 #include "common.h"
 
 typedef struct {
@@ -9,13 +10,12 @@ extern Target D_0023F400[];
 
 extern void func_00477AD0(u8 *, u8 *);
 extern s32 func_00453D20(s16 *);
-extern u8 *func_004756A8(u8 *, s32, s32);
 extern void func_004778A8(u8 *, s32, s32, s32);
 extern void func_004E2EF0(s32, s32, u8 *);
 extern void func_00474368(u8 *, s32, s32);
 
 // Per-frame update of a target that can be hit: when the moby in slot +0x2C of D_0023F400 is
-// this one and func_004756A8 reports a hit (and the cooldown at vars+0x7A is over), it restarts the
+// this one and func_004756A8__pal reports a hit (and the cooldown at vars+0x7A is over), it restarts the
 // cooldown at 8 frames, takes the hit's +0x2C (as a whole number) from the health at vars+0x50 and
 // plays its reactions. When the health reaches 0 it goes to state 5. Returns 0.
 s32 func_L05_004F0B20(u8 *moby) {
@@ -28,7 +28,7 @@ s32 func_L05_004F0B20(u8 *moby) {
     if (moby[0x2C] == 0xFF || (&D_0023F400[0] + moby[0x2C])->moby != moby) {
         hit = NULL;
     } else {
-        hit = func_004756A8(moby, 0x1800, 0);
+        hit = func_004756A8__pal(moby, 0x1800, 0);
     }
     if (hit != NULL && *(s16 *)(vars + 0x7A) == 0) {
         dmg = *(f32 *)(hit + 0x2C);

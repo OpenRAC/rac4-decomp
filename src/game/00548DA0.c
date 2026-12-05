@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Bit 7 of the byte 0xA30 of slot a1, clamped to 0..0x1F. */
-u64 func_00548DA0(u8 *a0, s32 a1) {
+s32 func_00548DA0(u8 *a0, s32 a1) {
     s32 *index;
     u64 value;
 
@@ -12,5 +12,5 @@ u64 func_00548DA0(u8 *a0, s32 a1) {
         a1 = 0;
     }
     value = *(u8 *)(a0 + *index * 0x44 + 0xA30);
-    return (value ^ 0x80) >> 7;
+    return (u8)((value ^ 0x80) >> 7);
 }

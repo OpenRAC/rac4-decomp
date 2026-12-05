@@ -1,18 +1,12 @@
-/* Not matching yet: PAL WIP; level_00 .text 0x004F8B98, 24B. Not part of the build. */
-/*
- * Defined full64 projection/indexing retained, but signed projection and shift/mask/control
- * scheduling differ from native. No result-type or register forcing is included.
- * No match, masked-score, source-ABI or binding approval is implied.
- * Retained source SHA256: f61d8015f8ea2943fb10a8e118bb1e1f2f70c8964c14ae802d44c50c89faaa35
- * Reproduce when separately authorized: python3 tools/check_func.py --version pal
- *   func_L00_004F8B98 nonmatching/pal/l00_multiplayer_menu/func_L00_004F8B98.c --diff
+/* cflags: @ee32-040921 -O2 -G0 */
+/* PAL SCES_532.85 near miss.
+ * BYTES 2/24 (2 words differ). The right key uses t7 instead of v1. The signed result conversion is in the return delay slot.
+ * Compares 64-bit keys by returning the signed low word of their difference. No relocations.
+ * Run python3 tools/check_func.py --version pal func_L00_004F8B98 nonmatching/pal/l00_multiplayer_menu/func_L00_004F8B98.c --diff.
  */
 #include "common.h"
 
-/* Returns the sign-extended low word of a modulo-64 difference. */
-s64 func_L00_004F8B98(s64 *arg0, s64 *arg1) {
-    u64 leftBits = *(u64 *)arg0;
-    u64 rightBits = *(u64 *)arg1;
-
-    return (s64)(s32)(u32)(leftBits - rightBits);
+s32 func_L00_004F8B98(const u64 *left, const u64 *right)
+{
+    return (s32)(*left - *right);
 }

@@ -111,6 +111,7 @@ def load_tables():
 
 
 class Checker:
+    named_address = staticmethod(name_addr)
     def __init__(self):
         self.sizes, self.ovl, self.ovl_dirs, self.alias, self.lib_syms = load_tables()
         with open(ROOT / "baserom" / "SCUS_974.65.elf", "rb") as f:
@@ -170,6 +171,10 @@ class Checker:
             return None
         return "unique" if ca[d] == 1 and cb[d] == 1 else "twin"
 
+    def mapped_callee_addresses(self, name, lvl):
+        """Exact mapped addresses usable when a relocation takes a function's address."""
+        return ()
+
     def place(self, name):
         """(retail address, retail sections) of a function name, or None."""
         if name in self.ovl:
@@ -213,7 +218,7 @@ class Checker:
         defined = {}
         for s in syms:
             if isinstance(s["st_shndx"], int) and s["st_info"]["type"] in ("STT_OBJECT", "STT_NOTYPE"):
-                a = name_addr(s.name)
+                a = self.named_address(s.name)
                 if a is not None:
                     defined.setdefault(s["st_shndx"], []).append((s["st_value"], s["st_size"], a))
         inferred = {}  # section index -> {implied base: [where]}
@@ -224,7 +229,8 @@ class Checker:
         def resolve(sym, off):
             """address of sym + off, or ('infer', section index, offset), or None"""
             shn = sym["st_shndx"]
-            if sym["st_info"]["type"] == "STT_SECTION" or (isinstance(shn, int) and NAME.fullmatch(sym.name) is None):
+            a = self.named_address(sym.name)
+            if sym["st_info"]["type"] == "STT_SECTION" or (isinstance(shn, int) and a is None):
                 base = 0 if sym["st_info"]["type"] == "STT_SECTION" else sym["st_value"]
                 if not isinstance(shn, int):
                     return None
@@ -237,7 +243,6 @@ class Checker:
                     d = max(cands, key=lambda d: d[0])
                     return d[2] + o - d[0]
                 return ("infer", shn, o)
-            a = name_addr(sym.name)
             if a is None:
                 a = self.lib_syms.get(sym.name)
             return None if a is None else a + off
@@ -300,7 +305,11 @@ class Checker:
                     hi_used[h] = True
                     a = ((our_word(section_index, h) & 0xFFFF) << 16) + sext16(w & 0xFFFF)
                     ret = ((((retail_word(f, h) & 0xFFFF) << 16) + sext16(rw & 0xFFFF)) & 0xFFFFFFFF)
-                    report(f, off, "HI16/LO16", sym, resolve(sym, a), ret)
+                    ours = resolve(sym, a)
+                    if (ours != ret and a == 0 and sym.name.startswith("func_")
+                            and ret in self.mapped_callee_addresses(sym.name, f[6])):
+                        ours = ret
+                    report(f, off, "HI16/LO16", sym, ours, ret)
                 elif typ == R_GPREL16:
                     a = sext16(w & 0xFFFF) + (gp0 if isinstance(sym["st_shndx"], int) else 0)
                     report(f, off, "GPREL16", sym, resolve(sym, a), (gp + sext16(rw & 0xFFFF)) & 0xFFFFFFFF)

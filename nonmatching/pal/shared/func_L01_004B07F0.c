@@ -1,36 +1,39 @@
-/* Not matching yet: PAL SCES_532.85, SIZE ours 104 / disc 116. Not part of the build.
- * Retained C78 WIP from the unchanged default PAL pipeline, no extra flags.
- * Unconditional threshold input/FP work and the late conditional owner+A8 read
- * were recovered. The first 60 real-bound bytes equal native; this prefix is
- * diagnostic only. The native pre-DIV NOP is absent and the actual two-return,
- * direct SLT tail differs from native selected 0/1 with a shared return.
- * Existing s32(void*) and signed field roles/defined EE32 word-address arithmetic
- * are retained, without new bounds, extent, nonnull, nonalias or FP-domain promises.
- * Existing D_0021DFEC binds resident MAIN.core.lit 0x0021DFEC by the actual HI/LO
- * pair; no GPREL16 or allocated nontext data. No helper calls or target writes.
- * Getter address-only scalar markers remain inherited source-linkage debt; this
- * is not a complete table/extent/initializer or whole-C-program consistency proof.
- * Exceptional signed conversion/FCSR qualifications remain open as documented;
- * no exact, semantic, whole-link or all-carrier certificate or profile transfer.
- * Input equals actual CompiledSource; the exact input bytes follow this header.
- * Reproduce: python3 tools/check_func.py --version pal func_L01_004B07F0 nonmatching/pal/shared/func_L01_004B07F0.c --diff
+/* cflags: -mno-split-addresses */
+/* PAL SCES_532.85 near miss.
+ * SIZE ours 112 / disc 116. The only missing instruction is a NOP before div.s in all seven PAL placements.
+ * Uses the difficulty-indexed percentage and scale to calculate the threshold, then tests that the pending
+ * count is nonpositive and the main count is below it. Removing only the retail NOP at +0x3C for diagnosis
+ * matches every remaining word. All seven data relocations match the PAL D_0021DF64 binding to 0021DFEC.
+ * Run python3 tools/check_func.py --version pal func_L01_004B07F0
+ * nonmatching/pal/shared/func_L01_004B07F0.c --diff.
  */
 #include "common.h"
 
-extern s32 D_0021DFEC;
+typedef struct {
+    u8 pad00[0x8C];
+    s32 percentage[5];
+    s32 scale;
+    u8 padA4[4];
+    s32 count;
+    s32 pending;
+} ThresholdState;
 
-s32 func_L01_004B07F0(void *originalObject)
+typedef struct {
+    u8 pad00[0xAC];
+    ThresholdState *state;
+} ThresholdObject;
+
+extern s32 D_0021DF64;
+
+/* Test whether the object's count is below the scaled difficulty threshold. */
+s32 func_L01_004B07F0(ThresholdObject *object)
 {
-    s32 index = D_0021DFEC;
-    u8 *owner = *(u8 **)((u8 *)originalObject + 0xAC);
-    u32 selectedAddress = (u32)owner + ((u32)index << 2) + 0x8CU;
-    f32 first = (f32)*(s32 *)(owner + 0xA0);
-    f32 second = (f32)*(s32 *)selectedAddress;
-    s32 status = *(s32 *)(owner + 0xAC);
-    s32 threshold = (s32)(((first * second) / 100.0f) + 0.5f);
-
-    if (status > 0) {
-        return 0;
+    ThresholdState *state = object->state;
+    s32 limit = (s32)((f32)state->scale * (f32)state->percentage[D_0021DF64] / 100.0f + 0.5f);
+    if (state->pending <= 0) {
+        if (state->count < limit) {
+            return 1;
+        }
     }
-    return *(s32 *)(owner + 0xA8) < threshold;
+    return 0;
 }

@@ -2,7 +2,7 @@
 
 extern s32 D_0021EE54;
 extern s8 *D_0021E078;
-extern u8 *D_0021E070;
+extern u8 *D_L00_0021E070;
 extern s32 D_0021DE98;
 extern s32 func_00527FB8(s32, s32);
 extern void func_00528118(s32, s32);
@@ -37,7 +37,7 @@ void func_00526EA8(s32 a0)
     counter = D_0021DE98;
     if (counter % 10 < 6) {
         if (func_00527FB8(a0, 5) == 0) {
-            if (D_0021E070[0x1A9] != 2) {
+            if (D_L00_0021E070[0x1A9] != 2) {
                 func_00528118(a0, 5);
                 return;
             }
@@ -49,7 +49,7 @@ void func_00526EA8(s32 a0)
     if (func_00527FB8(a0, 0x14) != 0) {
         return;
     }
-    if (D_0021E070[0x1A9] != 2) {
+    if (D_L00_0021E070[0x1A9] != 2) {
         func_00528118(a0, 0x14);
     }
 }

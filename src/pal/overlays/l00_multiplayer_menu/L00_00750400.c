@@ -1,0 +1,75 @@
+#include "pal/multiplayer_menu_items.h"
+
+typedef struct {
+    PalMultiplayerMenu base;
+    u8 pad244[0x270 - 0x244];
+    s32 previous_selection;
+    u8 pad274[0x6E4 - 0x274];
+    s32 count;
+} Screen;
+
+extern s32 func_L00_007697C0(s32);
+
+/* Move between the list and the previous selection or wrap the list cursor. */
+s32 func_L00_00750400(Screen *screen, s32 action)
+{
+    PalMenuItem **entries;
+    u8 *entry_bytes;
+    PalMenuItem **slot;
+    PalMenuItem *entry;
+    s32 index;
+    s32 position;
+    u32 selected;
+
+    if ((u32)action - 3 < 2) {
+        if (screen->base.f230 == 12) {
+            func_L00_007697C0(0x77);
+            func_L00_0071F750(&screen->base, screen->previous_selection, 0);
+            entry = screen->base.fB0[12];
+            entry->f58->f20(entry, 2, 0);
+            return 1;
+        }
+        if (screen->count > 0) {
+            func_L00_007697C0(0x76);
+            entry = screen->base.fB0[12];
+            entry->f58->f20(entry, 4, 0);
+            func_L00_0071F750(&screen->base, 12, 0);
+            return 1;
+        }
+    }
+
+    if (screen->base.f230 != 12)
+        goto unhandled;
+
+    if (action == 1) {
+        entry = screen->base.fB0[12];
+        entries = screen->base.fB0;
+        if (palMenuListMethods(entry)->getValue(entry) == 0) {
+            func_L00_007697C0(0x79);
+            selected = screen->base.f230;
+            index = screen->count;
+            slot = entries + selected;
+            --index;
+            goto select;
+        }
+    }
+    if (action != 2)
+        goto unhandled;
+    entries = screen->base.fB0;
+    entry_bytes = (u8 *)&screen->base.fB0;
+    entry = *(PalMenuItem **)(entry_bytes + ((u32)screen->base.f230 << 2));
+    position = palMenuListMethods(entry)->getValue(entry);
+    entry = *(PalMenuItem **)(entry_bytes + ((u32)screen->base.f230 << 2));
+    if (position != palMenuListMethods(entry)->getCount(entry) - 1)
+        goto unhandled;
+    func_L00_007697C0(0x79);
+    selected = screen->base.f230;
+    index = 0;
+    slot = entries + selected;
+select:
+    entry = *slot;
+    palMenuListMethods(entry)->setValue(entry, index);
+    return 1;
+unhandled:
+    return 0;
+}

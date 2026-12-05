@@ -1,5 +1,5 @@
 /* cflags: @ee29 -O2 -G0 */
-#include "common.h"
+#include "menu_packet_parser.h"
 
 typedef union Type2 {
     s64 l;
@@ -37,12 +37,12 @@ typedef struct Dest {
     u8 *f4;
 } Dest;
 
-typedef struct Obj {
+struct MenuPacketParseObject {
     s32 f0;
     s32 f4;
     s32 f8;
     Dest *fC;
-} Obj;
+};
 
 extern void *func_0011A370(u8 *, u8 *, s32);
 extern void func_00536A10(s32);
@@ -52,21 +52,21 @@ extern s32 func_L00_00516FC0(Dest *, s32);
 extern s32 func_L00_00536038(void *object);
 extern s32 func_L00_005360B8(Type1 *arg0, s64 *arg1);
 extern void func_L00_00536348(s32 arg0, s32 arg1);
-extern Obj *func_L00_005368C0(void);
-extern void func_L00_00536958(Obj *);
+extern MenuPacketParseObject *func_L00_005368C0(void);
+extern void func_L00_00536958(MenuPacketParseObject *);
 extern void *func_L00_00536BE8(void *, Type1 *, s64, void *, void *, s32, s32);
 extern s32 func_L00_005463B0(void *, s64);
 extern char func_L00_0054651C[];
 
 /* Parses a list object from a buffer, numbering each parsed group of items. */
-Obj *func_L00_00536608(Obj **arg0, s32 *arg1, s64 arg2) {
+MenuPacketParseObject *func_L00_00536608(MenuPacketParseObject **arg0, s32 *arg1, s64 arg2) {
     Type1 st;
     s64 len;
     s32 i;
     s32 n;
     s32 start;
     s32 size;
-    Obj *obj;
+    MenuPacketParseObject *obj;
 
     n = 0;
     i = 0;

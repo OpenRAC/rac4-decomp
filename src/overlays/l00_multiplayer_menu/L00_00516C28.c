@@ -1,11 +1,10 @@
 #include "common.h"
 
-// Call func_L00_00516C48 with arg3 passed by address.
+extern s32 func_L00_00516C48(void *object, s32 command, s32 option, s32 valueAddress);
 
-extern void func_L00_00516C48(s32 arg0, s32 arg1, s32 arg2, s32 *arg3);
-
-void func_L00_00516C28(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    s32 t = arg3;
-
-    func_L00_00516C48(arg0, arg1, arg2, &t);
+/* Pass the final argument by address and return the handler result. */
+s32 func_L00_00516C28(void *object, s32 command, s32 option, s32 value)
+{
+    s32 argument = value;
+    return func_L00_00516C48(object, command, option, (s32)&argument);
 }

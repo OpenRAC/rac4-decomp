@@ -1,6 +1,6 @@
 #include "common.h"
+#include "object_record_lookup.h"
 
-extern void *func_0046D428(s32 arg0, s32 arg1, s32 arg2);
 extern void func_0048F7E0(void *arg0);
 extern void func_0048FA80(void *o);
 extern void func_00497438(s32 i, s32 a, s32 b);

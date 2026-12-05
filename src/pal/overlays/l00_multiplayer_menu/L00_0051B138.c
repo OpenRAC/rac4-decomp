@@ -1,12 +1,5 @@
 /* cflags: -O2 -G8 -Wuninitialized */
-#include "common.h"
-
-typedef struct WordArray {
-    s32 count;
-    s32 *values;
-} WordArray;
-
-s32 func_L00_0051B138(WordArray **array, s32 index);
+#include "pal/menu_word_array.h"
 
 s32 func_L00_0051B138(WordArray **array, s32 index)
 {

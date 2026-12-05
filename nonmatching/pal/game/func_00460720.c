@@ -1,4 +1,4 @@
-/* Not matching yet on PAL: BYTES 2/108 (2 words differ) (tools/check_func.py --version pal func_00460720 --diff). Not part of the build. */
+/* Not matching yet on PAL: BYTES 2/108 (2 words differ) (tools/check_func.py --version pal func_00460720 nonmatching/pal/game/func_00460720.c --diff). Not part of the build. */
 /* Retail builds these fixed addresses as a constant (lui/ori, then an access at 0):
  * only a cast of the number, `*(volatile u32 *)0x...`, gives that, and matched C may use neither
  * volatile nor hardcoded addresses. A global named by its address gives lui/%lo instead. */

@@ -5,8 +5,7 @@
 /* 25/27 target words match (92.59%) under relocation-masked positional
  * comparison; 108/108 bytes. Two branch-likely instructions differ.
  * The pointer must cover offsets through 0x8BB7; callee return declarations
- * conflict elsewhere and global allocation remains unknown. Verify with
- * tools/diff_func.py --version pal func_01F09B50. */
+ * conflict elsewhere and global allocation remains unknown. */
 extern s32 func_01F0C090(void *, s32);
 extern char D_0019E4F0[];
 s32 func_01F09B50(u8 *arg0) {

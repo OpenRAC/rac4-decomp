@@ -1,42 +1,54 @@
-/* Not matching yet: PAL WIP; main .text 0x0045EB78, 108B. Not part of the build. */
-/*
- * Best104B family h04/h06/h07 has native livecount reread/indexedLH/statehighhalf reuse, but
- * keepsbase in a2/resultina3 and foldsstatebase recompute into firstcomparison delay. Native
- * initiallyloads tablebasev1, copies ittoa3 in firstcomparison delay, computesstatebase separately
- * atadvanceentry, keepsresultina2. Thus native has oneadditional realcopy/statement scheduling
- * beyond bestbody. Directfirstglobal/capturedloopb
- * No match, masked-score, source-ABI or binding approval is implied.
- * Retained source SHA256: 8aa40b5755a9cbb59c603e41e8af9e6271e04fe023597e0242b509be04ea0b4b
- * Reproduce when separately authorized: python3 tools/check_func.py --version pal
- *   func_0045EB78 nonmatching/pal/game/func_0045EB78.c --diff
+/* cflags: -O2 -G8 -fno-strength-reduce */
+/* PAL SCES_532.85 near miss.
+ * SIZE ours 88 / disc 108 in all 16 PAL placements.
+ * The loop uses a retained entry pointer and count where retail reloads
+ * the state count and computes the entry index again. It returns -1 on a miss.
+ * The indexed table is the same one as in the exact text lookup func_0045E850.
+ * Reproduce with python3 tools/check_func.py --version pal func_0045EB78
+ * nonmatching/pal/game/func_0045EB78.c --diff.
  */
 #include "common.h"
 
 typedef struct {
-    int f0, f4, f8, fC, f10, f14, f18;
-    unsigned int f1C;
-    short f20, f22, f24;
-    unsigned char f26, f27;
-} State;
-extern State D_0023F380[];
-extern u8 *D_00221484;
+    const char *text;
+    s16 id;
+    u8 pad06[10];
+} TextEntry;
+
+extern const TextEntry *D_00221484[];
+typedef struct {
+    s32 initialMode;
+    s32 f04;
+    s32 f08;
+    s32 f0C;
+    s32 state;
+    s32 f14;
+    s32 textCount;
+    u32 f1C;
+    s16 f20;
+    s16 f22;
+    s16 f24;
+    u8 f26;
+    u8 f27;
+} TextTableState;
+
+extern TextTableState D_0023F380[];
 
 s32 func_0045EB78(s32 id)
 {
-    s32 result = -1;
     s32 index = 0;
-    if (D_0023F380[0].f18 > 0) {
-        u8 *base = D_00221484;
-        if (*(s16 *)(base + 4) == id) {
+    s32 result = -1;
+
+    if (D_0023F380[0].textCount > 0) {
+        const TextEntry *entries = D_00221484[0];
+        if (entries[0].id == id) {
             result = 0;
         } else {
-advance:
-            ++index;
-            if (index < D_0023F380[0].f18) {
-                if (*(s16 *)(base + ((u32)index << 4) + 4) == id)
+            while (++index < D_0023F380[0].textCount) {
+                if (entries[index].id == id) {
                     result = index;
-                else
-                    goto advance;
+                    break;
+                }
             }
         }
     }

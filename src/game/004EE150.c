@@ -1,9 +1,9 @@
 #include "common.h"
+#include "object_record_lookup.h"
 
 extern s32 D_003284A0[][4];
 extern s32 D_0021EDD4;
 
-s32 *func_0046D428(s32 arg0, s32 arg1, s32 arg2);
 
 void func_004EE150(void)
 {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "object_record_lookup.h"
 
 typedef struct {
     u8 pad[0x354];
@@ -28,7 +29,6 @@ extern s32 D_0021DE3C;
 
 extern s32 func_00506BB8(void);
 extern Unk0049BA80Obj *func_00511CC0(s32);
-extern s32 *func_0046DD08(s32, s32, s32);
 extern void func_00498090(s32, s32, s32);
 extern void func_00490538(Unk0049BA80Sub *);
 extern void func_00490298(Unk0049BA80Sub *);
@@ -54,7 +54,7 @@ void func_0049BA80(void *arg0) {
         if (D_0021EE98 == 0 && D_0021EE54 != 1 && D_0021DE3C != 3) {
             break;
         }
-        o = func_0046DD08(0x2120, 0, 0xC);
+        o = func_0046D428(0x2120, 0, 0xC);
         if (o != NULL) {
             f = o[0];
             if (f != 0) {
@@ -87,7 +87,7 @@ void func_0049BA80(void *arg0) {
             func_00490298(obj->unk2F00);
         }
         if (entry->unk4 == 0) {
-            o = func_0046DD08(0x2120, 0, 0xC);
+            o = func_0046D428(0x2120, 0, 0xC);
             if (o != NULL) {
                 f = o[1];
                 if (f != 0) {

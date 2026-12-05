@@ -11,7 +11,7 @@ extern s32 D_0021DE98;
 extern s32 D_002217C0;
 extern s32 D_00221318;
 extern u32 D_0021DAF0;
-s32 D_0021F73C = 0;
+s32 D_0021F73C__pal = 0;
 extern void func_00449A28(s32 *a, void (*b)(void *), s32 c);
 extern s32 func_00453CE8(s32 *arg0);
 extern void func_0045E168(s32, s32, s32);
@@ -79,5 +79,5 @@ void func_004AF7A0(void)
         if (D_003D9318[3].a == 2)
             func_00449A28(&D_00221318, func_0047CA28, D_003D9318[3].b);
     }
-    D_0021F73C |= 2;
+    D_0021F73C__pal |= 2;
 }

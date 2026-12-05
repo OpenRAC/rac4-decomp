@@ -1,6 +1,6 @@
 #include "common.h"
+#include "menu_network_session.h"
 
-extern u8 *D_0021DF68;
 extern void func_01EEEDD0(u8 *, s32);
 
 void func_L00_0071A1D0(void) {

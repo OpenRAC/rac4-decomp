@@ -1,34 +1,35 @@
-/* Not matching yet: PAL WIP; level_00 .text 0x00532668, 76B. Not part of the build. */
-/*
- * Postdecrement-operator yields allones sentinel88B. Explicit zero-test loops64B. Explicit
- * capturedold loop72B closest. Rotated do/while72B, nestedkey72B, commonresult60/72B,
- * searchpredicatewhile68B, hitbreak64B. Explicit whilecondition h11 duplicates h03; forupdate h04
- * duplicates h02. No arbitrary attempt cap used.
- * No match, masked-score, source-ABI or binding approval is implied.
- * Retained source SHA256: d69dab492b91f057432bab51e118a5e3dc959d2b57a2430628da30b2b8e95594
- * Reproduce when separately authorized: python3 tools/check_func.py --version pal
- *   func_L00_00532668 nonmatching/pal/l00_multiplayer_menu/func_L00_00532668.c --diff
+/* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
+/* PAL SCES_532.85 near miss. SIZE ours 72 / disc 76. Aligning the instruction streams leaves six words to reconcile,
+ * versus fifteen in the earlier draft. A NOP and the loop decrement/advance scheduling differ.
+ * No relocations. Reproduce with python3 tools/check_func.py --version pal func_L00_00532668
+ * nonmatching/pal/l00_multiplayer_menu/func_L00_00532668.c --diff.
  */
 #include "common.h"
 
-/* Search captured records with a defined modular word countdown. */
-s32 *func_L00_00532668(void *arg0, s32 arg1)
-{
-    u32 remaining;
-    s32 *cursor;
+typedef struct {
+    const void *key;
+    u8 pad04[8];
+} PalKeyDescriptor;
 
-    if (arg1 == 0)
+typedef struct {
+    s32 count;
+    u32 capacity;
+    PalKeyDescriptor *descriptors;
+} PalKeyDescriptorTable;
+
+/* Scan the table's nonnegative entry count for the supplied key. */
+PalKeyDescriptor *func_L00_00532668(PalKeyDescriptorTable *table, const void *key)
+{
+    PalKeyDescriptor *entry;
+    s32 count;
+
+    if (key == NULL)
         return NULL;
-    remaining = *(u32 *)arg0;
-    cursor = *(s32 **)((u8 *)arg0 + 8);
-    for (;;) {
-        u32 old = remaining;
-        remaining -= 1U;
-        if (old == 0)
-            break;
-        if (*cursor == arg1)
-            return cursor;
-        cursor += 3;
+    count = table->count;
+    entry = table->descriptors;
+    for (; count-- != 0; ++entry) {
+        if (entry->key == key)
+            return entry;
     }
     return NULL;
 }

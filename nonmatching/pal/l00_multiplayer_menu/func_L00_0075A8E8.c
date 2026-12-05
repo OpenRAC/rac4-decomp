@@ -4,13 +4,13 @@
  * Data ownership and callback target remain unverified; external storage changes the generated access sequence. */
 #include "common.h"
 extern void func_0047FEB0(int, int, int, int, int);
-extern s32 D_0021DF08;
+extern s32 D_L00_0021DF08;
 extern s32 D_0022168C;
 void func_L00_0075A8E8(void *arg0)
 {
     void *table;
     func_0047FEB0(16, 1, 1, 0, 0);
-    D_0021DF08 = 6;
+    D_L00_0021DF08 = 6;
     table = *(void **)((u8 *)arg0 + 0x58);
     (*(void (**)(void *))((u8 *)table + 0x140))(arg0);
     D_0022168C = 3;

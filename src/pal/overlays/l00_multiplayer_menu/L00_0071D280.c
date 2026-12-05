@@ -33,7 +33,7 @@ typedef struct Type1 {
     s32 f120;
 } Type1;
 
-extern void func_00506B70(s32);
+extern void func_00505AD8(s32);
 extern void func_L00_0071D098(Type1 *, s32, s32);
 
 /* PAL version of func_L00_00719430: menu page switch, handle back (0x2A), pending push
@@ -57,11 +57,11 @@ void func_L00_0071D280(Type1 *m) {
         v = m->f108->fA8;
         if (v == 1) {
             if (m->f108->fA9 == v) {
-                func_00506B70(4);
+                func_00505AD8(4);
             }
             m->f108->f58->f140(m->f108);
             if (m->f108->fA9 == v) {
-                func_00506B70(0);
+                func_00505AD8(0);
             }
             m->f108 = m->f108->fC;
         } else {
@@ -101,13 +101,13 @@ void func_L00_0071D280(Type1 *m) {
             m->f108->fA9 = 0;
         }
         if (m->f108->fA9 == 1) {
-            func_00506B70(4);
+            func_00505AD8(4);
         }
         m->f10C = 0;
         m->f120 = -1;
         m->f108->f58->f13C(m->f108);
         if (m->f108->fA9 == 1) {
-            func_00506B70(0);
+            func_00505AD8(0);
         }
         return;
     }

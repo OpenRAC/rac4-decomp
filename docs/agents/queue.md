@@ -50,6 +50,10 @@ Run everything from the repository root.
   match that needs one is not a match: stop instead (the function stays in
   `nonmatching/`). A function that reads a register
   it never sets, or branches outside itself, is a fragment: stop at once.
+- The one allowed asm for you: the helpers in `include/vu0.h`, by name,
+  after `#include "vu0.h"` (see "Vector helpers" below). Never write
+  `__asm__` yourself: the landing gate refuses it. VU0 code (`lqc2`,
+  `vadd`, ...) is a wall for you even though it is allowed in the project.
 - The build is fixed: no step may change what the compiler emitted, and
   flags apply only to whole files (GCC 2.95 has no per-function options).
   A function that only matches with a new post-processing step is not a
@@ -111,6 +115,8 @@ stop and say in NOTES.md which instructions are left.
 - `func_XXXXXXXX` and `D_XXXXXXXX` are the resident executable;
   `func_LNN_XXXXXXXX` is level overlay code, named after the first level it
   occurs in: an L01 function may call `func_L00_...`, and that is right.
+- A `j func_XXXXXXXX` at the end of a body is still a call: the callee's
+  declaration belongs in the candidate, exactly as for `jal`.
 - Small globals (`-G8`, up to 8 bytes), as the build's assembler step
   (tools/ps2eeas_sdata.py) treats them, like retail's assembler:
   - reached with `lui` + `%lo` whose temporary is the destination
@@ -185,18 +191,40 @@ From rac1-decomp (the same compiler family, verified there):
 - When one function of a family has matched (the packet's "Matched C
   nearby"), write its siblings in exactly its form first.
 
+## Vector helpers (`include/vu0.h`)
+
+Start the candidate with `#include "vu0.h"` and use these where retail has
+the instruction:
+
+- `sq $zero, off($x)` (a bare quadword zero store): `qzero(p + off);`.
+  Plain C (`*(u128 *)p = 0`) gives `por` + `sq` and never matches.
+- `plzcw $d, $s` (usually as `30 - plzcw(n)`): `plzcw_asm(n)`.
+- `blezl $x, 1f` with `sub $x, $zero, $x` in its slot (integer abs):
+  `abs_asm(x)`. The `abs()` builtin gives `bltzl` + `negu` instead.
+
+Any other MMI instruction (`prot3w`, `pextuw`, `pextlw`, `pcpyld`, `pcpyud`,
+`pexew`, ...) has no helper yet: that is a wall.
+
 ## Walls: stop at once and name the wall in NOTES.md
 
 - `cfc2`/`ctc2`, VU0 macro instructions, `$at` used as an ordinary
   register, trapping `add`/`addi`: the original was assembly or has no C
   form.
+- An MMI instruction without a helper in `include/vu0.h` (see "Vector
+  helpers"): note which one and stop.
 - Retail leaves a branch delay slot empty (a `nop`) where the compiler
   fills it, and no rewording moves it: note it, do not chase it.
 - More saved registers or a bigger frame than retail with the instructions
   otherwise right, after `-mno-split-addresses` was tried: note it.
-- The function ends in a tail call to another function — `ld $ra, 0($sp)`,
-  `j func_XXXXXXXX`, `addiu $sp, ...` — rather than `jal` plus an epilogue:
-  SN GCC 2.95.3 v1.36 emits no `j` for a C call and has no sibling-call
-  option (it rejects `-foptimize-sibling-calls`), and no matched function
-  here contains one. Over 200 functions in the US image end this way. Note
-  it and stop; the C is not the problem.
+- A tail call to another function — `ld $ra, 0($sp)`, `j func_XXXXXXXX`,
+  `addiu $sp, ...` — rather than `jal` plus an epilogue is a *sibling call*,
+  and SN GCC 2.95.3 v1.36 does emit it: when the last statement is a call to
+  a `void` function whose arguments already sit where the callee wants them,
+  it drops the epilogue and jumps. At least one matched function here ends
+  that way (`src/overlays/l00_multiplayer_menu/L00_00547F20.c`). Write it as
+  an ordinary body first; the wall is not the jump. It becomes one when
+  retail reloads `$ra` *before* the argument moves, or the callee takes a
+  different argument set: the compiler must then `jal` and return, the C
+  cannot ask for the jump, and `-foptimize-sibling-calls` is rejected. Over
+  200 functions in the US image end with a `j`, so the count is a pool, not
+  a wall.

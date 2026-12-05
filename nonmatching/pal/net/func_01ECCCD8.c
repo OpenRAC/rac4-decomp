@@ -5,8 +5,7 @@
 /* 14/27 target words match (51.85%) under relocation-masked positional
  * comparison; 108/108 bytes. Register placement and scheduling differ.
  * Callee interfaces and global ownership are unproved; the loaded pointers
- * must cover the accessed +4 and +0x100 words. Verify with
- * tools/diff_func.py --version pal func_01ECCCD8. */
+ * must cover the accessed +4 and +0x100 words. */
 #define __int128 long long
 #define __int64 long
 #define __int16 short

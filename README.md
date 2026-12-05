@@ -60,7 +60,18 @@ git clone https://github.com/AngheloAlf/sce_ps2_sdk_24 toolchain/sn-prodg-24
 bash tools/docker/run.sh bash tools/build.sh
 ```
 
-Windows, both discs' levels and every step in detail: [docs/build/building.md](docs/build/building.md).
+The command above compiles game C only. Once both versions' dumps and the
+newlib headers are ready, one command builds the game and libraries and
+refreshes both progress reports:
+
+```sh
+bash tools/get_newlib.sh                           # once: public libm headers
+bash tools/docker/run.sh bash tools/build_all.sh
+```
+
+On Windows, use `bash tools/build_all.sh` in Git Bash. See the
+[toolchain](docs/build/toolchain.md) and [level dump](docs/build/levels.md)
+instructions for the private prerequisites.
 
 ## Contributing
 

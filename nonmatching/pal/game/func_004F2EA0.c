@@ -5,8 +5,7 @@
 /* 19/25 target words match (76.00%) under relocation-masked positional
  * comparison; 100/100 bytes. The target caches the video pointer and reloads
  * its +0xC field; this draft reloads the global each iteration. Its polling
- * semantics and the first callee's concrete pointer type remain unresolved.
- * Verify with tools/diff_func.py --version pal func_004F2EA0. */
+ * semantics and the first callee's concrete pointer type remain unresolved. */
 extern s32 func_004F0D68(void *);
 extern s32 func_004F1CA8(u8 *, s32);
 extern s32 func_004F2F08(void *);

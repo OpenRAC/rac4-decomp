@@ -1,12 +1,6 @@
-#include "common.h"
+#include "pal/player_effect.h"
 
-typedef struct {
-    u8 pad[80];
-    u8 *p50;
-    u8 pad2[1036];
-} Entry_3E6C58;
 extern u8 D_00231910[];
-extern Entry_3E6C58 D_00230380[];
 
 /* PAL: from rac3-decomp's func_L01_003E8C70, constants adapted */
 void func_L01_0051F7E0(s32 idx, s32 flag, f32 a, f32 b)

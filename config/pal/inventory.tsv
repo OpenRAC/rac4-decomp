@@ -437,7 +437,7 @@ main	core.text	0012D568	16	function
 main	core.text	0012D578	4	remnant
 main	core.text	0012D580	252	function
 main	core.text	0012D680	16	function
-main	core.text	0012D690	88	function
+main	core.text	0012D690	84	function
 main	core.text	0012D6E8	16	function
 main	core.text	0012D6F8	16	function
 main	core.text	0012D708	56	function
@@ -450,7 +450,8 @@ main	core.text	0012D8A8	16	function
 main	core.text	0012D8B8	280	function
 main	core.text	0012D9D0	8	function
 main	core.text	0012D9D8	72	function
-main	core.text	0012DA20	48	function
+main	core.text	0012DA20	40	function
+main	core.text	0012DA48	4	remnant
 main	core.text	0012DA50	16	function
 main	core.text	0012DA60	16	function
 main	core.text	0012DA70	56	function
@@ -487,7 +488,8 @@ main	core.text	0012E918	92	function
 main	core.text	0012E978	300	function
 main	core.text	0012EAA8	240	function
 main	core.text	0012EB98	168	function
-main	core.text	0012EC40	44	function
+main	core.text	0012EC40	36	function
+main	core.text	0012EC68	4	remnant
 main	core.text	0012EC70	184	function
 main	core.text	0012ED28	84	function
 main	core.text	0012ED80	168	function
@@ -1700,10 +1702,12 @@ main	core.text	00163AD0	152	function
 main	core.text	00163B68	20	function
 main	core.text	00163B80	8	function
 main	core.text	00163B88	48	function
-main	.text	003F1000	28	function
+main	.text	003F1000	20	function
+main	.text	003F1018	4	remnant
 main	.text	003F1020	20	function
 main	.text	003F1038	2368	function
-main	.text	003F1978	8184	function
+main	.text	003F1978	8064	function
+main	.text	003F38F8	116	function
 main	.text	003F3970	284	function
 main	.text	003F3A90	464	function
 main	.text	003F3C60	464	function
@@ -1736,7 +1740,8 @@ main	.text	003F6F00	396	function
 main	.text	003F7090	100	function
 main	.text	003F70F8	28	function
 main	.text	003F7118	72	function
-main	.text	003F7160	28	function
+main	.text	003F7160	20	function
+main	.text	003F7178	4	remnant
 main	.text	003F7180	132	function
 main	.text	003F7208	132	function
 main	.text	003F7290	156	function
@@ -1755,7 +1760,7 @@ main	.text	003F88D8	612	function
 main	.text	003F8B40	112	function
 main	.text	003F8BB0	1240	function
 main	.text	003F9088	152	function
-main	.text	003F9120	232	function
+main	.text	003F9120	228	function
 main	.text	003F9208	216	function
 main	.text	003F92E0	184	function
 main	.text	003F9398	252	function
@@ -1769,7 +1774,8 @@ main	.text	003F9D50	416	function
 main	.text	003F9EF0	1792	function
 main	.text	003FA5F0	3084	function
 main	.text	003FB200	736	function
-main	.text	003FB4E0	900	function
+main	.text	003FB4E0	68	function
+main	.text	003FB530	820	function
 main	.text	003FB868	412	function
 main	.text	003FBA08	976	function
 main	.text	003FBDD8	176	function
@@ -1841,7 +1847,8 @@ main	.text	00403480	20	function
 main	.text	00403498	5752	function
 main	.text	00404B10	216	function
 main	.text	00404BE8	136	function
-main	.text	00404C70	48	function
+main	.text	00404C70	28	function
+main	.text	00404C90	16	function
 main	.text	00404CA0	1832	function
 main	.text	004053C8	1920	function
 main	.text	00405B48	432	function
@@ -1852,7 +1859,10 @@ main	.text	00406640	64	function
 main	.text	00406680	104	function
 main	.text	004066E8	336	function
 main	.text	00406838	16	function
-main	.text	00406848	2248	function
+main	.text	00406848	540	function
+main	.text	00406A68	512	function
+main	.text	00406C68	1100	function
+main	.text	004070B8	84	function
 main	.text	00407110	136	function
 main	.text	00407198	24	function
 main	.text	004071B0	60	function
@@ -5370,8 +5380,7 @@ main	.text	004F7B60	12	remnant
 main	.text	004F7B70	536	function
 main	.text	004F7D88	496	function
 main	.text	004F7F78	272	function
-main	.text	004F8088	556	function
-main	.text	004F82B4	492	function
+main	.text	004F8088	1048	function
 main	.text	004F84A0	924	function
 main	.text	004F8840	636	function
 main	.text	004F8AC0	4	remnant
@@ -5881,7 +5890,8 @@ main	.text	0050D128	108	function
 main	.text	0050D198	428	function
 main	.text	0050D348	180	function
 main	.text	0050D400	8	function
-main	.text	0050D408	320	function
+main	.text	0050D408	268	function
+main	.text	0050D514	52	function
 main	.text	0050D548	48	function
 main	.text	0050D578	80	function
 main	.text	0050D5C8	48	function
@@ -6744,7 +6754,8 @@ main	net.text	01EA56D0	44	function
 main	net.text	01EA5700	92	function
 main	net.text	01EA5760	88	function
 main	net.text	01EA57B8	60	function
-main	net.text	01EA57F8	68	function
+main	net.text	01EA57F8	36	function
+main	net.text	01EA5820	28	remnant
 main	net.text	01EA5840	264	function
 main	net.text	01EA5948	52	function
 main	net.text	01EA5980	300	function
@@ -7661,7 +7672,8 @@ main	net.text	01ED8000	116	function
 main	net.text	01ED8078	124	function
 main	net.text	01ED80F8	124	function
 main	net.text	01ED8178	116	function
-main	net.text	01ED81F0	124	function
+main	net.text	01ED81F0	4	remnant
+main	net.text	01ED81F8	116	function
 main	net.text	01ED8270	4	remnant
 main	net.text	01ED8278	184	function
 main	net.text	01ED8330	4	remnant
@@ -8941,7 +8953,8 @@ main	net.text	01F0C83C	8	function
 frontbin	.text	003F0D80	28	function
 frontbin	.text	003F0DA0	20	function
 frontbin	.text	003F0DB8	2368	function
-frontbin	.text	003F16F8	8184	function
+frontbin	.text	003F16F8	8064	function
+frontbin	.text	003F3678	116	function
 frontbin	.text	003F36F0	284	function
 frontbin	.text	003F3810	464	function
 frontbin	.text	003F39E0	464	function
@@ -8993,7 +9006,7 @@ frontbin	.text	003F8658	612	function
 frontbin	.text	003F88C0	112	function
 frontbin	.text	003F8930	1240	function
 frontbin	.text	003F8E08	152	function
-frontbin	.text	003F8EA0	232	function
+frontbin	.text	003F8EA0	228	function
 frontbin	.text	003F8F88	216	function
 frontbin	.text	003F9060	184	function
 frontbin	.text	003F9118	252	function
@@ -9007,7 +9020,8 @@ frontbin	.text	003F9AD0	416	function
 frontbin	.text	003F9C70	1792	function
 frontbin	.text	003FA370	3084	function
 frontbin	.text	003FAF80	736	function
-frontbin	.text	003FB260	900	function
+frontbin	.text	003FB260	68	function
+frontbin	.text	003FB2B0	820	function
 frontbin	.text	003FB5E8	412	function
 frontbin	.text	003FB788	976	function
 frontbin	.text	003FBB58	176	function
@@ -9079,7 +9093,8 @@ frontbin	.text	00403200	20	function
 frontbin	.text	00403218	5752	function
 frontbin	.text	00404890	216	function
 frontbin	.text	00404968	136	function
-frontbin	.text	004049F0	48	function
+frontbin	.text	004049F0	28	function
+frontbin	.text	00404A10	16	function
 frontbin	.text	00404A20	1832	function
 frontbin	.text	00405148	1920	function
 frontbin	.text	004058C8	432	function
@@ -9090,7 +9105,10 @@ frontbin	.text	004063C0	64	function
 frontbin	.text	00406400	104	function
 frontbin	.text	00406468	336	function
 frontbin	.text	004065B8	16	function
-frontbin	.text	004065C8	2248	function
+frontbin	.text	004065C8	540	function
+frontbin	.text	004067E8	512	function
+frontbin	.text	004069E8	1100	function
+frontbin	.text	00406E38	84	function
 frontbin	.text	00406E90	136	function
 frontbin	.text	00406F18	24	function
 frontbin	.text	00406F30	60	function
@@ -12611,8 +12629,7 @@ frontbin	.text	004F7688	496	function
 frontbin	.text	004F7878	272	function
 frontbin	.text	004F7988	1048	function
 frontbin	.text	004F7DA0	924	function
-frontbin	.text	004F8140	372	function
-frontbin	.text	004F82B4	264	function
+frontbin	.text	004F8140	636	function
 frontbin	.text	004F83C0	4	remnant
 frontbin	.text	004F83C8	36	function
 frontbin	.text	004F83F0	36	remnant
@@ -13120,7 +13137,8 @@ frontbin	.text	0050CA28	108	function
 frontbin	.text	0050CA98	428	function
 frontbin	.text	0050CC48	180	function
 frontbin	.text	0050CD00	8	function
-frontbin	.text	0050CD08	320	function
+frontbin	.text	0050CD08	268	function
+frontbin	.text	0050CE14	52	function
 frontbin	.text	0050CE48	48	function
 frontbin	.text	0050CE78	80	function
 frontbin	.text	0050CEC8	48	function

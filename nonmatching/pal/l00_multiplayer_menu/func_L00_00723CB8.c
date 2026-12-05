@@ -1,35 +1,45 @@
-/* Not matching yet: PAL WIP; level_00 .text 0x00723CB8, 68B. Not part of the build. */
-/*
- *  0x0024 lw $a0, -0x4C2B($gp) | lw $v1, -0x4C2B($gp) 0x0034 sw $v0, 0x118($a0) | addiu $a0,
- * $zero, 0x1 0x0038 addiu $a0, $zero, 0x1 | sw $v0, 0x118($v1)
- * No match, masked-score, source-ABI or binding approval is implied.
- * Retained source SHA256: a0d9f3ff9cd2eac570c4cc7ba44b4b851c67a4cb1734e07e5be5336820a45d6e
- * Reproduce when separately authorized: python3 tools/check_func.py --version pal
- *   func_L00_00723CB8 nonmatching/pal/l00_multiplayer_menu/func_L00_00723CB8.c --diff
+/* Not matching yet. BYTES 23/68 (11 words differ).
+ * Differing instruction offsets include 0x14, 0x18, 0x1C, 0x20 and later offsets.
+ * Reproduce with
+ * python tools/check_func.py --version pal func_L00_00723CB8 nonmatching/pal/l00_multiplayer_menu/func_L00_00723CB8.c --diff
  */
 #include "common.h"
-#include "pal/global_002234A4.h"
 
-struct Context;
-extern struct Context *D_00220DD4;
+#include "pal/global_002234A4.h"
+#include "pal/multiplayer_menu.h"
+
+typedef struct {
+    s32 index;
+    u8 unknown04[0x2C];
+    u8 status30;
+} MenuProfile;
+
+typedef struct {
+    u8 unknown00[0x3C];
+    MenuProfile *profile;
+} MenuGlobals;
+
+typedef struct {
+    u8 unknown00[0x118];
+    s32 mode;
+} MenuContext;
 
 s32 func_L00_00723CB8(void)
 {
-    u8 *row = *(u8 **)((u8 *)D_002234A4 + 0x3C);
+    const MenuProfile *profile = ((const MenuGlobals *)D_002234A4)->profile;
     s32 result = 0;
 
-    if (row[0x30] == 0) {
-        s32 value = *(s32 *)row;
-        struct Context *context = D_00220DD4;
-        switch (value) {
-        case -1:
-            *(s32 *)((u8 *)context + 0x118) = 7;
-            break;
-        default:
-            *(s32 *)((u8 *)context + 0x118) = 5;
-            break;
+    if (profile->status30 == 0) {
+        s32 mode;
+        MenuContext *context = (MenuContext *)D_00220DD4;
+
+        if (profile->index == -1) {
+            mode = 7;
+        } else {
+            mode = 5;
         }
         result = 1;
+        context->mode = mode;
     }
     return result;
 }

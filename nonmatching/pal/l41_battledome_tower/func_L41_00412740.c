@@ -1,74 +1,67 @@
-/* Not matching yet: PAL WIP; level_41 .text 0x00412740, 336B. Not part of the build. */
-/*
- * Native copies normalized equality from v0 to v1 before ANDI; best compiler writes SLTIU directly
- * to v1 and omits this copy. No additional required semantic computation is known. Ordinary tested
- * graphs coalesce it; no fake copy/padding/register/type/flag workaround proposed. This is an
- * unresolved concrete codegen residual, not a global compiler-impossibility proof.
- * No match, masked-score, source-ABI or binding approval is implied.
- * Retained source SHA256: b6f329e3c3d74f2e6d225900f50e2f0c470bad7003bfde71f4ba99a93de0b237
- * Reproduce when separately authorized: python3 tools/check_func.py --version pal
- *   func_L41_00412740 nonmatching/pal/l41_battledome_tower/func_L41_00412740.c --diff
+/* PAL SCES_532.85 near miss.
+ * SIZE ours 332 / disc 336. The shared result path has 46 aligned
+ * instruction differences, down from 50. The masked flag and return
+ * allocation still differ. The native call and data targets are verified.
+ * Reproduce with python3 tools/check_func.py --version pal func_L41_00412740 nonmatching/pal/l41_battledome_tower/func_L41_00412740.c --diff
  */
-#include "common.h"
+extern s32 D_0021EE54;
 #include "pal/mask_state.h"
+extern s32 func_L41_00411938(s32);
+struct Type1;
+extern s32 func_L41_00411448(struct Type1 *);
+extern s32 func_L41_004114A8(u8 *);
+extern s32 func_L41_004114B8(u8 *);
+extern s32 func_L41_004114C8(u8 *);
 
-extern s32 D_0021E714;
-s32 func_L41_00412458(s32 arg0);
-s32 func_L41_00411F68(void *arg0);
-s32 func_L41_00411FC8(u8 *arg0);
-s32 func_L41_00411FD8(u8 *arg0);
-s32 func_L41_00411FE8(u8 *arg0);
+/* Same gate as func_L41_0043B708, then a float test and an optional late call. */
+s32 func_L41_00412740(u8 *arg0, u8 *arg1) {
+    s32 result;
+    u8 flag;
+    u8 *ptr;
 
-/* Common status result across guards and the two helper branches. */
-s32 func_L41_00412740(void *arg0, s32 arg1)
-{
-    u8 *object = arg0;
-    void *link;
-    s32 blocked;
-    s32 comparison;
-    s32 result = 0;
-    f32 left;
-    f32 right;
-    if (func_L41_00412458(arg1) != 0)
-        goto done;
-    if (*(s32 *)(object + 0x25D4) == 0x14)
-        goto done;
-    link = *(void **)(object + 0x2EFC);
-    blocked = 0;
-    if (link != NULL) {
-        if (*((u8 *)link + 0x27B) != 0)
-            blocked = *(s32 *)(object + 0x25CC) == 0x31;
+    result = 0;
+    flag = 0;
+    if (func_L41_00411938((s32)arg1) != 0) {
+        goto out;
     }
-    if ((blocked & 0xFF) != 0)
-        goto done;
-    if (*(s32 *)(object + 0x25CC) == 0x31)
-        goto done;
-    if (!(0.0f < *(f32 *)(object + 0x2E20)))
-        goto done;
-    if (func_L41_00411F68((void *)arg1) != 0) {
+    if (*(s32 *)(arg0 + 0x25D4) == 0x14) {
+        goto out;
+    }
+    ptr = *(u8 **)(arg0 + 0x2EFC);
+    if (ptr != 0 && ptr[0x27B] != 0) {
+        flag = *(s32 *)(arg0 + 0x25CC) == 0x31;
+    }
+    if (flag != 0) {
+        goto out;
+    }
+    if (*(s32 *)(arg0 + 0x25CC) == 0x31) {
+        goto out;
+    }
+    if (!(*(f32 *)(arg0 + 0x2E20) > 0.0f)) {
+        goto out;
+    }
+    if (func_L41_00411448((struct Type1 *)arg1) != 0) {
         result = 1;
-        goto done;
+        goto out;
     }
-    if (func_L41_00411FC8((u8 *)arg1) != 0) {
+    if (func_L41_004114A8(arg1) != 0) {
         result = 1;
-        goto done;
+        goto out;
     }
-    if (func_L41_00411FD8((u8 *)arg1) != 0) {
-        left = *(f32 *)(object + 0x2E20);
-        right = *(f32 *)(object + 0x2F24);
-        comparison = 1;
-        if (!(left < right))
-            comparison = 0;
-        result = comparison;
-        if (D_0021E714 == 1) {
-            if (*((u8 *)D_0021E078 + 0x32) != 0) {
-                if (*(s32 *)(object + 0x2F14) == 1)
-                    result = 0;
-            }
-        }
-    } else {
-        result = func_L41_00411FE8((u8 *)arg1) != 0;
+    if (func_L41_004114B8(arg1) == 0) {
+        result = func_L41_004114C8(arg1) != 0;
+        goto out;
     }
-done:
+    result = *(f32 *)(arg0 + 0x2E20) < *(f32 *)(arg0 + 0x2F24);
+    if (D_0021EE54 != 1) {
+        goto out;
+    }
+    if (((u8 *)D_0021E078)[0x32] == 0) {
+        goto out;
+    }
+    if (*(s32 *)(arg0 + 0x2F14) == 1) {
+        result = 0;
+    }
+out:
     return result;
 }

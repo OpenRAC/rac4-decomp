@@ -1,4 +1,4 @@
-/* Not matching yet on PAL: SIZE ours 472 / disc 488 (tools/check_func.py --version pal func_004F2078 --diff). Not part of the build. */
+/* Not matching yet on PAL: SIZE ours 472 / disc 488 (tools/check_func.py --version pal func_004F2078 nonmatching/pal/game/func_004F2078.c --diff). Not part of the build. */
 /* Retail builds each hardware register's address as a constant (lui/ori, then an access at 0):
  * only a cast of the number, `*(volatile u32 *)0x...`, gives that, and matched C may use neither
  * volatile nor hardcoded addresses. A global named by its address gives lui/%lo instead. */

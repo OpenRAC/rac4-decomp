@@ -1,0 +1,177 @@
+#include "common.h"
+
+typedef struct Obj Obj;
+typedef struct VT {
+    u8 pad0[0x18];
+    void (*f18)(Obj *, s32);
+    u8 pad1C[0x78 - 0x1C];
+    s32 (*f78)(Obj *);
+    u8 pad7C[0xA4 - 0x7C];
+    void (*fA4)(Obj *, s32);
+    s32 (*fA8)(Obj *);
+    u8 padAC[0xC0 - 0xAC];
+    s32 (*fC0)(Obj *);
+    u8 padC4[0xD0 - 0xC4];
+    void (*fD0)(Obj *, s32);
+    void (*fD4)(Obj *, s32);
+    u8 padD8[0x144 - 0xD8];
+    s32 (*f144)(Obj *);
+} VT;
+struct Obj {
+    u8 pad0[0x58];
+    VT *vt;
+};
+
+typedef struct Inner {
+    u8 pad0[4];
+    s32 x4;
+} Inner;
+
+typedef struct Menu {
+    u8 pad0[0xB4];
+    Obj *xB4;
+    Obj *xB8;
+    Obj *xBC;
+    Obj *xC0;
+    u8 padC4[4];
+    Obj *xC8;
+    u8 padCC[0xD8 - 0xCC];
+    Obj *xD8;
+    u8 padDC[0xEC - 0xDC];
+    Inner *xEC;
+    u8 padF0[0x230 - 0xF0];
+    s32 x230;
+    u8 pad234[0x26C - 0x234];
+    s32 x26C[5];
+} Menu;
+
+typedef struct Net {
+    u8 pad0[8];
+    s32 x8;
+    u8 padC[4];
+    s32 x10;
+    s32 x14;
+} Net;
+
+typedef struct Slot {
+    u8 x4;
+    u8 x5;
+    u8 pad6[2];
+    s32 x8;
+} Slot;
+
+typedef struct Room {
+    u8 pad0[4];
+    Slot slots[7];
+    u8 pad3C[4];
+    u8 x40;
+    u8 pad41[0x1E0 - 0x41];
+} Room;
+
+typedef struct Ctx {
+    u8 pad0[0x108];
+    Obj *x108;
+} Ctx;
+
+typedef struct Flags {
+    u8 pad0[0x1A0];
+    s32 x1A0;
+} Flags;
+
+extern Net D_001719C8;
+extern Room D_003DB030[];
+extern u32 D_004ECA40[];
+extern s32 D_004ECA70[];
+s32 D_00221478 = 0;
+s32 D_0022147C = 0;
+s32 D_00221494 = 0;
+Ctx *D_00220DD4 = 0;
+Flags *D_0021DE54 = 0;
+
+extern void func_00465338(s32);
+extern void func_L00_00758830(Menu *);
+extern void func_L00_00758010(Menu *);
+extern s32 func_L00_00757B68(Menu *);
+extern s32 func_L00_00757CB0(Menu *);
+extern s32 func_L00_00757C28(Menu *);
+extern void func_L00_00758748(Menu *);
+extern s32 func_L00_0071F3B8(Menu *, s32);
+
+s32 func_L00_00757748(Menu *m, s32 *msg) {
+    s32 i;
+    s32 j;
+    s32 *p;
+    Obj *o;
+    Room *r;
+    s32 k;
+
+    if ((D_0022147C != 0 && D_001719C8.x8 == 2 && D_001719C8.x14 != 0) ||
+        (D_001719C8.x8 == 2 && D_001719C8.x10 != 0)) {
+        o = D_00220DD4->x108;
+        if (o->vt->f144(o) == 0x1E) {
+            D_0022147C = 0;
+            D_00221494 = 7;
+            return 1;
+        }
+        D_001719C8.x10 = 0;
+        func_00465338(0xB);
+    }
+    if (D_00221478 != -1 && (D_0021DE54->x1A0 & 1)) {
+        func_L00_00758830(m);
+        func_L00_00758010(m);
+        return 1;
+    }
+    p = m->x26C;
+    for (j = 0; j < 5; j++) {
+        if (p[j] != -2) {
+            p[j] = 0;
+        }
+    }
+    if (D_00221478 != -1) {
+        for (i = 0; i < 5; i++) {
+            if (D_003DB030[D_00221478].x40 & D_004ECA40[i]) {
+                p[i] = -2;
+                m->xD8->vt->fD0(m->xD8, D_004ECA70[i]);
+            }
+        }
+    }
+    if (m->xB4->vt->fC0(m->xB4) != 0) {
+        r = &D_003DB030[D_00221478];
+        k = m->xB4->vt->fA8(m->xB4);
+        m->xB8->vt->fA4(m->xB8, r->slots[k].x5);
+        m->xBC->vt->fA4(m->xBC, r->slots[k].x4);
+        m->xC0->vt->fD4(m->xC0, r->slots[k].x8);
+    }
+    func_L00_00758010(m);
+    switch (*msg) {
+    case 7:
+        if (func_L00_00757B68(m) != 0) {
+            return 1;
+        }
+        break;
+    case 6:
+        if (m->xEC->x4 == 3) {
+            break;
+        }
+        if (func_L00_00757CB0(m) != 0) {
+            return 1;
+        }
+        break;
+    case 5:
+        if (func_L00_00757C28(m) != 0) {
+            return 1;
+        }
+        break;
+    case 3:
+    case 4:
+        if (m->x230 != 6) {
+            break;
+        }
+        m->xC8->vt->f18(m->xC8, *msg);
+        if (m->xC8->vt->f78(m->xC8) != 0) {
+            func_L00_00758748(m);
+        }
+        return 1;
+    }
+    return func_L00_0071F3B8(m, *msg) != 0;
+}

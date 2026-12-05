@@ -48,6 +48,7 @@ tmp=build/tmp/$(echo "${out%.o}" | tr '/' '_')
 # flag exactly as supplied (including values containing spaces).
 ee29=0
 lit4=0
+divpad=0
 ee29_01=0
 ee32_040921=0
 ee32_030210=0
@@ -64,6 +65,9 @@ for flag in "$@"; do
     elif [ "$flag" = '@lit4' ]; then
         # Keep GNU as literal-pool loads rather than expanding li.s.
         lit4=1
+    elif [ "$flag" = '@divpad' ]; then
+        # Retail's -g line labels and ps2eeas's DIV padding (tools/ps2eeas_nops.py rule 4).
+        divpad=1
     elif [ "$flag" = '@ee29-01' ]; then
         ee29_01=1
     elif [ "$flag" = '@ee32-040921' ]; then
@@ -239,12 +243,23 @@ if [ "$sn114" -eq 1 ] || [ "$sn274" -eq 1 ] || [ "$sn107" -eq 1 ]; then
         exit 1
     fi
 fi
+nops_args=()
+if [ "$divpad" -eq 1 ]; then
+    # -g gives the line labels ps2eeas padded DIV ops after; the code is unchanged by it.
+    compiler_defaults+=(-g)
+    nops_args=(--div)
+fi
 run_compiler "$compiler" ${compiler_prefix[@]+"${compiler_prefix[@]}"} "${compiler_defaults[@]}" ${flags29[@]+"${flags29[@]}"} -Iinclude -S "$src" -o "$tmp.s"
+if [ "$divpad" -eq 1 ]; then
+    "$PY" tools/ps2eeas_stabs.py "$tmp.s" "$tmp.s"
+fi
 "$PY" tools/ps2eeas_dli.py "$tmp.s" "$tmp.s"
 if [ "$lit4" -eq 0 ]; then
     "$PY" tools/ps2eeas_lis.py "$tmp.s" "$tmp.s"
 fi
 "$PY" tools/ps2eeas_sdata.py "$tmp.s" "$tmp.s"
-run_compiler "$CC" ${sn_asflags[@]+"${sn_asflags[@]}"} -c "$tmp.s" -o "${tmp}_first.o"
-"$PY" tools/ps2eeas_nops.py "$tmp.s" "${tmp}_first.o" "${tmp}_fixed.s"
+# -L keeps the compiler's local labels in the measured object: ps2eeas pads DIV ops after
+# any label (tools/ps2eeas_nops.py, rule 4). Only this first pass; the output is unchanged.
+run_compiler "$CC" ${sn_asflags[@]+"${sn_asflags[@]}"} -Wa,-L -c "$tmp.s" -o "${tmp}_first.o"
+"$PY" tools/ps2eeas_nops.py "$tmp.s" "${tmp}_first.o" "${tmp}_fixed.s" ${nops_args[@]+"${nops_args[@]}"}
 run_compiler "$CC" ${sn_asflags[@]+"${sn_asflags[@]}"} -c "${tmp}_fixed.s" -o "$out"

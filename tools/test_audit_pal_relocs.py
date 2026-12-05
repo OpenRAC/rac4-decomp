@@ -21,11 +21,11 @@ def words(*values):
     return struct.pack("<%dI" % len(values), *values)
 
 
-def check(payload, retail, catalogue):
-    row = {"name": FUNCTION, "places": [("level_01", ".text", 0x1000, len(retail))]}
+def check(payload, retail, catalogue, program="level_01"):
+    row = {"name": FUNCTION, "places": [(program, ".text", 0x1000, len(retail))]}
     checker = pal.PalChecker([row], catalogue=catalogue, gp=PAL_GP)
     checker.sections = lambda _: [(0x1000, len(retail), ".text", retail)]
-    checker.check_elf(ELFFile(BytesIO(payload)), Path("synthetic.o"), {FUNCTION}, set())
+    checker.check_function(ELFFile(BytesIO(payload)), Path("synthetic.o"), row)
     return checker
 
 
@@ -56,6 +56,39 @@ class PalNativeRelocationTests(unittest.TestCase):
             "ours": 0x4000, "retail": 0x2000,
         }])
 
+    def test_pal_callee_alias_resolves_at_its_catalogue_addresses(self):
+        alias = CALLEE + "__pal"
+        payload = elf_bytes(
+            [ElfSection(".text", words(0x0C000000))],
+            [ElfSymbol(FUNCTION, 1, 0, 4), ElfSymbol(alias, 0, 0, 0)],
+            relocations=[(1, [(0, audit_relocs.R_26, 2)])],
+        )
+        catalogue = [(CALLEE, "shared", 4, "", False, [(0, 0x3000), (1, 0x2000)])]
+        self.assertIsNone(audit_relocs.name_addr(alias))
+        result = check(payload, words(0x0C000C00), [])
+        self.assertEqual((result.checked, result.mismatches, result.unresolved), (1, [], []))
+        result = check(payload, words(0x0C000800), catalogue)
+        self.assertEqual((result.checked, result.mismatches, result.unresolved), (1, [], []))
+
+    def test_audits_each_shared_placement(self):
+        payload = elf_bytes(
+            [ElfSection(".text", words(0x0C000000))],
+            [ElfSymbol(FUNCTION, 1, 0, 4), ElfSymbol(CALLEE, 0, 0, 0)],
+            relocations=[(1, [(0, audit_relocs.R_26, 2)])],
+        )
+        row = {"name": FUNCTION, "places": [("level_01", ".text", 0x1000, 4),
+                                             ("level_02", ".text", 0x4000, 4)]}
+        catalogue = [(CALLEE, "shared", 4, "", False, [(1, 0x2000), (2, 0x5000)])]
+        checker = pal.PalChecker([row], catalogue=catalogue, gp=PAL_GP)
+        sections = {"level_01": [(0x1000, 4, ".text", words(0x0C000800))],
+                    "level_02": [(0x4000, 4, ".text", words(0x0C001800))]}
+        checker.sections = sections.__getitem__
+        checker.check_function(ELFFile(BytesIO(payload)), Path("synthetic.o"), row)
+        self.assertEqual(checker.checked, 2)
+        self.assertEqual(checker.unresolved, [])
+        self.assertEqual([(m["ours"], m["retail"]) for m in checker.mismatches], [(0x3000, 0x6000)])
+        self.assertEqual(checker.places[FUNCTION], (0x1000, "level_01"))
+
     def test_wrong_global_is_reported(self):
         wrong = "D_002214E8"
         payload = elf_bytes(
@@ -81,6 +114,19 @@ class PalNativeRelocationTests(unittest.TestCase):
         result = check(payload, retail, [])
         self.assertEqual(result.checked, 1)
         self.assertEqual(result.mismatches, [])
+
+    def test_shared_counter_uses_its_pal_address_only_in_level_00(self):
+        symbol = "D_002206C4__gp"
+        payload = elf_bytes(
+            [ElfSection(".text", words(0x27820000))],
+            [ElfSymbol(FUNCTION, 1, 0, 4), ElfSymbol(symbol, 0, 0, 0)],
+            relocations=[(1, [(0, audit_relocs.R_GPREL16, 2)])],
+        )
+        for program, address in [("level_00", 0x220774), ("level_01", 0x2206C4)]:
+            with self.subTest(program=program):
+                retail = words(0x27820000 | ((address - PAL_GP) & 0xFFFF))
+                result = check(payload, retail, [], program)
+                self.assertEqual((result.checked, result.mismatches, result.unresolved), (1, [], []))
 
     def test_object_path_uses_build_layout(self):
         self.assertEqual(pal.object_path({"file": "src/pal/overlays/shared/L01_0043A2C8.c"}),

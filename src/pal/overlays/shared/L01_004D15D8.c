@@ -17,7 +17,7 @@ void func_L01_004D15D8(u8 *object) {
         return;
     }
     if (*(s32 *)(linked + 0x2FC) == 0) {
-        table = func_0046DD08(0x277E, 0, 4);
+        table = func_0046D428(0x277E, 0, 4);
         if (table != 0 && *table != 0) {
             callback = (void (*)(void *))*table;
             callback(object);

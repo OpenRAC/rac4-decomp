@@ -6,7 +6,7 @@ typedef struct Type1 Type1;
 
 typedef struct Type2 {
     char _p0[0x18];
-    s32 (*f18)(Type1 *arg0);
+    s32 (*f18)(Type1 *arg0, void *buffer, s32 length);
 } Type2;
 
 struct Type1 {
@@ -18,9 +18,9 @@ struct Type1 {
     s32 f2C;
 };
 
-s32 func_L00_004FFB20(Type1 *arg0) {
+s32 func_L00_004FFB20(Type1 *arg0, void *buffer, s32 length) {
     if ((arg0->f2C & 2) == 0) {
-        return arg0->f8->f18(arg0);
+        return arg0->f8->f18(arg0, buffer, length);
     }
     arg0->f18 = 1;
     return 0;

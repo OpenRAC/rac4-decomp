@@ -1,4 +1,5 @@
 #include "common.h"
+#include "object_record_lookup.h"
 
 typedef struct {
     s32 pad0[7];
@@ -28,7 +29,6 @@ extern void func_00158898(s32 arg0);
 extern void func_0045C6D8(s32 arg0);
 extern s32 func_0045CB20(void);
 extern s32 func_0045DE00(void);
-extern Type004D33C0_Obj *func_0046D428(s32 arg0, s32 arg1, s32 arg2);
 extern void func_00489478(void);
 extern void func_0048A0C0(s32 *arg0, s32 arg1);
 extern void func_0048F7E0(u8 *arg0);

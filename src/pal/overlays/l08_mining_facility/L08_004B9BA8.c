@@ -2,7 +2,7 @@
 #include "common.h"
 
 s32 func_00474368(s32, s32, s32);           /* extern */
-extern s32 D_00222714;
+extern s32 D_L08_00222714;
 
 s32 func_L08_004B9BA8(void *arg0) {
     s32 *var_16;
@@ -16,7 +16,7 @@ s32 func_L08_004B9BA8(void *arg0) {
         temp_4 = *var_16 << 8;
         var_16 = (s32 *)((unsigned char *)(var_16) + (4));
         var_17 = var_17 - 1;
-        temp_2 = func_00474368(D_00222714 + temp_4, 1, -1);
+        temp_2 = func_00474368(D_L08_00222714 + temp_4, 1, -1);
     } while (var_17 >= 0);
     return temp_2;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal/l01_callback_head.h"
 
 typedef struct Tgt {
     u8 pad0[0x20];
@@ -34,7 +35,6 @@ typedef struct G {
 extern G D_00298A58;
 typedef struct E { s32 x0; } E;
 extern E D_00222C50;
-extern E D_00222B9C;
 extern u8 D_0046E3A8[];
 
 extern void func_00449A28(void *a, void *b, Moby *c);

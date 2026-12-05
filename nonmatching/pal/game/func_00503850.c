@@ -4,8 +4,7 @@
 
 /* 24/26 target words match (92.31%) under relocation-masked positional
  * comparison; 104/104 bytes. Two scheduling/register words differ.
- * Mapped callees use their matched source signatures. Verify with
- * tools/diff_func.py --version pal func_00503850. */
+ * Mapped callees use their matched source signatures. */
 extern s32 func_00502448(s32 *);
 extern char *func_00502738(char *, u32 *);
 u32 func_00503850(void *arg0) {

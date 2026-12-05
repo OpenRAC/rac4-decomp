@@ -1,42 +1,28 @@
 /* cflags: -O2 -G8 */
 #include "common.h"
-
-typedef struct V_0049A7E8 {
-    u8 pad0[0x18];
-    f32 unk18;
-    f32 unk1C;
-    s32 unk20[3];
-    s32 unk2C;
-} V_0049A7E8;
-
-typedef struct M_0049A7E8 {
-    u8 pad0[0x20];
-    u8 unk20;
-    u8 pad21[0xAC - 0x21];
-    V_0049A7E8 *unkAC;
-} M_0049A7E8;
+#include "pal/tracked_moby.h"
 
 typedef struct G_0049A7E8 {
     u8 pad0[0x2E20];
     f32 unk2E20;
 } G_0049A7E8;
 
-M_0049A7E8 *D_00221D70 = 0;
+PalTrackedMoby *D_00221D70 = 0;
 extern s32 D_0021DE3C;
 extern s32 D_0024AE20[];
 extern s16 D_0024AE4C[];
 extern G_0049A7E8 *func_00511CC0(s32);
 extern s32 func_L00_005A1078(void);
 extern s32 func_00453CE8(void *);
-extern s32 func_L01_0049C140(M_0049A7E8 *);
-extern void func_L01_0049C210(M_0049A7E8 *);
+extern s32 func_L01_0049C140(PalTrackedMoby *);
+extern void func_L01_0049C210(PalTrackedMoby *);
 
-void func_L01_0049C038(M_0049A7E8 *arg0) {
-    V_0049A7E8 *v;
-    M_0049A7E8 *m;
+void func_L01_0049C038(PalTrackedMoby *arg0) {
+    PalTrackedMobyVars *v;
+    PalTrackedMoby *m;
     u8 t;
 
-    v = arg0->unkAC;
+    v = arg0->variables;
     if (func_L01_0049C140(arg0) != 0) {
         return;
     }

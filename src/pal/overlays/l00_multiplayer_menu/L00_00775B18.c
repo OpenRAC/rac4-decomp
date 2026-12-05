@@ -1,0 +1,50 @@
+#include "common.h"
+
+typedef struct {
+    u8 p0[0x14];
+    u8 enabled;
+    u8 p15[3];
+    s32 interval;
+    u8 p1c[4];
+    u8 pending;
+    u8 p21[3];
+    s32 started;
+} Type1;
+
+extern u64 func_0012E370(void);
+extern u64 func_0012FEB0(u64, u64);
+extern s32 func_L00_00770BE8(u8 *);
+
+/* Start a pending timer or restart it after its response timeout. */
+s32 func_L00_00775B18(Type1 *state)
+{
+    s32 result = 1;
+
+    if (!state->pending) {
+        if (state->enabled) {
+            s32 now = (s32)func_0012FEB0(func_0012E370(), 0x24000);
+            s32 started = state->started;
+            s32 ready = 1;
+
+            if (started >= 0) {
+                s32 interval = state->interval;
+                s32 elapsed = now - started;
+
+                ready = elapsed < interval ? 0 : result;
+            }
+            if (ready) {
+                result = func_L00_00770BE8((u8 *)state);
+            }
+        }
+    } else {
+        s32 now = (s32)func_0012FEB0(func_0012E370(), 0x24000);
+
+        if (now - state->started > 15000) {
+            state->pending = 0;
+            func_L00_00770BE8((u8 *)state);
+            result = 0;
+        }
+    }
+
+    return result;
+}

@@ -8,7 +8,7 @@ typedef struct {
     u32 mask3C;
 } PalMaskState;
 
-extern u8 *D_0021E070;
+extern u8 *D_L00_0021E070;
 extern void *D_0021E078;
 
 #endif

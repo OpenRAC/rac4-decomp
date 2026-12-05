@@ -2,8 +2,8 @@
 
 // Call func_L00_00519F50(1, 0, 0, 0, 0).
 
-extern void func_L00_00519F50(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern s64 func_L00_00519F50(s32 flags, void **first, s32 *firstLength, void **second, s32 *secondLength);
 
-void func_L00_00519EF0(void) {
-    func_L00_00519F50(1, 0, 0, 0, 0);
+s64 func_L00_00519EF0(void) {
+    return func_L00_00519F50(1, NULL, NULL, NULL, NULL);
 }

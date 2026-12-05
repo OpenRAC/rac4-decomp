@@ -6,7 +6,7 @@
  * comparison; 104/104 bytes. Register allocation and scheduling differ.
  * The selected PAL callees forward eight arguments, while these draft
  * declarations leave the forwarded arguments unspecified; their ABI remains
- * unresolved. Verify with tools/diff_func.py --version pal func_003FE980. */
+ * unresolved. */
 extern s32 func_003FE9E8(s32,s32,s32,s32);
 extern void func_00403308();
 extern void func_00403440();

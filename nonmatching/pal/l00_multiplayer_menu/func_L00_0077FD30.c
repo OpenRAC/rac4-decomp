@@ -1,45 +1,51 @@
-/* Not matching yet: PAL WIP; level_00 .text 0x0077FD30, 140B. Not part of the build. */
-/*
- * Actual lower-bound LWC occurs before DIV and upper-bound LWC after DIV, differing from native.
- * Consumed FP return repaired but read/order remains nonexact.
- * No match, masked-score, source-ABI or binding approval is implied.
- * Retained source SHA256: a44ecbf5655070b80b95f1f244eb24dae69bfad42a43930c5e1d2b3de61f1a49
- * Reproduce when separately authorized: python3 tools/check_func.py --version pal
- *   func_L00_0077FD30 nonmatching/pal/l00_multiplayer_menu/func_L00_0077FD30.c --diff
+/* cflags: -mno-split-addresses */
+/* PAL SCES_532.85 near miss.
+ * SIZE ours 136 / disc 140. The sign branch and division use different
+ * scheduling, and the two profile bound loads appear in the opposite order.
+ * Reproduce with python3 tools/check_func.py --version pal func_L00_0077FD30 nonmatching/pal/l00_multiplayer_menu/func_L00_0077FD30.c --diff
  */
 #include "common.h"
+#include "pal/profile_001721E0.h"
 
-extern f32 func_L00_0077A8C0(f32 value, f32 lower, f32 upper);
-extern f32 D_00173830[];
-
-f32 func_L00_0077FD30(s32 first, s32 second, f32 firstValue, f32 secondValue)
-{
-    s32 difference = (s32)((u32)first - (u32)second);
-    f32 ratio;
+typedef struct {
+    Type4 prefix;
+    u8 pad[0x1650 - sizeof(Type4)];
+    f32 scale;
     f32 lower;
     f32 upper;
+} ProfileSpanView;
 
-    if (difference != 0) {
-        f32 delta = secondValue - firstValue;
-        f32 sign = 1.0f;
-        f32 adjusted;
-        f32 baseline;
+extern f32 func_L00_0077A8C0(f32 value, f32 low, f32 high);
 
-        if (difference < 0) {
-            sign = -1.0f;
+/* Scale the span and clamp it within the bounds for the index difference. */
+f32 func_L00_0077FD30(s32 a, s32 b, f32 x, f32 y)
+{
+    s32 d;
+    f32 low;
+    f32 high;
+    const ProfileSpanView *profile;
+    f32 scale;
+
+    d = (s32)((u32)a - (u32)b);
+    if (d != 0) {
+        x = y - x;
+        y = 1.0f;
+        if (d < 0) {
+            y = -1.0f;
         }
-        adjusted = delta * sign;
-        baseline = D_00173830[0];
-        upper = D_00173830[2];
-        ratio = (adjusted + baseline) / baseline;
-        lower = D_00173830[1];
+        x = x * y;
+        profile = (const ProfileSpanView *)&D_001721E0;
+        scale = profile->scale;
+        high = profile->upper;
+        x = (x + scale) / scale;
+        low = profile->lower;
     } else {
-        f32 delta = secondValue - firstValue;
-        f32 baseline = D_00173830[0];
-
-        ratio = delta / baseline;
-        lower = -1.0f;
-        upper = 1.0f;
+        x = y - x;
+        scale = ((const ProfileSpanView *)&D_001721E0)->scale;
+        y = -1.0f;
+        x = x / scale;
+        high = 1.0f;
+        low = y;
     }
-    return func_L00_0077A8C0(ratio, lower, upper);
+    return func_L00_0077A8C0(x, low, high);
 }

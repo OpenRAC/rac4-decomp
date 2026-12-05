@@ -1,45 +1,60 @@
-/* Not matching yet: PAL WIP; level_01 .text 0x004DDB60, 116B. Not part of the build. */
-/*
- * Tested ordinary graphs retain required accessed-memory effects but complete output still differs
- * in CFG/delay slots/return blocks/equality lowering. No useful new ordinary model identified now;
- * usefulness-based reprioritization, not a global compiler impossibility.
- * No match, masked-score, source-ABI or binding approval is implied.
- * Retained source SHA256: 8b92a73763fb43970bc65cc7a0483aa7a1d54f83c4f61819680a2aee87835266
- * Reproduce when separately authorized: python3 tools/check_func.py --version pal
- *   func_L01_004DDB60 nonmatching/pal/shared/func_L01_004DDB60.c --diff
+/* cflags: -fno-schedule-insns2 */
+/* SCES_532.85 near miss.
+ * BYTES 3/116 (3 words differ). The pointer addition at +0x38 reverses its inputs.
+ * The record byte is loaded and compared through a different register at +0x3C and +0x40.
+ * Same result in all 13 PAL placements. All 39 references resolve with
+ * the listed D_0038EAC0 bindings supplied to the audit. D_0021E8A4 uses
+ * existing PAL bindings. D_0021E078 uses the same address in all placements.
+ * D_0038EAC0 PAL placements:
+ * 01:0038EAC0, 02:0038B640, 04:0038B5C0, 05:0038BA00, 06:0038B480
+ * 07:0038B400, 08:0038B480, 10:0038B780, 11:0038B500, 13:0038B780
+ * 14:0038B640, 15:0038B600, 41:0036D600
+ * Reproduce:
+ * python3 tools/check_func.py --version pal func_L01_004DDB60 nonmatching/pal/shared/func_L01_004DDB60.c --diff
  */
 #include "common.h"
 #include "pal/mask_state.h"
 
-typedef struct { u8 pad[0x594]; u8 f594[0x14]; u8 f5A8[0x14]; } Type1;
-extern Type1 D_0038EAC0[];
-extern s32 D_0021E8A4;
-
-/* Ordered mode, payload, table and shared-state guards. */
-s32 func_L01_004DDB60(void *arg0)
-{
-    s32 mode;
-    u8 *payload;
+typedef struct {
+    u8 pad00[5];
+    u8 f5;
+    u8 pad06[2];
     s32 index;
-    s32 same;
-    void *shared;
-    u8 *entry;
+} State;
 
-    mode = D_0021E8A4;
-    payload = *(u8 **)((u8 *)arg0 + 0xAC);
+typedef struct {
+    u8 pad00[0xAC];
+    State *state;
+} Object;
+
+extern s32 D_0021E8A4;
+extern u8 D_0038EAC0[];
+
+s32 func_L01_004DDB60(Object *object)
+{
+    s32 mode = D_0021E8A4;
+    State *state = object->state;
+    s32 index;
+    const u8 *record;
+
     if (mode != 1)
         return 1;
-    index = *(s32 *)(payload + 8);
-    if (index == 0xA)
+    index = state->index;
+    if (index != 10)
+        goto check_flag;
+pass:
+    return 1;
+check_flag:
+    if (!state->f5)
         return 1;
-    if (payload[5] == 0)
-        return 1;
-    entry = (u8 *)D_0038EAC0 + (u32)index;
-    same = entry[0x59E] == mode;
-    shared = D_0021E078;
-    if (same != 0)
-        return 1;
-    if (*((s8 *)shared + 0x23) != 0 || *((s8 *)shared + 0xA) != 0)
-        return 1;
+
+    record = D_0038EAC0 + index;
+    state = D_0021E078;
+    if (record[0x59E] == mode)
+        goto pass;
+    if (((const s8 *)state)[0x23])
+        goto pass;
+    if (((const s8 *)state)[0xA])
+        goto pass;
     return 0;
 }

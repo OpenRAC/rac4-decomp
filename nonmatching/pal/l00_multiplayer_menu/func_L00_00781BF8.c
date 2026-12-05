@@ -1,106 +1,96 @@
-/* Not matching yet: PAL WIP; level_00 .text 0x00781BF8, 316B. Not part of the build. */
-/*
- * Float/word element indexing repaired; native mismatch-only likely branch, pointer copies,
- * context pointer-read scheduling and result join remain different. Actual288B/native316B, with
- * real owned table binding only.
- * No match, masked-score, source-ABI or binding approval is implied.
- * Retained source SHA256: acaac694dbdaf48c7962f523986fea0ade679d888af48304ea00d03f26e8f5d6
- * Reproduce when separately authorized: python3 tools/check_func.py --version pal
- *   func_L00_00781BF8 nonmatching/pal/l00_multiplayer_menu/func_L00_00781BF8.c --diff
+/* PAL SCES_532.85 near miss.
+ * SIZE ours 312 / disc 316. The compiler splits off the first match comparison in both searches and fills the
+ * selection branch delay slots differently. The menu-state relocation matches.
+ * A shared inline search checks the ID in the two active profile lists. The result is 3 for both lists or a
+ * fallback match against the current ID, 2 for the first list, 1 for the second and zero otherwise. The
+ * existing declaration of D_002234A4 binds to L00 .bss 002234A4.
+ * Run python3 tools/check_func.py --version pal func_L00_00781BF8
+ * nonmatching/pal/l00_multiplayer_menu/func_L00_00781BF8.c --diff.
  */
 #include "common.h"
 #include "pal/global_002234A4.h"
 
-/* Automatischer m2c-Grobentwurf, kein geprüfter Match.
- * Unbekannte M2C_* und saved_reg_* müssen manuell aufgelöst werden.
- * Signaturen, Datenbesitz und Funktionsgrenzen prüfen.
- */
+typedef struct {
+    u8 pad00[0x1C];
+    s32 id;
+} Entry;
 
+typedef struct {
+    s32 x00;
+    s32 count;
+    Entry **entries;
+} List;
 
-s32 func_L00_00781BF8(s32 arg0) {
-    s32 temp_v0;
-    s32 temp_v0_3;
-    s32 temp_v1_2;
-    s32 temp_v1_3;
-    s32 var_a1;
-    s32 var_a1_2;
-    s32 var_a6;
-    s32 var_a6_2;
-    s32 var_v1;
-    void **temp_v0_2;
-    void **temp_v0_4;
-    void *temp_a0;
-    void *temp_a5;
-    void *temp_v1;
-    s32 *fallback_key;
-    void *var_a0;
-    void *var_a3;
-    void *var_v1_2;
-    void *var_v1_3;
+typedef struct {
+    u8 pad00[0x3D0];
+    u8 enabled;
+    u8 pad3D1[3];
+    s32 index;
+    u8 pad3D8[0x10];
+    List lists[2];
+} Profile;
 
-    temp_v1 = D_002234A4;
-    var_a6 = 0;
-    var_a3 = NULL;
-    temp_a0 = (*(void **)((s8 *)(temp_v1) + (0x3C)));
-    fallback_key = (*(s32 **)((s8 *)(temp_v1) + (0x34)));
-    temp_a5 = (*(void **)((s8 *)(temp_v1) + (0x38)));
-    if ((*(u8 *)((s8 *)(temp_a0) + (0x3D0))) != 0) {
-        temp_v1_2 = (*(s32 *)((s8 *)(temp_a0) + (0x3D4)));
-        if (temp_v1_2 >= 0) {
-            var_a3 = (s8 *)temp_a0 + ((temp_v1_2 * 0xC) + 0x3E8);
-        }
-    }
-    if (var_a3 != NULL) {
-        temp_v0 = (*(s32 *)((s8 *)(var_a3) + (4)));
-        var_a1 = 0;
-        if (temp_v0 > 0) {
-            temp_v0_2 = (*(void ***)((s8 *)(var_a3) + (8)));
-            var_v1_2 = *temp_v0_2;
-loop_8:
-            if ((*(s32 *)((s8 *)(var_v1_2) + (0x1C))) != arg0) {
-                var_a1 += 1;
-                if (var_a1 < temp_v0) {
-                    var_v1_2 = temp_v0_2[var_a1];
-                    goto loop_8;
+typedef struct {
+    u8 enabled;
+    u8 pad01[3];
+    s32 index;
+    u8 pad08[0x20];
+    List lists[2];
+} OtherProfile;
+
+typedef struct {
+    u8 pad00[0x34];
+    s32 *own_id;
+    OtherProfile *other;
+    Profile *profile;
+} MenuState;
+
+static inline s32 contains(const List *list, s32 id)
+{
+    s32 found = 0;
+    if (list) {
+        s32 i = 0;
+        s32 count = list->count;
+        if (count > 0) {
+            Entry **entries = list->entries;
+            for (i = 0; i < count; ++i) {
+                if (entries[i]->id == id) {
+                    found = 1;
+                    break;
                 }
-            } else {
-                var_a6 = 1;
             }
         }
     }
-    var_a0 = NULL;
-    var_a6_2 = 0;
-    if ((*(u8 *)((s8 *)(temp_a5) + (0))) != 0) {
-        temp_v1_3 = (*(s32 *)((s8 *)(temp_a5) + (4)));
-        if (temp_v1_3 >= 0) {
-            var_a0 = (s8 *)temp_a5 + ((temp_v1_3 * 0xC) + 0x28);
-        }
-    }
-    if (var_a0 != NULL) {
-        temp_v0_3 = (*(s32 *)((s8 *)(var_a0) + (4)));
-        var_a1_2 = 0;
-        if (temp_v0_3 > 0) {
-            temp_v0_4 = (*(void ***)((s8 *)(var_a0) + (8)));
-            var_v1_3 = *temp_v0_4;
-loop_21:
-            if ((*(s32 *)((s8 *)(var_v1_3) + (0x1C))) != arg0) {
-                var_a1_2 += 1;
-                if (var_a1_2 < temp_v0_3) {
-                    var_v1_3 = temp_v0_4[var_a1_2];
-                    goto loop_21;
-                }
-            } else {
-                var_a6_2 = 1;
-            }
-        }
-    }
-    if (var_a6 != 0) {
-        var_v1 = (var_a6_2 != 0) ? 3 : 2;
+    return found;
+}
+
+
+s32 func_L00_00781BF8(s32 id)
+{
+    MenuState *state = D_002234A4;
+    List *first = NULL;
+    Profile *profile = state->profile;
+    s32 *own_id = state->own_id;
+    OtherProfile *other = state->other;
+    u8 other_enabled;
+    s32 in_first;
+    s32 in_second;
+    s32 result;
+    List *second = NULL;
+
+    if (profile->enabled && profile->index >= 0)
+        first = &profile->lists[profile->index];
+    other_enabled = other->enabled;
+    in_first = contains(first, id);
+    if (other_enabled && other->index >= 0)
+        second = &other->lists[other->index];
+    in_second = contains(second, id);
+    if (in_first) {
+        result = in_second ? 3 : 2;
+    } else if (in_second) {
+        result = 1;
     } else {
-        var_v1 = 1;
-        if (var_a6_2 == 0) {
-            var_v1 = ((arg0 ^ *fallback_key) != 0) ? 0 : 3;
-        }
+        result = id == *own_id ? 3 : 0;
     }
-    return var_v1;
+    return result;
 }

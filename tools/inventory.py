@@ -98,6 +98,12 @@ def ends_in_jump(x):
     return (x & 0xFC1FFFFF) == 0x00000008 or x >> 26 == 2 or x >> 16 == 0x1000
 
 
+def has_trailing_fill(ws, size):
+    """Whether only alignment nops and linker fill follow a complete delayed jump."""
+    return (2 <= size < len(ws) and ends_in_jump(ws[size - 2])
+            and all(x in (0, FILL) for x in ws[size:]))
+
+
 def code_words(ws):
     """rac1-decomp's code_size(), in words."""
     k = len(ws)
@@ -214,7 +220,8 @@ class Section:
             out.append([base + 4 * a, ws])
         result = []
         for k, (addr, ws) in enumerate(out):
-            size = 4 * code_words(ws) if any(ws) else 4 * len(ws)
+            proved_size = (proven.get(addr, addr) - addr) // 4
+            size = 4 * (proved_size if has_trailing_fill(ws, proved_size) else code_words(ws))
             kind = "function"
             if self.is_remnant(addr, ws, result, reached, pointed):
                 kind = "remnant"

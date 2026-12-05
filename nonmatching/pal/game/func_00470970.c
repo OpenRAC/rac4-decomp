@@ -1,18 +1,27 @@
-/* Not matching yet: PAL WIP; main .text 0x00470970, 32B. Not part of the build. */
-/*
- *  0x0008 or $a1, $a1, $a2 | dsll $t0, $t0, 16 0x000C dsll $t0, $t0, 16 | or $v0, $a1, $a2 0x0010
- * or $a1, $a1, $a3 | or $v0, $v0, $a3 0x0014 or $a1, $a1, $t0 | or $v0, $v0, $t0 0x001C sd $a1,
- * 0x38($a0) | sd $v0, 0x38($a0)
- * No match, masked-score, source-ABI or binding approval is implied.
- * Retained source SHA256: be5de065ef1c4abbe02ac64fb6eaa049a735be23bb8e7ee310888972e594b421
- * Reproduce when separately authorized: python3 tools/check_func.py --version pal
- *   func_00470970 nonmatching/pal/game/func_00470970.c --diff
+/* cflags: -O1 -G0 */
+/* PAL SCES_532.85 near miss.
+ * BYTES 6/32 (4 words differ). The accumulator uses a1 where retail uses v0. All 16 PAL placements are
+ * byte-identical and have no relocations.
+ * The caller-proven void signature improves the archived 7/32 candidate and the earlier void draft at 11/32.
+ * The shifts, first OR ordering and return-delay store now agree.
+ * Run python3 tools/check_func.py --version pal func_00470970
+ * nonmatching/pal/game/func_00470970.c --diff.
  */
 #include "common.h"
 
-/* Assemble the full-width inputs and write the object field once. */
-void func_00470970(void *object, u32 high, u64 low, u64 byte1, u64 byte2)
+typedef struct Type1 {
+    u8 pad[0x38];
+    u64 f38;
+} Type1;
+
+/* Pack the color and control fields into one object slot. */
+void func_00470970(void *object, u32 color, u64 first, u64 second, u64 third)
 {
-    *(u64 *)((u8 *)object + 0x38) =
-        ((u64)high << 32) | low | (byte1 << 8) | (byte2 << 16);
+    Type1 *entry = object;
+    u64 upper = ((u64)color << 32);
+    u64 middle = (second << 8);
+    u64 high = (third << 16);
+    u64 low = upper | first;
+
+    entry->f38 = (low | middle) | high;
 }

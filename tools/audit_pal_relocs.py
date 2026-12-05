@@ -27,6 +27,7 @@ import elf_layout
 import level_catalogue
 import levels
 import match_map
+from layout import PAL_SUFFIX, _rows, pal_catalogue_name
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -46,6 +47,10 @@ def object_path(row):
 class PalChecker(audit_relocs.Checker):
     """Use the existing relocation checker with PAL native placements."""
 
+    def named_address(self, name):
+        base = re.sub(r"(?:__gp|__lui|_)$", "", name).removesuffix(PAL_SUFFIX)
+        return self.data_places.get((self.caller_program, base), audit_relocs.name_addr(base))
+
     def __init__(self, rows, catalogue=None, gp=None):
         levels.select("pal")
         if gp is None:
@@ -58,12 +63,9 @@ class PalChecker(audit_relocs.Checker):
         self.places = {}
         self.ovl = {}
         for row in rows:
-            if len(row["places"]) != 1:
-                raise ValueError("expected one PAL place for " + row["name"])
-            program, _, address, size = row["places"][0]
-            self.places[row["name"]] = (address, program)
-            if program.startswith("level_"):
-                self.ovl[row["name"]] = ("L" + program[-2:], address, size)
+            if not row["places"]:
+                raise ValueError("missing PAL place for " + row["name"])
+            self.set_place(row["name"], row["places"][0])
         if catalogue is None:
             catalogue = level_catalogue.read_catalogue()
         self.level_places = {
@@ -71,10 +73,35 @@ class PalChecker(audit_relocs.Checker):
             for name, _, _, _, _, places in catalogue
             for level, address in places
         }
+        matched = [row for row in match_map.read_map() if row["status"] == "match"]
+        self.mapped_places = {(row["name"], program): address
+                              for row in matched for program, _, address, _ in row["places"]}
+        self.mapped_names = {row["name"]: row["names"] for row in matched}
+        self.caller_program = None
+        self.data_places = {
+            (program, name): int(address, 16)
+            for program, name, address in _rows(ROOT / "config/pal/data_symbols.tsv")
+        }
         self.sections_cache = {}
         self.alias, self.lib_syms = {}, {}
         self.mismatches, self.unresolved, self.checked = [], [], 0
         self.by_code = {"unique": 0, "twin": 0, "catalogue": 0}
+
+    def set_place(self, name, place):
+        program, _, address, size = place
+        self.places[name] = (address, program)
+        if program.startswith("level_"):
+            self.ovl[name] = ("L" + program[-2:], address, size)
+        else:
+            self.ovl.pop(name, None)
+
+    def check_function(self, elf, path, row):
+        name = row["name"]
+        for place in row["places"]:
+            self.caller_program = place[0]
+            self.set_place(name, place)
+            self.check_elf(elf, path, {name}, set())
+        self.set_place(name, row["places"][0])
 
     def sections(self, program):
         if program not in self.sections_cache:
@@ -88,9 +115,25 @@ class PalChecker(audit_relocs.Checker):
         address, program = self.places[name]
         return address, self.sections(program)
 
+    def mapped_callee_addresses(self, name, level):
+        # Resolve mapped C callees in the caller's program. For a resident
+        # routine in an overlay, follow the PAL name to its copy in that level.
+        mapped = self.mapped_places.get((name, self.caller_program))
+        if mapped is None and level is not None:
+            candidates = {self.level_places[pal_name, level]
+                          for pal_name in self.mapped_names.get(name, ())
+                          if (pal_name, level) in self.level_places}
+            if candidates:
+                return candidates
+            mapped = self.mapped_places.get((name, "main"))
+        return () if mapped is None else (mapped,)
+
     def same_code(self, name, level, target):
-        # An overlay function keeps its first level's name in every other level.
-        base = re.sub(r"(?:__gp|__lui|_)$", "", name)
+        candidates = self.mapped_callee_addresses(name, level)
+        if candidates:
+            return "catalogue" if target in candidates else None
+        # A catalogue name keeps its first level's address in its spelling.
+        base = pal_catalogue_name(re.sub(r"(?:__gp|__lui|_)$", "", name))
         if self.level_places.get((base, level)) == target:
             return "catalogue"
         return None
@@ -103,10 +146,11 @@ def audit(rows, object_for=object_path):
         if not path.is_file():
             raise FileNotFoundError("missing compiled object: %s (run tools/build.sh)" % path)
         with open(path, "rb") as stream:
-            names = {function.name for function in elf_layout.functions(ELFFile(stream))}
-        if row["name"] not in names:
-            raise ValueError("compiled object %s does not define %s" % (path, row["name"]))
-        checker.check_object(path, {row["name"]}, set())
+            elf = ELFFile(stream)
+            names = {function.name for function in elf_layout.functions(elf)}
+            if row["name"] not in names:
+                raise ValueError("compiled object %s does not define %s" % (path, row["name"]))
+            checker.check_function(elf, path, row)
     return checker
 
 

@@ -1,10 +1,9 @@
-#include "common.h"
+#include "pal/player_slots.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
 extern u8 *D_00270AA0[];
 extern s32 D_0021EE54;
-extern u8 *D_003367B8[10];
 
 extern u8 *func_00491450(s32);
 extern f32 func_00472EB8(f32, f32);
@@ -36,7 +35,7 @@ u8 *func_004936E0(u128 *pos, f32 *vel, s32 arg2, f32 scale, f32 height) {
         *(s16 *)(p + 0xA) = func_00472E70(0x3A, 0x75);
         if (height == -1.0f) {
             if (D_0021EE54 == 0) {
-                for (i = 0, pl = D_003367B8[0]; i < 10; pl = D_003367B8[++i]) {
+                for (i = 0, pl = D_003367B8[0]; i < PAL_PLAYER_SLOT_COUNT; pl = D_003367B8[++i]) {
                     if (pl != NULL) {
                         if (*(s32 *)(pl + 0x25CC) == 0x30) {
                             vars[4] = *(f32 *)(pl + 0xA8) + 0.4f;

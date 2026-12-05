@@ -31,7 +31,7 @@ typedef struct Type1 {
 extern s32 D_0021DE3C;
 extern s32 D_0021E8A4;
 extern s32 D_0021E8A8;
-extern Type3 *D_003660F8[];
+#include "pal/player_slots.h"
 s32 func_L00_005A1078(void);
 Type2 *func_0053E038(Type1 *);
 void func_0053E158(Type2 *, Type3 *);
@@ -48,7 +48,7 @@ s32 func_L01_006B8CC0(Type1 *arg0, s32 arg1, s32 arg2) {
         arg0->f6A = 0;
         return 0;
     }
-    p = D_003660F8[0];
+    p = (Type3 *)D_003660F8[0];
     i = 0;
     while (i < 10) {
         if (p && (p->f25CC == 0x71 || p->f25CC == 0x63)) {
@@ -56,7 +56,7 @@ s32 func_L01_006B8CC0(Type1 *arg0, s32 arg1, s32 arg2) {
             return 0;
         }
         i++;
-        p = D_003660F8[i];
+        p = (Type3 *)D_003660F8[i];
     }
     if (arg0->f6A < 0x5) {
         return 0;
@@ -76,7 +76,7 @@ s32 func_L01_006B8CC0(Type1 *arg0, s32 arg1, s32 arg2) {
     if (mode == 0 && D_0021E8A8 == 1 && obj->f2B8 && (obj->f2BC || !(s3->fC & 0x100000))) {
         return 1;
     }
-    p = D_003660F8[0];
+    p = (Type3 *)D_003660F8[0];
     i = 0;
     while (i < 10) {
         if (p && !p->f2EF4 && !p->f2EF8) {
@@ -91,7 +91,7 @@ s32 func_L01_006B8CC0(Type1 *arg0, s32 arg1, s32 arg2) {
             }
         }
         i++;
-        p = D_003660F8[i];
+        p = (Type3 *)D_003660F8[i];
     }
     if (!obj->f2B8 && !obj->f2BC && !obj->f328 && !obj->f32C) {
         goto tail;

@@ -1,14 +1,7 @@
 /* cflags: -O2 -G0 -Wuninitialized */
-#include "common.h"
+#include "pal/render_context.h"
 
-struct CallContext;
-struct CallParameters;
-
-extern struct CallContext D_00222C28;
-extern struct CallParameters D_003A96F0;
-
-extern void func_004520F8(void *context, void *records, s32 count,
-                        void *parameters, f32 scale);
+extern PalDrawParameters D_003A96F0;
 
 void func_L01_004676F8(void *object)
 {

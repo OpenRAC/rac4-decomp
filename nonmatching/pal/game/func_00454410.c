@@ -1,22 +1,19 @@
-/* Not matching yet: PAL WIP; main .text 0x00454410, 56B. Not part of the build. */
-/*
- * All4normalgraphs fold pi+pi to40C90FDBmaterialization andomitnative runtimeADD.S f1,f14,f14.
- * Trials1/2/3emit64B,trial4commonpredicateresult76B; native56B. Also
- * differresultregister/controlschedule. h01duplicatesoldactual64Btext. No primaryexact, no
- * helper/global/data/relocation.
- * No match, masked-score, source-ABI or binding approval is implied.
- * Retained source SHA256: 39b9a066a06cd2ef066f81b644113e6ebd2879924199851cc75865d616877e38
- * Reproduce when separately authorized: python3 tools/check_func.py --version pal
- *   func_00454410 nonmatching/pal/game/func_00454410.c --diff
+/* cflags: @ee29-01 -O2 -G0 -Wa,-G0 */
+/* PAL SCES_532.85 near miss. BYTES 26/56 (10 words differ).
+ * The retail upper branch doubles pi before subtracting the angle distance.
+ * The stock compiler folds that sum and still schedules the absolute-value test differently.
+ * Reproduce with
+ * python tools/check_func.py --version pal func_00454410 nonmatching/pal/game/func_00454410.c --diff
  */
 #include "common.h"
+
 f32 func_00454410(f32 a, f32 b)
 {
-    f32 magnitude = __builtin_fabsf(a - b);
-    f32 bound = 3.1415927f;
-    if (!(magnitude < bound)) {
-        f32 period = bound + bound;
-        magnitude = period - magnitude;
+    const f32 pi = 3.1415927f;
+    f32 distance = __builtin_fabsf(a - b);
+
+    if (!(distance < pi)) {
+        distance = (pi + pi) - distance;
     }
-    return magnitude;
+    return distance;
 }

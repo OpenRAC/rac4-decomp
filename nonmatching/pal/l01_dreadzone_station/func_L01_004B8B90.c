@@ -5,8 +5,7 @@
 /* 23/26 target words match (88.46%) under relocation-masked positional
  * comparison; 104/104 bytes. Floating-point register choices differ.
  * Callee argument types follow existing PAL callers; its draft integer return
- * conflicts with their void declarations. Input and output bounds are unproved.
- * Verify with tools/diff_func.py --version pal func_L01_004B8B90. */
+ * conflicts with their void declarations. Input and output bounds are unproved. */
 #define __int128 long long
 #define __int64 long
 #define __int16 short

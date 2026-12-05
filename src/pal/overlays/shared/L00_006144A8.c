@@ -16,7 +16,7 @@ typedef struct {
     char vec[0x20 - 0x10];
     Sub sub;
 } Obj;
-extern void func_004EEDC8(void *, void *, s32);
+extern void func_004EEDC8__pal(void *, void *, s32);
 extern s32 func_00454480(s32, s32, f32);
 extern void func_004915B0(Obj *);
 extern s32 func_00453D20(s16 *);
@@ -30,7 +30,7 @@ void func_L00_006144A8(Obj *o) {
         return;
     }
     s = &o->sub;
-    func_004EEDC8(o->vec, o->vec, 0);
+    func_004EEDC8__pal(o->vec, o->vec, 0);
     t = o->timer * s->scale;
     o->result = func_00454480(s->a, s->b, t);
     o->out = ((o->sub.target - s->base) * t + s->base) * 210000.0f;

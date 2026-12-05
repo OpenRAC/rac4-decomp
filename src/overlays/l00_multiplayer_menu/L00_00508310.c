@@ -1,9 +1,11 @@
 /* cflags: @ee29 */
-#include "common.h"
-s32 func_L00_00508280();                        /* extern */
-s32 func_L00_00508338(s32);                     /* extern */
+#include "menu_entry_array.h"
 
-void func_L00_00508310(s32 arg0) {
-    func_L00_00508280();
-    func_L00_00508338(arg0);
+extern void func_L00_00508280(MenuEntryArray *array, MenuEntryRelease release);
+extern void func_L00_00508338(MenuEntryArray *array);
+
+void func_L00_00508310(MenuEntryArray *array, MenuEntryRelease release)
+{
+    func_L00_00508280(array, release);
+    func_L00_00508338(array);
 }
