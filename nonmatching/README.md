@@ -21,10 +21,8 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_0049D9D8`](game/func_0049D9D8.c) | game | 320 | BYTES 2/316 |
 | [`func_00163A28`](core/func_00163A28.c) | core | 152 | BYTES 1/152 |
 | [`func_01EE74F0`](net/func_01EE74F0.c) | net | 304 | BYTES 2/304 |
-| [`func_L00_0051D6B8`](l00_multiplayer_menu/func_L00_0051D6B8.c) | l00_multiplayer_menu | 448 | BYTES 3/444 |
 | [`func_01EB37A8`](net/func_01EB37A8.c) | net | 144 | BYTES 1/144 |
 | [`func_01ECA098`](net/func_01ECA098.c) | net | 136 | BYTES 1/136 |
-| [`func_L00_005466E8`](l00_multiplayer_menu/func_L00_005466E8.c) | l00_multiplayer_menu | 1672 | BYTES 13/1672 |
 | [`func_00152BC8`](core/func_00152BC8.c) | core | 244 | BYTES 2/244 |
 | [`func_01EB3628`](net/func_01EB3628.c) | net | 116 | BYTES 1/116 |
 | [`func_L00_0053F930`](l00_multiplayer_menu/func_L00_0053F930.c) | l00_multiplayer_menu | 2004 | BYTES 18/2004 |
@@ -40,7 +38,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004934F8`](game/func_004934F8.c) | game | 288 | BYTES 4/288 |
 | [`func_00147BA8`](core/func_00147BA8.c) | core | 132 | BYTES 2/132 |
 | [`func_0051AE28`](game/func_0051AE28.c) | game | 200 | BYTES 3/196 |
-| [`func_L00_0051AA08`](l00_multiplayer_menu/func_L00_0051AA08.c) | l00_multiplayer_menu | 320 | BYTES 5/316 |
 | [`func_004BF658`](game/func_004BF658.c) | game | 192 | BYTES 3/188 |
 | [`func_004BF718`](game/func_004BF718.c) | game | 192 | BYTES 3/188 |
 | [`func_01F0A0AC`](net/func_01F0A0AC.c) | net | 124 | BYTES 2/124 |
@@ -49,7 +46,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01F0B898`](net/func_01F0B898.c) | net | 168 | BYTES 3/168 |
 | [`func_004B41F8`](game/func_004B41F8.c) | game | 336 | BYTES 6/332 |
 | [`func_01EA2750`](net/func_01EA2750.c) | net | 216 | BYTES 4/216 |
-| [`func_L00_00545F88`](l00_multiplayer_menu/func_L00_00545F88.c) | l00_multiplayer_menu | 592 | BYTES 11/592 |
 | [`func_01ED9820`](net/func_01ED9820.c) | net | 316 | BYTES 6/316 |
 | [`func_004F6960`](game/func_004F6960.c) | game | 384 | BYTES 8/380 |
 | [`func_L00_00515E08`](l00_multiplayer_menu/func_L00_00515E08.c) | l00_multiplayer_menu | 376 | BYTES 8/376 |
@@ -80,14 +76,12 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004B2520`](game/func_004B2520.c) | game | 240 | BYTES 8/236 |
 | [`func_005165F8`](game/func_005165F8.c) | game | 744 | BYTES 26/744 |
 | [`func_L41_003E3060`](shared/func_L41_003E3060.c) | shared | 432 | BYTES 15/428 |
-| [`func_L00_0051A868`](l00_multiplayer_menu/func_L00_0051A868.c) | l00_multiplayer_menu | 232 | BYTES 8/228 |
 | [`func_0012E3F0`](core/func_0012E3F0.c) | core | 112 | BYTES 4/112 |
 | [`func_0051AFD8`](game/func_0051AFD8.c) | game | 336 | BYTES 12/336 |
 | [`func_00522118`](game/func_00522118.c) | game | 616 | BYTES 22/616 |
 | [`func_L01_0044A0F0`](shared/func_L01_0044A0F0.c) | shared | 144 | BYTES 5/140 |
 | [`func_004D4E80`](game/func_004D4E80.c) | game | 832 | BYTES 30/828 |
 | [`func_00510EE0`](game/func_00510EE0.c) | game | 216 | BYTES 8/216 |
-| [`func_L00_00541CF8`](l00_multiplayer_menu/func_L00_00541CF8.c) | l00_multiplayer_menu | 160 | BYTES 6/160 |
 | [`func_L00_0072EC88`](l00_multiplayer_menu/func_L00_0072EC88.c) | l00_multiplayer_menu | 312 | BYTES 12/308 |
 | [`func_L01_00432D58`](shared/func_L01_00432D58.c) | shared | 528 | BYTES 21/524 |
 | [`func_01EF09DC`](net/func_01EF09DC.c) | net | 124 | BYTES 5/124 |
@@ -167,7 +161,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_0050D130`](game/func_0050D130.c) | game | 336 | BYTES 27/332 |
 | [`func_01E9C4A0`](net/func_01E9C4A0.c) | net | 380 | BYTES 31/380 |
 | [`func_01ED6218`](net/func_01ED6218.c) | net | 60 | BYTES 5/60 |
-| [`func_L00_004F1738`](l00_multiplayer_menu/func_L00_004F1738.c) | l00_multiplayer_menu | 24 | BYTES 2/24 |
 | [`func_L00_0070A0C8`](l00_multiplayer_menu/func_L00_0070A0C8.c) | l00_multiplayer_menu | 112 | BYTES 9/108 |
 | [`func_L01_003CF4F0`](shared/func_L01_003CF4F0.c) | shared | 144 | BYTES 12/144 |
 | [`func_L10_004DCB98`](shared/func_L10_004DCB98.c) | shared | 192 | BYTES 16/192 |
@@ -263,7 +256,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004F2268`](game/func_004F2268.c) | game | 88 | BYTES 21/88 |
 | [`func_01EFAFCC`](net/func_01EFAFCC.c) | net | 204 | BYTES 51/204 |
 | [`func_L00_00554030`](l00_multiplayer_menu/func_L00_00554030.c) | l00_multiplayer_menu | 32 | BYTES 8/32 |
-| [`func_L00_006F6FE0`](shared/func_L00_006F6FE0.c) | shared | 304 | BYTES 78/300 |
 | [`func_01ED5428`](net/func_01ED5428.c) | net | 124 | BYTES 33/124 with @ee296 -O2 -G0 -fno-schedule-insns |
 | [`func_L05_004C2008`](shared/func_L05_004C2008.c) | shared | 40 | BYTES 10/36 |
 | [`func_01ED8338`](net/func_01ED8338.c) | net | 160 | BYTES 45/160 |
@@ -320,7 +312,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_00592CD0`](shared/func_L01_00592CD0.c) | shared | 32 | BYTES 21/32 |
 | [`func_L00_00520AB4`](l00_multiplayer_menu/func_L00_00520AB4.c) | l00_multiplayer_menu | 92 | BYTES 61/92 |
 | [`func_01EFEBA8`](net/func_01EFEBA8.c) | net | 412 | BYTES 277/412 |
-| [`func_L00_00528948`](l00_multiplayer_menu/func_L00_00528948.c) | l00_multiplayer_menu | 280 | BYTES 196/280 |
 | [`func_01EFA604`](net/func_01EFA604.c) | net | 400 | BYTES 281/400 |
 | [`func_0011A41C`](core/func_0011A41C.c) | core | 252 | BYTES 179/252 |
 | [`func_01EBCB40`](net/func_01EBCB40.c) | net | 224 | BYTES 161/224 |
@@ -336,7 +327,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_0012EB98`](core/func_0012EB98.c) | core | 168 | SIZE ours 160 / retail 168 |
 | [`func_00137178`](core/func_00137178.c) | core | 84 | SIZE ours 64 / retail 84, a call-ABI wall: retail saves $gp (daddu $s0,$gp), loads D_1AD5CC into $gp for the jalr and restores it. No C construct emits that sequence, so the body cannot reach retail's extent |
 | [`func_00138048`](core/func_00138048.c) | core | 184 | EXACT only with volatile, which matched C forbids; without it SIZE ours 180 / retail 184 |
-| [`func_0013B510`](core/func_0013B510.c) | core | 276 | SIZE ours 280 / retail 276 |
 | [`func_0013EEB0`](core/func_0013EEB0.c) | core | 140 | SIZE ours 132 / disc 140 |
 | [`func_0013EF40`](core/func_0013EF40.c) | core | 148 | SIZE ours 144 / disc 148 |
 | [`func_0014A0B8`](core/func_0014A0B8.c) | core | 108 | not recorded |
@@ -361,7 +351,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004C8388`](game/func_004C8388.c) | game | 8 | not recorded |
 | [`func_004C8B60`](game/func_004C8B60.c) | game | 272 | SIZE ours 264 / retail 272 |
 | [`func_004D7EE0`](game/func_004D7EE0.c) | game | 376 | SIZE ours 368 / retail 376 |
-| [`func_004E4DF0`](game/func_004E4DF0.c) | game | 200 | SIZE ours 196 / retail 200 |
 | [`func_004E7450`](game/func_004E7450.c) | game | 208 | SIZE ours 148 / disc 208 |
 | [`func_004E80F8`](game/func_004E80F8.c) | game | 112 | SIZE ours 104 / disc 112 |
 | [`func_004F4E88`](game/func_004F4E88.c) | game | 232 | SIZE ours 292 / retail 232 |
