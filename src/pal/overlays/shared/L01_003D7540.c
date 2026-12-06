@@ -35,7 +35,7 @@ extern s32 func_00481900(Moby *m, s32 a, void *fn, s32 b, s32 c, s32 d, f32 f);
 extern s32 func_00481A48(Moby *m, s32 mode, s32 tmp);
 extern s32 func_004889E0(Moby *m, s32 a, f32 f);
 extern s32 func_L00_005A81B0(u128 *v, s32 a, Moby *m, u128 *w, f32 f);
-extern s32 func_L01_00596FA8(u128 *out, Moby *m, s32 a, f32 f);
+extern void func_L01_00596FA8(void *out, Moby *m, s32 a, f32 f);
 extern s32 func_L01_003D76F8(void);
 
 s32 func_L01_003D7540(Moby *m, s32 state) {
