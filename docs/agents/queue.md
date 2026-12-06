@@ -140,6 +140,10 @@ stop and say in NOTES.md which instructions are left.
 - `lui $a0, %hi(D_x)` then `lw $a0, %lo(D_x)($a0)` (the destination register
   as the temporary): the file needs `-mno-split-addresses`; start the
   candidate with `/* cflags: -mno-split-addresses */`.
+- The neighbouring files start with `/* cflags: @ee29 -O2 -G0 */` (or
+  `@ee296`): the module was built with Sony's EE GCC; use the same line.
+  If the candidate is a few bytes short with it, try adding
+  `-fno-strict-aliasing` to that line (docs/agents/levers.md).
 
 ## Codegen
 
