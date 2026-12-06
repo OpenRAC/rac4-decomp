@@ -1,0 +1,18 @@
+/* cflags: @ee29 -O2 -G8 -fno-strict-aliasing */
+#include "common.h"
+
+/* Adapted from OpenRAC/rac3-decomp 5ba01ef347dc45bc973e5e06170416cf52729c35,
+ * src/levels/39_multiplayer_menu/Type1.c (func_L39_004C8088). */
+s32 func_L00_00503E88(void *a) {
+    s32 out;
+    long r;
+    r = func_L00_00527340(a, 0x1160, 0x1161, 14, 30, &out);
+    if (out == 0) {
+        return r;
+    }
+    if (r > 0) {
+        func_L00_00505D50(a, 2, 50);
+        func_L00_004F84C8(20, 145, 159, 0, 0);
+    }
+    return 1;
+}

@@ -1,0 +1,151 @@
+/* cflags: @ee29 -O2 -G8 -fno-strict-aliasing */
+#include "common.h"
+
+/* Adapted from OpenRAC/rac3-decomp 5ba01ef347dc45bc973e5e06170416cf52729c35,
+ * src/levels/39_multiplayer_menu/Type1.c (func_L39_004C57B0). */
+typedef struct {
+    s32 three_byte_header;  /* 0x00 */
+    s32 clear_text;         /* 0x04 */
+    s32 escape;             /* 0x08 */
+    u8 pad0C[0x24];
+    u8 *rbuf;               /* 0x30 */
+    u8 pad34[0xC];
+    s32 padding;            /* 0x40 */
+    u32 rlength;            /* 0x44 */
+    s32 ract_data_length;   /* 0x48 */
+    u8 pad4C[0x8];
+    u8 *ract_data;          /* 0x54 */
+    u8 pad58[0x4];
+    u8 *mac_data;           /* 0x5C */
+    u8 *pad_data;           /* 0x60 */
+    u8 pad64[0x74];
+    u64 read_sequence;      /* 0xD8 */
+} Type2;
+typedef struct {
+    u8 pad0[0x88];
+    void (*cb)(void *, s32, void *);  /* 0x88 */
+    void *cb_arg;                     /* 0x8C */
+} Type3;
+typedef struct Type4 {
+    u8 pad0[0x18];
+    s32 rwstate;                    /* 0x18 */
+    s32 in_handshake;               /* 0x1C */
+    s32 (*handshake_func)(struct Type4 *); /* 0x20 */
+    u8 pad24[0x14];
+    s32 rstate;                     /* 0x38 */
+    u8 pad3C[0xC];
+    u8 *packet;                     /* 0x48 */
+    s32 packet_length;              /* 0x4C */
+    Type2 *s2;                /* 0x50 */
+    u8 pad54[0x14];
+    s32 mac_size;                   /* 0x68 */
+    u8 pad6C[0x4];
+    void *read_ctx;                 /* 0x70 */
+    u8 pad74[0x58];
+    void (*msg_cb)(struct Type4 *, s32, void *); /* 0xCC */
+    void *msg_cb_arg;               /* 0xD0 */
+    u8 padD4[0x8];
+    Type3 *ctx;              /* 0xDC */
+    u8 padE0[0x28];
+    s32 first_packet;               /* 0x108 */
+    u8 pad10C[0x8];
+    s32 max_len;                    /* 0x114 */
+} Type4;
+
+typedef struct {
+    u8 pad0[0x28];
+    s32 left;
+    s32 offset;
+    u8 *buf;
+} Type5;
+
+typedef struct {
+    u8 pad0[0xC];
+    void *rbio;
+    u8 pad10[0x8];
+    s32 rwstate;
+    u8 pad1C[0x2C];
+    u8 *packet;
+    s32 packet_length;
+    Type5 *s3;
+    u8 pad54[0x4];
+    s32 read_ahead;
+    u8 pad5C[0xB8];
+    u32 limit;
+} Type6;
+
+extern void *func_0011A370(void *, const void *, unsigned int);
+extern s32 *func_0011A1A0(void);
+extern s32 func_L00_00516990(void *, char *, s32);
+extern s32 func_L00_004F84C8(s32, s32, s32, s32, s32);
+
+s32 func_L00_005015B0(Type4 *arg0, s32 n, u32 max, s32 extend) {
+    s32 i, off, left;
+    Type5 *rb;
+
+    left = ((Type6 *)arg0)->s3->left;
+    if (left >= n) {
+        if (extend) {
+            ((Type6 *)arg0)->packet_length += n;
+        } else {
+            ((Type6 *)arg0)->packet = ((Type6 *)arg0)->s3->buf + ((Type6 *)arg0)->s3->offset;
+            ((Type6 *)arg0)->packet_length = n;
+        }
+        ((Type6 *)arg0)->s3->left -= n;
+        ((Type6 *)arg0)->s3->offset += n;
+        return n;
+    }
+    off = 0;
+    if (!((Type6 *)arg0)->read_ahead)
+        max = n;
+    if (((Type6 *)arg0)->limit < max)
+        max = ((Type6 *)arg0)->limit;
+    if (left != 0 || (((Type6 *)arg0)->packet_length != 0 && extend)) {
+        i = left;
+        if (extend) {
+            off = ((Type6 *)arg0)->packet_length;
+            if (((Type6 *)arg0)->packet != ((Type6 *)arg0)->s3->buf)
+                func_0011A370(((Type6 *)arg0)->s3->buf, ((Type6 *)arg0)->packet, i + off);
+        } else {
+            if (((Type6 *)arg0)->s3->offset != 0) {
+                func_0011A370(((Type6 *)arg0)->s3->buf, ((Type6 *)arg0)->s3->buf + ((Type6 *)arg0)->s3->offset, i);
+                ((Type6 *)arg0)->s3->offset = 0;
+            }
+        }
+        ((Type6 *)arg0)->s3->left = 0;
+    } else {
+        i = 0;
+    }
+    ((Type6 *)arg0)->packet = ((Type6 *)arg0)->s3->buf;
+    while (i < n) {
+        s32 r;
+        *func_0011A1A0() = 0;
+        if (((Type6 *)arg0)->rbio != 0) {
+            ((Type6 *)arg0)->rwstate = 3;
+            r = func_L00_00516990(((Type6 *)arg0)->rbio, (char *)((Type6 *)arg0)->s3->buf + (off + i), max - i);
+        } else {
+            func_L00_004F84C8(0x14, 0x70, 0xD3, 0, 0);
+            r = -1;
+        }
+        if (r <= 0) {
+            ((Type6 *)arg0)->s3->left += i;
+            return r;
+        }
+        i += r;
+    }
+    rb = ((Type6 *)arg0)->s3;
+    if (n < i) {
+        rb->offset = n + off;
+        ((Type6 *)arg0)->s3->left = i - n;
+    } else {
+        rb->offset = 0;
+        ((Type6 *)arg0)->s3->left = 0;
+    }
+    if (extend) {
+        ((Type6 *)arg0)->packet_length += n;
+    } else {
+        ((Type6 *)arg0)->packet_length = n;
+    }
+    ((Type6 *)arg0)->rwstate = 1;
+    return n;
+}

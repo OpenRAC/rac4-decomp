@@ -4,7 +4,7 @@ extern s32 D_0021EE54;
 extern void *func_00511CC0(s32);
 extern void *func_0054A290(s32, s32);
 extern s32 func_005492C0(void *, s32);
-extern s32 func_00499650(s32, s32);
+extern u32 func_00499650(s32, s32);
 extern f32 func_00475FF0(f32, f32, f32);
 extern s32 func_00454480(s32, s32, f32);
 

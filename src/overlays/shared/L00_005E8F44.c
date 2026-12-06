@@ -1,0 +1,8 @@
+#include "common.h"
+
+/* Adapted from OpenRAC/rac3-decomp 5ba01ef347dc45bc973e5e06170416cf52729c35,
+ * src/boot_elf/core/libgcc/_eh.c (func_00126848). */
+/* __empty */
+void func_L00_005E8F44 ()
+{
+}

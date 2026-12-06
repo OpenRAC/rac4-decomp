@@ -81,6 +81,11 @@ Each such file says so in a comment on its first lines (`C adapted from rac3-dec
 exact donor file, function and commit of every one are recorded in the maintainers' review notes. The text
 was then given this game's names and checked against this game's code.
 
+The PAL bit writer `src/pal/overlays/shared/L00_006FAC10.c` also used matching
+C from rac3-decomp as a reference. Its counterpart is
+[`func_L39_0066EC58`](https://github.com/OpenRAC/rac3-decomp/blob/d66fd79203489f73636921ae12aec3fbad935f1d/src/levels/shared/L39_0066EC58.c#L3-L48).
+The RAC4 implementation was checked against all 47 PAL level program images.
+
 The C of 3 functions started from the matching C of equivalent functions in
 [rac2-decomp](https://github.com/OpenRAC/rac2-decomp) (*Ratchet & Clank: Going Commando*, GPL-3.0, commit
 `1243c8ea`): `src/core/001399E0.c`, `src/core/00139A80.c`, `src/core/00139AE0.c`. They were found the same way (opcode sequences), renamed and checked against this game's code;
@@ -90,6 +95,11 @@ The C of 5 functions (`src/core/00155908.c`, `src/game/0046D6A8.c`, `src/game/00
 `src/game/004B5E18.c`) started from the SCES_532.85 reconstruction of the same routines in OpenRAC/rac4-decomp pull
 request #43 (Shaar-games), and was then checked against this game's SCUS_974.65 bytes. Each file says so in its first-line
 comment.
+
+Additional NTSC-U matches cite their donor function and file in the source.
+They use public [rac3-decomp](https://github.com/OpenRAC/rac3-decomp/tree/5ba01ef347dc45bc973e5e06170416cf52729c35)
+sources as references. Their compiled instructions and relocation targets were
+checked against the RAC4 NTSC-U retail program.
 
 ## PAL engine-family reference reconstructions
 

@@ -3,7 +3,7 @@
 extern void *func_006658C0();
 extern void func_005D7538(s32, s32, s32);
 extern void func_L00_005F2E38(s32);
-extern void func_L00_006CB868(void *, s32);
+extern s32 func_L00_006CB868(void *, s32);
 extern void func_L00_006CBB48(void *, s32, s32, s32);
 extern s32 func_L00_006FF250(s32);
 extern void func_L00_00701688(s32, s32, s32, s32);

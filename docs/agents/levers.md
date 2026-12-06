@@ -26,6 +26,15 @@ yours here. The compiler and its flags are in [`toolchain.md`](../build/toolchai
   they are defined above the function in the same file (`s32 D_x = 0;`).
   Retail's assembler only took data it had already seen for small
   (`tools/ps2eeas_sdata.py`).
+- **A small table whose `lui`/`addiu` are adjacent**: when retail builds a
+  table's address with `lui` and `addiu` back to back, rebuilt at each use,
+  and schedules other work (an index `sll`) ahead of them, declare the table
+  with a size of 8 bytes or less: `extern s32 D_00222148[2];` with
+  `D_00222148[a0] = -1;`, or a scalar indexed through its address
+  (`(&D_00222148)[a0]`). GCC then emits one `la` macro, a single insn to its
+  scheduler, which the assembler step expands to the adjacent pair. Unsized,
+  the split `%hi`/`%lo` pair is scheduled ahead of the `sll`
+  (`func_L00_0059AA78`; the same rule is in rac3-decomp's matching patterns).
 - **Hardware registers** (0x10000000 and up, the 0x70000000 scratchpad, the
   uncached 0xB0000000 range): retail builds their addresses as constants
   (`lui`/`ori`, then an access at offset 0), which only a cast of the number
@@ -65,6 +74,16 @@ yours here. The compiler and its flags are in [`toolchain.md`](../build/toolchai
   call**. Related: byte-offset stores into a global (`*(s32 *)(G + 0x8)`) make
   GCC split the base and re-add `%lo` at the tail — a local `s32 *` into an
   `s32[]` (`p[2] = 0;`) keeps it in one register.
+- **Modules built with Sony's EE GCC (`@ee29`, `@ee296`)**: much of
+  `l00_multiplayer_menu` (446 files) starts with `/* cflags: @ee29 -O2 -G0 */`
+  ([`toolchain.md`](../build/toolchain.md#sony-ee-gcc-29-route-for-whole-file-builds)).
+  Use the route the neighbouring files use; a 16-byte save slot with `$ra`
+  restored first is its frame. Some of these files also need
+  `-fno-strict-aliasing` (95 merged files carry it, nearly all on these
+  routes): when a candidate is a few bytes short because a store or load
+  moved across an access of another type, add it to the line
+  (`/* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */`;
+  `func_L00_005390E0` and `func_L00_00545EA8` matched only with it).
 
 ## Vector-library asm helpers
 

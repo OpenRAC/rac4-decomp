@@ -1,4 +1,5 @@
 # Near misses
+[PAL round 20 dispositions](pal/round20-dispositions.md) record the current batch and retained alternatives.
 
 Best attempts at functions that do not match yet. They are not built; see
 [docs/contributing/nonmatching.md](../docs/contributing/nonmatching.md). The index combines generated entries with curated PAL entries.
@@ -9,6 +10,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_00461690`](game/func_00461690.c) | game | 0 | BYTES 0/176, exact only with inline asm (plzcw and blezl/sub abs), which matched C may not use |
 | [`func_00461740`](game/func_00461740.c) | game | 0 | BYTES 0/588, exact only with inline asm (plzcw), which matched C may not use |
 | [`func_00461EA0`](game/func_00461EA0.c) | game | 0 | BYTES 0/476, exact only with inline asm (plzcw), which matched C may not use |
+| [`func_00421C48`](pal/game/func_00421C48.c) | pal/game | 36 | SIZE 44/36, compiler materializes a zero quadword and schedules stores differently |
 | [`func_004F7420`](game/func_004F7420.c) | game | 928 | BYTES 0/924, exact only with inline asm (plzcw), which matched C may not use |
 | [`func_01ECC1C0`](net/func_01ECC1C0.c) | net | 296 | BYTES 1/296 |
 | [`func_01EB5EA0`](net/func_01EB5EA0.c) | net | 268 | BYTES 1/268 |
@@ -21,10 +23,8 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_0049D9D8`](game/func_0049D9D8.c) | game | 320 | BYTES 2/316 |
 | [`func_00163A28`](core/func_00163A28.c) | core | 152 | BYTES 1/152 |
 | [`func_01EE74F0`](net/func_01EE74F0.c) | net | 304 | BYTES 2/304 |
-| [`func_L00_0051D6B8`](l00_multiplayer_menu/func_L00_0051D6B8.c) | l00_multiplayer_menu | 448 | BYTES 3/444 |
 | [`func_01EB37A8`](net/func_01EB37A8.c) | net | 144 | BYTES 1/144 |
 | [`func_01ECA098`](net/func_01ECA098.c) | net | 136 | BYTES 1/136 |
-| [`func_L00_005466E8`](l00_multiplayer_menu/func_L00_005466E8.c) | l00_multiplayer_menu | 1672 | BYTES 13/1672 |
 | [`func_00152BC8`](core/func_00152BC8.c) | core | 244 | BYTES 2/244 |
 | [`func_01EB3628`](net/func_01EB3628.c) | net | 116 | BYTES 1/116 |
 | [`func_L00_0053F930`](l00_multiplayer_menu/func_L00_0053F930.c) | l00_multiplayer_menu | 2004 | BYTES 18/2004 |
@@ -40,7 +40,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004934F8`](game/func_004934F8.c) | game | 288 | BYTES 4/288 |
 | [`func_00147BA8`](core/func_00147BA8.c) | core | 132 | BYTES 2/132 |
 | [`func_0051AE28`](game/func_0051AE28.c) | game | 200 | BYTES 3/196 |
-| [`func_L00_0051AA08`](l00_multiplayer_menu/func_L00_0051AA08.c) | l00_multiplayer_menu | 320 | BYTES 5/316 |
 | [`func_004BF658`](game/func_004BF658.c) | game | 192 | BYTES 3/188 |
 | [`func_004BF718`](game/func_004BF718.c) | game | 192 | BYTES 3/188 |
 | [`func_01F0A0AC`](net/func_01F0A0AC.c) | net | 124 | BYTES 2/124 |
@@ -49,7 +48,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01F0B898`](net/func_01F0B898.c) | net | 168 | BYTES 3/168 |
 | [`func_004B41F8`](game/func_004B41F8.c) | game | 336 | BYTES 6/332 |
 | [`func_01EA2750`](net/func_01EA2750.c) | net | 216 | BYTES 4/216 |
-| [`func_L00_00545F88`](l00_multiplayer_menu/func_L00_00545F88.c) | l00_multiplayer_menu | 592 | BYTES 11/592 |
 | [`func_01ED9820`](net/func_01ED9820.c) | net | 316 | BYTES 6/316 |
 | [`func_004F6960`](game/func_004F6960.c) | game | 384 | BYTES 8/380 |
 | [`func_L00_00515E08`](l00_multiplayer_menu/func_L00_00515E08.c) | l00_multiplayer_menu | 376 | BYTES 8/376 |
@@ -80,14 +78,12 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004B2520`](game/func_004B2520.c) | game | 240 | BYTES 8/236 |
 | [`func_005165F8`](game/func_005165F8.c) | game | 744 | BYTES 26/744 |
 | [`func_L41_003E3060`](shared/func_L41_003E3060.c) | shared | 432 | BYTES 15/428 |
-| [`func_L00_0051A868`](l00_multiplayer_menu/func_L00_0051A868.c) | l00_multiplayer_menu | 232 | BYTES 8/228 |
 | [`func_0012E3F0`](core/func_0012E3F0.c) | core | 112 | BYTES 4/112 |
 | [`func_0051AFD8`](game/func_0051AFD8.c) | game | 336 | BYTES 12/336 |
 | [`func_00522118`](game/func_00522118.c) | game | 616 | BYTES 22/616 |
 | [`func_L01_0044A0F0`](shared/func_L01_0044A0F0.c) | shared | 144 | BYTES 5/140 |
 | [`func_004D4E80`](game/func_004D4E80.c) | game | 832 | BYTES 30/828 |
 | [`func_00510EE0`](game/func_00510EE0.c) | game | 216 | BYTES 8/216 |
-| [`func_L00_00541CF8`](l00_multiplayer_menu/func_L00_00541CF8.c) | l00_multiplayer_menu | 160 | BYTES 6/160 |
 | [`func_L00_0072EC88`](l00_multiplayer_menu/func_L00_0072EC88.c) | l00_multiplayer_menu | 312 | BYTES 12/308 |
 | [`func_L01_00432D58`](shared/func_L01_00432D58.c) | shared | 528 | BYTES 21/524 |
 | [`func_01EF09DC`](net/func_01EF09DC.c) | net | 124 | BYTES 5/124 |
@@ -167,7 +163,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_0050D130`](game/func_0050D130.c) | game | 336 | BYTES 27/332 |
 | [`func_01E9C4A0`](net/func_01E9C4A0.c) | net | 380 | BYTES 31/380 |
 | [`func_01ED6218`](net/func_01ED6218.c) | net | 60 | BYTES 5/60 |
-| [`func_L00_004F1738`](l00_multiplayer_menu/func_L00_004F1738.c) | l00_multiplayer_menu | 24 | BYTES 2/24 |
 | [`func_L00_0070A0C8`](l00_multiplayer_menu/func_L00_0070A0C8.c) | l00_multiplayer_menu | 112 | BYTES 9/108 |
 | [`func_L01_003CF4F0`](shared/func_L01_003CF4F0.c) | shared | 144 | BYTES 12/144 |
 | [`func_L10_004DCB98`](shared/func_L10_004DCB98.c) | shared | 192 | BYTES 16/192 |
@@ -263,8 +258,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004F2268`](game/func_004F2268.c) | game | 88 | BYTES 21/88 |
 | [`func_01EFAFCC`](net/func_01EFAFCC.c) | net | 204 | BYTES 51/204 |
 | [`func_L00_00554030`](l00_multiplayer_menu/func_L00_00554030.c) | l00_multiplayer_menu | 32 | BYTES 8/32 |
-| [`func_L00_006F6FE0`](shared/func_L00_006F6FE0.c) | shared | 304 | BYTES 78/300 |
-| [`func_01ED5428`](net/func_01ED5428.c) | net | 124 | BYTES 33/124 with @ee296 -O2 -G0 -fno-schedule-insns |
 | [`func_L05_004C2008`](shared/func_L05_004C2008.c) | shared | 40 | BYTES 10/36 |
 | [`func_01ED8338`](net/func_01ED8338.c) | net | 160 | BYTES 45/160 |
 | [`func_L01_0048B600`](shared/func_L01_0048B600.c) | shared | 72 | BYTES 21/72 |
@@ -320,7 +313,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_00592CD0`](shared/func_L01_00592CD0.c) | shared | 32 | BYTES 21/32 |
 | [`func_L00_00520AB4`](l00_multiplayer_menu/func_L00_00520AB4.c) | l00_multiplayer_menu | 92 | BYTES 61/92 |
 | [`func_01EFEBA8`](net/func_01EFEBA8.c) | net | 412 | BYTES 277/412 |
-| [`func_L00_00528948`](l00_multiplayer_menu/func_L00_00528948.c) | l00_multiplayer_menu | 280 | BYTES 196/280 |
 | [`func_01EFA604`](net/func_01EFA604.c) | net | 400 | BYTES 281/400 |
 | [`func_0011A41C`](core/func_0011A41C.c) | core | 252 | BYTES 179/252 |
 | [`func_01EBCB40`](net/func_01EBCB40.c) | net | 224 | BYTES 161/224 |
@@ -336,7 +328,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_0012EB98`](core/func_0012EB98.c) | core | 168 | SIZE ours 160 / retail 168 |
 | [`func_00137178`](core/func_00137178.c) | core | 84 | SIZE ours 64 / retail 84, a call-ABI wall: retail saves $gp (daddu $s0,$gp), loads D_1AD5CC into $gp for the jalr and restores it. No C construct emits that sequence, so the body cannot reach retail's extent |
 | [`func_00138048`](core/func_00138048.c) | core | 184 | EXACT only with volatile, which matched C forbids; without it SIZE ours 180 / retail 184 |
-| [`func_0013B510`](core/func_0013B510.c) | core | 276 | SIZE ours 280 / retail 276 |
 | [`func_0013EEB0`](core/func_0013EEB0.c) | core | 140 | SIZE ours 132 / disc 140 |
 | [`func_0013EF40`](core/func_0013EF40.c) | core | 148 | SIZE ours 144 / disc 148 |
 | [`func_0014A0B8`](core/func_0014A0B8.c) | core | 108 | not recorded |
@@ -361,7 +352,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004C8388`](game/func_004C8388.c) | game | 8 | not recorded |
 | [`func_004C8B60`](game/func_004C8B60.c) | game | 272 | SIZE ours 264 / retail 272 |
 | [`func_004D7EE0`](game/func_004D7EE0.c) | game | 376 | SIZE ours 368 / retail 376 |
-| [`func_004E4DF0`](game/func_004E4DF0.c) | game | 200 | SIZE ours 196 / retail 200 |
 | [`func_004E7450`](game/func_004E7450.c) | game | 208 | SIZE ours 148 / disc 208 |
 | [`func_004E80F8`](game/func_004E80F8.c) | game | 112 | SIZE ours 104 / disc 112 |
 | [`func_004F4E88`](game/func_004F4E88.c) | game | 232 | SIZE ours 292 / retail 232 |
@@ -451,17 +441,17 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_004EF0A0`](pal/shared/func_L01_004EF0A0.c) | pal/shared | 52 | BYTES 9/52 (3 words differ); bindings/semantics unapproved |
 | [`func_0048A890`](pal/game/func_0048A890.c) | pal/game | 80 | BYTES 14/80 (4 words differ); bindings/semantics unapproved |
 | [`func_01EF9E18`](pal/net/func_01EF9E18.c) | pal/net | 120 | BYTES 25/120 (13 words differ); bindings/semantics unapproved |
-| [`func_0046C940`](pal/game/func_0046C940.c) | pal/game | 112 | BYTES 25/112 (10 words differ); bindings/semantics unapproved |
+| [`func_0046C940`](pal/game/func_0046C940.c) | pal/game | 112 | Register allocation differs; float conversion/index domain remains unresolved and separate actual compiled source is missing. |
 | [`func_L01_005DCBD0`](pal/shared/func_L01_005DCBD0.c) | pal/shared | 44 | BYTES 10/44 (5 words differ); BYTES 9/44 (5 words differ); bindings/semantics unapproved |
 | [`func_L01_00444D00`](pal/shared/func_L01_00444D00.c) | pal/shared | 152 | BYTES 35/152 (19 words differ); bindings/semantics unapproved |
 | [`func_L01_0044B170`](pal/shared/func_L01_0044B170.c) | pal/shared | 168 | BYTES 39/168 (12 words differ); bindings/semantics unapproved |
-| [`func_00149FD8`](pal/core/func_00149FD8.c) | pal/core | 116 | BYTES 31/116 (20 words differ); bindings/semantics unapproved |
-| [`func_L01_00427C80`](pal/shared/func_L01_00427C80.c) | pal/shared | 308 | BYTES 86/308 (41 words differ); bindings/semantics unapproved |
-| [`func_01EF2E24`](pal/net/func_01EF2E24.c) | pal/net | 616 | BYTES 174/616 (58 words differ); bindings/semantics unapproved |
-| [`func_004BD990`](pal/game/func_004BD990.c) | pal/game | 176 | BYTES 50/176 (18 words differ), all16 program bindings checked; symbolic table and pointer correction; scheduling unresolved |
-| [`func_00159580`](pal/core/func_00159580.c) | pal/core | 56 | BYTES 16/56 (6 words differ); bindings/semantics unapproved |
+| [`func_00149FD8`](pal/core/func_00149FD8.c) | pal/core | 116 | Pre-DIV NOP/register scheduling differs; required second-stage reloads remain after the first output store. |
+| [`func_L01_00427C80`](pal/shared/func_L01_00427C80.c) | pal/shared | 308 | One supported native-normalized u8 local/default trial emits304B versus true308B; native two ANDI normalizations are optimized away and status-register/branch allocation still differs. |
+| [`func_01EF2E24`](pal/net/func_01EF2E24.c) | pal/net | 616 | Repeated helper argument setup is scheduled differently: object and descriptor argument copies occupy different call/delay positions. Complete616B body remains nonexact; source/ABI qualifications in the dated report remain. |
+| [`func_004BD990`](pal/game/func_004BD990.c) | pal/game | 176 | Preferred 180 B; selected-index graph repaired; container/result-bypass/delay remain. Native NULL hazard retained; carrier qualifications open. Not built. |
+| [`func_00159580`](pal/core/func_00159580.c) | pal/core | 56 | Retained source defines a zero-initialized resident word. It is non-built WIP only; this packaging does not approve canonical data ownership or a production definition. |
 | [`func_L05_00468540`](pal/shared/func_L05_00468540.c) | pal/shared | 44 | BYTES 16/44 (4 words differ); bindings/semantics unapproved |
-| [`func_L01_0067CF48`](pal/shared/func_L01_0067CF48.c) | pal/shared | 400 | BYTES 241/400 (72 words differ); BYTES 242/400 (72 words differ); BYTES 243/400 (72 words differ); bindings/semantics unapproved |
+| [`func_L01_0067CF48`](pal/shared/func_L01_0067CF48.c) | pal/shared | 400 | No exact ordinary reconstruction of native metric f0->f2 copy and threshold/field register lifetime found. |
 | [`func_L00_00533318`](pal/l00_multiplayer_menu/func_L00_00533318.c) | pal/l00_multiplayer_menu | 56 | BYTES 56/56 size, 12/14 masked words; branch-likely scheduling differs (draft from #167) |
 | [`func_0014B380`](pal/core/func_0014B380.c) | pal/core | 272 | SIZE ours 260 / disc 272; bindings/semantics unapproved |
 | [`func_0014C6B0`](pal/core/func_0014C6B0.c) | pal/core | 156 | SIZE ours 152 / disc 156; bindings/semantics unapproved |
@@ -478,7 +468,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_00413B10`](pal/game/func_00413B10.c) | pal/game | 60 | 2/15 (13.33%) relocation-masked positional words; 56/60 candidate/target bytes. Recorded extent includes bytes from a separately declared function; callback prototype is hypothetical. |
 | [`func_00477FA8`](pal/game/func_00477FA8.c) | pal/game | 64 | SIZE ours 72 / disc 64; bindings/semantics unapproved |
 | [`func_004889C0`](pal/game/func_004889C0.c) | pal/game | 152 | SIZE ours 144 / disc 152; two native pre-divide NOPs and consequent branch/tail differences |
-| [`func_0048BAB0`](pal/game/func_0048BAB0.c) | pal/game | 168 | SIZE ours 152 / disc 168; bindings/semantics unapproved |
+| [`func_0048BAB0`](pal/game/func_0048BAB0.c) | pal/game | 168 | 148B/native168B; direct sign/NEG recovered, selected-bound/common SUB and missing two reachable pre-DIV NOPs remain; FP/max/return/loop continuations differ. |
 | [`func_004A30F8`](pal/game/func_004A30F8.c) | pal/game | 92 | 10/23 (43.48%) relocation-masked positional words; 100/92 candidate/target bytes. Two extra words; aggregate layout and callee contracts remain hypotheses. |
 | [`func_004AEC70`](pal/game/func_004AEC70.c) | pal/game | 116 | SIZE 112/116; symbolic table/format, all16 program bindings checked; native register copy and scheduling unresolved |
 | [`func_004C01D0`](pal/game/func_004C01D0.c) | pal/game | 328 | SIZE ours 316 / disc 328; bindings/semantics unapproved |
@@ -490,7 +480,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004F60A8`](pal/game/func_004F60A8.c) | pal/game | 164 | SIZE ours 168 / disc 164; bindings/semantics unapproved |
 | [`func_004F9260`](pal/game/func_004F9260.c) | pal/game | 68 | 2/17 (11.76%) relocation-masked positional words; 72/68 candidate/target bytes. One extra word is emitted; existing global owner is referenced by extern. |
 | [`func_00503850`](pal/game/func_00503850.c) | pal/game | 104 | 24/26 (92.31%) relocation-masked positional words; 104/104 candidate/target bytes. Two scheduling/register words differ; mapped callee signatures are used. |
-| [`func_0054C408`](pal/game/func_0054C408.c) | pal/game | 168 | SIZE ours 164 / disc 168; bindings/semantics unapproved |
+| [`func_0054C408`](pal/game/func_0054C408.c) | pal/game | 168 | One-input callee contract retained; frame, branch/result and delay scheduling differ. |
 | [`func_01EBF978`](pal/net/func_01EBF978.c) | pal/net | 88 | SIZE ours 84 / disc 88; bindings/semantics unapproved |
 | [`func_01EC8F00`](pal/net/func_01EC8F00.c) | pal/net | 100 | 13/25 (52.00%) relocation-masked positional words; 100/100 candidate/target bytes. Existing caller prototype conflicts; the returned pointer needs a readable +12 word. |
 | [`func_01ECCCD8`](pal/net/func_01ECCCD8.c) | pal/net | 108 | 14/27 (51.85%) relocation-masked positional words; 108/108 candidate/target bytes. Callee interfaces, global ownership and pointer extents remain unproved. |
@@ -509,11 +499,11 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_005212C8`](pal/l00_multiplayer_menu/func_L00_005212C8.c) | pal/l00_multiplayer_menu | 60 | 13/15 (86.67%) relocation-masked positional words; 52/60 candidate/target bytes. Two words after return are omitted; callback ABI is unknown. |
 | [`func_L00_005414C8`](pal/l00_multiplayer_menu/func_L00_005414C8.c) | pal/l00_multiplayer_menu | 56 | 8/14 (57.14%) relocation-masked positional words; 36/56 candidate/target bytes. One call delay slot differs and five words after return are omitted. |
 | [`func_L00_00541DF8`](pal/l00_multiplayer_menu/func_L00_00541DF8.c) | pal/l00_multiplayer_menu | 208 | 51/52 (98.08%) relocation-masked positional words; 204/208 bytes; trailing word after return omitted; callee types remain hypotheses. |
-| [`func_L00_005C2078`](pal/l00_multiplayer_menu/func_L00_005C2078.c) | pal/l00_multiplayer_menu | 428 | SIZE ours 424 / disc 428; bindings/semantics unapproved |
+| [`func_L00_005C2078`](pal/l00_multiplayer_menu/func_L00_005C2078.c) | pal/l00_multiplayer_menu | 428 | Still424B versus native428B. Output/masked-value registers, branch-delay constant allocation, final branch extent and six-byte arm store scheduling differ. |
 | [`func_L00_005C48C8`](pal/shared/func_L00_005C48C8.c) | pal/shared | 356 | SIZE ours 352 / disc 356; bindings/semantics unapproved |
 | [`func_L00_006969F0`](pal/shared/func_L00_006969F0.c) | pal/shared | 120 | SIZE ours 124 / disc 120; bindings/semantics unapproved |
-| [`func_L00_006BED98`](pal/shared/func_L00_006BED98.c) | pal/shared | 52 | SIZE ours 56 / disc 52; bindings/semantics unapproved |
 | [`func_L00_006CF328`](pal/shared/func_L00_006CF328.c) | pal/shared | 84 | BYTES 4/84 (1 word differs). The result narrowing instruction replaces a register move at +0x38. All 14 PAL overlays give the same result and the player query call relocation matches in each. |
+| [`func_L00_006BED98`](pal/shared/func_L00_006BED98.c) | pal/shared | 52 | SIZE 56/52, compiler materializes a zero quadword and schedules stores differently |
 | [`func_L00_006F2158`](pal/shared/func_L00_006F2158.c) | pal/shared | 364 | SIZE ours 360 / disc 364; bindings/semantics unapproved |
 | [`func_L00_0070D7D8`](pal/l00_multiplayer_menu/func_L00_0070D7D8.c) | pal/l00_multiplayer_menu | 48 | 0/12 (0.00%) relocation-masked positional words; 64/48 candidate/target bytes. All 12 target positions differ and four extra words are emitted; pointer validity is assumed. |
 | [`func_L00_0070DDF8`](pal/l00_multiplayer_menu/func_L00_0070DDF8.c) | pal/l00_multiplayer_menu | 184 | SIZE ours 200 / disc 184; bindings/semantics unapproved |
@@ -535,7 +525,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_004E64A0`](pal/l01_dreadzone_station/func_L01_004E64A0.c) | pal/l01_dreadzone_station | 72 | 14/18 (77.78%) relocation-masked positional words; 72/72 candidate/target bytes. Callee return and pointer types are hypotheses. |
 | [`func_L01_004EF0A0`](pal/l01_dreadzone_station/func_L01_004EF0A0.c) | pal/l01_dreadzone_station | 52 | 10/13 (76.92%) relocation-masked positional words; 52/52 candidate/target bytes. Fallback instruction scheduling differs; field types are hypotheses. |
 | [`func_L01_004F1D78`](pal/l01_dreadzone_station/func_L01_004F1D78.c) | pal/l01_dreadzone_station | 88 | 13/22 (59.09%) relocation-masked positional words; 92/88 candidate/target bytes. One extra word; global extent and indirect callee ABI remain unproved. |
-| [`func_L01_004F5108`](pal/shared/func_L01_004F5108.c) | pal/shared | 180 | SIZE ours 188 / disc 180; bindings/semantics unapproved |
+| [`func_L01_004F5108`](pal/shared/func_L01_004F5108.c) | pal/shared | 180 | Full-word optional value preserved; FP registers, branch joins and return scheduling differ. |
 | [`func_L01_004FF540`](pal/shared/func_L01_004FF540.c) | pal/shared | 132 | SIZE ours 128 / disc 132; bindings/semantics unapproved |
 | [`func_L01_00527138`](pal/shared/func_L01_00527138.c) | pal/shared | 100 | SIZE ours 96 / disc 100; bindings/semantics unapproved |
 | [`func_L01_0055D1C8`](pal/shared/func_L01_0055D1C8.c) | pal/shared | 76 | SIZE ours 72 / disc 76 in all 13 PAL placements. Only the NOP between mtc1 and cvt.s.w remains missing. |
@@ -935,3 +925,100 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004F0670`](pal/game/func_004F0670.c) | pal/game | 152 | BYTES 17/152 (8 words differ). The hardware-register addressing differs. |
 | [`func_004F2078`](pal/game/func_004F2078.c) | pal/game | 488 | SIZE ours 472 / disc 488. The hardware-register addressing differs. |
 | [`func_L41_003E0E80`](pal/l41_battledome_tower/func_L41_003E0E80.c) | pal/l41_battledome_tower | 116 | 116-byte aggregate exact, but overlaps the separately matched 100-byte entry at PAL 003E0E90; resume when dual-entry overlap can be represented without double count. |
+| [`func_0011BDE0`](pal/core/func_0011BDE0.c) | pal/core | 424 | Log callee0x0011B7C8 is native-only, not MATCH. Full64 operands repaired, but generated24B constant pool, real relocations, frame/packing/scheduling remain. |
+| [`func_0011C798`](pal/core/func_0011C798.c) | pal/core | 168 | Best ordinary graphs have full168B/control/delay/read/store structure but fixed logical-role/plus-constant register choices: statusa3/accessv1 versus native statust1/accessa3, extra t0 matches; plusconstant a0 versus nativev1. |
+| [`func_00131A90`](pal/core/func_00131A90.c) | pal/core | 1008 | Full64 operators and old-count pretest repaired; defined shift masks/word packing/frame/delay layout remain. Existing IEEE representation and license notice retained. |
+| [`func_0014BBE0`](pal/core/func_0014BBE0.c) | pal/core | 232 | Actual initial table read/FP producer ordering and later read/predicate scheduling remain different despite source capture statements. |
+| [`func_0014D5A0`](pal/core/func_0014D5A0.c) | pal/core | 404 | Integer selection/deadband read graph repaired. Predicate MOVZ/MOVN encoding, cap/4000 constant placement, FP registers and positive/negative continuation scheduling remain different; 404B is nonexact. |
+| [`func_0014D738`](pal/core/func_0014D738.c) | pal/core | 304 | Native entry DADDUa3,a1/state lifetime copy absent; candidate usesa1 directly and a3 forbin vsnativet0. Entry/mask/constant/address instruction scheduling differs, though consumed addresses nowuseSLL2. |
+| [`func_0014DDC0`](pal/core/func_0014DDC0.c) | pal/core | 188 | Native+00..+14: SLL;CONST255;SRA;LBkind;SLTI mode<255;MOVN(selected=mode). Actual+00..+18: SLL;CONST254;SRA;CONST255;SLT254<mode;LBkind;MOVZ(selected=mode). |
+| [`func_0014F278`](pal/core/func_0014F278.c) | pal/core | 252 | Initial pointer copies and sum MOV schedule differ: actual preguard t2/t0 captures versus native postguard setup; actual BC1F+28 versus native+20 with relocated same operations. No memory dereference added to earlyexit. |
+| [`func_00162768`](pal/core/func_00162768.c) | pal/core | 220 | Invalid latch GPREL16: physical0x212164-GP0x2259FF=-0x1389B, outside signed16; two real GP uses remain unresolved. Compiler also hoists the required live profile+0x10 reload. Header/type-view and helper/binding limitations remain. |
+| [`func_0040A600`](pal/game/func_0040A600.c) | pal/game | 384 | Exact native returntail duplication/sharedvalue placement andbranch-delay scheduling still absent despite recovered actualcase-node grouping. |
+| [`func_0040D948`](pal/game/func_0040D948.c) | pal/game | 572 | Continuation byte capture before count store repaired. Native result/error case joins, redundant byte-code normalization and scheduling remain; chosen original captured-u8 draft avoids later read-coalescing/type experiments. |
+| [`func_0040ED08`](pal/game/func_0040ED08.c) | pal/game | 224 | Native224B versusactual200B atmain/front/L00. Nativeearlyv0zero, headerhelds2/counts0/basea1 versusoursheaderhelds0/counta0/basev1, different BEQL/BNEjoins and returnrestores, internalbranch/padding schedules remain. |
+| [`func_0040F138`](pal/game/func_0040F138.c) | pal/game | 408 | Native408B versusactual412B. Same0x30 frame, differing s2/s3 allocation, status/default MOVZ/MOVN and returnjoin, loop precomputations/scheduling, two DSLL32/DSRA32 shift-count extension pairs; see source header. |
+| [`func_00410A40`](pal/game/func_00410A40.c) | pal/game | 184 | h02 has49instructions versus native46: two initial DSLL32/DSRA32 parity-boolean canonicalizers (+30/+34) and one final a0->v0 statuscopy (+A0) are the three extra instructions. |
+| [`func_0043A710`](pal/game/func_0043A710.c) | pal/game | 196 | Duration1/2 region: native BNEL nonzero with LWC438 delay then zero-duration stores/forward branch; candidate BEQL zero with SWC434 delay, nonzero conversion region first and later SB448=0. |
+| [`func_0044B728`](pal/game/func_0044B728.c) | pal/game | 136 | Address/base registers, loop branches and delay scheduling differ; no full-byte match. |
+| [`func_00454328`](pal/round20-alternatives/game/func_00454328.c) | pal/game | 72 | All useful explored ordinary source models remain20Bormore larger. h01 keeps sumf12 and boundf1, branchesBC1FL with firstSUB in likelydelay, loads lowerbound only on lower-test arm and returns through MOV.S. Historical alternative; current upstream draft preserved. |
+| [`func_00454410`](pal/round20-alternatives/game/func_00454410.c) | pal/game | 56 | All4normalgraphs fold pi+pi to40C90FDBmaterialization andomitnative runtimeADD.S f1,f14,f14. Trials1/2/3emit64B,trial4commonpredicateresult76B; native56B. Also differresultregister/controlschedule. h01duplicatesoldactual64Btext. Historical alternative; current upstream draft preserved. |
+| [`func_0045EB78`](pal/round20-alternatives/game/func_0045EB78.c) | pal/game | 108 | Best104B family h04/h06/h07 has native livecount reread/indexedLH/statehighhalf reuse, but keepsbase in a2/resultina3 and foldsstatebase recompute into firstcomparison delay. Historical alternative; current upstream draft preserved. |
+| [`func_00460C38`](pal/round20-alternatives/game/func_00460C38.c) | pal/game | 80 | All seven ordinary forms emit HI16/LO16 for D0021EF98; native begins with one GP-relative LW at effective221EF98. No alias/global definition/profile trick was attempted. Historical alternative; current upstream draft preserved. |
+| [`func_00464300`](pal/game/func_00464300.c) | pal/game | 180 | Extra retained table base s3 across calls, native rematerializes final table pointer. |
+| [`func_004644F8`](pal/game/func_004644F8.c) | pal/game | 184 | Actual B8 store precedes A4 despite source A4-before-B8 order. This store-order mismatch is retained explicitly. |
+| [`func_0046F9E0`](pal/game/func_0046F9E0.c) | pal/game | 284 | Address-add operand/register scheduling differs. |
+| [`func_00470970`](pal/round20-alternatives/game/func_00470970.c) | pal/game | 32 | Packed-word OR/shift/result registers and store scheduling differ. Historical alternative; current upstream draft preserved. |
+| [`func_004709A8`](pal/round20-alternatives/game/func_004709A8.c) | pal/game | 40 | Word-load signedness, byte extraction registers and output scheduling differ; legacy draft preserved. Historical alternative; current upstream draft preserved. |
+| [`func_00484CF0`](pal/game/func_00484CF0.c) | pal/game | 444 | Two defined low6 count masks remain; actual current direct-mask elimination rejects DI count at SI predicate. Guarded bases differ from native preloop computations; common output extent absent in existing pins. |
+| [`func_00489398`](pal/game/func_00489398.c) | pal/game | 156 | FP argument/register allocation and call/save scheduling differ; source ABI qualifications remain. |
+| [`func_00490330`](pal/game/func_00490330.c) | pal/game | 144 | Captured signed minimum and live sample reloads retained, but bound/count/loop register roles, likely-branch joins and scheduling differ. Optional output store still precedes the required fresh sample read. |
+| [`func_004C0708`](pal/game/func_004C0708.c) | pal/game | 384 | Register roles row=s2/kind=s0/result=s1 differ from native row=s0/kind=s1/result=s2; mode reject synthesizes -1 rather than copying saved result. |
+| [`func_004DB940`](pal/game/func_004DB940.c) | pal/game | 84 | No primary exact. Closest shared-return84B form has native initial ID branch/return instructions, but folds provider+36 into address/negativeoffset bases rather than native highpart copy and fullbase rematerializations. |
+| [`func_004E0E28`](pal/game/func_004E0E28.c) | pal/game | 92 | Actual object omits the mandatory intermediate halfword store although source assigns it. Missing effect remains unresolved. |
+| [`func_004E10A8`](pal/game/func_004E10A8.c) | pal/game | 252 | Nativeentryrecordcopy v1<-a0 absent inours; pointer/baseline registers swapped. NativebaselineLW physicallybeforemodeBEQ, ours inordinaryBEQdelay (stillunconditional). |
+| [`func_004F1668`](pal/game/func_004F1668.c) | pal/game | 76 | Actual compiler reverses completion stores (zero0x221FF4 before one0x221FF0); unused native a0 setup and register/layout gaps remain. |
+| [`func_004F5E80`](pal/game/func_004F5E80.c) | pal/game | 84 | h02/h03 recover BEQL fill-arm SW(-1), copy LW/SW, periteration byte-clear, signed16-loop/wordpointer/inputstride structure; register/color/base initialization differ from native. |
+| [`func_004F76C8`](pal/game/func_004F76C8.c) | pal/game | 264 | No saved-register frame; native SP-20,SQ s0/s1,LQ restores/SP+20 are absent, with call-clobbered temporary allocation instead. |
+| [`func_00518C90`](pal/game/func_00518C90.c) | pal/game | 892 | Private getter(object) declaration follows native consumption but conflicts with current MATCH no-argument source interface. Dependency/source-ABI debt and nonexact traversal/layout remain. |
+| [`func_00522410`](pal/round20-alternatives/game/func_00522410.c) | pal/game | 156 | Actual count clamp/register roles differ; six output-word stores are scheduled in a different order from native. No source/effect or exactness approval is implied. Historical alternative; current upstream draft preserved. |
+| [`func_00526138`](pal/game/func_00526138.c) | pal/game | 252 | comparison is always true due to limited range of data type |
+| [`func_00526388`](pal/game/func_00526388.c) | pal/game | 188 | Native copies object a0->a1 and table high part v0->a2; trial keeps object in a0 and one full table base in a1. Native forms table low part again in final class rejection delay; trial uses cached fullbase and NOP there. |
+| [`func_00527668`](pal/game/func_00527668.c) | pal/game | 168 | Non-built WIP: actual 176B; extra deep-status read on threshold rejection and invalid GPREL16 +0x12EC35 outside signed16. ABI/header-view/data-owner qualifications remain. |
+| [`func_00548108`](pal/game/func_00548108.c) | pal/game | 124 | Preferred h02 has correct consumed fullword result, unconditional mode3 halfword reads and native read order; remaining instructions differ in initial pointer/base register allocation, shared SLL1/table base; see source header. |
+| [`func_01EA3B10`](pal/net/func_01EA3B10.c) | pal/net | 116 | Guard/result/frame scheduling differs; callback and caller return-declaration qualifications remain. |
+| [`func_01EA42D8`](pal/net/func_01EA42D8.c) | pal/net | 496 | Resultconstant definitions/dispatchbranchdestinations/defaultcontinuations and returnjoins remain nonnative. Native1JR/7unconditionalbranches; t01 has22JR/6branches,t02has3JR/21branches,t03has4JR/21branches. |
+| [`func_01EA8AC8`](pal/net/func_01EA8AC8.c) | pal/net | 172 | Same non-NOP words, register choices and normalized actual branch destinations. |
+| [`func_01EAA7B8`](pal/net/func_01EAA7B8.c) | pal/net | 212 | Invalid actual GPREL16: physical0x168C10 - GP0x2259FF = -0xBCDEF, outside signed16. Extra ordinary-delay row-cell read remains. No masked/truncated binding is accepted. |
+| [`func_01EAB420`](pal/net/func_01EAB420.c) | pal/net | 212 | h05/t05 and h06/t06 and h07/t07 emit identical208B text, native212B. Initial data/guard instructions through native+0x68 agree apart from shifted final-return branch offsets. |
+| [`func_01EAB6A8`](pal/net/func_01EAB6A8.c) | pal/net | 88 | 88B/native88B; 35 real-bound bytes/12 words differ. Canonical state and ordered fresh field/output effects retained; base/status/branch tail, nominal wrapper ABI and whole-link/carrier debt remain. |
+| [`func_01EABAF8`](pal/net/func_01EABAF8.c) | pal/net | 280 | Direct unsigned conversion and postcall0x640 repaired; 296B versus native280B. MTC1/CVT and loop NOPs, symbol/base copies, and merged final store/return schedule remain. |
+| [`func_01EB2C50`](pal/net/func_01EB2C50.c) | pal/net | 92 | Native grouped 64-bit read preserved; loop/layout differs and arbitrary signed count decrement can underflow. |
+| [`func_01EB9880`](pal/net/func_01EB9880.c) | pal/net | 152 | One native-supported local-width/pointer repair emitted124B, not native152B. |
+| [`func_01EBF0A0`](pal/net/func_01EBF0A0.c) | pal/net | 96 | Compiled104B versus complete native96B; new compiled text is not an old104B object duplicate. |
+| [`func_01EC1DF8`](pal/net/func_01EC1DF8.c) | pal/net | 468 | Default plain C emits412B versus native468B; compatible source effect repair is not a match. |
+| [`func_01EC3E48`](pal/net/func_01EC3E48.c) | pal/net | 124 | The supported index-forwarding/pointer repair expands old116B to true124B size but leaves22nativeword differences (76unmaskedbytes) at all49placements. |
+| [`func_01EC4290`](pal/net/func_01EC4290.c) | pal/net | 132 | New compiled124B versus complete native132B. No duplicate among all41 actual retained objects, including all7 Studio116B drafts. |
+| [`func_01EC97D0`](pal/net/func_01EC97D0.c) | pal/net | 136 | Every source family remains different in loop/return/allocation/scheduling; none emits native four-NOP gap01EC981C..9828 between nextword load9818 and likelybranch982C. |
+| [`func_01ED8528`](pal/net/func_01ED8528.c) | pal/net | 96 | Guarded-shift draft remains92B/native96B: increment occupies native NOP, sentinel materialization and branch/return placement differ. No missing source or new runtime shift-domain promise is inferred. |
+| [`func_01ED9C60`](pal/net/func_01ED9C60.c) | pal/net | 64 | Dispatch branches, constants, result registers and return joins differ. |
+| [`func_01EE0D90`](pal/net/func_01EE0D90.c) | pal/net | 136 | Terminal positive action still merges into one compiled store; 128B versus native136B. Real assertion strings/helper relocations are valid; return/store layout remains. |
+| [`func_01EE3CEC`](pal/net/func_01EE3CEC.c) | pal/net | 92 | Traversal/direct results recovered; max selection, prologue/register and call-delay scheduling differ. Constructor remains NONMATCH with caller ABI debt. |
+| [`func_01EEE07C`](pal/round20-alternatives/net/func_01EEE07C.c) | pal/net | 64 | Dispatch/result constants, register roles and branch/return joins differ. Historical alternative; current upstream draft preserved. |
+| [`func_01EF24D4`](pal/net/func_01EF24D4.c) | pal/net | 180 | Native recalculates index*8, keeps separate p/q/offset/index/handle/object values and saves s0..s5. Candidate strength-reduces addresses to a q cursor advanced by8, uses p=q-4 and saves s0..s3. |
+| [`func_01EFB4E8`](pal/net/func_01EFB4E8.c) | pal/net | 88 | Native saves original a2 in v0, forwards a1 directly into a2 and a3 into t0. Compiled first saves a1 in t1 and a2 in v1 before forwarding, adding one move and rescheduling the setup. |
+| [`func_01EFC994`](pal/net/func_01EFC994.c) | pal/net | 128 | Actual compiler still loads object+B0 after the second result store, contrary to the required native read-before-store region. |
+| [`func_01F03110`](pal/net/func_01F03110.c) | pal/net | 92 | Count/duration read-store and loop/register scheduling differ; no full-byte match. |
+| [`func_01F074CC`](pal/net/func_01F074CC.c) | pal/net | 48 | Instruction/result/return scheduling differs; retained full residual is documented in the source header. |
+| [`func_L00_004F5460`](pal/l00_multiplayer_menu/func_L00_004F5460.c) | pal/l00_multiplayer_menu | 180 | Read-wrapper consumed arguments and error-getter address return are private native-supported interfaces with current MATCH source declaration debt. Result/control/layout nonexact. |
+| [`func_L00_004F8B98`](pal/round20-alternatives/l00_multiplayer_menu/func_L00_004F8B98.c) | pal/l00_multiplayer_menu | 24 | Defined full64 projection/indexing retained, but signed projection and shift/mask/control scheduling differ from native. No result-type or register forcing is included. Historical alternative; current upstream draft preserved. |
+| [`func_L00_00532668`](pal/round20-alternatives/l00_multiplayer_menu/func_L00_00532668.c) | pal/l00_multiplayer_menu | 76 | Postdecrement-operator yields allones sentinel88B. Explicit zero-test loops64B. Explicit capturedold loop72B closest. Rotated do/while72B, nestedkey72B, commonresult60/72B, searchpredicatewhile68B, hitbreak64B. Historical alternative; current upstream draft preserved. |
+| [`func_L00_00533AC0`](pal/round20-alternatives/l00_multiplayer_menu/func_L00_00533AC0.c) | pal/l00_multiplayer_menu | 60 | Sentinel materialization, byte/result registers and likely-branch return scheduling differ. Historical alternative; current upstream draft preserved. |
+| [`func_L00_005380B0`](pal/round20-alternatives/l00_multiplayer_menu/func_L00_005380B0.c) | pal/l00_multiplayer_menu | 312 | Resolved count captures, signedmax, capacity comparison, resize call and successful resize guard +84..+B3 are identical. Later failure-branch displacement differs because return join differs; no wider block equality claimed. Historical alternative; current upstream draft preserved. |
+| [`func_L00_005C2FE0`](pal/shared/func_L00_005C2FE0.c) | pal/shared | 132 | Native early pool return and bound-result control recovered. Symbol-plus-field address folding remains different in the132B body; no masked or byte-exact acceptance. |
+| [`func_L00_005DCDC0`](pal/l00_multiplayer_menu/func_L00_005DCDC0.c) | pal/l00_multiplayer_menu | 188 | Actual compiler CSE omits two path-specific required fresh final status loads. Source spelling of reloads is not emitted-effect proof. |
+| [`func_L00_005DF8F0`](pal/shared/func_L00_005DF8F0.c) | pal/shared | 140 | Nativeendword arrives inv1 then DADDUa2,v1 at+28 aftertimecapture; actualendword directly livesa1 withnocopy. Native latched livesa1, actuala2. NativefirstLBU+30/NOP+34, actualfirstLBU+2C withnoNOP. |
+| [`func_L00_00603AF0`](pal/shared/func_L00_00603AF0.c) | pal/shared | 408 | Native has oneNOPbetweenSUB.S andeachnearDIV.S, andtwoNOPsbetweenfarSUB.S/commonfarDIV.S; actualh05defaultemissionhasnone. Branchimmediatedifferencesarecorrespondingspacingdeltas. Actualrawbinarylengthdiffers16B. |
+| [`func_L00_006ACF68`](pal/round20-alternatives/shared/func_L00_006ACF68.c) | pal/shared | 96 | Native zero-initializes index before firstelement and later increments; t03 initializes1 afterfirstmiss. Native saveskeya0intoa2 and higharraybaseintoa3; t03 keepskeya0/basea2. US catalogue extent contains a separate shorter source; relation remains unproved. Historical alternative; current upstream draft preserved. |
+| [`func_L00_006D5840`](pal/shared/func_L00_006D5840.c) | pal/shared | 188 | Actual object reverses object-clear store order in addition to fixed base/scheduling differences; source order is not output certification. |
+| [`func_L00_006FAD40`](pal/shared/func_L00_006FAD40.c) | pal/shared | 264 | SIX additional ANDI31 shiftcount masks at compiled6C/78/8C/DC/E0/100 plus one loopNOP account for28B size difference. No native-only opcode counts. Registers, scalar scheduling and branch offsets consequently differ. |
+| [`func_L00_00723CB8`](pal/round20-alternatives/l00_multiplayer_menu/func_L00_00723CB8.c) | pal/l00_multiplayer_menu | 68 | Pointer/result registers and final store/return scheduling differ. Historical alternative; current upstream draft preserved. |
+| [`func_L00_00746030`](pal/round20-alternatives/l00_multiplayer_menu/func_L00_00746030.c) | pal/l00_multiplayer_menu | 192 | +14/+18: default compiler loads capacity first, native loads count first; both snapshots occur before any write/call. Historical alternative; current upstream draft preserved. |
+| [`func_L00_0077FD30`](pal/round20-alternatives/l00_multiplayer_menu/func_L00_0077FD30.c) | pal/l00_multiplayer_menu | 140 | Actual lower-bound LWC occurs before DIV and upper-bound LWC after DIV, differing from native. Consumed FP return repaired but read/order remains nonexact. Historical alternative; current upstream draft preserved. |
+| [`func_L00_00781BF8`](pal/round20-alternatives/l00_multiplayer_menu/func_L00_00781BF8.c) | pal/l00_multiplayer_menu | 316 | Float/word element indexing repaired; native mismatch-only likely branch, pointer copies, context pointer-read scheduling and result join remain different. Actual288B/native316B, with real owned table binding only. Historical alternative; current upstream draft preserved. |
+| [`func_L01_004562E8`](pal/l01_dreadzone_station/func_L01_004562E8.c) | pal/l01_dreadzone_station | 296 | Native has two complete MULT/store/reload/config-store kernels and separate mode-owned return regions. The two tested normal control families retain one common kernel and fold config field addends into selected bases. |
+| [`func_L01_00457690`](pal/round20-alternatives/l01_dreadzone_station/func_L01_00457690.c) | pal/l01_dreadzone_station | 156 | Native two value copies and first-LH delay NOP are absent; direct actual register roles and subsequent layout differ. All source-cell bindings retain their dated ownership qualifications. Historical alternative; current upstream draft preserved. |
+| [`func_L01_0045F878`](pal/l01_dreadzone_station/func_L01_0045F878.c) | pal/l01_dreadzone_station | 256 | Actual288B/native256B: extra signed LB before each required LBU (three extra byte reads), branch-owned store layout and repeated constant materialization remain. |
+| [`func_L01_00496AB8`](pal/round20-alternatives/shared/func_L01_00496AB8.c) | pal/shared | 108 | Base/count/register roles and loop branch scheduling differ. Historical alternative; current upstream draft preserved. |
+| [`func_L01_004B07F0`](pal/round20-alternatives/shared/func_L01_004B07F0.c) | pal/shared | 116 | 104B/native116B; threshold/late A8 read repaired; pre-DIV NOP and selected-result/shared return differ; getter-marker source-linkage and exceptional conversion debt remain. Historical alternative; current upstream draft preserved. |
+| [`func_L01_004DAD90`](pal/shared/func_L01_004DAD90.c) | pal/shared | 340 | Missing native redundantANDIFF, payload/type register roles; selected2/3 conversion still forward joins before common math. |
+| [`func_L01_004DDB60`](pal/round20-alternatives/shared/func_L01_004DDB60.c) | pal/shared | 116 | Tested ordinary graphs retain required accessed-memory effects but complete output still differs in CFG/delay slots/return blocks/equality lowering. Historical alternative; current upstream draft preserved. |
+| [`func_L01_0056E308`](pal/round20-alternatives/shared/func_L01_0056E308.c) | pal/shared | 84 | A legitimate ordinary source result/control graph producing native conditional ADDIU1 branch rather than the observed SLTU result normalization. Historical alternative; current upstream draft preserved. |
+| [`func_L01_00570140`](pal/shared/func_L01_00570140.c) | pal/shared | 192 | Every current difference is secondFPgroup+5C..78: native loadswidthnode/root thenpositionnode/root andADDwidths beforeSUB/ABSdistance. Bestemitted group stilluses other order/registerdataflow. |
+| [`func_L01_00576530`](pal/shared/func_L01_00576530.c) | pal/shared | 544 | Preheader GPR/FPR assignment and address-addend materialization differ. |
+| [`func_L01_005B4F98`](pal/shared/func_L01_005B4F98.c) | pal/shared | 184 | Compiled200B/native184B. Narrow formal signnormalisation atentry and SD/LD0x50frame remain versus native SQ/LQ0x90frame. Packed arithmetic/argallocation differs. |
+| [`func_L01_006B1460`](pal/shared/func_L01_006B1460.c) | pal/shared | 52 | Record index/base producer, field-read and call/register scheduling differ. |
+| [`func_L02_004DE168`](pal/shared/func_L02_004DE168.c) | pal/shared | 208 | Native initial stride a1 / highpart v0 copied t0; h01 initial realarray LUI+ADDIU consumes v0 directly, stride a0, capturedentry a0 versusnativea1. Native later reuses highpart t0-3100 and store displacements2D8/2C8. |
+| [`func_L05_00466398`](pal/shared/func_L05_00466398.c) | pal/shared | 60 | Conditional result uses zero initialization/MOVZ instead of native input copy/MOVN; final zero-result and return scheduling differ. Actual effects remain subject to the retained source contract. |
+| [`func_L41_00412740`](pal/round20-alternatives/l41_battledome_tower/func_L41_00412740.c) | pal/l41_battledome_tower | 336 | Native copies normalized equality from v0 to v1 before ANDI; best compiler writes SLTIU directly to v1 and omits this copy. No additional required semantic computation is known. Historical alternative; current upstream draft preserved. |
+| [`func_L41_005D1780`](pal/round20-alternatives/l41_battledome_tower/func_L41_005D1780.c) | pal/l41_battledome_tower | 68 | Actualcount loaded directly intoa2 instead of nativev1 then copieda2; actual separate exhausted-loop andnonpositive-countJR/-1 tails versus nativeoneconvergedJR/-1. Thus emitted72B, native68B; resolveddataaddressesarecorrect. Historical alternative; current upstream draft preserved. |
