@@ -1,15 +1,15 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 27.40576,
-  "total_code": "5800276",
-  "matched_code": "1531056",
-  "matched_code_percent": 26.396261,
+  "fuzzy_match_percent": 27.40561,
+  "total_code": "5800264",
+  "matched_code": "1531044",
+  "matched_code_percent": 26.396109,
   "total_functions": 18376,
   "matched_functions": 11231,
   "matched_functions_percent": 61.117762,
   "complete_code": "761872",
-  "complete_code_percent": 13.135099,
+  "complete_code_percent": 13.135126,
   "total_units": 5739,
   "complete_units": 5681
  },
@@ -137,10 +137,10 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 21.979421,
-    "total_code": "3599764",
-    "matched_code": "769184",
-    "matched_code_percent": 21.367623,
+    "fuzzy_match_percent": 21.979161,
+    "total_code": "3599752",
+    "matched_code": "769172",
+    "matched_code_percent": 21.367361,
     "total_functions": 9412,
     "matched_functions": 5516,
     "matched_functions_percent": 58.606035,
@@ -171,10 +171,10 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 29.1852,
-    "total_code": "1591084",
-    "matched_code": "450688",
-    "matched_code_percent": 28.325846,
+    "fuzzy_match_percent": 29.184666,
+    "total_code": "1591072",
+    "matched_code": "450676",
+    "matched_code_percent": 28.325305,
     "total_functions": 4321,
     "matched_functions": 2851,
     "matched_functions_percent": 65.980097,
@@ -188,10 +188,10 @@
    "id": "level_00",
    "name": "Level 00: Multiplayer Menu",
    "measures": {
-    "fuzzy_match_percent": 39.370288,
-    "total_code": "934268",
-    "matched_code": "357024",
-    "matched_code_percent": 38.214303,
+    "fuzzy_match_percent": 39.369509,
+    "total_code": "934256",
+    "matched_code": "357012",
+    "matched_code_percent": 38.213509,
     "total_functions": 3052,
     "matched_functions": 2204,
     "matched_functions_percent": 72.214941,
@@ -275775,10 +275775,10 @@
   {
    "name": "Level 00: Multiplayer Menu",
    "measures": {
-    "fuzzy_match_percent": 39.370288,
-    "total_code": "934268",
-    "matched_code": "357024",
-    "matched_code_percent": 38.214303,
+    "fuzzy_match_percent": 39.369509,
+    "total_code": "934256",
+    "matched_code": "357012",
+    "matched_code_percent": 38.213509,
     "total_functions": 3052,
     "matched_functions": 2204,
     "matched_functions_percent": 72.214941,
@@ -281937,7 +281937,7 @@
     },
     {
      "name": "func_L00_0051F9B0",
-     "size": "152",
+     "size": "148",
      "fuzzy_match_percent": 100.0,
      "address": "198064",
      "metadata": {
@@ -282837,7 +282837,7 @@
     },
     {
      "name": "func_L00_005289A8",
-     "size": "152",
+     "size": "148",
      "fuzzy_match_percent": 100.0,
      "address": "234920",
      "metadata": {
@@ -283215,7 +283215,7 @@
     },
     {
      "name": "func_L00_0052C3E8",
-     "size": "240",
+     "size": "236",
      "fuzzy_match_percent": 100.0,
      "address": "249832",
      "metadata": {
