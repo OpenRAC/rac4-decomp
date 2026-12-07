@@ -10,7 +10,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_00461690`](game/func_00461690.c) | game | 0 | BYTES 0/176, exact only with inline asm (plzcw and blezl/sub abs), which matched C may not use |
 | [`func_00461740`](game/func_00461740.c) | game | 0 | BYTES 0/588, exact only with inline asm (plzcw), which matched C may not use |
 | [`func_00461EA0`](game/func_00461EA0.c) | game | 0 | BYTES 0/476, exact only with inline asm (plzcw), which matched C may not use |
-| [`func_00421C48`](pal/game/func_00421C48.c) | pal/game | 36 | SIZE 44/36, compiler materializes a zero quadword and schedules stores differently |
 | [`func_004F7420`](game/func_004F7420.c) | game | 928 | BYTES 0/924, exact only with inline asm (plzcw), which matched C may not use |
 | [`func_01ECC1C0`](net/func_01ECC1C0.c) | net | 296 | BYTES 1/296 |
 | [`func_01EB5EA0`](net/func_01EB5EA0.c) | net | 268 | BYTES 1/268 |
@@ -871,7 +870,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_006EFD70`](pal/shared/func_L00_006EFD70.c) | pal/shared | 116 | BYTES 20/116 (10 words differ). Global load, mask registers and entry saves differ. Call sites and length handling agree. |
 | [`func_L00_006F0BE0`](pal/shared/func_L00_006F0BE0.c) | pal/shared | 200 | BYTES 15/200 (15 words differ). Register allocation on the zero paths and the common return target differ. |
 | [`func_L00_006F22C8`](pal/shared/func_L00_006F22C8.c) | pal/shared | 52 | BYTES 3/52 (3 words differ). Candidate and retail both contain the two returns. Registers for the mask loads and AND differ. |
-| [`func_L00_006F2300`](pal/shared/func_L00_006F2300.c) | pal/shared | 48 | SIZE ours 52 / disc 48. An extra por materializes zero before the 16-byte store. All 14 PAL overlays give the same result and the reset call relocation matches in each. |
 | [`func_L00_006F2F98`](pal/shared/func_L00_006F2F98.c) | pal/shared | 488 | SIZE ours 448 / disc 488. Packs the angle triplet and conditional coordinates. Packed extraction, scratch stores and scheduling differ. |
 | [`func_L00_006F6C90`](pal/shared/func_L00_006F6C90.c) | pal/shared | 268 | BYTES 28/268 (11 words differ). Scheduling of the temporary position and two dispatch calls differs. |
 | [`func_L01_0044AD68`](pal/shared/func_L01_0044AD68.c) | pal/shared | 156 | BYTES 2/156. The height loads at +0x2C and +0x38 use exchanged FPU registers. |
@@ -884,7 +882,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_004B07F0`](pal/shared/func_L01_004B07F0.c) | pal/shared | 116 | SIZE ours 112 / disc 116. The only missing instruction is a NOP before div.s in all seven PAL placements. |
 | [`func_L01_0053AB18`](pal/shared/func_L01_0053AB18.c) | pal/shared | 72 | BYTES 7/72 (3 words differ). Two global LUI instructions and the index shift are reordered in all 13 PAL placements. |
 | [`func_L01_0056E308`](pal/shared/func_L01_0056E308.c) | pal/shared | 84 | BYTES 8/84 (4 words differ). The final two flag-byte loads use a different register and the compiler emits a conditional move. |
-| [`func_L01_00596FA8`](pal/shared/func_L01_00596FA8.c) | pal/shared | 28 | SIZE ours 32 / disc 28 in all 13 PAL placements. The full-width clear materializes a zero quadword before storing it. |
 | [`func_L04_004A0D98`](pal/shared/func_L04_004A0D98.c) | pal/shared | 20 | BYTES 9/20 (3 words differ) Differing instruction offsets include 0x0, 0x4, 0x8. |
 | [`func_L05_003E2578`](pal/shared/func_L05_003E2578.c) | pal/shared | 88 | BYTES 12/88 (8 words differ) Differing instruction offsets include 0xC, 0x10, 0x14, 0x18 and later offsets. |
 | [`func_L05_00466380`](pal/shared/func_L05_00466380.c) | pal/shared | 20 | BYTES 9/20 (3 words differ) Differing instruction offsets include 0x0, 0x4, 0x8. |
