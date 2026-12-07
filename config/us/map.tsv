@@ -13100,3 +13100,11 @@ func_00542F18	src/pal/game/00542F18.c	other	-	-	0.00
 func_L00_006CFD88	src/pal/overlays/shared/L00_006CFD88.c	other	-	-	0.00
 func_L01_0056CCB8	src/pal/overlays/shared/L01_0056CCB8.c	other	-	-	0.00
 func_L01_005EAA08	src/pal/overlays/shared/L01_005EAA08.c	other	-	-	0.00
+func_004AB800	src/pal/game/004AB800.c	other	-	-	0.00
+func_L01_00424E28	src/pal/overlays/shared/L01_00424E28.c	other	-	-	0.00
+func_L01_00488360	src/pal/overlays/shared/L01_00488360.c	other	-	-	0.00
+func_L01_004BD528	src/pal/overlays/shared/L01_004BD528.c	other	-	-	0.00
+func_L01_004D1790	src/pal/overlays/shared/L01_004D1790.c	other	-	-	0.00
+func_L01_004DB850	src/pal/overlays/shared/L01_004DB850.c	other	-	-	0.00
+func_L06_004C9308	src/pal/overlays/shared/L06_004C9308.c	other	-	-	0.00
+func_L15_004E7FA8	src/pal/overlays/l15_control_level/L15_004E7FA8.c	other	-	-	0.00

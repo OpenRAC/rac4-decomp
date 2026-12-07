@@ -13100,3 +13100,11 @@ func_00542F18	src/pal/game/00542F18.c	match	func_00542F18	main:.text:00542F18:36
 func_L00_006CFD88	src/pal/overlays/shared/L00_006CFD88.c	match	func_L00_006CFD88	level_00:.text:006CFD88:256	100.00
 func_L01_0056CCB8	src/pal/overlays/shared/L01_0056CCB8.c	match	func_L01_0056CCB8	level_01:.text:0056CCB8:456	100.00
 func_L01_005EAA08	src/pal/overlays/shared/L01_005EAA08.c	match	func_L01_005EAA08	level_01:.text:005EAA08:472	100.00
+func_004AB800	src/pal/game/004AB800.c	match	func_004AB800	main:.text:004AB800:304	100.00
+func_L01_00424E28	src/pal/overlays/shared/L01_00424E28.c	match	func_L01_00424E28	level_01:.text:00424E28:636	100.00
+func_L01_00488360	src/pal/overlays/shared/L01_00488360.c	match	func_L01_00488360	level_01:.text:00488360:596	100.00
+func_L01_004BD528	src/pal/overlays/shared/L01_004BD528.c	match	func_L01_004BD528	level_01:.text:004BD528:588	100.00
+func_L01_004D1790	src/pal/overlays/shared/L01_004D1790.c	match	func_L01_004D1790	level_01:.text:004D1790:812	100.00
+func_L01_004DB850	src/pal/overlays/shared/L01_004DB850.c	match	func_L01_004DB850	level_01:.text:004DB850:464	100.00
+func_L06_004C9308	src/pal/overlays/shared/L06_004C9308.c	match	func_L06_004C9308	level_06:.text:004C9308:596	100.00
+func_L15_004E7FA8	src/pal/overlays/l15_control_level/L15_004E7FA8.c	match	func_L15_004E7FA8	level_15:.text:004E7FA8:512	100.00
