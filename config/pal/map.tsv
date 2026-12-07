@@ -12992,3 +12992,4 @@ func_L01_004D1B18	src/pal/overlays/shared/L01_004D1B18.c	match	func_L01_004D1B18
 func_L01_005EA690	src/pal/overlays/shared/L01_005EA690.c	match	func_L01_005EA690	level_01:.text:005EA690:232	100.00
 func_L05_004E0D18	src/pal/overlays/shared/L05_004E0D18.c	match	func_L05_004E0D18	level_05:.text:004E0D18:172	100.00
 func_L06_004C8D50	src/pal/overlays/shared/L06_004C8D50.c	match	func_L06_004C8D50	level_06:.text:004C8D50:164	100.00
+func_00122020__pal	src/pal/core/00122020.c	match	func_00122020	main:core.text:00122020:108	100.00

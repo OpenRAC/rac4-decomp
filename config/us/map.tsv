@@ -12992,3 +12992,4 @@ func_L01_004D1B18	src/pal/overlays/shared/L01_004D1B18.c	other	-	-	0.00
 func_L01_005EA690	src/pal/overlays/shared/L01_005EA690.c	other	-	-	0.00
 func_L05_004E0D18	src/pal/overlays/shared/L05_004E0D18.c	other	-	-	0.00
 func_L06_004C8D50	src/pal/overlays/shared/L06_004C8D50.c	other	-	-	0.00
+func_00122020__pal	src/pal/core/00122020.c	other	-	-	0.00
