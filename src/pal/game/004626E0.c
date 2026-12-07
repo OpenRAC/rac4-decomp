@@ -1,0 +1,57 @@
+#include "common.h"
+#include "vu0.h"
+
+typedef struct TexImage {
+    s32 pad0[2];
+    s32 width;
+    s32 height;
+    s32 pad10[4];
+    u8 clut[0x400];
+    u8 pixels[1];
+} TexImage;
+
+extern void func_00138E08(void *, s16, s16, s16, s32, s32, s16, s16);
+extern void func_00126E20(s32);
+extern int func_00139130(u64 *p1, u64 *p2);
+extern void func_00131A08(s32, s32);
+
+/* Uploads each CLUT and image of a texture bundle to GS memory, writes one packed TEX0 word per image
+ * to out and returns the next free texture base. */
+s32 func_004626E0(s32 tbp, s32 cbp, s32 *bundle, s32 *countp, u64 *out)
+{
+    u64 gs[12];
+    s32 *offp = bundle;
+    s32 i;
+
+    *countp = *offp++;
+    for (i = 0; i < *countp;) {
+        TexImage *img = (TexImage *)((u8 *)bundle + *offp);
+        u8 *clut = img->clut;
+        s32 cbp8 = cbp >> 8;
+        s32 tbp8;
+        s32 tbw;
+        s32 lw;
+
+        func_00138E08(gs, cbp8, 1, 0, 0, 0, 16, 16);
+        func_00126E20(0);
+        tbp8 = tbp >> 8;
+        func_00139130(gs, (u64 *)clut);
+        cbp += 0x400;
+        offp++;
+        func_00131A08(0, 0);
+        tbw = img->width >> 6;
+        lw = 30 - plzcw_asm(img->width);
+        if (tbw <= 0) {
+            tbw = 1;
+        }
+        func_00138E08(gs, tbp8, tbw, 0x1B, 0, 0, img->width, img->height);
+        func_00126E20(0);
+        func_00139130(gs, (u64 *)img->pixels);
+        func_00131A08(0, 0);
+        out[i] = (u64)tbp8 | ((u64)tbw << 14) | ((u64)0x1B << 20) | ((u64)lw << 26) | ((u64)lw << 30)
+               | ((u64)1 << 34) | ((u64)cbp8 << 37) | ((u64)4 << 61);
+        tbp += img->width * img->height * 4;
+        i++;
+    }
+    return tbp;
+}
