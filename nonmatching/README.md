@@ -130,7 +130,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_0049A8F0`](shared/func_L01_0049A8F0.c) | shared | 208 | BYTES 13/208 |
 | [`func_01EC3028`](net/func_01EC3028.c) | net | 412 | BYTES 26/412 |
 | [`func_01EF73F0`](net/func_01EF73F0.c) | net | 156 | BYTES 10/156 |
-| [`func_L01_005243A8`](shared/func_L01_005243A8.c) | shared | 128 | BYTES 8/124 |
 | [`func_004B65D8`](game/func_004B65D8.c) | game | 360 | BYTES 23/356 |
 | [`func_L00_00670708`](shared/func_L00_00670708.c) | shared | 112 | BYTES 7/108 (3 words differ) |
 | [`func_004A90E8`](game/func_004A90E8.c) | game | 432 | BYTES 28/428 |
