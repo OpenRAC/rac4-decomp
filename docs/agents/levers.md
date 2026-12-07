@@ -84,6 +84,12 @@ yours here. The compiler and its flags are in [`toolchain.md`](../build/toolchai
   moved across an access of another type, add it to the line
   (`/* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */`;
   `func_L00_005390E0` and `func_L00_00545EA8` matched only with it).
+  When such a candidate differs from retail only at a `jr`/`jal` whose delay
+  slot retail fills (ours: the instruction before the jump, then `nop`), add
+  `@eeas` (`/* cflags: @ee29 @eeas -O2 -G0 */`): Sony's assembler fills that
+  slot where SN's does not
+  ([`toolchain.md`](../build/toolchain.md#sonys-assembler-eeas);
+  `func_L00_00535F10`, `func_L00_00535538`).
 
 ## Vector-library asm helpers
 

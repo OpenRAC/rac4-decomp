@@ -57,6 +57,7 @@ sn114=0
 sn274=0
 sn107=0
 ee296=0
+eeas=0
 flags29=()
 sn_asflags=()
 for flag in "$@"; do
@@ -84,6 +85,9 @@ for flag in "$@"; do
         sn107=1
     elif [ "$flag" = '@ee296' ]; then
         ee296=1
+    elif [ "$flag" = '@eeas' ]; then
+        # Sony's assembler for Sony's compilers' output (tools/eeas.py).
+        eeas=1
     else
         flags29+=("$flag")
         # -S does not run the assembler. Preserve explicit assembler options
@@ -93,6 +97,11 @@ for flag in "$@"; do
         esac
     fi
 done
+
+if [ "$eeas" -eq 1 ] && [ "$((ee29 + ee296))" -ne 1 ]; then
+    echo 'error: @eeas goes with @ee29 or @ee296 (Sony compiler output only)' >&2
+    exit 1
+fi
 
 if [ "$ee296" -eq 1 ]; then
     if [ "$((ee29 + ee29_01 + ee32_040921 + ee32_030210 + ee32_030926 + sn114 + sn274 + sn107))" -ne 0 ]; then
@@ -107,6 +116,10 @@ if [ "$ee296" -eq 1 ]; then
         flags29=(-O2 -G0)
     fi
     "$PY" tools/ee296.py "$src" "$tmp.s" ${flags29[@]+"${flags29[@]}"}
+    if [ "$eeas" -eq 1 ]; then
+        "$PY" tools/eeas.py "$tmp.s" "$out" ${flags29[@]+"${flags29[@]}"}
+        exit $?
+    fi
     run_compiler "$CC" ${sn_asflags[@]+"${sn_asflags[@]}"} -c "$tmp.s" -o "$out"
     exit 0
 fi
@@ -204,6 +217,10 @@ if [ "$ee29" -eq 1 ]; then
         flags29=(-O2 -G0)
     fi
     run_compiler "$E29_CC" -B"$E29_LIB/" ${flags29[@]+"${flags29[@]}"} -Iinclude -S "$src" -o "$tmp.s"
+    if [ "$eeas" -eq 1 ]; then
+        "$PY" tools/eeas.py "$tmp.s" "$out" ${flags29[@]+"${flags29[@]}"}
+        exit $?
+    fi
     run_compiler "$CC" -c "$tmp.s" -o "$out"
     exit 0
 fi

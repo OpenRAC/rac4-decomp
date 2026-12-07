@@ -264,6 +264,36 @@ class CompilerRouteTests(unittest.TestCase):
         self.assertIn("SN EE assembler driver not found", result.stderr)
         self.assertFalse(self.trace.exists())
 
+    def test_eeas_assembles_ee29_output_with_sony_assembler(self) -> None:
+        result = self.run_cc("source.c", "build/obj/eeas29.o", "@ee29", "@eeas", "-O2", "-G0")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        calls = self.calls()
+        self.assertEqual([call[0] for call in calls], ["wine", "python"])
+        self.assertIn("toolchain/sn-prodg-24/local/sce/ee/gcc/bin/ee-gcc.exe", calls[0])
+        self.assertNotIn("@eeas", calls[0])
+        self.assertEqual(calls[1][1], "tools/eeas.py")
+        self.assertEqual(calls[1][3:], ["build/obj/eeas29.o", "-O2", "-G0"])
+        self.assertEqual(calls[1][2], calls[0][calls[0].index("-o") + 1])
+        self.assertFalse(any("ps2eeas_" in arg for call in calls for arg in call))
+
+    def test_eeas_assembles_ee296_output_with_sony_assembler(self) -> None:
+        result = self.run_cc("source.c", "build/obj/eeas296.o", "@ee296", "@eeas", "-O2", "-G0")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        calls = self.calls()
+        self.assertEqual([call[0] for call in calls], ["python", "python"])
+        self.assertEqual(calls[0][1], "tools/ee296.py")
+        self.assertEqual(calls[1][1], "tools/eeas.py")
+        self.assertEqual(calls[1][2], calls[0][3])
+        self.assertEqual(calls[1][3:], ["build/obj/eeas296.o", "-O2", "-G0"])
+
+    def test_eeas_without_a_sony_compiler_is_rejected_before_execution(self) -> None:
+        for profiles in (("@eeas",), ("@eeas", "@ee29-01"), ("@eeas", "@sn107")):
+            with self.subTest(profiles=profiles):
+                result = self.run_cc("source.c", "build/obj/eeasbad.o", *profiles)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("@eeas goes with @ee29 or @ee296", result.stderr)
+                self.assertFalse(self.trace.exists())
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
