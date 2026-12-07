@@ -12887,3 +12887,16 @@ func_L41_00446500	nonmatching/shared/func_L41_00446500.c	near	func_L41_00446500	
 func_L41_0044C720	nonmatching/shared/func_L41_0044C720.c	near	func_L41_0044C720	level_41:.text:0044C720:272	84.56
 func_L41_0061C668	nonmatching/shared/func_L41_0061C668.c	near	func_L41_0061C668	level_41:.text:0061C668:148	95.27
 func_L13_004FE320	nonmatching/shared/func_L13_004FE320.c	none	-	-	0.00
+func_003FF280	src/pal/game/003FF280.c	other	-	-	0.00
+func_0044D7F8	src/pal/game/0044D7F8.c	other	-	-	0.00
+func_01EC7DC0	src/pal/net/01EC7DC0.c	other	-	-	0.00
+func_01ED9B90	src/pal/net/01ED9B90.c	other	-	-	0.00
+func_01EDAF20	src/pal/net/01EDAF20.c	other	-	-	0.00
+func_01EE5390	src/pal/net/01EE5390.c	other	-	-	0.00
+func_01EE5430	src/pal/net/01EE5430.c	other	-	-	0.00
+func_01EE54BC	src/pal/net/01EE54BC.c	other	-	-	0.00
+func_01EF3780	src/pal/net/01EF3780.c	other	-	-	0.00
+func_01F09750	src/pal/net/01F09750.c	other	-	-	0.00
+func_01F09F48	src/pal/net/01F09F48.c	other	-	-	0.00
+func_L00_005573D8	src/pal/overlays/l00_multiplayer_menu/L00_005573D8.c	other	-	-	0.00
+func_L02_00405E68	src/pal/overlays/shared/L02_00405E68.c	other	-	-	0.00
