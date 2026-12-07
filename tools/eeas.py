@@ -1,0 +1,98 @@
+"""Sony's assembler, ee-as 2.10-ee-001003-1, for the `@eeas` profile marker.
+
+Retail's own code was assembled by SN's assembler, and tools/cc.sh reproduces that by
+default. Sony assembled the libraries it shipped with its own binutils instead. The
+difference shows where the compiler leaves a `jr` or `jal` delay slot to the assembler
+(`.set reorder`): ee-as 2.10-ee moves a suitable instruction from before the jump into
+the slot where SN's assembler leaves a `nop`. rac3-decomp found the same in its level 39
+libraries and builds them with this assembler (its tools/eeas.py, `@eeas`).
+
+`@eeas` goes with `@ee29` or `@ee296` (Sony's compilers) and only changes the assembly step:
+the compiler's `.s` is assembled by this program instead of SN's driver, with the options
+gcc's driver gives its assembler (as_options()). The compiler output is never edited, and
+SN's nop and literal passes (tools/ps2eeas_*.py) are not applied, as for the other `@ee*`
+profiles.
+
+The program is `bin/ee-as` from the same public ee-gcc2.96.tar.xz archive as `@ee296`
+(docs/build/toolchain.md), an i386 Linux binary run with the profile's private, hash-checked
+runtime. Its root is that of `@ee296` (`EE296_ROOT`, default build/isolated/ee-gcc2.96).
+
+Usage: eeas.py INPUT.s OUTPUT.o [compiler flags...]
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+from pathlib import Path
+import shlex
+import subprocess
+import sys
+
+import ee296
+from ee29_01 import wsl_path, native_scratch_commands
+
+ROOT = Path(__file__).resolve().parent.parent
+VERSION = '2.10-ee-001003-1'
+FILES = {
+    'bin/ee-as': 'b8cfdb6ecb6931642914020f92a62e653378f57230eed4895f69afa050d47b5e',
+    'runtime/ld-2.3.6.so': ee296.FILES['runtime/ld-2.3.6.so'],
+    'runtime/libc.so.6': ee296.FILES['runtime/libc.so.6'],
+}
+
+
+def as_options(flags: list[str]) -> list[str]:
+    """The options gcc's driver gives the assembler (its specs' *asm and
+    *subtarget_asm_optimizing_spec, as rac3-decomp's tools/eeas.py): -G as given (-G0 by
+    default, the @ee* profiles' default), -EL, -O2 for -O/-O1/-O2 and -O3 for -O3 (nothing
+    for -O0 or -Os), -mabi=eabi, then the file's -Wa,... options split at their commas."""
+    out = []
+    g = [f for f in flags if f.startswith('-G')]
+    out.append(g[-1] if g else '-G0')
+    out.append('-EL')
+    opt = [f for f in flags if f.startswith('-O')]
+    if not opt or opt[-1] in ('-O', '-O1', '-O2'):
+        out.append('-O2')
+    elif opt[-1] == '-O3':
+        out.append('-O3')
+    out.append('-mabi=eabi')
+    for f in flags:
+        if f.startswith('-Wa,'):
+            out += [w for w in f[4:].split(',') if w]
+    return out
+
+
+def assemble(source: Path, output: Path, flags: list[str]) -> int:
+    profile = Path(os.environ.get('EE296_ROOT', ROOT / 'build/isolated/ee-gcc2.96')).resolve()
+    for relative, expected in FILES.items():
+        path = profile / relative
+        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            raise ValueError(f'@eeas missing or unverified profile file: {path} (docs/build/toolchain.md)')
+    distro = os.environ.get('EE296_WSL_DISTRO', 'docker-desktop')
+    convert = (lambda path: wsl_path(str(path.resolve()), distro)) if os.name == 'nt' else (lambda path: str(path.resolve()))
+    loader = convert(profile / 'runtime/ld-2.3.6.so')
+    runtime = convert(profile / 'runtime')
+    program = convert(profile / 'bin/ee-as')
+    script = 'chmod +x ' + shlex.join([program, loader])
+    # The 32-bit binary's file interfaces need native Linux storage: copy the
+    # assembly there unchanged and copy the object back.
+    script += native_scratch_commands('eeas')
+    script += ' && cp ' + shlex.quote(convert(source)) + ' "$work/input.s"'
+    script += ' && cd "$work"'
+    script += ' && ' + shlex.join([loader, '--library-path', runtime, program, *as_options(flags)])
+    script += ' -o "$work/output.o" "$work/input.s"'
+    script += ' && cp "$work/output.o" ' + shlex.quote(convert(output))
+    host = ['wsl.exe', '-d', distro, '-e', '/bin/sh', '-c'] if os.name == 'nt' else ['/bin/sh', '-c']
+    return subprocess.run([*host, script], cwd=ROOT).returncode
+
+
+def main() -> int:
+    if len(sys.argv) < 3:
+        sys.exit('usage: eeas.py INPUT.s OUTPUT.o [compiler flags...]')
+    try:
+        return assemble(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), sys.argv[3:])
+    except (OSError, ValueError) as error:
+        sys.exit(str(error))
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

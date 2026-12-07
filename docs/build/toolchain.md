@@ -427,6 +427,43 @@ The command-route tests require Bash and Python but no retail files or proprieta
 python tools/test_cc_routes.py
 ```
 
+### Sony's assembler (`@eeas`)
+
+Sony's library code that retail links (the `@ee29` and `@ee296` files of
+`l00_multiplayer_menu`, much of it SSLeay/OpenSSL code) was assembled with
+the binutils of Sony's own toolchain, not with SN's assembler. Where the
+compiler leaves a `jr` or `jal` delay slot to the assembler (`.set reorder`),
+Sony's `ee-as` 2.10-ee-001003-1 moves the instruction before the jump into the
+slot where SN's assembler leaves a `nop`. rac3-decomp found the same in its
+level 39 libraries and builds them with this assembler: 294 lines of its
+`config/levels/text_parts.txt` carry `@eeas`, among them the twins below.
+
+`/* cflags: @ee29 @eeas -O2 -G0 */` (or `@ee296 @eeas`) compiles the file as
+usual and assembles the compiler's `.s` with that program instead of SN's
+driver (`tools/eeas.py`), with the options gcc's driver gives its assembler:
+`-G` as given (`-G0` by default), `-EL`, `-O2` (`-O3` for `-O3`, nothing for
+`-O0`/`-Os`), `-mabi=eabi` and the file's `-Wa,` options. The compiler output
+is not edited and SN's passes (`ps2eeas_*.py`) are not applied, as for the
+other Sony routes. `@eeas` is refused with any other compiler profile.
+
+The program is `bin/ee-as` of the same public `ee-gcc2.96.tar.xz` archive as
+`@ee296` (its `bin/ee-gcc` hash is the one pinned in `tools/ee296.py`); put it
+in that profile's root (`build/isolated/ee-gcc2.96/bin/ee-as`, or under
+`EE296_ROOT`). It reports `GNU assembler 2.10-ee-001003-1` and runs with the
+profile's private runtime; `tools/eeas.py` pins its hash
+(`b8cfdb6ecb6931642914020f92a62e653378f57230eed4895f69afa050d47b5e`).
+
+Evidence (NTSC-U, level 00): `func_L00_00535F10` (0xA0 bytes) and
+`func_L00_00535538` (0x94), both twins of matched rac3-decomp level 39
+functions built with `@ee29 @eeas`, compile with `@ee29 -O2 -G0` to retail's
+instructions except at a `jr $ra`: SN's assembler gives `sw; jr; nop` (2 of 40
+words differ) and leaves `nop`s in the second's delay slots (10 of 37 words
+differ). The same assembly through `ee-as` 2.10-ee gives all 40 and all 37
+words of retail. No source or flag change gives that layout with SN's
+assembler. Elsewhere the two assemblers agree: 80 matched `@ee29` files of
+`l00_multiplayer_menu` (every fifth) give byte-identical `.text` and
+relocations through either, so `@eeas` changes only such delay slots.
+
 ### Private native scratch storage
 
 The isolated Linux compiler routes normally retain native scratch directories in `/tmp`. Set `RAC4_CC_TMPDIR` to an existing writable native Linux location when that filesystem is unavailable; the route creates a private `rac4-<profile>.*` directory beneath it. Drive-backed Windows paths still do not support the old compiler's filesystem interfaces. The selected path must be absolute, must not be `/`, and must not contain parent traversal.

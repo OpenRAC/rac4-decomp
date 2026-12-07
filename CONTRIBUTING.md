@@ -42,7 +42,9 @@ git clone https://github.com/simonlindholm/asm-differ tools/ext/asm-differ
 ## Build fidelity
 
 The build uses retail's own compiler and reproduces only what SN's assembler
-did to its output ([`docs/build/toolchain.md`](docs/build/toolchain.md)). So:
+did to its output ([`docs/build/toolchain.md`](docs/build/toolchain.md)); Sony's
+library code (`@ee29`, `@ee296` files) may instead be assembled with Sony's own
+assembler (`@eeas`, see that page), as retail's was. So:
 
 - never add a step that changes the compiler's output to make a function
   match; a function that only matches that way is not matched;
