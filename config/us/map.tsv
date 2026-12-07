@@ -13069,3 +13069,13 @@ func_L01_003F9760	src/pal/overlays/shared/L01_003F9760.c	other	-	-	0.00
 func_L01_00414558	src/pal/overlays/shared/L01_00414558.c	other	-	-	0.00
 func_L01_004E5870	src/pal/overlays/shared/L01_004E5870.c	other	-	-	0.00
 func_L05_0046C5A8	src/pal/overlays/shared/L05_0046C5A8.c	other	-	-	0.00
+func_0040AA60	src/pal/game/0040AA60.c	other	-	-	0.00
+func_0040DB88	src/pal/game/0040DB88.c	other	-	-	0.00
+func_00412478	src/pal/game/00412478.c	other	-	-	0.00
+func_0046C810	src/pal/game/0046C810.c	other	-	-	0.00
+func_004A43F0	src/pal/game/004A43F0.c	other	-	-	0.00
+func_004AC078	src/pal/game/004AC078.c	other	-	-	0.00
+func_004ACD90	src/pal/game/004ACD90.c	other	-	-	0.00
+func_L00_0062FBB0	src/pal/overlays/shared/L00_0062FBB0.c	other	-	-	0.00
+func_L01_00457770	src/pal/overlays/l01_dreadzone_station/L01_00457770.c	other	-	-	0.00
+func_L01_005B0D60	src/pal/overlays/shared/L01_005B0D60.c	other	-	-	0.00

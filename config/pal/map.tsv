@@ -13069,3 +13069,13 @@ func_L01_003F9760	src/pal/overlays/shared/L01_003F9760.c	match	func_L01_003F9760
 func_L01_00414558	src/pal/overlays/shared/L01_00414558.c	match	func_L01_00414558	level_01:.text:00414558:260	100.00
 func_L01_004E5870	src/pal/overlays/shared/L01_004E5870.c	match	func_L01_004E5870	level_01:.text:004E5870:224	100.00
 func_L05_0046C5A8	src/pal/overlays/shared/L05_0046C5A8.c	match	func_L05_0046C5A8	level_05:.text:0046C5A8:264	100.00
+func_0040AA60	src/pal/game/0040AA60.c	match	func_0040AA60	main:.text:0040AA60:480	100.00
+func_0040DB88	src/pal/game/0040DB88.c	match	func_0040DB88	main:.text:0040DB88:536	100.00
+func_00412478	src/pal/game/00412478.c	match	func_00412478	main:.text:00412478:420	100.00
+func_0046C810	src/pal/game/0046C810.c	match	func_0046C810	main:.text:0046C810:304	100.00
+func_004A43F0	src/pal/game/004A43F0.c	match	func_004A43F0	main:.text:004A43F0:436	100.00
+func_004AC078	src/pal/game/004AC078.c	match	func_004AC078	main:.text:004AC078:484	100.00
+func_004ACD90	src/pal/game/004ACD90.c	match	func_004ACD90	main:.text:004ACD90:444	100.00
+func_L00_0062FBB0	src/pal/overlays/shared/L00_0062FBB0.c	match	func_L00_0062FBB0	level_00:.text:0062FBB0:340	100.00
+func_L01_00457770	src/pal/overlays/l01_dreadzone_station/L01_00457770.c	match	func_L01_00457770	level_01:.text:00457770:408	100.00
+func_L01_005B0D60	src/pal/overlays/shared/L01_005B0D60.c	match	func_L01_005B0D60	level_01:.text:005B0D60:280	100.00
