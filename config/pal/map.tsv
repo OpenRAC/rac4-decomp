@@ -13009,3 +13009,13 @@ func_L00_0050D568	src/pal/overlays/l00_multiplayer_menu/L00_0050D568.c	match	fun
 func_L00_0050DCA0	src/pal/overlays/l00_multiplayer_menu/L00_0050DCA0.c	match	func_L00_0050DCA0	level_00:.text:0050DCA0:396	100.00
 func_L00_00515200	src/pal/overlays/l00_multiplayer_menu/L00_00515200.c	match	func_L00_00515200	level_00:.text:00515200:208	100.00
 func_L00_0055AAE0	src/pal/overlays/l00_multiplayer_menu/L00_0055AAE0.c	match	func_L00_0055AAE0	level_00:.text:0055AAE0:396	100.00
+func_004470B0	src/pal/game/004470B0.c	match	func_004470B0	main:.text:004470B0:248	100.00
+func_004E58F8	src/pal/game/004E58F8.c	match	func_004E58F8	main:.text:004E58F8:324	100.00
+func_005027A0	src/pal/game/005027A0.c	match	func_005027A0	main:.text:005027A0:224	100.00
+func_01EAE830	src/pal/net/01EAE830.c	match	func_01EAE830	main:net.text:01EAE830:336	100.00
+func_01EAEA48	src/pal/net/01EAEA48.c	match	func_01EAEA48	main:net.text:01EAEA48:408	100.00
+func_01ED8AB0	src/pal/net/01ED8AB0.c	match	func_01ED8AB0	main:net.text:01ED8AB0:316	100.00
+func_01EFACA0	src/pal/net/01EFACA0.c	match	func_01EFACA0	main:net.text:01EFACA0:108	100.00
+func_01F09840	src/pal/net/01F09840.c	match	func_01F09840	main:net.text:01F09840:292	100.00
+func_L00_0052B1F0	src/pal/overlays/l00_multiplayer_menu/L00_0052B1F0.c	match	func_L00_0052B1F0	level_00:.text:0052B1F0:252	100.00
+func_L01_00454A28	src/pal/overlays/shared/L01_00454A28.c	match	func_L01_00454A28	level_01:.text:00454A28:168	100.00
