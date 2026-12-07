@@ -13079,3 +13079,14 @@ func_004ACD90	src/pal/game/004ACD90.c	match	func_004ACD90	main:.text:004ACD90:44
 func_L00_0062FBB0	src/pal/overlays/shared/L00_0062FBB0.c	match	func_L00_0062FBB0	level_00:.text:0062FBB0:340	100.00
 func_L01_00457770	src/pal/overlays/l01_dreadzone_station/L01_00457770.c	match	func_L01_00457770	level_01:.text:00457770:408	100.00
 func_L01_005B0D60	src/pal/overlays/shared/L01_005B0D60.c	match	func_L01_005B0D60	level_01:.text:005B0D60:280	100.00
+func_0040AC40	src/pal/game/0040AC40.c	match	func_0040AC40	main:.text:0040AC40:788	100.00
+func_0040E420	src/pal/game/0040E420.c	match	func_0040E420	main:.text:0040E420:472	100.00
+func_0046F4B0	src/pal/game/0046F4B0.c	match	func_0046F4B0	main:.text:0046F4B0:516	100.00
+func_0048E530	src/pal/game/0048E530.c	match	func_0048E530	main:.text:0048E530:592	100.00
+func_004BC100	src/pal/game/004BC100.c	match	func_004BC100	main:.text:004BC100:348	100.00
+func_004BE580	src/pal/game/004BE580.c	match	func_004BE580	main:.text:004BE580:348	100.00
+func_004C37C8	src/pal/game/004C37C8.c	match	func_004C37C8	main:.text:004C37C8:576	100.00
+func_004D61E8	src/pal/game/004D61E8.c	match	func_004D61E8	main:.text:004D61E8:636	100.00
+func_L00_005D62E8	src/pal/overlays/shared/L00_005D62E8.c	match	func_L00_005D62E8	level_00:.text:005D62E8:580	100.00
+func_L01_004D4DB8	src/pal/overlays/shared/L01_004D4DB8.c	match	func_L01_004D4DB8	level_01:.text:004D4DB8:372	100.00
+func_L01_0056BF38	src/pal/overlays/shared/L01_0056BF38.c	match	func_L01_0056BF38	level_01:.text:0056BF38:252	100.00
