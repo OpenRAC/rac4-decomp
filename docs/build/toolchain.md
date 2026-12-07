@@ -441,8 +441,9 @@ level 39 libraries and builds them with this assembler: 294 lines of its
 `/* cflags: @ee29 @eeas -O2 -G0 */` (or `@ee296 @eeas`) compiles the file as
 usual and assembles the compiler's `.s` with that program instead of SN's
 driver (`tools/eeas.py`), with the options gcc's driver gives its assembler:
-`-G` as given (`-G0` by default), `-EL`, `-O2` (`-O3` for `-O3`, nothing for
-`-O0`/`-Os`), `-mabi=eabi` and the file's `-Wa,` options. The compiler output
+`-G` as given (`-G0` by default), `-EL`, an explicit MIPS ISA such as
+`-mips4`, `-O2` for `-O`/`-O1`/`-O2` or `-O3` for `-O3`,
+`-O0` for `-noasmopt`, `-mabi=eabi` and the file's `-Wa,` options. The compiler output
 is not edited and SN's passes (`ps2eeas_*.py`) are not applied, as for the
 other Sony routes. `@eeas` is refused with any other compiler profile.
 

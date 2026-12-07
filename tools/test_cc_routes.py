@@ -89,7 +89,7 @@ class CompilerRouteTests(unittest.TestCase):
         self.assertIn("tools/ps2eeas_lis.py", calls[2])
         self.assertIn("tools/ps2eeas_sdata.py", calls[3])
         self.assertIn("tools/ps2eeas_nops.py", calls[5])
-        self.assertEqual(calls[4][2], "-c")
+        self.assertEqual(calls[4][2:4], ["-Wa,-L", "-c"])
         self.assertEqual(calls[6][2], "-c")
         self.assertNotIn("-DVALUE=one two", calls[4])
         self.assertNotIn("-DVALUE=one two", calls[6])
@@ -120,7 +120,8 @@ class CompilerRouteTests(unittest.TestCase):
         calls = self.calls()
         for index in (4, 6):
             call = calls[index]
-            self.assertEqual(call[2:call.index("-c")], options)
+            expected = options + (["-Wa,-L"] if index == 4 else [])
+            self.assertEqual(call[2:call.index("-c")], expected)
             self.assertNotIn("-G0", call)
             self.assertNotIn("-mno-split-addresses", call)
         self.assertEqual([arg for arg in calls[0] if arg.startswith("-Wa,")], options)
@@ -285,6 +286,17 @@ class CompilerRouteTests(unittest.TestCase):
         self.assertEqual(calls[1][1], "tools/eeas.py")
         self.assertEqual(calls[1][2], calls[0][3])
         self.assertEqual(calls[1][3:], ["build/obj/eeas296.o", "-O2", "-G0"])
+
+    def test_eeas_preserves_driver_options(self) -> None:
+        from eeas import as_options
+
+        self.assertEqual(
+            as_options(["-G", "8", "-mips4", "-O2", "-Wa,-L"]),
+            ["-G8", "-EL", "-mips4", "-O2", "-mabi=eabi", "-L"],
+        )
+        self.assertEqual(as_options(["-G0"]), ["-G0", "-EL", "-mabi=eabi"])
+        self.assertEqual(as_options(["-Os"]), ["-G0", "-EL", "-mabi=eabi"])
+        self.assertEqual(as_options(["-O3", "-noasmopt"]), ["-G0", "-EL", "-O0", "-mabi=eabi"])
 
     def test_eeas_without_a_sony_compiler_is_rejected_before_execution(self) -> None:
         for profiles in (("@eeas",), ("@eeas", "@ee29-01"), ("@eeas", "@sn107")):

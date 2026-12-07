@@ -43,16 +43,25 @@ FILES = {
 def as_options(flags: list[str]) -> list[str]:
     """The options gcc's driver gives the assembler (its specs' *asm and
     *subtarget_asm_optimizing_spec, as rac3-decomp's tools/eeas.py): -G as given (-G0 by
-    default, the @ee* profiles' default), -EL, -O2 for -O/-O1/-O2 and -O3 for -O3 (nothing
-    for -O0 or -Os), -mabi=eabi, then the file's -Wa,... options split at their commas."""
-    out = []
-    g = [f for f in flags if f.startswith('-G')]
-    out.append(g[-1] if g else '-G0')
-    out.append('-EL')
-    opt = [f for f in flags if f.startswith('-O')]
-    if not opt or opt[-1] in ('-O', '-O1', '-O2'):
+    default, the @ee* profiles' default), -EL, an explicit MIPS ISA, the
+    assembler optimization selected by -O or -noasmopt, -mabi=eabi,
+    then the file's -Wa,... options split at their commas."""
+    small_data = '-G0'
+    for index, flag in enumerate(flags):
+        if flag == '-G':
+            if index + 1 == len(flags) or not flags[index + 1].isdigit():
+                raise ValueError('-G requires a nonnegative size')
+            small_data = '-G' + flags[index + 1]
+        elif flag.startswith('-G'):
+            small_data = flag
+    out = [small_data, '-EL']
+    out.extend(flag for flag in flags if flag in ('-mips1', '-mips2', '-mips3', '-mips4'))
+    opt = next((flag for flag in reversed(flags) if flag.startswith('-O')), None)
+    if '-noasmopt' in flags:
+        out.append('-O0')
+    elif opt in ('-O', '-O1', '-O2'):
         out.append('-O2')
-    elif opt[-1] == '-O3':
+    elif opt == '-O3':
         out.append('-O3')
     out.append('-mabi=eabi')
     for f in flags:
