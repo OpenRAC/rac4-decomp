@@ -86,7 +86,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_00510EE0`](game/func_00510EE0.c) | game | 216 | BYTES 8/216 |
 | [`func_L00_0072EC88`](l00_multiplayer_menu/func_L00_0072EC88.c) | l00_multiplayer_menu | 312 | BYTES 12/308 |
 | [`func_L01_00432D58`](shared/func_L01_00432D58.c) | shared | 528 | BYTES 21/524 |
-| [`func_01EF09DC`](net/func_01EF09DC.c) | net | 124 | BYTES 5/124 |
 | [`func_0013C2E8`](core/func_0013C2E8.c) | core | 292 | BYTES 12/292 |
 | [`func_L01_004414B0`](shared/func_L01_004414B0.c) | shared | 216 | BYTES 9/216 |
 | [`func_01ED1C78`](net/func_01ED1C78.c) | net | 284 | BYTES 12/284 |
