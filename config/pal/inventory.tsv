@@ -1859,7 +1859,8 @@ main	.text	00406640	64	function
 main	.text	00406680	104	function
 main	.text	004066E8	336	function
 main	.text	00406838	16	function
-main	.text	00406848	540	function
+main	.text	00406848	248	function
+main	.text	00406940	292	function
 main	.text	00406A68	512	function
 main	.text	00406C68	1100	function
 main	.text	004070B8	84	function
