@@ -102,7 +102,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004F5700`](game/func_004F5700.c) | game | 360 | BYTES 17/360 |
 | [`func_L41_0061C668`](shared/func_L41_0061C668.c) | shared | 152 | BYTES 7/148 |
 | [`func_004D0038`](game/func_004D0038.c) | game | 232 | BYTES 11/232 |
-| [`func_L00_006CB920`](shared/func_L00_006CB920.c) | shared | 88 | BYTES 4/84 (permuter --legal 900 s; best body) |
 | [`func_L00_006AA1F0`](shared/func_L00_006AA1F0.c) | shared | 272 | BYTES 13/272 |
 | [`func_01EE3D48`](net/func_01EE3D48.c) | net | 104 | BYTES 5/104 |
 | [`func_004B9330`](game/func_004B9330.c) | game | 128 | BYTES 6/124 |
