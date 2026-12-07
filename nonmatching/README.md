@@ -43,7 +43,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004BF658`](game/func_004BF658.c) | game | 192 | BYTES 3/188 |
 | [`func_004BF718`](game/func_004BF718.c) | game | 192 | BYTES 3/188 |
 | [`func_01F0A0AC`](net/func_01F0A0AC.c) | net | 124 | BYTES 2/124 |
-| [`func_0053F600`](game/func_0053F600.c) | game | 176 | BYTES 3/176 |
 | [`func_004F9680`](game/func_004F9680.c) | game | 232 | BYTES 4/228 |
 | [`func_01F0B898`](net/func_01F0B898.c) | net | 168 | BYTES 3/168 |
 | [`func_004B41F8`](game/func_004B41F8.c) | game | 336 | BYTES 6/332 |
