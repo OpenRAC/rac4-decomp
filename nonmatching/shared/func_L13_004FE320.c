@@ -1,3 +1,5 @@
+/* Not matching yet: 48-byte tail overlaps func_L13_004FE300 and relies on a scheduling barrier. */
+/* Resume only if an independent callable entry and its input contract are established. */
 #include "common.h"
 
 // Store a2 into the first empty slot of a 16-entry table after index a1.
