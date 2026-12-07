@@ -13019,3 +13019,14 @@ func_01EFACA0	src/pal/net/01EFACA0.c	other	-	-	0.00
 func_01F09840	src/pal/net/01F09840.c	other	-	-	0.00
 func_L00_0052B1F0	src/pal/overlays/l00_multiplayer_menu/L00_0052B1F0.c	other	-	-	0.00
 func_L01_00454A28	src/pal/overlays/shared/L01_00454A28.c	other	-	-	0.00
+func_004101A0	src/pal/game/004101A0.c	other	-	-	0.00
+func_004C1F18	src/pal/game/004C1F18.c	other	-	-	0.00
+func_004C8360	src/pal/game/004C8360.c	other	-	-	0.00
+func_004DB508	src/pal/game/004DB508.c	other	-	-	0.00
+func_01F025D0	src/pal/net/01F025D0.c	other	-	-	0.00
+func_01F0331C	src/pal/net/01F0331C.c	other	-	-	0.00
+func_01F04FCC	src/pal/net/01F04FCC.c	other	-	-	0.00
+func_01F077F8	src/pal/net/01F077F8.c	other	-	-	0.00
+func_L00_00528678	src/pal/overlays/l00_multiplayer_menu/L00_00528678.c	other	-	-	0.00
+func_L00_007458E8	src/pal/overlays/l00_multiplayer_menu/L00_007458E8.c	other	-	-	0.00
+func_L04_004DFCC8	src/pal/overlays/shared/L04_004DFCC8.c	other	-	-	0.00
