@@ -162,7 +162,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_0050D130`](game/func_0050D130.c) | game | 336 | BYTES 27/332 |
 | [`func_01E9C4A0`](net/func_01E9C4A0.c) | net | 380 | BYTES 31/380 |
 | [`func_01ED6218`](net/func_01ED6218.c) | net | 60 | BYTES 5/60 |
-| [`func_L00_0070A0C8`](l00_multiplayer_menu/func_L00_0070A0C8.c) | l00_multiplayer_menu | 112 | BYTES 9/108 |
 | [`func_L01_003CF4F0`](shared/func_L01_003CF4F0.c) | shared | 144 | BYTES 12/144 |
 | [`func_L10_004DCB98`](shared/func_L10_004DCB98.c) | shared | 192 | BYTES 16/192 |
 | [`func_L01_004330A8`](shared/func_L01_004330A8.c) | shared | 528 | BYTES 45/524 |
