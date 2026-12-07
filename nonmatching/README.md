@@ -278,7 +278,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EF9D10`](net/func_01EF9D10.c) | net | 200 | BYTES 88/200 |
 | [`func_01ED6120`](net/func_01ED6120.c) | net | 244 | BYTES 111/244 |
 | [`func_L00_00709AC8`](l00_multiplayer_menu/func_L00_00709AC8.c) | l00_multiplayer_menu | 336 | BYTES 153/336 |
-| [`func_01EBA388`](net/func_01EBA388.c) | net | 152 | BYTES 70/152: structure decoded from retail (packed 6-byte packet, u16 index at +2 and key at +4, 0x50-stride record at *(u8**)(arg0+0x184), handles at +4/+8); residual is arg0 parked in $a3 with a copy back for the call |
 | [`func_004B8928`](game/func_004B8928.c) | game | 184 | BYTES 89/184 |
 | [`func_L01_005A0CE8`](shared/func_L01_005A0CE8.c) | shared | 16 | BYTES 6/12 |
 | [`func_0050E438`](game/func_0050E438.c) | game | 56 | BYTES 27/52 |
