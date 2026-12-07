@@ -9,7 +9,8 @@ extern s32 func_00506590(s32 handle, u32 value);
 extern Type1 D_00307A68[];
 extern Type1 D_00307B90[][5];
 extern s32 D_307B30[];
-s32 D_0021F678 = 0;
+/* Keep the retail gp-relative load. The strong definition is in game/004A3848.c. */
+s32 D_0021F678 __attribute__((weak)) = 0;
 
 // Push arg1 into the message history (row arg0 in multiplayer), resend each slot with func_00506590 and set a 6.0 timer.
 void func_004A43F0(s32 arg0, s32 arg1)
