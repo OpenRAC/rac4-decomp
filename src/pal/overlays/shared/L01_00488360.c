@@ -1,0 +1,142 @@
+/* cflags: @divpad */
+#include "common.h"
+
+typedef struct Type3 {
+    char _p0[0x24];
+    f32 f24;
+} Type3;
+
+typedef struct Type1 Type1;
+
+typedef struct Type2 {
+    char _p0[0x6A];
+    s16 f6A;
+    s16 f6C;
+    char _p6E[0xE0 - 0x6E];
+    u8 fE0;
+    char _pE1[0xE4 - 0xE1];
+    f32 fE4;
+    s32 fE8;
+    char _pEC[0xF0 - 0xEC];
+    f32 fF0;
+    s32 fF4;
+    u8 fF8;
+    char _pF9[0x104 - 0xF9];
+    f32 f104;
+    char _p108[0x120 - 0x108];
+    u8 f120;
+    char _p121;
+    u8 f122;
+    char _p123[0x126 - 0x123];
+    u8 f126;
+    char _p127[0x258 - 0x127];
+    u8 f258;
+    u8 f259;
+    char _p25A[0x2A0 - 0x25A];
+    u32 f2A0;
+    char _p2A4[0x2A8 - 0x2A4];
+    s32 f2A8;
+    s32 f2AC;
+    s32 f2B0;
+    s32 f2B4;
+    char _p2B8[0x2C0 - 0x2B8];
+    Type1 *f2C0;
+    char _p2C4[0x2C8 - 0x2C4];
+    s32 f2C8;
+} Type2;
+
+struct Type1 {
+    char _p0[0x20];
+    u8 f20;
+    char _p21[0x24 - 0x21];
+    Type3 *f24;
+    char _p28[0x34 - 0x28];
+    u16 f34;
+    u16 f36;
+    char _p38[0x64 - 0x38];
+    u8 f64;
+    char _p65[0x70 - 0x65];
+    f32 f70;
+    s16 f74;
+    char _p76[0xAC - 0x76];
+    Type2 *fAC;
+};
+
+extern s32 D_0021E8A4;
+extern s32 D_0021E8A8;
+
+extern void func_0047BC38(s32 arg0, s32 arg1);
+extern void func_L01_0056E7F8(void *arg0);
+extern void func_L01_005A8928(u8 *obj);
+extern void func_L01_00591BD8(u8 *object, s32 new_state, s32 param);
+extern u8 *func_0046C1F0(s32, s32);
+extern void func_0047B9B8(void *arg0, void *arg1);
+extern s32 func_L01_00588B08(void *object);
+extern void func_004709A8(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3);
+extern void func_004700B0(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+
+s32 func_L01_00488360(Type1 *obj) {
+    Type2 *p;
+    s32 n;
+    s32 rgb[3];
+
+    if (obj->f20 != 0) {
+        return 0;
+    }
+    p = obj->fAC;
+    if (D_0021E8A4 == 0 && D_0021E8A8 == 1) {
+        obj->f64 = 0;
+    }
+    p->f6C = 1;
+    p->f6A = 7;
+    func_0047BC38((s32)obj, 0x10);
+    p->f120 = 0x14;
+    p->f122 = 0xE;
+    p->f126 = 0;
+    n = 10;
+    if (p->fF4 >= 2) {
+        n = p->fF4;
+    }
+    p->f104 = obj->f70 / obj->f24->f24 * 0.5f;
+    p->fF4 = n;
+    p->fF0 = n;
+    p->fF8 = p->fF8 ? p->fF8 : 3;
+    p->fE8 = 4;
+    p->fE4 = 1.5f;
+    p->fE0 = 0;
+    obj->f36 |= 0x10;
+    if (p->f258 != 0) {
+        func_L01_0056E7F8(obj);
+        if (p->f259 == 0) {
+            func_L01_005A8928((u8 *)obj);
+            func_L01_00591BD8((u8 *)obj, 7, -1);
+        } else {
+            func_L01_00591BD8((u8 *)obj, 8, -1);
+        }
+        if (p->f2C0 == 0) {
+            p->f2C0 = (Type1 *)func_0046C1F0(0x2007, 0x80);
+            if (p->f2C0 != 0) {
+                func_0047B9B8(p->f2C0, obj);
+                p->f2C0->f70 = p->f2C0->f24->f24 * (obj->f70 / obj->f24->f24);
+            }
+        }
+    } else {
+        func_L01_0056E7F8(obj);
+        func_L01_00588B08(obj);
+        func_L01_005A8928((u8 *)obj);
+        func_L01_00591BD8((u8 *)obj, 9, -1);
+    }
+    obj->f74 = 3;
+    func_004709A8(obj, &rgb[0], &rgb[1], &rgb[2]);
+    if (rgb[0] < 0x20 && rgb[1] < 0x20 && rgb[2] < 0x20) {
+        func_004700B0(obj, 0x60, 0x60, 0x60);
+    }
+    p->f2AC = 0;
+    p->f2A0 = 0xFFFFFFFF;
+    p->f2B0 = 0;
+    p->f2B4 = 0;
+    p->f2C8 = 0;
+    p->f2A8 = 0;
+    obj->f34 &= ~0x1000;
+    return 1;
+}
