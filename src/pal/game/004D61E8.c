@@ -1,0 +1,99 @@
+#include "common.h"
+
+typedef struct {
+    char pad[8];
+    s32 *f8;
+    char pad2[0xC];
+} Ent;
+
+typedef struct {
+    char pad[0x34];
+    Ent *f34;
+    char pad2[0x18];
+    s32 f50;
+    s32 f54;
+} Cfg;
+
+typedef struct {
+    s32 mode;
+    s32 flags;
+    char pad8[0x1304];
+    char context[0x6C];
+    char pad1378[0x3A];
+} State;
+
+extern State D_0031B9B8;
+extern Cfg D_0031CCC4;
+extern s32 D_00221AF8;
+extern const char D_0021FC60[];
+extern s32 func_004A1A60(s32 *, s32);
+extern const char *func_0045E850(s32);
+extern s32 func_005062D0(u32, const char *);
+extern s32 func_00506000(s32, s32);
+extern void func_004A13A0(void *, f32 *, f32 *, f32 *, f32 *);
+extern void func_0049CCF8(s32, s32, s32, f32, f32, f32, f32);
+extern void *func_0046D820(s32);
+extern void func_004D5BB0(void *, void *, u32);
+extern void func_004D5BF0(s32, s32);
+extern u32 func_0047D420(u32);
+extern u32 func_0047D4B0(u32);
+extern void func_0046F008(void *);
+extern void func_0046EDD8(void *);
+extern void func_00470FD0(void *);
+
+/* Entry selected by D_0031CCC4.f54, or 0 when the index is negative. */
+static inline Ent *func_004D61E8_current(void)
+{
+    Cfg *cfg = &D_0031CCC4;
+
+    if (cfg->f54 < 0)
+        return 0;
+    return &cfg->f34[cfg->f54];
+}
+
+/* Shows the selected entry's texts and sets both objects by entry kind (else default texts), then clears flag bit 1. */
+void func_004D61E8(void)
+{
+    s32 *entry;
+    void *first;
+    void *second;
+    f32 x, y, w, h;
+
+    if (D_0031CCC4.f50 != 0) {
+        entry = func_004D61E8_current()->f8;
+        func_005062D0(func_004A1A60(&D_00221AF8, 0x17), func_0045E850(entry[3]));
+        func_005062D0(func_004A1A60(&D_00221AF8, 0x12), func_0045E850(entry[5]));
+        func_004A13A0(&D_0031CCC4, &x, &y, &w, &h);
+        func_0049CCF8(0, 0, 0, x, y, w, h);
+        first = func_0046D820(0);
+        second = func_0046D820(1);
+        if (first != 0 && second != 0) {
+            entry = func_004D61E8_current()->f8;
+            switch (entry[0]) {
+            case 11:
+                func_004D5BB0(first, second, entry[1]);
+                func_004D5BF0((s32)first, func_0047D420(0));
+                break;
+            case 10:
+                func_004D5BB0(first, second, func_0047D4B0(0));
+                func_004D5BF0((s32)first, entry[1]);
+                break;
+            default:
+                func_004D5BB0(first, second, func_0047D4B0(0));
+                func_004D5BF0((s32)first, func_0047D420(0));
+                break;
+            }
+            func_0046F008(first);
+            func_0046EDD8(first);
+            func_00470FD0(first);
+            func_0046F008(second);
+            func_0046EDD8(second);
+            func_00470FD0(second);
+        }
+    } else {
+        func_005062D0(func_004A1A60(&D_00221AF8, 0x12), func_0045E850(0x2F29));
+        func_005062D0(func_004A1A60(&D_00221AF8, 0x17), D_0021FC60);
+        func_00506000(func_004A1A60(&D_00221AF8, 0x17), 0);
+    }
+    D_0031B9B8.flags &= ~2;
+}

@@ -1,0 +1,57 @@
+#include "common.h"
+
+typedef struct {
+    u8 pad0[0xA];
+    s16 unkA;
+    u8 padC[4];
+    u8 unk10;
+    u8 pad11[0xB];
+    void *unk1C;
+} Type1;
+
+typedef struct {
+    u8 pad0[0x34];
+    u16 unk34;
+    u16 unk36;
+    u8 pad38[0x35];
+    u8 unk6D;
+    s16 unk6E;
+    u8 pad70[4];
+    u16 unk74;
+} Type2;
+
+extern s32 D_0021EE54;
+s32 func_00510CA8(void *object);
+void *func_004546C8(s16 index);
+void func_004E1AE8(s32 arg0);
+s32 func_004E1F90(s32 arg0, s32 arg1, void *arg2);
+
+/* Releases the object's sound handle +0x6E when it no longer matches, or starts sound +0x6D. */
+void func_0046C810(Type2 *obj) {
+    s32 muted;
+    s32 playing;
+    Type1 *entry;
+
+    muted = 0;
+    if (D_0021EE54 != 1 || func_00510CA8(obj) == 0) {
+        if (obj->unk34 & 0x40) {
+            muted = 1;
+        }
+    }
+    playing = 0;
+    entry = func_004546C8(obj->unk6E);
+    if (entry != NULL && obj == entry->unk1C) {
+        playing = entry->unk10 != 0;
+    }
+    if (playing) {
+        entry = func_004546C8(obj->unk6E);
+        if (entry->unk1C != obj) {
+            obj->unk6E = -1;
+        } else if (entry->unkA != obj->unk6D || muted || (obj->unk74 & 0x8000)) {
+            func_004E1AE8(obj->unk6E);
+            obj->unk6E = -1;
+        }
+    } else if (obj->unk6D != 0xFF && !muted && !(obj->unk74 & 0x8000) && !(obj->unk36 & 4)) {
+        obj->unk6E = func_004E1F90(obj->unk6D, 4, obj);
+    }
+}
