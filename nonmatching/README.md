@@ -365,7 +365,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EAE4F0`](net/func_01EAE4F0.c) | net | 136 | SIZE ours 140 / retail 136 |
 | [`func_01EB2C50`](net/func_01EB2C50.c) | net | 92 | SIZE ours 72 / retail 92 |
 | [`func_01EB62B8`](net/func_01EB62B8.c) | net | 336 | SIZE ours 332 / retail 336 |
-| [`func_01EB6F70`](net/func_01EB6F70.c) | net | 384 | SIZE ours 380 / retail 384 |
 | [`func_01EB83D8`](net/func_01EB83D8.c) | net | 172 | SIZE ours 156 / retail 172 |
 | [`func_01EBB030`](net/func_01EBB030.c) | net | 172 | SIZE ours 164 / retail 172 |
 | [`func_01EBD718`](net/func_01EBD718.c) | net | 52 | SIZE ours 40 / retail 52 |
