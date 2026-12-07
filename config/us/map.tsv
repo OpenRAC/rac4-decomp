@@ -13030,3 +13030,11 @@ func_01F077F8	src/pal/net/01F077F8.c	other	-	-	0.00
 func_L00_00528678	src/pal/overlays/l00_multiplayer_menu/L00_00528678.c	other	-	-	0.00
 func_L00_007458E8	src/pal/overlays/l00_multiplayer_menu/L00_007458E8.c	other	-	-	0.00
 func_L04_004DFCC8	src/pal/overlays/shared/L04_004DFCC8.c	other	-	-	0.00
+func_01E9B2D0	src/pal/net/01E9B2D0.c	other	-	-	0.00
+func_01EBE4D8	src/pal/net/01EBE4D8.c	other	-	-	0.00
+func_01EEAD48	src/pal/net/01EEAD48.c	other	-	-	0.00
+func_01EEAF24	src/pal/net/01EEAF24.c	other	-	-	0.00
+func_01EEB9E8	src/pal/net/01EEB9E8.c	other	-	-	0.00
+func_01EFD6F0	src/pal/net/01EFD6F0.c	other	-	-	0.00
+func_01F0BDDC	src/pal/net/01F0BDDC.c	other	-	-	0.00
+func_L00_00673CD8	src/pal/overlays/shared/L00_00673CD8.c	other	-	-	0.00

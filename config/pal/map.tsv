@@ -13030,3 +13030,11 @@ func_01F077F8	src/pal/net/01F077F8.c	match	func_01F077F8	main:net.text:01F077F8:
 func_L00_00528678	src/pal/overlays/l00_multiplayer_menu/L00_00528678.c	match	func_L00_00528678	level_00:.text:00528678:464	100.00
 func_L00_007458E8	src/pal/overlays/l00_multiplayer_menu/L00_007458E8.c	match	func_L00_007458E8	level_00:.text:007458E8:532	100.00
 func_L04_004DFCC8	src/pal/overlays/shared/L04_004DFCC8.c	match	func_L04_004DFCC8	level_04:.text:004DFCC8:232	100.00
+func_01E9B2D0	src/pal/net/01E9B2D0.c	match	func_01E9B2D0	main:net.text:01E9B2D0:396	100.00
+func_01EBE4D8	src/pal/net/01EBE4D8.c	match	func_01EBE4D8	main:net.text:01EBE4D8:304	100.00
+func_01EEAD48	src/pal/net/01EEAD48.c	match	func_01EEAD48	main:net.text:01EEAD48:476	100.00
+func_01EEAF24	src/pal/net/01EEAF24.c	match	func_01EEAF24	main:net.text:01EEAF24:492	100.00
+func_01EEB9E8	src/pal/net/01EEB9E8.c	match	func_01EEB9E8	main:net.text:01EEB9E8:352	100.00
+func_01EFD6F0	src/pal/net/01EFD6F0.c	match	func_01EFD6F0	main:net.text:01EFD6F0:448	100.00
+func_01F0BDDC	src/pal/net/01F0BDDC.c	match	func_01F0BDDC	main:net.text:01F0BDDC:252	100.00
+func_L00_00673CD8	src/pal/overlays/shared/L00_00673CD8.c	match	func_L00_00673CD8	level_00:.text:00673CD8:148	100.00
