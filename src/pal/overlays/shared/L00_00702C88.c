@@ -1,0 +1,28 @@
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad0[0x20];
+    s16 f20;
+} Type1;
+
+extern Type1 *func_00548D28(s32, s32);
+
+void func_L00_00702C88(s32 arg0, s16 *arg1, s32 arg2) {
+    s16 val = arg2;
+    s16 cur;
+    s32 half;
+    s32 diff;
+    s32 off;
+
+    off = func_00548D28(arg0, 0)->f20;
+    val -= off;
+    cur = *arg1;
+    half = cur / 2;
+    diff = abs_asm(cur - val);
+    if (val > 0) {
+        if (val < cur || diff < half) {
+            *arg1 = val;
+        }
+    }
+}

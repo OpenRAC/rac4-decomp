@@ -1,0 +1,27 @@
+#include "common.h"
+
+extern void func_00453F30(void *, void *, s32);
+extern void func_00523B20(u8 *, u8, s32, s16, s32, void *);
+extern u8 *D_00343E78[];
+
+/* Network message handler: copies the 0x28-byte message to the stack and forwards it to the
+   addressed player when that player has a live link. */
+s32 func_L00_007070B8(s32 unused0, s32 unused1, s32 unused2, void *data) {
+    u8 buffer[0x28];
+    s32 idx;
+    u8 *obj;
+    s64 ok;
+
+    func_00453F30(buffer, data, 0x28);
+    idx = buffer[2] & 0xF;
+    obj = D_00343E78[idx];
+    ok = 0;
+    if (obj != NULL && *(s32 *)(obj + 0x25CC) != 0x9B && *(u8 **)(obj + 0x2F28) != NULL) {
+        s32 b = *(u32 *)(*(u8 **)(obj + 0x2F28) + 4) != 0;
+        ok = b;
+    }
+    if ((ok & 0xFF) != 0) {
+        func_00523B20(D_00343E78[idx], buffer[3], *(s32 *)(buffer + 8), *(s16 *)buffer, 0, buffer);
+    }
+    return 0x28;
+}
