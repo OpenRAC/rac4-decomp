@@ -1,0 +1,68 @@
+#include "common.h"
+
+typedef struct {
+    s32 phase;
+    s32 unk4;
+    s32 flags;
+    u8 pad0C[0xC];
+    s32 selected;
+    u8 pad1C[0x3C];
+    s8 slots[10];
+    u8 pad62[0x12];
+} State;
+
+typedef struct {
+    s32 id;
+    s32 x4;
+} Pair;
+
+typedef struct {
+    u8 pad00[0x1C];
+    u16 text;
+} Item;
+
+extern State D_0030B7F8[];
+extern s32 D_00221980;
+extern s32 D_00221988;
+extern Pair D_003D2268[];
+extern Pair D_003D22B8[];
+extern s32 func_00505B20(void);
+extern s32 func_004A1A60(s32 *arg0, s32 arg1);
+extern s32 func_00506000(s32 handle, s32 enabled);
+extern s32 func_00506590(s32 handle, u32 value);
+extern s32 func_005063C0(s32 handle, u32 value);
+extern void *func_00549AE8(s32 arg0);
+
+// Refreshes the ten slot rows of the current menu state: each row pair is
+// shown when its slot byte is nonzero; empty slots get text 0x754B in colour
+// 0x80404040, filled ones get the item's text in 0x80808080, with the second
+// row coloured 0x80D0D0D0 when phase is 2 and the selected index is slot - 1.
+// Clears flag 0x10 afterwards.
+void func_004C37C8(void)
+{
+    State *state = D_0030B7F8 + func_00505B20();
+    s32 i;
+
+    for (i = 0; i < 10; i++) {
+        s32 slot = state->slots[i];
+
+        func_00506000(func_004A1A60(&D_00221980, D_003D2268[i].id), state->slots[i] != 0);
+        func_00506000(func_004A1A60(&D_00221988, D_003D22B8[i].id), state->slots[i] != 0);
+        if (slot <= 0) {
+            func_00506590(func_004A1A60(&D_00221980, D_003D2268[i].id), 0x754B);
+            func_005063C0(func_004A1A60(&D_00221980, D_003D2268[i].id), 0x80404040);
+            func_00506590(func_004A1A60(&D_00221988, D_003D22B8[i].id), 0x754B);
+            func_005063C0(func_004A1A60(&D_00221988, D_003D22B8[i].id), 0x80404040);
+        } else {
+            func_00506590(func_004A1A60(&D_00221980, D_003D2268[i].id), ((Item *)func_00549AE8(slot))->text);
+            func_00506590(func_004A1A60(&D_00221988, D_003D22B8[i].id), ((Item *)func_00549AE8(slot))->text);
+            func_005063C0(func_004A1A60(&D_00221980, D_003D2268[i].id), 0x80808080);
+            if (state->phase == 2 && state->selected == slot - 1) {
+                func_005063C0(func_004A1A60(&D_00221988, D_003D22B8[i].id), 0x80D0D0D0);
+            } else {
+                func_005063C0(func_004A1A60(&D_00221988, D_003D22B8[i].id), 0x80808080);
+            }
+        }
+    }
+    state->flags &= ~0x10;
+}
