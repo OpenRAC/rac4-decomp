@@ -95,12 +95,14 @@ name; never write your own `__asm__` for them.
 | Retail | Plain C gives | Use |
 |---|---|---|
 | `sq $zero, off($x)` | `por` + `sq` from a register | `qzero(p + off)` |
+| `mtc1 $v, $f` (x lane of `vu0_q`) | `(s32)v` adds `dsll32`/`dsra32`; union spills via `sq`/`lwc1` | `vec_x(v)` |
+| `prot3w $t, $v; mtc1 $t, $f` (y lane of `vu0_q`) | shifts/masks or stack spills | `vec_y(v)` |
+| `pextuw $t, $zero, $v; mtc1 $t, $f` (z lane of `vu0_q`) | shifts/masks or stack spills | `vec_z(v)` |
 | `plzcw $d, $s` (as `30 - plzcw(n)`, a log2) | `__builtin_plzcw` on 128 bits adds `por` and a sign extension | `plzcw_asm(n)` |
 | `blezl $x, 1f` + `sub $x, $zero, $x` (integer abs) | `bltzl` + `negu` (the `abs()` builtin) | `abs_asm(x)` |
 
-`prot3w` and `pextuw` (a vector's y and z read from a 128-bit register)
-have no helper yet: the only form found to come close declares the vector
-as an `s32`, which is not plausible C. Treat them as a wall for now.
+Other MMI instructions such as `pextlw` and `pcpyld` have no helper yet; treat
+them as a wall for now.
 
 - A file uses a helper at all of its sites or none.
 - A helper fits only where retail's use fits its evidence. Retail has

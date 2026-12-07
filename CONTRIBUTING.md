@@ -57,8 +57,8 @@ did to its output ([`docs/build/toolchain.md`](docs/build/toolchain.md)). So:
   one of them stays in `nonmatching/` ([`docs/agents/levers.md`](docs/agents/levers.md)).
   Inline assembly is allowed in two cases only, following rac3-decomp:
   - **the vector-library helpers in [`include/vu0.h`](include/vu0.h)**
-    (`qzero`, `plzcw_asm`, `abs_asm`). These are small macros for
-    instructions that retail proves were asm in the original: the compiler
+    (`qzero`, `vec_x`, `vec_y`, `vec_z`, `plzcw_asm`, `abs_asm`). These are small
+    macros/inlines for instructions that retail proves were asm in the original: the compiler
     cannot emit the instruction, or cannot place it the way retail does.
     Each is defined once there with its evidence, and a file uses a helper
     at all of its sites or none. A new helper needs the same evidence

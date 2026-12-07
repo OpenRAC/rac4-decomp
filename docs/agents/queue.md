@@ -202,12 +202,15 @@ the instruction:
 
 - `sq $zero, off($x)` (a bare quadword zero store): `qzero(p + off);`.
   Plain C (`*(u128 *)p = 0`) gives `por` + `sq` and never matches.
+- `mtc1 $v, $f`, `prot3w $t, $v; mtc1 $t, $f`, `pextuw $t, $zero, $v; mtc1 $t, $f`
+  (reading x, y, z `f32` lanes from a 128-bit `vu0_q` vector): `vec_x(v)`,
+  `vec_y(v)`, `vec_z(v)`.
 - `plzcw $d, $s` (usually as `30 - plzcw(n)`): `plzcw_asm(n)`.
 - `blezl $x, 1f` with `sub $x, $zero, $x` in its slot (integer abs):
   `abs_asm(x)`. The `abs()` builtin gives `bltzl` + `negu` instead.
 
-Any other MMI instruction (`prot3w`, `pextuw`, `pextlw`, `pcpyld`, `pcpyud`,
-`pexew`, ...) has no helper yet: that is a wall.
+Any other MMI instruction (`pextlw`, `pcpyld`, `pcpyud`, `pexew`, ...) has no
+helper yet: that is a wall.
 
 ## Walls: stop at once and name the wall in NOTES.md
 

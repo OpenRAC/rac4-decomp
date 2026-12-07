@@ -35,13 +35,43 @@ typedef int vu0_q __attribute__((mode(TI)));
 #define qzero(d) __asm__("sq $0, %0" : "=m"(*(vu0_q *)(d)))
 
 /*
- * Not here yet: `prot3w` and `pextuw` (the vector library's y and z lane
- * reads, 694 and 391 functions in retail). The compiler cannot emit them
- * either, but the only form found to come close (BYTES 9/88 on
- * func_L00_00695380) declares the 128-bit vector as an s32, which is not
- * plausible C. They need a form that keeps the vector 128-bit before a helper
- * goes in.
+ * vec_x(v), vec_y(v), vec_z(v): read the x, y, z float lanes of a 128-bit
+ * vector (`vu0_q`). Retail uses `mtc1 v, f` for x, `prot3w t, v; mtc1 t, f`
+ * for y (2140 sites in 693 functions, 7 in delay slots), and
+ * `pextuw t, $zero, v; mtc1 t, f` for z (703 sites in 390 functions, 0 in
+ * delay slots). SN cc1 cannot emit any of the three from plain 128-bit C
+ * (tested on func_L00_00695380, 2026-12-06): `(s32)v` emits `por` + `dsll32` +
+ * `dsra32` before `mtc1` (SIZE 124/88), `union { vu0_q q; f32 f; }` spills to
+ * the stack via `sq` + `lwc1` (SIZE 96/88), and shift/mask forms give
+ * SIZE 108/88 without `prot3w` or `pextuw`. Pairing `prot3w`/`pextuw` with
+ * `mtc1` using an earlyclobber `s32` scratch keeps the 128-bit vector type
+ * and matches retail across the vector functions.
  */
+static __inline__ f32 vec_x(vu0_q v) {
+    f32 r;
+    __asm__("mtc1 %1, %0" : "=f"(r) : "r"(v));
+    return r;
+}
+
+static __inline__ f32 vec_y(vu0_q v) {
+    f32 r;
+    s32 t;
+    __asm__("prot3w %1, %2\n\tmtc1 %1, %0" : "=f"(r), "=&r"(t) : "r"(v));
+    return r;
+}
+
+static __inline__ f32 vec_z(vu0_q v) {
+    f32 r;
+    s32 t;
+    __asm__("pextuw %1, $0, %2\n\tmtc1 %1, %0" : "=f"(r), "=&r"(t) : "r"(v));
+    return r;
+}
+
+static __inline__ void vec_unpack(f32 *dst, vu0_q v) {
+    dst[0] = vec_x(v);
+    dst[1] = vec_y(v);
+    dst[2] = vec_z(v);
+}
 
 /*
  * plzcw_asm(x): `plzcw rd, x`, the EE's count of leading sign bits minus one
