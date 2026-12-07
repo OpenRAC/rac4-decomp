@@ -74,6 +74,23 @@ static __inline__ void vec_unpack(f32 *dst, vu0_q v) {
 }
 
 /*
+ * Offset xyz by the direction times the scalar. The result retains position's w.
+ * PAL func_L01_004347C8 and func_L01_00444FC0 use this three-instruction
+ * sequence, with compiler-generated VU0 loads and stores between instructions.
+ * The caller enables the SN compiler's VU0 register class for the j operands.
+ */
+static __inline__ void vu0_offset_xyz(vu0_q *result, const vu0_q *pos,
+                                     const vu0_q *dir, u32 scale_bits) {
+    vu0_q target;
+    vu0_q step;
+    vu0_q scale;
+    __asm__("qmtc2 %1, %0" : "=j"(scale) : "r"(scale_bits));
+    __asm__("vmulx.xyz %0, %1, %2x" : "=j"(step) : "0"(*dir), "j"(scale));
+    __asm__("vadd.xyz %0, %1, %2" : "=j"(target) : "0"(*pos), "j"(step));
+    *result = target;
+}
+
+/*
  * plzcw_asm(x): `plzcw rd, x`, the EE's count of leading sign bits minus one
  * for a word. The game uses it as `30 - plzcw(n)`, the log2 of a power of two
  * (texture widths and heights). SN cc1 cannot emit a bare plzcw for an int:
