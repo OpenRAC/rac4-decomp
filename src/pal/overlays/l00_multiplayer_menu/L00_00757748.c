@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pal/global_0021DE54.h"
 
 typedef struct Obj Obj;
 typedef struct VT {

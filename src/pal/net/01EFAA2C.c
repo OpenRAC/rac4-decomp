@@ -1,0 +1,25 @@
+/* cflags: @ee296 -Os -G0 -mno-split-addresses -fno-optimize-sibling-calls */
+#include "pal/net_text_layout.h"
+
+extern f32 func_01EFB224(u8 *, s32, u8 *, s32, s32);
+extern void func_01EFAD0C(NetTextContext *);
+
+/* Recomputes the cursor location from the text and selected line. */
+void func_01EFAA2C(NetTextContext *p, s32 a1)
+{
+    f32 width;
+
+    p->f108 = p->f1C +
+        (f32)(s32)((u32)p->fF4 - (u32)p->fF0) *
+        p->f164 - 2.0f;
+    if (p->fD4 > p->fB8) {
+        if (p->fF4 < 0)
+            p->fF4 = 0;
+        p->fD4 = p->f118[p->fF4].f2;
+    }
+    width = func_01EFB224((u8 *)p, a1, p->fB4,
+                          p->f118[p->fF4].f0,
+                          p->fD4);
+    p->f104 = p->f18 + width + 7.0f;
+    func_01EFAD0C(p);
+}

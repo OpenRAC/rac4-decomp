@@ -1,11 +1,10 @@
-#include "common.h"
+#include "pal/object_data.h"
 
-extern char *func_0047BBD8(void *);
 extern char *func_00476690(void *);
 /* Release the selected object's references from the owner. */
 void func_0047BC80(void *a)
 {
-    char *p = func_0047BBD8(a);
+    char *p = (char *)(u32)func_0047BBD8(a);
     if (p && *(void **)(p + 0x10) && *(short *)(p + 0x16) == 2) {
         char *q;
         int i;

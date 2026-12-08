@@ -1,21 +1,14 @@
 /* cflags: @ee296 -O2 -G0 -fno-optimize-sibling-calls */
-#include "common.h"
+#include "network_registration.h"
 
-typedef struct Type1 Type1;
-struct Type1 {
-    char _p0[0xF0];
-    s32 fF0;
-};
+void *func_01EF7CD0(s32, s32 *, void **);
 
-s32 func_01EF7CD0(Type1 *, s32);
-void func_01EFEFC4(s32, Type1 *);
+void func_01EF7DAC(NetworkRegistrantC8 *object, s32 *key, void **entries) {
+    NetworkRegistry *registry;
 
-void func_01EF7DAC(Type1 *arg0, s32 arg1) {
-    s32 temp_v0;
-
-    temp_v0 = func_01EF7CD0(arg0, arg1);
-    arg0->fF0 = temp_v0;
-    if (temp_v0 != 0) {
-        func_01EFEFC4(temp_v0, arg0);
+    registry = func_01EF7CD0((s32)object, key, entries);
+    object->registry = registry;
+    if (registry != NULL) {
+        func_01EFEFC4(registry, object);
     }
 }

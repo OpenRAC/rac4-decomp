@@ -1,9 +1,13 @@
 /* cflags: @ee296 -O2 -G0 -fno-strict-aliasing */
-/* SIZE 428/420 with the official EE GCC 2.96 profile. Applies slot +0xC to successive little-endian blocks.
- * The byte-packing loops and register assignment still differ.
- * Reproduce with tools/check_func.py --version pal func_L00_00531D78 on this file. */
-/* Reproduce with python3 tools/check_func.py --version pal func_L00_00531D78
- * nonmatching/pal/l00_multiplayer_menu/func_L00_00531D78.c --diff. */
+/* PAL SCES_532.85 near draft.
+ * BYTES 10/420 (8 words differ).
+ * The eight differing instructions are in the first two packed input words. The +0xC callback
+ * slot takes the scratch words as both input and output. Confirm the callback signature and
+ * positive 8-byte-granular block sizes. The prior draft compiled to 428 bytes for a 420-byte
+ * retail body.
+ * Relocation bindings and private interfaces still require independent verification.
+ * Reproduce: python3 tools/check_func.py --version pal func_L00_00531D78 nonmatching/pal/l00_multiplayer_menu/func_L00_00531D78.c --diff
+ */
 #include "common.h"
 
 typedef struct {
@@ -21,16 +25,12 @@ typedef struct {
 
 static inline u32 readWord(const u8 *src)
 {
-    return (u32)src[0] + ((u32)src[3] << 24)
-         + (((u32)src[2] << 16) + ((u32)src[1] << 8));
-}
+    u32 high = (u32)src[3] << 24;
+    u32 midHigh = (u32)src[2] << 16;
+    u32 midLow = (u32)src[1] << 8;
+    u32 low = src[0];
 
-static inline void writeWord(u8 *dst, const u32 *src)
-{
-    dst[0] = (u8)*src;
-    dst[1] = (u8)(*src >> 8);
-    dst[2] = (u8)(*src >> 16);
-    dst[3] = (u8)(*src >> 24);
+    return (low + high) + (midHigh + midLow);
 }
 
 s32 func_L00_00531D78(PalRecordBlockBuffer *state, const PalRecordBlockMethods *methods,
@@ -43,25 +43,39 @@ s32 func_L00_00531D78(PalRecordBlockBuffer *state, const PalRecordBlockMethods *
 
     while (length >= size) {
         u32 offset;
-        u32 *word = words;
-        const u8 *in = input;
-        u8 *out;
 
-        for (offset = 0; offset < size; offset += 8) {
-            word[0] = readWord(in);
+
+        offset = 0;
+        if (size != 0) {
+            u32 *word = words;
+            const u8 *in = input;
+            do {
+                offset += 8;
+                word[0] = readWord(in);
             word[1] = (u32)in[4] + ((u32)in[7] << 24)
                     + (((u32)in[6] << 16) + ((u32)in[5] << 8));
             word += 2;
             in += 8;
+            } while (offset < size);
         }
         methods->read(context, words, words);
-        word = words;
-        out = output;
-        for (offset = 0; offset < size; offset += 8) {
-            writeWord(out, word);
-            writeWord(out + 4, word + 1);
-            word += 2;
-            out += 8;
+        offset = 0;
+        if (size != 0) {
+            const u32 *word = words;
+            u8 *out = output;
+            do {
+                offset += 8;
+                out[0] = (u8)word[0];
+                out[1] = (u8)(word[0] >> 8);
+                out[2] = (u8)(word[0] >> 16);
+                out[3] = (u8)(word[0] >> 24);
+                out[4] = (u8)word[1];
+                out[5] = (u8)(word[1] >> 8);
+                out[6] = (u8)(word[1] >> 16);
+                out[7] = (u8)(word[1] >> 24);
+                word += 2;
+                out += 8;
+            } while (offset < size);
         }
         length -= size;
         input += size;

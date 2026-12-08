@@ -1,5 +1,5 @@
 /* cflags: @ee296 -Os -G0 -mno-split-addresses */
-#include "common.h"
+#include "net_registry.h"
 
 typedef struct {
     u8 pad0[0x8B7C];
@@ -10,15 +10,14 @@ typedef struct {
     u8 pad0[0xAC];
     Type2 *fAC;
     u8 padB0[0x30C8 - 0xB0];
-    s32 f30C8;
+    RegistryEntry *f30C8;
     s32 f30CC;
 } Type1;
 
 extern void func_01EED528(s32);
 extern void func_01F0C090(char *arg0, s32 arg1);
 extern void func_01F086EC(Type2 *);
-extern s32 func_01F0A2A0(s32 arg0);
-extern void func_01F0A16C(s32, char *, s32, char *, s32);
+extern void func_01F0A16C(RegistryEntry *, char *, s32, char *, s32);
 extern void func_01EEF178(Type1 *, char *, char *);
 extern char D_0019C480[];
 

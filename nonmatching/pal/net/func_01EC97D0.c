@@ -1,42 +1,51 @@
-/* Not matching yet: PAL WIP; main net.text 0x01EC97D0, 136B. Not part of the build. */
+/* cflags: @ee296 -O2 -G0 -mno-split-addresses */
 /*
- * Every source family remains different in loop/return/allocation/scheduling; none emits native
- * four-NOP gap01EC981C..9828 between nextword load9818 and likelybranch982C. t02 closestsize124B
- * has different earlyresultzero/LUI/loop branch graph. HI/LO forms resolve actual167FB8 and
- * R26callee01EC98E8 correctly but bytes remain inexact. GP forms issue R_MIPS_GPREL16
- * D00167FB8__gp for a cell far outside residentGP signed16r
- * No match, masked-score, source-ABI or binding approval is implied.
- * Retained source SHA256: 637d28eaf66e50ac7bab0a63cccd775e165d9fd778c6d2acae643de12650c2c9
- * Reproduce when separately authorized: python3 tools/check_func.py --version pal
- *   func_01EC97D0 nonmatching/pal/net/func_01EC97D0.c --diff
+ * PAL SCES_532.85 near miss. SIZE ours 132 / disc 136.
+ *
+ * This replaces the older loop draft with the canonical D_00167F38 binding. The preheader,
+ * pointer register and final branch/delay-slot pair still differ. The looked-up node must
+ * remain live throughout the singly linked list walk.
+ *
+ * Reproduce from the clone root:
+ *   python3 tools/check_func.py --version pal func_01EC97D0 nonmatching/pal/net/func_01EC97D0.c --diff
  */
-#include "common.h"
+#include "net_transfer_record.h"
 
-extern u8 *D_00167FB8;
-s32 func_01EC98E8(u32 index);
+typedef struct Node {
+    u8 pad[0x4C];
+    struct Node *f4C;
+} Node;
 
-s32 func_01EC97D0(u32 index)
+typedef struct {
+    u8 pad[0x12C];
+    Node *f12C;
+} Context;
+
+extern s32 func_01EC98E8(u32);
+
+/* Append a looked-up node if it is absent from the registration list. */
+s32 func_01EC97D0(u32 id)
 {
-    s32 node = func_01EC98E8(index);
-    if (node != 0) {
-        u8 *context = D_00167FB8;
-        s32 current = *(s32 *)(context + 0x12C);
-        if (current == 0) {
-            *(s32 *)(context + 0x12C) = node;
-            *(s32 *)((u8 *)node + 0x4C) = 0;
-            current = *(s32 *)(context + 0x12C);
+    Node *node = (Node *)func_01EC98E8(id);
+    Context *context;
+    Node *p;
+
+    if (node != NULL) {
+        context = (Context *)D_00167F38;
+        if (context->f12C == NULL) {
+            context->f12C = node;
+            node->f4C = NULL;
         }
-        while (current != 0) {
-            s32 next;
-            if (current == node)
-                break;
-            next = *(s32 *)((u8 *)current + 0x4C);
-            if (next == 0) {
-                *(s32 *)((u8 *)current + 0x4C) = node;
-                *(s32 *)((u8 *)node + 0x4C) = 0;
-                break;
+        p = context->f12C;
+        while (p != NULL) {
+            if (node == p)
+                return 0;
+            if (p->f4C == NULL) {
+                p->f4C = node;
+                node->f4C = NULL;
+                return 0;
             }
-            current = next;
+            p = p->f4C;
         }
     }
     return 0;

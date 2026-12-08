@@ -1,0 +1,50 @@
+#include "moby_lifecycle.h"
+#include "vu0.h"
+
+extern u8 *func_0046C1F0(s32 classId, s32 privateSize);
+
+extern void func_L01_00493B48(void *object, s32 mode);
+extern void func_0046CAB8(u8 *object, s32 *out, s32 *out2);
+extern void func_00470FD0(u8 *spawn);
+
+/* Spawn class 0x24AE and configure it with its parent. */
+void func_L01_004951B8(u8 *object)
+{
+    u8 *state = *(u8 **)(object + 0xAC);
+    union {
+        u16 half[2];
+        s32 word;
+    } bits;
+    s32 unused;
+    u8 *spawn;
+    u8 **slot = (u8 **)(state + 0x60);
+    u16 flags;
+
+    *slot = func_0046C1F0(0x24AE, 0x80);
+    if (*slot == NULL) {
+        func_0046BDD0((struct MobyRetireView *)object);
+        return;
+    }
+    *(s32 *)(state + 0x64) = 0;
+    func_L01_00493B48(object, 1);
+    flags = *(u16 *)(object + 0x34);
+    *(s32 *)(object + 0x98) = 0;
+    object[0x31] = 1;
+    *(u16 *)(object + 0x34) = flags & 0xFFFE;
+    func_0046CAB8(object, &bits.word, &unused);
+    *(u16 *)(object + 0x74) = bits.half[0];
+    *(u16 *)(*slot + 0x74) = bits.half[0];
+    func_00473DE0((struct Type0 *)*slot, 0x24AE);
+    func_00470FD0(*slot);
+    *(u16 *)(*slot + 0x34) |= 1;
+    (*slot)[0x31] = 0;
+    spawn = *slot;
+    *(s32 *)(spawn + 0x98) = *(s32 *)(*(u8 **)(spawn + 0x24) + 0x10);
+    (*slot)[0x20] = 5;
+    (*slot)[0x30] = 0x40;
+    *(u16 *)(*slot + 0x32) = 0x40;
+    *(vu0_q *)(*slot + 0xF0) = *(vu0_q *)(object + 0xF0);
+    *(f32 *)(state + 0x54) = 4.0f;
+    *(s32 *)(state + 0x58) = 1;
+    *(u16 *)(object + 0x36) |= 0x10;
+}

@@ -1,13 +1,13 @@
 /* cflags: @ee296 -Os -G0 -mno-split-addresses */
-#include "common.h"
+#include "pal/net_text_layout.h"
 
 extern char D_0019D240[];
 extern void func_01F0C090(char *arg0, s32 arg1);
-extern void func_01EFA118();
-extern void func_01EFAA2C();
+extern void func_01EFA118(void *, s8, s32);
 
 void func_01EFB128(u8 *arg0)
 {
+    NetTextContext *context = (NetTextContext *)arg0;
     s32 temp_v0;
     s32 temp_a1;
     s32 temp_v1;
@@ -29,11 +29,11 @@ void func_01EFB128(u8 *arg0)
             if (*(s32 *)(arg0 + 0xF4) >= *(s32 *)(arg0 + 0xBC)) {
                 func_01F0C090(D_0019D240, 0x649);
             }
-            func_01EFAA2C(arg0, *(s32 *)(*(s32 *)(arg0 + 0x80)));
+            func_01EFAA2C(context, (s32)context->f80->f0);
             return;
         }
         return;
     }
-    func_01EFAA2C(arg0, *(s32 *)(*(s32 *)(arg0 + 0x80)));
+    func_01EFAA2C(context, (s32)context->f80->f0);
     temp_v0 = *(s32 *)(arg0 + 0xE8);
 }

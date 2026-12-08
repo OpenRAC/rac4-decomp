@@ -1,5 +1,5 @@
 /* cflags: @ee296 -O2 -G0 */
-#include "common.h"
+#include "pal/net_peers.h"
 
 typedef struct {
     u16 f0;
@@ -17,7 +17,7 @@ typedef struct {
     s32 count;
 } Msg;
 
-typedef struct {
+typedef struct PalNetTransportPeer {
     s32 f0;
     char _p4[0x10];
     u8 f14[0x60 - 0x14];

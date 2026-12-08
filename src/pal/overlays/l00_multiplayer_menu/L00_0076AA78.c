@@ -29,7 +29,7 @@ typedef struct Req {
 } Req;
 
 extern u16 D_00221878[];
-extern Bytes10 D_00221880;
+extern Bytes10 D_L00_00221880;
 extern u8 D_0015CC10[];
 
 void *func_0011A518(void *, s32, s32);
@@ -54,7 +54,7 @@ s32 func_L00_0076AA78(u8 *st)
     func_0011A518(&r, 0, sizeof(r));
     r.x0 = D_00221878[0];
     func_0011A9EC(r.x15, c->x64);
-    r.x26 = D_00221880;
+    r.x26 = D_L00_00221880;
     st[0x2C] = 1;
     c->x0 = 1;
     c->x8 = func_0012FEB0(func_0012E370(), 0x24000);

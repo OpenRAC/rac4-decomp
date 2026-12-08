@@ -1,0 +1,36 @@
+/* cflags: @ee296 -Os -G0 -mno-split-addresses */
+#include "network_diagnostic.h"
+
+extern char D_0019C428[];
+
+/* Copy a source string within the destination capacity. */
+char *func_01EEDDB0(char *dst, const char *src, u32 size)
+{
+    u32 i = 0;
+    char *out;
+    const char *in;
+
+    if (src == NULL)
+        func_01F0C090(D_0019C428, 0x44);
+    if (dst == NULL)
+        func_01F0C090(D_0019C428, 0x45);
+    if (size == 0)
+        func_01F0C090(D_0019C428, 0x48);
+
+    goto test;
+store:
+    *out = *(const u8 *)in;
+test:
+    out = dst + i;
+    if (i >= size) {
+        out[-1] = 0;
+        return dst;
+    }
+    in = src + i;
+    i++;
+    if (*in != 0)
+        goto store;
+
+    *out = 0;
+    return dst;
+}

@@ -1,12 +1,14 @@
 /* cflags: @ee296 -O2 -G0 -mno-split-addresses */
-/* PAL SCES_532.85 near miss.
- * BYTES 8/180 (2 words differ). Stores the incoming record's state byte and handles state 5. Loads of the
- * active index and record byte are reversed.
- * Reproduce: python3 tools/check_func.py --version pal func_01ECEEC8 nonmatching/pal/net/func_01ECEEC8.c
- * --diff
+/*
+ * PAL SCES_532.85 near miss. BYTES 8/180 (2 words differ).
+ *
+ * The message byte and active-index load appear in the opposite order. The third argument is a
+ * selector rather than a message length. The dispatch contract must provide at least four
+ * readable bytes and a valid active node if the handler reaches the final status check.
+ *
+ * Reproduce from the clone root:
+ *   python3 tools/check_func.py --version pal func_01ECEEC8__pal nonmatching/pal/net/func_01ECEEC8.c --diff
  */
-#include "common.h"
-
 typedef struct {
     char pad00[0xC];
     s32 unkC;
@@ -15,14 +17,14 @@ typedef struct {
 } Node;
 
 extern s32 func_01EA47E8(s32 *table, u32 index);
-extern void func_01EA0368(s32 *arg0, u32 arg1);
-extern void func_01ECF1A0(s32 *arg0, u32 arg1, u32 arg2, u32 arg3);
+extern void func_01EA0368(s32 *arg0, s32 arg1);
+extern void func_01ECF1A0(s32 *arg0, u32 arg1, s32 arg2, s32 arg3);
 
-s32 func_01ECEEC8(s32 *arg0, s32 arg1, u32 arg2, u8 *arg3) {
+s32 func_01ECEEC8__pal(s32 *arg0, s32 arg1, u32 arg2, u8 *arg3) {
     Node *temp_v0;
     s32 temp_a2;
     s32 temp_s2;
-    s32 state;
+    u8 state;
 
     if (arg0 == 0) {
         return -1;

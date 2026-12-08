@@ -1,5 +1,5 @@
 /* cflags: @ee29 -O2 -G0 */
-#include "common.h"
+#include "pal/rpc_request.h"
 
 typedef struct Client {
     u8 prefix[0x24];
@@ -14,10 +14,6 @@ extern s32 D_00167C78[];
 extern s32 func_00126BF0(s32 semaphore);
 extern s32 func_00126BC0(s32 semaphore);
 extern void func_0013A148(void *argument);
-extern s32 func_0012A718(void *client, s32 command, u32 mode,
-                         const void *send, s32 sendSize,
-                         void *receive, s32 receiveSize,
-                         void (*complete)(void *), void *argument);
 
 s32 func_0013AB98(s32 port, s32 slot)
 {

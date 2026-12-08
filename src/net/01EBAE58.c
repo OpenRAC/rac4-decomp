@@ -1,21 +1,22 @@
 /* cflags: @ee296 -O2 -G0 */
-#include "common.h"
+#include "pal/net_peers.h"
 
-typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; } Item_14;
-typedef struct { s32 f0; } Ctx_4;
-extern s32 func_01EBE618(s32, s32, u16, s32);
-s32 func_01EBAE58(Ctx_4 *c, Item_14 *it, u16 key, s32 d) {
-    s32 r = 0xD2F3;
-    if (it->f4 != 0 && it->fC != 0) {
-        r = func_01EBE618(c->f0, it->f4, key, d);
-        if (r != 0) {
-            return r;
+extern s32 func_01EBE618(void *transport, PalNetTransportPeer *peer, u16 key, PalNetSpans *spans);
+
+s32 func_01EBAE58(PalNetPeerState *state, PalNetPeer *peer, u16 key, PalNetSpans *spans)
+{
+    s32 result = 0xD2F3;
+
+    if (peer->first != NULL && peer->first_pending != 0) {
+        result = func_01EBE618(state->transport, peer->first, key, spans);
+        if (result != 0) {
+            return result;
         }
-    } else if (it->f8 != 0 && it->f10 != 0) {
-        r = func_01EBE618(c->f0, it->f8, key, d);
-        if (r != 0) {
-            return r;
+    } else if (peer->second != NULL && peer->second_pending != 0) {
+        result = func_01EBE618(state->transport, peer->second, key, spans);
+        if (result != 0) {
+            return result;
         }
     }
-    return r;
+    return result;
 }

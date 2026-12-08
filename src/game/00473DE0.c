@@ -1,4 +1,4 @@
-#include "common.h"
+#include "moby_lifecycle.h"
 
 typedef struct Type1 {
     u8 pad0[6];

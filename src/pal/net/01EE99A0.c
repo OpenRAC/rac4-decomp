@@ -1,0 +1,32 @@
+/* cflags: @ee296 -Os -G0 -mno-split-addresses */
+#include "network_registry_cleanup.h"
+
+/* Releases the objects in the table and frees the two buffers. */
+void func_01EE99A0__pal(NetworkRegistryContext *arg0) {
+    s32 off;
+    s32 n = 0;
+    char *tab;
+    if (arg0->f635C->f8[0] != 0) {
+        off = 0;
+    loop:
+        {
+            NetworkRegistryEntry *obj = *(NetworkRegistryEntry **)((char *)arg0->f635C + off + 8);
+            obj->fB0->f8(obj, 3);
+        }
+        n++;
+        tab = (char *)arg0->f635C->f8;
+        *(NetworkRegistryEntry **)(tab + off) = 0;
+        off += 4;
+        if (n < 0x100 && *(NetworkRegistryEntry **)(tab + off) != 0) {
+            goto loop;
+        }
+    }
+    if (arg0->f635C->f0 != 0) {
+        func_01EE38C4(arg0->f635C->f0);
+        arg0->f635C->f0 = 0;
+    }
+    if (arg0->f635C->f4 != 0) {
+        func_01EE4D48(arg0->f635C->f4);
+        arg0->f635C->f4 = 0;
+    }
+}

@@ -1,21 +1,14 @@
 /* cflags: @ee296 -O2 -G0 -mno-split-addresses -fno-optimize-sibling-calls */
-#include "common.h"
+#include "network_diagnostic.h"
+#include "network_registration.h"
 
-typedef struct Type1 Type1;
-struct Type1 {
-    char _p0[0x18C];
-    s32 f18C;
-};
+extern void *func_01EFE388(s32, s32 *, void **);
+extern char D_0019D938[];
 
-s32 func_01EFE388();
-s32 func_01EFED44(s32, void *);
-s32 func_01F0C090(void *, s32);
-extern s32 D_0019D938[];
-
-void func_01EFE4DC(Type1 *arg0) {
-    arg0->f18C = func_01EFE388();
-    if (arg0->f18C == 0) {
+void func_01EFE4DC(NetworkRegistrantB8 *object, s32 *key, void **entries)
+{
+    object->registry = func_01EFE388((s32)object, key, entries);
+    if (object->registry == NULL)
         func_01F0C090(D_0019D938, 0xDD);
-    }
-    func_01EFED44(arg0->f18C, arg0);
+    func_01EFED44(object->registry, object);
 }

@@ -1,38 +1,45 @@
-/* Not matched: PAL SCES_532.85.
- * Stored-object comparison: SIZE ours 136 / disc 140.
- * Function text: 136 B; native catalogue: 140 B; 1 placement(s).
- * Instruction/size differences remain; symbol bindings, ownership and semantics also need review.
- * Relocated instruction fields are masked in this comparison, not certified targets.
- * Reproduce with the original compiler setup:
+/* cflags: @ee296 -O2 -G0 -mno-split-addresses -fno-strength-reduce -fno-gcse */
+/*
+ * PAL SCES_532.85 near miss. This file is outside the build.
+ *
+ * Stock verdict: SIZE ours 136 / disc 140.
+ *
+ * The previous PAL draft had the same size verdict and used integer pointer arithmetic. This
+ * draft uses a typed entry array and string parameters.
+ *
+ * p3.c gives SIZE ours 136 / disc 140. The PAL lookup reads only occupied records and returns
+ * their value on the first matching name, or zero. With strength reduction disabled, the body
+ * retains indexed addressing but combines the address calculation directly into s0 instead of
+ * retail's v1 plus daddu. The saved entries/name registers swap and the final loop branch is
+ * ordinary instead of likely. The baseline SN profile reaches the same total length as retail
+ * but shifts 25 words. The existing 01F07300 wrapper forwards both incoming registers to the
+ * lookup even though its C spelling uses old-style no-argument declarations; reconcile its
+ * typed signature if adopting this function. Occupied slots must have valid names, and the
+ * entry table must contain eight records.
+ *
+ * Reproduce from the clone root:
  * python3 tools/check_func.py --version pal func_01F07320 nonmatching/pal/net/func_01F07320.c --diff
  */
 #include "common.h"
 
-/* Automatischer m2c-Grobentwurf, kein geprüfter Match.
- * Unbekannte M2C_* und saved_reg_* müssen manuell aufgelöst werden.
- * Signaturen, Datenbesitz und Funktionsgrenzen prüfen.
- */
+typedef struct {
+    u32 value;
+    const char *name;
+} Entry;
 
+extern s32 func_0011A8A0(const char *, const char *);
 
-s32 func_0011A8A0(s32, s32);                        /* extern */
+/* Return the value in the first matching occupied slot. */
+u32 func_01F07320(Entry *entries, const char *name)
+{
+    s32 i = 0;
+    u32 result = 0;
 
-s32 func_01F07320(s32 arg0, s32 arg1) {
-    s32 *temp_s0;
-    s32 *temp_v1;
-    s32 var_s1;
-    s32 var_s2;
-
-    var_s1 = 0;
-    var_s2 = 0;
-loop_1:
-    temp_v1 = arg0 + (var_s1 * 8);
-    temp_s0 = temp_v1;
-    var_s1 += 1;
-    if (((*(s32 *)((s8 *)(temp_s0) + (0))) != 0) && (func_0011A8A0((*(s32 *)((s8 *)(temp_v1) + (4))), arg1) == 0)) {
-        var_s2 = (*(s32 *)((s8 *)(temp_s0) + (0)));
-    }
-    if ((var_s1 < 8) && (var_s2 == 0)) {
-        goto loop_1;
-    }
-    return var_s2;
+    do {
+        Entry *entry = &entries[i];
+        i++;
+        if (entry->value != 0 && func_0011A8A0(entry->name, name) == 0)
+            result = entry->value;
+    } while (i < 8 && result == 0);
+    return result;
 }

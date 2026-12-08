@@ -6516,7 +6516,8 @@ main	net.text	01E9A360	320	function
 main	net.text	01E9A4A0	240	function
 main	net.text	01E9A590	136	function
 main	net.text	01E9A618	280	function
-main	net.text	01E9A730	148	function
+main	net.text	01E9A730	4	remnant
+main	net.text	01E9A738	140	function
 main	net.text	01E9A7C8	140	function
 main	net.text	01E9A858	336	function
 main	net.text	01E9A9A8	204	function
@@ -8733,7 +8734,8 @@ main	net.text	01F04AE8	136	function
 main	net.text	01F04B70	68	function
 main	net.text	01F04BB4	60	function
 main	net.text	01F04BF0	60	function
-main	net.text	01F04C2C	72	function
+main	net.text	01F04C2C	20	function
+main	net.text	01F04C40	52	function
 main	net.text	01F04C74	120	function
 main	net.text	01F04CEC	316	function
 main	net.text	01F04E28	96	function

@@ -35,3 +35,10 @@ s32 func_L01_004CC1A8(u8 *object, u8 *arg1) {
     }
     return result;
 }
+
+/* December 8 PAL follow-up.
+ * SIZE ours 168 / disc 180.
+ * A bounded indexed form compiled to 160 bytes and a pointer-walk variant to 152, both farther
+ * from 180. Retail materializes two sign extensions and distinct base addresses. Keep pointer
+ * arithmetic within the table and resolve the level-local 0x003AB2E0 identity.
+ */

@@ -1,6 +1,6 @@
 /* cflags: @ee296 -O2 -G0 -fno-schedule-insns -fno-schedule-insns2 */
 /* PAL SCES_532.85 near miss.
- * BYTES 4/72 (2 words differ). Submits the request and releases the handle. The epilogue restores s0 and ra
+ * SIZE 72/80 in the current catalogue; BYTES 4/72 (2 words differ) on the reachable body. Submits the request and releases the handle. The epilogue restores s0 and ra
  * in the opposite order.
  * Reproduce: python3 tools/check_func.py --version pal func_L00_0055C818
  * nonmatching/pal/l00_multiplayer_menu/func_L00_0055C818.c --diff

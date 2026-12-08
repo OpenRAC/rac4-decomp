@@ -1,5 +1,5 @@
 /* cflags: -mno-split-addresses */
-#include "common.h"
+#include "moby_lifecycle.h"
 
 void func_0046C7D0(void *arg0, s32 arg1);
 void func_0046D498(u8 arg0, void *arg1);
@@ -13,7 +13,7 @@ extern u32 D_0022140C[];
 extern s32 D_00221418;
 extern s32 D_0022141C[];
 
-typedef struct {
+typedef struct MobyRetireView {
     u8 pad0[0x20];
     u8 unk20;
     u8 unk21;

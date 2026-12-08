@@ -1,12 +1,12 @@
 /* cflags: @ee296 -Os -G0 -mno-split-addresses */
-#include "common.h"
+#include "pal/net_text_layout.h"
 
-extern void func_01EFA118();
-extern void func_01EFAA2C();
+extern void func_01EFA118(void *, s8, s32);
 
 /* Moves the cursor to the saved column; if the current line starts after it, scrolls up or steps to the previous line. */
 void func_01EFAF54(u8 *arg0)
 {
+    NetTextContext *context = (NetTextContext *)arg0;
     s32 line;
     s32 col;
 
@@ -19,6 +19,6 @@ void func_01EFAF54(u8 *arg0)
             return;
         }
         *(s32 *)(arg0 + 0xF4) = line - 1;
-        func_01EFAA2C(arg0, **(void ***)(arg0 + 0x80));
+        func_01EFAA2C(context, (s32)context->f80->f0);
     }
 }

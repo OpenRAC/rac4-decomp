@@ -1,8 +1,9 @@
+/* cflags: -fno-schedule-insns */
 #include "object_record_lookup.h"
 
 /* PAL SCES_532.85 near miss.
- * BYTES 42/272. The saved registers differ in the same way as func_L41_0044D828. The destroy callback uses the other slot.
- * Reproduce with python3 tools/check_func.py --version pal func_L41_0044D938 nonmatching/pal/l41_battledome_tower/func_L41_0044D938.c --diff
+ * BYTES 40/272. The saved registers differ in the same way as func_L41_0044D828. The destroy callback uses the other slot.
+ * Reproduce: python3 tools/check_func.py --version pal func_L41_0044D938 nonmatching/pal/l41_battledome_tower/func_L41_0044D938.c --diff
  */
 typedef struct Manager Manager;
 struct Manager {

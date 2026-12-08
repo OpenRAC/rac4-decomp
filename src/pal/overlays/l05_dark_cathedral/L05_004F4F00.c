@@ -1,0 +1,19 @@
+#include "common.h"
+#include "pal/cathedral_effect.h"
+
+extern void func_0046D258(void *, s32, vu0_q *);
+extern void *func_00495C00(vu0_q *, vu0_q *, s32, s32, u32, u32, f32, f32, f32, s32);
+
+/* Spawn an effect at the linked object with intensity set by the remaining duration. */
+void func_L05_004F4F00(CathedralEffectObject *object)
+{
+    vu0_q position;
+    vu0_q velocity;
+    CathedralEffectState *state = object->fAC;
+    f32 amount = 1.0f - state->f46C / 100.0f;
+
+    func_0046D258(state->f450, 0, &position);
+    amount *= 210000.0f;
+    qzero(&velocity);
+    func_00495C00(&position, &velocity, 2, 0, 0x80204080, 0x80204080, amount, amount, 0.0f, 0);
+}

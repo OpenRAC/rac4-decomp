@@ -1,23 +1,9 @@
-#include "common.h"
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    s32 xC;
-    s32 x10;
-} Slot;
-
-typedef struct {
-    u8 pad0[0x20];
-    Slot e[1];
-} SlotTable;
+#include "pal/l41_tower_slots.h"
 
 extern s32 D_00245D90[];
 extern s32 *D_0021DE2C;
 extern s32 D_0021DF4C;
 extern s32 D_002235B8;
-extern SlotTable D_0036D600;
 extern s32 D_00398418[];
 extern char (*D_L00_0021E070)[16];
 extern char D_002207E8[];
@@ -43,7 +29,6 @@ s32 func_L41_006240A0(void)
     s32 a;
     s32 b;
     f32 zero;
-    Slot *e;
     const char *str;
     f32 fy;
     s32 len;
@@ -85,16 +70,16 @@ s32 func_L41_006240A0(void)
     }
     zero = 0.0f;
     for (i = 0; i < n; i++) {
-        if (D_0036D600.e[i].x10 > 0) {
+        if (D_0036D600.displaySlots[i].x10 > 0) {
             continue;
         }
-        if (D_0036D600.e[i].xC == 0) {
+        if (D_0036D600.displaySlots[i].xC == 0) {
             continue;
         }
-        b = D_0036D600.e[i].x4;
-        a = D_0036D600.e[i].x0;
+        b = D_0036D600.displaySlots[i].x4;
+        a = D_0036D600.displaySlots[i].x0;
         if (b >= 0 && a >= 0) {
-            str = func_0045E850(D_00398418[D_0036D600.e[i].x8]);
+            str = func_0045E850(D_00398418[D_0036D600.displaySlots[i].x8]);
             func_0011D920(buf, D_002207E8, D_L00_0021E070[a], str, D_L00_0021E070[b]);
             if (D_00171DB8[0xB3] != 0) {
                 fy = (f32)y;

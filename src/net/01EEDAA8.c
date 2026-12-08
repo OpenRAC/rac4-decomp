@@ -1,5 +1,5 @@
 /* cflags: @ee296 -O2 -G0 -fno-gcse -mno-split-addresses */
-#include "common.h"
+#include "network_registry_cleanup.h"
 
 extern void func_0011A518(void *, s32, s32);
 extern s32 func_0011D920(s8 *arg0, s8 *arg1, ...);
@@ -9,10 +9,8 @@ extern s32 func_0012B5C8(s32 fd);
 extern s32 func_0012B740(s32 arg0, s32 arg1, s32 arg2);
 extern s32 func_0012B980(s32, void *, s32);
 extern s32 func_01EE34E0(s32 *p);
-extern void func_01EE38C4(void **p);
 extern s8 *func_01EE39E0(s32 arg0, void *arg1);
 extern void func_01EE4AA0(s32 arg0, void *arg1, s32 arg2, s32 arg3);
-extern void func_01EE4D48(s32 arg0);
 extern void *func_01EEDCD0(void *, const void *, s32);
 extern s32 func_01EEE070(s32 arg0);
 extern void func_01F0C090(const char *, s32);
@@ -77,7 +75,7 @@ s32 func_01EEDAA8(void *arg0, s32 arg1) {
         func_01F0C090(D_0019C380, 0x8C);
     }
     *(s32 *)((u8 *)arg0 + 0x40) = func_0011EB90((s32)p);
-    func_01EE4D48(tab);
+    func_01EE4D48((NetworkReleaseObject *)(u32)tab);
     func_01EE38C4((void **)sec);
     ret = 1;
     *(s32 *)((u8 *)arg0 + 0x144) = 1;

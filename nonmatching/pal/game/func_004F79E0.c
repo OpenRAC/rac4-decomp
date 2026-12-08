@@ -1,7 +1,7 @@
 /* cflags: -fno-opt-stack -mno-split-addresses */
-/* Not matching yet. BYTES 8/380 (8 words differ).
- * The eight differences are the four saved-register stack offsets and their restores.
- * The paired command words use unsigned shifts, including when inputs are negative.
+/* PAL near miss. BYTES 8/380 at eight save and restore displacements.
+ * Packed shifts and count addition use unsigned operations. The helper is
+ * the shared C owner with the PAL placement at 004F7538.
  * Reproduce with
  * python3 tools/check_func.py --version pal func_004F79E0 nonmatching/pal/game/func_004F79E0.c --diff
  */
@@ -10,8 +10,7 @@
 #include "pal/command_buffer.h"
 
 extern char D_00003E90[];
-
-
+extern void func_004F64B8(PalCommandCursor *, s32 *, s32, s32, s32, s32, s32);
 
 void func_004F79E0(PalCommandCursor *p, s32 *n, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7,
                    s32 a8, s32 a9, s32 a10, s32 a11, s32 a12, s32 a13) {
@@ -24,6 +23,6 @@ void func_004F79E0(PalCommandCursor *p, s32 *n, s32 a2, s32 a3, s32 a4, s32 a5, 
     *(*q)++ = (u32)(*n | 0x72048000) | 0x14D410E00000000ULL;
     *(*q)++ = (u32)(((s32)D_00003E90 >> 3) | 0x14000000);
     *(*q)++ = 0;
-    *n += 4;
-    func_004F7538(p, n, a6, a7, a8, a9, 0);
+    *n = (s32)((u32)*n + 4);
+    func_004F64B8(p, n, a6, a7, a8, a9, 0);
 }

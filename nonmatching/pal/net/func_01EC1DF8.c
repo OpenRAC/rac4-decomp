@@ -1,108 +1,95 @@
-/* Not matching yet: PAL WIP; main net.text 0x01EC1DF8, 468B. Not part of the build. */
+/* cflags: @ee296 -O2 -G0 */
 /*
- * Default plain C emits412B versus native468B; compatible source effect repair is not a match.
- * No match, masked-score, source-ABI or binding approval is implied.
- * Retained source SHA256: 6a43e1c7f87adae28222d685f5ba91ae9c448a9163257384175cebaca1322b7c
- * Reproduce when separately authorized: python3 tools/check_func.py --version pal
- *   func_01EC1DF8 nonmatching/pal/net/func_01EC1DF8.c --diff
+ * PAL SCES_532.85 near miss. SIZE ours 460 / disc 468.
+ * Historical compiled precursor: SIZE ours 460 / disc 468.
+ *
+ * This draft widens the embedded header to four bytes because the sequence helper reads
+ * its last two bytes. Input headers must
+ * contain four readable bytes and list nodes must stay live. The queue-head condition and
+ * cursor schedule remain unresolved.
+ *
+ * Reproduce from the clone root:
+ *   python3 tools/check_func.py --version pal func_01EC1DF8 nonmatching/pal/net/func_01EC1DF8.c --diff
  */
 #include "common.h"
 
-/* Classify the two-byte packet flags and sequence against context state. */
-u16 func_01EBD5C8(u8 *a0);
+typedef struct Type1 {
+    s32 f0;
+    struct Type1 *f4;
+    u8 f8[4];
+} Type1;
 
-s32 func_01EC1DF8(void *arg0, u8 *arg1, s32 *arg2) {
-    u16 sp0;
-    u8 sp1;
-    u16 sp2;
-    u8 sp3;
-    s16 temp_v0_2;
-    s32 var_v0;
-    u16 temp_s2;
-    u16 temp_v0;
-    u16 temp_v0_3;
-    u16 temp_v1;
-    u16 temp_v1_2;
-    u8 *temp_a1;
-    void *var_s0;
+typedef struct {
+    s32 f0;
+    u8 pad4[0x2C];
+    Type1 *f30;
+    u8 pad34[0x32];
+    u16 f66;
+    u16 f68;
+} Type2;
 
-    var_v0 = 2;
-    *arg2 = 0;
-    if (arg0 != NULL) {
-        sp0 = (*(u8 *)((s8 *)(arg1) + (0)));
-        sp1 = (*(u8 *)((s8 *)(arg1) + (1)));
-        temp_v0 = (u16) (sp0 | (sp1 << 8)) & 0xF800;
-        sp0 = temp_v0;
-        if ((*(s32 *)((s8 *)(arg0) + (0))) != 0) {
-            if (temp_v0 & 0x4000) {
-                temp_s2 = func_01EBD5C8(arg1);
-                temp_v1 = (*(u16 *)((s8 *)(arg0) + (0x68)));
-                if (temp_v1 >= 0x7FFFU) {
-                    if ((temp_v1 - 0x7FFF) < (s32) temp_s2) {
-                        if (temp_v1 < temp_s2) {
-                            goto block_15;
-                        }
-                        goto block_13;
-                    }
-                    goto block_15;
-                }
-                if (temp_v1 < temp_s2) {
-                    if (((*(u16 *)((s8 *)(arg0) + (0x68))) + 0x7FFF) >= (s32) temp_s2) {
-block_15:
-                        var_s0 = NULL;
-                        temp_a1 = (u8 *)arg0 + 0x24;
-                        if (temp_a1 != NULL) {
-                            var_s0 = *(void **)(temp_a1 + 0xC);
-                        }
-loop_20:
-                        var_v0 = 0;
-                        if (var_s0 != NULL) {
-                            temp_a1 = (u8 *)var_s0 + 8;
-                            if ((*(s32 *)((s8 *)(var_s0) + (0))) != 0) {
-                                sp2 = (*(u8 *)((s8 *)(var_s0) + (8)));
-                                sp3 = (*(u8 *)((s8 *)(temp_a1) + (1)));
-                                temp_v0_2 = (u16) (sp2 | (sp3 << 8)) & 0xF800;
-                                sp2 = temp_v0_2;
-                                if ((sp0 & 0x4000) && (temp_v0_2 & 0x4000) && (temp_s2 == func_01EBD5C8(temp_a1))) {
-                                    *arg2 = 1;
-                                    goto block_31;
-                                }
-                            }
-                            var_s0 = (*(void **)((s8 *)(var_s0) + (4)));
-                            goto loop_20;
-                        }
-                        /* Duplicate return node #32. Try simplifying control flow for better match */
-                        return var_v0;
-                    }
-                    goto block_13;
-                }
-block_13:
-                *arg2 = 1;
-                return 0;
+extern u16 func_01EBD5C8(u8 *);
+
+/* Checks sequence flags and marks a record already present in the send list. */
+s32 func_01EC1DF8(Type2 *p, u8 *data, s32 *found)
+{
+    u16 flags;
+    u16 nodeFlags;
+    u16 seq;
+    Type1 *node;
+    s32 ret = 2;
+    *found = 0;
+    if (p == 0)
+        goto out;
+    ((u8 *)&flags)[0] = data[0];
+    ((u8 *)&flags)[1] = data[1];
+    flags &= 0xF800;
+    if (p->f0 == 0)
+        goto done;
+    if (flags & 0x4000) {
+        seq = func_01EBD5C8(data);
+        if (p->f68 >= 0x7FFF) {
+            if (seq <= p->f68 - 0x7FFF || seq > p->f68)
+                goto list;
+            {
+                *found = 1;
+                goto done;
             }
-            var_v0 = 0;
-            if (sp0 & 0x2000) {
-                temp_s2 = func_01EBD5C8(arg1);
-                temp_v1_2 = (*(u16 *)((s8 *)(arg0) + (0x66)));
-                if (!((temp_v1_2 - temp_s2) & 0x8000) && (*arg2 = 1, (((u32) (temp_v1_2 & 0xFFFF) < 0x7FFFU) != 0))) {
-                    var_v0 = 0;
-                    if (func_01EBD5C8(arg1) & 0x8000) {
-                        temp_v0_3 = func_01EBD5C8(arg1);
-                        *arg2 = 0;
-                        (*(u16 *)((s8 *)(arg0) + (0x66))) = temp_v0_3;
-                        goto block_31;
-                    }
-                } else {
-                    goto block_31;
-                }
+        } else {
+            if (seq > p->f68 && seq <= p->f68 + 0x7FFF)
+                goto list;
+            {
+                *found = 1;
+                goto done;
             }
-            /* Duplicate return node #32. Try simplifying control flow for better match */
-            return var_v0;
         }
-block_31:
-        var_v0 = 0;
-        /* Duplicate return node #32. Try simplifying control flow for better match */
-        return var_v0;
+list:
+        node = 0;
+        if ((u32)p + 0x24 != 0)
+            node = p->f30;
+        for (; node != 0; node = node->f4) {
+            if (node->f0 == 0)
+                continue;
+            ((u8 *)&nodeFlags)[0] = node->f8[0];
+            ((u8 *)&nodeFlags)[1] = node->f8[1];
+            nodeFlags &= 0xF800;
+            if ((flags & 0x4000) && (nodeFlags & 0x4000) &&
+                func_01EBD5C8(node->f8) == seq) {
+                *found = 1;
+                break;
+            }
+        }
+    } else if (flags & 0x2000) {
+        if ((s16)(p->f66 - func_01EBD5C8(data)) >= 0) {
+            *found = 1;
+            if (p->f66 < 0x7FFF && (s16)func_01EBD5C8(data) < 0) {
+                *found = 0;
+                p->f66 = func_01EBD5C8(data);
+            }
+        }
     }
-    return var_v0;
+done:
+    ret = 0;
+out:
+    return ret;
 }

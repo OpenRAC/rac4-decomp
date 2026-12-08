@@ -1,6 +1,7 @@
 /* PAL SCES_532.85 near miss.
- * SIZE 256/248. The tail uses a different slot reload and byte search schedule.
- * Reproduce: python3 tools/check_func.py --version pal func_L00_007122B0 nonmatching/pal/l00_multiplayer_menu/func_L00_007122B0.c --diff
+ * SIZE ours 244 / disc 248. Restores the unsigned slot scan and the name at slot+0x10. The five remaining reference-position differences concern slot reloads, the GP read and loop alignment; all seven target identities are established.
+ * Reproduce: python3 tools/check_func.py --version pal func_L00_007122B0
+ * nonmatching/pal/l00_multiplayer_menu/func_L00_007122B0.c --diff
  */
 #include "common.h"
 
@@ -17,8 +18,8 @@ typedef struct Slot {
 } Slot;
 
 extern Slot D_003B1738[];
-extern char D_L00_003F4210[];
-extern char *func_0011A9EC(char *dst, char *src);
+extern unsigned char D_L00_003F4210[];
+extern char *func_0011A9EC(char *dst, const char *src);
 
 s32 D_L00_00220BC4 = 0;
 
@@ -27,7 +28,7 @@ s32 func_L00_007122B0(s32 id)
 {
     s32 index;
     s32 found;
-    char *entry;
+    unsigned char *entry; const char *name;
     s32 n;
     Slot *slot;
 
@@ -45,14 +46,15 @@ s32 func_L00_007122B0(s32 id)
         found = index;
     }
     if (found != -1) {
-        entry = D_L00_003F4210;
+        name = (const char *)D_003B1738[found].name; entry = D_L00_003F4210;
         n = 0;
-        while (n < 5 && *entry != 0) {
+        while (n < 5) {
+            if (*entry == '\0') {
+                func_0011A9EC((char *)entry, name);
+                break;
+            }
             entry += 15;
             n++;
-        }
-        if (n < 5) {
-            func_0011A9EC(entry, D_003B1738[found].name);
         }
         slot = &D_003B1738[found];
         slot->f24 = -1;

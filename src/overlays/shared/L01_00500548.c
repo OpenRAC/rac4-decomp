@@ -1,4 +1,4 @@
-#include "common.h"
+#include "pal/object_data.h"
 
 typedef struct {
     u8 pad0[0x30];
@@ -28,7 +28,6 @@ typedef struct {
 } Sub;
 
 extern u8 *func_00476690(void *);
-extern void *func_0047BBD8(void *);
 extern u8 *func_0053CC88(void *);
 extern void func_L01_005A37B8(void *, s32, s32, s32, s32);
 
@@ -49,9 +48,9 @@ void func_L01_00500548(u8 *arg0) {
         p->unk2C = (u8 *)p + 0x170;
         p->unk7C = 8;
     }
-    other_info = func_0047BBD8(*(void **)(vars + 0x1D8));
+    other_info = (u8 *)(u32)func_0047BBD8(*(void **)(vars + 0x1D8));
     (*(Ops **)(vars + 0x204))->func30(*(void **)(vars + 0x1D8), 0);
-    cfg = func_0047BBD8(*(void **)(vars + 0x1D8));
+    cfg = (Cfg *)(u32)func_0047BBD8(*(void **)(vars + 0x1D8));
     cfg->unk40 = 1;
     cfg->unk1C = 3;
     cfg->unk48 = 30.0f;

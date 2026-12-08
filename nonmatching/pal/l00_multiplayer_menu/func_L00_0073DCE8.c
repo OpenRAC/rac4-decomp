@@ -3,6 +3,11 @@
  * Reproduce with
  * python tools/check_func.py --version pal func_L00_0073DCE8 nonmatching/pal/l00_multiplayer_menu/func_L00_0073DCE8.c --diff
  */
+/* Interface research: the canonical func_L00_0071BB90 third parameter is s32.
+ * Correcting the owner names and that signed reason gives SIZE 392/396 with
+ * SN defaults. The -fno-schedule-insns2 diagnostic gives BYTES 27/396 only
+ * with an incompatible unsigned reason declaration; it is not an ABI fix.
+ */
 #include "common.h"
 #include "pal/global_002234A4.h"
 #include "pal/multiplayer_menu.h"

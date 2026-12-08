@@ -104,3 +104,12 @@ void func_L00_0077B790(void *unused, Type4 *message, void *unused2, Type3 *state
         state->fC = 0xFFFFFFFFU;
     }
 }
+
+/* December 8 PAL follow-up.
+ * BYTES 30/420 (27 words differ).
+ * No new compilation. The retained trials tie on opposite state and found-counter registers,
+ * and two likely epilogue branches. Verify parser initialization of all three success words
+ * and the pool interfaces before another allocation experiment.
+ */
+
+/* Reproduce: python3 tools/check_func.py --version pal func_L00_0077B790 nonmatching/pal/l00_multiplayer_menu/func_L00_0077B790.c --diff */

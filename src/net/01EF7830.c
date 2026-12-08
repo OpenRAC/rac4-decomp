@@ -1,5 +1,5 @@
 /* cflags: @ee296 -O2 -G0 -fno-gcse -Wa,-mips4 */
-#include "common.h"
+#include "network_slot_queue.h"
 
 typedef struct Obj Obj;
 typedef struct ObjVt {
@@ -10,40 +10,11 @@ struct Obj {
     ObjVt *vt;
 };
 
-typedef struct Self {
-    char _p0[0x4];
-    s32 f4;
-    s32 f8;
-    char _pC[0xC];
-    f32 f18;
-    f32 f1C;
-    f32 f20;
-    f32 f24;
-    f32 f28;
-    s32 f2C;
-    s32 f30;
-    char _p34[0x4C];
-    Obj **f80;
-    char _p84[0x1C];
-    s32 fA0;
-    char _pA4[0x10];
-    s32 fB4;
-    s32 fB8;
-    f32 fBC;
-    char *fC0;
-    char _pC4[0x14];
-    s32 fD8;
-    s32 fDC;
-    s32 fE0;
-    s32 fE4;
-} Self;
-
 s32 func_0011AB04(char *);
 s32 func_01EEC4E8(Obj *, char *, s32, f32);
-char *func_01EF7C5C(void);
 void func_01F06988(char *);
 
-void func_01EF7830(Self *arg0) {
+void func_01EF7830(NetworkSlotQueue *arg0) {
     Obj *obj;
     s32 len;
     s32 a;
@@ -53,7 +24,7 @@ void func_01EF7830(Self *arg0) {
     f32 f;
 
     obj = *arg0->f80;
-    s = func_01EF7C5C();
+    s = func_01EF7C5C(arg0);
     arg0->fC0 = s;
     func_01F06988(s);
     len = func_0011AB04(arg0->fC0);

@@ -35,7 +35,7 @@ typedef struct {
 extern s32 func_01EA0828(void *arg0, s32 arg1, Pair arg2, s32 arg3);
 extern s32 func_01EA13B8(void *arg0, u32 arg1);
 extern Filter *D_00167FBC;
-extern Source *D_00167F7C;
+extern s32 *D_00167EFC;
 extern Handler *D_00167FB0;
 
 /* Mode 0: in state 2, runs the two filter callbacks and on success counts the event and calls func_01EA0828, then offers the code to the handler table; modes 1-2: in state 2, offers it to the handler table and calls func_01EA13B8. */
@@ -53,11 +53,11 @@ void func_01EA5370(u16 code, u32 mode, Obj *o)
             if (D_00167FBC->f8(o->f474, code, &value, D_00167FBC) != 0) {
                 return;
             }
-            if (D_00167FBC->fC(o->f474, code, value, &D_00167F7C->f18, &D_00167F7C->f20) != 0) {
+            if (D_00167FBC->fC(o->f474, code, value, &((Source *)D_00167EFC)->f18, &((Source *)D_00167EFC)->f20) != 0) {
                 return;
             }
             o->f45C++;
-            func_01EA0828(o, code, D_00167F7C->f18, D_00167F7C->f20);
+            func_01EA0828(o, code, ((Source *)D_00167EFC)->f18, ((Source *)D_00167EFC)->f20);
         }
         if (D_00167FB0 != 0 && D_00167FB0->f18(o)) {
             D_00167FB0->f1C(o, code, 0);
