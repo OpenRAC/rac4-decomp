@@ -1,0 +1,36 @@
+#include "common.h"
+
+typedef int u128 __attribute__((mode(TI)));
+
+typedef struct Type1 {
+    u8 pad00[0x10];
+    u128 f10;
+    u8 f20;
+    u8 pad21[0x8B];
+    u8 *fAC;
+    u8 padB0[0xC];
+    s16 fBC;
+} Type1;
+
+extern s32 func_00453D80(void *);
+extern void func_004520F8(void *, void *, s32, void *, f32);
+extern s32 D_00222C28;
+extern u8 D_L00_004AB3F0[];
+
+void func_L01_003F9968(Type1 *object)
+{
+    u8 *data = object->fAC;
+    Type1 *target;
+
+    if (func_00453D80(data + 0x1F0) == 0) {
+        target = *(Type1 **)(data + 0x1F4);
+        if (target != NULL && target->fBC == object->fBC
+            && target->f20 != 0xFE && target->f20 != 0xFD) {
+            *(u128 *)(data + 0x180) = object->f10;
+            *(u128 *)(data + 0x1C0) = target->f10;
+            func_004520F8(&D_00222C28, data + 0x170, 2, D_L00_004AB3F0, 1.0f);
+            return;
+        }
+    }
+    *(Type1 **)(data + 0x1F4) = NULL;
+}

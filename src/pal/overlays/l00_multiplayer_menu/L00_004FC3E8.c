@@ -1,0 +1,221 @@
+/* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
+#include "common.h"
+
+/* OpenSSL ssl2_connect (s2_clnt.c) */
+typedef void (*Callback)(void *, s32, s32);
+typedef struct Ctx {
+    u8 pad0[0x4C];
+    s32 sess_connect;
+    u8 pad50[0x54 - 0x50];
+    s32 sess_connect_good;
+    u8 pad58[0x70 - 0x58];
+    s32 sess_hit;
+    u8 pad74[0x7C - 0x74];
+    Callback info_callback;
+} Ctx;
+typedef struct State2 {
+    s32 pad0;
+    s32 clear_text;
+} State2;
+typedef struct Type1 {
+    s32 version;
+    s32 type;
+    u8 pad8[0x1C - 8];
+    s32 in_handshake;
+    s32 (*handshake_func)(void *);
+    s32 server;
+    u8 pad28[0x2C - 0x28];
+    s32 shutdown;
+    s32 state;
+    u8 pad34[0x3C - 0x34];
+    void *init_buf;
+    s32 init_num;
+    u8 pad44[0x50 - 0x44];
+    State2 *s2;
+    u8 pad54[0x5C - 0x54];
+    s32 hit;
+    u8 pad60[0xC0 - 0x60];
+    Callback info_callback;
+    u8 padC4[0xDC - 0xC4];
+    Ctx *ctx;
+} Type1;
+
+extern void *func_L00_00520E90(void);
+extern s32 func_L00_00520E58(void *, s32);
+extern void func_L00_00519EC8(void);
+extern s32 *func_0011A1A0(void);
+extern s32 func_L00_004F84C8(s32, s32, s32, s32, s32);
+extern void *func_L00_00516F10(void);
+extern s32 func_L00_005174C0(void *, s32);
+extern void func_L00_00516F68(void *);
+extern s32 func_L00_004FFAC0(void *);
+extern s32 func_L00_004FDE68(Type1 *);
+extern s32 func_L00_004FC7B0(Type1 *);
+extern s32 func_L00_004FC7D0(Type1 *);
+extern s32 func_L00_004FC9D8(Type1 *);
+extern s32 func_L00_004FCC50(Type1 *);
+extern s32 func_L00_004FCCC8(Type1 *);
+extern s32 func_L00_004FD118(Type1 *);
+extern s32 func_L00_004FD778(Type1 *);
+extern s32 func_L00_004FDCB8(Type1 *, s32);
+extern void func_L00_005005F8(Type1 *, s32);
+
+/* Steps the connect state machine until it finishes or a step blocks, reporting state changes to the info callback. */
+s32 func_L00_004FC3E8(Type1 *s) {
+    void *buf;
+    Callback cb;
+    s32 ret;
+    s32 new_state, state;
+
+    func_L00_00520E58(func_L00_00520E90(), 2);
+    func_L00_00519EC8();
+    *func_0011A1A0() = 0;
+    if (s->info_callback != NULL) {
+        cb = s->info_callback;
+    } else {
+        cb = s->ctx->info_callback;
+    }
+    s->in_handshake++;
+    for (;;) {
+        state = s->state;
+        switch (s->state) {
+        case 0x4000:
+        case 0x1000:
+        case 0x1003:
+        case 0x5000:
+            s->server = 0;
+            if (cb != NULL) {
+                cb(s, 0x10, 1);
+            }
+            s->version = 2;
+            s->type = 0x1000;
+            buf = s->init_buf;
+            if (buf == NULL && (buf = func_L00_00516F10()) == NULL) {
+                ret = -1;
+                goto end;
+            }
+            if (!func_L00_005174C0(buf, 0x800)) {
+                ret = -1;
+                goto end;
+            }
+            s->init_buf = buf;
+            s->init_num = 0;
+            s->state = 0x1010;
+            s->ctx->sess_connect++;
+            s->handshake_func = func_L00_004FFAC0;
+            if (!func_L00_004FDE68(s)) {
+                ret = -1;
+                goto end;
+            }
+            break;
+        case 0x1010:
+        case 0x1011:
+            s->shutdown = 0;
+            ret = func_L00_004FC7B0(s);
+            if (ret <= 0) {
+                goto end;
+            }
+            s->init_num = 0;
+            s->state = 0x1020;
+            break;
+        case 0x1020:
+        case 0x1021:
+            ret = func_L00_004FC7D0(s);
+            if (ret <= 0) {
+                goto end;
+            }
+            s->init_num = 0;
+            if (!s->hit) {
+                s->state = 0x1030;
+            } else {
+                s->state = 0x1080;
+            }
+            break;
+        case 0x1030:
+        case 0x1031:
+            ret = func_L00_004FC9D8(s);
+            if (ret <= 0) {
+                goto end;
+            }
+            s->init_num = 0;
+            s->state = 0x1080;
+            break;
+        case 0x1080:
+            if (!func_L00_004FDCB8(s, 1)) {
+                ret = -1;
+                goto end;
+            }
+            s->s2->clear_text = 0;
+            s->state = 0x1040;
+            break;
+        case 0x1040:
+        case 0x1041:
+            ret = func_L00_004FCC50(s);
+            if (ret <= 0) {
+                goto end;
+            }
+            s->init_num = 0;
+            s->state = 0x1060;
+            break;
+        case 0x1060:
+        case 0x1061:
+            ret = func_L00_004FD118(s);
+            if (ret <= 0) {
+                goto end;
+            }
+            s->init_num = 0;
+            s->state = 0x1070;
+            break;
+        case 0x1070:
+        case 0x1071:
+            ret = func_L00_004FD778(s);
+            if (ret <= 0) {
+                goto end;
+            }
+            break;
+        case 0x1050:
+        case 0x1051:
+        case 0x1052:
+        case 0x1053:
+        case 0x1090:
+            ret = func_L00_004FCCC8(s);
+            if (ret <= 0) {
+                goto end;
+            }
+            s->init_num = 0;
+            s->state = 0x1070;
+            break;
+        case 3:
+            if (s->init_buf != NULL) {
+                func_L00_00516F68(s->init_buf);
+                s->init_buf = NULL;
+            }
+            s->init_num = 0;
+            func_L00_005005F8(s, 1);
+            if (s->hit) {
+                s->ctx->sess_hit++;
+            }
+            ret = 1;
+            s->ctx->sess_connect_good++;
+            if (cb != NULL) {
+                cb(s, 0x20, 1);
+            }
+            goto end;
+        default:
+            func_L00_004F84C8(0x14, 0x7B, 0xFF, 0, 0);
+            return -1;
+        }
+        if (cb != NULL && s->state != state) {
+            new_state = s->state;
+            s->state = state;
+            cb(s, 0x1001, 1);
+            s->state = new_state;
+        }
+    }
+end:
+    s->in_handshake--;
+    if (cb != NULL) {
+        cb(s, 0x1002, ret);
+    }
+    return ret;
+}

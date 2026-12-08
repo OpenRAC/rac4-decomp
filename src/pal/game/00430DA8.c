@@ -1,0 +1,108 @@
+#include "common.h"
+
+typedef int u128 __attribute__((mode(TI)));
+
+typedef struct {
+    u128 f0;
+    u8 pad10[0x10];
+    f32 f20;
+    s32 f24;
+    f32 f28;
+    f32 f2C;
+} Type1;
+
+extern s32 func_004765F0(void *o);
+extern f32 func_0047E008(u8 *moby);
+extern void func_0047EDF8(u8 *moby, u128 *points, s32 count, s32 arg3);
+extern u8 *func_0046C1F0(s32 classId, s32 flags);
+extern s32 func_00472560(s32 a0);
+extern f32 func_00472690(void);
+extern f32 func_004725D8(f32 a0, f32 a1);
+extern s32 func_00454480(s32, s32, f32);
+extern void func_004700B0(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+
+static inline void set_vec3(f32 *v, f32 x, f32 y, f32 z) {
+    v[0] = x;
+    v[1] = y;
+    v[2] = z;
+}
+
+/* Spawns 2 to 24 class 0x2507 objects at points split between a moby and its linked object, each with a random vec3, scale and colour. */
+void func_00430DA8(u8 *moby) {
+    u128 points[24];
+    u8 *other;
+    u8 *child;
+    Type1 *vars;
+    f32 first;
+    f32 second;
+    f32 total;
+    s32 count;
+    s32 secondCount;
+    s32 firstCount;
+    s32 i;
+    s32 j;
+    s32 n;
+    s32 color;
+    s32 red, green, blue;
+
+    if (moby == NULL) {
+        return;
+    }
+    other = (u8 *)func_004765F0(moby);
+    if (other == NULL) {
+        return;
+    }
+    for (j = 23; j != -1; j--) {
+    }
+    first = func_0047E008(moby);
+    if (other != NULL && *(u8 **)(other + 0x5C) != NULL) {
+        second = func_0047E008(*(u8 **)(other + 0x5C));
+    } else {
+        second = 0.0f;
+    }
+    total = first + second;
+    count = (s32)total;
+    if (count > 24) {
+        count = 24;
+    }
+    if (count < 2) {
+        count = 2;
+    }
+    secondCount = (s32)((f32)count * second / total);
+    firstCount = count - secondCount;
+    if (firstCount > 0) {
+        func_0047EDF8(moby, points, firstCount, -1);
+    }
+    if (secondCount > 0) {
+        func_0047EDF8(*(u8 **)(other + 0x5C), &points[firstCount], secondCount, -1);
+    }
+    n = firstCount + secondCount;
+    for (i = 0; i < n; i++) {
+        child = func_0046C1F0(0x2507, 0x30);
+        if (child != NULL) {
+            child[0x30] = 0xFF;
+            vars = *(Type1 **)(child + 0xAC);
+            *(u16 *)(child + 0x32) = *(u16 *)(moby + 0x32);
+            *(u64 *)(child + 0x38) = *(u64 *)(moby + 0x38);
+            *(u16 *)(child + 0x74) = (1 << func_00472560(3)) | 0x8000;
+            *(u32 *)(child + 0xB8) = (u32)moby;
+            *(u16 *)(child + 0x34) |= 0x808;
+            child[0x23] = 0x10;
+            *(u128 *)(child + 0x10) = points[i];
+            set_vec3((f32 *)(child + 0xF0), func_00472690(), func_00472690(), func_00472690());
+            *(f32 *)(child + 0x70) = *(f32 *)(*(u8 **)(child + 0x24) + 0x24) * func_004725D8(0.5f, 0.75f);
+            *(s32 *)(child + 0x98) = 0;
+            vars->f20 = *(f32 *)(other + 0xE4);
+            vars->f24 = 0;
+            vars->f28 = func_004725D8(0.0f, 1.0f);
+            vars->f2C = *(f32 *)(child + 0x70);
+            *(f32 *)(child + 0x70) = *(f32 *)(child + 0x70) * 0.5f;
+            vars->f0 = 0;
+            color = func_00454480(0x80803030, 0x80806060, vars->f28);
+            blue = (color >> 16) & 0xFF;
+            green = (color >> 8) & 0xFF;
+            red = color & 0xFF;
+            func_004700B0(child, red, green, blue);
+        }
+    }
+}

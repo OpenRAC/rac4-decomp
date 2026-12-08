@@ -1,0 +1,22 @@
+/* cflags: -O2 -G8 -fopt-stack -mvu0-use-vf0-vf2 */
+#include "vu0.h"
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q f10;
+} Type2;
+
+typedef struct {
+    u8 pad0[0xAC];
+    Type2 *fAC;
+} Type1;
+
+extern vu0_q D_00372CB0[];
+
+// Writes the owner's position (fAC->f10) offset in x, y and z by table entry idx; w is the position's.
+void func_L41_003BC0F0(Type1 *owner, vu0_q *out, s32 idx)
+{
+    vu0_q target;
+    __asm__("vadd.xyz %0, %1, %2" : "=j"(target) : "0"(owner->fAC->f10), "j"(D_00372CB0[idx]));
+    *out = target;
+}

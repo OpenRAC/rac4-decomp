@@ -1,0 +1,57 @@
+#include "pal/command_buffer.h"
+
+typedef struct {
+    u8 pad0[0x44];
+    f32 f44;
+    f32 f48;
+} Type328A40;
+
+extern Type328A40 D_00328A40;
+extern s32 D_0021DF64;
+extern s32 D_0021DF70;
+extern s32 D_0021DF78;
+extern s32 D_0021DF7C;
+extern s32 D_0021DFB4;
+extern u8 D_00003E90;
+
+void func_004FA370(PalCommandCursor *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void func_004FA7F0(PalCommandCursor *, s32 *, s32, s32, s32, s32, s32, s32, s32);
+void func_004F6EF8(s32, s32, s32, s32, s32, s32, s32, s32);
+void func_004F7AE8(s32, s32, s32, s32);
+void func_004F7B10(s32, s32, s32, s32);
+void func_004F79E0(PalCommandCursor *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void func_004F8BC0(PalCommandCursor *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+                   s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+
+/* Write a 10-doubleword packet, then run the passes over the D_0021DF70, D_0021DF7C, D_0021DF78 and D_0021DF64 buffers. */
+void func_004FB418(PalCommandCursor *p, s32 *n) {
+    u64 **q = &p->pairs;
+    s32 y = (s32)(D_00328A40.f44 * 256.0f) << 4;
+    s32 x = (s32)(D_00328A40.f48 * 256.0f) << 4;
+
+    func_004FA370(p, n, D_0021DF70, 0x100, 0x100, 0, 0, y, x, 0xFFFFFF, D_0021DFB4);
+    func_004FA7F0(p, n, D_0021DF70, 0x100, 0x100, 0, 0, y, x);
+    *(*q)++ = (u64)(*n | 0x64068000) << 32;
+    *(*q)++ = 0x1000000000008005ULL;
+    *(*q)++ = 0xA0000000A0ULL;
+    *(*q)++ = 0x100000000ULL;
+    *(*q)++ = 0x60;
+    *(*q)++ = 5;
+    *(*q)++ = 0x30802;
+    *(*q)++ = 0x154F190E00000000ULL | (u32)(*n | 0x72068000);
+    *(*q)++ = ((u64)(((s32)&D_00003E90 >> 3) | 0x14000000) << 32) | 0x4809;
+    *(*q)++ = 0;
+    *n += 6;
+    func_004F6EF8((s32)p, (s32)n, D_0021DF70, 0x100, 0x100, D_0021DF7C, 0x80, 0x80);
+    func_004F7AE8((s32)p, (s32)n, D_0021DF7C, D_0021DF78);
+    func_004F6EF8((s32)p, (s32)n, D_0021DF78, 0x80, 0x80, D_0021DF7C, 0x40, 0x40);
+    func_004F7B10((s32)p, (s32)n, D_0021DF7C, D_0021DF78);
+    func_004F7B10((s32)p, (s32)n, D_0021DF7C, D_0021DF78);
+    func_004F7B10((s32)p, (s32)n, D_0021DF7C, D_0021DF78);
+    func_004F79E0(p, n, D_0021DF78, 0x40, 0x40, 1, 0xA0, 0xA0, 0x4A0, 0x4A0, 0, 0, 0, 0);
+    func_004F79E0(p, n, D_0021DF64, 0x40, 0x40, 1, 0xA0, 0xA0, 0x4A0, 0x4A0, 0, 0, 0, 0);
+    func_004F8BC0(p, n, D_0021DF7C, 0x40, 0x40, 1, 6, 6, D_0021DF78, 0x40, 0x40, 1, 0xA0, 0xA0, 0x4A0, 0x4A0,
+                  0, 0, 0x400, 0x400, 0x10, 0, 0x410, 0x400, 0, 0x10, 0x400, 0x410, 0x10, 0x10, 0x410, 0x410);
+    func_004F8BC0(p, n, D_0021DF78, 0x40, 0x40, 1, 6, 6, D_0021DF64, 0x40, 0x40, 1, 0xA0, 0xA0, 0x4A0, 0x4A0,
+                  0, 0, 0x400, 0x400, 0x10, 0, 0x410, 0x400, 0, 0x10, 0x400, 0x410, 0x10, 0x10, 0x410, 0x410);
+}

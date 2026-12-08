@@ -1,0 +1,74 @@
+#include "common.h"
+
+typedef int u128 __attribute__((mode(TI)));
+
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s32 f8;
+    u8 fC;
+} Type1;
+
+typedef struct {
+    u8 pad0[0xAC];
+    Type1 *fAC;
+} Type2;
+
+typedef struct {
+    u8 pad0[0x10];
+    s16 f10;
+    u8 pad12[0xA];
+    s32 *f1C;
+    u8 pad20[0x10];
+} Type4;
+
+typedef struct {
+    u8 pad0[0x20];
+    Type4 f20[1];
+} Type5;
+
+typedef struct {
+    u128 pos;
+    f32 dist;
+} Nearest;
+
+extern Type5 *D_00222D18;
+extern s32 *D_00297780[];
+extern s32 func_0047C378(u128 position, s32 index);
+extern void func_L01_00467050(s32 *rec, u128 pos, u128 *best, f32 *dist);
+
+/* Returns 0 when arg0->fAC->fC is 0 and 2 when func_0047C378 accepts *arg1 for region f0. Otherwise starts a best point at *arg1 with distance 1048576.0f, runs func_L01_00467050 on D_00297780[f4] and on the D_00297780 record of every entry of D_00222D18 list f8; when any ran, stores the best point to *arg1 and returns 2, else returns 1. */
+s32 func_L01_004670D8(Type2 *arg0, u128 *arg1)
+{
+    Type1 *state = arg0->fAC;
+    Type4 *list;
+    Nearest best;
+    s32 found;
+    s32 i;
+
+    if (state->fC == 0) {
+        return 0;
+    }
+    if (func_0047C378(*arg1, state->f0) != 0) {
+        return 2;
+    }
+    best.pos = *arg1;
+    best.dist = 1048576.0f;
+    found = 0;
+    if (state->f4 != -1) {
+        func_L01_00467050(D_00297780[state->f4], *arg1, &best.pos, &best.dist);
+        found = 1;
+    }
+    if (state->f8 != -1) {
+        list = &D_00222D18->f20[state->f8];
+        for (i = 0; i < list->f10; i++) {
+            func_L01_00467050(D_00297780[list->f1C[i]], *arg1, &best.pos, &best.dist);
+            found = 1;
+        }
+    }
+    if (found == 0) {
+        return 1;
+    }
+    *arg1 = best.pos;
+    return 2;
+}

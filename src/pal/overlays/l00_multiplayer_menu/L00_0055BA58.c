@@ -1,0 +1,48 @@
+/* cflags: @ee296 -O2 -G0 -Wa,-G0 */
+#include "pal/l00_random.h"
+
+typedef struct {
+    u8 f0[8];
+    u8 f8[8];
+    u8 f10[184];
+} Type1;
+
+extern Type1 D_004A8260[];
+extern s32 func_003F7290(void *a0, void *a1, u8 *a2, void *a3, s32 t0);
+
+/* Overwrite the 200-byte record buffer with random bytes. */
+static inline void scrub_record(u8 *buffer)
+{
+    s32 i;
+
+    for (i = 0; i < 200; i++) {
+        buffer[i] = random_byte_from(func_L00_00559D68());
+    }
+}
+
+/* Read record slot `index` into a stack buffer, copy its payload out, then scrub the buffer. */
+s32 func_L00_0055BA58(s32 index, u8 *output, u32 *size)
+{
+    u8 buffer[200];
+    Type1 *slot;
+    u32 length;
+    u32 i;
+    u8 *payload;
+
+    slot = &D_004A8260[index];
+    if (func_003F7290(slot->f10, slot, buffer, slot->f8, 0x17) < 0) {
+        return -1;
+    }
+    length = (buffer[4] << 24) | (buffer[5] << 16) | (buffer[6] << 8) | buffer[7];
+    *size = length;
+    if (length > 0xB0) {
+        scrub_record(buffer);
+        return -1;
+    }
+    payload = buffer + 8;
+    for (i = 0; i < *size; i++) {
+        output[i] = payload[i];
+    }
+    scrub_record(buffer);
+    return 0;
+}
