@@ -43,6 +43,8 @@ typedef struct PalNetSpans {
 
 s32 func_01EBAE58(PalNetPeerState *state, PalNetPeer *peer, u16 key, PalNetSpans *spans);
 s32 func_01EB8E98(s32 type, s32 length);
+s32 func_01EBCB40(PalNetPeerState *state);
+s32 func_01EBCB40__pal(PalNetPeerState *state);
 void func_01EBE4D8(void *transport, PalNetTransportPeer *peer);
 
 #endif

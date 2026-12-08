@@ -408,7 +408,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_0050DEB8`](pal/l00_multiplayer_menu/func_L00_0050DEB8.c) | pal/l00_multiplayer_menu | 72 | BYTES 4/72 (2 words differ). Submits the request and releases the handle. The epilogue restores s0 and ra in the opposite order. |
 | [`func_L00_0055ACF8`](pal/l00_multiplayer_menu/func_L00_0055ACF8.c) | pal/l00_multiplayer_menu | 72 | BYTES 4/72 (2 words differ). Submits the request and releases the handle. The epilogue restores s0 and ra in the opposite order. |
 | [`func_L01_0059FC18`](pal/l01_dreadzone_station/func_L01_0059FC18.c) | pal/l01_dreadzone_station | 104 | 16/26 (61.54%) relocation-masked positional words; 108/104 candidate/target bytes. Instruction order, callee signature and layout remain unresolved. |
-| [`func_01EE99A0`](pal/net/func_01EE99A0.c) | pal/net | 208 | 42/52 (80.77%) relocation-masked positional words; 208/208 candidate/target bytes. Scheduling, registers, signatures and layouts remain unresolved. |
 | [`func_01EF28AC`](pal/net/func_01EF28AC.c) | pal/net | 400 | 94/100 (94.00%) relocation-masked positional words; 400/400 candidate/target bytes. Register allocation, signatures and layouts remain unresolved. |
 | [`func_00479920`](pal/game/func_00479920.c) | pal/game | 200 | BYTES 3/200 (3 words differ); bindings/semantics unapproved |
 | [`func_L00_005F0BD8`](pal/shared/func_L00_005F0BD8.c) | pal/shared | 200 | BYTES 3/200 (3 words differ); bindings/semantics unapproved |

@@ -1,10 +1,10 @@
 /* cflags: @ee296 -Os -G0 */
-#include "common.h"
+#include "network_registry_cleanup.h"
 
-typedef struct { void *f0; s32 f4; char _p8[8]; void (*f10)(s32); void *f14; char _p18[0x28]; void *f40; } Obj;
+struct NetworkReleaseObject { void *f0; s32 f4; char _p8[8]; void (*f10)(s32); void *f14; char _p18[0x28]; void *f40; };
 extern void (*D_0016AC6C)(void *);
 extern void func_01EE407C(void *);
-void func_01EE4D48(Obj *o) {
+void func_01EE4D48(NetworkReleaseObject *o) {
     if (o->f10 != 0) {
         o->f10(o->f4);
     }
