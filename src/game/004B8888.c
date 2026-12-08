@@ -6,7 +6,7 @@ typedef struct Type1 {
 extern Type1 D_00171D38[];
 extern void func_00497980(int);
 extern s32 func_004A1A60(s32 *, s32);
-extern s32 func_00505238(s32, const char *);
+extern s32 func_00505238(s32, u32);
 extern const char *func_0045E038(s32);
 extern int D_00221790;
 extern int D_003D93E0[];
@@ -21,5 +21,5 @@ void func_004B8888(int a)
         func_00497980(16);
     }
     p = func_004A1A60(&D_00221790, D_003D93E0[0]);
-    func_00505238(p, func_0045E038(D_0021F880[D_00171D38[0].fBC]));
+    func_00505238(p, (u32)func_0045E038(D_0021F880[D_00171D38[0].fBC]));
 }

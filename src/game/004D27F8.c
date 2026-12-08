@@ -3,7 +3,7 @@
 extern s32 func_00505B20(void);
 s32 func_004A1A60(s32 *arg0, s32 arg1);
 extern const char *func_0045E038(s32);
-extern s32 func_00505238(s32, const char *);
+extern s32 func_00505238(s32, u32);
 extern s32 D_002219E0;
 typedef struct Type1 {
     s32 f0, f4, f8;
@@ -22,7 +22,7 @@ void func_004D27F8(void)
     Type1 *p = D_0031B6B0 + func_00505B20();
     if (p->f4 >= 0) {
         s32 handle = func_004A1A60(&D_002219E0, 5);
-        func_00505238(handle, func_0045E038(D_003D2A00[p->f4].f10));
+        func_00505238(handle, (u32)func_0045E038(D_003D2A00[p->f4].f10));
         p->f8 &= ~1;
     }
 }

@@ -5,7 +5,7 @@ s32 func_0049D430(s32, s32);
 s32 func_0049E048(s32, s32);
 s32 func_0049F040(s32, s32);
 s32 func_00505B70(s32, s32);
-s32 func_00506B70(s32);
+extern void func_00506B70(u32);
 
 void func_0049B808(void) {
     func_00506B70(0x100000);
