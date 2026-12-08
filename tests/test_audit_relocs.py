@@ -52,7 +52,7 @@ def checker(sections, overlay=False):
     c.ovl = {'func_L01_00110000': ('L01', 0x110000, 8)} if overlay else {}
     c.ovl_secs = {'L01': sections} if overlay else {}
     c.secs, c.alias, c.lib_syms = sections, {}, {}
-    c.main_copies = {('func_00400000', 'L01'): 0x500000}
+    c.catalogue_copies = {('func_00400000', 'L01'): 0x500000, ('func_L00_00400000', 'L01'): 0x500000}
     c.checked, c.mismatches, c.unresolved = 0, [], []
     c.by_code, c.digests = {'unique': 0, 'twin': 0, 'catalogue': 0}, {}
     return c
@@ -67,8 +67,8 @@ class RelocationTests(unittest.TestCase):
         self.assertEqual(c.checked, expected_checks)
         return c
 
-    def call(self, target):
-        function, obj = object_bytes(struct.pack('<II', 0x0C000000, 0), 'func_00400000')
+    def call(self, target, callee='func_00400000'):
+        function, obj = object_bytes(struct.pack('<II', 0x0C000000, 0), callee)
         retail = struct.pack('<II', 0x0C000000 | (target >> 2), 0)
         return self.check(checker([(0x110000, 8, '.text', retail)], True), function, obj)
 
@@ -76,6 +76,15 @@ class RelocationTests(unittest.TestCase):
         c = self.call(0x500000)
         self.assertEqual(c.mismatches, [])
         self.assertEqual(c.unresolved, [])
+
+    def test_named_shared_copy_is_accepted_in_its_catalogued_level(self):
+        c = self.call(0x500000, 'func_L00_00400000')
+        self.assertEqual(c.mismatches, [])
+        self.assertEqual(c.by_code['catalogue'], 1)
+
+    def test_neighbour_of_named_shared_copy_is_rejected(self):
+        c = self.call(0x500004, 'func_L00_00400000')
+        self.assertEqual(len(c.mismatches), 1)
 
     def test_neighbour_of_named_main_copy_is_rejected(self):
         c = self.call(0x500004)

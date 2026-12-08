@@ -28,8 +28,8 @@ it. A shared overlay function is named after its address in its first level
 (`func_L00_X`) but lies elsewhere in the others: a call to it from another
 level counts if retail's target there has the same normalised code (the
 function list gives all copies of one code one name, so a twin counts too).
-Resident-function copies in levels must agree with the named placements in
-config/us/functions.tsv.
+A call to a function catalogued in config/us/functions.tsv (resident or
+shared) counts at its exact named placement in the caller's level.
 
 The libraries (build/libgcc, build/libm) are verbatim GCC and newlib source
 built by their own scripts: --libs checks them too. Their constant pools are
@@ -121,13 +121,13 @@ class Checker:
         self.mismatches, self.unresolved, self.checked = [], [], 0
         self.by_code = {"unique": 0, "twin": 0, "catalogue": 0}
         self.digests = {}
-        # The resident menu also occurs at different addresses in the levels.
-        # Only the named copy at the catalogue's exact placement is accepted.
+        # Resident and shared functions occur at different addresses in the
+        # levels. Only the named copy at the catalogue's exact placement is
+        # accepted, as tools/audit_pal_relocs.py does on PAL.
         import level_catalogue
-        self.main_copies = {
+        self.catalogue_copies = {
             (name, "L%02d" % level): addr
-            for name, kind, _, _, _, places in level_catalogue.read_catalogue(ROOT / "config/us/functions.tsv")
-            if kind == "main"
+            for name, _, _, _, _, places in level_catalogue.read_catalogue(ROOT / "config/us/functions.tsv")
             for level, addr in places
         }
 
@@ -155,8 +155,8 @@ class Checker:
         gives one name to all copies of one normalised code, so retail's target
         in level lvl is that function if it has that code: 'unique' if the code
         occurs once in each of the two levels, 'twin' otherwise, else None.
-        A resident callee at its named US catalogue placement returns 'catalogue'."""
-        if (name, lvl) in self.main_copies and self.main_copies[name, lvl] == target:
+        A callee at its named US catalogue placement in lvl returns 'catalogue'."""
+        if self.catalogue_copies.get((name, lvl)) == target:
             return "catalogue"
         m = re.fullmatch(r"(func_L\d\d_[0-9A-F]{8})(?:_|__gp|__lui)?", name)
         if not m or m.group(1) not in self.ovl or lvl is None:
@@ -406,7 +406,7 @@ def main() -> int:
     (ROOT / "build" / "relocs.json").write_text(json.dumps({"mismatches": c.mismatches, "unresolved": c.unresolved}, indent=1))
     funcs = sorted({m["function"] for m in c.mismatches})
     print("%d relocations checked in %d exact functions (calls to shared overlay functions in another level,"
-          " found by their code: %d unique, %d twins; catalogued resident copies: %d): "
+          " found by their code: %d unique, %d twins; at their catalogue placement: %d): "
           "%d mismatches in %d functions, %d unresolved"
           % (c.checked, len(exact), c.by_code["unique"], c.by_code["twin"], c.by_code["catalogue"], len(c.mismatches), len(funcs),
              len(c.unresolved)))

@@ -23,7 +23,7 @@ def words(*values):
 
 def checker(placements):
     result = audit.Checker.__new__(audit.Checker)
-    result.alias, result.ovl, result.lib_syms, result.main_copies = {}, {}, {}, {}
+    result.alias, result.ovl, result.lib_syms, result.catalogue_copies = {}, {}, {}, {}
     result.mismatches, result.unresolved, result.checked = [], [], 0
     result.by_code = {"unique": 0, "twin": 0}
     result.place = placements.get
