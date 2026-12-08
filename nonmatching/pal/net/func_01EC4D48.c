@@ -2,13 +2,13 @@
 /*
  * PAL near match. SIZE ours 172 / disc 168.
  *
- * A context reload and delayed failure branch remain after the second buffer initialization. The cleanup call has moved.
- * 3/4 checked references match at their offsets; 1 displacement or address-pair differences.
+ * The final buffer failure branch reloads the context and shifts cleanup by one word.
+ * The allocator still reserves 0x2E0 bytes. The two queue fields use the tracked NetTransferQueue layout and the initializer takes a signed 64-bit size.
  *
  * Reproduce from the clone root after copying this file:
- * python tools/check_func.py --version pal func_01EC4D48 nonmatching/pal/net/func_01EC4D48.c --diff
+ * python tools/check_func.py --version pal func_01EC4D48__pal nonmatching/pal/net/func_01EC4D48.c --diff
  */
-#include "common.h"
+#include "net_transfer_record.h"
 
 typedef struct {
     u8 pad00[8];
@@ -16,34 +16,35 @@ typedef struct {
     u8 pad0C[0x40];
     s32 first;
     s32 second;
-    u8 low_buffer[0x18];
-    u8 high_buffer[0x18];
+    NetTransferQueue low_buffer;
+    NetTransferQueue high_buffer;
+    u8 pad84[0x2E0 - 0x84];
 } NetContext;
 
 extern s32 func_01EA9550(s32 *memory, s64 size);
-extern s32 func_01EA6C60(void *buffer, s32 count, s32 mode);
+extern s32 func_01EA6C60(NetTransferQueue *queue, s64 size, s32 address);
 extern void func_01EC4DF0(u8 *context);
 
 /* Allocates the context and initializes its two circular buffers. */
-NetContext *func_01EC4D48(s32 key, s32 first, s32 second)
+NetContext *func_01EC4D48__pal(s32 key, s32 first, s32 second)
 {
-    union {
-        s32 address;
-        NetContext *context;
-    } memory;
+    s32 address = 0;
+    NetContext *context;
 
-    NetContext *context; memory.address = 0;
-    func_01EA9550(&memory.address, 0x2E0);
-    context = memory.context; if (context != NULL) {
+    func_01EA9550(&address, sizeof(*context));
+    context = (NetContext *)(u32)address;
+    if (context != NULL) {
         context->key = key;
-        if (func_01EA6C60(context->high_buffer, first, 0) == 0) {
-            context = memory.context; context->first = first;
-            if (func_01EA6C60(context->low_buffer, second, 0) == 0) {
-                context = memory.context; context->second = second;
+        if (func_01EA6C60(&context->high_buffer, first, 0) == 0) {
+            context = (NetContext *)(u32)address;
+            context->first = first;
+            if (func_01EA6C60(&context->low_buffer, second, 0) == 0) {
+                context = (NetContext *)(u32)address;
+                context->second = second;
                 return context;
             }
         }
     }
-    func_01EC4DF0((u8 *)memory.context);
+    func_01EC4DF0((u8 *)(u32)address);
     return NULL;
 }
