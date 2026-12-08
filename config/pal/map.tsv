@@ -13124,3 +13124,12 @@ func_L01_004B60A8	src/pal/overlays/shared/L01_004B60A8.c	match	func_L01_004B60A8
 func_L01_00518118	src/pal/overlays/shared/L01_00518118.c	match	func_L01_00518118	level_01:.text:00518118:108	100.00
 func_L05_00468F80	src/pal/overlays/shared/L05_00468F80.c	match	func_L05_00468F80	level_05:.text:00468F80:152	100.00
 func_L05_004DF300	src/pal/overlays/shared/L05_004DF300.c	match	func_L05_004DF300	level_05:.text:004DF300:136	100.00
+func_L41_004100E0	src/pal/overlays/l41_battledome_tower/L41_004100E0.c	match	func_L41_004100E0	level_41:.text:004100E0:244	100.00
+func_L41_00441E90	src/pal/overlays/l41_battledome_tower/L41_00441E90.c	match	func_L41_00441E90	level_41:.text:00441E90:152	100.00
+func_L01_0056D618	src/pal/overlays/shared/L01_0056D618.c	match	func_L01_0056D618	level_01:.text:0056D618:128	100.00
+func_L00_0055CEC0	src/pal/overlays/l00_multiplayer_menu/L00_0055CEC0.c	match	func_L00_0055CEC0	level_00:.text:0055CEC0:216	100.00
+func_L00_0055D148	src/pal/overlays/l00_multiplayer_menu/L00_0055D148.c	match	func_L00_0055D148	level_00:.text:0055D148:92	100.00
+func_L01_004951B8	src/pal/overlays/l01_dreadzone_station/L01_004951B8.c	match	func_L01_004951B8	level_01:.text:004951B8:292	100.00
+func_L01_004E57B8	src/pal/overlays/l01_dreadzone_station/L01_004E57B8.c	match	func_L01_004E57B8	level_01:.text:004E57B8:184	100.00
+func_L01_0055D1C8	src/pal/overlays/shared/L01_0055D1C8.c	match	func_L01_0055D1C8	level_01:.text:0055D1C8:76,level_02:.text:0050F568:76,level_04:.text:0050F7D0:76,level_05:.text:00533B80:76,level_06:.text:00507408:76,level_07:.text:004F8648:76,level_08:.text:005107C8:76,level_10:.text:0051B708:76,level_11:.text:005080B8:76,level_13:.text:00522020:76,level_14:.text:0051A790:76,level_15:.text:0052C950:76,level_41:.text:004D6200:76	100.00
+func_L05_004DD680	src/pal/overlays/l05_dark_cathedral/L05_004DD680.c	match	func_L05_004DD680	level_05:.text:004DD680:184	100.00

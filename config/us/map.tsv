@@ -13124,3 +13124,12 @@ func_L01_004B60A8	src/pal/overlays/shared/L01_004B60A8.c	other	-	-	0.00
 func_L01_00518118	src/pal/overlays/shared/L01_00518118.c	other	-	-	0.00
 func_L05_00468F80	src/pal/overlays/shared/L05_00468F80.c	other	-	-	0.00
 func_L05_004DF300	src/pal/overlays/shared/L05_004DF300.c	other	-	-	0.00
+func_L41_004100E0	src/pal/overlays/l41_battledome_tower/L41_004100E0.c	other	-	-	0.00
+func_L41_00441E90	src/pal/overlays/l41_battledome_tower/L41_00441E90.c	other	-	-	0.00
+func_L01_0056D618	src/pal/overlays/shared/L01_0056D618.c	other	-	-	0.00
+func_L00_0055CEC0	src/pal/overlays/l00_multiplayer_menu/L00_0055CEC0.c	other	-	-	0.00
+func_L00_0055D148	src/pal/overlays/l00_multiplayer_menu/L00_0055D148.c	other	-	-	0.00
+func_L01_004951B8	src/pal/overlays/l01_dreadzone_station/L01_004951B8.c	other	-	-	0.00
+func_L01_004E57B8	src/pal/overlays/l01_dreadzone_station/L01_004E57B8.c	other	-	-	0.00
+func_L01_0055D1C8	src/pal/overlays/shared/L01_0055D1C8.c	other	-	-	0.00
+func_L05_004DD680	src/pal/overlays/l05_dark_cathedral/L05_004DD680.c	other	-	-	0.00

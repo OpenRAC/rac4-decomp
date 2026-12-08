@@ -1,13 +1,13 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 30.044519,
+  "fuzzy_match_percent": 30.071547,
   "total_code": "5801312",
-  "matched_code": "1692512",
-  "matched_code_percent": 29.174642,
+  "matched_code": "1694080",
+  "matched_code_percent": 29.20167,
   "total_functions": 18409,
-  "matched_functions": 11684,
-  "matched_functions_percent": 63.468955,
+  "matched_functions": 11693,
+  "matched_functions_percent": 63.517845,
   "complete_code": "829884",
   "complete_code_percent": 14.305109,
   "total_units": 5970,
@@ -137,13 +137,13 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 24.445156,
+    "fuzzy_match_percent": 24.488708,
     "total_code": "3600312",
-    "matched_code": "862628",
-    "matched_code_percent": 23.959812,
+    "matched_code": "864196",
+    "matched_code_percent": 24.003364,
     "total_functions": 9430,
-    "matched_functions": 5738,
-    "matched_functions_percent": 60.848356,
+    "matched_functions": 5747,
+    "matched_functions_percent": 60.943796,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 15,
@@ -154,13 +154,13 @@
    "id": "common",
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 17.559785,
+    "fuzzy_match_percent": 17.569942,
     "total_code": "2008496",
-    "matched_code": "345336",
-    "matched_code_percent": 17.193761,
+    "matched_code": "345540",
+    "matched_code_percent": 17.203918,
     "total_functions": 5089,
-    "matched_functions": 2768,
-    "matched_functions_percent": 54.391826,
+    "matched_functions": 2770,
+    "matched_functions_percent": 54.431126,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -171,13 +171,13 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 33.132868,
+    "fuzzy_match_percent": 33.218556,
     "total_code": "1591816",
-    "matched_code": "517292",
-    "matched_code_percent": 32.496972,
+    "matched_code": "518656",
+    "matched_code_percent": 32.58266,
     "total_functions": 4341,
-    "matched_functions": 2970,
-    "matched_functions_percent": 68.417415,
+    "matched_functions": 2977,
+    "matched_functions_percent": 68.578669,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 14,
@@ -188,13 +188,13 @@
    "id": "level_00",
    "name": "Level 00: Multiplayer Menu",
    "measures": {
-    "fuzzy_match_percent": 44.928416,
+    "fuzzy_match_percent": 44.961385,
     "total_code": "934220",
-    "matched_code": "412424",
-    "matched_code_percent": 44.146347,
+    "matched_code": "412732",
+    "matched_code_percent": 44.179315,
     "total_functions": 3063,
-    "matched_functions": 2307,
-    "matched_functions_percent": 75.318315,
+    "matched_functions": 2309,
+    "matched_functions_percent": 75.383611,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -205,13 +205,13 @@
    "id": "level_01",
    "name": "Level 01: Dreadzone Station (and 21)",
    "measures": {
-    "fuzzy_match_percent": 15.328283,
+    "fuzzy_match_percent": 15.577984,
     "total_code": "190628",
-    "matched_code": "29220",
-    "matched_code_percent": 15.328283,
+    "matched_code": "29696",
+    "matched_code_percent": 15.577984,
     "total_functions": 377,
-    "matched_functions": 205,
-    "matched_functions_percent": 54.376658,
+    "matched_functions": 207,
+    "matched_functions_percent": 54.907162,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -256,13 +256,13 @@
    "id": "level_05",
    "name": "Level 05: Dark Cathedral (and 25)",
    "measures": {
-    "fuzzy_match_percent": 16.236138,
+    "fuzzy_match_percent": 16.541603,
     "total_code": "60236",
-    "matched_code": "9780",
-    "matched_code_percent": 16.236138,
+    "matched_code": "9964",
+    "matched_code_percent": 16.541603,
     "total_functions": 103,
-    "matched_functions": 53,
-    "matched_functions_percent": 51.456311,
+    "matched_functions": 54,
+    "matched_functions_percent": 52.427184,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -409,13 +409,13 @@
    "id": "level_41",
    "name": "Level 41: Battledome Tower (all 22 multiplayer maps)",
    "measures": {
-    "fuzzy_match_percent": 24.261129,
+    "fuzzy_match_percent": 24.543293,
     "total_code": "140344",
-    "matched_code": "31560",
-    "matched_code_percent": 22.487602,
+    "matched_code": "31956",
+    "matched_code_percent": 22.769766,
     "total_functions": 375,
-    "matched_functions": 229,
-    "matched_functions_percent": 61.066667,
+    "matched_functions": 231,
+    "matched_functions_percent": 61.6,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -236071,13 +236071,13 @@
   {
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 17.559785,
+    "fuzzy_match_percent": 17.569942,
     "total_code": "2008496",
-    "matched_code": "345336",
-    "matched_code_percent": 17.193761,
+    "matched_code": "345540",
+    "matched_code_percent": 17.203918,
     "total_functions": 5089,
-    "matched_functions": 2768,
-    "matched_functions_percent": 54.391826,
+    "matched_functions": 2770,
+    "matched_functions_percent": 54.431126,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -258596,7 +258596,7 @@
     {
      "name": "func_L01_0055D1C8",
      "size": "76",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "1668968",
      "metadata": {
       "virtual_address": "5624264"
@@ -259226,7 +259226,7 @@
     {
      "name": "func_L01_0056D618",
      "size": "128",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "1735608",
      "metadata": {
       "virtual_address": "5690904"
@@ -281898,13 +281898,13 @@
   {
    "name": "Level 00: Multiplayer Menu",
    "measures": {
-    "fuzzy_match_percent": 44.928416,
+    "fuzzy_match_percent": 44.961385,
     "total_code": "934220",
-    "matched_code": "412424",
-    "matched_code_percent": 44.146347,
+    "matched_code": "412732",
+    "matched_code_percent": 44.179315,
     "total_functions": 3063,
-    "matched_functions": 2307,
-    "matched_functions_percent": 75.318315,
+    "matched_functions": 2309,
+    "matched_functions_percent": 75.383611,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -293884,7 +293884,7 @@
     {
      "name": "func_L00_0055CEC0",
      "size": "216",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "449216",
      "metadata": {
       "virtual_address": "5623488"
@@ -293911,7 +293911,7 @@
     {
      "name": "func_L00_0055D148",
      "size": "92",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "449864",
      "metadata": {
       "virtual_address": "5624136"
@@ -309492,13 +309492,13 @@
   {
    "name": "Level 01: Dreadzone Station (and 21)",
    "measures": {
-    "fuzzy_match_percent": 15.328283,
+    "fuzzy_match_percent": 15.577984,
     "total_code": "190628",
-    "matched_code": "29220",
-    "matched_code_percent": 15.328283,
+    "matched_code": "29696",
+    "matched_code_percent": 15.577984,
     "total_functions": 377,
-    "matched_functions": 205,
-    "matched_functions_percent": 54.376658,
+    "matched_functions": 207,
+    "matched_functions_percent": 54.907162,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -310120,7 +310120,7 @@
     {
      "name": "func_L01_004951B8",
      "size": "292",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "809240",
      "metadata": {
       "virtual_address": "4805048"
@@ -310867,7 +310867,7 @@
     {
      "name": "func_L01_004E57B8",
      "size": "184",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "1138456",
      "metadata": {
       "virtual_address": "5134264"
@@ -313416,13 +313416,13 @@
   {
    "name": "Level 05: Dark Cathedral (and 25)",
    "measures": {
-    "fuzzy_match_percent": 16.236138,
+    "fuzzy_match_percent": 16.541603,
     "total_code": "60236",
-    "matched_code": "9780",
-    "matched_code_percent": 16.236138,
+    "matched_code": "9964",
+    "matched_code_percent": 16.541603,
     "total_functions": 103,
-    "matched_functions": 53,
-    "matched_functions_percent": 51.456311,
+    "matched_functions": 54,
+    "matched_functions_percent": 52.427184,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -313981,7 +313981,7 @@
     {
      "name": "func_L05_004DD680",
      "size": "184",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "1126032",
      "metadata": {
       "virtual_address": "5101184"
@@ -317943,13 +317943,13 @@
   {
    "name": "Level 41: Battledome Tower (all 22 multiplayer maps)",
    "measures": {
-    "fuzzy_match_percent": 24.261129,
+    "fuzzy_match_percent": 24.543293,
     "total_code": "140344",
-    "matched_code": "31560",
-    "matched_code_percent": 22.487602,
+    "matched_code": "31956",
+    "matched_code_percent": 22.769766,
     "total_functions": 375,
-    "matched_functions": 229,
-    "matched_functions_percent": 61.066667,
+    "matched_functions": 231,
+    "matched_functions_percent": 61.6,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -318877,7 +318877,7 @@
     {
      "name": "func_L41_004100E0",
      "size": "244",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "344624",
      "metadata": {
       "virtual_address": "4260064"
@@ -319741,7 +319741,7 @@
     {
      "name": "func_L41_00441E90",
      "size": "152",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "548832",
      "metadata": {
       "virtual_address": "4464272"
