@@ -1,0 +1,155 @@
+/* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
+#include "common.h"
+
+/* OpenSSL ssl23_connect (s23_clnt.c) */
+
+typedef struct Type1 Type1;
+typedef s32 (*Type1Callback)(Type1 *connection, s32 event, s32 value);
+
+typedef struct {
+    u8 pad00[0x4C];
+    s32 f4C;
+    u8 pad50[0x2C];
+    Type1Callback f7C;
+} Type2;
+
+struct Type1 {
+    u8 pad00[4];
+    s32 f04;
+    u8 pad08[8];
+    void *f10;
+    u8 pad14[8];
+    s32 f1C;
+    u8 pad20[4];
+    s32 f24;
+    u8 pad28[4];
+    s32 f2C;
+    s32 f30;
+    u8 pad34[8];
+    void *f3C;
+    s32 f40;
+    u8 pad44[0x6C];
+    void *fB0;
+    u8 padB4[0xC];
+    Type1Callback fC0;
+    u8 padC4[0x18];
+    Type2 *fDC;
+    void *fE0;
+};
+
+extern void *func_L00_00521390(void);
+extern s32 func_L00_00521358(void *object, s32 mode);
+extern void func_L00_0051A3C8(void);
+extern s32 *func_0011A1A0(void);
+extern s32 func_L00_005011E0(Type1 *connection);
+extern s32 func_L00_004FF988(Type1 *connection);
+extern s32 func_L00_004FB930(Type1 *connection);
+extern void *func_L00_00517410(void);
+extern s32 func_L00_005174C0(void *buffer, s32 size);
+extern s32 func_L00_004FE4E0(Type1 *connection);
+extern s32 func_L00_004FE6A0(Type1 *connection);
+extern s32 func_L00_004FB6A0(Type1 *connection);
+extern void func_L00_004F89C8(s32, s32, s32, const char *, s32);
+extern s32 func_L00_00517148(void *request, s32 command, s32 option, void *value);
+
+/* Run the connection handshake state machine until a step fails or completes, reporting state changes to the callback. */
+s32 func_L00_004FB410(Type1 *connection)
+{
+    Type1Callback callback;
+    s32 ret;
+    s32 previous;
+    s32 next;
+    void *buffer;
+
+    func_L00_00521358(func_L00_00521390(), 2);
+    func_L00_0051A3C8();
+    *func_0011A1A0() = 0;
+    callback = NULL;
+    if (connection->fC0 != NULL) {
+        callback = connection->fC0;
+    } else if (connection->fDC->f7C != NULL) {
+        callback = connection->fDC->f7C;
+    }
+    if (!(func_L00_005011E0(connection) & 0x3000) || (func_L00_005011E0(connection) & 0x4000)) {
+        func_L00_004FF988(connection);
+    }
+    connection->f1C++;
+    for (;;) {
+        previous = connection->f30;
+        switch (connection->f30) {
+        case 0x4000:
+        case 0x1000:
+        case 0x5000:
+        case 0x1003:
+            if (connection->fB0 != NULL) {
+                func_L00_004F89C8(0x14, 0x75, 0xDD, NULL, 0);
+                ret = -1;
+                goto done;
+            }
+            connection->f24 = 0;
+            if (callback != NULL) {
+                callback(connection, 0x10, 1);
+            }
+            connection->f04 = 0x1000;
+            if (connection->f3C == NULL) {
+                if ((buffer = func_L00_00517410()) == NULL) {
+                    ret = -1;
+                    goto done;
+                }
+                if (!func_L00_005174C0(buffer, 0x800)) {
+                    ret = -1;
+                    goto done;
+                }
+                connection->f3C = buffer;
+            }
+            if (!func_L00_004FE4E0(connection)) {
+                ret = -1;
+                goto done;
+            }
+            if (!func_L00_004FE6A0(connection)) {
+                ret = -1;
+                goto done;
+            }
+            connection->f30 = 0x1210;
+            connection->fDC->f4C++;
+            connection->f40 = 0;
+            break;
+        case 0x1210:
+        case 0x1211:
+            connection->f2C = 0;
+            ret = func_L00_004FB6A0(connection);
+            if (ret <= 0) {
+                goto done;
+            }
+            connection->f30 = 0x1220;
+            connection->f40 = 0;
+            break;
+        case 0x1220:
+        case 0x1221:
+            ret = func_L00_004FB930(connection);
+            if (ret >= 0) {
+                callback = NULL;
+            }
+            goto done;
+        default:
+            func_L00_004F89C8(0x14, 0x75, 0xFF, NULL, 0);
+            ret = -1;
+            goto done;
+        }
+        if (connection->fE0 != NULL) {
+            func_L00_00517148(connection->f10, 0xB, 0, NULL);
+        }
+        if (callback != NULL && connection->f30 != previous) {
+            next = connection->f30;
+            connection->f30 = previous;
+            callback(connection, 0x1001, 1);
+            connection->f30 = next;
+        }
+    }
+done:
+    connection->f1C--;
+    if (callback != NULL) {
+        callback(connection, 0x1002, ret);
+    }
+    return ret;
+}

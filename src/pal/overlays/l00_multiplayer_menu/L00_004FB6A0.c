@@ -1,0 +1,141 @@
+/* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
+#include "common.h"
+
+typedef struct Type1 Type1;
+typedef void (*Type1Callback)(Type1 *connection, s32 event, s32 value, s32 argument);
+
+typedef struct {
+    u8 pad00[4];
+    u8 *f04;
+} Type2;
+
+typedef struct {
+    u8 pad00[0x80];
+    Type1Callback f80;
+    s32 f84;
+} Type3;
+
+struct Type1 {
+    u8 pad00[0x30];
+    s32 f30;
+    u8 pad34[8];
+    Type2 *f3C;
+    s32 f40;
+    s32 f44;
+    u8 pad48[0xC];
+    u8 *f54;
+    u8 pad58[0x6C];
+    Type1Callback fC4;
+    s32 fC8;
+    u8 padCC[0x10];
+    Type3 *fDC;
+    u8 padE0[0x20];
+    u64 f100;
+    u8 pad108[4];
+    s32 f10C;
+};
+
+extern void *func_L00_00520E90(void);
+extern s32 func_L00_005212C8(void *object, s32 bufferAddress, s32 length);
+extern s32 func_L00_004FFF68(Type1 *connection);
+extern s32 func_L00_005004D0(Type1 *connection, void *records, u8 *destination);
+extern void *func_0011A518(void *dest, s32 value, u32 size);
+extern void *func_0011A370(void *dest, const void *source, u32 size);
+extern void func_L00_004FE6F8(Type1 *connection, const u8 *buffer, u32 length);
+extern s32 func_L00_004FBC20(Type1 *connection);
+extern s32 func_L00_004F84C8(s32 lib, s32 func, s32 reason, s32 file, s32 line);
+
+/* In state 0x1210, build a length-prefixed record (version, list, 0x10/0x20-byte challenge) in the connection buffer, set state 0x1211, then send. */
+s32 func_L00_004FB6A0(Type1 *connection)
+{
+    Type1Callback callback;
+    s32 argument;
+    u8 *record;
+    u8 *d;
+    u8 *p;
+    s32 i;
+    s32 length;
+
+    argument = 0;
+    callback = NULL;
+    if (connection->fC4 != NULL) {
+        callback = connection->fC4;
+        argument = connection->fC8;
+    } else if (connection->fDC->f80 != NULL) {
+        callback = connection->fDC->f80;
+        argument = connection->fDC->f84;
+    }
+
+    record = connection->f3C->f04;
+    if (connection->f30 == 0x1210) {
+        p = connection->f54 + 0x64;
+        func_L00_005212C8(func_L00_00520E90(), (s32)p, 0x20);
+
+        d = &record[2];
+        p = d + 9;
+
+        *(d++) = 1;
+        if (!(connection->f100 & 0x4000000)) {
+            *(d++) = 3;
+            *(d++) = 1;
+            connection->f10C = 0x301;
+        } else if (!(connection->f100 & 0x2000000)) {
+            *(d++) = 3;
+            *(d++) = 0;
+            connection->f10C = 0x300;
+        } else if (!(connection->f100 & 0x1000000)) {
+            *(d++) = 0;
+            *(d++) = 2;
+            connection->f10C = 2;
+        } else {
+            if (callback != NULL) {
+                callback(connection, 0x4008, 0, argument);
+            }
+            func_L00_004F84C8(0x14, 0x74, 0xBF, 0, 0);
+            return -1;
+        }
+
+        i = func_L00_005004D0(connection, (void *)func_L00_004FFF68(connection), p);
+        if (i == 0) {
+            if (callback != NULL) {
+                callback(connection, 0x4004, 1, argument);
+            }
+            func_L00_004F84C8(0x14, 0x74, 0xB5, 0, 0);
+            return -1;
+        }
+        d[0] = i >> 8;
+        d[1] = i;
+        d += 2;
+        p += i;
+
+        d[0] = 0;
+        d[1] = 0;
+        d += 2;
+
+        if (connection->f100 & 2) {
+            length = 0x10;
+        } else {
+            length = 0x20;
+        }
+        if (0x20 < length) {
+            i = 0x20;
+        } else {
+            i = length;
+        }
+        d[0] = i >> 8;
+        d[1] = i;
+        func_0011A518(connection->f54 + 0x64, 0, 0x20);
+        func_L00_005212C8(func_L00_00520E90(), (s32)(connection->f54 + 0x84 - i), i);
+        func_0011A370(p, connection->f54 + 0x84 - i, i);
+        p += i;
+
+        i = p - &record[2];
+        record[0] = (i >> 8) | 0x80;
+        record[1] = i;
+        connection->f30 = 0x1211;
+        connection->f40 = i + 2;
+        connection->f44 = 0;
+        func_L00_004FE6F8(connection, &record[2], i);
+    }
+    return func_L00_004FBC20(connection);
+}
