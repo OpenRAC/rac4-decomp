@@ -45,7 +45,7 @@ extern char func_L00_0052DBB8[];
 extern char func_L00_0052DC08[];
 extern char func_L00_0052DC88[];
 extern char func_L00_0052DCC0[];
-extern char func_L00_0052DADC[];
+extern char func_L00_0052DAE0[];
 extern char func_L00_0052DB30[];
 extern char func_L00_0052DB78[];
 extern char func_0052DB98[];
@@ -106,7 +106,7 @@ s32 func_L00_00517460(void) {
     func_L00_004F76C8(0x29, func_L00_0052DC08);
     func_L00_004F76C8(0x2A, func_L00_0052DC88);
     func_L00_004F76C8(0x2B, func_L00_0052DCC0);
-    func_L00_004F76C8(0x2C, func_L00_0052DADC + 4);
+    func_L00_004F76C8(0x2C, func_L00_0052DAE0);
     func_L00_004F76C8(0x2D, func_L00_0052DB30);
     func_L00_004F76C8(0x2E, func_L00_0052DB78);
     func_L00_004F76C8(0x2F, func_0052DB98);
