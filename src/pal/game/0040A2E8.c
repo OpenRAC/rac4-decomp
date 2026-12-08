@@ -1,0 +1,52 @@
+/* cflags: @ee296 -O2 -G0 */
+#include "common.h"
+
+typedef struct Connection Connection;
+
+typedef struct {
+    s32 (*f0)(s32 *, s32, s32);
+    s32 (*f4)(void *, s32, s32, s32, Connection *, s32, s32);
+    char _p8[0x10];
+    s32 (*f18)(void **);
+} Operations;
+
+struct Connection {
+    char _p0[0xC];
+    Operations *fC;
+};
+
+typedef struct {
+    char _p0[8];
+    s32 f8;
+    char _pC[4];
+    void *f10;
+} Object;
+
+extern s32 func_00403280(void **, s32);
+extern s32 func_00408260(s32);
+
+s32 func_0040A2E8(Object *object, s32 arg1, s32 arg2, Connection *connection, s32 arg4, s32 arg5)
+{
+    s32 value;
+    s32 result;
+
+    result = connection->fC->f0(&value, arg1, object->f8);
+    if (result != 0) {
+        return func_00408260(result);
+    }
+    result = func_00403280(&object->f10, value);
+    if (result != 0) {
+        return result;
+    }
+    if (connection->fC->f18 != NULL) {
+        result = connection->fC->f18(&object->f10);
+        if (result != 0) {
+            return func_00408260(result);
+        }
+    }
+    result = connection->fC->f4(object->f10, arg1, object->f8, arg2, connection, arg4, arg5);
+    if (result != 0) {
+        return func_00408260(result);
+    }
+    return result;
+}
