@@ -1,0 +1,19 @@
+#include "common.h"
+
+typedef s32 (*Callback)(s32);
+
+/* Place a callback and its argument in the first empty slot. */
+s32 func_L01_00585360(Callback *callbacks, s32 *args, s32 count, Callback callback, s32 arg)
+{
+    s32 slot = 0;
+
+    while (slot < count && callbacks[slot]) {
+        slot++;
+    }
+    if (slot >= count)
+        return 0;
+
+    callbacks[slot] = callback;
+    args[slot] = arg;
+    return 1;
+}
