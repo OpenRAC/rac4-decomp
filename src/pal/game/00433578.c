@@ -1,0 +1,30 @@
+#include "common.h"
+#include "vu0.h"
+
+extern s32 func_0054BD48(s32, s32);
+
+typedef struct {
+    u8 pad0[3];
+    u8 f3;
+    u8 f4;
+    u8 pad5[0xB];
+    f32 f10[3];
+    f32 f1C[3];
+} Type1;
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q f10;
+    u8 pad20[0x8C];
+    u8 *fAC;
+} Type2;
+
+/* Unpack two vec3 triples into the type-8 entry and add 10x lookup to +0x4. */
+void func_00433578(Type2 *arg0, Type1 *arg1) {
+    if (arg1->f3 == 8) {
+        u8 *p = arg0->fAC;
+        vec_unpack(arg1->f10, arg0->f10);
+        vec_unpack(arg1->f1C, arg0->f10);
+        arg1->f4 += func_0054BD48(*(s32 *)(*(u8 **)(p + 0x344) + 0x26E4), 0xF) * 10;
+    }
+}
