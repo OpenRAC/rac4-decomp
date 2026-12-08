@@ -1,5 +1,4 @@
-/* Not matching yet: BYTES 30/252 (tools/try_func.py func_01EEFC44 --diff). Not part of the build. */
-/* cflags: -Os -mno-split-addresses -fno-schedule-insns */
+/* cflags: @ee296 -Os -G0 -mno-split-addresses -falign-loops=1 */
 #include "common.h"
 
 typedef struct Obj Obj;
@@ -31,7 +30,6 @@ s32 func_01EF3E04(void *);
 void func_01F0C090(void *, s32);
 
 s32 func_01EEFC44(void) {
-    char *base;
     Obj *a0;
     Obj *v1;
     char **p;
@@ -44,12 +42,7 @@ s32 func_01EEFC44(void) {
     if (a0 != NULL) {
         v1 = D_0016E430->fA8;
         if (v1 != NULL) {
-            if (v1->f3A30 != 0) {
-                base = v1->f6358;
-            } else {
-                base = a0->f6358;
-            }
-            p = (char **)(base + 8);
+            p = (char **)((v1->f3A30 != 0 ? v1->f6358 : a0->f6358) + 8);
             if (*p != NULL) {
                 i = 0;
                 s0 = p;
@@ -64,10 +57,10 @@ s32 func_01EEFC44(void) {
                         return ((Obj *)*s2)->fB0->f3C((Obj *)*s2);
                     }
                     i++;
+                    s2++;
                     if (i >= 0x100) {
                         break;
                     }
-                    s2++;
                 } while (*s0 != NULL);
             }
         }

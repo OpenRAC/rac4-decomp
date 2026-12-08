@@ -1,5 +1,4 @@
-/* Not matching yet: BYTES 10/356 (tools/try_func.py func_01ECF3E0 --diff). Not part of the build. */
-/* cflags: @ee296 -O3 -G8 */
+/* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 
 typedef struct {
@@ -17,7 +16,7 @@ typedef struct { char _p0[0x400]; Obj400 *f400; u32 f404; } Obj;
 typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; } Grp;
 
 extern Ctx *D_00167F38[];
-extern Ctx2 *D_00167EFC[];
+extern Ctx2 *D_00167EFC;
 
 extern void func_01EA0368(Obj *, s32);
 extern void func_01EA3B10(Obj *, s32);
@@ -72,9 +71,9 @@ s32 func_01ECF3E0(Obj *arg0, s32 arg1, u32 arg2, u16 *arg3) {
     func_01ECC958(arg0, arg2);
     D_00167F38[0]->f124 = 1;
     {
-        u16 b = arg3[1];
         u16 a = arg3[0];
-        r->f0 = D_00167EFC[0]->f10;
+        u16 b = arg3[1];
+        r->f0 = D_00167EFC->f10;
         r->f8 = a;
         r->f10 = b;
     }
