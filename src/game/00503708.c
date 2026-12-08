@@ -1,4 +1,4 @@
-#include "common.h"
+#include "ui_object.h"
 
 extern char D_00220B20[];
 extern char D_00220B28[];
@@ -6,10 +6,8 @@ extern char D_00220B38[];
 extern s32 func_0011AE00(char *, char *, s32);
 extern void func_005024D0(char *arg0, s32 *arg1, u32 *arg2);
 extern char *func_00502510(char *, s32, s32, s32, s32, s32);
-extern char *func_00502A88(char *, s32, s32, s32);
 extern char *func_00502DB8(char *, s32, s32, s32);
 extern char *func_00502FE0(char *, s32, s32, s32);
-extern char *func_005031D0(char *, s32, s32, s32);
 extern char *func_005033D0(char *, s32, s32, s32);
 
 char *func_00503708(char *p, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6)
@@ -40,13 +38,13 @@ char *func_00503708(char *p, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
                 p = func_00502510(p, arg2, arg3, arg4, arg5, arg6);
                 break;
             case 1:
-                p = func_005031D0(p, arg3, arg4, arg5);
+                p = (char *)func_005031D0((u8 *)p, arg3, arg4, (u32)arg5);
                 break;
             case 2:
                 p = func_00502FE0(p, arg3, arg4, arg5);
                 break;
             case 3:
-                p = func_00502A88(p, arg3, arg4, arg5);
+                p = (char *)func_00502A88((u8 *)p, arg3, arg4, (u32)arg5);
                 break;
             case 9:
                 p = func_005033D0(p - 4, arg3, arg4, arg5);

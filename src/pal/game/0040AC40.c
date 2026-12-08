@@ -1,5 +1,5 @@
 /* cflags: @ee296 -O2 -G0 -fno-strict-aliasing */
-#include "common.h"
+#include "pal/menu_encoded_data.h"
 
 typedef struct {
     void *f0;
@@ -11,7 +11,6 @@ typedef struct {
 extern s32 D_003CD3E0;
 extern void func_00403330(void *, const void *, u32);
 extern void func_00403358(void *, const void *, u32);
-extern s32 func_0040AF58(s32 *moved, u8 *a, u32 n, u8 *b, u32 m);
 extern s32 func_0040E420(u8 *buf, u32 *len, s32 a2, u32 tag, u8 *tagBytes, s32 a5, u32 length);
 
 /* Encodes the descriptor list ending at descs[last] backwards into the end of buf (size bytes): values of a

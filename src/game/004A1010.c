@@ -1,4 +1,4 @@
-#include "common.h"
+#include "ui_object.h"
 
 typedef struct Type2 Type2;
 struct Type2 {
@@ -26,7 +26,6 @@ struct Type1 {
 
 void func_00430E80(s32);
 void func_004A0B68(void *arg0, s32 arg1);
-void func_005040B0(s32);
 void func_00505040(s32, s32);
 void func_00505328(s32, s32);
 s32 func_00505DD0(s32, s32);

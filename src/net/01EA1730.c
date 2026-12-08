@@ -1,10 +1,9 @@
 /* cflags: @ee296 -O2 -G0 -falign-jumps=1 */
-#include "common.h"
+#include "net_configured_address.h"
 
-typedef struct { s32 a; s32 b; } Pair;
+typedef NetAddressWords Pair;
 extern s32 func_01EA0828(void *arg0, s32 arg1, Pair arg2, s32 arg3);
 extern s32 func_01EA13B8(void *arg0, s32 arg1);
-extern s32 func_01EA8BA0(Pair value);
 extern s32 *D_00167EFC[];
 extern u8 *D_00167F30[];
 extern s32 D_00167F40[];

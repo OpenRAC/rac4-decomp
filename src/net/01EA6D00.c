@@ -1,16 +1,7 @@
-#include "common.h"
+#include "net_transfer_record.h"
 extern s32 func_01EA95C0(s32*);
-typedef struct Type1 Type1;
-struct Type1
-{
-  s32 f0;
-  s32 f4;
-  s32 f8;
-  s32 fC;
-  s32 f10;
-};
 /* Releases the handle at 0x10 if set, then clears words 0x0-0xC; 2 when there is no object. */
-s32 func_01EA6D00(Type1 *arg0)
+s32 func_01EA6D00(NetTransferQueue *arg0)
 {
   s32 result = 2;
   if (arg0 != 0)

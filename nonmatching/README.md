@@ -944,8 +944,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EB9880__pal`](pal/net/func_01EB9880.c) | pal/net | 152 | SIZE ours 260 / disc 152. The archive uses the byte-copy helper to read the peer status. The precursor had a delay-slot scheduling difference. Historical precursor BYTES 8/152 (2 words differ). |
 | [`func_01EBF0A0`](pal/net/func_01EBF0A0.c) | pal/net | 96 | Compiled104B versus complete native96B; new compiled text is not an old104B object duplicate. |
 | [`func_01EC1DF8`](pal/net/func_01EC1DF8.c) | pal/net | 468 | SIZE ours 460 / disc 468. Historical precursor SIZE ours 460 / disc 468. |
-| [`func_01EC3E48`](pal/net/func_01EC3E48.c) | pal/net | 124 | The supported index-forwarding/pointer repair expands old116B to true124B size but leaves22nativeword differences (76unmaskedbytes) at all49placements. |
-| [`func_01EC4290`](pal/net/func_01EC4290.c) | pal/net | 132 | New compiled124B versus complete native132B. No duplicate among all41 actual retained objects, including all7 Studio116B drafts. |
 | [`func_01EC97D0`](pal/net/func_01EC97D0.c) | pal/net | 136 | SIZE ours 132 / disc 136. This replaces the older loop draft with the canonical D_00167F38 binding. |
 | [`func_01ED8528`](pal/net/func_01ED8528.c) | pal/net | 96 | Guarded-shift draft remains92B/native96B: increment occupies native NOP, sentinel materialization and branch/return placement differ. No missing source or new runtime shift-domain promise is inferred. |
 | [`func_01ED9C60`](pal/net/func_01ED9C60.c) | pal/net | 64 | Dispatch branches, constants, result registers and return joins differ. |
@@ -1213,7 +1211,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EAD158`](pal/net/func_01EAD158.c) | pal/net | 508 | SIZE ours 532 / disc 508. Zero-exponent handling retained. |
 | [`func_01EAD368`](pal/net/func_01EAD368.c) | pal/net | 620 | BYTES 128/620 (65 words differ). See the archived bounds and ABI notes. |
 | [`func_01EB5C40__pal`](pal/net/func_01EB5C40.c) | pal/net | 332 | SIZE ours 336 / disc 332. See the archived bounds and ABI notes. |
-| [`func_01EB7300`](pal/net/func_01EB7300.c) | pal/net | 608 | BYTES 4/608 (1 words differ). See the archived bounds and ABI notes. |
 | [`func_01EBEE20`](pal/net/func_01EBEE20.md) | pal/net | 616 | Notes only. The compiled drafts can leave a borrowed stack pointer in the caller-owned span list. |
 | [`func_01EC0DB8`](pal/net/func_01EC0DB8.c) | pal/net | 492 | SIZE ours 468 / disc 492. See the archived bounds and ABI notes. |
 | [`func_01ECE350`](pal/net/func_01ECE350.c) | pal/net | 568 | SIZE ours 564 / disc 568. See the archived bounds and ABI notes. |

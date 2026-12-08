@@ -1,12 +1,11 @@
 /* cflags: @ee296 -O2 -G0 */
-#include "common.h"
+#include "net_configured_address.h"
 
 typedef struct { u8 b[8]; } A8;
 typedef struct { char _p0[0x84]; u16 f84; } Iface;
 typedef struct { char _p0[0x1C]; s32 (*f1C)(s32, u16 *); } NetOps;
 typedef struct { char _p0[0x468]; s32 f468; char _p46C[8]; s32 f474; } Peer;
-typedef struct { s32 f0; A8 f4; char _pC[8]; u32 f14; } Info_18;
-extern s32 func_01EA02C8(A8 *);
+typedef struct { s32 f0; NetConfiguredAddressValue f4; char _pC[8]; u32 f14; } Info_18;
 extern NetOps *D_00167F3C;
 extern Iface *D_00167F40;
 s32 func_01EA0770(Info_18 *o, Peer *x) {

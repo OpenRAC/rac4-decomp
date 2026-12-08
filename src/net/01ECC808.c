@@ -1,7 +1,6 @@
 /* cflags: @ee296 -O2 -G0 */
-#include "common.h"
+#include "net_transfer_record.h"
 
-extern u8 D_1B7258[];
 extern s32 *D_00167EFC[];
 s32 *func_01EC8EA8(void *, s32);
 extern s32 func_01ECB358(s32, s32, s32);
@@ -16,14 +15,12 @@ void func_01ECC808(void) {
     u32 temp_s3;
     u8 *temp_s2;
     u8 *var_s1;
-    u8 *base;
 
-    base = D_1B7258;
-    temp_s2 = *(u8 **)(base + 0x138);
+    temp_s2 = (u8 *)D_001B7258.f138;
     if (temp_s2 != NULL) {
         temp_s3 = *(u32 *)(temp_s2 + 0x404);
         if (temp_s3 < 0x100U) {
-            var_s1 = *(u8 **)(base + 0x12C);
+            var_s1 = D_001B7258.f12C;
             if (var_s1 != NULL) {
                 do {
                     temp_a0 = *(s32 *)(var_s1 + 0x3C);

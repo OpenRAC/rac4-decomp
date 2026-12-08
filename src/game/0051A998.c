@@ -1,4 +1,4 @@
-#include "common.h"
+#include "weapon_scale.h"
 
 extern s32 func_0045D950(s16 a, s16 b, s32 c);
 extern s32 func_00472560(s32 a0);
@@ -9,7 +9,6 @@ extern void func_00548040(u8 *a0, s32 a1, s32 a2);
 extern s32 func_00548078(u8 *a0, s32 a1);
 extern s32 func_005481A8(void *inventory, s32 slot, s32 amount);
 extern void *func_00548D28(s32 arg0, s32 arg1);
-extern void *func_00548D68(s32 arg0, s32 arg1);
 extern s32 func_00548DD8();
 extern void func_00549458(s32 a0, s32 a1, s32 a2);
 extern s32 D_0021DE10;
@@ -20,14 +19,10 @@ extern u8 D_1F1400[];
 extern s32 D_3367B8[];
 extern u8 D_354630[];
 
-typedef struct {
-    u8 raw[0x20];
-} Blk;
-
 // Applies a hit or effect to the hero at arg0 from the record arg1, scoring it into the two tables at D_354630.
 void func_0051A998(u8 *arg0, u8 *arg1) {
     void *var_s5;
-    void *var_s4;
+    const WeaponStatSlot *var_s4;
     void *var_s6;
     void *p;
     u8 *temp_a1;
@@ -48,7 +43,7 @@ void func_0051A998(u8 *arg0, u8 *arg1) {
     s32 temp_hi;
     s32 temp_v1;
     s32 idx;
-    Blk tmp;
+    WeaponStatSlot tmp;
 
     if (D_0021EDD4 == 1) {
         if (arg1 != NULL) {
@@ -112,7 +107,7 @@ void func_0051A998(u8 *arg0, u8 *arg1) {
             }
             *(u16 *) (arg0 + 0x406) = 0x12C;
             if ((var_s6 != NULL) && (temp_v1_3 = (s8) arg1[3], temp_v1_3 != -1)) {
-                if ((temp_v1_3 != 1) && (var_s4 != NULL) && (*(s32 *) var_s4 == 0) && (*(u8 *) ((u8 *) D_0021DFF0 + 0x32) == 0) && (*(s32 *) (arg0 + 0x25CC) != 0x99)) {
+                if ((temp_v1_3 != 1) && (var_s4 != NULL) && (var_s4->f0 == 0) && (*(u8 *) ((u8 *) D_0021DFF0 + 0x32) == 0) && (*(s32 *) (arg0 + 0x25CC) != 0x99)) {
                     var_v1 = 1;
                     if (var_s5 != NULL) {
                         s32 t = 1;
@@ -145,14 +140,14 @@ void func_0051A998(u8 *arg0, u8 *arg1) {
                                     *(s32 *) (g2 + 0x25A0) |= bit2;
                                 }
                             }
-                            tmp = *(Blk *) func_00548D68(temp_s0, func_00547D58(*(s32 *) (arg0 + 0x26E4), temp_s0));
-                            if (func_00548078(*(u8 **) (arg0 + 0x26E4), temp_s0) == *(s32 *) (tmp.raw + 8)) {
+                            tmp = *func_00548D68(temp_s0, func_00547D58(*(s32 *) (arg0 + 0x26E4), temp_s0));
+                            if (func_00548078(*(u8 **) (arg0 + 0x26E4), temp_s0) == tmp.limit) {
                                 var_a2 = 0;
                                 if (*(s32 *) (arg0 + 0x2318) == temp_s0) {
                                     var_a2 = *(s32 *) (arg0 + 0x22F0);
                                 }
                                 func_00549458(*(s32 *) (arg0 + 0x26E4), temp_s0, var_a2);
-                                func_00548040(*(u8 **) (arg0 + 0x26E4), temp_s0, *(s32 *) (tmp.raw + 8));
+                                func_00548040(*(u8 **) (arg0 + 0x26E4), temp_s0, tmp.limit);
                                 if (*(u8 *) (arg0 + 0x266D) != 0) {
                                     func_00496CB0(((s32 (*)(u8 *)) (*(void **) (*(u8 **) (arg0 + 0x14) + 0x4C)))(arg0), 0x2330);
                                 }

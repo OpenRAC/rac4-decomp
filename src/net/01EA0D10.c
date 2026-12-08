@@ -1,10 +1,7 @@
 /* cflags: @ee296 -O2 -G0 */
-#include "common.h"
+#include "net_configured_address.h"
 
-typedef struct Id {
-    s32 a;
-    s32 b;
-} Id;
+typedef NetAddressWords Id;
 
 typedef struct Ent {
     void *p;
@@ -27,7 +24,6 @@ typedef struct Vt {
     s32 (*f4C)(s32, Id, s32, Q *);
 } Vt;
 
-extern s32 func_01EA8BA0(Id value);
 extern Ctx *D_00167EFC[];
 extern Vt *D_00167F40[];
 

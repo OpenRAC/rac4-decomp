@@ -1,14 +1,13 @@
 /* cflags: @ee296 -O2 -G0 */
-#include "common.h"
+#include "net_configured_address.h"
 
 extern void func_0011A518(void *, s32, s32);
 extern void func_01EA0B68(void *, u32);
 extern s32 func_01EA0CB0(s32 *arg0, void **arg1);
 extern s32 func_01EA47E8(s32 *table, u32 index);
-extern void func_01EA8C38(u8 *out, s64 value);
 extern void *D_00167F30[];
 extern void *D_00167F38[];
-typedef struct { s64 v; } __attribute__((packed)) U64U;
+typedef struct { NetAddressWords v; } U64U;
 
 /* Updates the entry arg0 at index arg1: runs its callbacks and returns 0, or 0x17 for a bad index or object. */
 s32 func_01EA13B8(void *arg0, u32 arg1) {

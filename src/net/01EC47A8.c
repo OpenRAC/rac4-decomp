@@ -1,24 +1,23 @@
 /* cflags: @ee32-040921 -O2 -G0 */
-#include "common.h"
+#include "net_session.h"
 
 extern s32 func_01EC4898(void *, s32);
 extern s32 func_01EC51F8(u32);
-extern void *func_01EC5280(void);
 
 typedef struct {
     s32 unk0;
     s32 unk4;
     s32 unk8;
     u8 pad[0x94];
-    s32 unkA0;
-    s32 (*unkA4)(s32, s32, s32, s32, s32);
+    u8 *unkA0;
+    NetSessionStateCallback unkA4;
 } S;
 
 s32 func_01EC47A8(s32 arg0, s32 arg1) {
     S *p;
     s32 r;
 
-    p = func_01EC5280();
+    p = (S *)func_01EC5280(arg0);
     if (p == 0) {
         return 2;
     }

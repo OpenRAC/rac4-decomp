@@ -1,5 +1,5 @@
 /* cflags: @ee296 -O2 -G0 */
-#include "common.h"
+#include "net_session.h"
 
 /* Fills a 0x14-byte stack block, stores 4 at obj+0x454, then calls the function pointer at obj+0x430 with the block. */
 extern void func_0011A518(void *, s32, s32);
@@ -12,7 +12,7 @@ typedef struct Type1 {
     s32 f10;
 } Type1;
 
-void func_01EA26E8(u8 *obj) {
+void func_01EA26E8(u8 *obj, s32 unusedEvent) {
     Type1 msg;
     void (*fn)(void *);
 

@@ -1,22 +1,15 @@
 /* cflags: @ee296 -O2 -G0 */
-#include "common.h"
-
-typedef struct Type1 Type1;
-struct Type1 {
-    s32 f0;
-    s32 f4;
-};
+#include "net_configured_address.h"
 
 typedef struct Type2 Type2;
 struct Type2 {
     u8 f0;
     char _p1[0x3];
-    Type1 f4;
+    NetAddressWords f4;
     char _pC[0x10];
     void (*f1C)(s32, u8 *, s32);
 };
 
-extern s32 func_01EA8C38(u8 *out, Type1 value);
 extern s32 func_01EA8D80(void);
 extern s32 func_01EA42D8(s32);
 extern void func_0011A518(void *, s32, s32);

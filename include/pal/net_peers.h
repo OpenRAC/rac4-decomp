@@ -41,6 +41,17 @@ typedef struct PalNetSpans {
     s32 count;
 } PalNetSpans;
 
+/* The stats callback takes four writable word outputs and returns a status code. */
+typedef s32 PalNetStatsCallback(PalNetPeerState *state, u32 *bytes, u32 *unused,
+                                u32 *progress, u32 *other_progress);
+PalNetStatsCallback func_01EB7300;
+s32 func_01EB7560(PalNetPeerState *state, u16 index, u32 *transferred,
+                  u32 *total, u32 *other_transferred, u32 *other_total);
+
+/* An active kind-0xD peer needs a nonzero selected total when percentage is supplied. */
+s32 func_01EBDF10(void *transport, PalNetTransportPeer *peer, s32 direction,
+                  u32 *total, u32 *transferred, u32 *percentage);
+
 s32 func_01EBAE58(PalNetPeerState *state, PalNetPeer *peer, u16 key, PalNetSpans *spans);
 s32 func_01EB8E98(s32 type, s32 length);
 s32 func_01EBCB40(PalNetPeerState *state);

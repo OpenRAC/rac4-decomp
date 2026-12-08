@@ -1,4 +1,4 @@
-#include "common.h"
+#include "ui_object.h"
 
 typedef struct {
     f32 x;
@@ -6,7 +6,6 @@ typedef struct {
 } Point;
 
 extern s32 func_00506BB8(void);
-extern void func_00506B70(s32);
 extern s32 func_004977E0(s32);
 extern void func_00506000(s32, s32);
 extern void func_005062D0(s32, s32);

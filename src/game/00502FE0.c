@@ -1,5 +1,5 @@
 /* cflags: -mno-split-addresses */
-#include "common.h"
+#include "ui_object.h"
 
 extern s32 func_00502440(s32 *arg0);
 extern s32 func_00502448(s32 *arg0);
@@ -7,8 +7,6 @@ extern f32 func_00502450(f32 *arg0);
 extern s32 func_00502478(u8 *arg0, u32 arg1);
 extern u8 *func_005033D0(u8 *p, s32 base, s32 id, s32 flags);
 extern s32 func_00503920(s32 id, s32 arg1);
-extern s32 func_00504D68(s32 handle, float *a, float *b);
-extern s32 func_00504E68(s32 handle, float *a, float *b);
 extern s32 func_00504F68(u32 id, s32 enabled);
 extern s32 func_00505DD0(u32 id, s32 amount);
 extern void func_00506930(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
@@ -60,10 +58,10 @@ s32 func_00502FE0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     func_00506930(s2, i, 0, f23, f22, f21, f20);
     func_00503920(s2, s0);
     for (s3 = 0; s3 < 8; s3++) {
-        func_00504D68(s2, (float *)(1 << s3), (float *)(s6 & (1 << s3)));
+        func_00504D68(s2, 1U << s3, s6 & (1U << s3));
     }
     func_00504F68(s2, s5);
-    func_00504E68(s2, (float *)3, (float *)3);
+    func_00504E68(s2, 3, 3);
     p = (s32)func_005033D0((u8 *)p, arg1, s2, arg3);
     if (flag != 0) {
         p = func_00502478((u8 *)p, 0x1000);

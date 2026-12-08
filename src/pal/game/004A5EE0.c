@@ -1,4 +1,4 @@
-#include "common.h"
+#include "ui_object.h"
 
 typedef struct State {
     s32 flags;
@@ -12,7 +12,6 @@ extern State D_00307C58[];
 extern char D_003D1518[];
 
 extern s32 func_00506BB8(void);
-extern s32 func_00506B70(s32);
 extern s32 func_0011D920(char *destination, const char *format, ...);
 extern s32 func_005062D0(s32, const char *);
 extern s32 func_00506000(s32, s32);

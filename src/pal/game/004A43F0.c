@@ -1,4 +1,4 @@
-#include "common.h"
+#include "ui_object.h"
 
 typedef struct {
     s32 unk0;
@@ -49,4 +49,128 @@ void func_004A43F0(s32 arg0, s32 arg1)
         D_00307A68[0].unk0 = arg1;
         D_00307A68[0].timer = 6.0f;
     }
+}
+
+#include "pal/player_slots.h"
+
+extern s32 D_307B30[];
+extern s32 D_0021EE54, D_0021EE58;
+extern u8 D_00171E6B[];
+extern const f32 D_003D1560[5][2];
+extern const f32 D_003D1588[4][3][2];
+extern const f32 D_003D15E8[4][3][2];
+
+extern s32 func_004A15A8(u32);
+extern s32 func_004A1720(u32);
+extern s32 func_00431308(u32);
+extern s32 func_005052D0(s32, f32, f32);
+extern s32 func_00506000(s32, s32);
+extern s32 func_00505040(u32, s32);
+extern s32 func_005063C0(s32, u32);
+extern s32 func_00505410(u32, f32);
+extern s32 func_00506978(s32, f32, f32);
+extern s32 func_00505B70(s32, s32);
+extern s32 func_00506E68(s32, u32);
+extern s32 func_005065F8(u32, s32, s32);
+extern s32 func_005066C0(u32, s32, s32);
+
+/* Construct the message display and select the slot layout for the active players. */
+void func_004A3C08(void)
+{
+    s32 remaining;
+    u8 **slot;
+    f32 y, half;
+
+    D_307B30[2] = 0;
+    D_307B30[7] = 0;
+    D_307B30[9] = 0;
+    for (remaining = PAL_PLAYER_SLOT_COUNT - 1, slot = D_003367B8; remaining >= 0; --remaining, ++slot) {
+        u8 *player = *slot;
+        if (player != NULL && player[0x266D] != 0) {
+            ++D_0021F678;
+        }
+    }
+
+    func_00506B70(0xE0000);
+    func_004A15A8(0xE0002);
+    func_00505040(0xE0002, 1);
+    func_005063C0(0xE0002, 0x80D0D0D0U);
+    func_00505410(0xE0002, 0.0f);
+    func_005065F8(0xE0002, 1, 1);
+    func_005066C0(0xE0002, 0x1000, 1);
+    y = 0.9f;
+    if (D_0021EE54 == 0 && D_0021EE58 == 1) {
+        y = 0.3999999761581421f;
+    }
+    half = 0.5f;
+    func_005052D0(0xE0002, half, y);
+    func_00506978(0xE0002, 0.40625f, 1.0f);
+    func_00506E68(0xE0000, 0xE0002);
+
+    func_004A1720(0xE0001);
+    func_005052D0(0xE0001, half, 0.47f);
+    func_00504D68(0xE0001, 0x40, 1);
+    func_00506000(0xE0001, 0);
+    func_00506E68(0xE0000, 0xE0001);
+
+    if (D_0021F678 < 2) goto single;
+    if (D_0021F678 != 2) goto general;
+    if (D_00171E6B[0] == 0) goto general;
+
+    {
+        s32 row;
+        for (row = 0; row < 4; ++row) {
+            const f32 (*position)[2] = D_003D15E8[row];
+            s32 rowBase = row + 0xE0003;
+            s32 handle = (row << 1) + rowBase;
+            s32 j;
+            for (j = 2; j >= 0; --j, ++handle, ++position) {
+                func_00431308(handle);
+                func_005052D0(handle, (*position)[0], (*position)[1]);
+                func_005063C0(handle, 0x80D0D0D0U);
+                func_00506000(handle, 0);
+                func_00506978(handle, 0.034375f, 0.05f);
+                func_00506E68(0xE0000, handle);
+            }
+        }
+    }
+    goto done;
+
+general:
+    {
+        s32 row;
+        for (row = 0; row < 4; ++row) {
+            const f32 (*position)[2] = D_003D1588[row];
+            s32 rowBase = row + 0xE0003;
+            s32 handle = (row << 1) + rowBase;
+            s32 j;
+            for (j = 2; j >= 0; --j, ++handle, ++position) {
+                func_00431308(handle);
+                func_005052D0(handle, (*position)[0], (*position)[1]);
+                func_005063C0(handle, 0x80D0D0D0U);
+                func_00506000(handle, 0);
+                func_00506978(handle, 0.05f, 0.05f);
+                func_00506E68(0xE0000, handle);
+            }
+        }
+    }
+    goto done;
+
+single:
+    {
+        s32 i = 0;
+        s32 handleBase = 0xE0003;
+        const f32 (*position)[2] = D_003D1560;
+        for (; i < 5; ++i, ++position) {
+            s32 handle = i + handleBase;
+            func_00431308(handle);
+            func_005052D0(handle, (*position)[0], (*position)[1]);
+            func_005063C0(handle, 0x80D0D0D0U);
+            func_00506000(handle, 0);
+            func_00506978(handle, 0.05f, 0.05f);
+            func_00506E68(0xE0000, handle);
+        }
+    }
+done:
+    func_00505B70(0x16, 0xE0000);
 }

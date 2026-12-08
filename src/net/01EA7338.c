@@ -1,11 +1,7 @@
 /* cflags: @ee296 -O2 -G0 -fno-schedule-insns */
-#include "common.h"
+#include "net_transfer_record.h"
 
-typedef struct { s32 f0, f4, f8, fC, f10; } Obj;
-
-extern s32 func_01EA7248(void *object, s32 *out);
-
-s32 func_01EA7338(Obj *arg0, s32 *arg1) {
+s32 func_01EA7338(NetTransferQueue *arg0, s32 *arg1) {
     s32 value = 0;
     s32 r;
 

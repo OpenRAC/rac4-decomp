@@ -1,7 +1,6 @@
-#include "common.h"
+#include "ui_object.h"
 
 s32 func_00506BB8(void);
-s32 func_00506B70(s32 arg0);
 s32 func_00507C40(s32 arg0);
 s32 func_00506000(s32 arg0, s32 arg1);
 

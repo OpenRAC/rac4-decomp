@@ -1,7 +1,6 @@
-#include "common.h"
+#include "net_transfer_record.h"
 
-void func_01EC9A28();                                  /* extern */
-
-void func_01EC9A08(void) {
-    func_01EC9A28();
+Ent *func_01EC9A08(u32 index)
+{
+    return func_01EC9A28(index);
 }

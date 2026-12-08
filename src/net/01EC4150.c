@@ -1,9 +1,8 @@
 /* cflags: @ee32-040921 -O2 -G8 */
-#include "common.h"
+#include "net_session.h"
 extern s32 func_01EA9828(u8 *arg0, s32 arg1);
 extern s32 func_01EC3460();
 extern s32 func_01EC3498();
-extern s32 func_01EC5280(s32 a0);
 extern s32 func_01EC5618(s32, s32, s32, void *, s32, s32);
 s32 func_01EC4150(s32 a0, s32 a1)
 {

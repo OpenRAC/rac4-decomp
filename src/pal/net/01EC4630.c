@@ -1,4 +1,5 @@
 /* cflags: @ee32-040921 -O2 -G0 */
+#include "net_session.h"
 #include "net_session_shutdown.h"
 
 struct Type2;
@@ -19,7 +20,6 @@ typedef struct {
 } Session;
 
 extern s32 func_01EC7920(s32 peer, void *data, s32 size, s32 kind);
-extern s32 func_01EC5248(u32 index);
 extern s32 func_01EA71C8(void *buffer, s32 *out);
 extern s32 func_01EC72E0(u32 size);
 extern s32 func_01EA6FD0(u8 *buffer, void *source, u32 size);

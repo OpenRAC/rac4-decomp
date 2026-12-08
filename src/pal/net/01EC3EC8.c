@@ -1,5 +1,5 @@
 /* cflags: @ee32-040921 -O2 -G0 */
-#include "common.h"
+#include "net_session.h"
 
 typedef struct {
     u8 pad0[0x6C];
@@ -8,7 +8,6 @@ typedef struct {
     s32 f9C;
 } Type1;
 extern s32 func_01EC3460();
-extern Type1 *func_01EC5280(s32);
 extern s32 func_01EC5618(s32, s32, s32, u8 *, s32, s32);
 extern void func_01EC3498(void);
 
@@ -25,7 +24,7 @@ s32 func_01EC3EC8(s32 arg0, u8 arg1) {
     }
     ret = 2;
     if ((arg1 & 0xF0) == 0) {
-        p = func_01EC5280(arg0);
+        p = (Type1 *)func_01EC5280(arg0);
         if (p != 0) {
             p->f6C = arg1;
             val = arg1;
