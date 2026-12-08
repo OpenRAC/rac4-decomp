@@ -3,10 +3,10 @@
 
 extern s32 D_00221E48;
 extern s32 D_00221E4C;
-extern void func_004E8168();
-extern void func_004E8268();
-extern s32 func_001268B0();
-extern void func_00127738();
+extern s32 func_004E8168(s32);
+extern s32 func_004E8268(s32);
+extern s32 func_001268B0(s32, s32 (*)(s32), s32);
+extern s32 func_00127738(s32);
 void func_004E8068(void) {
     if (D_00221E48 == 0 && D_00221E4C == 0) {
         volatile u32 *r = (volatile u32 *)0x1000E010;

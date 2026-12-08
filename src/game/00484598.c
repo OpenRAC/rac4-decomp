@@ -1,8 +1,8 @@
 /* cflags: -mno-split-addresses */
 #include "common.h"
 
-s32 func_0046C060();
+extern f32 func_0046C060(void *);
 
-void func_00484598(void) {
-    func_0046C060();
+void func_00484598(void *object) {
+    func_0046C060(object);
 }

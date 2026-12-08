@@ -1,8 +1,8 @@
 #include "common.h"
 
-extern void func_00454780(void *, f32);
+extern s32 func_00454780(const char *, s32, f32);
 
-void func_00457220(void *object)
+void func_00457220(const char *text, s32 arg1)
 {
-    func_00454780(object, 1.0f);
+    func_00454780(text, arg1, 1.0f);
 }

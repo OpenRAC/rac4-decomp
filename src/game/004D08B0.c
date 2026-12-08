@@ -3,7 +3,7 @@
 extern void func_004D0038(void *, s32);
 extern s32 func_004A1A60(void *, s32);
 extern const char *func_0045E038(s32);
-extern s32 func_00505238(u32, const char *);
+extern s32 func_00505238(s32, u32);
 extern u8 D_0021DE30[];
 extern s32 D_002209DC;
 void func_004D08B0(char *p, s32 reverse)
@@ -21,7 +21,7 @@ void func_004D08B0(char *p, s32 reverse)
     if (p) {
         s32 id = func_004A1A60(*(char **)(p + 0x70) + 4, 2);
         const char *text = func_0045E038(*(s32 *)(p + (D_0021DE30[*(s32 *)p] << 2) + 0x1C));
-        func_00505238(id, text);
+        func_00505238(id, (u32)text);
     }
     D_002209DC = -D_0021DE30[*(s32 *)p];
 }

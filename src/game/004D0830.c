@@ -1,7 +1,7 @@
 #include "common.h"
 
-void func_004D0038();                                  /* extern */
+extern void func_004D0038(void *, s32);
 
-void func_004D0830(void) {
-    func_004D0038();
+void func_004D0830(void *object, s32 reverse) {
+    func_004D0038(object, reverse);
 }
