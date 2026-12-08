@@ -11,8 +11,8 @@ void func_L00_006AABA8();                              /* extern */
 extern s32 D_002233A0;
 
 void func_L00_006AA088(void) {
-    D_0022339C = -1;
     D_002233A0 = -1;
+    D_0022339C = -1;
     func_L00_006AABA8();
     func_L00_006AA5F8(2);
     func_L00_006AA710(3);

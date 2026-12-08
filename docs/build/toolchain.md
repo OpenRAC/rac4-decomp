@@ -302,7 +302,9 @@ it puts any other value in `.lit4` and loads it with one `lwc1 ...($gp)`.
 assembly. In the PAL text the `lui`/`ori`/`mtc1 $at` form appears 13,207 times.
 A file whose matched code relies on the `.lit4` load can keep it with the token
 `@lit4` in its cflags (`/* cflags: @lit4 */`); `tools/cc.sh` removes the token
-and skips the step for that file.
+and skips the step for that file. No source uses it now: its one user,
+func_L41_003BEE28, turned out to read the small-data global `D_00220CC4`
+(20.0f) defined in its file, not a `.lit4` constant.
 
 Nops before `div.s`: retail has two before most of them (281 of 435 in level code). They
 come from `ps2eeas`, which always pads the divide-unit ops (`div.s`, `sqrt.s`, `rsqrt.s`,

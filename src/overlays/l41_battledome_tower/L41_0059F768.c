@@ -1,7 +1,7 @@
 #include "common.h"
 
-extern f32 D_0059F768;
+extern f32 D_0022328C;
 
 f32 func_L41_0059F768(void) {
-    return D_0059F768;
+    return D_0022328C;
 }
