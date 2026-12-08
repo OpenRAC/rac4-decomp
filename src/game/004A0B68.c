@@ -1,9 +1,8 @@
-#include "common.h"
+#include "ui_object.h"
 
 // Initialize a record and its associated state using the supplied identifier or a generated one.
 extern s32 func_00501810(void);
 extern void func_00506508(s32, s32, s32);
-extern void func_00506B70(s32, s32);
 void func_004A0B68(void *arg0, s32 arg1) {
     u8 *object = (u8 *)arg0;
     s32 id = arg1;
@@ -18,6 +17,6 @@ void func_004A0B68(void *arg0, s32 arg1) {
         if (id == 0) id = func_00501810();
         *(s32 *)(object + 0x2C) = id;
     }
-    func_00506B70(*(s32 *)(object + 0x2C), id);
+    func_00506B70(*(s32 *)(object + 0x2C));
     func_00506508(*(s32 *)(object + 0x2C), 1, 1);
 }

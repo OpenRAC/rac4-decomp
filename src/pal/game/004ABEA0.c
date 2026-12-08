@@ -1,4 +1,4 @@
-#include "common.h"
+#include "ui_object.h"
 
 typedef struct {
     u8 pad[0x158];
@@ -12,7 +12,6 @@ typedef struct {
 
 extern s32 func_004ABF78(void);
 extern s32 func_00506BB8(void);
-extern void func_00506B70(s32);
 extern void func_00506000(s32, s32);
 extern void func_00497780(void *, s32);
 extern Slot D_00308C80[];

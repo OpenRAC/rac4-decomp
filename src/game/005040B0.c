@@ -1,4 +1,4 @@
-#include "common.h"
+#include "ui_object.h"
 
 typedef struct Allocator Allocator;
 typedef struct Object Object;

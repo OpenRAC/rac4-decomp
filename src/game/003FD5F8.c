@@ -1,5 +1,4 @@
-#include "common.h"
-typedef struct Node { char pad[0x30]; void *value; struct Node *self; } Node;
+#include "pal/menu_record_validation.h"
 extern char D_003CBCCC[];
 static __inline__ int eq(Node *a, Node *b) { return a == b; }
 /* Return zero for the accepted node. */

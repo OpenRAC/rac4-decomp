@@ -1,12 +1,11 @@
 /* cflags: @ee32-040921 -O2 -G8 */
-#include "common.h"
+#include "net_session.h"
 
 extern void func_0011A370(u8 *, u8 *, s32);
 extern s32 func_01EA97E0(u8 *arg0, s32 arg1);
 extern s32 func_01EA9828(u8 *arg0, s32 arg1);
 extern s32 func_01EC3460();
 extern s32 func_01EC3498();
-extern s32 func_01EC5280(s32);
 extern s32 func_01EC5618(s32 arg0, s32 arg1, s32 arg2, u8 *arg3, s32 arg4, s32 arg5);
 
 /* Fills a local buffer from the record at arg1, then calls func_01EC5618 on the object from func_01EC5280 when it exists. */

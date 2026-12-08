@@ -1,9 +1,8 @@
 /* cflags: @ee296 -O2 -G0 */
-#include "common.h"
+#include "net_configured_address.h"
 
 typedef struct { s32 f0; s32 f4; char _p8[0xC]; s32 f14; } Obj;
 extern s32 func_01EA9550(Obj **, s32);
-extern s32 func_01EA7D48(s32 *);
 extern void func_01EA95C0(Obj **);
 s32 func_01EC2618(Obj **out, s32 a, s32 b) {
     Obj *o = 0;

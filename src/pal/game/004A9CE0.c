@@ -1,4 +1,4 @@
-#include "common.h"
+#include "weapon_scale.h"
 
 extern u8 D_00308208[];
 extern s32 D_0021EE54;
@@ -8,12 +8,6 @@ extern void *func_00511CC0(s32);
 extern s32 func_004A9450(void);
 extern s32 func_005492C0(void *, s32);
 extern s32 func_005495E0(void *, s32);
-typedef struct Descriptor {
-    u8 unknown0[8];
-    s32 limit;
-    u8 unknownC[0x14];
-} Descriptor;
-extern Descriptor *func_0054A2D0(s32, s32);
 extern f32 func_005497E8(void *, s32);
 extern s32 func_004A2798(s32 *, s32);
 extern void func_00498818(s32, s32, s32, f32, f32);
@@ -29,7 +23,7 @@ void func_004A9CE0(void)
     if (D_0021EE54 == 1) {
         s32 first = func_005492C0(*(void **)(object + 0x26E4), context);
         s32 second = func_005495E0(*(void **)(object + 0x26E4), context);
-        Descriptor *table = func_0054A2D0(context, first);
+        const WeaponStatSlot *table = func_00548D68(context, first);
         f32 numerator = (f32)second;
         f32 denominator = (f32)table->limit;
         value = numerator / denominator;

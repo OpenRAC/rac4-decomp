@@ -1,9 +1,8 @@
-#include "common.h"
+#include "ui_object.h"
 
 extern s32 D_0021DE3C;
 
 s32 func_00506BB8(void);
-s32 func_00506B70(s32 arg0);
 s32 func_00507C40(s32 arg0);
 s32 func_005064A8(s32 arg0, f32 arg1);
 

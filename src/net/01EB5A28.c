@@ -1,5 +1,5 @@
 /* cflags: @ee296 -O2 -G0 */
-#include "common.h"
+#include "net_configured_address.h"
 
 extern s32 D_001694FC[];
 extern s32 D_00169500[];

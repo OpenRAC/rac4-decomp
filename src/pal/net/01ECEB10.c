@@ -33,7 +33,6 @@ struct TransferMessage {
 };
 
 extern s32 func_01EA6C60(NetTransferQueue *queue, s64 size, s32 address);
-extern s32 func_01EA7248(s32 *queue, s32 *out);
 extern s32 func_01EA6D70(NetTransferQueue *queue, u32 offset);
 extern s32 func_01EA6EC0(NetTransferQueue *queue, u8 *data, u32 size);
 extern void *func_0011A370(void *out, const void *in, u32 size);
@@ -43,7 +42,7 @@ s32 func_01ECEB10(NetGroupIndexContext *group, s32 flags, s32 groupIndex, Transf
 {
     Ent *entry;
     s32 defaultGroup = 0x100;
-    u32 count;
+    s32 count;
     s32 i;
     TransferCallback callback;
     u8 *payload;
@@ -94,7 +93,7 @@ s32 func_01ECEB10(NetGroupIndexContext *group, s32 flags, s32 groupIndex, Transf
     if (message->f04 != 0) {
         NetTransferQueue *queue = &entry->queue;
         count = 0;
-        if (func_01EA7248(&queue->f0, (s32 *)&count) == 0) {
+        if (func_01EA7248(queue, &count) == 0) {
             if (message->f03 != 0) {
                 if (func_01EA6D70(queue, message->f0A - count) == 0) {
                     func_01EA6EC0(queue, payload, message->f0A);
@@ -103,7 +102,7 @@ s32 func_01ECEB10(NetGroupIndexContext *group, s32 flags, s32 groupIndex, Transf
                 }
             } else if (count != 0) {
                 u32 amount = message->f0A;
-                if (amount >= count)
+                if (amount >= (u32)count)
                     amount = count;
                 count = amount;
                 func_01EA6EC0(queue, payload, amount);

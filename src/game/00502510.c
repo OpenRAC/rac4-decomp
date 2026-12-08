@@ -1,12 +1,10 @@
-#include "common.h"
+#include "ui_object.h"
 
 extern const u8 *func_00502478(const u8 *stream, u32 limit);
 extern u32 func_00502448(const u8 *stream);
 extern u32 func_00502440(const u8 *stream);
 extern f32 func_00502450(const u8 *stream);
-extern s32 func_00506B70(u32 handle);
 extern s32 func_00503920(u32 handle, u32 color);
-extern s32 func_00504D68(u32 handle, u32 mask, u32 value);
 extern s32 func_00504F68(u32 handle, s32 visible);
 extern void func_00505B70(s32 type, u32 handle);
 extern s32 func_00505DD0(s32 parent, u32 child);

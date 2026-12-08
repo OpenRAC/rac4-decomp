@@ -1,5 +1,6 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "pal/l00_hash_table.h"
+#include "pal/menu_transfer.h"
 
 typedef struct {
     void *data;
@@ -62,16 +63,8 @@ s32 func_L00_005332A0(void *object, s32 (*read)(void **), s32 kind)
     return result;
 }
 
-typedef struct PalRecordObject PalRecordObject;
-struct PalRecordObject {
-    u8 pad00[0x14];
-    u8 f14[0x14];
-    const char *f28;
-    PalRecordObject *f2C;
-};
-
 extern void *func_004033B0(u32 size);
-extern void func_003FE6C0(PalRecordObject *object);
+extern s32 func_003FE6C0(u8 *object);
 extern void func_003FD508(void *record);
 extern const char D_004A2FA8[];
 
@@ -82,7 +75,7 @@ s32 func_003FF720(PalRecordObject **result)
     if (object == NULL) {
         return 0x206;
     }
-    func_003FE6C0(object);
+    func_003FE6C0((u8 *)object);
     func_003FD508(object->f14);
     object->f28 = D_004A2FA8;
     object->f2C = object;

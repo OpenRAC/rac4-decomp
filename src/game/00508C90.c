@@ -1,11 +1,11 @@
-#include "common.h"
+#include "ui_object.h"
 
 extern s32 D_00220B60;
 
 // If the object supports D_00220B60 (checked with the method at +0x14 of its +8
 // table), set or clear the bits of mask in the +0xC flags according to enable
 // and return 1; otherwise return 0.
-s32 func_00508C90(void *handle, s32 mask, s32 enable) {
+s32 func_00508C90(void *handle, u32 mask, u32 enable) {
     u8 *object = handle;
     u8 *table = *(u8 **)(object + 8);
     s32 (*method)(void *, s32) = *(s32 (**)(void *, s32))(table + 0x14);

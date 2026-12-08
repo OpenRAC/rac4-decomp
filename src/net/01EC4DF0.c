@@ -1,12 +1,17 @@
 /* cflags: @ee32-040921 -O2 -G0 */
-#include "common.h"
+#include "net_transfer_record.h"
 
-extern void func_01EA6D00(void *);
-extern void func_01EA95C0(void *);
-void func_01EC4DF0(u8 *arg0) {
-    if (arg0 != NULL) {
-        func_01EA6D00(arg0 + 0x54);
-        func_01EA6D00(arg0 + 0x6C);
-        func_01EA95C0(&arg0);
+typedef struct {
+    u8 pad00[0x54];
+    NetTransferQueue first;
+    NetTransferQueue second;
+} NetTransferPair;
+
+extern s32 func_01EA95C0(s32 *);
+void func_01EC4DF0(s32 handle) {
+    if (handle != 0) {
+        func_01EA6D00(&((NetTransferPair *)handle)->first);
+        func_01EA6D00(&((NetTransferPair *)handle)->second);
+        func_01EA95C0(&handle);
     }
 }

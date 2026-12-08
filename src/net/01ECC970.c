@@ -1,10 +1,8 @@
 /* cflags: @ee296 -O2 -G0 */
-#include "common.h"
+#include "net_transfer_record.h"
 
 extern s32 func_01EA47E8(s32 *table, u32 index);
 extern s32 func_01EC90E0(void *, s32);
-extern u8 *D_00167F38[];
-extern u8 D_1B7258[];
 
 // Walks the net table for an idle entry; when none is busy, sets the flag and calls the callback in D_1B7258.
 s32 func_01ECC970(void) {
@@ -13,17 +11,14 @@ s32 func_01ECC970(void) {
     s32 loc[2];
     s32 r;
     s32 fn;
-    u8 *b;
-    u8 *c;
     u8 *e;
 
     i = 0;
-    b = D_1B7258;
-    s0 = *(u8 **)(b + 0x138);
+    s0 = (u8 *)D_001B7258.f138;
     if (s0 == NULL) {
         return 0;
     }
-    if (*(s32 *)(D_00167F38[0] + 0x128) == 0) {
+    if (((NetTransferRecordTable *)D_00167F38)->f128 == 0) {
         if (*(u8 **)(s0 + 0x400) == NULL) {
             return 8;
         }
@@ -43,15 +38,14 @@ s32 func_01ECC970(void) {
         if (r != 0) {
             return r;
         }
-        c = D_1B7258;
-        fn = *(s32 *)(c + 0x140);
-        *(s32 *)(D_00167F38[0] + 0x128) = 1;
+        fn = D_001B7258.f140;
+        ((NetTransferRecordTable *)D_00167F38)->f128 = 1;
         if (fn != 0) {
             loc[0] = 0;
-            loc[1] = *(s32 *)(c + 0x144);
+            loc[1] = D_001B7258.f144;
             ((void (*)(s32 *))fn)(loc);
-            *(s32 *)(c + 0x140) = 0;
-            *(s32 *)(c + 0x144) = 0;
+            D_001B7258.f140 = 0;
+            D_001B7258.f144 = 0;
         }
     }
     return 0;

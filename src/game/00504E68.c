@@ -1,4 +1,4 @@
-#include "common.h"
+#include "ui_object.h"
 typedef struct Object Object;
 typedef struct Vtable {
     void *unused[3];
@@ -35,16 +35,13 @@ static inline Object *resolve(s32 handle)
         return obj;
     return 0;
 }
-typedef s32 (*Callback)(Object *, float *, float *);
-extern char D_00336548[];
-extern Callback func_00507CD0(void *, u32);
-s32 func_00504E68(s32 handle, float *a, float *b)
+s32 func_00504E68(s32 handle, s32 a, s32 b)
 {
     s32 result = 0;
     Object *obj = resolve(handle);
     if (obj) {
         u32 type = obj->vtable->type(obj);
-        Callback callback = func_00507CD0(D_00336548, type);
+        UiObjectIntegerCallback *callback = (UiObjectIntegerCallback *)func_00507CD0(&D_00336548, type);
         if (callback)
             result = callback(obj, a, b);
     }

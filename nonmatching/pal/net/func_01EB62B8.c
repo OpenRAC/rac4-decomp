@@ -1,18 +1,16 @@
 /* cflags: @ee296 -O2 -G0 */
 /*
- * PAL near match. Stock verdict: SIZE ours 324 / disc 336.
- * Positional PAL relocation audit: 0/2 references agree in both carriers.
- * Both call targets occur at displaced retail offsets: 01EB6788 at +0x80 and 0011A370 at
- * +0xD8.
- * The common invalid-input exit, reverse span loop and insertion branch scheduling still
- * differ.
- * The GNU trailing zero-length payload describes allocated storage. The pool must satisfy used
- * <= capacity, and the valid span count and total must fit the shared eight-entry layout and
- * the allocated block.
- * Existing declarations in 01EB6408, 01EC1670 and 01EC19D0 treat the status word as a pointer.
- * This candidate uses the two-argument allocator and a status return.
- * From the clone root:
- * python tools/check_func.py --version pal func_01EB62B8__pal nonmatching/pal/net/func_01EB62B8.c --diff
+ * PAL SCES_532.85 near miss.
+ * Stock verdict: SIZE ours 332 / disc 336.
+ *
+ * The backward traversal stays inside the declared span array and one-past endpoint, avoiding an invalid one-before pointer.
+ *
+ * Stopped after 8 stock PAL runs. Best faithful candidate p2.c is SIZE 332/336. The backward loop starts at one-past the declared span array and predecrements before each live access, with no one-before pointer. The target instead holds a cursor at the size word, reloads that size after the copy, and splits the invalid capacity return into an earlier common block. Plausible source alternatives tested the common-return placement, insertion order, unsigned byte index and whole-file optimization. None recovered those blocks plus the allocator-result move. p1.c reproduced retained source after the initial edit failed to apply.
+ *
+ * 01EB6788 consumes bitmap and size, returning an allocated address in the tracked s32 ABI. 01EBFB30 at 01EBFC90 reaches the block insertion and maps its nonzero status to 3, corroborating the status result. The known direct caller and wrapper declarations in 01EB6408, 01EC1670 and 01EC19D0 remain pointer typed and need reconciliation before landing. Pool used must be at most capacity, count must be in [0,8], and the sum of live span lengths must fit the allocated payload. The near preserves the target's two calls with canonical names. Retail copies were inventoried in the packet, but there is no exact object or all-carrier relocation audit.
+ *
+ * Reproduce from the clone root.
+ * python3 tools/check_func.py --version pal func_01EB62B8__pal nonmatching/pal/net/func_01EB62B8.c --diff
  */
 #include "pal/net_peers.h"
 
@@ -56,12 +54,15 @@ s32 func_01EB62B8__pal(PalNetBlockPool *pool, PalNetBlock *previous, PalNetSpans
     block->size = spans->total;
     index = spans->count - 1;
     dest = block->data;
-    for (; index >= 0; index--) {
-        PalNetSpan *span = &spans->v[index];
-        if (span->data != NULL && span->size != 0) {
-            func_0011A370(dest, span->data, span->size);
-            dest += span->size;
-        }
+    if (index >= 0) {
+        PalNetSpan *span = spans->v + spans->count;
+        do {
+            --span;
+            if (span->data != NULL && span->size != 0) {
+                func_0011A370(dest, span->data, span->size);
+                dest += span->size;
+            }
+        } while (--index >= 0);
     }
     if (previous == NULL) {
         block->next = pool->head;

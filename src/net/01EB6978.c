@@ -1,5 +1,5 @@
 /* cflags: @ee296 -O2 -G0 */
-#include "common.h"
+#include "pal/net_peers.h"
 
 typedef struct { void *f[35]; } T1;
 extern void *D_00167F3C[];
@@ -12,8 +12,6 @@ extern void func_01EB7220(void);
 extern void func_01EB7288(void);
 extern void func_01EB72B0(void);
 extern void func_01EB72D8(void);
-extern void func_01EB7300(void);
-extern void func_01EB7560(void);
 extern void func_01EB7770(void);
 extern void func_01EB7798(void);
 extern void func_01EB7868(void);

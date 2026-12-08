@@ -2,10 +2,7 @@
 #include "pal/handle_pool.h"
 
 /* Per-pool tables: node count, node methods and node stride. */
-extern const s32 D_004B49D8[];
 extern HandleMethods D_004B4A70;
-extern s32 D_004B4AA0[];
-extern u8 *D_00346930[];
 extern u8 D_003678F0[];
 
 /* Resets pool 'type': empty live list, every node of the buffer chained into the free list. */

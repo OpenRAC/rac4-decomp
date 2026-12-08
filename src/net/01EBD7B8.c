@@ -1,5 +1,5 @@
 /* cflags: @ee296 -O2 -G0 */
-#include "common.h"
+#include "pal/net_peers.h"
 
 extern s32 D_00167F40[];
 extern s32 D_1B6800[];
@@ -11,14 +11,12 @@ extern void func_01EBDE60(void);
 extern void func_01EBDE78(void);
 extern void func_01EBDED0(void);
 extern void func_01EBDEF0(void);
-extern void func_01EBDF10(void);
 extern void func_01EBE028(void);
 extern void func_01EBE0F0(void);
 extern void func_01EBE188(void);
 extern void func_01EBE1B8(void);
 extern void func_01EBE220(void);
 extern void func_01EBE248(void);
-extern void func_01EBE4D8(void);
 extern void func_01EBE608(void);
 extern void func_01EBE618(void);
 extern void func_01EBE908(void);

@@ -1,15 +1,13 @@
 /* cflags: @ee296 -O2 -G0 */
-#include "common.h"
+#include "net_transfer_record.h"
 
 typedef struct { char _p0[0xC]; s32 fC; s32 f10; } Node;
-typedef struct { char _p0[0x404]; s32 f404; } Sess;
-extern Sess *D_001B7390;
 extern Node *func_01EC98E8(s32);
 extern s32 func_01EC9DD0(s32);
 extern s32 func_01EC9858(s32);
 extern void func_01EC9CB0(s32);
 s32 func_01EC9E90(s32 id) {
-    Sess *s = D_001B7390;
+    NetGroupIndexContext *s = D_001B7258.f138;
     Node *n;
     if (s == 0) {
         return 8;

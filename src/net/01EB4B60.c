@@ -1,5 +1,5 @@
 /* cflags: @ee296 -O2 -G0 */
-#include "common.h"
+#include "net_configured_address.h"
 
 extern s32 D_1B6700[];
 extern s32 D_00167F34[];
@@ -7,10 +7,8 @@ extern void func_01EB4E98(void);
 extern void func_01EB4F80(void);
 extern void func_01EB4FF0(void);
 extern void func_01EB4E10(void);
-extern void func_01EB4E40(void);
 extern void func_01EB4E68(void);
 extern void func_01EB4DB0(void);
-extern void func_01EB4DD0(void);
 extern void func_01EB4DE8(void);
 extern void func_01EB5018(void);
 extern void func_01EB5398(void);
@@ -23,7 +21,6 @@ extern void func_01EB5758(void);
 extern void func_01EB5810(void);
 extern void func_01EB58E8(void);
 extern void func_01EB59A0(void);
-extern void func_01EB5A28(void);
 extern void func_01EB5A58(void);
 extern void func_01EB5A88(void);
 extern void func_01EB5B08(void);

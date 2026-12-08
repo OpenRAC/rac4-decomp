@@ -1,5 +1,5 @@
 /* cflags: @ee32-040921 -O2 -G0 */
-#include "common.h"
+#include "net_session.h"
 
 extern s32 *D_00169548;
 extern u32 D_00169544;

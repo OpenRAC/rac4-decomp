@@ -6,7 +6,10 @@
  * One branch uses a different likely form and final dispatcher argument setup is scheduled differently.
  * For the stable type values 0x12 and 0x2D, 01ED5720 copies the entire matching buffer. 01ED5638 copies the final 0x30 bytes within the same buffer.
  *
- * Reproduce from the clone root after copying this file:
+ * The request types name both complete buffers and the final 0x30-byte writes.
+ * See func_01ED5778.md for the placement, lifetime, and caller proof.
+ *
+ * Reproduce from the clone root:
  * python tools/check_func.py --version pal func_01ED5778__pal nonmatching/pal/net/func_01ED5778.c --diff
  */
 #include "common.h"
@@ -20,8 +23,14 @@ extern s32 func_01ED5DD0(s32, s32, s32, s32);
 
 s32 func_01ED5778__pal(void)
 {
-    u8 shortRequest[0xC4];
-    u8 longRequest[0xEC];
+    struct {
+        u8 payload[0x94];
+        u8 tail[0x30];
+    } shortRequest;
+    struct {
+        u8 payload[0xBC];
+        u8 tail[0x30];
+    } longRequest;
     s32 type;
     s32 status = 0;
     s32 command;
@@ -39,17 +48,17 @@ s32 func_01ED5778__pal(void)
     if (type != 0x12) {
         if (type != 0x2D)
             goto done;
-        func_01ED5720(shortRequest);
-        func_01ED5638(shortRequest + 0x94);
+        func_01ED5720((u8 *)&shortRequest);
+        func_01ED5638(shortRequest.tail);
         command = 0xF3;
         size = sizeof(shortRequest);
-        request = shortRequest;
+        request = (u8 *)&shortRequest;
     } else {
-        func_01ED5720(longRequest);
-        func_01ED5638(longRequest + 0xBC);
+        func_01ED5720((u8 *)&longRequest);
+        func_01ED5638(longRequest.tail);
         command = 0x1F;
         size = sizeof(longRequest);
-        request = longRequest;
+        request = (u8 *)&longRequest;
     }
     status = func_01ED5DD0(1, command, size, (s32)request);
 done:

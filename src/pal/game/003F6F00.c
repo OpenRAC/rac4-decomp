@@ -1,12 +1,10 @@
 /* cflags: @ee296 -O2 -G0 -fno-strict-aliasing */
-#include "common.h"
+#include "pal/menu_transfer.h"
 
-extern u8 D_003CBD20[];
-extern u8 D_003CBDB0[];
+extern const MenuTransferTableEntry D_003CBD20;
+extern const MenuTransferTableEntry D_003CBDB0;
 extern u8 D_003CA128[];
-u8 *func_003F6470(u8 *, u8 *);
-s32 func_003F6A40(s32 a0, void *a1, u8 *a2, s32 a3, s32 *t0, s32 t1, s32 *t2);
-s32 func_003FF8A0(s32 *);
+s32 func_003FF8A0(const MenuTransferDescriptor **);
 
 static inline void copy8(u8 *dst, u8 *src)
 {
@@ -18,17 +16,20 @@ static inline void copy8(u8 *dst, u8 *src)
 
 static inline void wipe(u8 *dst, s32 n)
 {
-    u8 *p = dst + n - 1;
+    /* The final decrement updates the address without forming a pointer before dst. */
+    u32 address = (u32)(dst + n - 1);
 
-    for (n--; n >= 0; n--)
-        *p-- = 0;
+    for (n--; n >= 0; n--) {
+        *(u8 *)address = 0;
+        --address;
+    }
 }
 
 /* Copies three 8-byte inputs into a stack buffer, XORs two 8-byte keys with D_003CA128, calls func_003F6A40 with
  * the buffer, a table pair and {d, 8}, then zeroes the buffer and returns the worker's result. */
-s32 func_003F6F00(u8 *a, u8 *b, u8 *c, s32 d, s32 *out)
+s32 func_003F6F00(u8 *a, u8 *b, u8 *c, s32 d, Request **out)
 {
-    void *tables[3] = {D_003CBD20, D_003CBDB0, 0};
+    MenuTransferTables tables = {{&D_003CBD20, &D_003CBDB0, 0}};
     u8 buf[24];
     s32 info[2];
     u8 key1[8] = {0x14, 0x90, 0x05, 0x80, 0x4C, 0xFF, 0x73, 0xEC};
@@ -40,7 +41,7 @@ s32 func_003F6F00(u8 *a, u8 *b, u8 *c, s32 d, s32 *out)
     copy8(buf + 16, c);
     info[0] = d;
     info[1] = 8;
-    r = func_003F6A40((s32)buf, tables, func_003F6470(D_003CA128, key1), (s32)func_003F6470(D_003CA128, key2), info, (s32)func_003FF8A0, out);
+    r = func_003F6A40(buf, tables.entries, func_003F6470(D_003CA128, key1), (s32)func_003F6470(D_003CA128, key2), info, func_003FF8A0, out);
     wipe(buf, 24);
     return r;
 }

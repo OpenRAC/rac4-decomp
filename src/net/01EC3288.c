@@ -1,5 +1,5 @@
 /* cflags: @ee32-040921 -O2 -G0 -fno-schedule-insns */
-#include "common.h"
+#include "net_session.h"
 
 extern s32 D_1B69D8[];
 extern s32 D_00167F2C[];
@@ -10,7 +10,6 @@ extern s32 D_01EC3D50[];
 extern s32 D_01EC3FF8[];
 extern s32 D_01EC83F8[];
 
-extern void func_01EC36A8();
 extern void func_01EC34B8();
 extern void func_01EC34C8();
 extern void func_01EC34D8();
@@ -21,13 +20,11 @@ extern void func_01EC3828();
 extern void func_01EC38D0();
 extern void func_01EC3D98();
 extern void func_01EC3DE0();
-extern void func_01EC3E48();
 extern void func_01EC3F58();
 extern void func_01EC40C8();
 extern void func_01EC4150();
 extern void func_01EC41E8();
 extern void func_01EC4250();
-extern void func_01EC4290();
 extern void func_01EC7A98();
 extern void func_01EC7B30();
 extern void func_01EC7BD0();

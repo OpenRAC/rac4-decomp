@@ -1,10 +1,9 @@
 /* cflags: @ee32-040921 -O2 -G8 */
-#include "common.h"
+#include "net_session.h"
 
 extern s32 func_01EA9828(u8 *arg0, s32 arg1);
 extern s32 func_01EC3460();
 extern s32 func_01EC3498();
-extern s32 func_01EC5280();
 extern s32 func_01EC5618(s32, s32, s32, void *, s32, s32);
 
 /* Sends a packet carrying arg2 and the low 16 bits of arg1 through the object found by func_01EC5280; returns the send result, 2 without an object, or func_01EC3460's failure. */

@@ -1,4 +1,4 @@
-#include "common.h"
+#include "weapon_scale.h"
 
 typedef struct {
     char pad[0x7C];
@@ -9,11 +9,6 @@ typedef struct {
     char pad[0x26E4];
     s32 h;
 } Type2;
-typedef struct {
-    s32 a;
-    s32 b;
-    s32 c;
-} Type3;
 extern Type1 D_00308108[];
 extern s32 D_00221650;
 extern s32 D_0021EDD4;
@@ -25,7 +20,6 @@ extern Type2 *func_00510BE8(s32 arg0);
 extern s32 func_00547D58(s32 arg0, s32 arg1);
 extern s32 func_00548078(s32 arg0, s32 arg1);
 extern f32 func_00548280(s32 arg0, s32 arg1);
-extern Type3 *func_00548D68(s32 arg0, s32 arg1);
 
 void func_004A8F68(void)
 {
@@ -40,7 +34,7 @@ void func_004A8F68(void)
     if (D_0021EDD4 == 1) {
         a = func_00547D58(obj->h, id);
         b = func_00548078(obj->h, id);
-        v = (f32)b / (f32)func_00548D68(id, a)->c;
+        v = (f32)b / (f32)func_00548D68(id, a)->limit;
     } else {
         v = func_00548280(obj->h, id);
     }

@@ -1,5 +1,5 @@
 /* cflags: -mno-split-addresses */
-#include "common.h"
+#include "ui_object.h"
 
 s32 func_0049C620(s32, s32);
 s32 func_0049D430(s32, s32);
@@ -8,7 +8,6 @@ s32 func_0049F040(s32, s32);
 s32 func_004A0220(s32, s32);
 s32 func_00505B20();
 s32 func_00505B70(s32, s32);
-extern void func_00506B70(u32);
 
 void func_004A05F0(void) {
     s32 temp_s0;
