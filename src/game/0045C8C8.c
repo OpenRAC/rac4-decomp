@@ -1,7 +1,7 @@
 #include "common.h"
 
-void func_0045C768();                                  /* extern */
+extern void func_0045C768(char *);
 
-void func_0045C8C8(void) {
-    func_0045C768();
+void func_0045C8C8(char *p) {
+    func_0045C768(p);
 }

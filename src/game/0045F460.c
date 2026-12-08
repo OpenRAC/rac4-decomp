@@ -2,13 +2,13 @@
 /* cflags: @ee29 -O2 -G8 */
 #include "common.h"
 
-s32 func_0012CB20();
+extern s32 func_0012CB20(void *);
 s32 func_0045F410(s32);
 
-s32 func_0045F460(void) {
+s32 func_0045F460(void *arg0) {
     s32 temp_v0;
 
-    temp_v0 = func_0012CB20();
+    temp_v0 = func_0012CB20(arg0);
     if (temp_v0 < 0) {
         return 0;
     }
