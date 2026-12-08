@@ -1,0 +1,78 @@
+{
+  "ee29-pairs": {
+    "instruction_count": 15,
+    "mnemonic_counts": {
+      "pextlw": 0,
+      "pcpyld": 0,
+      "sq": 1
+    }
+  },
+  "ee29-shift": {
+    "diagnostic": "unsupported wide integer operation"
+  },
+  "ee29-words": {
+    "instruction_count": 9,
+    "mnemonic_counts": {
+      "pextlw": 0,
+      "pcpyld": 0,
+      "sq": 1
+    }
+  },
+  "ee296-pairs": {
+    "instruction_count": 15,
+    "mnemonic_counts": {
+      "pextlw": 0,
+      "pcpyld": 0,
+      "sq": 1
+    }
+  },
+  "ee296-shift": {
+    "diagnostic": "unsupported wide integer operation"
+  },
+  "ee296-words": {
+    "instruction_count": 9,
+    "mnemonic_counts": {
+      "pextlw": 0,
+      "pcpyld": 0,
+      "sq": 1
+    }
+  },
+  "ee32-pairs": {
+    "instruction_count": 19,
+    "mnemonic_counts": {
+      "pextlw": 0,
+      "pcpyld": 0,
+      "sq": 1
+    }
+  },
+  "ee32-shift": {
+    "diagnostic": "unsupported wide integer operation"
+  },
+  "ee32-words": {
+    "instruction_count": 9,
+    "mnemonic_counts": {
+      "pextlw": 0,
+      "pcpyld": 0,
+      "sq": 1
+    }
+  },
+  "sn-pairs": {
+    "instruction_count": 15,
+    "mnemonic_counts": {
+      "pextlw": 0,
+      "pcpyld": 0,
+      "sq": 1
+    }
+  },
+  "sn-shift": {
+    "diagnostic": "unsupported wide integer operation"
+  },
+  "sn-words": {
+    "instruction_count": 9,
+    "mnemonic_counts": {
+      "pextlw": 0,
+      "pcpyld": 0,
+      "sq": 1
+    }
+  }
+}

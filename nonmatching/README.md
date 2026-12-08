@@ -1210,7 +1210,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01E9AB50__pal`](pal/net/func_01E9AB50.c) | pal/net | 348 | SIZE ours 340 / disc 348. See the archived bounds and ABI notes. |
 | [`func_01EA37F0__pal`](pal/net/func_01EA37F0.c) | pal/net | 372 | BYTES 48/372 (27 words differ). See the archived bounds and ABI notes. |
 | [`func_01EA4F68__pal`](pal/net/func_01EA4F68.c) | pal/net | 340 | BYTES 128/340 (49 words differ). See the archived bounds and ABI notes. |
-| [`func_01EAD158`](pal/net/func_01EAD158.c) | pal/net | 508 | BYTES 3/508 (2 words differ). See the archived bounds and ABI notes. |
+| [`func_01EAD158`](pal/net/func_01EAD158.c) | pal/net | 508 | SIZE ours 532 / disc 508. Zero-exponent handling retained. |
 | [`func_01EAD368`](pal/net/func_01EAD368.c) | pal/net | 620 | BYTES 128/620 (65 words differ). See the archived bounds and ABI notes. |
 | [`func_01EB5C40__pal`](pal/net/func_01EB5C40.c) | pal/net | 332 | SIZE ours 336 / disc 332. See the archived bounds and ABI notes. |
 | [`func_01EB7300`](pal/net/func_01EB7300.c) | pal/net | 608 | BYTES 4/608 (1 words differ). See the archived bounds and ABI notes. |
@@ -1243,3 +1243,19 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004D0978__pal`](pal/shared/func_004D0978.c) | pal/shared | 336 | SIZE ours 328 / disc 336. See the archived bounds and ABI notes. |
 | [`func_00546CC0`](pal/shared/func_00546CC0.c) | pal/shared | 572 | SIZE ours 588 / disc 572. See the archived bounds and ABI notes. |
 | [`func_L01_003ECAA8`](pal/shared/func_L01_003ECAA8.c) | pal/shared | 364 | BYTES 248/364 (76 words differ). See the archived bounds and ABI notes. |
+| [`func_004A0928`](pal/game/func_004A0928.c) | pal/game | 1104 | BYTES 117/1104 (59 words differ). |
+| [`func_01EDEB80`](pal/net/func_01EDEB80.c) | pal/net | 824 | BYTES 59/824 (29 words differ). |
+| [`func_01EE0648`](pal/net/func_01EE0648.c) | pal/net | 820 | BYTES 128/820 (64 words differ). |
+| [`func_01EB6B80`](pal/net/func_01EB6B80.c) | pal/net | 1004 | SIZE ours 1024 / disc 1004. |
+| [`func_01ED3320`](pal/net/func_01ED3320.c) | pal/net | 848 | SIZE ours 836 / disc 848. |
+| [`func_01ED0678`](pal/net/func_01ED0678.c) | pal/net | 824 | SIZE ours 676 / disc 824. |
+| [`func_01EC0628`](pal/net/func_01EC0628.md) | pal/net | 1104 | Blocked on initialized receive storage and record extents. |
+| [`func_01EC0A78`](pal/net/func_01EC0A78.md) | pal/net | 832 | Guarded investigation draft SIZE 804/832. Receive extent and callee ABI unresolved. |
+| [`func_01F02C18`](pal/net/func_01F02C18.c) | pal/net | 920 | SIZE ours 916 / disc 920. |
+| [`func_L00_0059FAC8`](pal/shared/func_L00_0059FAC8.md) | pal/shared | 832 | Unsupported MMI. Zero compilation variants. |
+| [`func_L00_005D4B40`](pal/shared/func_L00_005D4B40.md) | pal/shared | 908 | Unsupported MMI. Zero compilation variants. |
+| [`func_L14_003E97A0`](pal/l14_ghost_station/func_L14_003E97A0.md) | pal/l14_ghost_station | 876 | Unsupported MMI. Zero compilation variants. |
+| [`func_L41_00448370`](pal/l41_battledome_tower/func_L41_00448370.md) | pal/l41_battledome_tower | 1196 | Unsupported MMI. Zero compilation variants. |
+| [`func_L00_00719978`](pal/l00_multiplayer_menu/func_L00_00719978.c) | pal/l00_multiplayer_menu | 1160 | BYTES 2/1160 (2 words differ). Follow-up tied the retained draft. |
+| [`func_L00_0076A638`](pal/l00_multiplayer_menu/func_L00_0076A638.md) | pal/l00_multiplayer_menu | 1048 | Typed investigation draft BYTES 614/1048. Nullable payload and callee ABI unresolved. |
+| [`func_01EA1028`](pal/net/func_01EA1028.md) | pal/net | 460 | Raw MATCH. Bitmap capacity precondition unproved. |
