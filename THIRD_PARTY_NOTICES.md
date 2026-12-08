@@ -66,6 +66,174 @@ Its `md5_process`, `md5_update` and `md5_finish` are written here in that file's
 checked against this game's code; each file says so in its comment. Code under GPL-2.0-or-later is
 used here under this repository's GPL-3.0.
 
+## SSLeay / OpenSSL algorithm references (`src/overlays/l00_multiplayer_menu/`, `src/pal/overlays/l00_multiplayer_menu/`)
+
+The multiplayer menu (level 00) links SSL-C 2.1.0 and its RCOM 1.1.0 crypto
+library. The PAL level program (`00_multiplayer_menu`; the NTSC-U one was not
+available to check) carries version strings such as
+`SSLv3 part of SSL-C 2.1.0 06-Mar-2001` and
+`Big Number part of RCOM 1.1.0 06-Mar-2001`, in the format SSLeay uses for its
+own version strings. Its source paths keep many SSLeay file names
+(`./ssl/../ssl/ssl_sess.c`, `./err/../err/err.c`, `./bn/../bn/bn_lib.c`) next to
+paths of its own (`./pubkey/rsa/../../pubkey/rsa/rsa_pk.c`,
+`./os/lock/../../os/lock/r_lock.c`). Many of its routines can therefore be read
+against the public OpenSSL 0.9.x sources, which descend from SSLeay as well
+(for example `ssl/s3_clnt.c`, `crypto/bn/bn_div.c`, `crypto/err/err.c`).
+
+The level 00 files that name an OpenSSL routine in a comment were reconstructed
+against the retail code with those sources as algorithm references. The NTSC-U
+ones under `src/overlays/l00_multiplayer_menu/` started from rac3-decomp's
+matching C of the same code and say so in their first-line comment (see "Other
+public decompilations" below); the PAL ones under
+`src/pal/overlays/l00_multiplayer_menu/` (from pull request #227) were written
+from the PAL retail code. They are reconstructions, not copies of OpenSSL files.
+
+SSLeay was written by Eric Young (eay@cryptsoft.com), with SSL documentation by
+Tim Hudson (tjh@cryptsoft.com). OpenSSL is developed by the OpenSSL Project.
+This product includes cryptographic software written by Eric Young
+(eay@cryptsoft.com). This product includes software developed by the OpenSSL
+Project for use in the OpenSSL Toolkit (http://www.openssl.org/).
+
+The OpenSSL 0.9.x sources are under the dual OpenSSL and original SSLeay
+licences. The `LICENSE` texts of 0.9.6m, 0.9.7m and 0.9.8zh are identical except
+for the years of the OpenSSL Project's copyright line. The text below is
+reproduced from
+[`LICENSE`](https://github.com/openssl/openssl/blob/OpenSSL_0_9_6m/LICENSE) at
+tag `OpenSSL_0_9_6m` (commit `8ccf402239a07d23ab308c9dc11bfbe59bad3e65`,
+trailing spaces removed), the last release of the 0.9.6 series, which was the
+current OpenSSL series when SSL-C 2.1.0 was dated (06-Mar-2001). These notices
+are preserved as those licences ask. They do not license the game's SSL-C and
+RCOM code, and they do not put the decompiled game or SDK code in this
+repository under the OpenSSL or SSLeay licences.
+
+```
+  LICENSE ISSUES
+  ==============
+
+  The OpenSSL toolkit stays under a dual license, i.e. both the conditions of
+  the OpenSSL License and the original SSLeay license apply to the toolkit.
+  See below for the actual license texts. Actually both licenses are BSD-style
+  Open Source licenses. In case of any license issues related to OpenSSL
+  please contact openssl-core@openssl.org.
+
+  OpenSSL License
+  ---------------
+
+/* ====================================================================
+ * Copyright (c) 1998-2004 The OpenSSL Project.  All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in
+ *    the documentation and/or other materials provided with the
+ *    distribution.
+ *
+ * 3. All advertising materials mentioning features or use of this
+ *    software must display the following acknowledgment:
+ *    "This product includes software developed by the OpenSSL Project
+ *    for use in the OpenSSL Toolkit. (http://www.openssl.org/)"
+ *
+ * 4. The names "OpenSSL Toolkit" and "OpenSSL Project" must not be used to
+ *    endorse or promote products derived from this software without
+ *    prior written permission. For written permission, please contact
+ *    openssl-core@openssl.org.
+ *
+ * 5. Products derived from this software may not be called "OpenSSL"
+ *    nor may "OpenSSL" appear in their names without prior written
+ *    permission of the OpenSSL Project.
+ *
+ * 6. Redistributions of any form whatsoever must retain the following
+ *    acknowledgment:
+ *    "This product includes software developed by the OpenSSL Project
+ *    for use in the OpenSSL Toolkit (http://www.openssl.org/)"
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE OpenSSL PROJECT ``AS IS'' AND ANY
+ * EXPRESSED OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE OpenSSL PROJECT OR
+ * ITS CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+ * NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+ * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ * OF THE POSSIBILITY OF SUCH DAMAGE.
+ * ====================================================================
+ *
+ * This product includes cryptographic software written by Eric Young
+ * (eay@cryptsoft.com).  This product includes software written by Tim
+ * Hudson (tjh@cryptsoft.com).
+ *
+ */
+
+ Original SSLeay License
+ -----------------------
+
+/* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
+ * All rights reserved.
+ *
+ * This package is an SSL implementation written
+ * by Eric Young (eay@cryptsoft.com).
+ * The implementation was written so as to conform with Netscapes SSL.
+ *
+ * This library is free for commercial and non-commercial use as long as
+ * the following conditions are aheared to.  The following conditions
+ * apply to all code found in this distribution, be it the RC4, RSA,
+ * lhash, DES, etc., code; not just the SSL code.  The SSL documentation
+ * included with this distribution is covered by the same copyright terms
+ * except that the holder is Tim Hudson (tjh@cryptsoft.com).
+ *
+ * Copyright remains Eric Young's, and as such any Copyright notices in
+ * the code are not to be removed.
+ * If this package is used in a product, Eric Young should be given attribution
+ * as the author of the parts of the library used.
+ * This can be in the form of a textual message at program startup or
+ * in documentation (online or textual) provided with the package.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1. Redistributions of source code must retain the copyright
+ *    notice, this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ * 3. All advertising materials mentioning features or use of this software
+ *    must display the following acknowledgement:
+ *    "This product includes cryptographic software written by
+ *     Eric Young (eay@cryptsoft.com)"
+ *    The word 'cryptographic' can be left out if the rouines from the library
+ *    being used are not cryptographic related :-).
+ * 4. If you include any Windows specific code (or a derivative thereof) from
+ *    the apps directory (application code) you must include an acknowledgement:
+ *    "This product includes software written by Tim Hudson (tjh@cryptsoft.com)"
+ *
+ * THIS SOFTWARE IS PROVIDED BY ERIC YOUNG ``AS IS'' AND
+ * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ * ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR OR CONTRIBUTORS BE LIABLE
+ * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+ * OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+ * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+ * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ *
+ * The licence and distribution terms for any publically available version or
+ * derivative of this code cannot be changed.  i.e. this code cannot simply be
+ * copied and put under another distribution licence
+ * [including the GNU Public Licence.]
+ */
+```
+
 ## Other public decompilations (`src/core/`, `src/net/`, `src/game/`)
 
 The C of 183 functions started from the matching C of the equivalent functions in
