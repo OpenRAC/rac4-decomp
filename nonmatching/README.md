@@ -540,7 +540,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_0048B4E8`](pal/game/func_0048B4E8.c) | pal/game | 532 | SIZE ours 516 / disc 532 |
 | [`func_0048B778`](pal/game/func_0048B778.c) | pal/game | 500 | SIZE ours 460 / disc 500 |
 | [`func_00494088`](pal/game/func_00494088.c) | pal/game | 288 | BYTES 4/288 (2 words differ) Differing instruction offsets include 0xE0, 0xE4. |
-| [`func_004A7648`](pal/game/func_004A7648.c) | pal/game | 464 | BYTES 6/464 (6 words differ) Differing instruction offsets include 0x58, 0x5C, 0x68, 0x6C and later offsets. |
 | [`func_004A9B40`](pal/game/func_004A9B40.c) | pal/game | 172 | SIZE 192/172. The compiler emits comparisons and moves for the two clamps in place of max.s and min.s. |
 | [`func_004A9E60`](pal/game/func_004A9E60.c) | pal/game | 428 | BYTES 28/428 (10 words differ) Differing instruction offsets include 0x68, 0x6C, 0x70, 0x98 and later offsets. |
 | [`func_004ABDF8`](pal/game/func_004ABDF8.c) | pal/game | 164 | BYTES 21/164. Eleven words differ. Retail also copies the row address to two argument registers and rebuilds the first argument. |
@@ -548,12 +547,10 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004B34D8`](pal/game/func_004B34D8.c) | pal/game | 220 | BYTES 38/220 (16 words differ). Uses the shared flow layout and the actual menu label group. Float and prologue scheduling differ. |
 | [`func_004B74C8`](pal/game/func_004B74C8.c) | pal/game | 356 | BYTES 26/356 (12 words differ) Differing instruction offsets include 0x24, 0x2C, 0x44, 0x48 and later offsets. |
 | [`func_004B9818`](pal/game/func_004B9818.c) | pal/game | 184 | SIZE 168/184. Retail recomputes the row address from its base and scaled index, with a larger save frame. |
-| [`func_004BB638`](pal/game/func_004BB638.c) | pal/game | 100 | BYTES 1/100. At +0x44, the sources of the address addition are reversed. Three follow-up forms emitted the same word. |
 | [`func_004BFCC8`](pal/game/func_004BFCC8.c) | pal/game | 136 | SIZE ours 128 / disc 136 |
 | [`func_004C0318`](pal/game/func_004C0318.c) | pal/game | 360 | BYTES 38/360 (14 words differ). Updated PAL state and flags. Setup of the list scan differs. |
 | [`func_004C0480`](pal/game/func_004C0480.c) | pal/game | 188 | BYTES 3/188 (3 words differ) Differing instruction offsets include 0x44, 0x58, 0x64. |
 | [`func_004C0540`](pal/game/func_004C0540.c) | pal/game | 188 | BYTES 3/188 (3 words differ) Differing instruction offsets include 0x44, 0x58, 0x64. |
-| [`func_004C3F68`](pal/game/func_004C3F68.c) | pal/game | 104 | BYTES 2/104. At +0x30, the sources of the address addition are reversed. Moving the result to a new local also changed its destination register. |
 | [`func_004C3FD0`](pal/game/func_004C3FD0.c) | pal/game | 168 | BYTES 2/168. One addition swaps the two source registers. The remaining words match. |
 | [`func_004C7BF8`](pal/game/func_004C7BF8.c) | pal/game | 752 | BYTES 7/752 (3 words differ). ID-table address construction and first call delay slot differ. |
 | [`func_004C9988`](pal/game/func_004C9988.c) | pal/game | 272 | SIZE 264/272. The compiler eliminates the second blez and its delay-slot instruction. |
@@ -818,8 +815,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EF4E64`](pal/net/func_01EF4E64.c) | pal/net | 76 | BYTES 4/76 (2 words differ). Initializes the two dispatch pointers and state. The epilogue restores s0 and ra in the opposite order. |
 | [`func_01EF5938`](pal/net/func_01EF5938.c) | pal/net | 116 | BYTES 16/116 (11 word differs). Copies the label and initializes the record. Constant registers and independent store scheduling differ. |
 | [`func_01EF73F0`](pal/net/func_01EF73F0.c) | pal/net | 156 | BYTES 10/156 (6 words differ). Copies a record template and initializes the defaults. Four clears are scheduled after the marker and color stores. |
-| [`func_01EFEF40`](pal/net/func_01EFEF40.c) | pal/net | 132 | BYTES 10/132 (4 words differ). Appends to the list at +0x66E8 with a 64-item limit. The compiled path restores ra before updating the count and restores the other registers afterward. |
-| [`func_01EFF048`](pal/net/func_01EFF048.c) | pal/net | 132 | BYTES 10/132 (4 words differ). Appends to the list at +0x68E8 with a 64-item limit. The compiled path restores ra before updating the count and restores the other registers afterward. |
 | [`func_01F06034`](pal/net/func_01F06034.c) | pal/net | 192 | BYTES 50/192 (21 word differs). Compacts the list and clears the old count slot. The branch and loop scheduling differ. Improves the prior 74/192 result. |
 | [`func_L00_00596E68`](pal/shared/func_L00_00596E68.c) | pal/shared | 140 | BYTES 6/140 (2 words differ) Differing instruction offsets include 0x4C, 0x50. |
 | [`func_L00_00598D18`](pal/shared/func_L00_00598D18.c) | pal/shared | 228 | BYTES 37/228 (16 words differ) Differing instruction offsets include 0x58, 0x5C, 0x64, 0x6C and later offsets. |

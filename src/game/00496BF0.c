@@ -1,8 +1,9 @@
 /* cflags: -mno-split-addresses */
-#include "common.h"
+#include "game_mode_queries.h"
 
-s32 func_00498100();
+extern u8 func_00498100(s32 player);
 
-void func_00496BF0(void) {
-    func_00498100();
+u8 func_00496BF0(s32 player)
+{
+    return func_00498100(player);
 }

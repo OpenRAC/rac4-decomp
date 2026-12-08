@@ -1,16 +1,17 @@
-#include "common.h"
+#include "game_mode_queries.h"
 
-extern void *func_00510BE8();
+extern void *func_00510BE8(s32 player);
 
-// Returns the word at offset 0x2674 of the object from func_00510BE8, or the word at 0x268C when that is zero.
-s32 func_00498120(void) {
-    s32 var_v0;
-    u8 *temp_v0;
+/* Returns the mode word of the selected player, with a fallback when it is zero. */
+s32 func_00498120(s32 player)
+{
+    s32 mode;
+    u8 *record;
 
-    temp_v0 = func_00510BE8();
-    var_v0 = *(s32 *)(temp_v0 + 0x2674);
-    if (var_v0 == 0) {
-        var_v0 = *(s32 *)(temp_v0 + 0x268C);
+    record = func_00510BE8(player);
+    mode = *(s32 *)(record + 0x2674);
+    if (mode == 0) {
+        mode = *(s32 *)(record + 0x268C);
     }
-    return var_v0;
+    return mode;
 }

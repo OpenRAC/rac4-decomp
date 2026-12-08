@@ -1,8 +1,7 @@
 /* cflags: @ee296 -O2 -G0 */
-#include "common.h"
+#include "net_transfer_record.h"
 
 /* Fills the handler table at D_1B7258 with function addresses, publishes it through D_00167F38 and clears its counters. */
-extern u8 *D_00167F38;
 extern u8 D_1B7258[];
 extern s32 func_01ECC958(void *arg0, s32 arg1);
 extern s32 func_01ECC7E0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -22,7 +21,6 @@ extern void func_01EC9A08();
 extern void func_01EC9CB0();
 extern void func_01EC9BA0();
 extern void func_01ECF028();
-extern void func_01EC9B08();
 extern void func_01EC8EA8();
 extern void func_01EC8E58();
 extern void func_01EC8F68();
@@ -56,7 +54,6 @@ extern void func_01ECDCD8();
 extern void func_01ECE678();
 extern void func_01ECE8F8();
 extern void func_01ECEA28();
-extern void func_01ECEB10();
 extern void func_01ECEEC8();
 extern void func_01ECEF80();
 extern void func_01EC90E0();

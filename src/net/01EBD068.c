@@ -1,16 +1,13 @@
 /* cflags: @ee296 -O2 -G0 -falign-loops=1 -falign-jumps=1 */
-#include "common.h"
+#include "pal/net_peers.h"
 
-typedef struct { void *p; s32 n; } Iov;
-typedef struct { Iov v[8]; s32 total; s32 count; } IovList;
 typedef struct { u8 pad[0x20]; u16 f20; u16 f22; } Hdr;
 extern s32 func_01EB9990(void *a0, u16 key, void *buf);
-extern s32 func_01EBAE58(void *c, void *it, u16 key, s32 d);
 
 /* Releases the bitmap entries of record arg1 in arg0, calling func_01EBAE58 for each one in use. */
 s32 func_01EBD068(void *arg0, u16 arg1, u32 arg2) {
     Hdr h;
-    IovList l;
+    PalNetSpans l;
     u8 *rec;
     u32 *p;
     u32 key;
@@ -33,9 +30,9 @@ s32 func_01EBD068(void *arg0, u16 arg1, u32 arg2) {
         return ret;
     }
     l.count = 0;
-    l.v[l.count].p = &h;
+    l.v[l.count].data = &h;
     l.total = 0;
-    l.v[l.count].n = sizeof(h);
+    l.v[l.count].size = sizeof(h);
     l.total += sizeof(h);
     l.count++;
     s4 = 1;
@@ -55,7 +52,7 @@ s32 func_01EBD068(void *arg0, u16 arg1, u32 arg2) {
                     } else {
                         other = (u8 *)((((idx << 2) + idx) << 4) + *(u32 *)((u8 *)arg0 + 0x184));
                         h.f20 = *(u16 *)(other + 0x34);
-                        func_01EBAE58(arg0, other, 0xF000, (s32)&l);
+                        func_01EBAE58(arg0, (PalNetPeer *)other, 0xF000, &l);
                         (*(u32 **)(rec + 0x4C))[s4] &= ~bit;
                         (*(u32 **)(rec + 0x4C))[0] -= 1;
                     }
@@ -72,7 +69,7 @@ s32 func_01EBD068(void *arg0, u16 arg1, u32 arg2) {
         other = (u8 *)((((idx << 2) + idx) << 4) + *(u32 *)((u8 *)arg0 + 0x184));
         bit = 1 << sp88;
         h.f20 = *(u16 *)(other + 0x34);
-        func_01EBAE58(arg0, other, 0xF000, (s32)&l);
+        func_01EBAE58(arg0, (PalNetPeer *)other, 0xF000, &l);
         p = *(u32 **)(rec + 0x4C);
         p[sp84] &= ~bit;
         p[0] -= 1;
