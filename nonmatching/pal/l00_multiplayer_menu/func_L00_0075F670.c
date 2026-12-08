@@ -1,5 +1,10 @@
-/* PAL SCES_532.85 near miss.
- * SIZE 308/316. Two register moves are folded away, and the object and context use exchanged saved registers. The predicate resolves to func_L00_0071DD50.
+/* PAL SCES_532.85 near draft.
+ * SIZE ours 308 / disc 316.
+ * Uses the mask-state header's canonical D_L00_0021E070 spelling to restore compilation. The
+ * previous size verdict remains and the compiler still folds two retail moves. The dialog
+ * predicate targets PAL 0x0071DD50. Verify the shared dialog and menu context interfaces
+ * before exact adoption.
+ * Relocation bindings and private interfaces still require independent verification.
  * Reproduce: python3 tools/check_func.py --version pal func_L00_0075F670 nonmatching/pal/l00_multiplayer_menu/func_L00_0075F670.c --diff
  */
 #include "pal/dialog_71d890.h"
@@ -24,7 +29,7 @@ void func_L00_0075F670(u8 *obj) {
     s32 second;
     s32 accepted;
 
-    state = D_0021E070;
+    state = D_L00_0021E070;
     context = D_00220DD4;
     object = obj;
     if (state != NULL && state[0x10E] >= 7) {
@@ -57,7 +62,8 @@ void func_L00_0075F670(u8 *obj) {
     second = 0x1643;
 show:
     accepted = func_L00_0071D890(context, (s32)first, (s32)func_0045E850(second), 3, func_L00_0071DD50, 0, 0.6f, 0);
-    if (accepted == 1) {
+    switch (accepted) {
+    case 1:
         func_L00_007609A0(object, 0);
     }
 }
