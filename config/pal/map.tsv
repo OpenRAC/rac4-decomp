@@ -13157,3 +13157,6 @@ func_004A7648	src/pal/game/004A7648.c	match	func_004A7648	main:.text:004A7648:46
 func_004BB638	src/pal/game/004BB638.c	match	func_004BB638	main:.text:004BB638:100	100.00
 func_01EFEF40__pal	src/pal/net/01EFEDC8.c	match	func_01EFEF40	main:net.text:01EFEF40:132	100.00
 func_01EFF048__pal	src/pal/net/01EFEDC8.c	match	func_01EFF048	main:net.text:01EFF048:132	100.00
+func_01EBCB40__pal	src/pal/net/01EBCB40.c	match	func_01EBCB40	main:net.text:01EBCB40:224	100.00
+func_01EE73DC__pal	src/pal/net/01EE73DC.c	match	func_01EE73DC	main:net.text:01EE73DC:276	100.00
+func_01EE99A0__pal	src/pal/net/01EE99A0.c	match	func_01EE99A0	main:net.text:01EE99A0:208	100.00
