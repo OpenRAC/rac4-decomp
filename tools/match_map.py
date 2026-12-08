@@ -77,13 +77,51 @@ def read_map(path=None):
             if line.startswith("#") or not line.strip():
                 continue
             n, f, st, pal, places, close = line.rstrip("\n").split("\t")
-            pl = []
-            for p in places.split(",") if places != "-" else []:
-                prog, sec, a, sz = p.split(":")
-                pl.append((prog, sec, int(a, 16), int(sz)))
             out.append({"name": n, "file": f, "status": st, "names": [] if pal == "-" else pal.split(","),
-                        "places": pl, "closeness": float(close)})
+                        "places": parse_places(places), "closeness": float(close)})
     return out
+
+
+def parse_places(text):
+    """[(program, section, address, size)] of a map row's places column ("-": none)."""
+    out = []
+    for p in text.split(",") if text != "-" else []:
+        prog, sec, a, sz = p.split(":")
+        out.append((prog, sec, int(a, 16), int(sz)))
+    return out
+
+
+def format_place(place):
+    return "%s:%s:%08X:%d" % tuple(place)
+
+
+class Extents:
+    """The extents C proves on the selected disc: [start, end) spans per (program, section)."""
+
+    def __init__(self, places):
+        spans = collections.defaultdict(set)
+        for prog, sec, a, n in places:
+            spans[(prog, sec)].add((a, a + n))
+        self.spans = {key: sorted(v) for key, v in spans.items()}
+        self.starts = {key: [s for s, _ in v] for key, v in self.spans.items()}
+        self.reach = {}          # the furthest end of the spans up to each one
+        for key, v in self.spans.items():
+            furthest, reach = 0, []
+            for _, e in v:
+                furthest = max(furthest, e)
+                reach.append(furthest)
+            self.reach[key] = reach
+
+    def overlaps(self, key, address, size, same=False):
+        """Whether [address, address + SIZE) shares bytes with a proven extent that it is not
+        (SAME: or that it is)."""
+        spans = self.spans.get(key, ())
+        j = bisect.bisect_left(self.starts.get(key, ()), address + size) - 1
+        while j >= 0 and self.reach[key][j] > address:
+            if spans[j][1] > address and (same or spans[j] != (address, address + size)):
+                return True
+            j -= 1
+        return False
 
 
 # --- what src/ and nonmatching/ define (no build needed) -------------------------------
@@ -425,6 +463,28 @@ def native_row(name, source, built, table, shared=()):
             ",".join("%s:%s:%08X:%d" % copy for copy in places), 100.0 if ok else 0.0)
 
 
+FRONTBIN_TEXT = ("frontbin", ".text")
+
+
+def native_frontbin_twins(native, built, disc, claimed):
+    """({name: (key, [frontbin addresses])}, {name: ("text", menu address)}) of the C of
+    src/pal/ that matches in the menu .text: where frontbin's copy of it starts a function of
+    the inventory that no other C proves or overlaps (for resolve(), like the US matches)."""
+    hits, info = {}, {}
+    for name, row in native.items():
+        places = parse_places(row[4]) if row[2] == "match" else []
+        if not places or places[0][:2] != ("main", ".text"):
+            continue
+        code, masks = built[name]
+        found = [a for a in disc.find(FRONTBIN_TEXT, code, masks)
+                 if (*FRONTBIN_TEXT, a) in disc.names
+                 and not claimed.overlaps(FRONTBIN_TEXT, a, len(code), same=True)]
+        if found:
+            hits[name] = (FRONTBIN_TEXT, found)
+            info[name] = ("text", places[0][2])
+    return hits, info
+
+
 def serialize_row(row):
     """The shared on-disk representation of a generated map row."""
     return ("%s\t%s\t%s\t%s\t%s\t%.2f\n" % row).encode("utf-8")
@@ -451,21 +511,33 @@ def write_payload(path, payload, expected=None):
 
 
 def write():
+    import check_func
     import levels
     pal = Disc()
     info = us_info()
     src = source_functions()
     built = compiled()
     new = new_us_names()
+    table = check_func.places()
+    shared = native_shared_places() if levels.V == "pal" else {}
+    # the C this disc's catalogue names is compared at its catalogue place first: a match proves
+    # its function's extent, so on PAL, where US C is searched for rather than named by its
+    # address, the code of other C found inside it (the same tail after PAL's own first
+    # instructions, say) is not another function there
+    native = {name: native_row(name, f, built, table, shared.get(pal_catalogue_name(name), ()))
+              for name, f in src.items() if f.startswith("src/pal/") or (levels.V == "us" and name in new)}
+    claimed = Extents(place for row in native.values() if row[2] == "match" for place in parse_places(row[4]))
+    searched = claimed if levels.V == "pal" else Extents(())
     hits = {}
     for name, f in src.items():
-        if name not in built or f.startswith("src/pal/") or (levels.V == "us" and name in new):
+        if name not in built or name in native:
             continue
         code, masks = built[name]
         seg, us_addr = info.get(name, ("overlay", 0))
         own = [lambda k, a: a == us_addr] if levels.V == "us" else []
         for grp in search_order(name, seg, pal):
-            found = [(k, a) for k in grp for a in pal.find(k, code, masks)]
+            found = [(k, a) for k in grp for a in pal.find(k, code, masks)
+                     if not searched.overlaps(k, a, len(code))]
             # (on the US disc where its name says,) where the inventory starts a function of
             # that size, else where it starts one, else (the cut is wrong) a single find inside one
             for rule in own + [lambda k, a: pal.names.get((k[0], k[1], a), (0, -1))[1] == len(code),
@@ -488,18 +560,24 @@ def write():
     for name, (key, addrs) in hits.items():
         if key == ("main", ".text") and addrs:
             code, masks = built[name]
-            found = pal.find(("frontbin", ".text"), code, masks)
+            found = [a for a in pal.find(FRONTBIN_TEXT, code, masks)
+                     if not claimed.overlaps(FRONTBIN_TEXT, a, len(code), same=True)]
             if found:
-                fb_hits[name] = (("frontbin", ".text"), found)
+                fb_hits[name] = (FRONTBIN_TEXT, found)
                 fb_info[name] = ("text", addrs[0])
+    # and the C of src/pal/ that matches there, so frontbin's copy keeps its proven extent too
+    twins, twin_info = native_frontbin_twins(native, built, pal, claimed)
+    fb_hits.update(twins)
+    fb_info.update(twin_info)
     fb_hits = resolve(fb_hits, fb_info)
     rows = []
-    import check_func
-    table = check_func.places()
-    shared = native_shared_places() if levels.V == "pal" else {}
     for name, f in sorted(src.items()):
-        if f.startswith("src/pal/") or (levels.V == "us" and name in new):
-            rows.append(native_row(name, f, built, table, shared.get(pal_catalogue_name(name), ())))
+        if name in native:
+            row = native[name]
+            if name in fb_hits and fb_hits[name][1]:
+                twin = (*FRONTBIN_TEXT, fb_hits[name][1][0], len(built[name][0]))
+                row = row[:4] + (row[4] + "," + format_place(twin), row[5])
+            rows.append(row)
             continue
         if name not in built:
             rows.append((name, f, "differs", "-", "-", 0.0))
@@ -581,6 +659,7 @@ def update_native(paths, allow_source_moves=False):
     rows = read_map(map_path)
     if len({row["name"] for row in rows}) != len(rows):
         raise ValueError("baseline map contains duplicate function names")
+    previous = {row["name"]: row for row in rows}
     moved = {row["file"] for row in rows
              if row["name"] in chosen and row["file"] != chosen[row["name"]]}
     for old_path in sorted(moved):
@@ -621,7 +700,7 @@ def update_native(paths, allow_source_moves=False):
             row = native_row(name, path, built, table, shared.get(pal_catalogue_name(name), ()))
             if row[2] not in ("match", "other"):
                 raise ValueError("native bytes or object definition differ: %s" % name)
-            replacements[name] = serialize_row(row)
+            replacements[name] = serialize_row(kept_frontbin_twin(row, previous.get(name)))
 
     output = []
     for line in baseline.splitlines(keepends=True):
@@ -636,6 +715,19 @@ def update_native(paths, allow_source_moves=False):
     write_payload(map_path, b"".join(output), expected=baseline)
     print("updated %d native functions in %s (baseline retained)" %
           (len(chosen), os.path.relpath(map_path, ROOT)))
+
+
+def kept_frontbin_twin(row, old):
+    """ROW with the frontbin copy --write linked to OLD, its baseline row, while the match keeps
+    the same place and size (--update-native does not search frontbin)."""
+    places = parse_places(row[4]) if row[2] == "match" else []
+    if not places or old is None or old["status"] != "match" or old["places"][:1] != places[:1]:
+        return row
+    twins = [p for p in old["places"][1:] if p[:2] == FRONTBIN_TEXT and p[3] == places[0][3]
+             and p not in places]
+    if not twins:
+        return row
+    return row[:4] + (",".join(format_place(p) for p in places + twins), row[5])
 
 
 def check():

@@ -89,6 +89,28 @@ class PalNativeRelocationTests(unittest.TestCase):
         self.assertEqual([(m["ours"], m["retail"]) for m in checker.mismatches], [(0x3000, 0x6000)])
         self.assertEqual(checker.places[FUNCTION], (0x1000, "level_01"))
 
+    def test_frontbin_second_link_of_a_menu_function_is_not_audited(self):
+        name = "func_00001000"
+        payload = elf_bytes(
+            [ElfSection(".text", words(0x0C000000))],
+            [ElfSymbol(name, 1, 0, 4), ElfSymbol("func_00003000", 0, 0, 0)],
+            relocations=[(1, [(0, audit_relocs.R_26, 2)])],
+        )
+        menu = ("main", ".text", 0x1000, 4)
+        sections = {"main": [(0x1000, 4, ".text", words(0x0C000C00))],
+                    "frontbin": [(0x0F00, 4, ".text", words(0x0C000BC0))]}
+        for places, checked, mismatched in (
+                ([menu, ("frontbin", ".text", 0x0F00, 4)], 1, 0),
+                ([("frontbin", ".text", 0x0F00, 4)], 1, 1),
+                ([menu, ("level_01", ".text", 0x1000, 4)], 2, 0)):
+            with self.subTest(places=places):
+                row = {"name": name, "places": places}
+                checker = pal.PalChecker([row], catalogue=[], gp=PAL_GP)
+                checker.sections = dict(sections, level_01=sections["main"]).__getitem__
+                checker.check_function(ELFFile(BytesIO(payload)), Path("synthetic.o"), row)
+                self.assertEqual((checker.checked, len(checker.mismatches)), (checked, mismatched))
+                self.assertEqual(checker.places[name], (places[0][2], places[0][0]))
+
     def test_wrong_global_is_reported(self):
         wrong = "D_002214E8"
         payload = elf_bytes(
