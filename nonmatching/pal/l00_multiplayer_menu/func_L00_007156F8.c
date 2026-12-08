@@ -46,3 +46,10 @@ fail:
 done:
     *(s32 *)(obj + 0x14AC) = *(s32 *)(obj + 0x14A8);
 }
+
+/* December 8 PAL follow-up.
+ * SIZE ours 196 / disc 204.
+ * Direct backward-loop guards and nested scans tie the retained 196-byte result. Retail still
+ * copies the flag-table base and uses a likely exit branch with a reload in its delay slot.
+ * The rejected-index path needs a valid initial selection.
+ */

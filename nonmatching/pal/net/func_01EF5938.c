@@ -1,4 +1,23 @@
 /* cflags: @ee296 -Os -G0 -mno-split-addresses */
+/*
+ * December PAL wave update. The existing draft and verdict are retained.
+ *
+ * Best candidate p2.c, BYTES 16/116 (11 words), native PAL main net.text only. The hypothesis
+ * was that using an explicit 64-byte label field, as suggested by the related template
+ * initializer, and ordering its sibling fields by retail offsets would select the same
+ * schedule. The dedicated label leaves the baseline byte result intact. Direct stores in
+ * retail order and reordered chains enlarged the difference.
+ *
+ * At 0x28?0x34, EE-GCC allocates the constants 1, 14 and -256 to different registers. At
+ * 0x3C?0x60 it schedules the clears and repeated color stores in different positions. A source
+ * organization that changes these constant lifetimes and stores together would unblock
+ * matching. Previous attempts have already explored extensive store permutations and profile
+ * variants. The label copy uses func_01EEDCD0 with canonical D_0019C8F0, whose main PAL
+ * address is 0x0019C970.
+ *
+ * Reproduce from the clone root:
+ * python3 tools/check_func.py --version pal func_01EF5938__pal nonmatching/pal/net/func_01EF5938.c --diff
+ */
 /* PAL SCES_532.85 near miss.
  * BYTES 16/116 (11 word differs). Copies the label and initializes the record. Constant registers and
  * independent store scheduling differ.

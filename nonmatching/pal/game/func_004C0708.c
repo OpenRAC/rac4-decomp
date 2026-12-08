@@ -65,3 +65,13 @@ s32 func_004C0708(void)
     }
     return result;
 }
+
+/* December 8 PAL follow-up.
+ * SIZE ours 388 / disc 384.
+ * Moving result initialization and testing a positive mode guard ties the retained body.
+ * Indexed byte offsets reduce the two scans to 368 bytes. Retail keeps the cursor fallback and
+ * multiplies the slot width inside the iteration. The active lists and payloads must be valid
+ * in both accepted modes.
+ */
+
+/* Reproduce: python3 tools/check_func.py --version pal func_004C0708 nonmatching/pal/game/func_004C0708.c --diff */

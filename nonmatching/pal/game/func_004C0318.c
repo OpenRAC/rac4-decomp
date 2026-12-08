@@ -79,3 +79,12 @@ s32 func_004C0318(void)
     }
     return result;
 }
+
+/* December 8 PAL follow-up.
+ * BYTES 39/360 (19 words differ).
+ * The best run reproduced the retained candidate. Outer positive guards produced 352 or 356
+ * bytes and did not recover the shared result epilogue. Verify the two state load positions
+ * and the D_0030B358 mappings before landing.
+ */
+
+/* Reproduce: python3 tools/check_func.py --version pal func_004C0318 nonmatching/pal/game/func_004C0318.c --diff */

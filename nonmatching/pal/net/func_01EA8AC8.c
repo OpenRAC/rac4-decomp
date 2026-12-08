@@ -1,14 +1,12 @@
-/* Not matching yet: PAL WIP; main net.text 0x01EA8AC8, 172B. Not part of the build. */
 /*
- * Same non-NOP words, register choices and normalized actual branch destinations. Differences are
- * NOP positions and consequent branch displacements/offsets only: four mtc1-to-CVT padding NOPs,
- * one mtc1-to-DIV NOP, one compare-gap NOP in emitted text; native has two unreachable
- * conversion-gap NOP words and four DIV spacing NOPs instead. No source graph forcing or padding
- * proposed.
- * No match, masked-score, source-ABI or binding approval is implied.
- * Retained source SHA256: 54af4f9bb4f20fdd8ff660db4f446eb00ca0700b8c3af9976c0b87c38f9d24cc
- * Reproduce when separately authorized: python3 tools/check_func.py --version pal
- *   func_01EA8AC8 nonmatching/pal/net/func_01EA8AC8.c --diff
+ * PAL SCES_532.85 near miss. BYTES 95/172 (30 words differ).
+ *
+ * The arithmetic and normalized branch destinations agree. The default assembler places
+ * padding differently around integer-to-float conversions and divisions. The pinned ee-as
+ * artifact was unavailable. The caller supplies an aligned 12-byte record.
+ *
+ * Reproduce from the clone root:
+ *   python3 tools/check_func.py --version pal func_01EA8AC8 nonmatching/pal/net/func_01EA8AC8.c --diff
  */
 #include "common.h"
 

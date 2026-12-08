@@ -34,3 +34,12 @@ s32 func_L00_00533630(const PalNamedOperation **out, const PalNamedOperation **o
     }
     return 0x217;
 }
+
+/* December 8 PAL follow-up.
+ * SIZE ours 196 / disc 204.
+ * The alternate conditional fold yielded BYTES 121/204 and changed the frame, range test and
+ * compare schedule. The simpler retained size miss is preferred. Prove that the three producer
+ * pointers each terminate within 47 bytes for the 48-byte stack buffer.
+ */
+
+/* Reproduce: python3 tools/check_func.py --version pal func_L00_00533630 nonmatching/pal/l00_multiplayer_menu/func_L00_00533630.c --diff */

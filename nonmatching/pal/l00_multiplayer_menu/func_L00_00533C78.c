@@ -50,3 +50,11 @@ void func_L00_00533C78(u32 key, u32 *baseOffset, s32 *limit, const u32 **entries
     *limit = 0;
     *entries = 0;
 }
+
+/* December 8 PAL follow-up.
+ * SIZE ours 176 / disc 184.
+ * A guarded index loop reached the retail extent at BYTES 66/184, but moved more of the bounds
+ * and output-pointer logic. The simpler retained draft is preferred. The remaining work is the
+ * likely entry branch, output initialization in the delay slot and a verified backing-table
+ * extent.
+ */

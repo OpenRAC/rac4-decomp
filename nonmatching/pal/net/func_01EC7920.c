@@ -1,5 +1,24 @@
 /* cflags: @ee32-040921 -O2 -G0 */
 /*
+ * PAL SCES_532.85 near miss. This file is outside the build.
+ *
+ * Stock verdict: SIZE ours 384 / disc 376.
+ *
+ * The previous PAL draft had the same size verdict and treated the callback table address as a
+ * PAL-native name. This draft uses the corroborated canonical table symbol.
+ *
+ * Best completed candidate p2.c, SIZE 384/376. The adjacent EE296 profile changes compiler
+ * family without closing the eight-byte gap. Explicit flag normalization and remainder
+ * expression also leave the same size, with a different register order. p3 tests keeping one
+ * output cursor from initial fill through header and payload, and uses canonical D_001681A0
+ * per exact 01EC7878's PAL GOT load from 0x00168220. Check the callback's four-argument ABI
+ * across both uses and prove caller size bounds for the 72-byte local record before adopting.
+ * p3.c also produced 384/376, but not identical bytes, with a different temporary ordering.
+ *
+ * Reproduce from the clone root:
+ * python3 tools/check_func.py --version pal func_01EC7920 nonmatching/pal/net/func_01EC7920.c --diff
+ */
+/*
  * PAL near match. SIZE ours 384 / disc 376.
  *
  * Saved-register order and optional metadata handling use different conditions and temporaries.
@@ -74,7 +93,7 @@ typedef struct {
     void (*f78)(u8 *first, u8 *second);
 } ConnectionMethods;
 
-extern ConnectionMethods *D_00168220;
+extern ConnectionMethods *D_001681A0;
 
 extern void *func_0011A370(void *out, const void *in, u32 size);
 extern void *func_0011A518(void *out, s32 value, u32 size);
@@ -89,23 +108,27 @@ s32 func_01EC7920(s32 handle, void *data, s32 length, s32 kind)
 {
     SessionPeer *peer = (SessionPeer *)handle;
     u8 record[0x48];
-    u8 *payload;
+    u8 *payload = record;
     u32 size = length;
     s32 code;
     s32 extra;
     s32 header;
 
-    func_0011A518(record, 0, sizeof(record));
+    func_0011A518(payload, 0, sizeof(record));
     code = func_01EC7878(peer->f08);
-    extra = size != 0 && code != 0;
+    extra = code != 0;
+    if (size == 0)
+        extra = 0;
     if (extra != 0 && peer->f0C != 1)
         return 0xCB31;
 
     kind &= 0x7F;
     header = 3;
-    func_01EA97E0(record, (u8)(extra ? kind | 0x80 : kind));
-    func_01EA9828(record + 1, (u16)size);
-    payload = record + 3;
+    if (extra != 0)
+        kind |= 0x80;
+    func_01EA97E0(payload, (u8)kind);
+    func_01EA9828(payload + 1, (u16)size);
+    payload += 3;
     if (extra != 0) {
         payload += 4;
         header = 7;
@@ -114,13 +137,14 @@ s32 func_01EC7920(s32 handle, void *data, s32 length, s32 kind)
         func_0011A370(payload, data, size);
     if (extra != 0) {
         if ((code & 0xE0000000U) == 0xE0000000U) {
-            u32 rounded = (size + 0x3F) & ~0x3FU;
+            u32 rounded = size + 0x3F;
+            rounded -= rounded & 0x3FU;
             if (size < rounded) {
                 func_0011A518(payload + size, 0, rounded - size);
                 size = rounded;
             }
         }
-        func_01EA9888(payload - 4, D_00168220->f3C(peer->f08 & 0x7FFFFFFF, 0xFFFF, payload, size));
+        func_01EA9888(payload - 4, D_001681A0->f3C(peer->f08 & 0x7FFFFFFF, 0xFFFF, payload, size));
     }
     return func_01EC6F70(handle, (s32)record, header + size, 10000);
 }

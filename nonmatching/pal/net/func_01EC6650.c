@@ -1,5 +1,20 @@
 /* cflags: @ee32-040921 -O2 -G0 */
 /*
+ * December PAL wave update. The existing draft and verdict are retained.
+ *
+ * Best retained candidate nonmatching/pal/net/func_01EC6650.c, BYTES 12/212. The only retail
+ * differences are the ordering of a1, sltu, and a0 at +0x60..+0x68. p1 attempts explicit
+ * cursor advance and changes saved-register assignment (+0x8 onwards), yielding BYTES 68/212.
+ * p2 uses a subtraction range test, yielding BYTES 16/212 with a different guard at
+ * +0x5C..+0x6C. Retain the prior 3/3 relocation proof. The first helper's ABI still needs
+ * repair in 01EA8C68's definition and callback declaration before adopting. A source change
+ * preserving the original limit comparison while postponing a0 would unblock the scheduling
+ * wall.
+ *
+ * Reproduce from the clone root:
+ * python3 tools/check_func.py --version pal func_01EC6650__pal nonmatching/pal/net/func_01EC6650.c --diff
+ */
+/*
  * PAL near match. Stock verdict: BYTES 12/212 (3 words differ).
  * Positional PAL relocation audit: 3/3 references agree in both carriers.
  * The input pointer advances at a different point around +0x60..+0x68.

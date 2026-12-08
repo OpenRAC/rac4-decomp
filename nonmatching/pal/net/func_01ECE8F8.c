@@ -1,5 +1,24 @@
 /* cflags: @ee296 -O2 -G0 -mno-split-addresses */
 /*
+ * PAL SCES_532.85 near miss. This file is outside the build.
+ *
+ * Stock verdict: BYTES 15/300 (7 words differ).
+ *
+ * The previous PAL draft reports BYTES 10/300 and 7/7 positional references in both PAL
+ * carriers. This ABI-corrected draft replaces the incompatible memory-fill declaration.
+ *
+ * Best retained candidate nonmatching/pal/net/func_01ECE8F8.c, BYTES 10/300, prior 7/7
+ * placements. Its memset declaration is obsolete. The best completed ABI-corrected candidate
+ * p1.c gives BYTES 15/300. Using local notice field loads in p2 gives 20/300. Differences
+ * involve v0/v1 for the control pointer and field reads/stores at +0xD4 through +0xF4. Any
+ * future match needs the canonical fill declaration and a registrar whose callback type
+ * accepts the four live arguments and returns a length/status word. The p3.c field assignment
+ * permutation increased the difference to 43/300.
+ *
+ * Reproduce from the clone root:
+ * python3 tools/check_func.py --version pal func_01ECE8F8__pal nonmatching/pal/net/func_01ECE8F8.c --diff
+ */
+/*
  * PAL near match. Stock verdict: BYTES 10/300 (4 words differ).
  * Positional PAL relocation audit: 7/7 references agree in both carriers.
  * The HI/LO temporary at +0xD0/+0xD4 and the group-word and peer-byte load order at
@@ -35,7 +54,7 @@ typedef struct {
 extern s32 func_01EC98E8(u32 arg0);
 extern s32 func_01EC97D0(u32 id);
 extern void func_01EC9BA0(s32 a, s32 id, u32 code);
-extern void func_0011A518(void *, s32, s32);
+extern void *func_0011A518(void *, s32, u32);
 
 s32 func_01ECE8F8__pal(Sess *sess, s32 a1, s32 a2, Msg *msg) {
     Node *n;

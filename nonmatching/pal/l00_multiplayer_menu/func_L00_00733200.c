@@ -71,3 +71,12 @@ void func_L00_00733200(Menu *menu)
         control->methods->setMode(control, menu->enabled ? 0 : 3, 0);
     }
 }
+
+/* December 8 PAL follow-up.
+ * BYTES 12/308 (4 words differ).
+ * No new compilation. Equivalent conditionals and scheduling trials tied on the final virtual
+ * call. Retail kills the mode flag before loading the target and clears the third argument in
+ * the call delay slot. Reconcile the callback signature with the shared PAL widget types.
+ */
+
+/* Reproduce: python3 tools/check_func.py --version pal func_L00_00733200 nonmatching/pal/l00_multiplayer_menu/func_L00_00733200.c --diff */

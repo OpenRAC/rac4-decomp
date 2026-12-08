@@ -84,3 +84,12 @@ s32 func_L41_003E3898(Object *object)
     }
     return result;
 }
+
+/* December 8 PAL follow-up.
+ * BYTES 16/428 (14 words differ).
+ * The conditional signed-count precheck reproduces the retained bytes. The table owner and
+ * count occupy opposite saved registers, and object address addition is commuted. Prove the
+ * two-slot bound for the option rows before reusing the callback view.
+ */
+
+/* Reproduce: python3 tools/check_func.py --version pal func_L41_003E3898 nonmatching/pal/l41_battledome_tower/func_L41_003E3898.c --diff */

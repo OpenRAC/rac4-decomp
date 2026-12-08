@@ -52,3 +52,11 @@ s32 func_L00_00712EB8(s32 status, PalRequest761C88 *request)
     }
     return 2;
 }
+
+/* December 8 PAL follow-up.
+ * SIZE ours 232 / disc 240.
+ * Separating the status guard and rewriting the copy tie the retained result. The gap remains
+ * in two likely exits and separate clear/copy address materialization. A one-byte scratch
+ * declaration is invalid for this copy. Establish capacity, termination and shared parser and
+ * global contracts.
+ */
