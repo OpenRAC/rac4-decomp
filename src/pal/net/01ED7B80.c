@@ -1,5 +1,5 @@
 /* cflags: @ee296 -Os -G0 -mno-split-addresses */
-#include "common.h"
+#include "net_transfer.h"
 
 typedef struct {
     s32 f0;
@@ -32,13 +32,12 @@ extern void *func_0011A518(void *, s32, s32);
 extern void *func_0011A370(void *, void *, s32);
 extern s32 func_0011AB04(char *);
 extern char *func_0011AFC8(char *, char *, s32);
-extern void func_01EA2750(Type2 *);
 
 void func_01ED7B80(Type1 *arg0, char *arg1, char *arg2, s32 arg3, s32 arg4) {
     Type2 info;
 
     func_0011A518(arg0, 0, 0x11C);
-    func_01EA2750(&info);
+    func_01EA2750__pal((u8 *)&info);
     func_0011A370(arg0->f9C, info.fD4, 0x70);
     arg0->f34 = arg4;
     arg0->f0 = 1;

@@ -1,5 +1,5 @@
 /* cflags: @ee296 -O2 -G0 */
-#include "common.h"
+#include "net_transfer.h"
 
 typedef struct {
     s32 unk0;
@@ -34,7 +34,6 @@ extern s32 D_00169CD4[];
 extern s32 D_00169D30[];
 extern s32 func_0011A370(u8 *, u8 *, s32);
 extern s32 func_01E9E360(void *, void *);
-extern void func_01EA2750(void *);
 extern void func_01ED5A90(void);
 extern void func_01ED5B20(s32, s32);
 extern void func_01ED5B58(s32, s32);
@@ -57,7 +56,7 @@ s32 func_01ED5E08(Arg0 *arg0, s32 *arg1, s32 arg2)
         arg1[1] = -0x11;
         return -0x11;
     }
-    func_01EA2750(&sp);
+    func_01EA2750((u8 *)&sp);
     func_0011A370(sp.unk8, (u8 *)arg0, 0x9C);
     sp.unk4 = arg0->unk10C;
     if (arg0->unk110 != 0) {

@@ -1,11 +1,7 @@
 /* cflags: @ee29 -O2 -G0 */
-#include "common.h"
+#include "l00_menu_methods.h"
 
-typedef struct { s32 a; s32 b; s32 c; s32 d; } Entry;
 typedef struct { u8 b[16]; } Raw;
-
-extern Entry D_00476F88[];
-extern s32 D_004A3054[];
 
 /* Inserts a 16-byte entry (four words) at position arg4 of a 32-entry table, shifting the entries above it up. */
 s32 func_L00_0053A060(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {

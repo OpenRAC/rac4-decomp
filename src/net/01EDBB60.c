@@ -1,5 +1,5 @@
 /* cflags: @ee296 -O2 -G0 -falign-jumps=1 */
-#include "common.h"
+#include "net_request.h"
 
 typedef struct Type1 Type1;
 struct Type1 {
@@ -8,7 +8,6 @@ struct Type1 {
 };
 
 s32 func_0011AFC8(void *, void *, s32);
-extern s32 D_00169CE0[];
 extern s32 D_001BC83C[];
 extern s32 (*D_001BCA34)(void *, s32);
 

@@ -1,5 +1,6 @@
 /* cflags: -Os -G8 -mno-split-addresses -mips3 -mcpu=r4000 */
-#include "common.h"
+#include "network_allocator.h"
+#include "network_diagnostic.h"
 
 typedef struct Type1 Type1;
 struct Type1 {
@@ -7,9 +8,8 @@ struct Type1 {
     s32 f84;
 };
 
-s32 func_01F0C090(void *, s32);
 extern Type1 *D_0016E430[];
-extern s32 D_0019C400[];
+extern char D_0019C400[];
 
 s32 func_01EEE13C(void) {
     if (D_0016E430[0] == NULL) {

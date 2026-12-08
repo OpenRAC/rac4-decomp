@@ -1,13 +1,14 @@
 /* cflags: @ee296 -O2 -G0 -falign-jumps=1 -mno-split-addresses */
-#include "common.h"
+#include "core_string.h"
+#include "net_registry.h"
+#include "network_diagnostic.h"
 
-s32 func_0011A8A0(s32, s32);
-s32 func_01F0C090(void *, s32);
-extern s32 D_0019E5C0[];
+extern char D_0019E5C0[];
 
-s32 func_01F09CAC(s32 *arg0, s32 arg1) {
-    if (arg1 == 0) {
+s32 func_01F09CAC(const RegistryEntry *entry, const char *name)
+{
+    if (name == NULL) {
         func_01F0C090(D_0019E5C0, 0x36);
     }
-    return func_0011A8A0(arg1, *arg0) == 0;
+    return func_0011A8A0(name, entry->name) == 0;
 }

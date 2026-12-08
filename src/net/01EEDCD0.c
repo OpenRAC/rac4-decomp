@@ -1,7 +1,7 @@
 /* cflags: @ee296 -Os -G0 -mno-split-addresses */
-#include "common.h"
+#include "network_diagnostic.h"
+#include "network_string.h"
 
-extern void func_01F0C090(char *arg0, s32 arg1);
 extern char D_0019C3A8[];
 
 /* Copies a string into a buffer of at most size bytes; logs when an argument is bad or the copy was cut short. */

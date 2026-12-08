@@ -1,5 +1,5 @@
 /* cflags: @ee296 -O2 -G0 */
-#include "common.h"
+#include "net_request.h"
 
 extern char D_00199AF8[];
 extern s32 func_0011D920(char *, const char *, ...);

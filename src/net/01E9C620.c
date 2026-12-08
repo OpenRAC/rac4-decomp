@@ -1,8 +1,7 @@
 /* cflags: @ee296 -O2 -G0 */
-#include "common.h"
+#include "net_transfer.h"
 
 extern void *func_0011A518(void *,s32,s32);
-extern s32 func_01E9D828(void *,s32,void *);
 /* Prepares and sends a request. */
 void func_01E9C620(s32 a,s32 b,u8 *p)
 {

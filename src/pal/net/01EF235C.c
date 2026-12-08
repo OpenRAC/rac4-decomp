@@ -1,23 +1,16 @@
 /* cflags: @ee296 -Os -G0 -mno-split-addresses -fno-regmove */
 #include "common.h"
 
+#include "network_allocator.h"
 #include "network_diagnostic.h"
 #include "network_string.h"
 
 typedef struct {
-    char *first;
-    char *second;
-} TextPair;
-
-typedef struct {
-    TextPair entries[128];
+    NetworkStringPair entries[128];
     s32 count;
 } TextPairList;
 
 extern char D_0019C5D8[];
-extern char *func_01EEDCD0(char *, char *, u32);
-extern s32 func_01EEE13C(void);
-extern void *func_01EF04A4(s32 allocator, s32 size, s32 alignment, s32 line, char *filename);
 
 /* Allocate and copy the two texts for the next pair. */
 void func_01EF235C(TextPairList *list, char *first, char *second, s32 allocator)
