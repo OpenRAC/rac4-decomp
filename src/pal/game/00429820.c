@@ -10,5 +10,5 @@ void func_00429820(vu0_q *pts, s32 count)
         "vsub.xyz $vf1, $vf1, $vf3\n"
         "vadd.xyz $vf2, $vf2, $vf1\n"
         "sqc2 $vf2, %0\n"
-        : "=m"(pts[count - 1]) : "m"(pts[count - 2]), "m"(pts[count - 3]));
+        : "=m"(pts[count - 1]) : "m"(pts[count - 2]), "m"(pts[count - 3]) : "vf1", "vf2", "vf3");
 }

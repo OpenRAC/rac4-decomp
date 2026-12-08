@@ -15,5 +15,5 @@ void func_L01_00417C48(Type1 *obj)
         "lqc2 $vf2, %2\n"
         "vadd.xyz $vf1, $vf1, $vf2\n"
         "sqc2 $vf1, %0\n"
-        : "=m"(obj->f10) : "r"(obj->f10), "m"(*obj->fAC));
+        : "=m"(obj->f10) : "r"(obj->f10), "m"(*obj->fAC) : "vf1", "vf2");
 }

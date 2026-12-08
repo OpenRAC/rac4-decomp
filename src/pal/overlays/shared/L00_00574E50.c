@@ -11,5 +11,5 @@ void func_L00_00574E50(vu0_q *points, s32 n)
         "vsub.xyz $vf1, $vf1, $vf3\n"
         "vadd.xyz $vf2, $vf2, $vf1\n"
         "sqc2 $vf2, %0\n"
-        : "=m"(points[n - 1]) : "m"(points[n - 2]), "m"(points[n - 3]));
+        : "=m"(points[n - 1]) : "m"(points[n - 2]), "m"(points[n - 3]) : "vf1", "vf2", "vf3");
 }
