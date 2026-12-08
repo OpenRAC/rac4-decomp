@@ -247,7 +247,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EF2A3C`](net/func_01EF2A3C.c) | net | 228 | BYTES 53/228 |
 | [`func_004F2268`](game/func_004F2268.c) | game | 88 | BYTES 21/88 |
 | [`func_01EFAFCC`](net/func_01EFAFCC.c) | net | 204 | BYTES 51/204 |
-| [`func_L00_00554030`](l00_multiplayer_menu/func_L00_00554030.c) | l00_multiplayer_menu | 32 | BYTES 8/32 |
 | [`func_L05_004C2008`](shared/func_L05_004C2008.c) | shared | 40 | BYTES 10/36 |
 | [`func_01ED8338`](net/func_01ED8338.c) | net | 160 | BYTES 45/160 |
 | [`func_L01_0048B600`](shared/func_L01_0048B600.c) | shared | 72 | BYTES 21/72 |

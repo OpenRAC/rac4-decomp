@@ -13078,7 +13078,6 @@ func_L41_004137D0	src/overlays/l41_battledome_tower/L41_004137D0.c	match	func_L4
 func_L41_00413890	src/overlays/l41_battledome_tower/L41_00413890.c	match	func_L41_004143E0	level_41:.text:004143E0:36	100.00
 func_L41_00415B78	src/overlays/shared/L41_00415B78.c	match	func_L41_00416720	level_41:.text:00416720:132	100.00
 func_L41_00417010	src/overlays/l41_battledome_tower/L41_00417010.c	match	func_L41_00417BB8	level_41:.text:00417BB8:92	100.00
-func_L41_00417064	src/overlays/shared/L41_00417064.c	match	func_L00_005A2100	level_41:.text:00441FA0:8	100.00
 func_L41_004174C8	src/overlays/shared/L41_004174C8.c	match	func_L41_00418070	level_41:.text:00418070:92	100.00
 func_L41_00417758	src/overlays/l41_battledome_tower/L41_00417758.c	match	func_L41_00418300	level_41:.text:00418300:36	100.00
 func_L41_00417780	src/overlays/l41_battledome_tower/L41_00417780.c	match	func_L41_00418328	level_41:.text:00418328:68	100.00
@@ -13513,7 +13512,6 @@ func_L00_0053C490	nonmatching/l00_multiplayer_menu/func_L00_0053C490.c	none	-	-	
 func_L00_0053F170	nonmatching/l00_multiplayer_menu/func_L00_0053F170.c	none	-	-	0.00
 func_L00_0053F930	nonmatching/l00_multiplayer_menu/func_L00_0053F930.c	none	-	-	0.00
 func_L00_005472D0	nonmatching/l00_multiplayer_menu/func_L00_005472D0.c	none	-	-	0.00
-func_L00_00554030	nonmatching/l00_multiplayer_menu/func_L00_00554030.c	none	-	-	0.00
 func_L00_00596268	nonmatching/shared/func_L00_00596268.c	near	func_L00_00596E68	level_00:.text:00596E68:140	95.71
 func_L00_005AB468	nonmatching/shared/func_L00_005AB468.c	near	func_004471A8	level_00:.text:005AC450:232	93.10
 func_L00_005C5428	nonmatching/shared/func_L00_005C5428.c	near	func_L00_005C66E8	level_00:.text:005C66E8:128	92.19
