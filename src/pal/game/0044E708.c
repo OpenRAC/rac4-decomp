@@ -1,0 +1,33 @@
+#include "common.h"
+
+typedef int u128 __attribute__((mode(TI)));
+
+typedef struct Owner {
+    u8 pad0[0x2F14];
+    s32 x2F14;
+} Owner;
+
+typedef struct Handler {
+    s32 (*x0)(u128, s32, Owner *);
+} Handler;
+
+extern void *func_0046D428(s32 object_class, s32 selector, s32 unused);
+
+/* Keep the retail gp-relative load. The strong definition is in src/pal/game/004CDA88.c. */
+s32 D_0021EE54 __attribute__((weak)) = 0;
+
+/* Looks up the handler of class 0x2760 (0 if none) and returns its call with arg, owner's +0x2F14 word when D_0021EE54 is 1 (else 0), and owner when pass is nonzero (else 0). */
+s32 func_0044E708(s32 unused, Owner *owner, u128 arg, s32 pass)
+{
+    Handler *h = func_0046D428(0x2760, 0, 4);
+    s32 id;
+
+    if (h == 0) {
+        return 0;
+    }
+    id = D_0021EE54 == 1 ? owner->x2F14 : 0;
+    if (pass != 0) {
+        return h->x0(arg, id, owner);
+    }
+    return h->x0(arg, id, 0);
+}
