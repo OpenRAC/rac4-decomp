@@ -1,0 +1,57 @@
+#include "common.h"
+#include "object_record_lookup.h"
+
+typedef struct {
+    u8 pad[9];
+    u8 f9;
+    s16 fA;
+} Type1;
+
+typedef struct {
+    u8 pad[0xAC];
+    Type1 *fAC;
+} Type2;
+
+typedef struct {
+    s32 (*callback)(f32, f32, f32, u8, s32, Type1 *);
+} Hook;
+
+typedef struct {
+    void (*callback)(void);
+} Hook2;
+
+Type2 *D_L01_00220C20 = 0;
+u8 D_L01_00220C64 = 0;
+extern s32 D_0021DE98;
+
+/* Looks up object class 0x2620 and calls its callback with the record at D_L01_00220C20->fAC; in mode 11 it also toggles D_L01_00220C64 and, when it becomes 1, calls the callback of class 0x26EE. */
+void func_L01_003CEE88(s32 arg0, f32 x, f32 y)
+{
+    Hook *hook;
+    Hook2 *hook2;
+    Type2 *obj;
+    Type1 *inner;
+
+    hook = func_0046D428(0x2620, 0, 8);
+    if (hook == NULL) {
+        return;
+    }
+    obj = D_L01_00220C20;
+    if (obj == NULL) {
+        return;
+    }
+    inner = obj->fAC;
+    hook->callback((f32)inner->fA, x, y, inner->f9, arg0, inner);
+    if (D_0021DE98 != 0xB) {
+        return;
+    }
+    D_L01_00220C64 ^= 1;
+    if (D_L01_00220C64 == 0) {
+        return;
+    }
+    hook2 = func_0046D428(0x26EE, 0, 4);
+    if (hook2 == NULL) {
+        return;
+    }
+    hook2->callback();
+}
