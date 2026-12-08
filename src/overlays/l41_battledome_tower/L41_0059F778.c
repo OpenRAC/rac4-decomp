@@ -1,10 +1,10 @@
 #include "common.h"
 
-extern s32 D_0022328C;
+extern f32 D_0022328C;
 
 extern s32 D_00223290;
 
 void func_L41_0059F778(void) {
-    D_0022328C = 0;
+    D_0022328C = 0.0f;
     D_00223290 = 0;
 }
