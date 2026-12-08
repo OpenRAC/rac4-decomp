@@ -1,7 +1,7 @@
-/* Not matching yet. BYTES 8/68 (4 words differ).
- * Differing instruction offsets include 0x8, 0xC, 0x18, 0x1C.
- * Reproduce with
- * python tools/check_func.py --version pal func_L41_005D1780 nonmatching/pal/l41_battledome_tower/func_L41_005D1780.c --diff
+/* PAL SCES_532.85 near miss.
+ * BYTES 8/68 (4 words differ). The count register and record-base scheduling differ.
+ * The count is read once and the record table uses its existing shared C identity.
+ * Reproduce: python3 tools/check_func.py --version pal func_L41_005D1780 nonmatching/pal/l41_battledome_tower/func_L41_005D1780.c --diff
  */
 #include "common.h"
 
@@ -12,14 +12,14 @@ typedef struct {
 } PlayerRecord;
 
 extern s32 *D_0021DE2C;
-extern PlayerRecord D_L41_00347AA0[];
+extern PlayerRecord D_00347AA0[];
 
 s32 func_L41_005D1780(const PlayerRecord *record)
 {
     s32 i = 0;
-    if (i < *D_0021DE2C) {
-        const PlayerRecord *entry = D_L41_00347AA0;
-        const s32 count = *D_0021DE2C;
+    const s32 count = *D_0021DE2C;
+    if (i < count) {
+        const PlayerRecord *entry = D_00347AA0;
         do {
             if (record == entry)
                 return entry->slot;

@@ -1,8 +1,9 @@
+/* cflags: -fno-schedule-insns */
 #include "object_record_lookup.h"
 
 /* PAL SCES_532.85 near miss.
- * BYTES 42/272. The loop counter, manager pointer and entity cursor rotate among the three saved registers.
- * Reproduce with python3 tools/check_func.py --version pal func_L41_0044D828 nonmatching/pal/l41_battledome_tower/func_L41_0044D828.c --diff
+ * BYTES 40/272 (19 words differ). The key, loop counter and table setup use different registers and scheduling.
+ * Reproduce: python3 tools/check_func.py --version pal func_L41_0044D828 nonmatching/pal/l41_battledome_tower/func_L41_0044D828.c --diff
  */
 typedef struct Manager Manager;
 struct Manager {
