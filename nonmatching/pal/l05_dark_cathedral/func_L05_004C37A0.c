@@ -1,7 +1,7 @@
-/* Not matching yet. BYTES 22/124 (13 words differ).
- * Differing instruction offsets include 0xC, 0x10, 0x14, 0x18 and later offsets.
- * Reproduce with
- * python tools/check_func.py --version pal func_L05_004C37A0 nonmatching/pal/l05_dark_cathedral/func_L05_004C37A0.c --diff
+/* PAL SCES_532.85 near miss.
+ * BYTES 14/124 (6 words differ). Both calls resolve. The L05 data target 00222B18 is independently established from the loader but still absent from data_symbols.tsv. Load order and constant registers differ; the object parameter needs a shared C view.
+ * Reproduce: python3 tools/check_func.py --version pal func_L05_004C37A0
+ * nonmatching/pal/l05_dark_cathedral/func_L05_004C37A0.c --diff
  */
 #include "common.h"
 
@@ -35,9 +35,14 @@ typedef struct {
     u8 pad04[0x2C];
 } MoverEntry;
 
-extern MoverEntry *D_L05_00222B18;
-extern void func_0046C6B0(u8 *moby);
-extern void func_00474368(u8 *moby, s32 state, s32 previous);
+typedef struct {
+    u8 pad00[0x30];
+    MoverEntry entries[0];
+} MoverTable;
+
+extern u8 *D_00222458;
+extern void func_0046BDD0(u8 *moby);
+extern void func_00473A88(u8 *moby, u8 state, s32 previous);
 
 void func_L05_004C37A0(u8 *moby)
 {
@@ -49,10 +54,10 @@ void func_L05_004C37A0(u8 *moby)
     state->initialZ = z;
     state->direction = 1;
     state->progress = 0.0f;
-    if (index == -1 || D_L05_00222B18[index + 1].f02 <= 0) {
-        func_0046C6B0(moby);
+    if (index == -1 || ((MoverTable *)D_00222458)->entries[index].f02 <= 0) {
+        func_0046BDD0(moby);
     } else {
         state->timer = 0;
-        func_00474368(moby, 1, -1);
+        func_00473A88(moby, 1, -1);
     }
 }
