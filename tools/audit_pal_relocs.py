@@ -97,7 +97,7 @@ class PalChecker(audit_relocs.Checker):
 
     def check_function(self, elf, path, row):
         name = row["name"]
-        for place in row["places"]:
+        for place in audited_places(row["places"]):
             self.caller_program = place[0]
             self.set_place(name, place)
             self.check_elf(elf, path, {name}, set())
@@ -137,6 +137,15 @@ class PalChecker(audit_relocs.Checker):
         if self.level_places.get((base, level)) == target:
             return "catalogue"
         return None
+
+
+def audited_places(places):
+    """The places whose relocations the audit resolves: all but frontbin's copy of a menu .text
+    function, the same C linked a second time (tools/match_map.py), whose relocations point at
+    frontbin's own copies of the menus' code and data."""
+    menu = bool(places) and places[0][:2] == ("main", ".text")
+    return [place for i, place in enumerate(places)
+            if not (i and menu and place[:2] == ("frontbin", ".text"))]
 
 
 def audit(rows, object_for=object_path):

@@ -231,6 +231,24 @@ class NativeUpdateTests(unittest.TestCase):
                 self.assertEqual(row[2], "match")
                 self.assertEqual(row[4], ",".join("%s:%s:%08X:%d" % place for place in expected))
 
+    def test_update_keeps_the_frontbin_copy_of_an_unchanged_match(self):
+        relative = self.prepare()
+        main_place = "main:.text:00100000:12"
+        for twin, kept in (("frontbin:.text:00200000:12", True),
+                           ("frontbin:.text:00200000:16", False)):
+            for first, same in ((main_place, True), ("main:.text:00100080:12", False)):
+                with self.subTest(twin=twin, first=first):
+                    previous = match_map.serialize_row(
+                        (FIRST, relative, "match", FIRST, first + "," + twin, 100.0))
+                    self.map_path.write_bytes(UNRELATED + previous)
+                    self.update()
+                    rows = {row["name"]: row for row in match_map.read_map(self.map_path)}
+                    expected = [self.tables["pal"][FIRST][:4]]
+                    if kept and same:
+                        expected.append(("frontbin", ".text", 0x00200000, 12))
+                    self.assertEqual(rows[FIRST]["places"], expected)
+                    self.assertEqual(rows[SECOND]["places"], [self.tables["pal"][SECOND][:4]])
+
     def test_invalid_admissions_preserve_the_baseline(self):
         cases = ["collision", "duplicate", "removed", "moved", "catalogue", "object", "alias", "outside"]
         for case in cases:
@@ -278,6 +296,70 @@ class NativeUpdateTests(unittest.TestCase):
         self.assertEqual(error.exception.code, 0)
         update.assert_called_once_with(["source.c"], allow_source_moves=False)
         check.assert_called_once_with()
+
+
+class ExtentTests(unittest.TestCase):
+    def test_only_a_different_overlapping_extent_conflicts(self):
+        key = ("level_00", ".text")
+        claimed = match_map.Extents([("level_00", ".text", 0x1000, 0x40),
+                                     ("level_00", ".text", 0x1100, 0x10),
+                                     ("main", ".text", 0x1020, 0x10)])
+        for address, size, overlaps in ((0x1000, 0x40, False),   # the proven function itself
+                                        (0x1014, 0x2C, True),    # its tail
+                                        (0x0FF0, 0x14, True),    # running into it
+                                        (0x1000, 0x20, True),    # its head only
+                                        (0x0FF0, 0x10, False),   # ending where it starts
+                                        (0x1040, 0xC0, False),   # between two
+                                        (0x1040, 0xC4, True),
+                                        (0x1110, 0x10, False)):
+            with self.subTest(address=address, size=size):
+                self.assertIs(claimed.overlaps(key, address, size), overlaps)
+        self.assertFalse(claimed.overlaps(("frontbin", ".text"), 0x1014, 4))
+        self.assertTrue(claimed.overlaps(key, 0x1000, 0x40, same=True))
+        self.assertFalse(claimed.overlaps(key, 0x0FF0, 0x10, same=True))
+
+    def test_a_long_extent_is_seen_past_later_short_ones(self):
+        claimed = match_map.Extents([("main", ".text", 0x1000, 0x100),
+                                     ("main", ".text", 0x1010, 0x10)])
+        self.assertTrue(claimed.overlaps(("main", ".text"), 0x1080, 8))
+
+
+class FakeDisc:
+    def __init__(self, finds, names):
+        self.finds, self.names = finds, names
+
+    def find(self, key, code, masks):
+        return self.finds.get((key, code), [])
+
+
+class NativeFrontbinTwinTests(unittest.TestCase):
+    def test_twins_need_an_inventory_start_outside_other_proven_extents(self):
+        fb = match_map.FRONTBIN_TEXT
+        native = {
+            "func_00100000": ("func_00100000", "src/pal/a.c", "match", "func_00100000",
+                              "main:.text:00100000:12", 100.0),
+            "func_00100040": ("func_00100040", "src/pal/b.c", "match", "func_00100040",
+                              "main:.text:00100040:16", 100.0),
+            "func_00100080": ("func_00100080", "src/pal/c.c", "nomatch", "-", "-", 0.0),
+            "func_L00_00500000": ("func_L00_00500000", "src/pal/d.c", "match", "func_L00_00500000",
+                                  "level_00:.text:00500000:12", 100.0),
+            "func_FB_00300100": ("func_FB_00300100", "src/pal/e.c", "match", "func_FB_00300100",
+                                 "frontbin:.text:00300100:32", 100.0),
+        }
+        built = {name: (name.encode(), {}) for name in native}
+        built["func_00100040"] = (b"own C in frontbin".ljust(32), {})   # FB_00300100's size
+        finds = {(fb, b"func_00100000"): [0x00300000, 0x00300010],
+                 (fb, b"own C in frontbin".ljust(32)): [0x00300104, 0x00300100],
+                 (fb, b"func_00100080"): [0x00300200],
+                 (fb, b"func_L00_00500000"): [0x00300300]}
+        native["func_00100040"] = native["func_00100040"][:4] + ("main:.text:00100040:32", 100.0)
+        names = {(*fb, a): ("func_FB_%08X" % a, 12) for a in (0x00300000, 0x00300100, 0x00300104,
+                                                              0x00300200, 0x00300300)}
+        claimed = match_map.Extents(match_map.parse_places(row[4]) [0]
+                                    for row in native.values() if row[2] == "match")
+        hits, info = match_map.native_frontbin_twins(native, built, FakeDisc(finds, names), claimed)
+        self.assertEqual(hits, {"func_00100000": (fb, [0x00300000])})
+        self.assertEqual(info, {"func_00100000": ("text", 0x00100000)})
 
 
 if __name__ == "__main__":
