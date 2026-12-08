@@ -1,21 +1,11 @@
-/* Not matching yet: PAL WIP; main net.text 0x01EA42D8, 496B. Not part of the build. */
-/*
- * Resultconstant definitions/dispatchbranchdestinations/defaultcontinuations and returnjoins
- * remain nonnative. Native1JR/7unconditionalbranches; t01
- * has22JR/6branches,t02has3JR/21branches,t03has4JR/21branches. This is NOT an exact graph or mere
- * normalized-byte match.
- * No match, masked-score, source-ABI or binding approval is implied.
- * Retained source SHA256: 7adfb0889f3f1b9d6e834cb58c4159804192507775f8a7dfdff7abc11cafef9c
- * Reproduce when separately authorized: python3 tools/check_func.py --version pal
- *   func_01EA42D8 nonmatching/pal/net/func_01EA42D8.c --diff
- */
+/* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 
-s32 func_01EA42D8(u32 status)
+s32 func_01EA42D8(s32 status)
 {
     s32 result;
 
-    switch (status) {
+    switch ((u32)status) {
     case 0x0:
         result = 0x0;
         break;
@@ -43,6 +33,8 @@ s32 func_01EA42D8(u32 status)
         result = 0x19;
         break;
     case 0xC358:
+        result = 0xE;
+        break;
     case 0xCB25:
         result = 0xE;
         break;
@@ -92,6 +84,8 @@ s32 func_01EA42D8(u32 status)
     case 0xCB31:
         result = 0x20;
         break;
+    case 0xCB21:
+    case 0xCB22:
     default:
         result = 0x1E;
         break;

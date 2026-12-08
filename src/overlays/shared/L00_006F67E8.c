@@ -1,10 +1,11 @@
-#include "common.h"
+#include "pal/handle_pool.h"
 
 extern void *func_L00_006AA100(s32);
 extern void *func_L00_005FE7C0(s32);
 
 // Look up the handler for the record's id and run its callback, or clear the fields.
-void func_L00_006F67E8(u8 *entry) {
+void func_L00_006F67E8(HandleEntry *handle) {
+    u8 *entry = (u8 *)handle;
     u8 *record = func_L00_006AA100(*(s32 *)entry);
     void *handler;
     s32 callback;
