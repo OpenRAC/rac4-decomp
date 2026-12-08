@@ -1,0 +1,106 @@
+/* SIZE ours 704 / disc 732: packet-buffer copying and control flow differ.
+ * venv/Scripts/python.exe -B tools/check_func.py --version us func_00162DC0 nonmatching/core/func_00162DC0.c --diff
+ */
+#include "common.h"
+
+typedef struct {
+    void *f0;
+    u16 f4;
+    u8 f6[2];
+    u8 *f8;
+    u8 fC[2];
+    u16 fE;
+    u8 f10[8];
+} Type1;
+
+typedef struct {
+    u8 f0[4];
+    void *f4;
+    void *f8;
+    void *fC;
+    u8 f10[0x18];
+    Type1 f28[3];
+} Type2;
+
+extern s32 D_0021E054[];
+extern s32 D_0021E0DC;
+extern s32 D_0021E0E0;
+extern s32 D_0021E0D8[3];
+extern u8 D_0021DC18[];
+extern u8 D_0021DC20[];
+extern u8 D_0021BB90[3][0x800];
+extern u8 D_0021BA50[0x140];
+extern char D_001A4F40[];
+extern char D_001A4F70[];
+extern char D_001A4F90[];
+extern char D_001A4FE8[];
+extern char D_001A5018[];
+extern s32 func_00162D60(void);
+extern void func_0011D5D8(const char *, ...);
+extern void *func_0011A518(void *, s32, u32);
+extern void *func_0011A41C(void *, const void *, u32);
+extern void *func_0011A370(void *, const void *, u32);
+extern s32 func_0011A2DC(const void *, const void *, u32);
+extern void func_00147C30(void *, void *, void *);
+extern s32 func_001511C8(void *, void *, void *, Type1 *, Type1 *, Type1 *);
+extern void func_001518A8(void *, u8 *);
+extern void func_00147CD8(void *, void *, void *);
+
+s32 func_00162DC0(Type2 *context, u8 *output) {
+    s32 length = 0;
+    s32 i;
+    u8 done;
+
+    if (!func_00162D60()) {
+        func_0011D5D8(D_001A4F40, D_0021E054[0]);
+        return 0;
+    }
+    for (i = 0; i < 3; i++) {
+        u8 pending = D_0021DC18[i];
+        u8 *target = context->f28[i].f8;
+        u8 *source = D_0021BB90[i];
+
+        if (pending >= 4 || D_0021E0D8[i] == 1) {
+            if (pending != 0) {
+                D_0021E0D8[i] = 1;
+                D_0021DC20[i] = 4;
+                __builtin_memcpy(target, source, 8);
+                --D_0021DC18[i];
+                func_0011A41C(source, source + 8, 0x7F8);
+                continue;
+            }
+        }
+        func_0011A518(target, 0, 8);
+    }
+    if (D_0021E0D8[0] == 0 && D_0021E0DC == 0 && D_0021E0E0 == 0) {
+        return 0;
+    }
+    func_00147C30(context->f4, context->f8, context->fC);
+    context->f28[0].fE = 0;
+    context->f28[1].fE = 0;
+    context->f28[2].fE = 0;
+    do {
+        s32 result = func_001511C8(context->f4, context->f8, context->fC,
+                                   &context->f28[0], &context->f28[1], &context->f28[2]);
+        if (result != 0) {
+            func_0011D5D8(D_001A4F70, D_0021E054[0], result);
+            return 0;
+        }
+        if (context->f28[0].f4 != 0) {
+            func_0011A518(D_0021BA50, 0, 0x140);
+            if (func_0011A2DC(context->f28[0].f0, D_0021BA50, 0x140) == 0) {
+                func_0011D5D8(D_001A4F90, D_0021E054[0], D_0021DC18[0]);
+            }
+            func_0011A370(output + length, context->f28[0].f0, context->f28[0].f4 * 2);
+            length += context->f28[0].f4 * 2;
+        } else {
+            func_0011D5D8(D_001A4FE8, D_0021E054[0]);
+        }
+        func_001518A8(context->f4, &done);
+    } while (done == 0);
+    func_00147CD8(context->f4, context->f8, context->fC);
+    if (length == 0) {
+        func_0011D5D8(D_001A5018, D_0021E054[0]);
+    }
+    return length;
+}

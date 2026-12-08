@@ -1,4 +1,8 @@
-/* Not matching yet: BYTES 4/288 (tools/try_func.py func_004934F8 --diff). Not part of the build. */
+/*
+ * BYTES 4/288 (2 words differ). The prologue now agrees; the two FP stores
+ * at +0xE0 and +0xE4 remain in the opposite order.
+ * Check: python3 tools/check_func.py --version us func_004934F8 nonmatching/game/func_004934F8.c --diff
+ */
 #include "common.h"
 
 typedef unsigned int u128 __attribute__((mode(TI)));
@@ -46,8 +50,8 @@ Type1 *func_004934F8(u128 *a0, u128 *a1, s32 a2, s32 a3, f32 f0, f32 f1, f32 f2,
         *(s16 *)(obj + 0xA) = a2;
         *(s8 *)(obj + 8) = r;
         sub->pos = *a1;
-        sub->unk10 = f1;
         sub->unk14 = f2;
+        sub->unk10 = f1;
         sub->unk18 = a4;
     }
     return (Type1 *)obj;

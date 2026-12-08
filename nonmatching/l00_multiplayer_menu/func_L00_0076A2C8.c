@@ -1,4 +1,9 @@
-/* Not matching yet: BYTES 5/908 (2 words differ) (tools/try_func.py func_L00_0076A2C8 --diff). Not part of the build. */
+/*
+ * BYTES 5/908 (2 words differ). Use the retail copy and allocation callees.
+ * The call delay slot still forms the source address instead of clearing a
+ * flag byte.
+ * Check: python3 tools/check_func.py --version us func_L00_0076A2C8 nonmatching/l00_multiplayer_menu/func_L00_0076A2C8.c --diff
+ */
 #include "common.h"
 typedef struct Item
 {
@@ -51,8 +56,8 @@ typedef struct Glob
 } Glob;
 extern Glob *D_002233A4;
 extern s32 func_0011A518(void *, s32, s32);
-extern Item *func_15DB80(s32, Item *);
-extern void func_005C17B0(void *, void *, s32);
+extern Item *func_0015DB80(s32, Item *);
+extern void func_L00_005C17B0(void *, void *, s32);
 inline static Item *pool_alloc(Pool *pool)
 {
   Item *item = pool->f1C;
@@ -104,8 +109,8 @@ void func_L00_0076A2C8(Item *arg0)
       Item *item = pool_alloc(mgr->f48);
       if (item != 0)
       {
-        Entry *e = (Entry *) func_15DB80(0xD4, item);
-        func_005C17B0(e, arg0->f20, 0xC8);
+        Entry *e = (Entry *) func_0015DB80(0xD4, item);
+        func_L00_005C17B0(e, arg0->f20, 0xC8);
         e->fC8 = 0;
         item = (Item *) e;
         i = heap->count;

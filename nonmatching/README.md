@@ -13,17 +13,17 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01ECC1C0`](net/func_01ECC1C0.c) | net | 296 | BYTES 1/296 |
 | [`func_01EB5EA0`](net/func_01EB5EA0.c) | net | 268 | BYTES 1/268 |
 | [`func_01EA70F8`](net/func_01EA70F8.c) | net | 208 | BYTES 1/208 |
-| [`func_L00_00769F08`](l00_multiplayer_menu/func_L00_00769F08.c) | l00_multiplayer_menu | 960 | BYTES 5/956 |
-| [`func_L00_0076A2C8`](l00_multiplayer_menu/func_L00_0076A2C8.c) | l00_multiplayer_menu | 912 | BYTES 5/908 (2 words differ) |
+| [`func_L00_00769F08`](l00_multiplayer_menu/func_L00_00769F08.c) | l00_multiplayer_menu | 960 | BYTES 5/956. Use the retail copy and allocation callees. The compiler puts source-address setup in the call delay slot where retail stores a flag byte. |
+| [`func_L00_0076A2C8`](l00_multiplayer_menu/func_L00_0076A2C8.c) | l00_multiplayer_menu | 912 | BYTES 5/908 (2 words differ). Use the retail copy and allocation callees. The call delay slot still forms the source address instead of clearing a flag byte. |
 | [`func_L00_0053F170`](l00_multiplayer_menu/func_L00_0053F170.c) | l00_multiplayer_menu | 1984 | BYTES 12/1980 |
 | [`func_001492B8`](core/func_001492B8.c) | core | 164 | BYTES 1/164 |
-| [`func_0053D1D0`](game/func_0053D1D0.c) | game | 640 | BYTES 4/636 |
+| [`func_0053D1D0`](game/func_0053D1D0.c) | game | 640 | Masked match, 636 bytes. Main NTSC-U relocations pass. Frontbin and level copies need bindings, and the tracked func_00496E78 wrapper has a conflicting prototype. |
 | [`func_0049D9D8`](game/func_0049D9D8.c) | game | 320 | BYTES 2/316 |
 | [`func_00163A28`](core/func_00163A28.c) | core | 152 | BYTES 1/152 |
 | [`func_01EE74F0`](net/func_01EE74F0.c) | net | 304 | BYTES 2/304 |
 | [`func_01EB37A8`](net/func_01EB37A8.c) | net | 144 | BYTES 1/144 |
 | [`func_01ECA098`](net/func_01ECA098.c) | net | 136 | BYTES 1/136 |
-| [`func_00152BC8`](core/func_00152BC8.c) | core | 244 | BYTES 2/244 |
+| [`func_00152BC8`](core/func_00152BC8.c) | core | 244 | Masked match, 244 bytes. NTSC-U relocations pass. PAL still needs D_001A4148 mapped to 0x001A41C8; reconcile the adjacent D_0016F8DC declarations. |
 | [`func_01EB3628`](net/func_01EB3628.c) | net | 116 | BYTES 1/116 |
 | [`func_L00_0053F930`](l00_multiplayer_menu/func_L00_0053F930.c) | l00_multiplayer_menu | 2004 | BYTES 18/2004 |
 | [`func_L00_0076F770`](l00_multiplayer_menu/func_L00_0076F770.c) | l00_multiplayer_menu | 208 | BYTES 2/204 |
@@ -33,9 +33,9 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004A68D8`](game/func_004A68D8.c) | game | 464 | BYTES 6/464 |
 | [`func_L00_00715B30`](l00_multiplayer_menu/func_L00_00715B30.c) | l00_multiplayer_menu | 1160 | BYTES 15/1160 |
 | [`func_L00_0068AC58`](shared/func_L00_0068AC58.c) | shared | 688 | BYTES 9/684 |
-| [`func_L41_0040F218`](shared/func_L41_0040F218.c) | shared | 376 | BYTES 5/376 |
-| [`func_01ECFE78`](net/func_01ECFE78.c) | net | 148 | BYTES 2/148 |
-| [`func_004934F8`](game/func_004934F8.c) | game | 288 | BYTES 4/288 |
+| [`func_L41_0040F218`](shared/func_L41_0040F218.c) | shared | 376 | BYTES 5/376. Use the resident callee whose copy is at 0x005006D0 in Level 41. The mode-3 arm still starts from a different register and uses movz rather than movn. |
+| [`func_01ECFE78`](net/func_01ECFE78.c) | net | 148 | Masked match, 148 bytes. NTSC-U relocations pass. PAL still needs D_00167F3C mapped to 0x00167FBC; the tracked caller also has a void callback declaration. |
+| [`func_004934F8`](game/func_004934F8.c) | game | 288 | BYTES 4/288 (2 words differ). The prologue now agrees; the two FP stores at +0xE0 and +0xE4 remain in the opposite order. |
 | [`func_00147BA8`](core/func_00147BA8.c) | core | 132 | BYTES 2/132 |
 | [`func_0051AE28`](game/func_0051AE28.c) | game | 200 | BYTES 3/196 |
 | [`func_004BF658`](game/func_004BF658.c) | game | 192 | BYTES 3/188 |
@@ -45,7 +45,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004B41F8`](game/func_004B41F8.c) | game | 336 | BYTES 6/332 |
 | [`func_01EA2750`](net/func_01EA2750.c) | net | 216 | BYTES 4/216 |
 | [`func_01ED9820`](net/func_01ED9820.c) | net | 316 | BYTES 6/316 |
-| [`func_004F6960`](game/func_004F6960.c) | game | 384 | BYTES 8/380 |
+| [`func_004F6960`](game/func_004F6960.c) | game | 384 | BYTES 8/380. Put the measured flags on the first line so check_func.py uses them; four save and four restore slot offsets remain reversed. |
 | [`func_L00_00515E08`](l00_multiplayer_menu/func_L00_00515E08.c) | l00_multiplayer_menu | 376 | BYTES 8/376 |
 | [`func_0015E098`](core/func_0015E098.c) | core | 92 | BYTES 2/92 |
 | [`func_004B5138`](game/func_004B5138.c) | game | 280 | BYTES 6/276 |
@@ -85,17 +85,16 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_0013C2E8`](core/func_0013C2E8.c) | core | 292 | BYTES 12/292 |
 | [`func_L01_004414B0`](shared/func_L01_004414B0.c) | shared | 216 | BYTES 9/216 |
 | [`func_01ED1C78`](net/func_01ED1C78.c) | net | 284 | BYTES 12/284 |
-| [`func_L00_00596268`](shared/func_L00_00596268.c) | shared | 144 | BYTES 6/140 |
+| [`func_L00_00596268`](shared/func_L00_00596268.c) | shared | 144 | BYTES 6/140. Bind the call to the resident function's Level 00 copy. The compiler puts the decrement in the branch-likely delay slot rather than at the join. |
 | [`func_004B0A00`](game/func_004B0A00.c) | game | 232 | BYTES 10/232 |
 | [`func_01EA3348`](net/func_01EA3348.c) | net | 116 | BYTES 5/116 |
 | [`func_01EA6EC0`](net/func_01EA6EC0.c) | net | 272 | BYTES 12/272 |
 | [`func_01ECEEC8`](net/func_01ECEEC8.c) | net | 180 | BYTES 8/180 |
 | [`func_L00_007105E0`](l00_multiplayer_menu/func_L00_007105E0.c) | l00_multiplayer_menu | 200 | BYTES 9/196 |
 | [`func_L00_00766300`](l00_multiplayer_menu/func_L00_00766300.c) | l00_multiplayer_menu | 200 | BYTES 9/196 |
-| [`func_0014B490`](core/func_0014B490.c) | core | 108 | BYTES 5/108 |
 | [`func_00547AC8`](game/func_00547AC8.c) | game | 64 | BYTES 3/64 |
 | [`func_004F5700`](game/func_004F5700.c) | game | 360 | BYTES 17/360 |
-| [`func_L41_0061C668`](shared/func_L41_0061C668.c) | shared | 152 | BYTES 7/148 |
+| [`func_L41_0061C668`](shared/func_L41_0061C668.c) | shared | 152 | BYTES 7/148. Bind both lookups to the resident function's Level 41 copy. The branch target and boolean-result copies still differ. |
 | [`func_004D0038`](game/func_004D0038.c) | game | 232 | BYTES 11/232 |
 | [`func_L00_006AA1F0`](shared/func_L00_006AA1F0.c) | shared | 272 | BYTES 13/272 |
 | [`func_01EE3D48`](net/func_01EE3D48.c) | net | 104 | BYTES 5/104 |
@@ -402,6 +401,187 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L13_004FE320`](shared/func_L13_004FE320.c) | shared | 48 | 48-byte tail overlaps func_L13_004FE300 and relies on a scheduling barrier |
 | [`func_L15_004DD590`](shared/func_L15_004DD590.c) | shared | 200 | SIZE ours 192 / retail 200 |
 | [`func_L41_00443898`](shared/func_L41_00443898.c) | shared | 44 | SIZE ours 48 / retail 44 (one arm of a 72-byte function; joins func_L41_004438C4) |
+| [`func_001619C0`](core/func_001619C0.c) | core | 212 | BYTES 2/212 (2 words differ): the buffer-loop comparison uses v0 instead of v1. / |
+| [`func_L00_00771C70`](l00_multiplayer_menu/func_L00_00771C70.c) | l00_multiplayer_menu | 172 | BYTES 3/172 (3 words differ). The command halfword and its address use different registers. / |
+| [`func_004B7890`](game/func_004B7890.c) | game | 212 | BYTES 9/212 (5 words differ). Register allocation and scheduling differ when writing the player's setting. Not part of the build. / |
+| [`func_L00_0077A638`](l00_multiplayer_menu/func_L00_0077A638.c) | l00_multiplayer_menu | 64 | BYTES 1/64 (1 word differs). At +0x18 the address addition uses $v0 then $v1; retail uses $v1 then $v0. The legacy catalogue also cuts this function before the tier-one return. |
+| [`func_L01_00426AB8`](shared/func_L01_00426AB8.c) | shared | 176 | MATCH (176 bytes; masked US bytes). All seven Level 01 relocations agree. In the 12 other native placements the two callback-list globals move, and the second callback is a byte-identical no-op at a different address from the catalogue's copy of func_L00_005E5E08. These placements still need binding evidence or a mapping. |
+| [`func_L00_005DA580`](l00_multiplayer_menu/func_L00_005DA580.c) | l00_multiplayer_menu | 84 | MATCH (84 bytes; native US). The global relocation agrees. The legacy overlay catalogue cuts this function at 68 bytes, before two return paths, so the legacy audit cannot accept it yet. |
+| [`func_00159EC0`](core/func_00159EC0.c) | core | 184 | BYTES 12/184 (4 words differ). Only thread-descriptor address materialization and store scheduling differ. / |
+| [`func_L00_00730178`](l00_multiplayer_menu/func_L00_00730178.c) | l00_multiplayer_menu | 116 | BYTES 8/116 (2 words differ). The two prologue operations saving the return address and preserving the argument are exchanged. / |
+| [`func_004394A8`](game/func_004394A8.c) | game | 208 | BYTES 17/208 (9 words differ). The return address is saved earlier, and the pending-state pointer is moved before the conditional branch rather than in its delay slot. / |
+| [`func_0054ADC8`](game/func_0054ADC8.c) | game | 208 | BYTES 19/208 (9 words differ). The first branch load and shared limit-table address setup differ. / |
+| [`func_00454298`](game/func_00454298.c) | game | 156 | SIZE ours 148 / disc 156. The three calls now interleave their address pairs. The first fallback branch takes a GP-relative store in its delay slot and retail uses three absolute stores. |
+| [`func_004E0638`](game/func_004E0638.c) | game | 484 | BYTES 51/484 (17 words differ). The differences are in the setup and the first clearing loop. Not part of the build. / |
+| [`func_0045C6E8`](game/func_0045C6E8.c) | game | 124 | BYTES 14/124 (5 words differ). Packed descriptor store uses a materialized base instead of the mixed absolute and GP-relative stores. / |
+| [`func_L00_007690F8`](l00_multiplayer_menu/func_L00_007690F8.c) | l00_multiplayer_menu | 404 | BYTES 56/404 (21 words differ). The initial flag stores and callback argument setup shift the wait-loop entry. / |
+| [`func_L05_003E1F28`](shared/func_L05_003E1F28.c) | shared | 92 | BYTES 8/92 (7 words differ). The VU0 lanes now agree. The FPU temporaries for base and amplitude and the EE register feeding qmtc2 still differ. |
+| [`func_004F9770`](game/func_004F9770.c) | game | 852 | BYTES 155/852 (55 words differ). The command payload is reconstructed; packet stores and coordinate arguments still schedule differently. |
+| [`func_L05_004DD810`](shared/func_L05_004DD810.c) | shared | 112 | BYTES 21/112 (17 words differ). The state and VU0 update use different EE registers for the object, linked records and constant. / |
+| [`func_L01_004483F8`](shared/func_L01_004483F8.c) | shared | 60 | BYTES 8/60 (2 words differ). At +0x0C and +0x10 the old-position quadword load and the scale transfer to VU0 are exchanged. |
+| [`func_L01_005A2388`](shared/func_L01_005A2388.c) | shared | 328 | BYTES 88/328 (29 words differ). Prologue scheduling, field store order and the final VU delay-slot store differ. / |
+| [`func_L07_0053F810`](shared/func_L07_0053F810.c) | shared | 164 | BYTES 46/164 (13 words differ). The interpolation uses different VU0 registers and saves registers later. / |
+| [`func_L01_0054FF10`](shared/func_L01_0054FF10.c) | shared | 272 | BYTES 78/272 (35 words differ). The matrix loads are repeated inside the loop instead of being scheduled before it. / |
+| [`func_005198B8`](game/func_005198B8.c) | game | 148 | BYTES 46/148 (17 words differ). The vector-lane extraction and network event setup are scheduled differently. |
+| [`func_0044A080`](game/func_0044A080.c) | game | 440 | BYTES 140/440 (49 words differ). The full-width save frame and call width agree. Packet pointer registers and UV/coordinate computations are still scheduled differently. / |
+| [`func_00548A18`](game/func_00548A18.c) | game | 232 | BYTES 84/232 (28 words differ). List traversal is close, but the time guard and early returns have different branch and register allocation. / |
+| [`func_L41_003D6940`](shared/func_L41_003D6940.c) | shared | 132 | BYTES 50/132 (19 words differ): VU0 loads/stores and branch slots differ. / |
+| [`func_00157F98`](core/func_00157F98.c) | core | 496 | BYTES 193/496 (72 words differ). The callback loop uses different small-data address setup, and the request-completion guards schedule differently. / |
+| [`func_00159AB0`](core/func_00159AB0.c) | core | 376 | BYTES 213/376 (78 words differ). The three copy loops are present; table addressing and loop register allocation differ. / |
+| [`func_00155A98`](core/func_00155A98.c) | core | 304 | SIZE ours 72 / disc 304: the catalogue includes a second body after this tail call. Within the 72-byte prefix, allocation and arithmetic scheduling still differ. / |
+| [`func_00157D60`](core/func_00157D60.c) | core | 568 | COMPILE failed. The assembler padding pass rejects the branch in a wait loop; the C records the channel and request setup. / |
+| [`func_001582A8`](core/func_001582A8.c) | core | 340 | SIZE ours 348 / disc 340. The request and cache-range setup keep an additional saved register and schedule the global stores differently. / |
+| [`func_0015A538`](core/func_0015A538.c) | core | 536 | SIZE ours 560 / disc 536. The request layouts and result paths are present; the stack register allocation and polling branches differ. / |
+| [`func_0015C2D8`](core/func_0015C2D8.c) | core | 984 | SIZE ours 848 / disc 984. The event and removal paths are present; table reloads and record-copy code generation differ. / |
+| [`func_0015D818`](core/func_0015D818.c) | core | 500 | SIZE ours 480 / disc 500: struct copy and setup-loop code generation differ. / |
+| [`func_0015FA68`](core/func_0015FA68.c) | core | 932 | SIZE ours 892 / disc 932: record construction and copy code differ. / |
+| [`func_00161AE8`](core/func_00161AE8.c) | core | 180 | SIZE ours 164 / disc 180: the asynchronous wait and state reset are scheduled differently. The wait uses a volatile load to retain polling behavior. / |
+| [`func_00161C70`](core/func_00161C70.c) | core | 128 | SIZE ours 124 / disc 128: the asynchronous wait uses a different load/branch sequence. The SN route rejects branch padding; this alternate route retains volatile polling. / |
+| [`func_00162DC0`](core/func_00162DC0.c) | core | 732 | SIZE ours 704 / disc 732: packet-buffer copying and control flow differ. / |
+| [`func_00163300`](core/func_00163300.c) | core | 108 | Native check: MATCH (masked bytes). This draft needs a three-word small-data object at D_0021E0D8. src/core/00162D60.c already defines that symbol as a scalar, so the draft's definition duplicates it. Landing requires agreeing on the shared storage layout and updating its existing declaration/definition. / |
+| [`func_004396F0`](game/func_004396F0.c) | game | 236 | SIZE ours 232 / disc 236. The result path now uses the retail table base. The fallback folds the pending-table offset into its address and uses different temporaries. / |
+| [`func_004399A0`](game/func_004399A0.c) | game | 348 | SIZE ours 360 / disc 348. An extra saved register holds the shared state base across the poll loop; the loop and callback blocks use different registers. / |
+| [`func_00439B28`](game/func_00439B28.c) | game | 508 | SIZE ours 500 / disc 508. Packed bitfield updates now use the retail mask sequence. Slot base materialization, the final state branch and loop scheduling still differ. |
+| [`func_00446880`](game/func_00446880.c) | game | 228 | SIZE ours 148 / disc 228. The compiler reuses one indexed entry pointer and removes the saved registers, while retail forms several entry addresses and recomputes the final one. / |
+| [`func_00448C68`](game/func_00448C68.c) | game | 304 | SIZE ours 312 / disc 304. The argument is copied to another register and the initial clear loop gets an extra alignment nop; the second clearing loop also allocates registers differently. / |
+| [`func_004494E8`](game/func_004494E8.c) | game | 504 | SIZE ours 488 / disc 504. The division, per-frame counter loop, and packet cursor updates are scheduled differently and the compiler uses fewer saved registers. / |
+| [`func_00449BF8`](game/func_00449BF8.c) | game | 668 | SIZE ours 652 / disc 668. The full-screen packet branch and strip loop still differ in cursor loads, register allocation and coordinate scheduling. / |
+| [`func_00449E98`](game/func_00449E98.c) | game | 468 | SIZE ours 460 / disc 468. The packet constants, cursor temporaries and coordinate stores are scheduled differently; the compiler saves one fewer register. / |
+| [`func_0044CFE8`](game/func_0044CFE8.c) | game | 356 | MATCH (356 bytes, masked). The retail scratchpad addresses must be materialized as literals. The main placement's 16 relocations agree; level copies have different globals. |
+| [`func_004586F8`](game/func_004586F8.c) | game | 468 | SIZE ours 492 / disc 468. Strip-loop scheduling and register allocation differ. / |
+| [`func_004594C8`](game/func_004594C8.c) | game | 532 | SIZE ours 516 / disc 532. Display-list construction and cursor updates differ in scheduling and size. / |
+| [`func_0045DC60`](game/func_0045DC60.c) | game | 412 | SIZE ours 420 / disc 412. Guard and timestamp update scheduling differ. / |
+| [`func_0045E250`](game/func_0045E250.c) | game | 268 | SIZE ours 276 / disc 268. Array scan setup, pointer scheduling and key register differ. / |
+| [`func_0045E9C8`](game/func_0045E9C8.c) | game | 316 | SIZE ours 292 / disc 316. HUD bank loop saves fewer registers and schedules the offset update differently. / |
+| [`func_0045F700`](game/func_0045F700.c) | game | 756 | SIZE ours 676 / disc 756. Allocation branches fold more constants and reuse more intermediate values. / |
+| [`func_004603F8`](game/func_004603F8.c) | game | 80 | SIZE ours 72 / disc 80. The loop body is close, but entry uses a zero-test branch and different registers. / |
+| [`func_00460448`](game/func_00460448.c) | game | 80 | SIZE ours 72 / disc 80. The loop body is close, but entry uses a zero-test branch and different registers. / |
+| [`func_00460498`](game/func_00460498.c) | game | 80 | SIZE ours 72 / disc 80. The loop body is close, but entry uses a zero-test branch and different registers. / |
+| [`func_00462608`](game/func_00462608.c) | game | 776 | SIZE ours 520 / disc 776. Texture branches share packet field calculations, shrinking the generated function. / |
+| [`func_00462910`](game/func_00462910.c) | game | 356 | SIZE ours 308 / disc 356. Texture branches share header generation and schedule descriptor loads differently. / |
+| [`func_00462E80`](game/func_00462E80.c) | game | 824 | BYTES 50/824 (30 words differ). The nested relocation and texture-record loop now have the retail extent. The palette and record loops differ in register allocation, load signedness and scheduling. |
+| [`func_004635C8`](game/func_004635C8.c) | game | 240 | SIZE ours 228 / disc 240. Transfer setup retains fewer registers; confirm the fixed fallback limit symbol if revisiting. / |
+| [`func_00465450`](game/func_00465450.c) | game | 220 | SIZE ours 216 / disc 220. Clear the callback after it runs, as retail does. Ready-flag allocation and the state base differ. The draft's word-sized D_0021F16C conflicts with the halfword definition in src/game/00465530.c. |
+| [`func_00468D90`](game/func_00468D90.c) | game | 196 | SIZE ours 152 / disc 196. Packet field copies reuse the source and destination bases; retail advances the source and duplicates the destination. / |
+| [`func_00468E58`](game/func_00468E58.c) | game | 652 | SIZE ours 596 / disc 652. Chunk scan and status accounting keep fewer temporaries and schedule branches differently. / |
+| [`func_0046AAC0`](game/func_0046AAC0.c) | game | 444 | SIZE ours 428 / disc 444. Entry eligibility branches and secondary scan use different registers and scheduling. / |
+| [`func_00473650`](game/func_00473650.c) | game | 296 | SIZE ours 304 / disc 296. Loop setup and VU0 scale scheduling differ. / |
+| [`func_00479280`](game/func_00479280.c) | game | 620 | SIZE ours 660 / disc 620. VU0 position update and history loop scheduling differ. / |
+| [`func_00489278`](game/func_00489278.c) | game | 236 | SIZE ours 224 / disc 236. Bank addressing, state-store order, and transfer argument setup differ. Not part of the build. / |
+| [`func_004BCC40`](game/func_004BCC40.c) | game | 484 | SIZE ours 472 / disc 484. The row-label and rank paths use a different branch and register layout. |
+| [`func_004BF7D8`](game/func_004BF7D8.c) | game | 260 | SIZE ours 232 / disc 260. The mode test and entry selection generate fewer instructions. Not part of the build. / |
+| [`func_004CB298`](game/func_004CB298.c) | game | 176 | SIZE ours 160 / disc 176. The slot update and packed eight-byte copy use a different schedule. |
+| [`func_004CE1D0`](game/func_004CE1D0.c) | game | 248 | BYTES 38/248 (14 words differ). The explicit mask produces retail's shift-and-test sequence. Menu base, addressing and entry-index branches still differ. |
+| [`func_004F8778`](game/func_004F8778.c) | game | 996 | SIZE ours 988 / disc 996. Packet-cursor scheduling and register allocation differ around the packet header and draw call. Not part of the build. / |
+| [`func_004F8F30`](game/func_004F8F30.c) | game | 956 | SIZE ours 888 / disc 956. Packet stores and coordinate setup still differ with the correct stack-save mode. |
+| [`func_004F92F0`](game/func_004F92F0.c) | game | 912 | SIZE ours 892 / disc 912. Packet stores and draw-argument scheduling differ. |
+| [`func_004F9B18`](game/func_004F9B18.c) | game | 424 | SIZE ours 400 / disc 424. Dimension setup and the display state comparisons schedule differently. |
+| [`func_004F9D38`](game/func_004F9D38.c) | game | 492 | SIZE ours 520 / disc 492. The draft rederives the rounded address that retail reads from the allocator's return register. |
+| [`func_00501AA0`](game/func_00501AA0.c) | game | 100 | SIZE ours 120 / disc 100. Reusing the existing definitions changes the external float accesses from GP-relative to absolute. |
+| [`func_00522D00`](game/func_00522D00.c) | game | 276 | SIZE ours 272 / disc 276. The fallback shares its state constant instead of loading it twice; float and integer argument moves also swap. / |
+| [`func_00548B00`](game/func_00548B00.c) | game | 540 | SIZE ours 544 / disc 540. The stale-entry removal loop and the final eligibility checks schedule differently. / |
+| [`func_01ECC498`](net/func_01ECC498.c) | net | 840 | SIZE ours 832 / disc 840: the packet loop and pacing calculation generate different code. / |
+| [`func_01EECD38`](net/func_01EECD38.c) | net | 468 | SIZE ours 416 / disc 468: counter reloads and drawing-call setup differ. / |
+| [`func_01F088D0`](net/func_01F088D0.c) | net | 708 | SIZE ours 688 / disc 708: stack layout and path scanning differ. The basename buffer is initialized for paths without a separator. / |
+| [`func_L00_0051C79C`](l00_multiplayer_menu/func_L00_0051C79C.c) | l00_multiplayer_menu | 68 | SIZE ours 64 / disc 68. Catalogue starts one word before the callback entry used by existing C; decrement uses a different load register. / |
+| [`func_L00_0051D068`](l00_multiplayer_menu/func_L00_0051D068.c) | l00_multiplayer_menu | 184 | Native US check: MATCH for the 156-byte body. Held from src/ because the legacy inventory currently gives the function a 56-byte extent. / |
+| [`func_L00_005C1C90`](shared/func_L00_005C1C90.c) | shared | 144 | SIZE ours 128 / disc 144. The VU sequence lacks the two stack-vector stores; the angle calls also schedule differently. / |
+| [`func_L00_005C4E38`](shared/func_L00_005C4E38.c) | shared | 700 | SIZE ours 668 / disc 700. Packet setup orders global-pointer loads, stores, and the header calculations differently. / |
+| [`func_L00_005C88F8`](l00_multiplayer_menu/func_L00_005C88F8.c) | l00_multiplayer_menu | 184 | SIZE ours 172 / disc 184. Profile and slot base calculations and the loop scheduling differ. / |
+| [`func_L00_005CAD80`](shared/func_L00_005CAD80.c) | shared | 488 | BYTES 71/488 (21 words differ). Using split addresses recovers the retail extent and matches through +0x160. The final vertex and epilogue differ in scheduling and the texture-global base. |
+| [`func_L00_005E0FE0`](shared/func_L00_005E0FE0.c) | shared | 176 | SIZE ours 88 / disc 176. The looped matrix transform does not reproduce the unrolled VU schedule and scratch matrix stores. / |
+| [`func_L00_00603358`](shared/func_L00_00603358.c) | shared | 192 | SIZE ours 168 / disc 192. The transform initialization and entry loop omit the scratch-vector store and schedule the table accesses differently. / |
+| [`func_L00_0060A250`](shared/func_L00_0060A250.c) | shared | 256 | SIZE ours 244 / disc 256. The position step, lifetime branch and integer division schedule differ. / |
+| [`func_L00_0060BF78`](shared/func_L00_0060BF78.c) | shared | 136 | SIZE ours 164 / disc 136. The compiler adds vector-register moves and schedules lifetime color conversion differently. / |
+| [`func_L00_0068D9A0`](shared/func_L00_0068D9A0.c) | shared | 456 | SIZE ours 432 / disc 456. Packet pointer accesses and conditional display calls are scheduled differently. / |
+| [`func_L00_0068DF88`](shared/func_L00_0068DF88.c) | shared | 564 | SIZE ours 496 / disc 564. Repeated packet-header load/store sequences and the addressable stack cursor use different registers. / |
+| [`func_L00_006A9338`](shared/func_L00_006A9338.c) | shared | 308 | SIZE ours 292 / disc 308. Weighting-table base reuse, the nine-entry loop, and branch scheduling differ. / |
+| [`func_L00_006D1E38`](shared/func_L00_006D1E38.c) | shared | 188 | SIZE ours 176 / disc 188. The explicit loop improves aligned control flow but is three instructions short. Retail reloads the global base in the loop and schedules the threshold and conditional stores differently. |
+| [`func_L00_00703588`](shared/func_L00_00703588.c) | shared | 396 | SIZE ours 404 / disc 396. Snapshot loops reuse globals and update record pointers with different register allocation and branch scheduling. / |
+| [`func_L00_00707778`](l00_multiplayer_menu/func_L00_00707778.c) | l00_multiplayer_menu | 732 | SIZE ours 688 / disc 732. Asset table setup schedules the stores and reuses address bases differently. / |
+| [`func_L00_00707A98`](l00_multiplayer_menu/func_L00_00707A98.c) | l00_multiplayer_menu | 392 | SIZE ours 376 / disc 392. The selection loop and alignment operations allocate registers differently. / |
+| [`func_L00_0070A888`](l00_multiplayer_menu/func_L00_0070A888.c) | l00_multiplayer_menu | 460 | SIZE ours 364 / disc 460. Factoring repeated message setup changes branch layout and stack allocation. / |
+| [`func_L00_0070D548`](l00_multiplayer_menu/func_L00_0070D548.c) | l00_multiplayer_menu | 380 | SIZE ours 388 / disc 380. Record initialization and the fallback state reset use different scheduling. / |
+| [`func_L00_00730780`](l00_multiplayer_menu/func_L00_00730780.c) | l00_multiplayer_menu | 356 | BYTES 96/356 (39 words differ). The typed packet recovers the retail extent. Initial GP loads, the ready-pointer branch, and packet setup and send scheduling still differ. |
+| [`func_L00_007308E8`](l00_multiplayer_menu/func_L00_007308E8.c) | l00_multiplayer_menu | 288 | SIZE ours 284 / disc 288. The initial mode load and final table store do not use retail GP-relative addressing. / |
+| [`func_L00_00730A08`](l00_multiplayer_menu/func_L00_00730A08.c) | l00_multiplayer_menu | 340 | BYTES 139/340 (54 words differ). The explicit null check and CRC loops improve the aligned control flow. The transition still uses different address loads, and the CRC store and loop instructions remain scheduled differently. |
+| [`func_L00_00732418`](l00_multiplayer_menu/func_L00_00732418.c) | l00_multiplayer_menu | 1100 | SIZE ours 1088 / disc 1100. The menu-record frame, stack spills and construction order differ. / |
+| [`func_L00_0073CD78`](l00_multiplayer_menu/func_L00_0073CD78.c) | l00_multiplayer_menu | 252 | SIZE ours 232 / disc 252. Group indexing, accumulator register allocation and loop scheduling differ. / |
+| [`func_L00_00747638`](l00_multiplayer_menu/func_L00_00747638.c) | l00_multiplayer_menu | 352 | SIZE ours 356 / disc 352. Computing the slot-array bases after the first-slot test improves aligned instruction order. The spills, vector lookup, and loop schedule still differ. |
+| [`func_L00_00752858`](l00_multiplayer_menu/func_L00_00752858.c) | l00_multiplayer_menu | 120 | SIZE ours 124 / disc 120. The existing state global compiles as an absolute store, while retail uses a GP-relative store. / |
+| [`func_L00_00754CF8`](l00_multiplayer_menu/func_L00_00754CF8.c) | l00_multiplayer_menu | 168 | SIZE ours 172 / disc 168. The result store and conditional paths are scheduled differently. / |
+| [`func_L00_0075B3A8`](l00_multiplayer_menu/func_L00_0075B3A8.c) | l00_multiplayer_menu | 240 | SIZE ours 232 / disc 240. The action-0 return and slot scan have different delay-slot scheduling. / |
+| [`func_L00_007652B0`](l00_multiplayer_menu/func_L00_007652B0.c) | l00_multiplayer_menu | 488 | SIZE ours 484 / disc 488. Request setup and polling constants use different saved registers. / |
+| [`func_L00_00766068`](l00_multiplayer_menu/func_L00_00766068.c) | l00_multiplayer_menu | 424 | SIZE ours 412 / disc 424. Error dispatch, alignment-sensitive structure copy and register allocation differ. / |
+| [`func_L00_00766210`](l00_multiplayer_menu/func_L00_00766210.c) | l00_multiplayer_menu | 196 | SIZE ours 176 / disc 196. The sparse status dispatch and payload copy schedule differ. / |
+| [`func_L00_00766A78`](l00_multiplayer_menu/func_L00_00766A78.c) | l00_multiplayer_menu | 392 | SIZE ours 400 / disc 392. The result dispatch and follow-up calls produce a different branch schedule. / |
+| [`func_L00_00767A50`](l00_multiplayer_menu/func_L00_00767A50.c) | l00_multiplayer_menu | 524 | SIZE ours 512 / disc 524. Request setup and selection update use different saved registers and branch scheduling. / |
+| [`func_L00_00768240`](l00_multiplayer_menu/func_L00_00768240.c) | l00_multiplayer_menu | 404 | SIZE ours 396 / disc 404. The in-progress flags and wait loop schedule differently. / |
+| [`func_L00_007685D8`](l00_multiplayer_menu/func_L00_007685D8.c) | l00_multiplayer_menu | 428 | SIZE ours 420 / disc 428. The in-progress flag value is reused instead of being materialized again, and the wait-loop alignment differs. / |
+| [`func_L00_00768960`](l00_multiplayer_menu/func_L00_00768960.c) | l00_multiplayer_menu | 436 | SIZE ours 428 / disc 436. The in-progress flag stores and wait-loop alignment differ. / |
+| [`func_L00_0076E838`](l00_multiplayer_menu/func_L00_0076E838.c) | l00_multiplayer_menu | 516 | SIZE ours 488 / disc 516. Packet construction and the polling loop use a different schedule. / |
+| [`func_L00_00771528`](l00_multiplayer_menu/func_L00_00771528.c) | l00_multiplayer_menu | 396 | SIZE ours 388 / disc 396. Request polling and post-reply branching still use a shorter layout. / |
+| [`func_L00_007716D8`](l00_multiplayer_menu/func_L00_007716D8.c) | l00_multiplayer_menu | 396 | SIZE ours 388 / disc 396. Request polling and post-reply branching still use a shorter layout. / |
+| [`func_L00_00772D80`](l00_multiplayer_menu/func_L00_00772D80.c) | l00_multiplayer_menu | 784 | SIZE ours 744 / disc 784. The free-list and heap insertion paths still differ around the two record copies. / |
+| [`func_L00_00774710`](l00_multiplayer_menu/func_L00_00774710.c) | l00_multiplayer_menu | 692 | SIZE ours 660 / disc 692. The handler chain and timeout updates have a shorter branch layout. / |
+| [`func_L00_00777520`](l00_multiplayer_menu/func_L00_00777520.c) | l00_multiplayer_menu | 560 | SIZE ours 552 / disc 560. The request field stores and polling branch layout still differ. / |
+| [`func_L00_007777A8`](l00_multiplayer_menu/func_L00_007777A8.c) | l00_multiplayer_menu | 520 | SIZE ours 500 / disc 520. The polling and follow-up paths have a shorter register-save and branch layout. / |
+| [`func_L00_0077AB60`](l00_multiplayer_menu/func_L00_0077AB60.c) | l00_multiplayer_menu | 52 | SIZE ours 56 / disc 52. The inverted condition puts the slot path behind the retail branch direction. The two paths still require separate high address loads. The legacy 32-byte extent also cuts the indexed return path. |
+| [`func_L00_0077AFF0`](l00_multiplayer_menu/func_L00_0077AFF0.c) | l00_multiplayer_menu | 456 | SIZE ours 428 / disc 456. The local record setup and menu globals differ. Retail consumes the return register of func_L00_00772480; its existing C declaration is void. / |
+| [`func_L00_0077B8A0`](l00_multiplayer_menu/func_L00_0077B8A0.c) | l00_multiplayer_menu | 76 | MATCH (76 bytes; native US). The table relocation agrees. The legacy overlay catalogue cuts this function at 56 bytes and lists its loop tail as func_L00_0077B8D8. |
+| [`func_L01_003CD200`](shared/func_L01_003CD200.c) | shared | 200 | SIZE ours 212 / disc 200. The transform loop has extra VU loads and global-address setup. / |
+| [`func_L01_003EA180`](shared/func_L01_003EA180.c) | shared | 164 | SIZE ours 184 / disc 164. The later VU inputs spill to the stack instead of loading directly. / |
+| [`func_L01_00415EC0`](shared/func_L01_00415EC0.c) | shared | 340 | SIZE ours 324 / disc 340. The VU subtraction and send guard have a shorter branch layout. / |
+| [`func_L01_0042B7E0`](shared/func_L01_0042B7E0.c) | shared | 332 | SIZE ours 288 / disc 332. The position and distance paths schedule VU loads and scalar branches differently. / |
+| [`func_L01_00434A20`](shared/func_L01_00434A20.c) | shared | 276 | SIZE ours 264 / disc 276. The transform loop has a different stack layout and VU load/store sequence. / |
+| [`func_L01_00440B80`](shared/func_L01_00440B80.c) | shared | 200 | SIZE ours 216 / disc 200. The transform and endpoint VU expressions allocate different registers and schedule their loads differently. / |
+| [`func_L01_00454EE0`](l01_dreadzone_station/func_L01_00454EE0.c) | l01_dreadzone_station | 300 | SIZE ours 308 / disc 300. The four settings accesses and state clearing are scheduled differently. / |
+| [`func_L01_00455FD8`](l01_dreadzone_station/func_L01_00455FD8.c) | l01_dreadzone_station | 436 | SIZE ours 424 / disc 436. The mode gates and pool loops differ in branch and relocation placement. / |
+| [`func_L01_00459A60`](shared/func_L01_00459A60.c) | shared | 380 | SIZE ours 400 / disc 380. Vector normalization crosses scalar branches; the draft transfers VU values through GPRs between phases. / |
+| [`func_L01_0045F7E0`](shared/func_L01_0045F7E0.c) | shared | 328 | SIZE ours 312 / disc 328. List iteration branches, register allocation, and scheduling around the two height updates differ. / |
+| [`func_L01_0047D5C8`](shared/func_L01_0047D5C8.c) | shared | 164 | SIZE ours 172 / disc 164. Scale setup and VU result transfers differ in scheduling around calls. / |
+| [`func_L01_004950F0`](shared/func_L01_004950F0.c) | shared | 300 | BYTES 84/300 (28 words differ). Separate loop indices recover the retail extent; operand-based VU operations improve alignment. The distance block and selection-loop schedule still differ. |
+| [`func_L01_00495220`](shared/func_L01_00495220.c) | shared | 156 | SIZE ours 164 / disc 156. The return branches and the scheduling of the squared vector stack store differ. / |
+| [`func_L01_004A88F8`](shared/func_L01_004A88F8.c) | shared | 180 | BYTES 10/180 (8 words differ). Stack slots and the branch delay slot now agree. The state and offset pointers use the opposite saved registers, changing their prologue and later uses. |
+| [`func_L01_004AF530`](shared/func_L01_004AF530.c) | shared | 240 | SIZE ours 244 / disc 240. Inventory address calculation and scheduling around the direction store and count call differ. / |
+| [`func_L01_004B9808`](shared/func_L01_004B9808.c) | shared | 456 | SIZE ours 420 / disc 456. The axis transforms are generated as loops instead of the two interleaved VU batches. / |
+| [`func_L01_004C8460`](shared/func_L01_004C8460.c) | shared | 244 | SIZE ours 224 / disc 244. The draft has a smaller frame and does not interleave scalar restores with the final VU stores. / |
+| [`func_L01_004CF340`](shared/func_L01_004CF340.c) | shared | 640 | SIZE ours 620 / disc 640. Flag restoration uses a common inline helper; the pointer reloads and the VU height adjustment schedule differ. / |
+| [`func_L01_004FDDC0`](shared/func_L01_004FDDC0.c) | shared | 200 | SIZE ours 192 / disc 200. Separate vector operations improve the aligned history updates. The scalar counter operations and lane arguments still do not interleave with the VU0 square-root sequence as in retail. |
+| [`func_L01_004FF498`](shared/func_L01_004FF498.c) | shared | 168 | BYTES 53/168 (17 words differ). Reading the saved position before the null check recovers the retail extent and delay slot. The VU registers, state pointer, and store schedule still differ. |
+| [`func_L01_00501C98`](shared/func_L01_00501C98.c) | shared | 300 | SIZE ours 284 / disc 300. The VU arguments and temporaries spill differently around the indirect call and angle calculations. / |
+| [`func_L01_005154E0`](shared/func_L01_005154E0.c) | shared | 580 | SIZE ours 592 / disc 580. The high-tier threshold expression and candidate loop register allocation and branches differ. / |
+| [`func_L01_0059F1A8`](shared/func_L01_0059F1A8.c) | shared | 104 | SIZE ours 96 / disc 104. The float bit transfer and base adjustment use fewer instructions, and restores come after the VU block. / |
+| [`func_L01_005A1778`](shared/func_L01_005A1778.c) | shared | 480 | SIZE ours 456 / disc 480. The filter branches and VU-to-GPR lane extraction and reload schedule differ. / |
+| [`func_L01_0063ABC0`](shared/func_L01_0063ABC0.c) | shared | 136 | MATCH (136 bytes, masked). The level 01 call and global targets agree. The two GP-relative globals differ in the catalogue's other 12 copies and need placement-specific bindings. |
+| [`func_L02_004C4C00`](shared/func_L02_004C4C00.c) | shared | 132 | SIZE ours 124 / disc 132. Pointer setup and the body pointer load are scheduled differently around the matrix transform. / |
+| [`func_L02_004C4C98`](shared/func_L02_004C4C98.c) | shared | 236 | SIZE ours 228 / disc 236. The return path, spawn table indexing and branch delay slots differ. / |
+| [`func_L04_0065F480`](shared/func_L04_0065F480.c) | shared | 136 | SIZE ours 128 / disc 136. The vertical probe groups VU0 operations; retail interleaves them with stack and argument setup and loads the margin twice. / |
+| [`func_L05_003E3F00`](shared/func_L05_003E3F00.c) | shared | 204 | SIZE ours 196 / disc 204. The pair of object updates has different vector transfer and loop scheduling. / |
+| [`func_L05_003E6A18`](shared/func_L05_003E6A18.c) | shared | 424 | SIZE ours 368 / disc 424. Horizontal range checks differ in square-root spill, comparison materialization and loop scheduling. / |
+| [`func_L05_00491340`](shared/func_L05_00491340.c) | shared | 196 | BYTES 124/196 (40 words differ). The reordered VU0 operations reach the 196-byte extent. Coefficient transfer scheduling and VU0 register allocation remain different. |
+| [`func_L05_004D66C0`](shared/func_L05_004D66C0.c) | shared | 216 | SIZE ours 208 / disc 216. Rotated corner calculations differ in the interleaving of floating-point arithmetic and VU0 stores. / |
+| [`func_L05_004DB930`](l05_dark_cathedral/func_L05_004DB930.c) | l05_dark_cathedral | 20 | SIZE ours 12 / disc 20. The getter matches at the entry referenced by the overlay data, 004DB938, eight bytes after the catalogue start. / |
+| [`func_L05_00569978`](shared/func_L05_00569978.c) | shared | 124 | SIZE ours 116 / disc 124. The probe's VU0 block changes constant, stack, and call argument scheduling. / |
+| [`func_L06_004C7220`](shared/func_L06_004C7220.c) | shared | 220 | SIZE ours 200 / disc 220. The horizontal scale differs in the reciprocal-square-root schedule, spills, and zero handling path. / |
+| [`func_L07_00407258`](shared/func_L07_00407258.c) | shared | 436 | SIZE ours 340 / disc 436. The coordinate loop replaces retail's unrolled VU0 updates; state branches are also scheduled differently. / |
+| [`func_L07_00499B30`](shared/func_L07_00499B30.c) | shared | 256 | SIZE ours 228 / disc 256. Different outgoing argument, vector save, and global address codegen; the initializer's small-data binding needs review. / |
+| [`func_L08_004B7170`](shared/func_L08_004B7170.c) | shared | 376 | BYTES 19/376 (7 words differ). Mission record addressing and loop registers now agree. Initial field loads and stores and the mission ID load are scheduled differently. |
+| [`func_L08_004D0750`](shared/func_L08_004D0750.c) | shared | 900 | SIZE ours 584 / disc 900. The chain constructor folds repeated address calculations and child-pointer reloads; the retail frame and VU0 spill schedule differ. / |
+| [`func_L08_004D0BC8`](shared/func_L08_004D0BC8.c) | shared | 396 | SIZE ours 276 / disc 396. The force accumulator has fewer caller-save spills and different nested-loop address calculations. / |
+| [`func_L08_004D0D58`](shared/func_L08_004D0D58.c) | shared | 164 | SIZE ours 148 / disc 164. The velocity and position integration has different loop setup and vector writeback scheduling. / |
+| [`func_L10_004D5498`](shared/func_L10_004D5498.c) | shared | 212 | SIZE ours 196 / disc 212. The heading setup groups the VU0 square root and leaves out retail's scratch stores and interleaving. / |
+| [`func_L10_004D5570`](shared/func_L10_004D5570.c) | shared | 488 | SIZE ours 528 / disc 488. The nearest-object search uses different list termination control flow and fewer VU0 spills. / |
+| [`func_L13_003DEE50`](shared/func_L13_003DEE50.c) | shared | 144 | SIZE ours 172 / disc 144. The transform and state updates differ in frame size and VU0 copies and stores. / |
+| [`func_L13_00458878`](shared/func_L13_00458878.c) | shared | 612 | SIZE ours 604 / disc 612. Different VU0 temporary spills and corner/texture-coordinate scheduling. / |
+| [`func_L41_003DF780`](shared/func_L41_003DF780.c) | shared | 300 | SIZE ours 296 / disc 300. Delayed entry initialization fixes the saved-register assignment. Entry addressing, the final early exit and the VU0 call setup still differ. |
+| [`func_L41_00449608`](shared/func_L41_00449608.c) | shared | 584 | SIZE ours 552 / disc 584: the vertex block and color/UV setup use different schedules. / |
+| [`func_L41_004D5420`](shared/func_L41_004D5420.c) | shared | 428 | SIZE ours 444 / disc 428: the matrix and draw loops group VU0 work differently. / |
+| [`func_L41_0061F8E8`](shared/func_L41_0061F8E8.c) | shared | 572 | SIZE ours 524 / disc 572: mode selection, iteration and call setup differ. / |
+| [`func_L15_004D80A8`](shared/func_L15_004D80A8.c) | shared | 188 | Worker-checked 188-byte native candidate. The overlay's D_0022212C collides with a different PAL object now defined in src/pal/game/00501888.c. |
+| [`func_0015B498`](core/func_0015B498.c) | core | 172 | Native NTSC-U match; held for PAL binding verification. The PAL callback slot D_0021DB94 still lacks an independent identity check at 0x0021DC14. |
+| [`func_00427278`](game/func_00427278.c) | game | 296 | Native NTSC-U match; held for PAL binding verification. The PAL occupancy array D_00222DD0 needs independent proof in main and Frontbin; the NTSC-U bindings are verified. |
+| [`func_00437CA8`](game/func_00437CA8.c) | game | 48 | Native NTSC-U match; held for PAL binding verification. The PAL state table D_002371F0 still lacks independent proof in main and Frontbin; the NTSC-U bindings are verified. |
 | [`func_L00_0075A8E8`](pal/l00_multiplayer_menu/func_L00_0075A8E8.c) | pal/l00_multiplayer_menu | 92 | 19/23 (82.61%) relocation-masked positional words; 96/92 candidate/target bytes. Data ownership and callback target remain unverified. |
 | [`func_L00_0050D780`](pal/l00_multiplayer_menu/func_L00_0050D780.c) | pal/l00_multiplayer_menu | 72 | BYTES 4/72 (2 words differ). Submits the request and releases the handle. The epilogue restores s0 and ra in the opposite order. |
 | [`func_L00_0050DEB8`](pal/l00_multiplayer_menu/func_L00_0050DEB8.c) | pal/l00_multiplayer_menu | 72 | BYTES 4/72 (2 words differ). Submits the request and releases the handle. The epilogue restores s0 and ra in the opposite order. |
@@ -522,7 +702,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L05_004C3860`](pal/l05_dark_cathedral/func_L05_004C3860.c) | pal/l05_dark_cathedral | 36 | SIZE ours 32 / disc 36; bindings/semantics unapproved |
 | [`func_L41_003E3370`](pal/l41_battledome_tower/func_L41_003E3370.c) | pal/l41_battledome_tower | 92 | 13/23 (56.52%) relocation-masked positional words; 96/92 candidate/target bytes. Global and argument types are hypotheses. |
 | [`func_00163298`](pal/core/func_00163298.c) | pal/core | 112 | BYTES 80/112 (26 words differ) Differing instruction offsets include 0x4, 0x8, 0xC, 0x10 and later offsets. |
-| [`func_00163308`](pal/core/func_00163308.c) | pal/core | 108 | BYTES 7/108 (3 words differ) Differing instruction offsets include 0x0, 0x4, 0x8. |
 | [`func_0043B2F8`](pal/game/func_0043B2F8.c) | pal/game | 500 | BYTES 86/500 (40 words differ) Differing instruction offsets include 0xB4, 0xBC, 0xC0, 0xC8 and later offsets. |
 | [`func_00454328`](pal/game/func_00454328.c) | pal/game | 72 | SIZE ours 68 / disc 72 |
 | [`func_00454370`](pal/game/func_00454370.c) | pal/game | 72 | SIZE ours 68 / disc 72 |
@@ -550,7 +729,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004C0480`](pal/game/func_004C0480.c) | pal/game | 188 | BYTES 3/188 (3 words differ) Differing instruction offsets include 0x44, 0x58, 0x64. |
 | [`func_004C0540`](pal/game/func_004C0540.c) | pal/game | 188 | BYTES 3/188 (3 words differ) Differing instruction offsets include 0x44, 0x58, 0x64. |
 | [`func_004C3FD0`](pal/game/func_004C3FD0.c) | pal/game | 168 | BYTES 2/168. One addition swaps the two source registers. The remaining words match. |
-| [`func_004C7BF8`](pal/game/func_004C7BF8.c) | pal/game | 752 | BYTES 7/752 (3 words differ). ID-table address construction and first call delay slot differ. |
+| [`func_004C7BF8`](pal/game/func_004C7BF8.c) | pal/game | 752 | Masked match, 752 bytes. Main PAL relocations pass. Frontbin and the level copies still need data bindings and resident callee mappings. |
 | [`func_004C9988`](pal/game/func_004C9988.c) | pal/game | 272 | BYTES 50/272 (19 words differ). The list, count and last-index register allocations remain different through +0x94. A list address materialization remains positionally different with the temporary map. The populated row storage needs 64 entries of 0x24 bytes within the containing menu. The list flag at +0x94 belongs to that same enclosing object. The C owners of the existing list operations expose private views that would need a common declaration before integration in the build. Frontend list storage rows are absent from the stock map. The temporary data audit restores one positional reference in frontbin and each overlay. Frontbin func_004E6F70 remains a stock callee mismatch. The PAL pair catalogue identifies the target as 004E6870 at that call, and the level catalogue establishes the 14 overlay targets. The ordered direct call evidence agrees for all 16 copies. It does not imply a source signature approval for the still-unmatched PAL row builder. Stock main positional references: 9/10; unresolved: 0. |
 | [`func_004CBF90`](pal/game/func_004CBF90.c) | pal/game | 88 | BYTES 1/88, sources of the add are reversed |
 | [`func_004CDD68`](pal/game/func_004CDD68.c) | pal/game | 264 | BYTES 32/264. Seventeen words differ. The array initializer keeps the base in a different register and reorders its first stores and the small-data flag. |
@@ -846,7 +1025,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_0049C140`](pal/shared/func_L01_0049C140.c) | pal/shared | 208 | BYTES 13/208 (6 words differ) Differing instruction offsets include 0x64, 0x6C, 0x84, 0x88 and later offsets. |
 | [`func_L01_004A9670`](pal/shared/func_L01_004A9670.c) | pal/shared | 368 | BYTES 121/368 (36 words differ) Differing instruction offsets include 0xA0, 0xA4, 0xA8, 0xAC and later offsets. |
 | [`func_L01_004B07F0`](pal/shared/func_L01_004B07F0.c) | pal/shared | 116 | SIZE ours 112 / disc 116. The only missing instruction is a NOP before div.s in all seven PAL placements. |
-| [`func_L01_0053AB18`](pal/shared/func_L01_0053AB18.c) | pal/shared | 72 | BYTES 7/72 (3 words differ). Two global LUI instructions and the index shift are reordered in all 13 PAL placements. |
+| [`func_L01_0053AB18`](pal/shared/func_L01_0053AB18.c) | pal/shared | 72 | Masked match, 72 bytes. The local proposed weight-array bindings pass in all 13 PAL placements; the tracked bindings fail in the 12 copies outside Level 01. |
 | [`func_L01_0056E308`](pal/shared/func_L01_0056E308.c) | pal/shared | 84 | BYTES 8/84 (4 words differ). The final two flag-byte loads use a different register and the compiler emits a conditional move. |
 | [`func_L04_004A0D98`](pal/shared/func_L04_004A0D98.c) | pal/shared | 20 | BYTES 9/20 (3 words differ) Differing instruction offsets include 0x0, 0x4, 0x8. |
 | [`func_L05_003E2578`](pal/shared/func_L05_003E2578.c) | pal/shared | 88 | BYTES 12/88 (8 words differ) Differing instruction offsets include 0xC, 0x10, 0x14, 0x18 and later offsets. |
@@ -865,7 +1044,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_00530C70`](pal/l01_dreadzone_station/func_L01_00530C70.c) | pal/l01_dreadzone_station | 76 | BYTES 25/76 (16 words differ). The comparison registers and load order differ. The middle record pointer uses its PAL data symbol. |
 | [`func_L06_004212A0`](pal/l06_temple_of_shaar/func_L06_004212A0.c) | pal/l06_temple_of_shaar | 248 | SIZE 256/248. Initializing the vector avoids an indeterminate W input to the point helper and changes code generation. |
 | [`func_L01_004DDB60`](pal/shared/func_L01_004DDB60.c) | pal/shared | 116 | BYTES 3/116 (3 words differ) in all 13 copies. The pointer sum swaps inputs and the record byte uses another register. |
-| [`func_L01_004F1F30`](pal/shared/func_L01_004F1F30.c) | pal/shared | 116 | BYTES 4/116 (2 words differ). The two float loads at +0x40 and +0x44 occur in the opposite order. |
 | [`func_L01_0056E200`](pal/shared/func_L01_0056E200.c) | pal/shared | 156 | SIZE ours 152 / disc 156 in all 12 PAL placements. Branch and register scheduling differ. |
 | [`func_L01_005AF720`](pal/shared/func_L01_005AF720.c) | pal/shared | 104 | SIZE 96/104. Packed field extraction spills to SQ/LWC1 in place of retail's PROT3W/MTC1. |
 | [`func_L01_005AF830`](pal/shared/func_L01_005AF830.c) | pal/shared | 120 | SIZE 136/120. Packed union lane extraction uses SQ/LWC1 transfers where retail uses MTC1. |
@@ -1159,7 +1337,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EC54F8`](pal/net/func_01EC54F8.c) | pal/net | 284 | BYTES 4/284 (2 words differ). The packed pair loads occur in reverse order at +0x88 and +0x8C. The natural two-word aggregate argument is preserved. Confirm the canonical identity and extent of the PAL buffer at 0x001B6A20 before integration. Relocation bindings and private interfaces remain unverified. |
 | [`func_01EC77C0`](pal/net/func_01EC77C0.c) | pal/net | 184 | BYTES 13/184 (11 words differ). The saved buffer and output registers are exchanged, and the packed pair loads are reversed. The caller must provide a writable output slot and an input satisfying the advertised extent. The pack layout and callee declarations still need reconciliation. Relocation bindings and private interfaces remain unverified. |
 | [`func_01ECA098__pal`](pal/net/func_01ECA098.c) | pal/net | 136 | BYTES 1/136 (1 words differ). The branch at +0x44 is likely where retail uses an ordinary branch. The transfer table at PAL 0x001B72D8 uses the canonical initializer name D_1B7258, whose placement and layout still need a shared declaration. Relocation bindings and private interfaces remain unverified. |
-| [`func_01ECE588__pal`](pal/net/func_01ECE588.c) | pal/net | 240 | BYTES 6/240 (5 words differ). The first failing comparison uses a different temporary and branch form, shifting the second failure target. Setup must populate every slot below the limit. The PAL lookup forwards an index and record pointer, while the tracked wrapper currently declares void(void). Relocation bindings and private interfaces remain unverified. |
+| [`func_01ECE588__pal`](pal/net/func_01ECE588.c) | pal/net | 240 | Masked match, 240 bytes. All six PAL relocations pass. The lookup wrapper must forward its index and return a record pointer; the tracked wrapper declares void (void). |
 | [`func_01ECFE78__pal`](pal/net/func_01ECFE78.c) | pal/net | 148 | BYTES 2/148 (2 words differ). The callback pointer base uses v1 instead of v0 at +0x58 and +0x5C. A valid session must provide a live callback table; slot +0x70 consumes an index byte and writes a word. The PAL installer publishes D_00167F3C at 0x00167FBC; confirm that placement in the data table. Relocation bindings and private interfaces remain unverified. |
 | [`func_01ED03B8`](pal/net/func_01ED03B8.c) | pal/net | 208 | SIZE ours 216 / disc 208. The status-checked timer path adds control flow and moves the initial status before the null branch. The prior shorter form passed an argument 01ED0018 does not consume. Retail compares the output regardless of failure; this draft reads it only on success. A timer output invariant and the native PAL thunk binding still need proof. Relocation bindings and private interfaces remain unverified. |
 | [`func_01ED0BE0__pal`](pal/net/func_01ED0BE0.c) | pal/net | 108 | SIZE ours 104 / disc 108. A separate null-base exit avoids forming a pointer from a null table and restores the unsigned full-width index contract. The retail branch-likely and pointer-result register remain different. Requires a live channel and an in-bounds unsigned row offset. Shared callers still need the wider index declaration. Relocation bindings and private interfaces remain unverified. |
@@ -1264,6 +1442,9 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EB5018`](pal/net/func_01EB5018.md) | pal/net | 896 | Notes only. Investigation draft BYTES 609/896. Operation callback and return contracts remain unresolved. |
 | [`func_01EEBEA4`](pal/net/func_01EEBEA4.md) | pal/net | 956 | Notes only. Investigation draft SIZE 968/956. Format identities and status return contract remain unresolved. |
 | [`func_01ECA198`](pal/net/func_01ECA198.c) | pal/net | 832 | SIZE ours 828 / disc 832. |
+| [`func_L00_0051B7A0`](pal/l00_multiplayer_menu/func_L00_0051B7A0.c) | pal/l00_multiplayer_menu | 456 | SIZE ours 444 / disc 456. A callback references 0051B7A8, eight bytes after the catalogue start. The body matches at the referenced entry after trimming trailing alignment fill. / |
+| [`func_L00_0051D018`](pal/l00_multiplayer_menu/func_L00_0051D018.c) | pal/l00_multiplayer_menu | 68 | SIZE ours 60 / disc 68. A callback references 0051D020, eight bytes after the catalogue start. The comparator body matches at the referenced entry. / |
+| [`func_L01_00491248`](pal/shared/func_L01_00491248.c) | pal/shared | 940 | SIZE ours 900 / disc 940. Different spawn search scheduling, VU0 spills, and register allocation. PAL table and callee bindings need audit. / |
 | [`func_01ECB548`](pal/net/func_01ECB548.md) | pal/net | 1088 | Notes only. Initialized-header investigation draft SIZE 1076/1088. Registered layout and callback contracts remain unresolved. |
 | [`func_01F01F00`](pal/net/func_01F01F00.md) | pal/net | 196 | Notes only. Typed investigation draft measured 192/196. Complete row and fallback allocation still needs verification. |
 | [`func_01EFA964`](pal/net/func_01EFA964.md) | pal/net | 200 | Notes only. Shared-layout investigation draft measured 192/200. Parser index bounds still need verification. |

@@ -1,4 +1,9 @@
-/* Not matching yet: BYTES 5/956 (tools/try_func.py func_L00_00769F08 --diff). Not part of the build. */
+/*
+ * BYTES 5/956. Use the retail copy and allocation callees. The compiler
+ * puts source-address setup in the call delay slot where retail stores a
+ * flag byte.
+ * Check: python3 tools/check_func.py --version us func_L00_00769F08 nonmatching/l00_multiplayer_menu/func_L00_00769F08.c --diff
+ */
 #include "common.h"
 
 typedef struct Item {
@@ -59,8 +64,8 @@ typedef struct Glob {
 
 extern Glob *D_002233A4;
 extern s32 func_0011A518(void *, s32, s32);
-extern void func_005C17B0(void *, void *, s32);
-extern void *func_15DB80(s32, void *);
+extern void func_L00_005C17B0(void *, void *, s32);
+extern void *func_0015DB80(s32, void *);
 
 static inline Item *pool_alloc(Pool *pool) {
     Item *item = pool->f1C;
@@ -104,8 +109,8 @@ void func_L00_00769F08(Item *arg0) {
         if (heap->count < mgr->f3E4) {
             Item *item = pool_alloc(mgr->f400);
             if (item != 0) {
-                Entry *e = (Entry *)func_15DB80(0xD4, item);
-                func_005C17B0(e, arg0->f20, 0xC8);
+                Entry *e = (Entry *)func_0015DB80(0xD4, item);
+                func_L00_005C17B0(e, arg0->f20, 0xC8);
                 e->fC8 = 1;
                 {
                     s32 a = arg0->f1C;
