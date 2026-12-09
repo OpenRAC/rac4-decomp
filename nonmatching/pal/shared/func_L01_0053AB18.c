@@ -1,14 +1,15 @@
-/* cflags: @ee29-01 -O2 -G0 -Wa,-G0 */
-/* PAL SCES_532.85 near miss.
- * BYTES 7/72 (3 words differ). Two global LUI instructions and the index shift are reordered in all 13 PAL
- * placements.
- * Resets the weight and interpolation value, then stores the reciprocal of the duration. Both DIV spacing
- * NOPs are present under the documented EE29-01 profile. All 26 positional relocation checks see reordered
- * instructions. Independently decoded retail pairs confirm both data addresses at each placement.
- * Run python3 tools/check_func.py --version pal func_L01_0053AB18
- * nonmatching/pal/shared/func_L01_0053AB18.c --diff from the official clone.
+/* cflags: @ee29-01 -O2 -G8 -Wa,-G0 */
+/*
+ * Masked match, 72 bytes. The local proposed weight-array bindings pass in
+ * all 13 PAL placements; the tracked bindings fail in the 12 copies outside
+ * Level 01.
+ * Check: python3 tools/check_func.py --version pal func_L01_0053AB18 nonmatching/pal/shared/func_L01_0053AB18.c --diff
+ */
+/* PAL SCES_532.85, masked match across 13 copies.
+ * The weight array needs per-level bindings for the 12 copies outside level 01.
+ * The proposed address table reproduces both relocations in all 13 copies.
  *
- * Level  D_00230380  D_00222B50
+ * Level  D_00230380  D_L01_00222B50
  * 01  00230380  00222B50
  * 02  0022CF00  002225D0
  * 04  0022CE80  00222550
@@ -33,13 +34,13 @@ typedef struct {
 } Player;
 
 /* Reset the per-player interpolation and set its rate. */
-extern Player D_00230380[];
-extern f32 D_00222B50[];
+extern u8 D_00230380[];
+extern f32 D_L01_00222B50[2];
 
 void func_L01_0053AB18(s32 player, f32 duration)
 {
-    Player *state = &D_00230380[player];
-    f32 *weight = &D_00222B50[player];
+    Player *state = (Player *)(D_00230380 + player * (s32)sizeof(Player));
+    f32 *weight = &D_L01_00222B50[player];
     f32 rate = 1.0f / duration;
 
     *weight = 1.0f;

@@ -1,5 +1,8 @@
-/* Not matching yet: BYTES 7/752 (3 words differ). ID-table address construction and first call delay slot differ. */
-/* Reproduce with python tools/check_func.py --version pal func_004C7BF8 nonmatching/pal/game/func_004C7BF8.c --diff */
+/*
+ * Masked match, 752 bytes. Main PAL relocations pass. Frontbin and the
+ * level copies still need data bindings and resident callee mappings.
+ * Check: python3 tools/check_func.py --version pal func_004C7BF8 nonmatching/pal/game/func_004C7BF8.c --diff
+ */
 #include "common.h"
 
 typedef struct {
@@ -57,7 +60,7 @@ extern s32 func_00505B20(void);
 extern void *func_0054A998(s32 arg0);
 extern s32 func_0054AB08(s32 arg0, s32 arg1);
 
-extern s32 D_0021FAA8[];
+extern s32 D_0021FAA8[2];
 extern s32 D_002219C8;
 extern char D_0030B900[];
 extern char D_0030B930[];

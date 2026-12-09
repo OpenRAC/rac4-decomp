@@ -1,5 +1,11 @@
-/* Not matching yet: BYTES 4/636 (tools/try_func.py func_0053D1D0 --diff). Not part of the build. */
 /* cflags: -mno-split-addresses */
+/*
+ * Masked match, 636 bytes. Main NTSC-U relocations pass. Frontbin and level
+ * copies need bindings, and the tracked func_00496E78 wrapper has a
+ * conflicting prototype.
+ * Check: python3 tools/check_func.py --version us func_0053D1D0 nonmatching/game/func_0053D1D0.c --diff
+ */
+/* Masked match, 636 bytes. Held for func_00496E78's argument contract and copy bindings. */
 #include "common.h"
 
 typedef int u128 __attribute__((mode(TI)));
@@ -41,7 +47,7 @@ typedef struct Type1 {
     void *f2EF4;
     s32 f2EF8;
     char pad2EFC[0x2F00 - 0x2EFC];
-    s32 f2F00;
+    void *f2F00;
     char pad2F04[0x2F14 - 0x2F04];
     s32 f2F14;
     s32 f2F18;
@@ -62,22 +68,22 @@ typedef struct Type0 {
 
 extern s32 D_0021EDD4;
 extern s32 D_0021EDD8;
-extern s32 D_00221280[];
+extern u8 D_221280[];
 
-void func_00438F58(s32 arg0, s32 arg1);
-void func_0044E060(void *arg0, Type1 *arg1, u128 arg2, s32 arg3);
-void func_0045D950(s32 arg0, s32 arg1, s32 arg2);
-void func_00496E78(s32 arg0, s32 arg1, s32 arg2);
+void func_00438F58(s32 arg0, void *arg1);
+void func_0044E060(void *arg0, void *arg1, u128 arg2, s64 arg3);
+s32 func_0045D950(s16 arg0, s16 arg1, s32 arg2);
+void func_00496E78(s32 index, u32 mask, s32 enable);
 
 void func_0053D1D0(Type0 *arg0, Type1 *arg1) {
     s32 flags;
 
     if (arg0->f328 != arg1) {
         if (D_0021EDD4 == 1 || arg0->f2B0->fBC != 0x2054) {
-            func_0044E060(D_00221280, arg1, arg1->fA0, 0);
+            func_0044E060(D_221280, arg1, arg1->fA0, 0);
         }
         if (D_0021EDD4 == 1 && arg0->f2B0->fBC == 0x2054) {
-            func_0044E060(D_00221280, arg1, arg1->fA0, 1);
+            func_0044E060(D_221280, arg1, arg1->fA0, 1);
         }
     }
     if (arg1->f266D != 0) {
@@ -113,11 +119,11 @@ void func_0053D1D0(Type0 *arg0, Type1 *arg1) {
     if (D_0021EDD4 == 1 && arg1->f266D != 0) {
         func_0045D950(0x2993, 0x30A, 2);
     }
-    flags = arg0->f2D8;
-    if (arg1->f266D == 0) {
-        flags |= 0x20;
+    flags = arg1->f266D;
+    if (flags == 0) {
+        flags = arg0->f2D8 | 0x20;
     } else {
-        flags |= 4;
+        flags = arg0->f2D8 | 4;
     }
     arg0->f2D8 = flags;
 }

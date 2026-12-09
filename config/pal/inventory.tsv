@@ -2016,7 +2016,8 @@ main	.text	00415E88	64	function
 main	.text	00415EC8	120	function
 main	.text	00415F40	3644	function
 main	.text	00416D80	324	function
-main	.text	00416EC8	148	function
+main	.text	00416EC8	140	function
+main	.text	00416F58	4	remnant
 main	.text	00416F60	13704	function
 main	.text	0041A4E8	4	remnant
 main	.text	0041A4F0	772	function
@@ -9278,7 +9279,8 @@ frontbin	.text	00415C08	64	function
 frontbin	.text	00415C48	120	function
 frontbin	.text	00415CC0	3644	function
 frontbin	.text	00416B00	324	function
-frontbin	.text	00416C48	148	function
+frontbin	.text	00416C48	140	function
+frontbin	.text	00416CD8	4	remnant
 frontbin	.text	00416CE0	13704	function
 frontbin	.text	0041A268	4	remnant
 frontbin	.text	0041A270	772	function

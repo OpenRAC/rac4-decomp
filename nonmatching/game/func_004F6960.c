@@ -1,5 +1,10 @@
-/* Not matching yet: BYTES 8/380 (tools/try_func.py func_004F6960 --diff). Not part of the build. */
 /* cflags: -fno-opt-stack -mno-split-addresses */
+/*
+ * BYTES 8/380. Put the measured flags on the first line so check_func.py
+ * uses them; four save and four restore slot offsets remain reversed.
+ * Check: python3 tools/check_func.py --version us func_004F6960 nonmatching/game/func_004F6960.c --diff
+ */
+#include "common.h"
 #include "pal/command_buffer.h"
 
 extern char D_00003E90[];
