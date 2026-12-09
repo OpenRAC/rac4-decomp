@@ -470,15 +470,40 @@ def native_shared_places():
     }
 
 
-def native_row(name, source, built, table, shared=()):
+def level_places():
+    """{(level, address): (catalogue name, size)} of every level place in the selected disc's
+    catalogue."""
+    import level_catalogue
+    return {(level, address): (name, size)
+            for name, kind, size, _, _, places in level_catalogue.read_catalogue()
+            for level, address in places}
+
+
+def native_place(name, table, at=None):
+    """(catalogue name, place) of the function C named NAME names on the selected disc: its own
+    catalogue name's, else, for a level name the regenerated catalogue counts under another name
+    (a shared function is named after the lowest-numbered level that has it), the function at the
+    place the name gives (`at`: level_places()). The place is None when neither has it."""
+    catalogue = pal_catalogue_name(name)
+    if catalogue in table or at is None:
+        return catalogue, table.get(catalogue)
+    m = NAME.match(catalogue)
+    if m and m.group(1):
+        level, address = int(m.group(1)[1:]), int(m.group(2), 16)
+        other = at.get((level, address))
+        if other and other[0] in table:
+            return other[0], ("level_%02d" % level, ".text", address, other[1], table[other[0]][4])
+    return catalogue, None
+
+
+def native_row(name, source, built, table, shared=(), at=None):
     """Compare C named by this disc's catalogue, or inventory PAL C on US."""
     import levels
     if source.startswith("src/pal/") and levels.V == "us":
         return (name, source, "other", "-", "-", 0.0)
     import check_func
     import retail
-    catalogue = pal_catalogue_name(name)
-    place = table.get(catalogue)
+    catalogue, place = native_place(name, table, at)
     if name not in built or place is None:
         return (name, source, "nomatch", "-", "-", 0.0)
     code, masks = built[name]
@@ -556,7 +581,8 @@ def write():
     # its function's extent, so on PAL, where US C is searched for rather than named by its
     # address, the code of other C found inside it (the same tail after PAL's own first
     # instructions, say) is not another function there
-    native = {name: native_row(name, f, built, table, shared.get(pal_catalogue_name(name), ()))
+    at = level_places()
+    native = {name: native_row(name, f, built, table, shared.get(native_place(name, table, at)[0], ()), at)
               for name, f in src.items() if f.startswith("src/pal/") or (levels.V == "us" and name in new)}
     claimed = Extents(place for row in native.values() if row[2] == "match" for place in parse_places(row[4]))
     searched = claimed if levels.V == "pal" else Extents(())

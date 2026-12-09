@@ -231,6 +231,20 @@ class NativeUpdateTests(unittest.TestCase):
                 self.assertEqual(row[2], "match")
                 self.assertEqual(row[4], ",".join("%s:%s:%08X:%d" % place for place in expected))
 
+    def test_pal_level_c_counted_under_another_catalogue_name_keeps_its_place(self):
+        relative = self.prepare()
+        name, other = "func_L02_00200000", "func_L01_00100000"
+        first = ("level_01", ".text", 0x00100000, len(FIRST_CODE))
+        own = ("level_02", ".text", 0x00200000, len(FIRST_CODE))
+        self.tables["pal"][other] = (*first, "shared")
+        self.discs["pal"].update({first: FIRST_CODE, own: FIRST_CODE})
+        at = {(1, 0x00100000): (other, len(FIRST_CODE)), (2, 0x00200000): (other, len(FIRST_CODE))}
+        built = {name: (FIRST_CODE, {0: 0xFFFF})}
+        row = match_map.native_row(name, relative, built, self.tables["pal"], (), at)
+        self.assertEqual(row[2:5], ("match", other, "level_02:.text:00200000:12"))
+        self.assertEqual(match_map.native_place(name, self.tables["pal"], {}), (name, None))
+        self.assertEqual(match_map.native_row(name, relative, built, self.tables["pal"])[2], "nomatch")
+
     def test_update_keeps_the_frontbin_copy_of_an_unchanged_match(self):
         relative = self.prepare()
         main_place = "main:.text:00100000:12"
