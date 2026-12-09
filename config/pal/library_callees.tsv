@@ -1,0 +1,4 @@
+# PAL resident runtime functions independently identified from the EE libgcc archive.
+# symbol	retail PAL address
+__muldi3	0x0012FE48
+__udivdi3	0x0012FEB0

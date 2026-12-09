@@ -30,6 +30,15 @@ def check(payload, retail, catalogue, program="level_01"):
 
 
 class PalNativeRelocationTests(unittest.TestCase):
+    def test_compiler_generated_pal_library_callee(self):
+        payload = elf_bytes(
+            [ElfSection(".text", words(0x0C000000))],
+            [ElfSymbol(FUNCTION, 1, 0, 4), ElfSymbol("__udivdi3", 0, 0, 0)],
+            relocations=[(1, [(0, audit_relocs.R_26, 2)])],
+        )
+        result = check(payload, words(0x0C000000 | (0x0012FEB0 >> 2)), [])
+        self.assertEqual((result.checked, result.mismatches, result.unresolved), (1, [], []))
+
     def test_shared_callee_uses_its_address_in_callers_level(self):
         payload = elf_bytes(
             [ElfSection(".text", words(0x0C000000))],
