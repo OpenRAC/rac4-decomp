@@ -19,7 +19,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_001492B8`](core/func_001492B8.c) | core | 164 | BYTES 1/164 |
 | [`func_0053D1D0`](game/func_0053D1D0.c) | game | 640 | BYTES 4/636 |
 | [`func_0049D9D8`](game/func_0049D9D8.c) | game | 320 | BYTES 2/316 |
-| [`func_00163A28`](core/func_00163A28.c) | core | 152 | BYTES 1/152 |
 | [`func_01EE74F0`](net/func_01EE74F0.c) | net | 304 | BYTES 2/304 |
 | [`func_01EB37A8`](net/func_01EB37A8.c) | net | 144 | BYTES 1/144 |
 | [`func_01ECA098`](net/func_01ECA098.c) | net | 136 | BYTES 1/136 |
