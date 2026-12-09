@@ -1,9 +1,4 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
-/* SIZE ours 444 / disc 456. A callback references 0051B7A8, eight bytes after
- * the catalogue start. The body matches at the referenced entry after trimming
- * trailing alignment fill.
- * venv/Scripts/python.exe -B tools/check_func.py --version pal func_L00_0051B7A0 nonmatching/pal/l00_multiplayer_menu/func_L00_0051B7A0.c --diff
- */
 #include "common.h"
 
 typedef struct {
@@ -32,7 +27,7 @@ extern void func_L00_004F89C8(s32, s32, s32, const char *, s32);
 extern u32 func_L00_00538BD0(MenuPart *, void *);
 extern void func_L00_00535650(Work *, u8 **);
 
-s32 func_L00_0051B7A0(MenuParts *source, u8 **output)
+s32 func_L00_0051B7A8(MenuParts *source, u8 **output)
 {
     MenuPart *parts[3];
     Work work;
