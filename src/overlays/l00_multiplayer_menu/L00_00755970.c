@@ -3,7 +3,7 @@
 
 s32 D_002215CC = 0;
 
-extern s32 D_0021FDE80[];
+extern s32 D_0021DE80[];
 
 extern void func_L00_005C82F0(void);
 extern void func_L00_005C54A8(s32 arg0, s32 arg1);
@@ -32,7 +32,7 @@ void func_L00_00755970(L00_00755970_TypeA *arg0) {
     b = func_L00_005C9F50(0x8DF);
     func_L00_005C5550(a, b, func_L00_005C9F50(0x11E9), 0);
     func_L00_005F5068(4, 1, 8, 0, 0);
-    D_0021FDE80[0] = 6;
+    D_0021DE80[0] = 6;
     ((L00_00755970_TypeB *)arg0->field58)->cb(arg0);
     D_002215CC = 5;
 }
