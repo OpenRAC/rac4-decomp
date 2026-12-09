@@ -1,13 +1,12 @@
 # Docs
 
-Every doc of this repository, by folder. New here? Read [building.md](build/building.md), then
-[workflow.md](contributing/workflow.md).
+Every doc of this repository, by folder. New here? Follow the README's
+[quick setup](../README.md#quick-setup), then [workflow.md](contributing/workflow.md).
 
 ## build/: build and check the match
 
 | Doc | What it covers |
 |---|---|
-| [building.md](build/building.md) | Setup and build, on Windows, Linux and macOS, for both discs |
 | [toolchain.md](build/toolchain.md) | Compiler, flags, assembler passes, libraries and the container |
 | [levels.md](build/levels.md) | Both discs' programs, their build, and how the functions are counted |
 | [overlays.md](build/overlays.md) | The 47 US level overlays the existing C was matched against |

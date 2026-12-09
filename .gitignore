@@ -12,6 +12,7 @@ disks/
 
 # Build output
 build/
+!docs/build/
 *.o
 *.map
 

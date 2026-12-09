@@ -6,7 +6,9 @@ From a fresh clone to a matched function. The short version is in
 [`levers.md`](../agents/levers.md).
 
 On Linux and macOS, run the build commands through the container:
-`bash tools/docker/run.sh <command>`.
+`bash tools/docker/run.sh <command>`. On Windows, run them in Git Bash; the venv's
+interpreter there is `venv/Scripts/python.exe`, so use it wherever these docs say
+`venv/bin/python`.
 
 ## Setup (once, and after changing config/splat.yaml)
 
