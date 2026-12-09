@@ -581,6 +581,46 @@ These PAL reconstructions also use the public RAC3 sources pinned below; each ta
 | `src/pal/overlays/l00_multiplayer_menu/L00_00518970.c` | `src/levels/39_multiplayer_menu/L39_004DB660.c` | `func_L39_004DC8E0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/L00_00518970.c` | `src/levels/39_multiplayer_menu/L39_004DB660.c` | `func_L39_004DC938` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/L00_00565460.c` | `src/levels/39_multiplayer_menu/L39_004F88C8.c` | `func_L39_004F88C8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_00517708.c` | `src/levels/39_multiplayer_menu/L39_004DB168.c` | `func_L39_004DB408` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_00517708.c` | `src/levels/39_multiplayer_menu/L39_004DB168.c` | `func_L39_004DB470` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_00517708.c` | `src/levels/39_multiplayer_menu/L39_004DB168.c` | `func_L39_004DB4D8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_0051EAB8.c` | `src/levels/39_multiplayer_menu/L39_004E2440.c` | `func_L39_004E27B8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_00525F10.c` | `src/levels/39_multiplayer_menu/L39_004E9A68.c` | `func_L39_004E9C10` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_00525F10.c` | `src/levels/39_multiplayer_menu/L39_004E9A68.c` | `func_L39_004E9CD0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_0052AEC0.c` | `src/levels/39_multiplayer_menu/L39_004ECE38.c` | `func_L39_004EEBC0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_0052DD90.c` | `src/levels/39_multiplayer_menu/L39_004F19E8.c` | `func_L39_004F1A90` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_0052EDD0.c` | `src/levels/39_multiplayer_menu/L39_004F1BB8.c` | `func_L39_004F2AD0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_0052EDD0.c` | `src/levels/39_multiplayer_menu/L39_004F1BB8.c` | `func_L39_004F2AE8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_00533C78.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F7968` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_00534BD8.c` | `src/levels/39_multiplayer_menu/L39_004F88C8.c` | `func_L39_004F88C8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_0055CF98.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F7968` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_00530BB8.c` | `src/levels/39_multiplayer_menu/L39_004F48B8.c` | `func_L39_004F48B8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_004F97E0.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BDC08` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_004F97E0.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BD5B8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_004F97E0.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BD658` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_004F97E0.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BD6F8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_004F97E0.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BD7A8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_004F97E0.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BD858` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_004F97E0.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BD930` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_004F97E0.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BD9F0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_004F97E0.c` | `src/levels/39_multiplayer_menu/L39_004BD5B8.c` | `func_L39_004BDAF0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_0052E478.c` | `src/levels/39_multiplayer_menu/L39_004F1BB8.c` | `func_L39_004F2178` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_0052E478.c` | `src/levels/39_multiplayer_menu/L39_004F1BB8.c` | `func_L39_004F21B0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_0052E478.c` | `src/levels/39_multiplayer_menu/L39_004F1BB8.c` | `func_L39_004F2240` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_005656B8.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F8148` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_005656B8.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F8690` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_005656B8.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F87A0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_005656B8.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F8220` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_005656B8.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F82C0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_005656B8.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F8360` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_005656B8.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F8420` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_005656B8.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F84E0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_0055D050.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F7A20` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_0055D050.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F7E70` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_0055D050.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F7F30` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_0055D050.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F8030` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_0055D050.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F7AF8` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/overlays/l00_multiplayer_menu/L00_0055D050.c` | `src/levels/39_multiplayer_menu/L39_004F62B0.c` | `func_L39_004F7B98` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 
 ## Further PAL engine-family references
 

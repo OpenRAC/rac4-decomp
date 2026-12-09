@@ -1,0 +1,62 @@
+/* cflags: @ee29 @eeas -O2 -G8 -fno-strict-aliasing */
+#include "common.h"
+
+/* Reference: OpenRAC/rac3-decomp d66fd792, L39_004E9A68.c, func_L39_004E9C10 and func_L39_004E9CD0. */
+typedef struct {
+    u32 x;
+    u32 y;
+    u32 entries[256];
+} MenuStreamKey;
+
+void func_L00_00525F10(MenuStreamKey *key, u64 length, const u8 *input, u8 *output)
+{
+    u32 *entries;
+    u32 x, y, first, second, index;
+    u8 *destination;
+
+    if (length == 0) {
+        return;
+    }
+    entries = key->entries;
+    x = (key->x + 1) & 0xFF;
+    y = key->y;
+    first = entries[x];
+    do {
+        y = (y + first) & 0xFF;
+        second = entries[y];
+        entries[x] = second;
+        entries[y] = first;
+        x = (x + 1) & 0xFF;
+        index = (first + second) & 0xFF;
+        first = entries[x];
+        destination = output++;
+        *destination = *input++ ^ entries[index];
+    } while (--length);
+    key->x = (x - 1) & 0xFF;
+    key->y = y;
+}
+
+void func_L00_00525FD0(MenuStreamKey *key, s32 length, const u8 *input)
+{
+    u32 value;
+    s32 index, offset;
+    u32 *entries;
+    s32 i;
+
+    entries = key->entries;
+    key->x = 0;
+    key->y = 0;
+    for (i = 0; i < 256; i++) {
+        entries[i] = i;
+    }
+    index = offset = 0;
+    for (i = 0; i < 256; i++) {
+        value = entries[i];
+        offset = (input[index] + value + offset) & 0xFF;
+        if (++index == length) {
+            index = 0;
+        }
+        entries[i] = entries[offset];
+        entries[offset] = value;
+    }
+}

@@ -1,0 +1,83 @@
+/* cflags: @ee296 @eeas -O2 -G0 */
+/* OpenRAC/rac3-decomp references: func_L39_004F7A20, func_L39_004F7E70, func_L39_004F7F30, func_L39_004F8030, func_L39_004F7AF8, func_L39_004F7B98. */
+#include "common.h"
+
+typedef s32 (*PalMenuWordTransform)(s32, s32, s32, s32, s32 *);
+
+extern PalMenuWordTransform D_L00_004A9AA0[];
+extern u32 func_L00_00565650(s32);
+extern s32 func_L00_00565110(s32, s32, s32 *);
+
+s32 func_L00_0055D050(s32 cursor, s32 end, s32 base, s32 selection, s32 skipCount, s32 *skipOffsets)
+{
+    u32 operations = func_L00_00565650(selection);
+    s32 count = operations >> 28;
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        D_L00_004A9AA0[((s32)operations >> (i * 4)) & 0xF](cursor, end, base, skipCount, skipOffsets);
+    }
+    return 0;
+}
+
+s32 func_L00_00560C38(s32 cursor, s32 end, s32 base, s32 skipCount, s32 *skipOffsets)
+{
+    for (; cursor < end; cursor += sizeof(u32)) {
+        if (func_L00_00565110(cursor - base, skipCount, skipOffsets) > 0) {
+            u32 word = *(u32 *)cursor;
+            *(u32 *)cursor = (((word << 13) & 0xFFFFE000) | (word >> 19)) ^ 0x09F8ED17;
+        }
+    }
+    return 0;
+}
+
+s32 func_L00_00560CF8(s32 cursor, s32 end, s32 base, s32 skipCount, s32 *skipOffsets)
+{
+    for (; cursor < end; cursor += sizeof(u32)) {
+        if (func_L00_00565110(cursor - base, skipCount, skipOffsets) > 0) {
+            u32 word = *(u32 *)cursor;
+            s32 adjusted = ((word << 8) & 0xFFFFFF00) | (word >> 24);
+            adjusted ^= 0xA95128C3;
+            *(s32 *)cursor = ((s32)((u32)adjusted << 16) & 0x00FF0000) | ((adjusted >> 8) & 0xFF) |
+                             ((s32)((u32)adjusted << 8) & 0xFF000000) | ((adjusted >> 16) & 0xFF00);
+        }
+    }
+    return 0;
+}
+
+s32 func_L00_00560DF8(s32 cursor, s32 end, s32 base, s32 skipCount, s32 *skipOffsets)
+{
+    for (; cursor < end; cursor += sizeof(u32)) {
+        if (func_L00_00565110(cursor - base, skipCount, skipOffsets) > 0) {
+            s32 word = *(s32 *)cursor;
+            u32 reordered = ((s32)((u32)word << 16) & 0x00FF0000) | ((word >> 8) & 0xFF) |
+                            ((s32)((u32)word << 8) & 0xFF000000) | ((word >> 16) & 0xFF00);
+            u32 rotated = ((reordered << 13) & 0xFFFFE000) | (reordered >> 19);
+            u32 shifted = ((rotated << 8) & 0xFFFFFF00) | (rotated >> 24);
+            *(s32 *)cursor = shifted ^ 0x09F8ED17;
+        }
+    }
+    return 0;
+}
+
+s32 func_L00_00560F10(s32 cursor, s32 end, s32 base, s32 skipCount, s32 *skipOffsets)
+{
+    while (cursor < end) {
+        if (func_L00_00565110(cursor - base, skipCount, skipOffsets) > 0) {
+            *(u32 *)cursor ^= 0x09F8ED17;
+        }
+        cursor += sizeof(u32);
+    }
+    return 0;
+}
+
+s32 func_L00_00560FB0(s32 cursor, s32 end, s32 base, s32 skipCount, s32 *skipOffsets)
+{
+    while (cursor < end) {
+        if (func_L00_00565110(cursor - base, skipCount, skipOffsets) > 0) {
+            *(u32 *)cursor ^= 0xA95128C3;
+        }
+        cursor += sizeof(u32);
+    }
+    return 0;
+}
