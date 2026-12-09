@@ -36,7 +36,7 @@ extern s32 func_0011A8A0(void *arg0, const u8 *arg1);
 extern s32 func_01F026E8(Type2 *arg0, void *arg1);
 extern s32 func_01EE38EC(s32 *arg0);
 extern char D_0019DC20[];
-extern u8 D_0019DF38__pal[];
+extern u8 D_0019DEB8[];
 
 /* Allocates arg0's column table, fills its defaults, then reads every "COLUMN" child element of arg1. */
 s32 func_01F025D0(Type2 *arg0, void *arg1) {
@@ -60,7 +60,7 @@ s32 func_01F025D0(Type2 *arg0, void *arg1) {
     }
     for (node = func_01EE3960(arg1); node != 0; node = func_01EE38EC((s32 *)node)) {
         name = func_01EE3A98((void *)node);
-        if (name != 0 && func_0011A8A0((void *)name, D_0019DF38__pal) == 0) {
+        if (name != 0 && func_0011A8A0((void *)name, D_0019DEB8) == 0) {
             func_01F026E8(arg0, (void *)node);
         }
     }
