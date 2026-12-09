@@ -19,7 +19,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_001492B8`](core/func_001492B8.c) | core | 164 | BYTES 1/164 |
 | [`func_0053D1D0`](game/func_0053D1D0.c) | game | 640 | Masked match, 636 bytes. Main NTSC-U relocations pass. Frontbin and level copies need bindings, and the tracked func_00496E78 wrapper has a conflicting prototype. |
 | [`func_0049D9D8`](game/func_0049D9D8.c) | game | 320 | BYTES 2/316 |
-| [`func_00163A28`](core/func_00163A28.c) | core | 152 | BYTES 1/152 |
 | [`func_01EE74F0`](net/func_01EE74F0.c) | net | 304 | BYTES 2/304 |
 | [`func_01EB37A8`](net/func_01EB37A8.c) | net | 144 | BYTES 1/144 |
 | [`func_01ECA098`](net/func_01ECA098.c) | net | 136 | BYTES 1/136 |
@@ -97,7 +96,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L41_0061C668`](shared/func_L41_0061C668.c) | shared | 152 | BYTES 7/148. Bind both lookups to the resident function's Level 41 copy. The branch target and boolean-result copies still differ. |
 | [`func_004D0038`](game/func_004D0038.c) | game | 232 | BYTES 11/232 |
 | [`func_L00_006AA1F0`](shared/func_L00_006AA1F0.c) | shared | 272 | BYTES 13/272 |
-| [`func_01EE3D48`](net/func_01EE3D48.c) | net | 104 | BYTES 5/104 |
 | [`func_004B9330`](game/func_004B9330.c) | game | 128 | BYTES 6/124 |
 | [`func_004BDDF8`](game/func_004BDDF8.c) | game | 624 | BYTES 30/620 |
 | [`func_004B1F38`](game/func_004B1F38.c) | game | 512 | BYTES 25/508 |

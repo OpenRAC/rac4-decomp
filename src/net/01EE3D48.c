@@ -1,10 +1,10 @@
-/* Not matching yet: BYTES 5/104 (tools/try_func.py func_01EE3D48 --diff). Not part of the build. */
-/* cflags: @ee296 -O2 -G0 */
+/* cflags: @ee296 -Os -G0 */
 #include "common.h"
 
 typedef struct { s32 f0, f4, f8, fC, f10; } Blk;
 extern void *(*D_0016AC68)(s32);
 
+// Allocate a block header of at least 0x20 bytes rounded to 8 and initialise it.
 void *func_01EE3D48(u32 n)
 {
   unsigned int v;
