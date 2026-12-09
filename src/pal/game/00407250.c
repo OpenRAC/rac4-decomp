@@ -1,0 +1,43 @@
+/* cflags: @ee296 -O2 -G0 */
+#include "common.h"
+
+typedef struct Context Context;
+typedef struct { s32 h; s32 cur; void (*cb)(s32); } Buffer;
+
+typedef struct {
+    s32 (*f0)(s32 *, s32, s32, Context *, s32, s32);
+    s32 (*f4)(s32, s32, s32, s32, Context *, s32, s32);
+    char _p8[0xC];
+    s32 (*f14)(Buffer *);
+} Operations;
+
+struct Context { char _p0[0xC]; Operations *fC; };
+typedef struct { char _p0[8]; s32 f8; char _pC[4]; Buffer f10; } Object;
+extern s32 func_00403280(Buffer *, s32);
+extern s32 func_00408260(s32);
+
+s32 func_00407250(Object *object, s32 arg1, s32 arg2, Context *context, s32 arg4, s32 arg5)
+{
+    s32 size;
+    s32 result;
+
+    result = context->fC->f0(&size, arg1, object->f8, context, arg4, arg5);
+    if (result != 0) {
+        return func_00408260(result);
+    }
+    result = func_00403280(&object->f10, size);
+    if (result != 0) {
+        return result;
+    }
+    if (context->fC->f14 != NULL) {
+        result = context->fC->f14(&object->f10);
+        if (result != 0) {
+            return func_00408260(result);
+        }
+    }
+    result = context->fC->f4(object->f10.h, arg1, object->f8, arg2, context, arg4, arg5);
+    if (result != 0) {
+        return func_00408260(result);
+    }
+    return 0;
+}
