@@ -2004,7 +2004,8 @@ main	.text	0040F5D0	340	function
 main	.text	0040F728	520	function
 main	.text	0040F930	764	function
 main	.text	0040FC30	980	function
-main	.text	00410008	404	function
+main	.text	00410008	132	function
+main	.text	00410090	268	function
 main	.text	004101A0	344	function
 main	.text	004102F8	60	function
 main	.text	00410338	304	function
@@ -9287,7 +9288,8 @@ frontbin	.text	0040F350	340	function
 frontbin	.text	0040F4A8	520	function
 frontbin	.text	0040F6B0	764	function
 frontbin	.text	0040F9B0	980	function
-frontbin	.text	0040FD88	404	function
+frontbin	.text	0040FD88	132	function
+frontbin	.text	0040FE10	268	function
 frontbin	.text	0040FF20	344	function
 frontbin	.text	00410078	60	function
 frontbin	.text	004100B8	304	function
