@@ -362,5 +362,36 @@ class NativeFrontbinTwinTests(unittest.TestCase):
         self.assertEqual(info, {"func_00100000": ("text", 0x00100000)})
 
 
+class UsInfoTests(unittest.TestCase):
+    CATALOGUE = {
+        "func_0011A180": ("main", "core.text", 0x0011A180, 32, "function"),
+        "func_003FB4E0": ("main", ".text", 0x003FB4E0, 68, "function"),
+        "func_00400000": ("main", ".text", 0x00400000, 16, "function"),
+        "func_L00_00753168": ("level_00", ".text", 0x00753168, 8, "shared"),
+    }
+
+    def info(self, names):
+        with patch.object(gen_progress_report, "load_functions",
+                          return_value={"func_L01_00410000": {"seg": "ovl_01", "addr": 0x00410000}}), \
+                patch.object(match_map, "us_catalogue", return_value=self.CATALOGUE):
+            return match_map.us_info(names)
+
+    def test_c_counted_under_another_catalogue_name_keeps_its_own_address(self):
+        info = self.info(["func_L00_004F34F8", "func_L01_00627378", "func_003FB4F0",
+                          "func_0011A190", "func_FB_00500000"])
+        self.assertEqual(info["func_L00_004F34F8"], ("overlay", 0x004F34F8))
+        self.assertEqual(info["func_L01_00627378"], ("overlay", 0x00627378))
+        self.assertEqual(info["func_003FB4F0"], ("text", 0x003FB4F0))
+        self.assertEqual(info["func_0011A190"], ("core_text", 0x0011A190))
+        self.assertEqual(info["func_FB_00500000"], ("frontbin", 0x00500000))
+
+    def test_lists_and_catalogue_still_come_first(self):
+        info = self.info(["func_L01_00410000", "func_L00_00753168", "func_00900000", "helper"])
+        self.assertEqual(info["func_L01_00410000"], ("overlay", 0x00410000))
+        self.assertEqual(info["func_L00_00753168"], ("overlay", 0x00753168))
+        self.assertNotIn("func_00900000", info)     # outside every main section
+        self.assertNotIn("helper", info)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

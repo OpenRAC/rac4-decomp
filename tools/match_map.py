@@ -298,18 +298,50 @@ SEGMENT_OF = {("main", "core.text"): "core_text", ("main", "net.text"): "net_tex
               ("main", ".text"): "text", ("frontbin", ".text"): "frontbin"}
 
 
-def us_info():
+def us_info(names=()):
     """{US name: (segment, address)}: the old US lists' (config/functions.tsv,
-    config/overlay_functions.tsv), then every US catalogue name they do not have (new_us_names())."""
+    config/overlay_functions.tsv), then every US catalogue name they do not have (new_us_names()),
+    then any of `names` (US C) that neither has, from the name itself (name_info())."""
     import gen_progress_report as g
     out = {}
     for n, f in g.load_functions().items():
         seg = f["seg"]
         out[n] = ("overlay" if seg.startswith("ovl_") else seg, f["addr"])
-    for n, (prog, sec, a, size, kind) in us_catalogue().items():
+    catalogue = us_catalogue()
+    for n, (prog, sec, a, size, kind) in catalogue.items():
         if n not in out:
             out[n] = (SEGMENT_OF.get((prog, sec), "overlay"), a)
+    for n in names:
+        if n not in out:
+            got = name_info(n, catalogue)
+            if got:
+                out[n] = got
     return out
+
+
+def name_info(name, catalogue):
+    """(segment, US address) a US name gives by itself, or None. A recut can count C under
+    another catalogue name (the level 00 copy of a menu function, or a shared function a lower
+    level turns out to have too), so neither list has the name any more; it still says where
+    the function is on the US disc. A main image name takes the section whose catalogue
+    functions span its address."""
+    m = NAME.match(name)
+    if not m:
+        return None
+    a = int(m.group(2), 16)
+    if m.group(1):
+        return ("overlay", a)
+    if name.startswith("func_FB_"):
+        return ("frontbin", a)
+    spans = {}
+    for prog, sec, start, size, kind in catalogue.values():
+        if prog == "main":
+            lo, hi = spans.get(sec, (start, start + size))
+            spans[sec] = (min(lo, start), max(hi, start + size))
+    for sec, (lo, hi) in spans.items():
+        if lo <= a < hi:
+            return (SEGMENT_OF[("main", sec)], a)
+    return None
 
 
 _US = {}
@@ -514,8 +546,8 @@ def write():
     import check_func
     import levels
     pal = Disc()
-    info = us_info()
     src = source_functions()
+    info = us_info(n for n, f in src.items() if not f.startswith("src/pal/"))
     built = compiled()
     new = new_us_names()
     table = check_func.places()
