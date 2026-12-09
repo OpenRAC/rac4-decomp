@@ -364,8 +364,8 @@ isolated compiler profiles, before the long game build. It then runs
 and report generators. It refuses linked build output directories, so a build
 cannot replace another worktree's objects. `build.sh` remains the game-C-only
 command for iteration. For long full builds, the wrapper enables
-`RAC4_CC_CLEAN_TEMP=1` by default; set it to `0` to retain isolated compiler
-scratch files for diagnosis.
+`RAC4_CC_CLEAN_TEMP=1` by default, as `tools/try_func.py` does for candidates;
+set it to `0` to retain isolated compiler scratch files for diagnosis.
 
 The full command chooses up to eight parallel compiler jobs by default. On
 Windows, set `JOBS=N` before invoking it. For a container build, pass the
@@ -471,4 +471,4 @@ relocations through either, so `@eeas` changes only such delay slots.
 
 The isolated Linux compiler routes normally retain native scratch directories in `/tmp`. Set `RAC4_CC_TMPDIR` to an existing writable native Linux location when that filesystem is unavailable; the route creates a private `rac4-<profile>.*` directory beneath it. Drive-backed Windows paths still do not support the old compiler's filesystem interfaces. The selected path must be absolute, must not be `/`, and must not contain parent traversal.
 
-Set `RAC4_CC_CLEAN_TEMP=1` to remove only the private directory created by each invocation after its output is copied, including on compiler failure. The low-level compiler helpers retain scratch files by default; `build_all.sh` opts into cleanup for its long run. Compiler input, flags and emitted instructions are unchanged. Keep Windows candidate sources, logs and copied assembly when using cleanup. In Git Bash, add `RAC4_CC_TMPDIR` to `MSYS2_ENV_CONV_EXCL` so the native Python process receives the Linux path unchanged.
+Set `RAC4_CC_CLEAN_TEMP=1` to remove only the private directory created by each invocation after its output is copied, including on compiler failure. The low-level compiler helpers retain scratch files by default; `build_all.sh` and `tools/try_func.py` (so also `tools/wave.py land` and every wave worker) opt into cleanup. Without it, each candidate leaves one directory behind: on Windows the routes run by default in Docker Desktop's `docker-desktop` WSL distribution, whose disk is small (150 MB here), and once it is full the distribution mounts read-only and every isolated compile fails at `mktemp`. Set `RAC4_CC_CLEAN_TEMP=0` to keep the directories for diagnosis. Compiler input, flags and emitted instructions are unchanged. Keep Windows candidate sources, logs and copied assembly when using cleanup. In Git Bash, add `RAC4_CC_TMPDIR` to `MSYS2_ENV_CONV_EXCL` so the native Python process receives the Linux path unchanged.

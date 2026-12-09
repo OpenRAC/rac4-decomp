@@ -38,7 +38,7 @@ class CompileLauncherTests(unittest.TestCase):
                 resolve.assert_called_once_with("bash", path=environment["PATH"])
                 launch.assert_called_once_with(
                     [host_bash, "tools/docker/run.sh", "bash", self.relative_script],
-                    cwd=self.root, env=environment,
+                    cwd=self.root, env={**environment, "RAC4_CC_CLEAN_TEMP": "1"},
                     stdout=try_func.subprocess.DEVNULL, stderr=try_func.subprocess.DEVNULL)
                 self.assertEqual(environment, {"PATH": host_path, "TASK_MARKER": "provided"})
 
@@ -60,7 +60,8 @@ class CompileLauncherTests(unittest.TestCase):
             try_func.compile_all(self.jobs, self.work, env=environment)
         search.assert_called_once_with("bash", path=environment["PATH"])
         launch.assert_called_once_with(
-            [git_bash, self.relative_script], cwd=self.root, env=environment,
+            [git_bash, self.relative_script], cwd=self.root,
+            env={**environment, "RAC4_CC_CLEAN_TEMP": "1"},
             stdout=try_func.subprocess.DEVNULL, stderr=try_func.subprocess.DEVNULL)
         self.assertNotIn(wsl_bash, launch.call_args.args[0])
 
@@ -75,13 +76,29 @@ class CompileLauncherTests(unittest.TestCase):
                 patch.object(try_func.subprocess, "run") as launch:
             try_func.compile_all(self.jobs, self.work)
         resolve.assert_called_once_with("bash", path=environment["PATH"])
-        self.assertEqual(launch.call_args.kwargs["env"], environment)
+        self.assertEqual(launch.call_args.kwargs["env"], {**environment, "RAC4_CC_CLEAN_TEMP": "1"})
         self.assertFalse(self.obj.exists())
         script = (self.work / "compile.sh").read_bytes()
         self.assertNotIn(b"\r", script)
         self.assertTrue(script.endswith(b"\n"))
         self.assertIn(b"bash tools/cc.sh build/try/func_00100000/candidate.c ", script)
         self.assertNotIn(b"\\", script)
+
+    def test_isolated_compiler_scratch_is_cleaned_unless_the_caller_keeps_it(self):
+        # One scratch directory per candidate otherwise fills WSL's docker-desktop /tmp.
+        for given, expected in [(None, "1"), ("0", "0"), ("1", "1")]:
+            with self.subTest(given=given):
+                environment = {"PATH": "/host/bin"}
+                if given is not None:
+                    environment["RAC4_CC_CLEAN_TEMP"] = given
+                with patch.dict(os.environ, environment, clear=True), \
+                        patch.object(try_func, "ROOT", self.root), \
+                        patch.object(try_func, "in_container", return_value=True), \
+                        patch.object(try_func.shutil, "which", return_value="/host/bin/bash"), \
+                        patch.object(try_func.subprocess, "run") as launch:
+                    try_func.compile_all(self.jobs, self.work)
+                    self.assertEqual(os.environ.get("RAC4_CC_CLEAN_TEMP"), given)
+                self.assertEqual(launch.call_args.kwargs["env"]["RAC4_CC_CLEAN_TEMP"], expected)
 
     def test_child_path_controls_wine_availability(self):
         environment = {"PATH": "/child/bin"}

@@ -101,8 +101,13 @@ def compile_all(jobs: list[tuple[Path, Path, list[str]]], work: Path,
         lines.append(f"bash tools/cc.sh {src.relative_to(ROOT).as_posix()} {obj.relative_to(ROOT).as_posix()} "
                      f"{' '.join(flags)} > {log.relative_to(ROOT).as_posix()} 2>&1")
     script.write_text("\n".join(lines) + "\n", newline="\n")
-    # Windows otherwise searches system32 before PATH and can launch WSL bash.
     environment = dict(os.environ if env is None else env)
+    # Like build_all.sh: the isolated compiler profiles otherwise leave one
+    # native scratch directory per candidate, and a wave compiles hundreds.
+    # On WSL's small docker-desktop disk they fill /tmp until the distro
+    # mounts read-only and every isolated compile fails. Set 0 to keep them.
+    environment.setdefault("RAC4_CC_CLEAN_TEMP", "1")
+    # Windows otherwise searches system32 before PATH and can launch WSL bash.
     bash = shutil.which("bash", path=environment.get("PATH", os.defpath))
     if bash is None:
         raise FileNotFoundError("bash not found in compiler environment PATH")
