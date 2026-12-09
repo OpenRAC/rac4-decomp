@@ -375,6 +375,26 @@ class NativeFrontbinTwinTests(unittest.TestCase):
         self.assertEqual(hits, {"func_00100000": (fb, [0x00300000])})
         self.assertEqual(info, {"func_00100000": ("text", 0x00100000)})
 
+    def test_twins_take_only_the_copy_the_pairs_predict(self):
+        fb = match_map.FRONTBIN_TEXT
+        native = {"func_00108000": ("func_00108000", "src/pal/a.c", "match", "func_00108000",
+                                    "main:.text:00108000:20", 100.0)}
+        built = {"func_00108000": (b"short setter".ljust(20), {})}
+        # the same short code starts a function far away, and at the predicted copy
+        finds = {(fb, b"short setter".ljust(20)): [0x00103000, 0x00107D80]}
+        names = {(*fb, a): ("func_FB_%08X" % a, 20) for a in (0x00103000, 0x00107D80)}
+        offsets = match_map.frontbin_offsets({"func_FB_00102D80": "func_00103000",
+                                              "func_FB_00107E00": "func_00108080"})
+        self.assertEqual(offsets, [(0x00103000, -0x280), (0x00108080, -0x280)])
+        self.assertEqual(match_map.frontbin_copy(offsets, 0x00108000), 0x00107D80)
+        self.assertIsNone(match_map.frontbin_copy([], 0x00108000))
+        disc = FakeDisc(finds, names)
+        hits, _ = match_map.native_frontbin_twins(native, built, disc, match_map.Extents(()), offsets)
+        self.assertEqual(hits, {"func_00108000": (fb, [0x00107D80])})
+        del names[(*fb, 0x00107D80)]               # the copy is not cut yet: no twin, not the other
+        hits, _ = match_map.native_frontbin_twins(native, built, disc, match_map.Extents(()), offsets)
+        self.assertEqual(hits, {})
+
 
 class UsInfoTests(unittest.TestCase):
     CATALOGUE = {

@@ -523,18 +523,43 @@ def native_row(name, source, built, table, shared=(), at=None):
 FRONTBIN_TEXT = ("frontbin", ".text")
 
 
-def native_frontbin_twins(native, built, disc, claimed):
+def frontbin_offsets(pairs):
+    """Sorted [(menu address, frontbin address - menu address)] of frontbin's paired .text
+    functions (frontend_pairs.tsv: frontbin name -> the main image's name)."""
+    out = []
+    for fb, menu in pairs.items():
+        f, m = NAME.match(fb), NAME.match(menu)
+        if f and m:
+            out.append((int(m.group(2), 16), int(f.group(2), 16) - int(m.group(2), 16)))
+    return sorted(out)
+
+
+def frontbin_copy(offsets, address):
+    """Where frontbin's copy of the menu .text at ADDRESS is, by the nearest pair (frontbin's
+    .text is the menu .text linked a second time, shifted by region); None without pairs."""
+    if not offsets:
+        return None
+    i = bisect.bisect_left(offsets, (address, -(1 << 40)))
+    near = [offsets[j] for j in (i - 1, i) if 0 <= j < len(offsets)]
+    return address + min(near, key=lambda pair: abs(pair[0] - address))[1]
+
+
+def native_frontbin_twins(native, built, disc, claimed, offsets=()):
     """({name: (key, [frontbin addresses])}, {name: ("text", menu address)}) of the C of
     src/pal/ that matches in the menu .text: where frontbin's copy of it starts a function of
-    the inventory that no other C proves or overlaps (for resolve(), like the US matches)."""
+    the inventory that no other C proves or overlaps (for resolve(), like the US matches).
+    With the pairs' offsets (frontbin_offsets()), only at the copy they predict: the same code
+    elsewhere in frontbin (a short setter, say) is another function."""
     hits, info = {}, {}
     for name, row in native.items():
         places = parse_places(row[4]) if row[2] == "match" else []
         if not places or places[0][:2] != ("main", ".text"):
             continue
         code, masks = built[name]
+        want = frontbin_copy(offsets, places[0][2])
         found = [a for a in disc.find(FRONTBIN_TEXT, code, masks)
-                 if (*FRONTBIN_TEXT, a) in disc.names
+                 if (want is None or a == want)
+                 and (*FRONTBIN_TEXT, a) in disc.names
                  and not claimed.overlaps(FRONTBIN_TEXT, a, len(code), same=True)]
         if found:
             hits[name] = (FRONTBIN_TEXT, found)
@@ -624,7 +649,9 @@ def write():
                 fb_hits[name] = (FRONTBIN_TEXT, found)
                 fb_info[name] = ("text", addrs[0])
     # and the C of src/pal/ that matches there, so frontbin's copy keeps its proven extent too
-    twins, twin_info = native_frontbin_twins(native, built, pal, claimed)
+    import level_catalogue
+    twins, twin_info = native_frontbin_twins(native, built, pal, claimed,
+                                             frontbin_offsets(level_catalogue.read_pairs()))
     fb_hits.update(twins)
     fb_info.update(twin_info)
     fb_hits = resolve(fb_hits, fb_info)
