@@ -1,5 +1,4 @@
-/* Not matching yet: BYTES 2/208 (tools/try_func.py func_01ED03B8 --diff). Not part of the build. */
-/* cflags: @ee296 -O2 -G0 */
+/* cflags: @ee296 -O2 -G0 -fno-schedule-insns */
 #include "common.h"
 
 typedef struct { char _p0[0x18]; u32 f18; char _p18[0x5C]; u8 f78; char _p79[3]; u32 f7C; u8 f80[8]; } Chan;

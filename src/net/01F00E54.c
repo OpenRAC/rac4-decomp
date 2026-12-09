@@ -1,5 +1,4 @@
-/* Not matching yet: BYTES 9/292 (tools/try_func.py func_01F00E54 --diff). Not part of the build. */
-/* cflags: @ee296 -O2 -G0 -falign-jumps=1 -mno-split-addresses */
+/* cflags: @ee296 -Os -G0 -falign-jumps=1 -mno-split-addresses */
 #include "common.h"
 
 extern s32 func_0011A8A0(const char *, const char *);
@@ -52,17 +51,20 @@ void func_01F00E54(Obj0 *a0, Obj1 *a1)
             if (((Ent *)local)->f4 != 0) {
                 if (func_0011A8A0(((Ent *)local)->f4, D_0019DE58) != 0) {
                     Base *t = (Base *)func_01EEE39C();
-                    void (*fn)(void *, s32, s8 *) = t->vt->fC;
-                    fn(t, 1, D_0019DE60);
+                    void *vt = t->vt;
+                    vt = *(void **)((char *)vt + 0xC);
+                    ((void (*)(void *, s32, s8 *))vt)(t, 1, D_0019DE60);
                     func_01EE68FC(a1, ((Ent *)local)->f4, ((Ent *)local)->f10);
                 }
             }
         } else {
-            if (((Arr *)((a0->idx << 5) + (s32)a0->arr))->f4 != 0) {
-                if (func_0011A8A0(((Arr *)((a0->idx << 5) + (s32)a0->arr))->f4, D_0019DE58) != 0) {
+            Arr *base = (Arr *)((a0->idx << 5) + (s32)a0->arr);
+            if (base->f4 != 0) {
+                if (func_0011A8A0(base->f4, D_0019DE58) != 0) {
                     Base *t = (Base *)func_01EEE39C();
-                    void (*fn)(void *, s32, s8 *) = t->vt->fC;
-                    fn(t, 1, D_0019DE60);
+                    void *vt = t->vt;
+                    vt = *(void **)((char *)vt + 0xC);
+                    ((void (*)(void *, s32, s8 *))vt)(t, 1, D_0019DE60);
                     func_01EE68FC(a1, ((Arr *)((a0->idx << 5) + (s32)a0->arr))->f4, 0);
                 }
             }
