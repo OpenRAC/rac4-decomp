@@ -1,0 +1,75 @@
+/* cflags: @ee29 @eeas -O2 -G8 -fno-strict-aliasing */
+/* RAC3 reference: OpenRAC/rac3-decomp func_L39_004FFEE0. */
+#include "common.h"
+
+extern s32 func_L00_00547370(u64);
+
+u64 func_L00_0053C1F0(u64 high, u64 low, u64 divisor)
+{
+    u64 highDigit;
+    u64 lowDigit;
+    u64 quotient;
+    u64 result = 0;
+    u64 highProduct;
+    u64 lowProduct;
+    u64 digitMask;
+    u64 remainder;
+    s32 shift;
+    s32 digits = 2;
+
+    if (divisor == 0) {
+        return (u64)-1;
+    }
+    shift = func_L00_00547370(divisor);
+    if (shift != 64 && (1UL << shift) < high) {
+        return 0;
+    }
+    shift = 64 - shift;
+    if (high >= divisor) {
+        high -= divisor;
+    }
+    if (shift != 0) {
+        divisor <<= shift;
+        high = (high << shift) | (low >> (64 - shift));
+        low <<= shift;
+    }
+    highDigit = divisor >> 32;
+    lowDigit = divisor & 0xFFFFFFFFUL;
+    for (;;) {
+        if ((high >> 32) == highDigit) {
+            quotient = 0xFFFFFFFFUL;
+        } else {
+            quotient = high / highDigit;
+        }
+        for (;;) {
+            highProduct = quotient * highDigit;
+            remainder = high - highProduct;
+            if ((remainder & 0xFFFFFFFF00000000UL) != 0 ||
+                lowDigit * quotient <= ((remainder << 32) + ((low >> 32) & 0xFFFFFFFFUL))) {
+                break;
+            }
+            quotient--;
+        }
+        lowProduct = quotient * lowDigit;
+        remainder = lowProduct >> 32;
+        lowProduct <<= 32;
+        highProduct += remainder;
+        if (low < lowProduct) {
+            highProduct++;
+        }
+        digitMask = 0xFFFFFFFFUL;
+        low -= lowProduct;
+        if (high < highProduct) {
+            high += divisor;
+            quotient--;
+        }
+        high -= highProduct;
+        if (--digits == 0) {
+            break;
+        }
+        result = (quotient & digitMask) << 32;
+        high = (high << 32) | (low >> 32);
+        low = (low & digitMask) << 32;
+    }
+    return result | quotient;
+}

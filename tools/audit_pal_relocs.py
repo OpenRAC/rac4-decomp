@@ -83,7 +83,9 @@ class PalChecker(audit_relocs.Checker):
             for program, name, address in _rows(ROOT / "config/pal/data_symbols.tsv")
         }
         self.sections_cache = {}
-        self.alias, self.lib_syms = {}, {}
+        self.alias = {}
+        self.lib_syms = {name: int(address, 16)
+                         for name, address in _rows(ROOT / "config/pal/library_callees.tsv")}
         self.mismatches, self.unresolved, self.checked = [], [], 0
         self.by_code = {"unique": 0, "twin": 0, "catalogue": 0}
 
