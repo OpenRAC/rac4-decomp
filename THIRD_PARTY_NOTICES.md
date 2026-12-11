@@ -531,6 +531,7 @@ These PAL reconstructions also use the public RAC3 sources pinned below; each ta
 | `src/pal/overlays/l00_multiplayer_menu/L00_00503FD0.c` | `src/levels/39_multiplayer_menu/L39_004C7CD0.c` | `func_L39_004C7CD0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/L00_00511720.c` | `src/levels/39_multiplayer_menu/L39_004D4700.c` | `func_L39_004D5420` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/L00_005114F0.c` | `src/levels/39_multiplayer_menu/L39_004D4700.c` | `func_L39_004D51F0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
+| `src/pal/game/003F9088.c` | `src/levels/39_multiplayer_menu/L39_004D4700.c` | `func_L39_004D51F0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/L00_0055CD40.c` | `src/levels/39_multiplayer_menu/L39_004D4700.c` | `func_L39_004D51F0` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/L00_0051CA48.c` | `src/levels/39_multiplayer_menu/L39_004DF158.c` | `func_L39_004E0748` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
 | `src/pal/overlays/l00_multiplayer_menu/L00_00531020.c` | `src/levels/39_multiplayer_menu/L39_004F4C98.c` | `func_L39_004F4D20` | `d66fd79203489f73636921ae12aec3fbad935f1d` |
