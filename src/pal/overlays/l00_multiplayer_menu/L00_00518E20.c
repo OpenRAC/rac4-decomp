@@ -1,0 +1,7 @@
+/* cflags: @ee296 -O2 -G0 */
+#include "common.h"
+
+s32 func_L00_00518E20(void *context, s32 mode)
+{
+    return mode == 1 ? 0 : 0x2722;
+}
