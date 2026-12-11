@@ -1,0 +1,60 @@
+/* cflags: @ee296 -O2 -G0 -falign-jumps=1 -mno-split-addresses -fno-optimize-sibling-calls */
+#include "common.h"
+
+extern char D_0019C920[];
+extern void func_01F0C090(char *, s32);
+extern double func_00131918(float);
+extern s32 func_001313B8(double, double);
+extern double func_00130E28(double, double);
+extern s32 func_001314C0(double);
+extern double func_00131408(s32);
+extern double func_00135D38(double, double);
+extern double func_00130DD0(double, double);
+extern double func_00136168(double);
+extern float func_00131628(double);
+
+/* When x1 (axis 0 or 1) or y1 (axis 2 or 3) lies outside the margin around x0 or y0, pushes it further out by
+ * step times the truncated distance, then returns the distance between (x0, y0) and (x1, y1). */
+float func_01EF3EEC(s32 x0, s32 y0, s32 x1, s32 y1, s32 axis, s32 margin, s32 step) {
+    double d;
+
+    switch (axis) {
+    case 0:
+    case 1:
+        if (x1 < x0 - margin) {
+            d = func_00131918(x0 - x1);
+            if (func_001313B8(d, 0.0) < 0) {
+                d = func_00130E28(0.0, d);
+            }
+            x1 -= func_001314C0(d) * step;
+        } else if (x0 + margin < x1) {
+            d = func_00131918(x1 - x0);
+            if (func_001313B8(d, 0.0) < 0) {
+                d = func_00130E28(0.0, d);
+            }
+            x1 += func_001314C0(d) * step;
+        }
+        break;
+    case 2:
+    case 3:
+        if (y1 < y0 - margin) {
+            d = func_00131918(y0 - y1);
+            if (func_001313B8(d, 0.0) < 0) {
+                d = func_00130E28(0.0, d);
+            }
+            y1 -= func_001314C0(d) * step;
+        } else if (y0 + margin < y1) {
+            d = func_00131918(y0 - y1);
+            if (func_001313B8(d, 0.0) < 0) {
+                d = func_00130E28(0.0, d);
+            }
+            y1 += func_001314C0(d) * step;
+        }
+        break;
+    default:
+        func_01F0C090(D_0019C920, 0x5B);
+        break;
+    }
+    return func_00131628(func_00136168(func_00130DD0(func_00135D38(func_00131408(x1 - x0), 2.0),
+                                                     func_00135D38(func_00131408(y1 - y0), 2.0))));
+}

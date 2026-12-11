@@ -1,0 +1,98 @@
+/* cflags: @ee296 -O2 -G0 */
+#include "common.h"
+
+/* Gathers the addresses and ports of two source entries and passes them to the filter callback. */
+
+typedef struct { u8 b[8]; } A8;
+typedef struct { s32 kind; A8 addr; char _pC[8]; u16 f14; u16 f16; } Src_18;
+
+typedef struct {
+    s32 f0;
+    Src_18 entries[2];
+} Source;
+
+typedef struct {
+    s32 f0;
+    s32 f4;
+} Result;
+
+typedef struct {
+    A8 addr0;
+    A8 addr1;
+    s32 port0;
+    s32 port1;
+    s32 port2;
+} Info;
+
+typedef struct {
+    char _p0[0x474];
+    s32 f474;
+} Obj;
+
+typedef struct {
+    char _p0[0x30];
+    s32 (*f30)(s32, Info *);
+} Filter;
+
+extern void func_0011A518(void *, s32, s32);
+extern s32 func_01E9EE28(Src_18 *p, s32 *kind, A8 *dst, u16 *a, u16 *b);
+extern s32 D_00167FF0;
+extern Filter *D_00167FBC;
+
+s32 func_01EA3968(Obj *o, Source *src, Result *res) {
+    Info info;
+    A8 addr;
+    u16 a;
+    u16 b;
+    s32 kind;
+    Src_18 *e;
+    u32 i;
+
+    if (res == 0) {
+        return 0x17;
+    }
+    res->f4 = 0x1E;
+    res->f0 = 1;
+    if (src == 0) {
+        res->f4 = 0x17;
+        return 0x17;
+    }
+    if (src->f0 == 0) {
+        res->f4 = 0x26;
+        return 0x26;
+    }
+    if (D_00167FF0 == 0) {
+        res->f4 = 0x1A;
+        return 0x1A;
+    }
+    func_0011A518(&info, 0, sizeof(info));
+    e = src->entries;
+    for (i = 0; i < 2; i++, e++) {
+        func_01E9EE28(e, &kind, &addr, &a, &b);
+        switch (kind) {
+        case 2:
+        case 5:
+        case 7:
+            info.addr0 = addr;
+            info.port0 = a;
+            info.port2 = b;
+            break;
+        case 1:
+        case 4:
+        case 6:
+            info.addr1 = addr;
+            info.port1 = a;
+            info.port2 = b;
+            break;
+        case 0:
+        case 3:
+            break;
+        }
+    }
+    if (D_00167FBC->f30(o->f474, &info) != 0) {
+        res->f4 = 0x25;
+    } else {
+        res->f4 = 0;
+    }
+    return res->f4;
+}
