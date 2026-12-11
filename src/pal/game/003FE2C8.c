@@ -5,3 +5,12 @@ s32 func_003FE2C8(void)
 {
     return 9;
 }
+
+s32 func_003FE2D0(u32 *size, void *unused, const s32 *rounds)
+{
+    if (*rounds != 20) {
+        return 9;
+    }
+    *size = 196;
+    return 0;
+}
