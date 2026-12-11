@@ -101,6 +101,7 @@ name; never write your own `__asm__` for them.
 | Retail | Plain C gives | Use |
 |---|---|---|
 | `sq $zero, off($x)` | `por` + `sq` from a register | `qzero(p + off)` |
+| `sq $zero, off($x)` kept before a later word store to the same object | `qzero` lets the scheduler move the word store first | `qzero_f4(p + off)` |
 | `mtc1 $v, $f` (x lane of `vu0_q`) | `(s32)v` adds `dsll32`/`dsra32`; union spills via `sq`/`lwc1` | `vec_x(v)` |
 | `prot3w $t, $v; mtc1 $t, $f` (y lane of `vu0_q`) | shifts/masks or stack spills | `vec_y(v)` |
 | `pextuw $t, $zero, $v; mtc1 $t, $f` (z lane of `vu0_q`) | shifts/masks or stack spills | `vec_z(v)` |

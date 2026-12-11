@@ -35,6 +35,23 @@ typedef int vu0_q __attribute__((mode(TI)));
 #define qzero(d) __asm__("sq $0, %0" : "=m"(*(vu0_q *)(d)))
 
 /*
+ * qzero_f4(dst): the same `sq $zero, dst`, with a four-float operand.
+ * qzero's TImode operand lets GCC prove that the clear cannot overlap a
+ * nearby word field, so the scheduler may move a later plain store ahead of
+ * it. A struct of four floats is a BLKmode memory operand, which GCC treats
+ * as possibly overlapping every access, so the clear keeps its source place
+ * among the surrounding stores. Retail needs that order in func_L01_006ACC90
+ * (`sq $zero, 0x290`, `sq $zero, 0x2A0`, then `sw $zero, 0x2F4`): with qzero
+ * the `sw` is scheduled first in sched1 and sched2 (BYTES 8/400, tested
+ * 2026-12-11), with qzero_f4 the function matches. qzero itself cannot be
+ * retyped: 5 of the 11 files using it then compile differently
+ * (L01_00530508, game/00421AD8, game/00452CB8 and their PAL copies).
+ * Use qzero_f4 only where retail keeps the clear in that order.
+ */
+typedef struct { f32 x, y, z, w; } vu0_f4;
+#define qzero_f4(d) __asm__("sq $0, %0" : "=m"(*(vu0_f4 *)(d)))
+
+/*
  * vec_x(v), vec_y(v), vec_z(v): read the x, y, z float lanes of a 128-bit
  * vector (`vu0_q`). Retail uses `mtc1 v, f` for x, `prot3w t, v; mtc1 t, f`
  * for y (2140 sites in 693 functions, 7 in delay slots), and
