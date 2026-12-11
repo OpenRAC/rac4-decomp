@@ -44,3 +44,14 @@ s32 func_00409618(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
     }
     return 0;
 }
+
+s32 func_00409728(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
+{
+    for (; address < end; address += 4) {
+        if (func_00405CF8(address - base, count, excluded) > 0) {
+            u32 value = *(u32 *)address;
+            *(u32 *)address = restoreWord(rotateRight13(rotateRight8(value ^ 0x09F8ED17)));
+        }
+    }
+    return 0;
+}
