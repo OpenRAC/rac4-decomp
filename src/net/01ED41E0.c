@@ -1,4 +1,3 @@
-/* Not matching yet: BYTES 35/408 (tools/try_func.py func_01ED41E0 --diff). Not part of the build. */
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 
@@ -22,8 +21,11 @@ s32 func_01ED41E0(void *arg0, u8 *arg1, u32 arg2)
     Hdr *h = (Hdr *)arg0;
     u32 ret;
     u32 seq;
+    u32 start;
     u32 idx;
     u32 i;
+    u32 sz;
+    u32 f;
 
     ret = func_01ED4038();
     if (ret == 0)
@@ -32,37 +34,35 @@ s32 func_01ED41E0(void *arg0, u8 *arg1, u32 arg2)
         return -1;
 
     seq = h->head & 0x1FFFFFFF;
-    idx = h->head & 0x3F;
+    start = h->head & 0x3F;
     ret = 0;
     if (h->count == 0)
         return 0;
+    idx = start;
 
     for (i = 0; i < 0x40; i++, idx = (idx + 1) & 0x3F) {
         u8 *base = (u8 *)arg0 + idx * sizeof(Rec);
         Rec *r = (Rec *)(base + 0xC);
 
-        if (r->flags & 0x20000000) {
+        f = r->flags;
+        if (f & 0x20000000) {
             func_0011A370(arg1 + ret, r->data, r->size);
-            ret += r->size;
+            sz = r->size;
+            ret += sz;
             r->size = 0;
-            seq = (r->flags & 0x1FFFFFFF) + 1;
+            f = r->flags;
+            seq = f & 0x1FFFFFFF;
+            seq = seq + 1;
             h->count--;
             continue;
         }
-        if (ret == 0) {
-            ret = 0;
-            continue;
-        }
-        if (r->size == 0) {
-            ret = 0;
-            continue;
-        }
-        if (seq != (r->flags & 0x1FFFFFFF)) {
+        if (ret == 0 || r->size == 0 || seq != (r->flags & 0x1FFFFFFF)) {
             ret = 0;
             continue;
         }
         func_0011A370(arg1 + ret, r->data, r->size);
-        ret += r->size;
+        start = r->size;
+        ret += start;
         r->size = 0;
         h->count--;
         if (r->flags & 0x40000000)

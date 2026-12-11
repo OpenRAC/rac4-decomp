@@ -1,5 +1,4 @@
-/* Not matching yet: BYTES 25/512 (tools/try_func.py func_01F0B1D0 --diff). Not part of the build. */
-/* cflags: @ee296 -O2 -G0 -falign-jumps=1 -fno-gcse -mno-split-addresses */
+/* cflags: @ee296 -Os -G0 -falign-jumps=1 -mno-split-addresses */
 #include "common.h"
 
 typedef struct Type1 Type1;
