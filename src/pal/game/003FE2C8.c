@@ -32,3 +32,9 @@ s32 func_003FE3D0(void)
 {
     return 9;
 }
+
+s32 func_003FE3D8(void *context, s32 *size)
+{
+    *size = 16;
+    return 0;
+}
