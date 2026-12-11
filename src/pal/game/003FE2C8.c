@@ -38,3 +38,12 @@ s32 func_003FE3D8(void *context, s32 *size)
     *size = 16;
     return 0;
 }
+
+s32 func_003FE3E8(u32 *size, void *unused, const s32 *rounds)
+{
+    if (*rounds != 20) {
+        return 9;
+    }
+    *size = 196;
+    return 0;
+}
