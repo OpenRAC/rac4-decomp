@@ -34,3 +34,9 @@ s32 func_L00_0055D660(void)
 {
     return 9;
 }
+
+s32 func_L00_0055D668(void *context, s32 *size)
+{
+    *size = 16;
+    return 0;
+}
