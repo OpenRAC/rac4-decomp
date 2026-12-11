@@ -7,7 +7,7 @@ extern s32 D_0019C538[];
 extern s8 *func_0011A700(char *, s32);
 extern s32 func_0011AE00(char *, char *, s32);
 extern char *func_0011AFC8(char *, char *, s32);
-extern s32 func_01EEE07C(s8);
+extern s32 func_01EEE07C(s32);
 extern void func_01F0C090(char *, s32);
 extern s32 func_01EEFF4C(char *, char *, char *);
 

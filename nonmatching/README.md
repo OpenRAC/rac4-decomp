@@ -773,7 +773,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_0075F670`](pal/l00_multiplayer_menu/func_L00_0075F670.c) | pal/l00_multiplayer_menu | 316 | SIZE ours 308 / disc 316. Uses the mask-state header's canonical D_L00_0021E070 spelling to restore compilation. The previous size verdict remains and the compiler still folds two retail moves. The dialog predicate targets PAL 0x0071DD50. Verify the shared dialog and menu context interfaces before exact adoption. Relocation bindings and private interfaces remain unverified. |
 | [`func_L00_00760738`](pal/l00_multiplayer_menu/func_L00_00760738.c) | pal/l00_multiplayer_menu | 348 | SIZE ours 308 / disc 348 |
 | [`func_L00_00764088`](pal/l00_multiplayer_menu/func_L00_00764088.c) | pal/l00_multiplayer_menu | 192 | SIZE 184/192. The loop matches. The profile base is formed in its saved register, omitting the copy in the branch delay slot and the pre-loop nop. |
-| [`func_L00_00768FE0`](pal/l00_multiplayer_menu/func_L00_00768FE0.c) | pal/l00_multiplayer_menu | 192 | SIZE 184/192. The loop matches. The profile base is formed in its saved register, omitting the copy in the branch delay slot and the pre-loop nop. |
 | [`func_L00_0076B310`](pal/l00_multiplayer_menu/func_L00_0076B310.c) | pal/l00_multiplayer_menu | 196 | BYTES 9/196 (7 words differ) Differing instruction offsets include 0x50, 0x54, 0x5C, 0x60 and later offsets. |
 | [`func_L00_00771B58`](pal/l00_multiplayer_menu/func_L00_00771B58.c) | pal/l00_multiplayer_menu | 80 | BYTES 18/80 (10 words differ). The alignment operands use different registers and the stack saves and restores are reordered. The call relocation matches. |
 | [`func_L00_00771C50`](pal/l00_multiplayer_menu/func_L00_00771C50.c) | pal/l00_multiplayer_menu | 212 | BYTES 44/212 (26 words differ). An explicit carried comparison preserves the conditional entry selection. The object and index registers, initial comparisons and second loop branch still differ. |
@@ -868,7 +867,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EE5234`](pal/net/func_01EE5234.c) | pal/net | 52 | BYTES 9/52 (4 words differ). Copies the eight-byte HTTPS name list and passes it to the common dispatcher. Address formation differs. |
 | [`func_01EE9F28`](pal/net/func_01EE9F28.c) | pal/net | 52 | BYTES 9/52 (4 words differ). Copies the eight-byte HTTP name list and passes it to the common dispatcher. Address formation differs. |
 | [`func_01EECC88`](pal/net/func_01EECC88.c) | pal/net | 60 | BYTES 2/60 (2 words differ). Dispatches with the supplied mode and depth 100000. The load and jalr use v1 instead of v0. |
-| [`func_01EEE07C`](pal/net/func_01EEE07C.c) | pal/net | 64 | SIZE ours 60 / disc 64. Recognizes six ASCII separators. The candidate has two returns and retail has one. |
 | [`func_01EF4E64`](pal/net/func_01EF4E64.c) | pal/net | 76 | BYTES 4/76 (2 words differ). Initializes the two dispatch pointers and state. The epilogue restores s0 and ra in the opposite order. |
 | [`func_01EF5938__pal`](pal/net/func_01EF5938.c) | pal/net | 116 | BYTES 16/116. See the archived bounds and ABI notes. |
 | [`func_01EF73F0__pal`](pal/net/func_01EF73F0.c) | pal/net | 156 | BYTES 10/156 (6 words differ). See the archived bounds and ABI notes. |
@@ -1000,7 +998,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01ED9C60`](pal/net/func_01ED9C60.c) | pal/net | 64 | Dispatch branches, constants, result registers and return joins differ. |
 | [`func_01EE0D90`](pal/net/func_01EE0D90.c) | pal/net | 136 | Terminal positive action still merges into one compiled store; 128B versus native136B. Real assertion strings/helper relocations are valid; return/store layout remains. |
 | [`func_01EE3CEC`](pal/net/func_01EE3CEC.c) | pal/net | 92 | Traversal/direct results recovered; max selection, prologue/register and call-delay scheduling differ. Constructor remains NONMATCH with caller ABI debt. |
-| [`func_01EEE07C`](pal/round20-alternatives/net/func_01EEE07C.c) | pal/net | 64 | Dispatch/result constants, register roles and branch/return joins differ. Historical alternative; current upstream draft preserved. |
 | [`func_01EF24D4`](pal/net/func_01EF24D4.c) | pal/net | 180 | Native recalculates index*8, keeps separate p/q/offset/index/handle/object values and saves s0..s5. Candidate strength-reduces addresses to a q cursor advanced by8, uses p=q-4 and saves s0..s3. [Follow-up](pal/net/func_01EF24D4.md). |
 | [`func_01EFB4E8`](pal/net/func_01EFB4E8.c) | pal/net | 88 | Native saves original a2 in v0, forwards a1 directly into a2 and a3 into t0. Compiled first saves a1 in t1 and a2 in v1 before forwarding, adding one move and rescheduling the setup. |
 | [`func_01EFC994`](pal/net/func_01EFC994.c) | pal/net | 128 | Actual compiler still loads object+B0 after the second result store, contrary to the required native read-before-store region. |
@@ -1256,7 +1253,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EFC3A4`](pal/net/func_01EFC3A4.c) | pal/net | 324 | BYTES 122/324 (39 words differ). See the archived bounds and ABI notes. |
 | [`func_01EFC814`](pal/net/func_01EFC814.c) | pal/net | 384 | SIZE ours 380 / disc 384. See the archived bounds and ABI notes. |
 | [`func_01F07198`](pal/net/func_01F07198.c) | pal/net | 304 | SIZE ours 300 / disc 304. See the archived bounds and ABI notes. |
-| [`func_00404B10__pal`](pal/game/func_00404B10.c) | pal/game | 216 | SIZE ours 212 / disc 216. See the archived bounds and ABI notes. |
 | [`func_0040F3C8__pal`](pal/shared/func_0040F3C8.c) | pal/shared | 424 | BYTES 47/424 (16 words differ). See the archived bounds and ABI notes. |
 | [`func_0040F728`](pal/shared/func_0040F728.c) | pal/shared | 520 | SIZE ours 512 / disc 520. See the archived bounds and ABI notes. |
 | [`func_00411710`](pal/shared/func_00411710.c) | pal/shared | 444 | BYTES 188/444 (66 words differ). See the archived bounds and ABI notes. |
