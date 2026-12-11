@@ -29,3 +29,8 @@ s32 func_L00_0055D560(u32 *size, void *unused, const s32 *rounds)
     *size = 196;
     return 0;
 }
+
+s32 func_L00_0055D660(void)
+{
+    return 9;
+}
