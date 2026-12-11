@@ -57,3 +57,9 @@ s32 func_003FE4E8(Context *ctx, u32 *out, const u32 *in)
 {
     return 9;
 }
+
+s32 func_003FE4F0(void *context, s32 *size)
+{
+    *size = 16;
+    return 0;
+}
