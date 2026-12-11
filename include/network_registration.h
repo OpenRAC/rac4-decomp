@@ -42,10 +42,4 @@ void func_01EFEF40(NetworkRegistry *registry, NetworkRegistrantC4 *object);
 void func_01EFEFC4(NetworkRegistry *registry, NetworkRegistrantC8 *object);
 void func_01EFF048(NetworkRegistry *registry, NetworkRegistrantCC *object);
 
-/* PAL-only definitions of the canonical registration routines. */
-void func_01EFED44__pal(NetworkRegistry *registry, NetworkRegistrantB8 *object);
-void func_01EFEE4C__pal(NetworkRegistry *registry, NetworkRegistrantC0 *object);
-void func_01EFEF40__pal(NetworkRegistry *registry, NetworkRegistrantC4 *object);
-void func_01EFF048__pal(NetworkRegistry *registry, NetworkRegistrantCC *object);
-
 #endif

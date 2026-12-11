@@ -1,7 +1,7 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "net_control_list.h"
 
-NetControlNode *func_01EE1690__pal(NetControlNode *o) {
+NetControlNode *func_01EE1690(NetControlNode *o) {
     NetControlNode *p;
 
     if (o == 0) {

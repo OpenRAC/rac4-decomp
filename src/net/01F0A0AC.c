@@ -4,7 +4,7 @@
 
 extern char D_0019E5C0[];
 
-const char *func_01F0A0AC__pal(const RegistryEntry *entry, const char *name)
+const char *func_01F0A0AC(const RegistryEntry *entry, const char *name)
 {
     s32 i;
     s32 found;

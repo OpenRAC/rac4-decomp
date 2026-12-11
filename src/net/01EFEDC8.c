@@ -84,7 +84,7 @@ void func_01EFEDC8(NetworkRegistry *registry, NetworkRegistrantBC *object)
 }
 
 /* Register an object with its network instance. */
-void func_01EFEF40__pal(NetworkRegistry *registry, NetworkRegistrantC4 *object)
+void func_01EFEF40(NetworkRegistry *registry, NetworkRegistrantC4 *object)
 {
     register_network_object(registry, object, NETWORK_LIST_C4, 0x137, 0x13C);
 }
@@ -96,19 +96,19 @@ void func_01EFEFC4(NetworkRegistry *registry, NetworkRegistrantC8 *object)
 }
 
 /* Register an object with its network instance. */
-void func_01EFF048__pal(NetworkRegistry *registry, NetworkRegistrantCC *object)
+void func_01EFF048(NetworkRegistry *registry, NetworkRegistrantCC *object)
 {
     register_network_object(registry, object, NETWORK_LIST_CC, 0x159, 0x15E);
 }
 
 /* Register an object with its network instance. */
-void func_01EFED44__pal(NetworkRegistry *registry, NetworkRegistrantB8 *object)
+void func_01EFED44(NetworkRegistry *registry, NetworkRegistrantB8 *object)
 {
     register_network_object(registry, object, NETWORK_LIST_B8, 0xF4, 0xF9);
 }
 
 /* Register an object with its network instance. */
-void func_01EFEE4C__pal(NetworkRegistry *registry, NetworkRegistrantC0 *object)
+void func_01EFEE4C(NetworkRegistry *registry, NetworkRegistrantC0 *object)
 {
     register_network_object(registry, object, NETWORK_LIST_C0, 0x114, 0x119);
 }

@@ -16,7 +16,6 @@ extern NetControlNode *D_0016AC18;
 extern NetControlNode *D_0016AC1C;
 
 NetControlNode *func_01EE1690(NetControlNode *node);
-NetControlNode *func_01EE1690__pal(NetControlNode *node);
 NetControlNode *func_01EE1770(s32 *key);
 
 #endif
