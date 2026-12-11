@@ -1,5 +1,7 @@
 # Shared C data symbols with a different address in the selected PAL program.
 # program	symbol	PAL address
+main	D_0019C500	0019C580
+main	D_0019C538	0019C5B8
 level_00	D_002206C4	00220774
 main	D_0021D9B0	0021DA30
 main	D_00169CD0	00169D50
