@@ -52,3 +52,8 @@ s32 func_003FE4C8(Context *ctx, u32 *out, const u32 *in)
 {
     return ctx->decrypt(ctx, out, in);
 }
+
+s32 func_003FE4E8(Context *ctx, u32 *out, const u32 *in)
+{
+    return 9;
+}
