@@ -14313,3 +14313,5 @@ func_L41_0044C720	nonmatching/shared/func_L41_0044C720.c	near	func_L41_0044D828	
 func_L41_004D5420	nonmatching/shared/func_L41_004D5420.c	near	func_L41_004D7238	level_41:.text:004D7238:428	0.00
 func_L41_0061C668	nonmatching/shared/func_L41_0061C668.c	near	func_L41_00620DE0	level_41:.text:00620DE0:148	0.00
 func_L41_0061F8E8	nonmatching/shared/func_L41_0061F8E8.c	none	-	-	0.00
+func_0051FFF8	src/pal/game/0051FFF8.c	match	func_0051FFF8	main:.text:0051FFF8:372	100.00
+func_L05_003E6DC8	src/pal/overlays/shared/L05_003E6DC8.c	match	func_L05_003E6DC8	level_05:.text:003E6DC8:424	100.00
