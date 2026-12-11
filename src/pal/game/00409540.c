@@ -17,3 +17,30 @@ s32 func_00409540(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
     }
     return 0;
 }
+
+static inline u32 rotateRight8(u32 value)
+{
+    return (((s32)value >> 8) & 0x00FFFFFF) | ((value << 24) & 0xFF000000);
+}
+
+static inline u32 restoreWord(u32 value)
+{
+    u32 middle = (value << 8) & 0xFF00;
+    u32 outer;
+
+    middle |= ((s32)value >> 8) & 0x00FF0000;
+    outer = ((s32)value >> 16) & 0xFF;
+    outer |= (value << 16) & 0xFF000000;
+    return middle | outer;
+}
+
+s32 func_00409618(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
+{
+    for (; address < end; address += 4) {
+        if (func_00405CF8(address - base, count, excluded) > 0) {
+            u32 value = *(u32 *)address;
+            *(u32 *)address = rotateRight8(restoreWord(value) ^ 0xA95128C3);
+        }
+    }
+    return 0;
+}
