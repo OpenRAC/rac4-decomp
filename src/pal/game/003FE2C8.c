@@ -47,3 +47,8 @@ s32 func_003FE3E8(u32 *size, void *unused, const s32 *rounds)
     *size = 196;
     return 0;
 }
+
+s32 func_003FE4C8(Context *ctx, u32 *out, const u32 *in)
+{
+    return ctx->decrypt(ctx, out, in);
+}
