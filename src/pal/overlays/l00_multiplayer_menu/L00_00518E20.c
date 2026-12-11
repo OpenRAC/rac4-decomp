@@ -40,3 +40,8 @@ s32 func_L00_00518ED8(void)
 {
     return 0;
 }
+
+s32 func_L00_00518EE0(void)
+{
+    return 0;
+}
