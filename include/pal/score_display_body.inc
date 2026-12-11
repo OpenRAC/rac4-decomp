@@ -1,19 +1,16 @@
-/* Included inside an entry that selects its score tables and display callbacks. */
+/* Shared SCORE wrapper body. Each program supplies the typed accessors
+ * above the wrapper so SN GCC can inline the accesses and calls. */
     s32 mode = D_0021E070->x1A9;
     Opts *o;
-    s32 i, j, n, next;
+    s32 i, j, next;
     s32 b, c, cj, cnext, d, e;
     f32 sum;
     s32 total;
 
-    if (PAL_SCORE_STATE.x0 == -1) {
-        PAL_SCORE_TIME_FN(-1);
+    if (score_state()->x0 == -1) {
+        score_set_time(-1);
     } else {
-        n = PAL_SCORE_STATE.x0 - (D_001723F8[0] - PAL_SCORE_STATE.x4);
-        if (n < 0) {
-            n = 0;
-        }
-        PAL_SCORE_TIME_FN(n);
+        score_set_time(score_time_remaining(score_state()));
     }
     o = D_0021E078;
     if (o->x1D != 0 || mode == 3) {
@@ -26,15 +23,16 @@
                 for (; j < 10; j++) {
                     if ((D_0021E070->x104[j] != 0xFF && D_0021E070->xFA[j] == i) ||
                         (g->e[j].b != 0 && D_001729E3.x[j] == i)) {
-                        sum += PAL_SCORE_STATE.x4CC[j];
+                        sum += score_state()->x4CC[j];
                     }
                 }
-                PAL_SCORE_VALUE_FN(i, (s32)sum);
+                score_set_points(i, (s32)sum);
             }
         } else {
             for (b = 0; b < 10; b++) {
-                if (D_0021E070->x104[b] != 0xFF && PAL_SCORE_PLAYERS[b] != NULL) {
-                    PAL_SCORE_VALUE_FN(PAL_SCORE_PLAYERS[b]->x2F14, (s32)PAL_SCORE_STATE.x4CC[b]);
+                if (D_0021E070->x104[b] != 0xFF && score_players()[b] != NULL) {
+                    score_set_points(score_players()[b]->x2F14,
+                                     score_slot_points(score_state(), b));
                 }
             }
         }
@@ -48,20 +46,21 @@
                 for (; cj < 10; cj++) {
                     if ((D_0021E070->x104[cj] != 0xFF && D_0021E070->xFA[cj] == c) ||
                         (g2->e[cj].b != 0 && D_001729E3.x[cj] == c)) {
-                        total += PAL_SCORE_LOOKUP_FN(cj);
+                        total += score_lookup(cj);
                     }
                 }
-                PAL_SCORE_VALUE_FN(c, total);
+                score_set_points(c, total);
             }
         } else {
             for (d = 0; d < 10; d++) {
-                if (D_0021E070->x104[d] != 0xFF && PAL_SCORE_PLAYERS[d] != NULL) {
-                    PAL_SCORE_VALUE_FN(PAL_SCORE_PLAYER_FN(PAL_SCORE_PLAYERS[d]), PAL_SCORE_LOOKUP_FN(d));
+                if (D_0021E070->x104[d] != 0xFF && score_players()[d] != NULL) {
+                    score_set_points(score_player_team(score_players()[d]),
+                                     score_lookup(d));
                 }
             }
         }
     } else if (o->x1A != 0 || mode == 1) {
         for (e = 0; e < 10; e++) {
-            PAL_SCORE_VALUE_FN(e, PAL_SCORE_OUTPUT[e]);
+            score_set_points(e, score_output()[e]);
         }
     }

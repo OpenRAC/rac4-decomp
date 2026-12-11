@@ -5,12 +5,43 @@ extern Pl *D_L10_00362DB8[];
 extern u8 D_L10_0038BDCC[];
 extern void func_L00_00626408(s32);
 extern void func_L00_006263E8(s32, s32);
+extern s32 func_00548108(s32);
+extern s32 func_00513820(Pl *);
 
-#define PAL_SCORE_STATE D_L10_0038B780
-#define PAL_SCORE_PLAYERS D_L10_00362DB8
-#define PAL_SCORE_OUTPUT D_L10_0038BDCC
-#define PAL_SCORE_TIME_FN func_L00_00626408
-#define PAL_SCORE_VALUE_FN func_L00_006263E8
+static inline Score *score_state(void)
+{
+    return &D_L10_0038B780;
+}
+
+static inline Pl **score_players(void)
+{
+    return D_L10_00362DB8;
+}
+
+static inline u8 *score_output(void)
+{
+    return D_L10_0038BDCC;
+}
+
+static inline void score_set_time(s32 value)
+{
+    func_L00_00626408(value);
+}
+
+static inline void score_set_points(s32 row, s32 value)
+{
+    func_L00_006263E8(row, value);
+}
+
+static inline s32 score_lookup(s32 slot)
+{
+    return func_00548108(slot);
+}
+
+static inline s32 score_player_team(Pl *player)
+{
+    return func_00513820(player);
+}
 
 void func_L10_0067FCD0(void)
 {

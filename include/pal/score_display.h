@@ -49,14 +49,19 @@ extern Net *D_0021E070;
 extern Opts *D_0021E078;
 extern s32 D_001723F8[];
 extern Grid D_001729E3;
-#ifndef PAL_SCORE_LOOKUP_FN
-#define PAL_SCORE_LOOKUP_FN func_00548108
-#endif
-#ifndef PAL_SCORE_PLAYER_FN
-#define PAL_SCORE_PLAYER_FN func_00513820
-#endif
 
-extern s32 PAL_SCORE_LOOKUP_FN(s32);
-extern s32 PAL_SCORE_PLAYER_FN(Pl *);
+static inline s32 score_time_remaining(Score *state)
+{
+    s32 remaining = state->x0 - (D_001723F8[0] - state->x4);
+    if (remaining < 0) {
+        remaining = 0;
+    }
+    return remaining;
+}
+
+static inline s32 score_slot_points(Score *state, s32 slot)
+{
+    return (s32)state->x4CC[slot];
+}
 
 #endif
