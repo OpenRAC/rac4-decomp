@@ -27,3 +27,8 @@ s32 func_003FE3B0(Context *ctx, u32 *out, const u32 *in)
 {
     return ctx->encrypt(ctx, out, in);
 }
+
+s32 func_003FE3D0(void)
+{
+    return 9;
+}
