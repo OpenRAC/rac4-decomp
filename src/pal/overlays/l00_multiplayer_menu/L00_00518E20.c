@@ -15,3 +15,8 @@ s32 func_L00_00518E38(void)
 {
     return 0;
 }
+
+s32 func_L00_00518E40(void)
+{
+    return 0x2722;
+}
