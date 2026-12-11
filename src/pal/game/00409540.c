@@ -75,3 +75,14 @@ s32 func_004098F0(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
     }
     return 0;
 }
+
+s32 func_00409990(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
+{
+    for (; address < end; address += 4) {
+        if (func_00405CF8(address - base, count, excluded) > 0) {
+            s32 word = *(s32 *)address;
+            *(s32 *)address = ((word >> 13) & 0x7FFFF) | (((u32)word << 19) & 0xFFF80000);
+        }
+    }
+    return 0;
+}
