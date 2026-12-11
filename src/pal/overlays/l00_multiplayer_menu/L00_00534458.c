@@ -73,6 +73,10 @@ static inline u32 restoreWord(u32 value)
 }
 
 typedef enum {
+    XorFirst,
+    XorSecond,
+    RotateLeftThirteen,
+    ShuffleAndRotate,
     RotateLeftByte,
     ShuffleBytes,
     RotateLeft13AndXor,
@@ -97,6 +101,18 @@ static inline s32 transformWords(u32 *cursor, u32 *end, u32 *base,
                 break;
             case XorRotateAndRestore:
                 *cursor = restoreWord(rotateRight13(rotateRight8(value ^ 0x09F8ED17)));
+                break;
+            case XorFirst:
+                *cursor = value ^ 0x09F8ED17;
+                break;
+            case XorSecond:
+                *cursor = value ^ 0xA95128C3;
+                break;
+            case RotateLeftThirteen:
+                *cursor = rotateLeft13(value);
+                break;
+            case ShuffleAndRotate:
+                *cursor = rotateLeft8(rotateLeft13(shuffleWord(value))) ^ 0x09F8ED17;
                 break;
             case RotateLeftByte:
                 *cursor = rotateLeft8(value);
@@ -125,6 +141,21 @@ static inline s32 transformWords(u32 *cursor, u32 *end, u32 *base,
     return 0;
 }
 
+s32 func_L00_00533E08(u32 *cursor, u32 *end, u32 *base, s32 count, const u32 *offsets)
+{
+    return transformWords(cursor, end, base, count, offsets, XorFirst);
+}
+
+s32 func_L00_00533EA8(u32 *cursor, u32 *end, u32 *base, s32 count, const u32 *offsets)
+{
+    return transformWords(cursor, end, base, count, offsets, XorSecond);
+}
+
+s32 func_L00_00533F48(u32 *cursor, u32 *end, u32 *base, s32 count, const u32 *offsets)
+{
+    return transformWords(cursor, end, base, count, offsets, RotateLeftThirteen);
+}
+
 s32 func_L00_00533FF8(u32 *cursor, u32 *end, u32 *base, s32 count, const u32 *offsets)
 {
     return transformWords(cursor, end, base, count, offsets, RotateLeftByte);
@@ -143,6 +174,11 @@ s32 func_L00_00534180(u32 *cursor, u32 *end, u32 *base, s32 count, const u32 *of
 s32 func_L00_00534240(u32 *cursor, u32 *end, u32 *base, s32 count, const u32 *offsets)
 {
     return transformWords(cursor, end, base, count, offsets, RotateXorAndShuffle);
+}
+
+s32 func_L00_00534340(u32 *cursor, u32 *end, u32 *base, s32 count, const u32 *offsets)
+{
+    return transformWords(cursor, end, base, count, offsets, ShuffleAndRotate);
 }
 
 s32 func_L00_00534730(u32 *cursor, u32 *end, u32 *base, s32 count, const u32 *offsets)
