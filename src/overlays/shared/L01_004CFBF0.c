@@ -1,0 +1,46 @@
+#include "common.h"
+
+typedef struct {
+    u8 pad0[0x180];
+    s32 f180[2];
+} Type2;
+
+typedef struct {
+    u8 pad0[0x658];
+    Type2 *f658;
+} Type1;
+
+extern s32 func_004CA868(void *);
+extern void func_L01_004CA890(s32 arg0, s32 arg1, s32 arg2);
+extern u8 *D_00222D14;
+extern Type1 D_38EAC0[];
+
+/* Activates up to two 0x2075 entries indexed by D_38EAC0->f658->f180 and initializes their state bytes. */
+s32 func_L01_004CFBF0(void)
+{
+    s32 ret;
+    s32 i;
+    s32 idx;
+    u8 *obj;
+
+    ret = 0;
+    if (D_38EAC0[0].f658 != 0) {
+        for (i = 0; i < 2; i++) {
+            idx = D_38EAC0[0].f658->f180[i];
+            if (idx != -1) {
+                obj = D_00222D14 + (idx << 8);
+                if (obj != 0 && *(s16 *)(obj + 0xBC) == 0x2075) {
+                    if (func_004CA868(obj) == 0) {
+                        func_L01_004CA890((s32)obj, 1, i);
+                        *(u8 *)(obj + 0x2E7) = 1;
+                        *(u8 *)(obj + 0x2E6) = i;
+                        *(u8 *)(obj + 0x2E5) = i;
+                        *(u8 *)(obj + 0x2E4) = i;
+                    }
+                    ret = 1;
+                }
+            }
+        }
+    }
+    return ret;
+}
