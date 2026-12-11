@@ -20,3 +20,12 @@ s32 func_L00_0055D550(void *context, s32 *size)
     *size = 16;
     return 0;
 }
+
+s32 func_L00_0055D560(u32 *size, void *unused, const s32 *rounds)
+{
+    if (*rounds != 20) {
+        return 9;
+    }
+    *size = 196;
+    return 0;
+}
