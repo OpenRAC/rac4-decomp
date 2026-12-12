@@ -57,7 +57,7 @@ assembler (`@eeas`, see that page), as retail's was. So:
   global or an address, and no hardcoded addresses (a number cast to a
   pointer, hardware registers included). A function that only matches with
   one of them stays in `nonmatching/` ([`docs/agents/levers.md`](docs/agents/levers.md)).
-  Inline assembly is allowed in two cases only, following rac3-decomp:
+  Inline assembly is allowed in three cases only, following rac3-decomp:
   - **the vector-library helpers in [`include/vu0.h`](include/vu0.h)**
     (`qzero`, `vec_x`, `vec_y`, `vec_z`, `plzcw_asm`, `abs_asm`). These are small
     macros/inlines for instructions that retail proves were asm in the original: the compiler
@@ -70,6 +70,17 @@ assembler (`@eeas`, see that page), as retail's was. So:
     `qmfc2`/`qmtc2`, `ctc2`/`cfc2`, `vcallms`, ...). Write them the way the
     original plausibly had them: one asm block per VU0 sequence with real
     operands and clobbers, or a shared helper in `include/vu0.h`.
+  - **hand-written functions**: a function that was assembly in the
+    original is written with `ASM_FUNC` ([`include/asm_func.h`](include/asm_func.h)),
+    its instructions as retail has them. Only with retail evidence that it
+    was not compiled (instructions SN GCC never emits, no compiler prologue,
+    a hand-written twin in rac3-decomp) and a note saying so above it.
+
+  `do { ... } while (0)` around statements is allowed, as in rac3-decomp: it
+  is plain C, and it raises the reference weight of the values used inside it
+  in register allocation (rac3-decomp's Matching-Patterns, "`do { } while (0)`
+  as a lever"). Use it only where plain C wording cannot give retail's
+  allocation, and say so in the pull request.
 
   Never an asm block whose only job is to steer the compiler (an empty
   fence, a scheduling barrier, a register pin). Such a function is still not

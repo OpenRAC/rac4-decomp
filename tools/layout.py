@@ -126,9 +126,14 @@ DEF = re.compile(r"^(?!extern\b|static\s+inline\b)[A-Za-z_][\w \t\*]*?\b("
                  + FUNCTION_SYMBOL + r")\s*\([^;]*$")
 
 
+# A hand-written function whose assembly is its source (include/asm_func.h).
+ASM_DEF = re.compile(r"^ASM_FUNC\(\s*(" + FUNCTION_SYMBOL + r")\s*,")
+
+
 def definitions(text: str) -> list[str]:
-    """Functions TEXT defines (not just declares)."""
-    return [m.group(1) for line in text.splitlines() if (m := DEF.match(line))]
+    """Functions TEXT defines (not just declares), ASM_FUNC ones included."""
+    return [m.group(1) for line in text.splitlines()
+            if (m := DEF.match(line) or ASM_DEF.match(line))]
 
 
 @lru_cache(None)
