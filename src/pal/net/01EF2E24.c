@@ -1,0 +1,66 @@
+/* cflags: @ee296 -O2 -G0 */
+#include "common.h"
+extern int func_01EF2D88(s32 *, s32);
+extern s32 func_01EF2CC4(void);
+extern void ** func_01EF2C14(void);
+extern void ** func_01EF6048(void);
+extern void ** func_01EF6BE8(void);
+extern void ** func_01EF6470(void);
+extern void ** func_01EF72C8(void);
+extern void ** func_01EF7EF0(void);
+extern void ** func_01F03530(void);
+extern void ** func_01EFB6E0(void);
+extern void ** func_01EFCCD4(void);
+extern void ** func_01EFD5F4(void);
+extern void ** func_01EFDE14(void);
+extern void ** func_01EFE6E8(void);
+extern void ** func_01F001EC(void);
+extern void ** func_01F03C88(void);
+extern void ** func_01EFF990(void);
+extern void ** func_01F06654(void);
+extern void ** func_01F0044C(void);
+extern void ** func_01F0379C(void);
+extern void ** func_01F04024(void);
+extern void ** func_01F04B70(void);
+extern void ** func_01F064F4(void);
+extern s32 func_01F07C34(void);
+extern void ** func_01EF8050(void);
+extern void ** func_01EF8C34(void);
+extern s32 func_01F0A5F0(void);
+extern void ** func_01F0BA20(void);
+extern void ** func_01EF6A88(void);
+extern void ** func_01F0BB78(void);
+extern void ** func_01F0C390(void);
+void func_01EF2E24(void)
+{
+    s32 *registry = (s32 *)func_01EF2CC4();
+    func_01EF2D88(registry, (s32)func_01EF2C14());
+    func_01EF2D88(registry, (s32)func_01EF6048());
+    func_01EF2D88(registry, (s32)func_01EF6BE8());
+    func_01EF2D88(registry, (s32)func_01EF6470());
+    func_01EF2D88(registry, (s32)func_01EF72C8());
+    func_01EF2D88(registry, (s32)func_01EF7EF0());
+    func_01EF2D88(registry, (s32)func_01F03530());
+    func_01EF2D88(registry, (s32)func_01EFB6E0());
+    func_01EF2D88(registry, (s32)func_01EFCCD4());
+    func_01EF2D88(registry, (s32)func_01EFD5F4());
+    func_01EF2D88(registry, (s32)func_01EFDE14());
+    func_01EF2D88(registry, (s32)func_01EFE6E8());
+    func_01EF2D88(registry, (s32)func_01F001EC());
+    func_01EF2D88(registry, (s32)func_01F03C88());
+    func_01EF2D88(registry, (s32)func_01EFF990());
+    func_01EF2D88(registry, (s32)func_01F06654());
+    func_01EF2D88(registry, (s32)func_01F0044C());
+    func_01EF2D88(registry, (s32)func_01F0379C());
+    func_01EF2D88(registry, (s32)func_01F04024());
+    func_01EF2D88(registry, (s32)func_01F04B70());
+    func_01EF2D88(registry, (s32)func_01F064F4());
+    func_01EF2D88(registry, func_01F07C34());
+    func_01EF2D88(registry, (s32)func_01EF8050());
+    func_01EF2D88(registry, (s32)func_01EF8C34());
+    func_01EF2D88(registry, func_01F0A5F0());
+    func_01EF2D88(registry, (s32)func_01F0BA20());
+    func_01EF2D88(registry, (s32)func_01EF6A88());
+    func_01EF2D88(registry, (s32)func_01F0BB78());
+    if (!func_01EF2D88(registry, (s32)func_01F0C390())) return;
+}
