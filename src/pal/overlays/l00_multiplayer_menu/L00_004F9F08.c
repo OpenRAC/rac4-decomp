@@ -1,0 +1,104 @@
+/* cflags: @ee296 -O2 -G0 */
+#include "common.h"
+
+extern s32 func_L00_0051E698(s32 offset, s32 count, const s32 *excluded);
+
+static inline u32 rotateRight8(u32 value)
+{
+    return (((s32)value >> 8) & 0x00FFFFFF) | ((value << 24) & 0xFF000000);
+}
+
+static inline u32 rotateRight13(u32 value)
+{
+    return (((s32)value >> 13) & 0x0007FFFF) | ((value << 19) & 0xFFF80000);
+}
+
+static inline u32 restoreWord(u32 value)
+{
+    u32 middle = (value << 8) & 0xFF00;
+    u32 outer;
+
+    middle |= ((s32)value >> 8) & 0x00FF0000;
+    outer = ((s32)value >> 16) & 0xFF;
+    outer |= (value << 16) & 0xFF000000;
+    return middle | outer;
+}
+
+typedef s32 (*WordOperation)(s32, s32, s32, s32, const s32 *);
+extern WordOperation D_L00_00498DF8[8];
+extern u32 func_L00_0051E6D8(s32 selection);
+
+s32 func_L00_004F9F08(s32 start, s32 end, s32 base, s32 selection, s32 count, const s32 *excluded)
+{
+    u32 code = func_L00_0051E6D8(selection);
+    s32 length = code >> 28;
+    s32 i;
+
+    for (i = 0; i < length; i++) {
+        s32 slot = ((s32)code >> (4 * i)) & 15;
+        D_L00_00498DF8[slot](start, end, base, count, excluded);
+    }
+    return 0;
+}
+
+s32 func_L00_004F9FE0(s32 address, s32 end, s32 base, s32 count, const s32 *excluded)
+{
+    for (; address < end; address += 4) {
+        if (func_L00_0051E698(address - base, count, excluded) > 0) {
+            *(u32 *)address = *(u32 *)address ^ 0x09F8ED17;
+        }
+    }
+    return 0;
+}
+
+s32 func_L00_004FA080(s32 address, s32 end, s32 base, s32 count, const s32 *excluded)
+{
+    for (; address < end; address += 4) {
+        if (func_L00_0051E698(address - base, count, excluded) > 0) {
+            *(u32 *)address = *(u32 *)address ^ 0xA95128C3;
+        }
+    }
+    return 0;
+}
+
+s32 func_L00_004FA2A0(s32 address, s32 end, s32 base, s32 count, const s32 *excluded)
+{
+    for (; address < end; address += 4) {
+        if (func_L00_0051E698(address - base, count, excluded) > 0) {
+            *(u32 *)address = restoreWord(*(u32 *)address);
+        }
+    }
+    return 0;
+}
+
+s32 func_L00_004FA378(s32 address, s32 end, s32 base, s32 count, const s32 *excluded)
+{
+    for (; address < end; address += 4) {
+        if (func_L00_0051E698(address - base, count, excluded) > 0) {
+            *(u32 *)address = rotateRight13(*(u32 *)address ^ 0x09F8ED17);
+        }
+    }
+    return 0;
+}
+
+s32 func_L00_004FA450(s32 address, s32 end, s32 base, s32 count, const s32 *excluded)
+{
+    for (; address < end; address += 4) {
+        if (func_L00_0051E698(address - base, count, excluded) > 0) {
+            u32 value = *(u32 *)address;
+            *(u32 *)address = rotateRight8(restoreWord(value) ^ 0xA95128C3);
+        }
+    }
+    return 0;
+}
+
+s32 func_L00_004FA560(s32 address, s32 end, s32 base, s32 count, const s32 *excluded)
+{
+    for (; address < end; address += 4) {
+        if (func_L00_0051E698(address - base, count, excluded) > 0) {
+            u32 value = *(u32 *)address;
+            *(u32 *)address = restoreWord(rotateRight13(rotateRight8(value ^ 0x09F8ED17)));
+        }
+    }
+    return 0;
+}
