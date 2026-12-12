@@ -1,0 +1,33 @@
+#include "vu0.h"
+#include "pal/message_00420E50.h"
+
+typedef struct {
+    u8 pad00[0xA8];
+    u8 enabled[4];
+} Options;
+
+extern Options D_00171DB8;
+extern void func_00511F00(u8 *obj, u8 **owner);
+
+/* Resolve the owner, unpack the vector and attach an eligible target ID. */
+void func_00427630(u8 *obj, Message *out)
+{
+    if (out->type == 8) {
+        u8 *info = *(u8 **)(obj + 0xAC);
+        u8 *player = *(u8 **)(info + 0x40);
+
+        if (!player) {
+            func_00511F00(obj, (u8 **)(info + 0x40));
+            player = *(u8 **)(*(u8 **)(obj + 0xAC) + 0x40);
+            if (!player)
+                return;
+        }
+        out->value += func_0054BD48(*(u8 **)(player + 0x26E4), 3) * 10;
+        vec_unpack(out->direction, *(vu0_q *)(player + 0x5C0));
+        if (D_00171DB8.enabled[*(s32 *)(player + 0x2F10)] &&
+            *(void **)(player + 0x19FC) && *(f32 *)(player + 0x1A20) >= 0.8f)
+            out->id = func_00512370(*(void **)(player + 0x19FC));
+        else
+            out->id = D_00220C30;
+    }
+}

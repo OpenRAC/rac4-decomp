@@ -1,9 +1,3 @@
-/* Not matched: PAL SCES_532.85.
- * BYTES 11/736 (11 words differ).
- * In the inlined kerning loop the pointer and the `more` flag sit in swapped
- * registers ($a0/$v1) and one addu has its operands reversed; the rest matches.
- * Reproduce: python3 tools/check_func.py --version pal func_00454F98 nonmatching/pal/game/func_00454F98.c --diff
- */
 #include "common.h"
 
 typedef struct {
@@ -20,10 +14,10 @@ typedef struct {
 extern Glyph *D_0021DF14;
 extern Kern *D_0021DF18;
 u8 D_0021ED58 = 0;
-extern s32 func_00454258(u8 *arg0, s32 arg1, s32 *arg2);
+extern s32 func_00454A70(const u8 *arg0, s32 arg1, s32 *arg2);
 
 /* Adjustment of the kerning list k for the following glyph, 0 when it has none. */
-static inline s32 func_00454F98_kern(Kern *k, s32 glyph)
+static inline s32 kerningAdjustment(Kern *k, s32 glyph)
 {
     s32 value = 0;
 
@@ -47,7 +41,7 @@ static inline s32 func_00454F98_kern(Kern *k, s32 glyph)
 }
 
 /* Text width in pixels of a glyph string, with kerning, at the given scale. */
-s32 func_00454F98(u8 *text, s32 length, f32 scale)
+s32 func_00454F98(const u8 *text, s32 length, f32 scale)
 {
     s32 offset;
     s32 glyph = 0;
@@ -63,7 +57,7 @@ s32 func_00454F98(u8 *text, s32 length, f32 scale)
         scale = (f32)(s32)(scale * 10.0f + 0.5f) / 10.0f;
     }
     x = kern;
-    func_00454258(text, 0, &glyph);
+    func_00454A70(text, 0, &glyph);
     left = D_0021DF14[glyph].first >> 25;
     base = (f32)-left * quarter;
     for (offset = 0; running && offset != length; offset++) {
@@ -78,7 +72,7 @@ s32 func_00454F98(u8 *text, s32 length, f32 scale)
             running = 0;
             continue;
         }
-        offset += func_00454258(text, offset, &glyph);
+        offset += func_00454A70(text, offset, &glyph);
         g = &D_0021DF14[glyph];
         width = (f32)((g->metrics >> 23) & 0x3F) * scale;
         offs = (f32)(((s32)(g->first >> 25) + 2) & 0xFC) * quarter;
@@ -88,13 +82,13 @@ s32 func_00454F98(u8 *text, s32 length, f32 scale)
         if (offset == length - 1) {
             continue;
         }
-        func_00454258(text, offset + 1, &next);
+        func_00454A70(text, offset + 1, &next);
         if (next < 0x10) {
             continue;
         }
         if (g->first & 0xFFF0) {
             pos = x + advance;
-            kern = func_00454F98_kern(&D_0021DF18[(g->first >> 4) & 0xFFF], next);
+            kern = kerningAdjustment((Kern *)((u32)D_0021DF18 + ((g->first >> 2) & 0x3FFC)), next);
         } else {
             pos = x + advance;
             kern = 0.0f;
