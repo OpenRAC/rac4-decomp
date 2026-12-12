@@ -1,9 +1,3 @@
-/* Not matched: PAL SCES_532.85.
- * BYTES 15/780 (12 words differ).
- * Register allocation tie: retail keeps the hoisted count 6 in s5 and the type-7 select item (sp+0x150) in s4 and
- * stores the count through the item pointer; ours swaps s4/s5 and folds that store to sp+0x198.
- * Reproduce: python3 tools/check_func.py --version pal func_L00_0073D9A8 nonmatching/pal/l00_multiplayer_menu/func_L00_0073D9A8.c --diff
- */
 #include "common.h"
 
 typedef struct Item {
@@ -61,9 +55,9 @@ typedef struct Menu {
     f32 xE68;
 } Menu;
 
-extern void *func_L00_0071ED58(Menu *);
-extern void func_L00_0071EC58(Item *, u32, s32, const char *);
-extern void func_L00_0071ECA0(Item *, u32, s32, const char *, s32, const char *);
+extern void *func_L00_0071AEF0(Menu *);
+extern void func_L00_0071ADF0(Item *, u32, s32, const char *);
+extern void func_L00_0071AE38(void *, u32, s32, s32, s32, s32);
 extern void func_L00_0071EE50(Menu *, Desc *);
 extern const char *func_0045E850(s32 id);
 extern u8 D_004BCED0[];
@@ -71,13 +65,13 @@ extern u8 D_004BCED0[];
 static inline void item_init(Item *it, u32 id, s32 msg, const char *text)
 {
     it->type = -1;
-    func_L00_0071EC58(it, id, msg, text);
+    func_L00_0071ADF0(it, id, msg, text);
 }
 
 static inline void text_init(ItemText *p, s32 msg2, const char *text2)
 {
     item_init(&p->b, 0xFFFFFFFF, 0, 0);
-    func_L00_0071ECA0(&p->b, 0xFFFFFFFF, 0, 0, msg2, text2);
+    func_L00_0071AE38(&p->b, 0xFFFFFFFF, 0, 0, msg2, (s32)text2);
 }
 
 static inline void select_init(ItemSelect *p, s32 *msgs, s32 *ids, s32 count)
@@ -96,43 +90,42 @@ static inline void select_init(ItemSelect *p, s32 *msgs, s32 *ids, s32 count)
     p->x64 = 0;
 }
 
-#define X(k) (self->x240 | (k))
-#define L(k) func_0045E850(k)
+#define MENU_ID(k) (self->x240 | (k))
+#define LABEL(k) func_0045E850(k)
 
 Menu *func_L00_0073D9A8(Menu *self)
 {
-    s32 n = 6;
-    ItemText A;
+    ItemText title;
     s32 i;
 
-    func_L00_0071ED58(self);
+    func_L00_0071AEF0(self);
     self->x58 = D_004BCED0;
     self->x23C = 0x1E;
     self->x240 = 0x55000000;
     self->x24C = (u8 *)self + 0xE6C;
 
-    text_init(&A, X(0x22), 0);
+    text_init(&title, MENU_ID(0x22), 0);
     {
-    s32 msgs[6] = { X(0x20), X(0x1F), X(0x1E), X(0x1D), X(0x1C), X(0x1B) };
-    s32 ids[6] = { 0x14, 0x13, 0x12, 0x11, 0x10, 0xF };
-    ItemSelect B;
-    ItemText C;
-    ItemText D;
-    Desc desc;
-    Desc *list;
-    select_init(&B, msgs, ids, n);
-    text_init(&C, X(0x1A), L(0x23C6));
-    text_init(&D, X(0x17), L(0x23C1));
+        s32 msgs[6] = { MENU_ID(0x20), MENU_ID(0x1F), MENU_ID(0x1E), MENU_ID(0x1D), MENU_ID(0x1C), MENU_ID(0x1B) };
+        s32 ids[6] = { 0x14, 0x13, 0x12, 0x11, 0x10, 0xF };
+        ItemSelect selection;
+        ItemText firstLabel;
+        ItemText secondLabel;
+        Desc desc;
+        Desc *list;
+        select_init(&selection, msgs, ids, 6);
+        text_init(&firstLabel, MENU_ID(0x1A), LABEL(0x23C6));
+        text_init(&secondLabel, MENU_ID(0x17), LABEL(0x23C1));
 
-    list = &desc;
-    item_init(&list->b, 0xFFFFFFFF, 0, 0);
-    list->x40 = -1;
-    desc.count = 4;
-    desc.items[1] = &B.b;
-    desc.items[2] = &C.b;
-    desc.items[3] = &D.b;
-    desc.items[0] = &A.b;
-    func_L00_0071EE50(self, list);
+        list = &desc;
+        item_init(&list->b, 0xFFFFFFFF, 0, 0);
+        list->x40 = -1;
+        desc.count = 4;
+        desc.items[1] = &selection.b;
+        desc.items[2] = &firstLabel.b;
+        desc.items[3] = &secondLabel.b;
+        desc.items[0] = &title.b;
+        func_L00_0071EE50(self, list);
     }
     self->x260 = 0;
     for (i = 0; i < 64; i++) {
