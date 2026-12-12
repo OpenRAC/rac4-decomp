@@ -1,8 +1,30 @@
-/* BYTES 12/184 (4 words differ).
- * Only thread-descriptor address materialization and store scheduling differ.
- * venv/Scripts/python.exe -B tools/check_func.py --version us func_00159EC0 nonmatching/core/func_00159EC0.c --diff
- */
-#include "common.h"
+/* Not matching yet: BYTES 15/184 (tools/try_func.py func_00159EC0 --diff). Not part of the build. */
+extern int func_001269A0();
+extern int func_00126A30();
+extern s32 func_00126A90(void);
+extern int func_00126BA0();
+extern int func_00127AD0();
+extern void func_001370F8();
+extern void func_00159DE0(void);
+extern s8 D_00159EA0[];
+extern u8 D_20FF40[];
+extern void *D_22597F;
+extern s32 D_21DB00;
+extern s32 D_21DB04;
+extern s32 D_0021DF80;
+extern s32 D_0021DF84;
+
+typedef struct {
+    s32 f0;
+    void *f4;
+    void *f8;
+    s32 fC;
+    void *f10;
+    s32 f14;
+    s32 f18;
+    s32 f1C;
+    s32 f20;
+} Type1;
 
 typedef struct {
     s32 f0;
@@ -11,54 +33,26 @@ typedef struct {
     s32 fC;
     s32 f10;
     s32 f14;
-    s32 f18;
-    s32 f1C;
-} Sema;
+} Type2;
 
-typedef struct {
-    s32 f0;
-    void (*entry)(void);
-    u8 *stack;
-    s32 stack_size;
-    u8 *gp;
-    s32 priority;
-    u8 pad[0x18];
-} Thread;
-
-extern s32 func_00126A90(void);
-extern s32 func_00126BA0(Sema *);
-extern s32 func_00126A30(s32, s32);
-extern s32 func_001269A0(Thread *);
-extern s32 func_00127AD0(s32, s32);
-extern s32 func_001370F8(void (*)(void), s32);
-extern void func_00159DE0(void);
-extern void func_00159EA0(void);
-extern u8 D_0020FF40[], D_0022597F[];
-extern s32 D_0021DF80, D_21DB00, D_21DB04;
-extern s32 D_0021DF84;
-
-void func_00159EC0(void)
-{
-    Thread thread;
-    Sema sema;
-    s32 arg, current;
+/* Creates the semaphore and the worker thread, starts it, then hands the semaphore to func_001370F8. */
+void func_00159EC0(void) {
+    Type1 t;
+    Type2 s;
 
     D_0021DF80 = func_00126A90();
-    sema.f4 = 1;
-    sema.f8 = 0;
-    sema.f14 = 0;
-    D_21DB00 = func_00126BA0(&sema);
-    current = func_00126A90();
-    func_00126A30(current, 2);
-
-    thread.stack_size = 0x2000;
-    thread.entry = func_00159DE0;
-    thread.stack = D_0020FF40;
-    thread.priority = 1;
-    thread.gp = D_0022597F;
-    D_21DB04 = func_001269A0(&thread);
+    s.f4 = 1;
+    s.f8 = 0;
+    s.f14 = 0;
+    D_21DB00 = func_00126BA0(&s);
+    func_00126A30(func_00126A90(), 2);
+    t.f4 = (void *)func_00159DE0;
+    t.f8 = D_20FF40;
+    t.fC = 0x2000;
+    t.f10 = &D_22597F;
+    t.f14 = 1;
+    D_21DB04 = func_001269A0(&t);
     func_00127AD0(D_21DB04, D_21DB00);
-    arg = D_21DB00;
-    D_0021DF84 = arg;
-    func_001370F8(func_00159EA0, D_0021DF84);
+    D_0021DF84 = D_21DB00;
+    func_001370F8(D_00159EA0, D_0021DF84);
 }

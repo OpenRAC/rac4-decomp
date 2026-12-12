@@ -1,42 +1,52 @@
-/*
- * Native NTSC-U match; held for PAL binding verification. The PAL callback
- * slot D_0021DB94 still lacks an independent identity check at 0x0021DC14.
- * Check: python3 tools/check_func.py --version us func_0015B498 nonmatching/core/func_0015B498.c --diff
- */
-#include "common.h"
+/* Not matching yet: BYTES 11/172 (tools/try_func.py func_0015B498 --diff). Not part of the build. */
+/* cflags: -G0 */
+extern void func_0015F4A0();
+extern s32 func_01EC9730(s32 arg0, s32 arg1);
 
-extern u8 D_00172160[];
-extern s32 D_002120F4[];
-extern void (*D_0021DB94)(void);
-extern void func_0015F4A0(void);
-extern void func_01EC9730(s32 *, s32);
+struct S {
+    u8 pad0[0x8];
+    s32 f8;
+    u8 padC[0x4];
+    s32 f10;
+    u8 pad14[0x218 - 0x14];
+    s32 f218;
+    u8 pad21C[0x4];
+    s32 f220;
+    u8 pad224[0x250 - 0x224];
+    u8 f250;
+    u8 pad251[0x3];
+    s32 f254;
+    s32 f258;
+};
+extern struct S D_00172160;
+extern s32 D_2120F4[];
+extern void (*D_21DB94[])(void);
 
-/* Refreshes the active handle and notifies the registered callback. */
-void func_0015B498(void)
-{
-    u8 *state = D_00172160;
-    void (*callback)(void);
-    u8 *updated;
-    s32 handle;
+// Syncs the state block's counter at 0x254 with 0x10, then runs the optional callback.
+void func_0015B498(void) {
+    struct S *p = &D_00172160;
+    struct S *q;
+    s32 a;
+    void (*fn)(void);
 
-    handle = *(s32 *)(state + 0x10);
-    D_002120F4[0] = handle;
-    if (*(s32 *)(state + 0x258) == 1) {
-        state[0x250] = 1;
-        *(s32 *)(state + 0x254) = handle;
+    a = p->f10;
+    D_2120F4[0] = a;
+    if (p->f258 == 1) {
+        p->f250 = 1;
+        p->f254 = a;
         func_0015F4A0();
     } else {
-        state[0x250] = 0;
-        func_01EC9730((s32 *)(state + 0x254), *(s32 *)(state + 8));
-        if (*(s32 *)(state + 0x10) == *(s32 *)(state + 0x254)) {
-            state[0x250] = 1;
+        p->f250 = 0;
+        func_01EC9730((s32)&p->f254, p->f8);
+        if (p->f10 == p->f254) {
+            p->f250 = 1;
             func_0015F4A0();
         }
     }
-
-    updated = D_00172160;
-    callback = D_0021DB94;
-    *(s32 *)(updated + 0x220) = *(s32 *)(updated + 0x218);
-    if (callback != 0)
-        callback();
+    q = &D_00172160;
+    q->f220 = q->f218;
+    fn = D_21DB94[0];
+    if (fn) {
+        fn();
+    }
 }

@@ -1,46 +1,42 @@
-/* Not matching yet: BYTES 111/176 (tools/try_func.py func_01EBA5D0 --diff). Not part of the build. */
-#include "common.h"
-
-typedef struct __attribute__((packed)) {
-    u8 a[2];
+/* Not matching yet: BYTES 22/176 (tools/try_func.py func_01EBA5D0 --diff). Not part of the build. */
+/* cflags: @ee296 -O2 -G0 */
+typedef struct {
+    u8 f0;
+    u8 f1;
     u8 b;
-    u8 d;
-} Packet;
+    u8 f3;
+} Type1;
 
-typedef struct {
-    char pad[0x184];
-    s32 f184;
-    void *entries;
-    char pad2[0x1C];
-    u16 f1A4;
-} Owner;
+extern s32 func_01EBC2E8(void *, void *, u16);
 
-typedef struct {
-    s32 *table;
-    char pad[0xC];
-    s32 f10;
-} Entry;
+/* Claims slot `slot` of entry b's table (when the owner's current slot is set and `slot` is free), counts it and registers it with func_01EBC2E8. */
+s32 func_01EBA5D0(u8 *owner, u16 slot, Type1 *input) {
+    Type1 packet;
+    u8 *entries;
+    u8 *entry;
+    void **table;
+    u16 idx;
+    u32 i;
+    s32 r;
 
-s32 func_01EBC2E8(void *, u16, void *);
-
-s32 func_01EBA5D0(Owner *arg0, u16 arg1, Packet *arg2) {
-    Packet packet = *arg2;
-    s32 result = 2;
-    if (arg0 != NULL) {
-        char *entries = arg0->entries;
-        result = 0;
-        if (entries != NULL) {
-            u16 idx = arg0->f1A4;
-            Entry *entry = (Entry *)(entries + packet.b * 0x18);
-            if (entry->table[idx] != 0) {
-                s32 *slot = &entry->table[arg1];
-                if (*slot == 0) {
-                    *slot = arg0->f184 + (arg1 * 0x50);
-                    entry->f10++;
-                    result = func_01EBC2E8(entry, idx, entry);
-                }
+    if (owner == 0) {
+        return 2;
+    }
+    entries = *(u8 **)(owner + 0x188);
+    packet = *input;
+    idx = *(u16 *)(owner + 0x1A4);
+    if (entries != 0) {
+        i = packet.b;
+        entry = (u8 *)((((i << 1) + i) << 3) + (u32)entries);
+        table = *(void ***)entry;
+        if (table[idx] != 0 && table[slot] == 0) {
+            table[slot] = *(u8 **)(owner + 0x184) + slot * 0x50;
+            *(s32 *)(entry + 0x10) += 1;
+            r = func_01EBC2E8(owner, entry, idx);
+            if (r != 0) {
+                return r;
             }
         }
     }
-    return result;
+    return 0;
 }

@@ -1,70 +1,45 @@
-/* Not matching yet: SIZE ours 228 / retail 240 (tools/try_func.py func_0011E858 --diff). Not part of the build. */
-/* cflags: -fno-opt-stack -fno-thread-jumps */
-s8 *func_0011E858(s8 *tab, s8 *fmt) {
-    s32 c;
-    s32 v;
-    s32 n;
-    s32 ch;
-    s32 r;
-    s8 *q;
+/* Not matching yet: BYTES 1/240 (tools/try_func.py func_0011E858 --diff). Not part of the build. */
+// Fills a 256-byte scan-set table from a bracket spec (leading 0x5E negates, 0x2D gives ranges); returns the pointer past the closing 0x5D.
+char *func_0011E858(char *tab, char *fmt) {
+    s32 c, n, v;
 
     c = *fmt++;
-    if (c == '^') {
-        c = *fmt++;
+    if (c == 0x5E) {
         v = 1;
+        c = *fmt++;
     } else {
         v = 0;
     }
-
-    n = 0xFF;
-    q = tab + 0xFF;
-    do {
-        *q = v;
-        q--;
-        n--;
-    } while (n >= 0);
-
+    for (n = 0; n < 256; n++) {
+        tab[n] = v;
+    }
     if (c == 0) {
         return fmt - 1;
     }
-
     v = 1 - v;
     for (;;) {
-    store:
         tab[c] = v;
-        ch = *fmt;
-    read:
-        fmt++;
-        if (ch == '-') {
-            r = *fmt;
-            if (r == ']' || r < c) {
-                c = '-';
-                goto store;
+    again:
+        n = *fmt++;
+        switch (n) {
+        case 0:
+            return fmt - 1;
+        case 0x2D:
+            n = *fmt;
+            if (n == 0x5D || n < c) {
+                c = 0x2D;
+                break;
             }
             fmt++;
             do {
-                c++;
-                tab[c] = v;
-            } while (c < r);
-            ch = *fmt;
-            goto read;
-        }
-        if (ch < 0x2E) {
-            if (ch == 0) {
-                return fmt - 1;
-            }
-            c = ch;
-            tab[c] = v;
-            ch = *fmt;
-            goto read;
-        } else {
-            if (ch == 0x5D) {
-                return fmt;
-            }
-            c = ch;
-            tab[c] = v;
-            ch = *fmt;
-            goto read;
+                tab[++c] = v;
+            } while (c < n);
+            goto again;
+        case 0x5D:
+            return fmt;
+        default:
+            c = n;
+            break;
         }
     }
 }
