@@ -1,8 +1,8 @@
 /* cflags: -ffast-math */
-/* Not matching yet. BYTES 10/412 (5 words differ).
- * Differing instruction offsets include 0x98, 0xA0, 0xEC, 0xF4 and later offsets.
- * Reproduce with
- * python tools/check_func.py --version pal func_00514498 nonmatching/pal/game/func_00514498.c --diff
+/* PAL SCES_532.85 near miss. BYTES 9/412 (6 words differ).
+ * First differing words at +0x98, +0xA0, +0xF4, +0x100.
+ * Review the control flow and delay slots.
+ * Reproduce with python3 tools/check_func.py --version pal func_00514498 nonmatching/pal/game/func_00514498.c --diff
  */
 #include "common.h"
 
@@ -15,12 +15,6 @@ extern void func_00514350(char *p);
 extern void func_005143D0(char *p);
 extern s32 func_00516810(char *p);
 extern void func_005253B8(char *p, void *, void *, f32);
-
-
-static inline f32 fmax0(f32 a, f32 b)
-{
-    return b > a ? b : a;
-}
 
 void func_00514498(char *p)
 {
@@ -51,10 +45,11 @@ void func_00514498(char *p)
         m = 0.05f;
         v = *(u128 *)(p + 0xA0);
         func_005253B8(p, &v, &v, -*(f32 *)(p + 0x1F4));
-        high = *(f32 *)(p + 0x1F0);
         low = *(f32 *)(p + 0x1F4);
+        high = *(f32 *)(p + 0x1F0);
+        high -= low;
         func_0046C9B8(*(char **)(p + 0x2EF0), 0, &v, *(f32 *)(p + 0x204),
-                      fmax0(high - low, m));
+                      (m > high ? m : high));
         h = *(f32 *)(p + 0x204) + m;
         if (*(s32 *)(p + 0x25D4) == 4) {
             h += 0.15f;
@@ -66,6 +61,6 @@ void func_00514498(char *p)
         func_005253B8(p, &v, &v, -h);
         high = *(f32 *)(p + 0x1F0);
         func_0046C9B8(*(char **)(p + 0x2EF0), 1, &v, *(f32 *)(p + 0x204),
-                      fmax0(high - h, m));
+                      (m > high - h ? m : high - h));
     }
 }

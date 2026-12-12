@@ -1,47 +1,47 @@
-/* PAL SCES_532.85 near miss. SIZE ours 352 / disc 356.
- * The first enabled flag is computed directly in a3, omitting the retail transfer at +0x68 and shifting subsequent instructions by four bytes.
- * Reproduce: python tools/check_func.py --version pal func_004B74C8 nonmatching/pal/game/func_004B74C8.c --diff
+/* PAL SCES_532.85 near miss. BYTES 6/356 (2 words differ).
+ * First differing words at +0x64, +0x68.
+ * Review field widths and signedness.
+ * Reproduce with python3 tools/check_func.py --version pal func_004B74C8 nonmatching/pal/game/func_004B74C8.c --diff
  */
 #include "common.h"
-#include "pal/record_003099F0.h"
 
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+    u8 pad[0x1E4];
+} Type1;
+
+extern Type1 D_003099F0[];
 extern s32 D_0021DE98;
-extern const char *func_0045E850(s32 id);
-extern void func_004A01F0(s32, s32);
-extern void func_004B5DF8(s32);
-extern void func_004B5E18(s32, s32 text, s32 callback, s32 enabled);
-extern void func_004B6D60(s32, void (*)(s32), const char *);
-extern void func_004B6C00(s32);
-extern void func_004B7290(void);
-extern void func_004B7398(void);
-extern void func_004B73F0(void);
-extern void func_004B7448(void);
-extern void func_004B74A0(void);
-extern void func_004B74F8(void);
 
-void func_004B74C8(s32 menu)
-{
-    const char *text;
-    s32 mode;
-    s32 enabled;
-    void (*handler)(void);
-    u32 record = (u32)D_003099F0;
+extern const char *func_0045E850(s32);
+extern void func_004A0F28(s32 arg0, s32 arg1);
+extern void func_004B6CE8(s32 arg0);
+extern void func_004B6D08(s32 arg0, const char *arg1, void (*arg2)(), s64 arg3);
+extern void func_004B6D60(s32 arg0, void (*arg1)(), const char *arg2);
+extern void func_004B7AF0();
+extern void func_004B8180();
+extern void func_004B8288();
+extern void func_004B82E0();
+extern void func_004B8338();
+extern void func_004B8390();
+extern void func_004B83E8();
 
-    record -= 0u - (u32)menu * sizeof(PalRecord003099F0);
-    func_004A01F0(menu, *(s32 *)(record + 8));
-    func_004B5DF8(menu);
-    text = func_0045E850(0x2383);
-    handler = func_004B73F0;
-    mode = D_0021DE98;
-    enabled = 0;
-    if (mode != 0xF)
-        enabled = mode != 0x23;
-    func_004B5E18(menu, (s32)(u32)text, (s32)(u32)handler, enabled);
-    func_004B5E18(menu, (s32)(u32)func_0045E850(0x3469), (s32)(u32)func_004B7290, 1);
-    func_004B5E18(menu, (s32)(u32)func_0045E850(0x31CE), (s32)(u32)func_004B74A0, 1);
-    func_004B5E18(menu, (s32)(u32)func_0045E850(0x1C1), (s32)(u32)func_004B7398, 1);
-    func_004B5E18(menu, (s32)(u32)func_0045E850(0x139E), (s32)(u32)func_004B7448, 1);
-    func_004B5E18(menu, (s32)(u32)func_0045E850(0x31CF), (s32)(u32)func_004B74F8, 1);
-    func_004B5E18(menu, (s32)(u32)func_0045E850(0x362D), (s32)(u32)func_004B6C00, 1);
-    func_004B6D60(menu, func_004B6C00, func_0045E850(0x237C));
+void func_004B74C8(s32 arg0) {
+    const char *t;
+
+    func_004A0F28(arg0, D_003099F0[arg0].f8);
+    func_004B6CE8(arg0);
+    t = func_0045E850(0x2383);
+    func_004B6D08(arg0, t, func_004B82E0, D_0021DE98 != 15 && D_0021DE98 != 35);
+    func_004B6D08(arg0, func_0045E850(0x3469), func_004B8180, 1);
+    func_004B6D08(arg0, func_0045E850(0x31CE), func_004B8390, 1);
+    func_004B6D08(arg0, func_0045E850(0x1C1), func_004B8288, 1);
+    func_004B6D08(arg0, func_0045E850(0x139E), func_004B8338, 1);
+    func_004B6D08(arg0, func_0045E850(0x31CF), func_004B83E8, 1);
+    func_004B6D08(arg0, func_0045E850(0x362D), func_004B7AF0, 1);
+    func_004B6D60(arg0, func_004B7AF0, func_0045E850(0x237C));
 }

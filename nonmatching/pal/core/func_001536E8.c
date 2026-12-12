@@ -1,9 +1,8 @@
 /* cflags: @ee296 -O2 -G0 -fno-strict-aliasing */
-/* Not matched: PAL SCES_532.85.
- * BYTES 20/584 (20 words differ).
- * Register allocation and one branch form: the byte-packing loop uses a1/a0/v1/a2 where retail has a2/a1/a0/v1, the empty
- * count loop ends with bnel where retail has bne, and v0/v1 swap around `e->f100 = arg0->f10`.
- * Reproduce: python3 tools/check_func.py --version pal func_001536E8 nonmatching/pal/core/func_001536E8.c --diff
+/* PAL SCES_532.85 near miss. BYTES 16/584 (16 words differ).
+ * First differing words at +0x100, +0x104, +0x10C, +0x110.
+ * Review the remaining code generation differences.
+ * Reproduce with python3 tools/check_func.py --version pal func_001536E8 nonmatching/pal/core/func_001536E8.c --diff
  */
 #include "common.h"
 
@@ -69,7 +68,7 @@ extern s32 func_00126BE0(s32);
 extern void func_00153558(Entry *, Pkt *);
 extern s32 func_00153330(Entry *, Pkt *);
 extern s32 func_00153448(Entry *, Pkt *);
-extern void func_0011A370(u8 *, u8 *, s32);
+extern void * func_0011A370(u8 *, u8 *, s32);
 extern s32 func_0011D920(s8 *arg0, s8 *arg1, ...);
 extern void func_0011A5D0(u8 *, u8 *);
 
