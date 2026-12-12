@@ -14,7 +14,7 @@ f32 D_00221BEC = 5.0f;
 extern float sqrtf(float);
 
 /* Fills D_0039D368 with the running length of the 23-point path D_003A9D08 (xy distance, divided by D_00221BEC) */
-void func_L01_00487090(void)
+void func_L01_00487090(void *object)
 {
     s32 i;
     f32 dx;

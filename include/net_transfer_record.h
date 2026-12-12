@@ -47,7 +47,8 @@ typedef struct {
     u32 f100;
     u8 pad104[8];
     u32 f10C;
-    u8 pad110[0x10];
+    u8 pad110[0xC];
+    u32 f11C;
     s32 f120;
     s32 f124;
     s32 f128;

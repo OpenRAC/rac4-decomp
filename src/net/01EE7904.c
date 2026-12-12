@@ -17,7 +17,7 @@ extern u8 D_0019B658[];
 extern u8 D_0019B678[];
 
 /* Builds a record from the table at D_0019B558, folds in the tables below it and sends the result to arg2. */
-void func_01EE7904(s32 arg0, s32 arg1, u8 *arg2) {
+s32 func_01EE7904(s32 arg0, s32 arg1, u8 *arg2, s32 length) {
     u8 buf[0x80];
     s64 sp80[0x40];
 
@@ -35,5 +35,5 @@ void func_01EE7904(s32 arg0, s32 arg1, u8 *arg2) {
         func_01F0C090(D_0019B460, 0x5BA);
     }
     func_0011A9EC(arg2, sp80);
-    func_0011AB04(arg2);
+    return func_0011AB04(arg2);
 }

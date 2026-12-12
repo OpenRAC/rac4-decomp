@@ -1,10 +1,9 @@
 /* cflags: @ee296 -Os -G0 -mno-split-addresses */
-#include "common.h"
+#include "net_address.h"
 
 typedef struct { u8 b[8]; } Type1;
 extern s32 func_01EA7D98();
 extern s32 func_01EA8C08(u8 *out, Type1 value);
-extern s32 func_01EA8C68();
 extern s32 func_01EEE070(s32 arg0);
 extern void *func_01F07FE4(void);
 extern s32 func_01F0808C(void *, u8 *, u8 *);

@@ -24,7 +24,8 @@ typedef struct {
     u8 *fB4;
     s32 fB8;
     s32 fBC;
-    u8 padC0[0xC];
+    u8 padC0[8];
+    s32 fC8;
     s32 fCC;
     s32 fD0;
     s32 fD4;

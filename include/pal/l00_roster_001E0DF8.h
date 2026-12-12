@@ -21,7 +21,9 @@ typedef struct Roster {
     s32 team[10];
     u8 pad528[0x190];
     s16 kills[10];
-    u8 pad6CC[0xF4];
+    u8 pad6CC[0x8C];
+    f32 f758[10];
+    u8 pad780[0x40];
     s32 score[10];
     u8 pad7E8[0x28];
     s32 ids[10];

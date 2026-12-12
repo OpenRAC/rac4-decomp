@@ -1,0 +1,22 @@
+/* cflags: @ee29 -O2 -G0 */
+#include "common.h"
+#include "pal/menu_connection.h"
+
+extern s32 *func_L00_00566730(void);
+extern s64 func_L00_00566910__pal(s32 handle, const void *data, u32 count, u32 flags);
+extern void func_L00_004F7228(PalConnectionRequest *request);
+extern s32 func_L00_00506028(s32 result);
+
+/* Send the buffer, clear the request flags and mark a failed transfer. */
+s32 func_L00_004F7948(PalConnectionRequest *request, const void *data, u32 count)
+{
+    s32 result;
+
+    *func_L00_00566730() = 0;
+    result = func_L00_00566910__pal(*(s32 *)((u8 *)request + 0x1C), data, count, 0);
+    func_L00_004F7228(request);
+    if (result <= 0 && func_L00_00506028(result)) {
+        func_L00_004F7710(request);
+    }
+    return result;
+}

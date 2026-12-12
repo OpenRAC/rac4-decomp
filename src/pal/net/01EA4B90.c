@@ -1,0 +1,85 @@
+/* cflags: @ee296 -O2 -G0 */
+#include "common.h"
+#include "net_configured_address.h"
+#include "net_word_pair.h"
+
+typedef struct {
+    u8 state;
+    u8 pad01[3];
+    NetConfiguredAddressValue address;
+    s32 argument;
+    u32 time[2];
+    s32 result;
+    void (*callback)(s32, u8 *, s32);
+} Pending;
+
+extern Pending D_001AFE28__pal[];
+extern s32 D_00167FEC__pal;
+extern s32 func_01EA8CF0(void);
+extern s32 func_01EA42D8(s32);
+extern s32 func_01EA8CA0(s32 *, NetAddressWords, s32);
+extern s32 func_01EAB2A0(void *, u32 *);
+
+/* Poll the pending address records and deliver completions or timeouts. */
+s32 func_01EA4B90(s32 dispatch)
+{
+    u8 address[16];
+    s32 ready;
+    u32 elapsed;
+    u32 i;
+    Pending *entry;
+
+    if (!D_00167FEC__pal)
+        return 0;
+    {
+        s32 result = func_01EA42D8(func_01EA8CF0());
+        if (result)
+            return result;
+    }
+    entry = D_001AFE28__pal;
+    for (i = 0; i < 256; ++i, ++entry) {
+        s32 notify = 0;
+        s32 status = 0;
+        func_01EA8C38(address, entry->address.words);
+        switch (entry->state) {
+        case 0:
+            break;
+        case 1:
+            ready = 0;
+            if (!func_01EA8CA0(&ready, entry->address.words, entry->argument) && ready == 1) {
+                func_01EAB288(entry->time);
+                entry->state = 2;
+            }
+            break;
+        case 2:
+            func_01EAB2A0(entry->time, &elapsed);
+            if (elapsed <= 10000)
+                break;
+            entry->state = 4;
+            /* fall through */
+        case 4:
+            if (dispatch) {
+                entry->result = 0;
+                status = 14;
+                notify = 1;
+            }
+            break;
+        case 3:
+            if (dispatch) {
+                status = 0;
+                notify = 1;
+            }
+            break;
+        default:
+            entry->state = 0;
+        }
+        if (notify) {
+            if (entry->callback) {
+                entry->callback(status, address, entry->result);
+                entry->callback = NULL;
+            }
+            entry->state = 0;
+        }
+    }
+    return 0;
+}

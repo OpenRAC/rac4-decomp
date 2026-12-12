@@ -1,0 +1,30 @@
+#include "common.h"
+
+typedef struct {
+    u8 prefix[0xC8];
+    f32 fC8, fCC;
+    s32 fD0;
+    u8 tail[0x39C];
+} State;
+
+extern State D_00229DE0[];
+extern f32 D_002212D0[2];
+extern s32 *D_0021DE2C;
+
+/* Advance each active timer and report whether all have reached the limit. */
+s32 func_0044B728(f32 step)
+{
+    s32 done = 1;
+    s32 i;
+
+    for (i = 0; i < *D_0021DE2C; i++) {
+        D_00229DE0[i].fC8 = 0.0f;
+        D_002212D0[i] += step;
+        if (D_002212D0[i] >= step + 1.0f) {
+            D_002212D0[i] = step + 1.0f;
+        } else {
+            done = 0;
+        }
+    }
+    return done;
+}

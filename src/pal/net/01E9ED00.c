@@ -1,0 +1,50 @@
+/* cflags: @ee296 -O2 -G0 */
+#include "net_address.h"
+
+typedef struct { u8 bytes[16]; } Full;
+typedef struct { u8 bytes[8]; } Short;
+typedef struct {
+    u32 kind;
+    union { Full full; Short address; } data;
+    u32 port;
+} Endpoint;
+extern void *func_0011A518(void *, s32, s32);
+
+/* Store the address representation for the selected endpoint kind. */
+s32 func_01E9ED00(Endpoint *out, u32 kind, const void *data, u16 port, u16 extra)
+{
+    Short address;
+    s32 result = 0;
+
+    if (!out)
+        return 0x17;
+    if (!data)
+        return 0x17;
+    func_0011A518(out, 0, sizeof(*out));
+    out->kind = kind;
+    out->port = port;
+    switch (kind) {
+    case 1:
+    case 2:
+    case 3:
+        out->data.full = *(const Full *)data;
+        break;
+    case 4:
+    case 5:
+        func_01EA8C68(&address, data);
+        out->data.address = address;
+        break;
+    case 6:
+    case 7:
+        func_01EA8C68(&address, data);
+        out->data.address = address;
+        out->port = ((u32)extra << 16) | port;
+        break;
+    case 0:
+    case 8:
+    default:
+        result = 0x17;
+        break;
+    }
+    return result;
+}

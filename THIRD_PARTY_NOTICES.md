@@ -271,7 +271,15 @@ VERSION 2.6.4  Thu Nov 28 07:54:55 1996  Doug Lea  (dl at gee)
 
 This is the source's attribution/public-domain statement; it is not a BSD or GPL notice.
 
-### Sun fdlibm (`s_floor.c`, `e_fmod.c`)
+### Sun fdlibm (`s_floor.c`, `e_fmod.c`, `e_sqrt.c`, `ef_log.c`)
+
+The PAL square root and logarithm reconstructions in `src/pal/core/00132BA8.c`
+and `src/pal/core/00133508.c` use the word-access patterns from `fdlibm.h`.
+The PAL sources `00132EB0.c`, `00133960.c` and `001341F0.c` adapt newlib's
+`ef_asin.c`, `ef_pow.c` and `ef_rem_pio2.c` respectively. Ian Lance Taylor
+(Cygnus Support) converted these routines to single precision. Their shared
+word accessors in `include/pal/fdlibm_word.h` come from `src/libm/fdlibm.h`.
+The original notices are preserved in the files.
 
 ```
 Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
