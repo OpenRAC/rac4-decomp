@@ -1,0 +1,19 @@
+/* cflags: @ee296 -O2 -G0 */
+#include "common.h"
+
+extern u8 *func_01EC9A08(u32);
+extern u8 *D_00167F38[];
+
+// Marks the flag byte of each of the object's entries, from its index at 0x10 on, when that index is below the limit at 0x10C in the context.
+void func_01ECCE40(u32 *arg0) {
+    u32 i;
+    u8 *p;
+    if (arg0 != 0 && arg0[4] < *(u32 *)(D_00167F38[0] + 0x10C)) {
+        for (i = 0; i < arg0[5]; i++) {
+            p = func_01EC9A08(i + arg0[4]);
+            if (p != 0) {
+                *p = 1;
+            }
+        }
+    }
+}
