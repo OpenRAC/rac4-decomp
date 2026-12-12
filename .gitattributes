@@ -1,0 +1,5 @@
+# The legacy Linux EE preprocessor requires LF for continued lines.
+include/pal/fdlibm_word.h text eol=lf
+src/pal/core/00132EB0.c text eol=lf
+src/pal/core/00133960.c text eol=lf
+src/pal/core/001341F0.c text eol=lf
