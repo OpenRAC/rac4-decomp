@@ -2,3 +2,5 @@
 # symbol	retail PAL address
 __muldi3	0x0012FE48
 __udivdi3	0x0012FEB0
+dpmul	0x00130E90
+dpdiv	0x00131138

@@ -1919,3 +1919,7 @@ level_41	D_002226F0	002227F0
 level_41	D_00222720	00222820
 level_41	D_0021EA34	0021E9F4
 level_41	D_00266580	002485C0
+# Clock state shared with the initializer and update routines in net.text.
+main	D_001B23E8	001B2468
+# ButtonTag label in core.rdata.
+main	D_0019C8F0	0019C970

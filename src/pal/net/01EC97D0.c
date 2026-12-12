@@ -1,14 +1,5 @@
-/* cflags: @ee296 -O2 -G0 -mno-split-addresses */
-/*
- * PAL SCES_532.85 near miss. SIZE ours 132 / disc 136.
- *
- * This replaces the older loop draft with the canonical D_00167F38 binding. The preheader,
- * pointer register and final branch/delay-slot pair still differ. The looked-up node must
- * remain live throughout the singly linked list walk.
- *
- * Reproduce from the clone root:
- *   python3 tools/check_func.py --version pal func_01EC97D0 nonmatching/pal/net/func_01EC97D0.c --diff
- */
+/* cflags: @ee296 -O2 -G0 -fno-gcse */
+#include "common.h"
 #include "net_transfer_record.h"
 
 typedef struct Node {
@@ -32,7 +23,8 @@ s32 func_01EC97D0(u32 id)
 
     if (node != NULL) {
         context = (Context *)D_00167F38;
-        if (context->f12C == NULL) {
+        p = context->f12C;
+        if (p == NULL) {
             context->f12C = node;
             node->f4C = NULL;
         }

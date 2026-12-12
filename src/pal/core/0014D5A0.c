@@ -1,20 +1,11 @@
-/* Not matching yet: PAL WIP; main core.text 0x0014D5A0, 404B. Not part of the build. */
-/*
- * Integer selection/deadband read graph repaired. Predicate MOVZ/MOVN encoding, cap/4000 constant
- * placement, FP registers and positive/negative continuation scheduling remain different; 404B is
- * nonexact.
- * No match, masked-score, source-ABI or binding approval is implied.
- * Retained source SHA256: f6d356b6f1bc25d7cd8b717c1c85155a946e5375c4827bf55d69c6c4a560d669
- * Reproduce when separately authorized: python3 tools/check_func.py --version pal
- *   func_0014D5A0 nonmatching/pal/core/func_0014D5A0.c --diff
- */
 #include "common.h"
 
-f32 func_00136788(f32, f32);
+extern f32 func_00136788(f32, f32);
 
+/* Apply a dead band of 16 on either side of the current value. */
 s16 func_0014D5A0(void *object, s16 requested)
 {
-    s32 selected = 176;
+    s32 selected = requested;
     f32 selected_float;
     f32 current;
     f32 delta;
@@ -22,8 +13,8 @@ s16 func_0014D5A0(void *object, s16 requested)
     f32 value;
     f32 adjusted;
 
-    if (requested > 0) {
-        selected = requested;
+    if (requested <= 0) {
+        selected = 176;
     }
     selected_float = (f32) selected;
     current = *(f32 *) ((s8 *) object + 4);
@@ -46,13 +37,13 @@ s16 func_0014D5A0(void *object, s16 requested)
         if (value < -1.0592537f) {
             value = -1.0592537f;
         }
-        adjusted = value + 1.0f;
+        adjusted = (value + 1.0f) * 4000.0f;
     } else {
         value = func_00136788(10.0f, excess * 0.01764706f);
         if (value > 1.0592537f) {
             value = 1.0592537f;
         }
-        adjusted = value - 1.0f;
+        adjusted = (value - 1.0f) * 4000.0f;
     }
-    return (s16) (s32) (adjusted * 4000.0f);
+    return (s16) (s32) adjusted;
 }

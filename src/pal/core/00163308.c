@@ -20,3 +20,18 @@ void func_00163308(void)
         }
     }
 }
+
+/* A slot is available when it is unblocked and any active cooldown has expired. */
+s32 func_00163298(s32 slot)
+{
+    if (D_0021E160[slot] == 1) {
+        if (D_0021DC98[slot] == 0 && D_0021DCA0[slot] == 0) {
+            return 1;
+        }
+        return 0;
+    }
+    if (D_0021DC98[slot] == 0) {
+        return 1;
+    }
+    return 0;
+}
