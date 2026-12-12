@@ -80,6 +80,7 @@ s32 func_L41_00446F80(u8 *a0, s32 a1) {
                     }
                     break;
                 case 1:
+                case 2:
                     e->f0 = 3;
                     e->f10 = func_L41_00446E70(-1);
                     if (e->f10 != -1) {
@@ -87,12 +88,8 @@ s32 func_L41_00446F80(u8 *a0, s32 a1) {
                     }
                     e->f14 = 0;
                     break;
-                case 2:
-                    e->f0 = 2;
-                    flag = 1;
-                    break;
                 case 3:
-                    e->f0 = 1;
+                    e->f0 = 2;
                     flag = 1;
                     break;
                 case 4:
