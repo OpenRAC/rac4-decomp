@@ -1,0 +1,131 @@
+/* cflags: @ee296 -O2 -G0 */
+#include "common.h"
+
+typedef struct Session Session;
+typedef struct { s32 id, slot, tag, type, sent, received, reserved[2], active; } Member;
+typedef struct {
+    Session *session;
+    s32 flags, result;
+    void *context;
+} Change;
+typedef struct {
+    Session *session;
+    s32 state, result, status;
+    void *context;
+} Completion;
+typedef void (*Callback)(Completion *);
+struct Session {
+    u8 pad00[0x400];
+    Member *member;
+    s32 index, reserved;
+    s32 queue[7];
+    Callback complete;
+    void *context;
+    Callback closed;
+    void *closeData;
+    u8 pad38[16];
+    void (*notify)(Change *);
+    void *notifyData;
+    u32 flags;
+    s32 state, code, remaining;
+    u8 pad60[8];
+    s32 type, reserved2;
+    void *handle, *channel;
+    u8 pad78[20];
+    u8 pending;
+    u8 pad8D[3];
+    u8 timestamp[16];
+    s32 queued, active, notified;
+};
+typedef struct {
+    u8 pad00[8];
+    void (*update)(Session *);
+    u8 pad0C[12];
+    s32 (*enabled)(Session *);
+} Service;
+typedef struct {
+    u8 pad00[16];
+    s32 (*start)(void *, s32, Member *, s32 *);
+    u8 pad14[36];
+    void (*close)(void *);
+} Transport;
+extern Service *D_00167FB0__pal;
+extern Transport *D_00167FBC__pal;
+extern void *func_0011A518(void *, s32, u32);
+
+typedef struct {
+    Session *session;
+    s32 reason;
+    Callback closed;
+    void *context;
+} Request;
+typedef struct {
+    u8 pad00[20];
+    void (*release)(void *, s32);
+} Backend;
+typedef struct { s32 id; u8 local[8]; s32 active; } Owner;
+extern s32 D_00167FD8__pal, D_00167FF0__pal;
+extern Backend *D_00167FAC__pal;
+extern Owner *D_00167F7C__pal;
+extern s32 func_01EAB270(void *);
+extern void func_01EABF90(s32 *);
+extern void func_01EA45A0(Session *);
+extern void func_01EA8B78(void *);
+
+/* Close an active session and defer completion if the channel must drain. */
+s32 func_01EA3F58(Request *request)
+{
+    Session *s;
+    Completion event;
+
+    if (!request)
+        return 23;
+    s = request->session;
+    if (!s)
+        return 23;
+    if (s->active)
+        D_00167FD8__pal = 0;
+    if (!request->closed)
+        return 23;
+    if (D_00167FB0__pal && D_00167FB0__pal->enabled(s))
+        D_00167FB0__pal->update(s);
+    if ((u32)s->state - 1 < 4) {
+        s->state = 5;
+        if (D_00167FF0__pal && s->type == 2) {
+            D_00167FBC__pal->close(s->channel);
+            func_01EAB270(s->timestamp);
+            s->closed = request->closed;
+            s->closeData = request->context;
+            s->pending = 1;
+        }
+        if (s->type != 2) {
+            D_00167FAC__pal->release(s->handle, request->reason);
+            s->state = 0;
+            func_0011A518(&event, 0, sizeof(event));
+            event.session = s;
+            event.state = 0;
+            event.result = 0;
+            event.status = 0;
+            event.context = request->context;
+            if (D_00167FF0__pal && s->channel) {
+                D_00167FBC__pal->close(s->channel);
+                func_01EAB270(s->timestamp);
+                s->closed = request->closed;
+                s->closeData = request->context;
+                s->pending = 1;
+            } else {
+                request->closed(&event);
+            }
+        }
+    }
+    if (s->queued) {
+        s->queued = 0;
+        s->notified = 0;
+        func_01EABF90(s->queue);
+    }
+    if (!s->pending)
+        func_01EA45A0(s);
+    func_01EA8B78(D_00167F7C__pal->local);
+    D_00167F7C__pal->active = 0;
+    return 0;
+}

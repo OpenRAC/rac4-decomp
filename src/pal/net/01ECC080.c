@@ -1,13 +1,4 @@
-/* cflags: @ee296 -O2 -G0 */
-/*
- * PAL near match. BYTES 42/316 (24 words differ).
- *
- * Saved-register selection, callback argument stores and the null-field path's delay slots still differ.
- * 2/2 checked references match at their offsets; 0 displacement or address-pair differences.
- *
- * Reproduce from the clone root after copying this file:
- * python tools/check_func.py --version pal func_01ECC080 nonmatching/pal/net/func_01ECC080.c --diff
- */
+/* cflags: @ee296 -O2 -G0 -fno-strict-aliasing */
 #include "common.h"
 
 typedef struct {
@@ -79,13 +70,12 @@ s32 func_01ECC080(NetTransfer *request, s32 argument, u32 which)
         args.arg = argument;
         args.field = which;
         args.source = source;
-        args.destination = destination;
         args.size = field->size;
+        args.destination = destination;
         args.count = field->count;
-        if (field->transfer == NULL) {
-            return 0;
+        if (field->transfer != NULL) {
+            return field->transfer(&args);
         }
-        return field->transfer(&args);
     } else {
         s32 i;
         for (i = 0; i < field->count; i++) {

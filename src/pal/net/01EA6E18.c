@@ -1,0 +1,36 @@
+/* cflags: @ee296 -O2 -G0 */
+#include "common.h"
+#include "net_transfer_record.h"
+
+/* Advance the write cursor, account for the bytes and notify the queue. */
+s32 func_01EA6E18(NetTransferQueue *queue, u32 count)
+{
+    s32 available = 0;
+    s32 status = 2;
+
+    if (queue != NULL) {
+        if (count != 0) {
+            status = func_01EA7248(queue, &available);
+            if (status != 0)
+                return status;
+            if ((u32)available >= count) {
+                u32 tail = (u32)queue->f8 - queue->f4;
+                if (count < tail) {
+                    queue->f4 += count;
+                } else {
+                    queue->f4 = count - tail;
+                }
+                do {
+                    queue->fC += count;
+                } while (0);
+                status = func_01EA70B0(queue, 0);
+                if (status != 0)
+                    return status;
+            } else {
+                return 0xC8;
+            }
+        }
+        status = 0;
+    }
+    return status;
+}

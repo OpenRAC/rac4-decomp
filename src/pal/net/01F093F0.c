@@ -1,13 +1,4 @@
 /* cflags: @ee296 -Os -G0 -mno-split-addresses */
-/*
- * PAL near match. BYTES 11/220 (8 words differ).
- *
- * The subrecord length and owner count use exchanged registers during submission setup.
- * 5/5 checked references match at their offsets; 0 displacement or address-pair differences.
- *
- * Reproduce from the clone root after copying this file:
- * python tools/check_func.py --version pal func_01F093F0 nonmatching/pal/net/func_01F093F0.c --diff
- */
 #include "common.h"
 
 typedef struct {
@@ -68,8 +59,8 @@ void func_01F093F0(Type1 *owner, Type2 *record)
     submission.f8 = record->f8;
     submission.fC = record->f4;
     submission.inProgress = owner->f8B8C < owner->f8B88;
-    submission.count = owner->f8B88;
     submission.f18 = record->f14 + record->f4;
+    submission.count = owner->f8B88;
     sink = (NetworkSink *)func_01EEE45C();
     sink->methods->submit(sink, &submission);
 

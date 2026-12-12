@@ -2023,5 +2023,18 @@ level_41	D_L01_00394490	00372AD0
 main	D_001B23E8	001B2468
 # ButtonTag label in core.rdata.
 main	D_0019C8F0	0019C970
+# PAL bindings for func_01EA8CA0.
+main	D_001B23B0	001B2430
+# PAL bindings for func_01EABC10.
+main	D_00168BA4	00168C24
+main	D_00168BA8	00168C28
+# PAL bindings for func_01EB5540.
+main	D_001B26C0	001B2740
+main	D_001B2700	001B2780
+# PAL bindings for func_01EE1550.
+main	D_0016AA98	0016AB18
+# PAL bindings for func_01EF7B14.
+main	D_0016E580	0016E600
+main	D_0016E584	0016E604
 # PAL bindings for func_0015E728.
 main	D_0021DFE8	0021E070
