@@ -108,6 +108,365 @@ static __inline__ void vu0_offset_xyz(vu0_q *result, const vu0_q *pos,
 }
 
 /*
+ * Transfer a live VF lane straight to COP1. Unlike vec_x (a GPR input),
+ * the intermediate is scratch for a single VU-to-FPU transfer. There are
+ * 1914 adjacent qmfc2/mtc1 pairs sharing the GPR on PAL 38a11e96.
+ * With SN 2.95.3 -O2, vec_x reloads the value into a late scratch,
+ * displacing the table cursor in both XY and XYZ minimum reductions
+ * (6 differing bytes in each). Express the pair as a unit so the
+ * allocator can see its lifetime. No register choice is specified.
+ */
+static __inline__ f32 vu0_read_x(vu0_q v) {
+    f32 x;
+    s32 bits;
+    __asm__("qmfc2 %1, %2\n\tmtc1 %1, %0" : "=f"(x), "=&r"(bits) : "j"(v));
+    return x;
+}
+
+/*
+ * Macro-mode arithmetic on three-component vectors. The first operand is
+ * also the destination, preserving the lanes outside the write mask.
+ * SN 2.95.3 -O2 -G8 -fopt-stack -mvu0-use-vf0-vf2 emits lwc1, add.s,
+ * sub.s, mul.s and swc1 for the corresponding float field operations.
+ * It does not vectorize them. The PAL catalogue at 97e47a65 has 3382
+ * vadd.xyz, 5042 vsub.xyz, 2889 vmulx.xyz, 1102 vaddx.z, 163 vsubx.z
+ * and 798 vmove.w instructions. Let GCC allocate and schedule the loads,
+ * stores and register transfers. Only the x lane of a scalar is meaningful.
+ */
+static __inline__ vu0_q vu0_scalar(s64 bits) {
+    vu0_q value;
+    __asm__("qmtc2 %1, %0" : "=j"(value) : "r"(bits));
+    return value;
+}
+
+/* Materialize all four zero lanes. Passing 0 to vu0_scalar makes SN
+ * 2.95.3 materialize a separate integer register for the same transfer.
+ * The PAL catalogue has 399 qmtc2 from $zero in 82 functions. */
+static __inline__ vu0_q vu0_zero(void) {
+    vu0_q v;
+    __asm__("qmtc2 $0, %0" : "=j"(v));
+    return v;
+}
+
+/* Import all lanes of a quadword parameter, as distinguished from a
+ * scalar's low word. In expressions with both kinds of transfer SN
+ * normally defers the argument transfer until the vector instruction. */
+static __inline__ vu0_q vu0_from_quad(vu0_q raw) {
+    vu0_q v;
+    __asm__("qmtc2 %1, %0" : "=j"(v) : "r"(raw));
+    return v;
+}
+
+/*
+ * Horizontal sum using the VU accumulator. On the PAL image there are
+ * 1793 vmaxw.xyzw, 4033 vmul.xyzw, 3547 vadday.x and 3540 vmaddz.x.
+ * The scalar C dot product on SN 2.95.3 -O2 uses COP1 mul.s/add.s.
+ * Keep the two dependent ACC operations together. The VU writes only x
+ * of the result, preserving the other lanes of the all-ones vector.
+ */
+static __inline__ vu0_q vu0_ones(void) {
+    vu0_q v;
+    __asm__("vmaxw.xyzw %0, $vf0, $vf0w" : "=j"(v));
+    return v;
+}
+
+static __inline__ vu0_q vu0_scale(vu0_q a, vu0_q b) {
+    vu0_q result;
+    __asm__("vmulx.xyzw %0, %1, %2x" : "=j"(result) : "j"(a), "j"(b));
+    return result;
+}
+
+/* Quaternion vector rotation with the stored quaternion already scaled.
+ * The two cross products add a multiple of the original vector before
+ * subtracting the reversed outer product. Only xyz of t is ever read.
+ * 614 vmaddaw.xyz sites across PAL 38a11e96.
+ */
+static __inline__ vu0_q vu0_rotate_quat(vu0_q v, vu0_q q) {
+    vu0_q t;
+    __asm__("vopmula.xyz ACC, %2, %0\n\tvmaddaw.xyz ACC, %0, %2w\n\tvopmsub.xyz %1, %0, %2\n\tvopmula.xyz ACC, %2, %1\n\tvmaddaw.xyz ACC, %0, $vf0w\n\tvopmsub.xyz %0, %1, %2"
+            : "+j"(v), "=&j"(t) : "j"(q));
+    return v;
+}
+
+static __inline__ vu0_q vu0_mul(vu0_q a, vu0_q b) {
+    vu0_q product;
+    __asm__("vmul.xyzw %0, %1, %2" : "=j"(product) : "j"(a), "j"(b));
+    return product;
+}
+
+/* A single vector operand also avoids the two separate GPR transfers
+ * SN emits for vu0_mul(v, v) when v comes directly from a function. */
+static __inline__ vu0_q vu0_square(vu0_q v) {
+    vu0_q product;
+    __asm__("vmul.xyzw %0, %1, %1" : "=j"(product) : "j"(v));
+    return product;
+}
+
+/* Return x + y + weight.x * z in the x lane of the weight vector. */
+static __inline__ vu0_q vu0_sum_xyz(vu0_q v, vu0_q weight) {
+    __asm__("vadday.x ACC, %1, %1y\n\tvmaddz.x %0, %0, %1z" : "+j"(weight) : "j"(v));
+    return weight;
+}
+
+static __inline__ vu0_q vu0_dot_xyz(vu0_q a, vu0_q b) {
+    vu0_q product = vu0_mul(a, b);
+    return vu0_sum_xyz(product, vu0_ones());
+}
+
+/*
+ * The PAL disassembly has 642 vaddy.x, 1070 vsqrt, 3210 vwaitq and
+ * 1093 vaddq.x sites. SN 2.95.3 -O2 emits scalar add.s and sqrt.s with
+ * a library fallback for __builtin_sqrtf. The macro-mode version hands
+ * the caller both the squared value (stored during Q latency) and the
+ * square root in x. Keep the producer and consumer of Q in one block.
+ */
+static __inline__ vu0_q vu0_sum_xy(vu0_q v) {
+    __asm__("vaddy.x %0, %0, %0y" : "+j"(v));
+    return v;
+}
+
+static __inline__ vu0_q vu0_sqrt_x(vu0_q *saved, vu0_q v) {
+    vu0_q root;
+    __asm__("vsqrt Q, %2x\n\tsqc2 %2, %1\n\tvwaitq\n\tvaddq.x %0, $vf0, Q" : "=j"(root), "=m"(*saved) : "j"(v));
+    return root;
+}
+
+/*
+ * VF0 is the architectural (0, 0, 0, 1) constant. The PAL image has
+ * 32 transfers from VF0 to a GPR and 199 moves of VF0.w. Plain C
+ * construction on SN 2.95.3 -O2 uses integer immediates or memory.
+ */
+static __inline__ vu0_q vu0_axis_w(void) {
+    vu0_q v;
+    __asm__("qmfc2 %0, $vf0" : "=r"(v));
+    return v;
+}
+
+static __inline__ vu0_q vu0_rotate_lanes(vu0_q v) {
+    vu0_q rotated;
+    __asm__("vmr32.xyzw %0, %1" : "=j"(rotated) : "j"(v));
+    return rotated;
+}
+
+/*
+ * Unit lengths use the implicit one in VF0.w. PAL also has 81 vmulq.xy
+ * sites and 128 vsub.xy instructions. Plain C uses COP1 as for vu0_resize.
+ * The VU Q register has no C representation. Start its operation after
+ * saving the square, then wait for it on the nonzero path. The destination
+ * of the zero path retains the unmasked lanes of its input.
+ */
+static __inline__ void vu0_start_unit(vu0_q squared, vu0_q *saved) {
+    *saved = squared;
+    __asm__("vrsqrt Q, $vf0w, %0x" : : "j"(squared));
+}
+
+static __inline__ vu0_q vu0_apply_unit_xyz(const vu0_q *v) {
+    vu0_q r;
+    __asm__("vwaitq\n\tlqc2 %0, 0(%1)\n\tvmulq.xyz %0, %0, Q" : "=j"(r) : "r"(v), "m"(*v));
+    return r;
+}
+
+/*
+ * Projection onto a direction. Among 690 previously attempted PAL
+ * functions, 137 have full VF copies, 106 have a contiguous square
+ * or product and xyz sum, and 18 save a vector next to the transfer
+ * of its squared length before vrsqrt. In 0041AED8 two loads and the
+ * point difference overlap that reduction. SN 2.95.3 -O2 cannot put
+ * a load inside vu0_sum_xyz. Using a C assignment for the independent
+ * weight copy leaves 4 and 9 bytes different in 0041AF70 and 0041AED8.
+ * The copy remains live through the guard. The original weights the z term.
+ */
+static __inline__ vu0_q vu0_copy(vu0_q v) {
+    vu0_q copy;
+    __asm__("vmove.xyzw %0, %1" : "=j"(copy) : "j"(v));
+    return copy;
+}
+
+static __inline__ vu0_q vu0_squared_offset_xyz(vu0_q v, vu0_q weight, const vu0_q *origin,
+                                                const vu0_q *point, vu0_q *offset) {
+    vu0_q a, product, b;
+    __asm__("vmul.xyzw %2, %4, %4\n\tlqc2 %1, %5\n\tvadday.x ACC, %2, %2y\n\tlqc2 %3, %6\n\tvmaddz.x %0, %0, %2z\n\tvsub.xyz %3, %3, %1"
+            : "+j"(weight), "=&j"(a), "=&j"(product), "=&j"(b) : "j"(v), "m"(*origin), "m"(*point));
+    *offset = b;
+    return weight;
+}
+
+/*
+ * In a sample of 100 PAL functions, 21 of 51 vadday.x/vmaddz.x pairs
+ * have intervening instructions, twice an addiu. SN 2.95.3 -O2 cannot
+ * schedule the stack adjustment inside vu0_sum_xyz in L00_005ED460.
+ * The product is unchanged and carries the implicit ACC dependency
+ * through its tied operand. Use only with no competing ACC operations.
+ */
+static __inline__ vu0_q vu0_sum_scheduled_xyz(vu0_q v, vu0_q weight) {
+    __asm__("vadday.x ACC, %0, %0y" : "+j"(v));
+    __asm__("vmaddz.x %0, %0, %1z" : "+j"(weight) : "j"(v));
+    return weight;
+}
+
+/*
+ * A distinct reference lets SN form the unit vector's address before
+ * the guard. Only xyz are defined on the zero path. Both projections
+ * keep private scratch and discard w, including when a scaled unit
+ * vector becomes the right operand of a masked addition or subtraction.
+ */
+static __inline__ void vu0_finish_unit_direction(vu0_q *vector, vu0_q *saved, vu0_q *cleared,
+                                                 vu0_q squared, s32 bits) {
+    vu0_q *unit = vector;
+    vu0_start_unit(squared, saved);
+    if (bits) {
+        *unit = vu0_apply_unit_xyz(unit);
+    } else {
+        vu0_q zero;
+        __asm__("vsub.xyz %0, $vf0, $vf0" : "=j"(zero));
+        *vector = *cleared = zero;
+    }
+}
+
+/*
+ * A separate C store moves past the squared-length spill on SN. Two
+ * guards in the same PAL sample transfer the sum before storing the
+ * axis and the sum. Issuing the store first in L00_005ED460 leaves
+ * eight bytes different even with the scheduled reduction.
+ */
+static __inline__ void vu0_unit_direction(vu0_q *vector, vu0_q *saved, vu0_q *cleared,
+                                           vu0_q squared, vu0_q axis) {
+    s32 bits;
+    __asm__("sqc2 %2, %1\n\tqmfc2 %0, %3" : "=r"(bits), "=m"(*vector) : "j"(axis), "j"(squared));
+    vu0_finish_unit_direction(vector, saved, cleared, squared, bits);
+}
+
+static __inline__ void vu0_unit_direction_read_first(vu0_q *vector, vu0_q *saved, vu0_q *cleared,
+                                                     vu0_q squared, vu0_q axis) {
+    s32 bits;
+    __asm__("qmfc2 %0, %3\n\tsqc2 %2, %1" : "=r"(bits), "=m"(*vector) : "j"(axis), "j"(squared));
+    vu0_finish_unit_direction(vector, saved, cleared, squared, bits);
+}
+
+/* Of the PAL vmaddz.x instructions, 2361 reduce into the product.
+ * Unlike vu0_sum_xyz this retains its yzw lanes. The same catalogue
+ * has 149 sqc2 from VF0, 107 rotates from VF0 and 269 set-x/y sites.
+ * SN GCC 2.95.3 -O2 uses COP1 for scalar sums/copies. Synthesising the
+ * axis constants in C adds integer or scalar loads and stores.
+ */
+static __inline__ vu0_q vu0_reduce_xyz(vu0_q product, vu0_q weight) {
+    __asm__("vadday.x ACC, %0, %0y\n\tvmaddz.x %0, %1, %0z" : "+j"(product) : "j"(weight));
+    return product;
+}
+
+/*
+ * PAL 38a11e96 has two isolated reductions with an intervening scalar
+ * instruction and the result in the product register (L01_004488B8 and
+ * L01_00480458). SN 2.95.3 -O2 -G8 -fopt-stack -mvu0-use-vf0-vf3
+ * puts SLT after VMADDZ with vu0_reduce_xyz in the latter loop. As in
+ * vu0_sum_scheduled_xyz, tie the product across the implicit ACC use.
+ * The pair must have no competing ACC operations.
+ */
+static __inline__ vu0_q vu0_reduce_scheduled_xyz(vu0_q product, vu0_q weight) {
+    __asm__("vadday.x ACC, %0, %0y" : "+j"(product));
+    __asm__("vmaddz.x %0, %1, %0z" : "+j"(product) : "j"(weight));
+    return product;
+}
+
+static __inline__ vu0_q vu0_rotated_axis(void) {
+    vu0_q v;
+    __asm__("vmr32.xyzw %0, $vf0" : "=j"(v));
+    return v;
+}
+
+static __inline__ void vu0_store_axis(vu0_q *p) {
+    __asm__("sqc2 $vf0, %0" : "=m"(*p));
+}
+
+/*
+ * The PAL vector library also pairs a transfer with its first use.
+ * 945 qmtc2 immediately precede vmulx.xyz (550 functions) and 332
+ * immediately precede vaddx.z from $vf0 (229 functions).
+ * SN GCC 2.95.3 emits scalar mul.s for plain C and schedules unrelated
+ * loads between separate operations. The two-instruction forms use
+ * a real vector scratch and a sign-extended 32-bit float representation,
+ * as in the repository's L01_00495160 and L05_004C3888 vector code.
+ */
+static __inline__ vu0_q vu0_scale_f(vu0_q v, f32 scale) {
+    vu0_q factor;
+    s64 bits = *(s32 *)&scale;
+    __asm__("qmtc2 %2, %1\n\tvmulx.xyz %0, %0, %1x" : "+j"(v), "=&j"(factor) : "r"(bits));
+    return v;
+}
+
+static __inline__ vu0_q vu0_add_xyz(vu0_q a, vu0_q b) {
+    __asm__("vadd.xyz %0, %0, %1" : "+j"(a) : "j"(b));
+    return a;
+}
+
+static __inline__ vu0_q vu0_sub_xyz(vu0_q a, vu0_q b) {
+    __asm__("vsub.xyz %0, %0, %1" : "+j"(a) : "j"(b));
+    return a;
+}
+
+/* The hardware vector constant has zero in x, y and z. These forms
+ * preserve the untouched lanes of the destination just like the masks
+ * above, unlike subtracting from a C literal zero in all four lanes. */
+static __inline__ vu0_q vu0_neg_xyz(vu0_q v) {
+    __asm__("vsub.xyz %0, $vf0, %0" : "+j"(v));
+    return v;
+}
+
+static __inline__ vu0_q vu0_set_z(vu0_q v, vu0_q z) {
+    __asm__("vaddx.z %0, $vf0, %1x" : "+j"(v) : "j"(z));
+    return v;
+}
+
+static __inline__ vu0_q vu0_scale_xyz(vu0_q v, vu0_q scale) {
+    __asm__("vmulx.xyz %0, %0, %1x" : "+j"(v) : "j"(scale));
+    return v;
+}
+
+static __inline__ vu0_q vu0_add_z(vu0_q v, vu0_q delta) {
+    __asm__("vaddx.z %0, %0, %1x" : "+j"(v) : "j"(delta));
+    return v;
+}
+
+static __inline__ vu0_q vu0_sub_z(vu0_q v, vu0_q delta) {
+    __asm__("vsubx.z %0, %0, %1x" : "+j"(v) : "j"(delta));
+    return v;
+}
+
+static __inline__ vu0_q vu0_set_w(vu0_q v, vu0_q other) {
+    __asm__("vmove.w %0, %1" : "+j"(v) : "j"(other));
+    return v;
+}
+
+static __inline__ vu0_q vu0_upper(u64 zw) {
+    vu0_q v;
+    __asm__("pcpyld %0, %1, $0" : "=r"(v) : "r"(zw));
+    return v;
+}
+
+/*
+ * Build (0, 0, 0, W) where the low 16 bits of W's IEEE word are zero.
+ * The argument is the constant high half of that word, including its sign.
+ * PAL 38a11e96 has 65 such sites: the
+ * LUI and DSLL32 are adjacent with distinct registers. PCPYLD follows
+ * immediately at 23 sites, one instruction later at 38, and later at 4.
+ * QMTC2 and VMOVE.W consume the packed value. Keep those moves schedulable.
+ *
+ * With SN 2.95.3 -O2 -G8 -fopt-stack -mvu0-use-vf0-vf2, passing
+ * (u64)0x4080 << 48 to vu0_upper folds to a DLI (ori 0x8100 and
+ * dsll32 by 15 in the same register). The 0x40C0 case gives 0x8180.
+ * A float-word union either folds too or incurs a transfer via COP1.
+ * Keeping only the shift in asm lets the RA spill split this pair.
+ * See func_L41_003BC268 and func_L00_005864F8 for both placements.
+ */
+static __inline__ vu0_q vu0_w_const(u16 high) {
+    u64 zw;
+    u32 bits;
+    __asm__("lui %1, %2\n\tdsll32 %0, %1, 0"
+            : "=r"(zw), "=r"(bits) : "i"((u32)high));
+    return vu0_upper(zw);
+}
+
+/*
  * plzcw_asm(x): `plzcw rd, x`, the EE's count of leading sign bits minus one
  * for a word. The game uses it as `30 - plzcw(n)`, the log2 of a power of two
  * (texture widths and heights). SN cc1 cannot emit a bare plzcw for an int:
