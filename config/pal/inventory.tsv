@@ -1926,7 +1926,8 @@ main	.text	00406838	16	function
 main	.text	00406848	248	function
 main	.text	00406940	292	function
 main	.text	00406A68	512	function
-main	.text	00406C68	1100	function
+main	.text	00406C68	244	function
+main	.text	00406D60	852	function
 main	.text	004070B8	84	function
 main	.text	00407110	136	function
 main	.text	00407198	24	function
@@ -9254,7 +9255,8 @@ frontbin	.text	004065B8	16	function
 frontbin	.text	004065C8	248	function
 frontbin	.text	004066C0	292	function
 frontbin	.text	004067E8	512	function
-frontbin	.text	004069E8	1100	function
+frontbin	.text	004069E8	244	function
+frontbin	.text	00406AE0	852	function
 frontbin	.text	00406E38	84	function
 frontbin	.text	00406E90	136	function
 frontbin	.text	00406F18	24	function
