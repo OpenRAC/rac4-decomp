@@ -44,7 +44,7 @@ Run everything from the repository root.
   the web.
 - Compile only through try_func. No compiler runs or harnesses of your own.
 - Plain C: no register pins, no inline assembly, no barriers
-  (`__asm__("" : ...)`, `do { } while (0)`), no `volatile` at all, no
+  (`__asm__("" : ...)`), no `volatile` at all, no
   `#define` that renames a global or an address, no hardcoded address (a
   number cast to a pointer), no read of a local that was never assigned. A
   match that needs one is not a match: stop instead (the function stays in

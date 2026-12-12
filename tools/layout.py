@@ -126,9 +126,14 @@ DEF = re.compile(r"^(?!extern\b|static\s+inline\b)[A-Za-z_][\w \t\*]*?\b("
                  + FUNCTION_SYMBOL + r")\s*\([^;]*$")
 
 
+# A hand-written function whose assembly is its source (include/asm_func.h).
+ASM_DEF = re.compile(r"^ASM_FUNC\(\s*(" + FUNCTION_SYMBOL + r")\s*,")
+
+
 def definitions(text: str) -> list[str]:
-    """Functions TEXT defines (not just declares)."""
-    return [m.group(1) for line in text.splitlines() if (m := DEF.match(line))]
+    """Functions TEXT defines (not just declares), ASM_FUNC ones included."""
+    return [m.group(1) for line in text.splitlines()
+            if (m := DEF.match(line) or ASM_DEF.match(line))]
 
 
 @lru_cache(None)
@@ -146,15 +151,20 @@ def definition_span(text: str, name: str) -> tuple[int, int] | None:
     comment block right above it."""
     lines = text.splitlines()
     for i, line in enumerate(lines):
-        m = DEF.match(line)
+        m = DEF.match(line) or ASM_DEF.match(line)
         if not m or m.group(1) != name:
             continue
-        depth, seen = 0, False
-        for j in range(i, len(lines)):
-            depth += lines[j].count("{") - lines[j].count("}")
-            seen = seen or "{" in lines[j]
-            if seen and depth == 0:
-                break
+        if ASM_DEF.match(line):
+            # ASM_FUNC(name, "..." ...); ends at the line that closes the call.
+            j = next((k for k in range(i, len(lines)) if lines[k].rstrip().endswith(");")),
+                     len(lines) - 1)
+        else:
+            depth, seen = 0, False
+            for j in range(i, len(lines)):
+                depth += lines[j].count("{") - lines[j].count("}")
+                seen = seen or "{" in lines[j]
+                if seen and depth == 0:
+                    break
         start = i
         while start > 0 and lines[start - 1].strip().startswith(("/*", "*", "//")) \
                 and not lines[start - 1].strip().startswith("/* cflags:"):

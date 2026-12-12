@@ -187,6 +187,8 @@ def matched_neighbours(name: str, limit: int = 2, max_lines: int = 40) -> list[t
             continue
         text = path.read_text(errors="replace")
         span = layout.definition_span(text, other)
+        if span is None:        # an ASM_FUNC: no C to show
+            continue
         body = text.splitlines()[span[0]:span[1]]
         if len(body) <= max_lines:
             near.append((abs(orow["addr"] - row["addr"]), other, path, "\n".join(body)))

@@ -3,6 +3,15 @@
 What tends to make a function match. These came out of the work so far; add
 yours here. The compiler and its flags are in [`toolchain.md`](../build/toolchain.md).
 
+- **`do { ... } while (0)` as a reference weight**: global allocation ranks a
+  value by `refs * floor_log2(refs) / live_length`, with each reference
+  weighted by loop depth, so wrapping the statements that use a value in
+  `do { } while (0)` (nested for more) raises its priority for a callee-saved
+  register. Allowed, as in rac3-decomp, when plain wording cannot give
+  retail's allocation (`func_L00_00721688`: the menu global needs about eight
+  weighted references to take `$s0` from the argument).
+- **Hand-written functions**: `ASM_FUNC(name, "...")` from `include/asm_func.h`
+  when retail shows the function was assembly (see CONTRIBUTING.md).
 - **Not allowed in matched C**: `volatile`, inline assembly for ordinary EE
   instructions (`__asm__`, `asm`, register pins, barriers), `#define` aliases
   that rename a global or an address, and hardcoded addresses
@@ -101,6 +110,7 @@ name; never write your own `__asm__` for them.
 | Retail | Plain C gives | Use |
 |---|---|---|
 | `sq $zero, off($x)` | `por` + `sq` from a register | `qzero(p + off)` |
+| `sq $zero, off($x)` kept before a later word store to the same object | `qzero` lets the scheduler move the word store first | `qzero_f4(p + off)` |
 | `mtc1 $v, $f` (x lane of `vu0_q`) | `(s32)v` adds `dsll32`/`dsra32`; union spills via `sq`/`lwc1` | `vec_x(v)` |
 | `prot3w $t, $v; mtc1 $t, $f` (y lane of `vu0_q`) | shifts/masks or stack spills | `vec_y(v)` |
 | `pextuw $t, $zero, $v; mtc1 $t, $f` (z lane of `vu0_q`) | shifts/masks or stack spills | `vec_z(v)` |
