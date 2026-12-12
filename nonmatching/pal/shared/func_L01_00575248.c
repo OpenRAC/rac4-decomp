@@ -1,9 +1,7 @@
-/* Not matched: PAL SCES_532.85.
- * BYTES 16/596 (8 words differ), same size.
- * The two add.s for the column bounds are swapped, and GCC folds +0x2E into the D_24F120 base
- * (addiu sym+0x2E; lhu 0(v0)) where retail keeps the base and uses lhu/sh 0x2E(v0); that also
- * reorders the loop setup (sll $s5 and the D_0024B120 address).
- * Reproduce: python3 tools/check_func.py --version pal func_L01_00575248 nonmatching/pal/shared/func_L01_00575248.c --diff
+/* PAL SCES_532.85 near miss. BYTES 14/596 (6 words differ).
+ * First differing words at +0x84, +0x90, +0x110, +0x114.
+ * Review instruction order.
+ * Reproduce with python3 tools/check_func.py --version pal func_L01_00575248 nonmatching/pal/shared/func_L01_00575248.c --diff
  */
 #include "common.h"
 
@@ -20,11 +18,10 @@ typedef struct {
     u16 f2E;
 } Type3;
 
-extern Type3 D_24F120[];
+extern u8 D_0024F220[];
 
 s32 func_L01_005747C8(u16 bucket, s32 key, u16 *found);
 
-/* Collects every hashed 2-unit grid cell whose centre lies inside the circle (x, y, radius). */
 s32 func_L01_00575248(Type2 *state, f32 x, f32 y, f32 radius)
 {
     u16 found;
@@ -63,10 +60,10 @@ s32 func_L01_00575248(Type2 *state, f32 x, f32 y, f32 radius)
                 continue;
             key = col + (row << 9);
             if (func_L01_005747C8((key & 0x3F) | (((u32)key >> 3) & 0xFC0), key, &found)) {
-                if (state->fC == 0xFFFF || D_24F120[found].f2E != state->fC) {
+                if (state->fC == 0xFFFF || ((Type3 *)(D_0024F220 + found * 48))->f2E != state->fC) {
                     D_0024B120[base + state->fA] = found;
                     if (state->fC != 0xFFFF)
-                        D_24F120[found].f2E = state->fC;
+                        ((Type3 *)(D_0024F220 + found * 48))->f2E = state->fC;
                     state->fA++;
                 }
             }

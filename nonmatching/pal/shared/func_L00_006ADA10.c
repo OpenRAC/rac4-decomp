@@ -1,35 +1,14 @@
-/* Not matching yet: BYTES 13/272 (9 words differ). Allocates and initializes a list node. Owner and live head registers are exchanged.
- * Reproduce with python tools/check_func.py --version pal func_L00_006ADA10 nonmatching/pal/shared/func_L00_006ADA10.c --diff
+/* PAL SCES_532.85 near miss. BYTES 13/272 (9 words differ).
+ * First differing words at +0x28, +0x2C, +0x38, +0x3C.
+ * The live head and owner use different registers. The pool layout comes from the shared header.
+ * Reproduce with python3 tools/check_func.py --version pal func_L00_006ADA10 nonmatching/pal/shared/func_L00_006ADA10.c --diff
  */
-#include "common.h"
+#include "pal/handle_pool.h"
 
-typedef struct OverlayPoolNode OverlayPoolNode;
-
-typedef struct {
+struct OverlayPoolMethods {
     u8 pad00[8];
     void (*init)(OverlayPoolNode *);
-} OverlayPoolMethods;
-
-struct OverlayPoolNode {
-    u32 handle;
-    s32 owner, state;
-    OverlayPoolNode *next, *previous;
-    OverlayPoolMethods *methods;
 };
-
-typedef struct {
-    OverlayPoolNode *live[7];
-    OverlayPoolNode *free[7];
-} OverlayPoolHeads;
-
-extern OverlayPoolHeads D_00343EA0, D_003468F8;
-extern u8 *D_00343ED8[7], *D_00346930[7];
-extern s32 D_L00_004B49D8[7], D_L00_004B4A20[7], D_L00_004B4AA0[7];
-extern u8 D_0035D0A0[], D_003678F0[];
-extern OverlayPoolMethods D_L00_004B49F8, D_L00_004B4A70;
-
-
-#include "pal/handle_pool.h"
 
 extern s32 D_002234A0;
 extern s32 func_00511318(s32, s32, s32);
@@ -56,7 +35,7 @@ OverlayPoolNode *func_L00_006ADA10(s32 group, s32 owner, s32 target) {
         (*live)->previous = node;
     }
     *live = node;
-    node->handle = func_00511318(group, current, ((u8 *)node - D_00343ED8[group]) / D_L00_004B4A20[group]);
+    node->handle = func_00511318(group, current, ((u8 *)node - D_00343ED8[group]) / D_004B4A20[group]);
     node->state = 1;
     node->owner = target;
     node->methods->init(node);

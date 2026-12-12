@@ -1,11 +1,7 @@
-/* cflags: -fno-strength-reduce */
-/* SCES_532.85 near miss.
- * BYTES 245/472 (88 words differ). Cursor updates and branch scheduling shift parts of the loop.
- * Raw PAL call targets and data addresses were identified. The shifted
- * instructions cause 21 positional relocation discrepancies. This draft
- * has the retail frame size and signed division.
- * Reproduce:
- * python3 tools/check_func.py --version pal func_L00_0071BD10 nonmatching/pal/l00_multiplayer_menu/func_L00_0071BD10.c --diff
+/* PAL SCES_532.85 near miss. BYTES 81/472 (34 words differ).
+ * First differing words at +0xC, +0x10, +0x14, +0x1C.
+ * Review instruction order.
+ * Reproduce with python3 tools/check_func.py --version pal func_L00_0071BD10 nonmatching/pal/l00_multiplayer_menu/func_L00_0071BD10.c --diff
  */
 #include "common.h"
 
@@ -23,28 +19,27 @@ extern u8 *D_L00_00220A70[];
 extern const Quadword D_L00_003B1820[];
 extern s32 D_L00_00223340[];
 extern s32 D_L00_00223350[];
-extern s32 D_00223368[];
+extern s32 D_L00_00223368[];
 extern const AssetOffsets *D_L00_004D7210[];
 extern s32 D_L00_004D78E8[];
 
 extern u32 func_0046A500(const void *, void *);
 extern void func_004648E0(s32, void *, void *, s32, s32);
-extern void func_L00_005E64B0(s32, s32, s32);
+extern void func_L00_005E8E68(s32, s32, s32);
 extern char *func_0046DFE8(s32, s32, const Quadword *);
-extern void func_0047EB60(char *, s32);
-extern void func_004737F0(u8 *, s32, f32);
+extern void func_0047F490(char *, s32);
+extern void func_004740D0(u8 *, s32, f32);
 extern void func_0046F008(void *);
-extern void func_0046EDD8(u8 *);
-extern s32 func_L00_005EE760(s32);
-extern void func_00479580(void *, s32);
+extern void func_0046F6B8(u8 *);
+extern s32 func_L00_005F1170(s32);
+extern void func_00479EB8(void *, s32);
 extern void func_00470FD0(void *);
 
-/* Load the selected display assets and initialize the four menu objects. */
 void func_L00_0071BD10(void)
 {
     u8 *scratch = D_L00_002400B8[0];
-    s32 *selected = D_L00_00223340;
     const Quadword *position = D_L00_003B1820;
+    s32 *selected = D_L00_00223340;
     s32 slot = 0;
 
     do {
@@ -62,17 +57,17 @@ void func_L00_0071BD10(void)
 
                 size = func_0046A500(D_L00_00220A70[0] + offsets->second, second);
                 func_004648E0(classId, scratch, second, 0, 1);
-                func_L00_005E64B0(classId, 0x2752, 1);
+                func_L00_005E8E68(classId, 0x2752, 1);
                 scratch = (u8 *)(((u32)second + size + 63) & 0xFFFFFFC0u);
             }
 
             object = func_0046DFE8(slot, classId, position);
-            func_0047EB60(object, *(s32 *)((u8 *)D_L00_00223350 + slotOffset));
-            func_004737F0((u8 *)object, 1, (f32)*(s32 *)((u8 *)D_00223368 + slotOffset));
+            func_0047F490(object, *(s32 *)((u8 *)D_L00_00223350 + slotOffset));
+            func_004740D0((u8 *)object, 1, (f32)*(s32 *)((u8 *)D_L00_00223368 + slotOffset));
             *(f32 *)(object + 0x48) = 0.9f;
             func_0046F008(object);
-            func_0046EDD8((u8 *)object);
-            func_00479580(object, (s32)((u32)func_L00_005EE760((s32)object) * 3u) / 2);
+            func_0046F6B8((u8 *)object);
+            func_00479EB8(object, (s32)((u32)func_L00_005F1170((s32)object) * 3u) / 2);
             func_00470FD0(object);
         }
         ++slot;

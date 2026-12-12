@@ -1,22 +1,21 @@
-/* PAL SCES_532.85 near miss.
- * BYTES 27/376. The float load and flag stores are scheduled differently, and the shift constant and slot pointer use exchanged registers.
- * Reproduce: python3 tools/check_func.py --version pal func_L08_004B8CD0 nonmatching/pal/l08_mining_facility/func_L08_004B8CD0.c --diff
+/* PAL SCES_532.85 near miss. BYTES 6/376 (2 words differ).
+ * First differing words at +0x4C, +0x54.
+ * Review instruction order.
+ * Reproduce with python3 tools/check_func.py --version pal func_L08_004B8CD0 nonmatching/pal/l08_mining_facility/func_L08_004B8CD0.c --diff
  */
 #include "common.h"
 
 extern s32 D_0021E714;
-extern s32 D_00222714;
+extern u8 (*D_00222714)[256];
 extern s32 D_0021EAD8;
 extern s32 D_0021DE98;
 extern u8 D_001F8878[];
-extern s32 func_00474368(void *obj, s32 mode, s32 arg);
+extern void func_00474368(void *obj, s32 mode, s32 arg);
 
-/* Mark six linked objects and choose an update mode from their ids. */
 s32 func_L08_004B8CD0(u8 *obj) {
     u8 *state;
     s32 i;
     s32 *slot;
-    s32 bits;
     s32 id;
     u8 *mob;
     s32 head;
@@ -41,15 +40,10 @@ s32 func_L08_004B8CD0(u8 *obj) {
     *(s32 *)(state + 0x340) = -1;
     slot = (s32 *)(state + 0x10);
     for (; i < 6; i++) {
-        bits = *(s32 *)(state + 0xC);
-        *(s32 *)(state + 0xC) = (1 << i) | bits;
-        id = slot[0];
-        mob = (u8 *)((id << 8) + D_00222714);
-        mob[0x30] = obj[0x30];
-        id = slot[0];
-        mob = (u8 *)((id << 8) + D_00222714);
-        *(u16 *)(mob + 0x32) = *(u16 *)(obj + 0x32);
-        slot += 1;
+        s32 mask = 1 << i;
+        *(s32 *)(state + 0xC) |= mask;
+        D_00222714[slot[i]][0x30] = obj[0x30];
+        *(u16 *)(D_00222714[slot[i]] + 0x32) = *(u16 *)(obj + 0x32);
     }
     if (D_0021EAD8 == 1) {
         if (D_001F8878[((D_0021DE98 - 1) % 20) * 0x304 + 0x15] == 0) {

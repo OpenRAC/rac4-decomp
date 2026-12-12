@@ -1,6 +1,7 @@
-/* cflags: -fno-schedule-insns -fno-schedule-insns2 */
-/* Not matching yet: BYTES 3/52 (3 words differ). Candidate and retail both contain the two returns. Registers for the mask loads and AND differ.
- * Reproduce with python tools/check_func.py --version pal func_L00_006F22C8 nonmatching/pal/shared/func_L00_006F22C8.c --diff
+/* cflags: @ee29 -O2 -G0 -fno-schedule-insns */
+/* PAL SCES_532.85 near miss. SIZE ours 52 / disc 44. BYTES 8/52 including the unmatched tail.
+ * Review the function boundary.
+ * Reproduce with python3 tools/check_func.py --version pal func_L00_006F22C8 nonmatching/pal/shared/func_L00_006F22C8.c --diff
  */
 #include "common.h"
 
@@ -26,7 +27,7 @@ void func_L00_006F22C8(SlotOwner *owner, s32 index) {
     SlotSource *source = owner->source;
     u32 mask = slot->mask;
 
-    if (mask & source->mask) {
+    if (source->mask & mask) {
         slot->active = 1;
     } else {
         slot->active = 0;
