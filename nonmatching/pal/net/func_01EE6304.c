@@ -1,22 +1,21 @@
-/* cflags: @ee296 -Os -G0 -mno-split-addresses */
-/*
- * PAL near match. SIZE ours 8 / disc 88.
- *
- * The live PAL entry skips the retained two-entry clearing loop and only resets the count. The compiled draft omits the skipped span.
- * The compiled live-path draft has no relocations.
- *
- * Reproduce from the clone root after copying this file:
- * python tools/check_func.py --version pal func_01EE6304 nonmatching/pal/net/func_01EE6304.c --diff
+/* cflags: @ee296 -Os -G0 */
+/* PAL SCES_532.85 near miss. BYTES 3/88 (1 words differ).
+ * First differing word at +0x1C.
+ * Review the control flow and delay slots.
+ * Reproduce with python3 tools/check_func.py --version pal func_01EE6304 nonmatching/pal/net/func_01EE6304.c --diff
  */
 #include "common.h"
 
-typedef struct {
-    u8 pad00[0x3A08];
-    s32 count;
-} EntryTable;
+extern void *func_0011A518(void *dest, s32 value, u32 size);
 
-/* Reset the bank count. The retail entry jumps past the old clearing loop. */
-void func_01EE6304(EntryTable *table)
+void func_01EE6304(u8 *base)
 {
-    table->count = 0;
+    s32 i = 0;
+    base += 0x3538;
+
+    do {
+        func_0011A518(base + i * 0x268, 0, 0x268);
+        ++i;
+    } while (i < 2);
+    *(s32 *)(base + 0x4D0) = 0;
 }

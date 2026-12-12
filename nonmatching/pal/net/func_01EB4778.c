@@ -1,98 +1,98 @@
 /* cflags: @ee296 -O2 -G0 */
-/*
- * PAL near match. BYTES 134/532 (53 words differ).
- *
- * The case branches and saved-register order differ. The 0xE0000000 path retries the checksum, and the two 0x40-byte callback output areas must be valid.
- * The caller supplies the fifth argument in t0. Share the transform layout with 01EB42C0 when the address and handle types are established.
- * 9/11 checked references match at their offsets. 2/2 displaced or regrouped references have a full target in the retail body.
- *
- * Reproduce from the clone root after copying this file:
- * python tools/check_func.py --version pal func_01EB4778 nonmatching/pal/net/func_01EB4778.c --diff
+/* PAL SCES_532.85 near miss. BYTES 24/532 (16 words differ).
+ * First differing words at +0x24, +0x2C, +0x50, +0xE4.
+ * Review register allocation.
+ * Reproduce with python3 tools/check_func.py --version pal func_01EB4778 nonmatching/pal/net/func_01EB4778.c --diff
  */
 #include "common.h"
 
-typedef struct {
-    u8 pad00[8];
-    u16 f08;
-    u8 pad0A[6];
-    s32 f10;
-    union { u16 key; s32 context; } f14;
+extern void func_01EAE360(s32 arg0, s32 arg1, s32 arg2);
+extern void func_01EAE4F0(s32 arg0, u8 *arg1, s32 arg2);
+extern u32 func_01EAE798(s32 a, s32 b, u8 *src, u8 *dst, u32 len);
+extern s32 func_01EB2EE0(s32 arg0);
+extern void func_01EB30C8(const void *a,s32 b,void *c,s32 d);
+extern void func_01EB4990(u8 *arg0, u8 *arg1);
+extern void func_01EB4A28(void *arg0, void *arg1);
+
+typedef struct { u8 pad[0x18]; s32 f18, f1C; } Peer;
+
+typedef struct Type1 {
+    u8 pad0[0x18];
     s32 f18;
-    s32 f1C;
-    s32 f20;
-    s32 f24;
+    u8 *f1C;
+    u8 *f20;
+    u8 pad24[4];
     s32 f28;
     s32 f2C;
-} PalNetTransform;
+} Type1;
 
-extern s32 func_01EA8F98(void *);
-extern void func_01EAE360(s32 context, s32 key, s32 tag);
-extern void func_01EAE460(s32 context, s32 data, s32 size);
-extern void func_01EAE4F0(s32 context, s32 data, s32 size);
-extern s32 func_01EAE710(s32 key, s32 source, s32 destination, s32 size);
-extern u32 func_01EAE798(s32 first, s32 second, u8 *source, u8 *destination, u32 size);
-extern s32 func_01EB2EE0(s32 handle);
-extern void func_01EB30C8(const void *source, s32 size, void *output, s32 out_size);
-extern void func_01EB4990(u8 *data, u8 *key);
-extern void func_01EB4A28(void *first, void *second);
-
-/* Applies the indicated transform and rechecks the payload tag. */
-s32 func_01EB4778(PalNetTransform *primary, PalNetTransform *secondary,
-                  u32 tag, u8 *buffer, s32 size)
+s32 func_01EB4778(Type1 *s1, Peer *arg1, u32 arg2, u8 *arg3, s32 arg4)
 {
-    s32 result = 0;
-    u32 checksum = 0;
-    u32 type;
-    u8 workspace[0x100];
-    u8 *first = workspace;
-    u8 *second = workspace + 0x40;
+    s32 s5;
+    s32 ret;
+    s32 sp100;
+    u32 a1;
+    u32 v1;
+    u8 buf0[0x40];
+    u8 buf1[0xC0];
 
-    if (primary == NULL) {
-        return -1;
+    s32 state;
+    s5 = 0;
+    sp100 = 0;
+    ret = -1;
+    if (s1 != NULL) {
+        switch (arg2 & 0xE0000000) {
+        case 0xE0000000:
+            func_01EAE798((s32)s1->f1C, (s32)s1->f20, arg3, arg3, arg4);
+            break;
+        case 0x80000000:
+            func_01EB4A28(buf0, buf1);
+            func_01EAE798((s32)buf0, (s32)buf1, arg3, arg3, arg4);
+            break;
+        case 0x60000000:
+            if (arg1 != NULL && func_01EB2EE0(arg1->f1C) == 0) {
+                func_01EAE360(arg1->f18, arg1->f1C, arg2);
+                state = arg1->f18;
+                goto process;
+            } else {
+                s5 = -1;
+            }
+            break;
+        case 0x20000000:
+            if (func_01EB2EE0(s1->f2C) == 0) {
+                func_01EAE360(s1->f28, s1->f2C, arg2);
+                state = s1->f28;
+process:
+                func_01EAE4F0(state, arg3, arg4);
+            } else {
+                s5 = -1;
+            }
+            break;
+        case 0:
+            break;
+        case 0x40000000:
+        default:
+            s5 = -1;
+            break;
+        }
+        if (arg4 != 0 && s5 == 0) {
+            func_01EB30C8(arg3, arg4, &sp100, 4);
+            v1 = ((u32)sp100 & 0x1FFFFFFF) | (arg2 & 0xE0000000);
+            sp100 = v1;
+            if (arg2 != v1) {
+                a1 = arg2 & 0xE0000000;
+                if (a1 == 0xE0000000) {
+                    func_01EB4990(arg3, s1->f1C);
+                    func_01EB30C8(arg3, arg4, &sp100, 4);
+                    v1 = ((u32)sp100 & 0x1FFFFFFF) | (arg2 & 0xE0000000);
+                    sp100 = v1;
+                }
+            }
+            if ((arg2 ^ v1) != 0) {
+                s5 = -2;
+            }
+        }
+        ret = s5;
     }
-    switch (tag & 0xE0000000) {
-    case 0xE0000000:
-        func_01EAE798(primary->f1C, primary->f20, buffer, buffer, size);
-        break;
-    case 0x80000000:
-        func_01EB4A28(first, second);
-        func_01EAE798((s32)first, (s32)second, buffer, buffer, size);
-        break;
-    case 0x60000000:
-        if (secondary != NULL && func_01EB2EE0(secondary->f1C) == 0) {
-            func_01EAE360(secondary->f18, secondary->f1C, tag);
-            func_01EAE4F0(secondary->f18, (s32)buffer, size);
-        } else {
-            result = -1;
-        }
-        break;
-    case 0x20000000:
-        if (func_01EB2EE0(primary->f2C) == 0) {
-            func_01EAE360(primary->f28, primary->f2C, tag);
-            func_01EAE4F0(primary->f28, (s32)buffer, size);
-        } else {
-            result = -1;
-        }
-        break;
-    case 0:
-        break;
-    case 0x40000000:
-    default:
-        result = -1;
-        break;
-    }
-    if (size != 0 && result == 0) {
-        func_01EB30C8(buffer, size, &checksum, sizeof(checksum));
-        type = tag & 0xE0000000;
-        checksum = (checksum & 0x1FFFFFFF) | type;
-        if (tag != checksum && type == 0xE0000000) {
-            func_01EB4990(buffer, (u8 *)primary->f1C);
-            func_01EB30C8(buffer, size, &checksum, sizeof(checksum));
-            checksum = (checksum & 0x1FFFFFFF) | type;
-        }
-        if ((tag ^ checksum) != 0) {
-            result = -2;
-        }
-    }
-    return result;
+    return ret;
 }

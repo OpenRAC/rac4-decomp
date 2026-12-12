@@ -1,47 +1,33 @@
-/* cflags: @ee296 -O2 -G0 -fno-schedule-insns */
-/*
- * PAL near match. BYTES 51/160 (26 words differ).
- *
- * Saved-register assignment differs, as do the two paths that compute the table address.
- * The mapped allocator wrapper has a historical eight-word declaration. The PAL wrapper itself supplies a fixed size and consumes no input argument.
- * 3/3 checked references match at their offsets; 0 displacement or address-pair differences.
- *
- * Reproduce from the clone root after copying this file:
- * python tools/check_func.py --version pal func_01EA46B0 nonmatching/pal/net/func_01EA46B0.c --diff
+/* cflags: @ee296 -O2 -G0 */
+/* PAL SCES_532.85 near miss. BYTES 1/160 (1 words differ).
+ * First differing word at +0x48.
+ * Review the remaining code generation differences.
+ * Reproduce with python3 tools/check_func.py --version pal func_01EA46B0 nonmatching/pal/net/func_01EA46B0.c --diff
  */
 #include "common.h"
-
-typedef struct {
-    u8 pad00[0x46C];
-    u32 index;
-} NetObject;
-
-extern NetObject *D_001AF998[4];
 extern s32 func_01EA4668();
+extern s32 D_1AF918[];
 
-/* Returns or allocates one of four indexed objects. */
-s32 func_01EA46B0(u32 index, NetObject **out)
+/* Returns in *arg1 the object of slot arg0 (< 4), creating it on first use; 0x17 bad args, 0x16 no memory. */
+s32 func_01EA46B0(u32 arg0, s32 *arg1)
 {
-    s32 result = 0x17;
-    NetObject **slot; u32 byte_offset;
-    NetObject *object;
+    s32 v;
 
-    if (out != NULL) {
-        *out = NULL;
-        if (index < 4) {
-            byte_offset = index << 2; slot = (NetObject **)((u8 *)D_001AF998 + byte_offset);
-            if (*slot == NULL) {
-                object = (NetObject *)func_01EA4668();
-                result = 0x16;
-                *slot = object;
-                if (object == NULL) {
-                    return result;
-                }
-                object->index = index;
-            }
-            result = 0;
-            *out = *(NetObject **)((u8 *)D_001AF998 + byte_offset);
-        }
+    if (arg1 == 0) {
+        return 0x17;
     }
-    return result;
+    *arg1 = 0;
+    if (arg0 >= 4) {
+        return 0x17;
+    }
+    if (D_1AF918[arg0] == 0) {
+        v = func_01EA4668();
+        D_1AF918[arg0] = v;
+        if (v == 0) {
+            return 0x16;
+        }
+        *(u32 *)(v + 0x46C) = arg0;
+    }
+    *arg1 = D_1AF918[arg0];
+    return 0;
 }
