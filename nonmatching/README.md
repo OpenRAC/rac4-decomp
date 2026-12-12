@@ -132,7 +132,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_0048A9A8`](game/func_0048A9A8.c) | game | 80 | BYTES 7/76 |
 | [`func_01ED5D68`](net/func_01ED5D68.c) | net | 104 | BYTES 10/104 |
 | [`func_004996D8`](game/func_004996D8.c) | game | 184 | BYTES 18/184 |
-| [`func_0015F018`](core/func_0015F018.c) | core | 80 | BYTES 8/80 |
 | [`func_0049A694`](game/func_0049A694.c) | game | 20 | BYTES 2/20 |
 | [`func_L13_004DCC70`](shared/func_L13_004DCC70.c) | shared | 168 | BYTES 17/168 |
 | [`func_005061D8`](game/func_005061D8.c) | game | 384 | BYTES 39/384 |
@@ -147,7 +146,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_0045C6E8`](game/func_0045C6E8.c) | game | 0 | BYTES 14/124 (5 words differ). Packed descriptor store uses a materialized base instead of the mixed absolute and GP-relative stores |
 | [`func_004CB0F0`](game/func_004CB0F0.c) | game | 88 | BYTES 10/88 |
 | [`func_L00_0075CC38`](l00_multiplayer_menu/func_L00_0075CC38.c) | l00_multiplayer_menu | 176 | BYTES 20/176 |
-| [`func_00499320`](game/func_00499320.c) | game | 176 | BYTES 21/176 |
 | [`func_L00_0072A178`](l00_multiplayer_menu/func_L00_0072A178.c) | l00_multiplayer_menu | 1968 | BYTES 244/1964 |
 | [`func_0046DB78`](game/func_0046DB78.c) | game | 8 | BYTES 1/8 |
 | [`func_004766F0`](game/func_004766F0.c) | game | 8 | BYTES 1/8 |
@@ -330,7 +328,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_0049A3A8`](game/func_0049A3A8.c) | game | 56 | SIZE ours 52 / retail 56; sq/lq $ra where retail has sd/ld, sltu into $v1 not $v0 |
 | [`func_004AB120`](game/func_004AB120.c) | game | 72 | SIZE ours 68 / retail 72 |
 | [`func_004B89E0`](game/func_004B89E0.c) | game | 200 | SIZE ours 204 / retail 200 |
-| [`func_004BCAE0`](game/func_004BCAE0.c) | game | 176 | SIZE ours 180 / retail 176 |
 | [`func_004BCC40`](game/func_004BCC40.c) | game | 488 | not recorded |
 | [`func_004C8388`](game/func_004C8388.c) | game | 8 | not recorded |
 | [`func_004CB298`](game/func_004CB298.c) | game | 176 | not recorded |
