@@ -151,6 +151,31 @@ func_00300000:
         self.assertIn("\tmtc1 $4,$f0\n\t.set\tnoreorder\n\tnop\n\t.set\treorder\n\tadd.s", transformed)
         self.assertIn("0 FP compare(s), 1 mtc1 use(s)", log)
 
+    def test_pop_restores_reorder_for_following_mtc1(self):
+        source = """\t.ent func_00300000
+func_00300000:
+\t.set push
+\t.set noreorder
+\tnop
+\t.set pop
+\tmtc1 $4,$f0
+\tcvt.s.w $f0,$f0
+\tjr $ra
+\tnop
+\t.end func_00300000
+"""
+        code = words(0, 0x44840000, 0x46800020, 0x03E00008, 0)
+        transformed, log = self.transform(source, [(".text", code)],
+                                          [("func_00300000", ".text", 0, len(code))])
+        self.assertIn("\tmtc1 $4,$f0\n\t.set\tnoreorder\n\tnop\n\t.set\treorder\n\tcvt.s.w", transformed)
+        self.assertIn("1 mtc1 use(s)", log)
+
+    def test_nested_pop_restores_noreorder_then_reorder(self):
+        lines = [".set push", ".set noreorder", ".set\tpush", ".set reorder",
+                 ".set pop", "mtc1 $4,$f0", "cvt.s.w $f0,$f0",
+                 ".set pop", "mtc1 $4,$f0", "cvt.s.w $f0,$f0"]
+        self.assertEqual(nops.move_sites(lines, 0, len(lines)), [9])
+
     def test_zero_sized_function_is_ignored(self):
         source = "\t.ent func_00300000\nfunc_00300000:\n\t.end func_00300000\n"
         transformed, log = self.transform(source, [(".text.empty", b"")],
