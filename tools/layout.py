@@ -151,15 +151,20 @@ def definition_span(text: str, name: str) -> tuple[int, int] | None:
     comment block right above it."""
     lines = text.splitlines()
     for i, line in enumerate(lines):
-        m = DEF.match(line)
+        m = DEF.match(line) or ASM_DEF.match(line)
         if not m or m.group(1) != name:
             continue
-        depth, seen = 0, False
-        for j in range(i, len(lines)):
-            depth += lines[j].count("{") - lines[j].count("}")
-            seen = seen or "{" in lines[j]
-            if seen and depth == 0:
-                break
+        if ASM_DEF.match(line):
+            # ASM_FUNC(name, "..." ...); ends at the line that closes the call.
+            j = next((k for k in range(i, len(lines)) if lines[k].rstrip().endswith(");")),
+                     len(lines) - 1)
+        else:
+            depth, seen = 0, False
+            for j in range(i, len(lines)):
+                depth += lines[j].count("{") - lines[j].count("}")
+                seen = seen or "{" in lines[j]
+                if seen and depth == 0:
+                    break
         start = i
         while start > 0 and lines[start - 1].strip().startswith(("/*", "*", "//")) \
                 and not lines[start - 1].strip().startswith("/* cflags:"):

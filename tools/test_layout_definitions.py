@@ -21,6 +21,19 @@ class DefinitionTests(unittest.TestCase):
                 '    "    nop\\n");\n')
         self.assertEqual(layout.definitions(text), ["func_L02_0050F9B8"])
 
+    def test_asm_func_span_covers_the_call_and_its_comment(self):
+        text = ('#include "asm_func.h"\n'
+                "\n"
+                "/* hand-written */\n"
+                "ASM_FUNC(func_L02_0050F9B8,\n"
+                '    "    jr      $31\\n"\n'
+                '    "    nop\\n");\n'
+                "s32 func_L02_0050F9D8(void) {\n"
+                "    return 0;\n"
+                "}\n")
+        self.assertEqual(layout.definition_span(text, "func_L02_0050F9B8"), (2, 6))
+        self.assertEqual(layout.definition_span(text, "func_L02_0050F9D8"), (6, 9))
+
     def test_asm_func_macro_itself_is_not_a_definition(self):
         text = "#define ASM_FUNC(NAME, BODY) __asm__(BODY)\n"
         self.assertEqual(layout.definitions(text), [])
