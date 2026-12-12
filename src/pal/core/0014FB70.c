@@ -1,9 +1,4 @@
 /* cflags: @divpad */
-/* Not matched: PAL SCES_532.85.
- * BYTES 2/368 (1 words differ).
- * One word: retail computes &src[idx[1]] as addu $v1,$t0,$v1, ours as addu $v1,$v1,$t0 (operand order).
- * Reproduce: python3 tools/check_func.py --version pal func_0014FB70 nonmatching/pal/core/func_0014FB70.c --diff
- */
 #include "common.h"
 
 typedef struct Vec2f {
@@ -11,7 +6,7 @@ typedef struct Vec2f {
     f32 y;
 } Vec2f;
 
-typedef struct Table1 {
+typedef struct PointTable {
     s32 unk0;
     Vec2f *f4;
     Vec2f *f8;
@@ -20,14 +15,16 @@ typedef struct Table1 {
     Vec2f *f14;
     s32 f18;
     s32 *f1C;
-} Table1;
+} PointTable;
 
-/* Looks up idx[0] in table n, then adds the product of a selected point and the reciprocal of a
- * reference point to out. */
-void func_0014FB70(Table1 **tabs, s32 n, s32 *idx, Vec2f *out) {
+/* Add the complex product of the selected and reference points, scaled by the
+ * inverse squared length of the reference point, to the base coordinates. */
+void func_0014FB70(PointTable **tabs, s32 n, s32 *idx, Vec2f *out)
+{
     Vec2f p;
     Vec2f *base;
     Vec2f *src;
+    Vec2f *point;
     Vec2f *q;
     f32 inv;
     s32 i;
@@ -48,8 +45,9 @@ void func_0014FB70(Table1 **tabs, s32 n, s32 *idx, Vec2f *out) {
     } else {
         src = tabs[n]->f10;
     }
-    p.x = src[idx[1]].x;
-    p.y = src[idx[1]].y;
+    point = src + idx[1];
+    p.x = point->x;
+    p.y = point->y;
     q = &tabs[n]->f8[idx[0]];
     inv = q->x * q->x + q->y * q->y;
     inv = 1.0f / inv;

@@ -1,11 +1,4 @@
 /* cflags: -fno-opt-stack @divpad */
-/* Not matched: PAL SCES_532.85.
- * BYTES 5/716 (2 words differ).
- * Only the 28/100 select on D_0016F750 differs: retail emits slt v0,zero,D + movn,
- * ours slti v0,D,1 + movz; the ternary, if/else and comparison variants tried give one of
- * those or swap the constants.
- * Reproduce: python3 tools/check_func.py --version pal func_0014E7D0 nonmatching/pal/core/func_0014E7D0.c --diff
- */
 #include "common.h"
 
 typedef struct Type2 {
@@ -36,9 +29,9 @@ typedef struct Type3 {
     f32 f14;
 } Type3;
 
-extern s32 D_0016F750[];
+extern s32 D_0016F7D0[];
 
-extern void func_0014AC78(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4, s32 *arg5, s32 arg6);
+extern void func_0014AC78(f32 *arg0, f32 *arg1, f32 *spec, f32 *levels, f32 *places, s32 *count, s32 capacity);
 extern void func_0014A8C8(f32 *arg0, f32 *arg1, f32 *arg2, s32 arg3, f32 *arg4, s32 arg5, f32 arg6);
 extern void func_0014C810(s32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4, f32 *arg5, s32 arg6, s32 arg7);
 extern void func_0014E5A0(f32 *arg0, s32 n, f32 step);
@@ -46,12 +39,14 @@ extern void func_001481C0(void *destination, const void *source, u32 bytes);
 extern void func_0014B008(f32 *arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4);
 extern void func_0014B218(s32 arg0, f32 *arg1, f32 *arg2);
 extern void func_0014A5E8(void *ring, s32 position, s32 length, void *destination);
-extern void func_00147D50(f32 *src, s32 n, f32 *dst, f32 k);
+extern void func_00147D50(f32 *src, s32 n, f32 k, f32 *dst);
 extern void func_0014A1D8(f32 *values, s32 count);
-extern void func_0014B5D8(f32 *arg0, s32 arg1, f32 *arg2, f32 arg3, f32 arg4);
+extern f32 func_0014B5D8(f32 *arg0, s32 arg1, f32 *arg2, f32 arg3, f32 arg4);
 extern f32 func_0014CCA0(f32 level, f32 value, f32 minimum, f32 speed, f32 target);
 
-void func_0014E7D0(void *arg0, f32 *arg1, f32 *arg2, Type3 *arg3, Type1 *arg4, s32 arg5, s32 arg6, s32 *arg7, f32 *arg8) {
+/* Estimate pitch and spectral envelope, then update the level from buffered samples. */
+void func_0014E7D0(void *arg0, f32 *arg1, f32 *arg2, Type3 *arg3, Type1 *arg4, s32 arg5, s32 arg6, s32 *arg7, f32 *arg8)
+{
     f32 xbuf[100];
     f32 ybuf[100];
     f32 specbuf[256];
@@ -71,7 +66,8 @@ void func_0014E7D0(void *arg0, f32 *arg1, f32 *arg2, Type3 *arg3, Type1 *arg4, s
     s32 k;
     f32 *pitch;
 
-    n = (D_0016F750[0] > 0) ? 0x1C : 0x64;
+    s32 reduced = D_0016F7D0[0] > 0;
+    n = reduced ? 28 : 100;
     x = xbuf;
     y = ybuf;
     spec = specbuf;
@@ -113,7 +109,7 @@ void func_0014E7D0(void *arg0, f32 *arg1, f32 *arg2, Type3 *arg3, Type1 *arg4, s
     }
     func_0014B218(0xC, y, &arg3->f14);
     func_0014A5E8(arg0, arg6 + 0x91, arg5, out);
-    func_00147D50(out, arg5, out, 2.0f);
+    func_00147D50(out, arg5, 2.0f, out);
     func_0014A1D8(out, arg5);
     func_0014B5D8(out, arg5, arg8, pitch[0], 0.0f);
     pitch[1] = func_0014CCA0(*arg8, pitch[1], arg4->f30, pitch[0], arg4->f34);

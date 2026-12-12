@@ -1,17 +1,11 @@
 /* cflags: -G0 -fno-opt-stack */
-/* Not matched: PAL SCES_532.85.
- * BYTES 17/616 (5 words differ), same size.
- * Only scheduling in the 63-step smoothing loop differs: retail loads env[q+1]
- * and arg0[k] after scaling the fraction (high address in $a1); ours loads arg0[k] first and uses $v0.
- * Reproduce: python3 tools/check_func.py --version pal func_00147E48 nonmatching/pal/core/func_00147E48.c --diff
- */
 #include "common.h"
 
 extern f32 *D_0016F89C;
-void func_00147D88(f32 *arg0, s32 arg1, s32 *arg2, f32 *arg3);
+extern void func_00147D88(f32 *arg0, s32 arg1, s32 *arg2, f32 *arg3);
 extern f32 func_00147DE0(f32 value);
 
-/* Spectral envelope smoothing: pulls arg0[1..63] toward a 5-point interpolated envelope, then restores the peak level. */
+/* Adjust bins 1 through 63 using a five-point envelope, then restore the peak level. */
 void func_00147E48(f32 *arg0, f32 *arg1, f32 arg2)
 {
     f32 env[5];
@@ -25,6 +19,7 @@ void func_00147E48(f32 *arg0, f32 *arg1, f32 arg2)
     f32 lin;
     f32 delta;
     f32 lo;
+    f32 fraction;
     f32 interp;
     s32 i;
     s32 j;
@@ -42,8 +37,9 @@ void func_00147E48(f32 *arg0, f32 *arg1, f32 arg2)
         env[i] = base - func_00147DE0(sq + lin * D_0016F89C[j]) * 0.5f;
     }
     for (k = 1; k < 0x40; k++) {
+        fraction = (k & 15) * 0.0625f;
         lo = env[k >> 4];
-        interp = lo + (k & 0xF) * 0.0625f * (env[(k >> 4) + 1] - lo);
+        interp = lo + fraction * (env[(k >> 4) + 1] - lo);
         delta = (arg0[k] - interp) * 0.5f;
         if (delta > 0.2630344033241272f) {
             delta = 0.2630344033241272f;

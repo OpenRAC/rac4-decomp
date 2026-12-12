@@ -1,15 +1,9 @@
 /* cflags: @divpad */
-/* Not matched: PAL SCES_532.85.
- * BYTES 17/384 (7 words differ).
- * Size, control flow and FP code match; only an allocator tie in the update loop is left:
- * retail keeps the read pointer (next + 4) in t1 and the write pointer in v1, ours swaps them,
- * so the loop setup order and three loop words differ.
- * Reproduce: python3 tools/check_func.py --version pal func_0014A6C8 nonmatching/pal/core/func_0014A6C8.c --diff
- */
 #include "common.h"
 
-/* Levinson-Durbin recursion: prediction coefficients into lpc, reflection coefficients into refl, final error. */
-void func_0014A6C8(f32 *r, s32 order, f32 *lpc, f32 *refl, f32 *err) {
+/* Use Levinson-Durbin recursion to compute prediction and reflection coefficients and the residual error. */
+void func_0014A6C8(f32 *r, s32 order, f32 *lpc, f32 *refl, f32 *err)
+{
     f32 tmp[20];
     f32 *cur;
     f32 *next;
@@ -20,6 +14,7 @@ void func_0014A6C8(f32 *r, s32 order, f32 *lpc, f32 *refl, f32 *err) {
     s32 i;
     s32 j;
     s32 m;
+    s32 back;
 
     e = r[0];
     if (e == 0.0f) {
@@ -51,8 +46,8 @@ void func_0014A6C8(f32 *r, s32 order, f32 *lpc, f32 *refl, f32 *err) {
         cur = next;
         next = swap;
         cur[i + 1] = -k;
-        for (m = 1; m <= i; m++) {
-            cur[m] = next[m] - k * next[i + 1 - m];
+        for (back = i, m = 1; m <= i; m++, back--) {
+            cur[m] = next[m] - k * next[back];
         }
         e *= 1.0f - k * k;
     }
