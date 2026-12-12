@@ -1,13 +1,4 @@
-/*
- * PAL SCES_532.85 near miss. BYTES 95/172 (30 words differ).
- *
- * The arithmetic and normalized branch destinations agree. The default assembler places
- * padding differently around integer-to-float conversions and divisions. The pinned ee-as
- * artifact was unavailable. The caller supplies an aligned 12-byte record.
- *
- * Reproduce from the clone root:
- *   python3 tools/check_func.py --version pal func_01EA8AC8 nonmatching/pal/net/func_01EA8AC8.c --diff
- */
+/* cflags: @ee296 -O2 -G0 -mno-split-addresses -Wa,-mips4 */
 #include "common.h"
 
 void func_01EA8AC8(void *record, u32 duration)

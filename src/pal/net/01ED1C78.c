@@ -1,39 +1,15 @@
 /* cflags: @ee296 -O2 -G0 */
-/*
- * PAL near match. BYTES 12/284 (6 words differ).
- *
- * The row rejection uses a different branch-likely form.
- * Loads from the registered callback carrier and stores into its event buffer are scheduled differently.
- * The raw row lookup and the callback registrar still need a shared contract before a match can land.
- *
- * Reproduce from the clone root after copying this file:
- * python tools/check_func.py --version pal func_01ED1C78__pal nonmatching/pal/net/func_01ED1C78.c --diff
- */
 #include "common.h"
 
-typedef struct Buf Buf;
 typedef struct { u32 f0; char _p4[0xC]; u32 f10; u32 f14; char _p18[0x30];
-                 void (*f48)(Buf *); u32 f4C; char _p50[0x3C]; u16 *f8C; u8 *f90; } Obj;
+                 s32 (*f48)(void *); void *f4C; char _p50[0x3C]; u16 *f8C; u8 *f90; } Obj;
 typedef struct { u16 f0; u8 f2; } Msg;
-struct Buf { u32 f0; u32 f4; char _p8[0xC]; u32 f14; };
+typedef struct { u32 f0; u32 f4; char _p8[0xC]; void *f14; } Buf;
 
 extern void *func_0011A518(void *, s32, s32);
-typedef struct Type1 Type1;
-typedef struct Type2 Type2;
-typedef struct {
-    s32 f0, f4;
-    char _p8[0xF8];
-} ResetEntry;
-typedef struct {
-    s32 f0;
-    u32 f4;
-    s32 f8, fC;
-    ResetEntry e[64];
-} ResetObject;
-
-extern void *func_01ED0BE0(s32, u32);
-extern Type2 *func_01ED2458(Type1 *);
-extern void func_01ED3B08(ResetObject *);
+extern u16 *func_01ED0BE0(void *, u8);
+extern Obj *func_01ED2458(void *);
+extern void func_01ED3B08(void *);
 
 s32 func_01ED1C78__pal(void *arg0, s32 arg1, s32 arg2, Msg *arg3) {
     Obj *obj;
@@ -46,12 +22,13 @@ s32 func_01ED1C78__pal(void *arg0, s32 arg1, s32 arg2, Msg *arg3) {
     u32 j;
     Buf buf;
 
-    obj = (Obj *)func_01ED2458((Type1 *)arg0);
+    obj = func_01ED2458(arg0);
     if (obj == NULL) {
         return 8;
     }
-    row = func_01ED0BE0((s32)arg0, arg3->f2);
-    if (row != NULL) {
+    row = func_01ED0BE0(arg0, arg3->f2);
+    if (row == NULL) return 8;
+    {
         i = 0;
         n = obj->f14;
         if (n != 0) {
@@ -62,7 +39,7 @@ s32 func_01ED1C78__pal(void *arg0, s32 arg1, s32 arg2, Msg *arg3) {
                 if (key == *p || key == *(u16 *)(slot + 8)) {
                     *p = -2;
                     *(u16 *)(slot + 8) = -2;
-                    func_01ED3B08(*(ResetObject **)(slot + 4));
+                    func_01ED3B08(*(void **)(slot + 4));
                     if (obj->f48 == NULL) {
                         return 8;
                     }
@@ -79,7 +56,7 @@ s32 func_01ED1C78__pal(void *arg0, s32 arg1, s32 arg2, Msg *arg3) {
                     func_0011A518(&buf, 0, 0x18);
                     buf.f4 = j;
                     buf.f14 = obj->f4C;
-                    obj->f48(&buf);
+                    (void)obj->f48(&buf);
                     return 8;
                 }
                 slot += 12;

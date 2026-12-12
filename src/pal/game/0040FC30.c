@@ -1,54 +1,39 @@
 /* cflags: @ee296 -O2 -G0 */
-/* Not matched: PAL SCES_532.85.
- * Exact, but only with `for (;;) { ... break; }` around the body as the error exit.
- * That loop-as-error-block form is excluded from src/, so the exact version stays here.
- * Reproduce: python3 tools/check_func.py --version pal func_0040FC30 nonmatching/pal/game/func_0040FC30.c --diff
- */
-#include "common.h"
+#include "pal/resident_big_integer.h"
 
-typedef struct {
-    s32 cap;
-    s32 n;
-    u64 *d;
-} S;
-
-extern void func_00410468(s32 *);
-extern s32 func_0040EA30(S *, S *);
+extern s32 func_0040EA30(ResidentBigInt *, ResidentBigInt *);
 extern void func_00403308(void *, s32, s32);
-extern s32 func_00411388(S *, S *, S *);
-extern s32 func_0040F5D0(S *, S *, S *, S *, s32);
+extern s32 func_00411388(ResidentBigInt *, ResidentBigInt *, ResidentBigInt *);
+extern s32 func_0040F5D0(ResidentBigInt *, ResidentBigInt *, ResidentBigInt *, ResidentBigInt *, s32);
 extern s32 func_004033B0(s32);
-extern s32 func_0040EA70(S *, S *);
-extern s32 func_0040EAE0(S *, S *);
-extern s32 func_0040EDE8(S *, S *, S *);
-extern s32 func_00410ED0(S *, S *, S *);
-extern s32 func_00412478(S *, S *);
+extern s32 func_0040EDE8(ResidentBigInt *, ResidentBigInt *, ResidentBigInt *);
+extern s32 func_00410ED0(ResidentBigInt *, ResidentBigInt *, ResidentBigInt *);
+extern s32 func_00412478(ResidentBigInt *, ResidentBigInt *);
 extern s32 func_00412760(s32, s32, s32, s32, s32, s32 *);
 extern s32 func_00413B10(s32);
-extern void func_00410478(S *);
 extern void func_00403440(void *);
 
 /* Swaps x[0]/x[1] and y[0]/y[1], builds a table of n numbers (tab[0] = first, the others allocated)
- * from m, x, y and q, combines them over i = 1..n-1, frees the table and swaps back; returns the error. */
-s32 func_0040FC30(S *m, s32 n, S *x, S *y, S *z, S *first, s32 q) {
-    S t;
-    S u;
+ * from m, x, y and q, combines them over i = 1..count-1, frees the table and swaps back; returns the error. */
+s32 func_0040FC30(ResidentBigInt *m, s32 n, ResidentBigInt *x, ResidentBigInt *y, ResidentBigInt *z, ResidentBigInt *first, s32 q) {
+    ResidentBigInt t;
+    ResidentBigInt u;
     s32 sign;
-    S **tab = 0;
+    ResidentBigInt **tab = 0;
     s32 r;
     s32 i;
 
-    func_00410468((s32 *)&u);
-    func_00410468((s32 *)&t);
+    func_00410468(&u.capacity);
+    func_00410468(&t.capacity);
 
     func_0040EA30(x, &x[1]);
     func_0040EA30(y, &y[1]);
-    for (;;) {
+    do {
         r = func_00413B10(q);
         if (r != 0) {
             break;
         }
-        tab = (S **)func_004033B0(n * 4);
+        tab = (ResidentBigInt **)func_004033B0(n * 4);
         if (tab == 0) {
             r = 0x100;
             break;
@@ -58,7 +43,7 @@ s32 func_0040FC30(S *m, s32 n, S *x, S *y, S *z, S *first, s32 q) {
             if (i == 0) {
                 tab[0] = first;
             } else {
-                tab[i] = (S *)func_004033B0(0xC);
+                tab[i] = (ResidentBigInt *)func_004033B0(0xC);
                 if (tab[i] == 0) {
                     r = 0x100;
                     break;
@@ -132,8 +117,7 @@ s32 func_0040FC30(S *m, s32 n, S *x, S *y, S *z, S *first, s32 q) {
                 break;
             }
         }
-        break;
-    }
+    } while (0);
     if (tab != 0) {
         for (i = 1; i < n; i++) {
             if (tab[i] != 0) {
