@@ -1,9 +1,4 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
-/* PAL draft. BYTES 33/344. The two request paths and pending byte count are reconstructed. Result registers and branch delay slots still differ.
- * Compare with tools/check_func.py --version pal.
- */
-/* Reproduce with python3 tools/check_func.py --version pal func_L00_004FF1A8
- * nonmatching/pal/l00_multiplayer_menu/func_L00_004FF1A8.c --diff. */
 #include "common.h"
 
 typedef struct {
@@ -33,6 +28,7 @@ extern void func_L00_00501168(PalMenuConnection *);
 s32 func_L00_004FF1A8(PalMenuConnection *connection, void *buffer, s32 length)
 {
     s32 count;
+    s32 result;
     PalMenuConnectionState *state;
 
     *func_0011A1A0() = 0;
@@ -51,14 +47,16 @@ s32 func_L00_004FF1A8(PalMenuConnection *connection, void *buffer, s32 length)
         }
     finish:
         connection->f18 = 2;
-        count = (s32)func_L00_00517148(connection->f10, 0xB, 0, NULL);
-        if (count > 0) {
+        result = (s32)func_L00_00517148(connection->f10, 0xB, 0, NULL);
+        if (result <= 0) {
+            return result;
+        }
+        {
             connection->f18 = 1;
             func_L00_00501168(connection);
             (connection->state)->f00 &= ~4;
-            state = connection->state;
-            count = state->f08;
-            state->f08 = 0;
+            count = connection->state->f08;
+            connection->state->f08 = 0;
         }
         return count;
     }

@@ -1,16 +1,8 @@
-/* Not matching yet: PAL WIP; level_00 .text 0x00603AF0, 408B. Not part of the build. */
-/*
- * Native has oneNOPbetweenSUB.S andeachnearDIV.S, andtwoNOPsbetweenfarSUB.S/commonfarDIV.S;
- * actualh05defaultemissionhasnone. Branchimmediatedifferencesarecorrespondingspacingdeltas.
- * Actualrawbinarylengthdiffers16B.
- * No match, masked-score, source-ABI or binding approval is implied.
- * Retained source SHA256: 4e57724036501d1232bc0f185be69ed4ca5c749f952bae12fbfa20ac98c0965f
- * Reproduce when separately authorized: python3 tools/check_func.py --version pal
- *   func_L00_00603AF0 nonmatching/pal/shared/func_L00_00603AF0.c --diff
- */
+/* cflags: @divpad */
 #include "common.h"
 
-f32 func_L00_00603AF0(f32 *first, f32 *second)
+/* Clip a segment to the unit cube. Return the entry fraction, or -1 on a miss. */
+f32 func_L00_00603AF0(const f32 *first, const f32 *second)
 {
     f32 exit = 1.0f;
     s32 axis = 0;
