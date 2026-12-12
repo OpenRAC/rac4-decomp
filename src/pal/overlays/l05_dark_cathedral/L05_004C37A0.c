@@ -1,8 +1,3 @@
-/* PAL SCES_532.85 near miss.
- * BYTES 14/124 (6 words differ). Both calls resolve. The L05 data target 00222B18 is independently established from the loader but still absent from data_symbols.tsv. Load order and constant registers differ; the object parameter needs a shared C view.
- * Reproduce: python3 tools/check_func.py --version pal func_L05_004C37A0
- * nonmatching/pal/l05_dark_cathedral/func_L05_004C37A0.c --diff
- */
 #include "common.h"
 
 typedef struct {
@@ -40,21 +35,33 @@ typedef struct {
     MoverEntry entries[0];
 } MoverTable;
 
-extern u8 *D_00222458;
+extern u8 *D_L05_00222B18;
 extern void func_0046BDD0(u8 *moby);
 extern void func_00473A88(u8 *moby, u8 state, s32 previous);
 
 void func_L05_004C37A0(u8 *moby)
 {
     Mover *mover = (Mover *)moby;
-    f32 z = mover->z;
-    MoverState *state = mover->state;
-    s32 index = state->index;
+    MoverState *state;
+    f32 z;
+    s32 index;
+    s32 invalid;
+    u8 direction;
+
+    do {
+        direction = 1;
+        z = mover->z;
+        do {
+            invalid = -1;
+        } while (0);
+    } while (0);
+    state = mover->state;
+    index = state->index;
 
     state->initialZ = z;
-    state->direction = 1;
+    state->direction = direction;
     state->progress = 0.0f;
-    if (index == -1 || ((MoverTable *)D_00222458)->entries[index].f02 <= 0) {
+    if (index == invalid || ((MoverTable *)D_L05_00222B18)->entries[index].f02 <= 0) {
         func_0046BDD0(moby);
     } else {
         state->timer = 0;

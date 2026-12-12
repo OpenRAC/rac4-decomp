@@ -1,0 +1,51 @@
+/* cflags: -fno-schedule-insns */
+#include "common.h"
+
+typedef struct Moby Moby;
+
+typedef struct {
+    f32 f0[4];
+    u8 f10[0x4C];
+    Moby *f5C;
+    u8 f60[4];
+    s32 f64;
+    u8 f68[8];
+} EffectState;
+
+typedef struct {
+    u8 f0[0x30];
+    EffectState f30;
+} EffectEntry;
+
+extern EffectEntry D_L01_00394490[];
+extern void func_L01_003ECC18(Moby *, EffectEntry *);
+extern f32 func_004725D8(f32, f32);
+extern void func_004536B8(const f32 *, s32, u32, s32, f32, f32, f32);
+
+/* Draws three randomly sized effects at initialized records for this object. */
+void func_L01_003ECAA8(Moby *moby)
+{
+    EffectEntry *base = D_L01_00394490;
+    EffectState *position = &base->f30;
+    EffectEntry *entry;
+    s32 i;
+
+    entry = base;
+    i = 2;
+    do {
+        if (position->f5C == moby) {
+            func_L01_003ECC18(moby, entry);
+            if (position->f64 == 0) {
+                func_004536B8(position->f0, 0x31, 0x3F007F00U, 1,
+                              func_004725D8(0.125f, 0.25f) * 5.0f, 1.25f, 0.0f);
+                func_004536B8(position->f0, 0x31, 0x5F7F7F7FU, 1,
+                              func_004725D8(0.0625f, 0.125f) * 5.0f, 1.24f, 0.0f);
+                func_004536B8(position->f0, 0xB, 0x10003F00U, 1,
+                              func_004725D8(0.15f, 0.35f) * 5.0f, 1.23f, 0.0f);
+            }
+        }
+        position = (EffectState *)((u8 *)position + sizeof(EffectEntry));
+        i--;
+        entry++;
+    } while (i >= 0);
+}

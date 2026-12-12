@@ -2006,6 +2006,19 @@ level_13	D_L00_002449C0	00244E80
 level_14	D_L00_002449C0	00244D40
 level_15	D_L00_002449C0	00244D00
 level_41	D_L00_002449C0	00245780
+# Three effect entries per overlay. The preceding initializer takes the same array base.
+level_02	D_L01_00394490	00394BF0
+level_04	D_L01_00394490	00394E30
+level_05	D_L01_00394490	00391980
+level_06	D_L01_00394490	00394B30
+level_07	D_L01_00394490	00395670
+level_08	D_L01_00394490	00393F30
+level_10	D_L01_00394490	00393F70
+level_11	D_L01_00394490	00394B50
+level_13	D_L01_00394490	003916F0
+level_14	D_L01_00394490	00394450
+level_15	D_L01_00394490	00394890
+level_41	D_L01_00394490	00372AD0
 # Clock state shared with the initializer and update routines in net.text.
 main	D_001B23E8	001B2468
 # ButtonTag label in core.rdata.

@@ -1,32 +1,25 @@
-/* cflags: -mno-split-addresses */
-/* PAL SCES_532.85 near miss.
- * BYTES 80/428 (31 words differ). Vector lane extraction is restored. The loop entry, branches, register allocation and the list-address load remain different. Two calls and three data pairs resolve; the list pair addresses the right storage at shifted instructions.
- * Reproduce: python3 tools/check_func.py --version pal func_L15_004CDBF8
- * nonmatching/pal/l15_control_level/func_L15_004CDBF8.c --diff
- */
 #include "common.h"
 #include "vu0.h"
 
 extern f32 func_00454208(f32, f32);
 extern f32 func_00454410(f32, f32);
-extern s32 D_00222794;
-extern s32 D_002227E0;
-extern s16 *D_00288C20[];
+extern u8 *D_L15_00222794;
+extern s32 D_L15_002227E0;
+extern s16 *D_L15_00288C20[];
 
 /* Pick the active list entity nearest a right angle to the supplied heading. */
 u8 *func_L15_004CDBF8(s32 index, const vu0_q *pos, f32 angle)
 {
-    s16 *p = D_00288C20[index];
+    s16 *p = D_L15_00288C20[index];
     u8 *best = NULL;
     f32 bestDelta = 3.1415927410125732f;
-    s32 tag = index & 0xFF;
 
-    if (tag == 0xFF) return best;
-    if (D_002227E0 < index) return best;
-    if (p == NULL) return best;
+    if ((index & 0xFF) == 0xFF) goto done;
+    if (D_L15_002227E0 < index) goto done;
+    if (p == NULL) goto done;
     {
         do {
-            u8 *ent = (u8 *)((u32)D_00222794 + ((((u16)*p) & 0x7FFFU) << 8));
+            u8 *ent = (u8 *)((u32)D_L15_00222794 + ((((u16)*p) & 0x7FFFU) << 8));
             if (ent == NULL) {
                 break;
             }
@@ -48,10 +41,11 @@ u8 *func_L15_004CDBF8(s32 index, const vu0_q *pos, f32 angle)
                 }
             }
             ++p;
-            if (tag == 0xFF) break;
-            if (D_002227E0 < index) return best;
-            if (p == NULL) return best;
-        } while (p[-1] >= 0 || p == D_00288C20[index]);
+            if ((index & 0xFF) == 0xFF) break;
+            if (D_L15_002227E0 < index) goto done;
+            if (p == NULL) goto done;
+        } while (p[-1] >= 0 || p == D_L15_00288C20[index]);
     }
+done:
     return best;
 }
