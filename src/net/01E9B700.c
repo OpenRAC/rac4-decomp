@@ -11,7 +11,7 @@ typedef struct {
     s32 fC;
 } Type2;
 
-s32 func_01E9B700(u8 *arg0) {
+s32 func_01E9B700(u8 *arg0, u8 *first, u8 *second) {
     Type2 buf;
     s32 sz;
     if (--*(s32 *)(arg0 + 4) == 0) {

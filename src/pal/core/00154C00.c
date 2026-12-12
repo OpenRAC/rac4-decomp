@@ -1,0 +1,62 @@
+/* cflags: @ee296 -O2 -G0 */
+#include "common.h"
+
+typedef struct {
+    s16 words[5];
+} Info;
+
+typedef struct {
+    u8 pad00[6];
+    Info info;
+    u8 pad10[8];
+    s32 id;
+    s32 state;
+    u8 pad20[0xF0];
+} Entry;
+
+typedef struct {
+    u8 pad00[0x2C];
+    s32 lock;
+    u8 pad30[0x10];
+    s32 count;
+    u8 pad44[4];
+    s32 minimum;
+    u8 pad4C[0x3C];
+    Entry entries[4];
+} Table;
+
+extern Table D_1BCC28;
+extern s32 func_00126BE0(s32);
+extern void func_00126BC0(s32);
+
+/* Assign a free slot to the id and copy its ten-byte descriptor. */
+s32 func_00154C00(s32 id, Info *out)
+{
+    s32 i;
+    Entry *entry;
+
+    if (id < 0 || out == NULL)
+        return 0x80000004;
+    if (id < D_1BCC28.minimum)
+        D_1BCC28.minimum = id;
+    for (i = 0; i < D_1BCC28.count; i++) {
+        entry = &D_1BCC28.entries[i];
+        if (entry->state == 1) {
+            func_00126BE0(D_1BCC28.lock);
+            entry->state = 2;
+            entry->id = id;
+            func_00126BC0(D_1BCC28.lock);
+            *out = entry->info;
+            return 0;
+        }
+        if (entry->id == id) {
+            if (entry->state == 4)
+                return 0x80000005;
+            if (entry->state == 6)
+                return 0x80000006;
+            if (entry->state == 2)
+                return 0;
+        }
+    }
+    return 0x80000002;
+}

@@ -1,0 +1,46 @@
+/* cflags: -fno-gcse */
+#include "common.h"
+
+extern void func_L10_004DE870(u8 *);
+extern void func_00453D20(s16 *);
+extern s32 func_L01_00585BB0(u8 *);
+extern void func_00473A88(u8 *, u8, s32);
+extern const char *func_0045E850(s32);
+extern void func_L01_005D74F0(s32, s32, s32);
+
+// Advance a Torval moby: set up state 0, step states 1 and 2, then show the timer string.
+void func_L10_004DE7B0(u8 *moby) {
+    u8 *vars;
+    s32 state;
+    u8 *target;
+    s32 mode;
+
+    vars = *(u8 **)(moby + 0xAC);
+    if (moby[0x20] == 0) {
+        func_L10_004DE870(moby);
+    }
+    state = moby[0x20];
+    if (state != 2) {
+        if (state < 3) {
+            if (state == 1 && (moby[0xBE] & 4) != 0) {
+                target = moby;
+                mode = 2;
+                goto invoke;
+            }
+        }
+    } else {
+        func_00453D20((s16 *)(vars + 0x76));
+        if (func_L01_00585BB0(moby) != 0) {
+            target = moby;
+            mode = 3;
+            goto invoke;
+        }
+    }
+    goto show;
+invoke:
+    func_00473A88(target, mode, -1);
+show:
+    if (moby[0x20] >= 2) {
+        func_L01_005D74F0(0, (s32)func_0045E850(0x255D), *(s16 *)(vars + 0x76));
+    }
+}

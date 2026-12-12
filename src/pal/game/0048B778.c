@@ -23,7 +23,7 @@ extern BigC20C0 D_001C20C0;
 extern Row14C D_001CFB80[];
 extern Row14C D_001CFB84[];
 
-void func_0048B778(s32 a0, s32 idx, s32 type, s32 *out1, s32 *out2) {
+void func_0048B778(s32 a0, s32 idx, s32 type, s32 *out1, s32 *out2, s32 unused) {
     *out1 = 0;
     *out2 = 0;
     switch (type) {

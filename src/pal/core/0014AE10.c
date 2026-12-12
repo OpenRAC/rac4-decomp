@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Fills arg3/arg4 (at most arg6 entries) with arg0[i]/arg1[i], then products and differences of entries 1 and 2 apart; with 10 or more, keeps only entries whose arg3 is above 0.05. */
-void func_0014AE10(f32 *arg0, f32 *arg1, s32 arg2, f32 *arg3, f32 *arg4, s32 *arg5, s32 arg6) {
+void func_0014AE10(f32 *arg0, f32 *arg1, s32 arg2, f32 *arg3, f32 *arg4, s32 *arg5, s32 arg6, f32 unused) {
     s32 count = 0;
     s32 n;
     s32 i;

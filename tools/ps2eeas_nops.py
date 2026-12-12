@@ -350,19 +350,32 @@ def macro_access(lines, operands: str) -> bool:
     return sizes.get(sym, SMALL + 1) > SMALL
 
 
+def reorder_mode(line, reorder, stack):
+    """Track .set directives both when finding hazards and when writing nops."""
+    # abs_asm saves and restores the assembler mode. PAL L01_00598DF8
+    # has the usual mtc1 / nop / cvt.s.w immediately after its .set pop.
+    directive = line.split("#", 1)[0].split()
+    if directive == [".set", "push"]:
+        stack.append(reorder)
+    elif directive == [".set", "pop"] and stack:
+        return stack.pop()
+    elif directive in ([".set", "noreorder"], [".set", "reorder"]):
+        return directive[1] == "reorder"
+    return reorder
+
+
 def move_sites(lines, start, end):
     """Source lines that read the FP register a reorder-mode `mtc1`/`li.s`
     on the previous instruction line wrote; the nop goes before them. A
     macro access to a large global is not one (macro_access())."""
     sites, reorder, pending = [], True, None
+    modes = []
     for j in range(start, end):
         stripped = lines[j].strip()
-        if stripped in (".set\tnoreorder", ".set noreorder"):
-            reorder, pending = False, None
-            continue
-        if stripped in (".set\treorder", ".set reorder"):
-            reorder, pending = True, None
-            continue
+        if stripped.startswith(".set"):
+            reorder = reorder_mode(stripped, reorder, modes)
+            if stripped.split("#", 1)[0].split() in ([".set", "push"], [".set", "pop"]):
+                continue  # no instruction between the move and the read
         if not stripped or stripped.startswith("#"):
             continue
         if stripped.split() in ([".set", "noat"], [".set", "at"]):
@@ -479,7 +492,7 @@ def main() -> None:
                 loops += 1
         i = end + 1
 
-    out, reorder = [], True
+    out, reorder, modes = [], True, []
     for j, line in enumerate(lines):
         if j in inserts:
             nops = ["\tnop\n"] * inserts[j]
@@ -492,10 +505,8 @@ def main() -> None:
             # the branch and its delay slot exactly as they were.
             out += nops
         stripped = line.strip()
-        if stripped == ".set\tnoreorder" or stripped == ".set noreorder":
-            reorder = False
-        elif stripped == ".set\treorder" or stripped == ".set reorder":
-            reorder = True
+        if stripped.startswith(".set"):
+            reorder = reorder_mode(stripped, reorder, modes)
         if j in as_words:
             word = branch_as_word(line) if not reorder else None
             if word is None:

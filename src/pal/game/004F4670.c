@@ -12,7 +12,7 @@ extern void func_004492A8(s32);
 extern void func_004E88B8(s32, u64, u64);
 extern u64 func_004495D8(s32, s32);
 extern void func_0044A728(s32, s32, s32, s32, s32, s32, s32, s32, u64, u64);
-extern void func_0045F6A8(s32, s32, u64, f32, f32, f32, f32, f32);
+extern void func_0045F6A8(f32, f32, f32, f32, s32, s32, u64, f32);
 extern void func_004493D8(void);
 extern void func_0044A2A0(s32, s32, s32, s32);
 void func_004F4670(void)
@@ -28,7 +28,7 @@ void func_004F4670(void)
         func_004E88B8(0x47, 0x3004B, 0);
         func_0044A728(425, 250, 64, 64, 0, 0, 64, 64, 0x80808080UL, func_004495D8(3, 1));
         angle = (f32)(D_002212CC % period) * -6.2831854820251465f / (f32)period;
-        func_0045F6A8(64, 64, func_004495D8(4, 1), 7312.0f, 4512.0f, size, size, angle);
+        func_0045F6A8(7312.0f, 4512.0f, size, size, 64, 64, func_004495D8(4, 1), angle);
         func_004493D8();
         if ((u32)D_001719C8.screen - 15U <= 1U || D_001719C8.menu == 15)
             D_0022118C = 25;

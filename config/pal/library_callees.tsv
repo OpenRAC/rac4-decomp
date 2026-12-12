@@ -2,3 +2,15 @@
 # symbol	retail PAL address
 __muldi3	0x0012FE48
 __udivdi3	0x0012FEB0
+dpadd	0x00130DD0
+dpsub	0x00130E28
+dpmul	0x00130E90
+dpdiv	0x00131138
+dpcmp	0x001313B8
+fptoui	0x00131850
+# PAL newlib math wrapper matched in src/libm/wf_sqrt.c.
+sqrtf	0x00136C90
+fabsf	0x00135960
+__ieee754_sqrtf	0x001345D0
+__kernel_rem_pio2f	0x00134860
+scalbnf	0x00135AB8
