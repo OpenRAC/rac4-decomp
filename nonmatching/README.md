@@ -819,14 +819,12 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EF4E64`](pal/net/func_01EF4E64.c) | pal/net | 76 | BYTES 4/76 (2 words differ). Initializes the two dispatch pointers and state. The epilogue restores s0 and ra in the opposite order. |
 | [`func_01EF73F0__pal`](pal/net/func_01EF73F0.c) | pal/net | 156 | BYTES 10/156 (6 words differ). See the archived bounds and ABI notes. |
 | [`func_01F06034`](pal/net/func_01F06034.c) | pal/net | 192 | BYTES 50/192 (21 word differs). Compacts the list and clears the old count slot. The branch and loop scheduling differ. Improves the prior 74/192 result. |
-| [`func_L00_00596E68`](pal/shared/func_L00_00596E68.c) | pal/shared | 140 | BYTES 6/140 (2 words differ) Differing instruction offsets include 0x4C, 0x50. |
 | [`func_L00_0059B9C8`](pal/shared/func_L00_0059B9C8.c) | pal/shared | 76 | BYTES 22/76 (12 words differ) Differing instruction offsets include 0xC, 0x10, 0x14, 0x18 and later offsets. |
 | [`func_L00_005D4FA0`](pal/shared/func_L00_005D4FA0.c) | pal/shared | 280 | SIZE ours 264 / disc 280. The tag, float fields and reference agree. The loop memory schedule differs. |
 | [`func_L00_005D51C0`](pal/shared/func_L00_005D51C0.c) | pal/shared | 204 | SIZE ours 196 / disc 204. Sizes the output, clears the three regions and records the count. Call and prologue scheduling differ. |
 | [`func_L00_005D5CC0`](pal/shared/func_L00_005D5CC0.c) | pal/shared | 196 | BYTES 72/196 (23 words differ). Copies and resolves the payload. Address and loop scheduling differ. |
 | [`func_L00_005D5ED8`](pal/shared/func_L00_005D5ED8.c) | pal/shared | 220 | BYTES 33/220 (11 words differ). Copies 0x90 bytes with a source stride of 0x80. Saved registers and loop differ. |
 | [`func_L00_005D5FB8`](pal/shared/func_L00_005D5FB8.c) | pal/shared | 200 | SIZE ours 192 / disc 200. Representative of three 0x80-stride loaders. Stack frame and address scheduling differ. |
-| [`func_L00_00673D78`](pal/shared/func_L00_00673D78.c) | pal/shared | 108 | BYTES 2/108 (2 words differ) in all 14 PAL placements. The upper object-table address uses another temporary. |
 | [`func_L00_00698B38`](pal/shared/func_L00_00698B38.c) | pal/shared | 88 | SIZE ours 72 / disc 88. Tests all three lanes below the bound. The vector spills to the stack. |
 | [`func_L00_00698B90`](pal/shared/func_L00_00698B90.c) | pal/shared | 92 | SIZE ours 80 / disc 92. Tests any lane below the bound. The vector spills to the stack. |
 | [`func_L00_00698BF0`](pal/shared/func_L00_00698BF0.c) | pal/shared | 88 | SIZE ours 72 / disc 88. Tests all three lanes above the bound. The vector spills to the stack. |
@@ -839,17 +837,12 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_006ADA10`](pal/shared/func_L00_006ADA10.c) | pal/shared | 272 | BYTES 13/272 (9 words differ). Allocates and initializes a list node. Owner and live head registers are exchanged. |
 | [`func_L00_006EE588`](pal/shared/func_L00_006EE588.c) | pal/shared | 188 | SIZE ours 176 / disc 188. Three scalar loads replace the packed load and unpacking. The argument and flag schedule also differs. |
 | [`func_L00_006EFD70`](pal/shared/func_L00_006EFD70.c) | pal/shared | 116 | BYTES 20/116 (10 words differ). Global load, mask registers and entry saves differ. Call sites and length handling agree. |
-| [`func_L00_006F0BE0`](pal/shared/func_L00_006F0BE0.c) | pal/shared | 200 | BYTES 15/200 (15 words differ). Register allocation on the zero paths and the common return target differ. |
 | [`func_L00_006F22C8`](pal/shared/func_L00_006F22C8.c) | pal/shared | 52 | BYTES 3/52 (3 words differ). Candidate and retail both contain the two returns. Registers for the mask loads and AND differ. |
 | [`func_L00_006F2F98`](pal/shared/func_L00_006F2F98.c) | pal/shared | 488 | SIZE ours 448 / disc 488. Packs the angle triplet and conditional coordinates. Packed extraction, scratch stores and scheduling differ. |
 | [`func_L00_006F6C90`](pal/shared/func_L00_006F6C90.c) | pal/shared | 268 | BYTES 28/268 (11 words differ). Scheduling of the temporary position and two dispatch calls differs. |
-| [`func_L01_0044AD68`](pal/shared/func_L01_0044AD68.c) | pal/shared | 156 | BYTES 2/156. The height loads at +0x2C and +0x38 use exchanged FPU registers. |
-| [`func_L01_0044AE08`](pal/shared/func_L01_0044AE08.c) | pal/shared | 156 | BYTES 2/156. The height loads at +0x2C and +0x38 use exchanged FPU registers. |
-| [`func_L01_0044AEA8`](pal/shared/func_L01_0044AEA8.c) | pal/shared | 168 | BYTES 28/168 (7 words differ) Differing instruction offsets include 0x38, 0x3C, 0x40, 0x44 and later offsets. |
 | [`func_L01_0045D658`](pal/shared/func_L01_0045D658.c) | pal/shared | 220 | SIZE ours 216 / disc 220. Packed coordinates spill to the stack instead of using prot3w and mtc1. |
 | [`func_L01_0049C140`](pal/shared/func_L01_0049C140.c) | pal/shared | 208 | BYTES 13/208 (6 words differ) Differing instruction offsets include 0x64, 0x6C, 0x84, 0x88 and later offsets. |
 | [`func_L01_004A9670`](pal/shared/func_L01_004A9670.c) | pal/shared | 368 | BYTES 121/368 (36 words differ) Differing instruction offsets include 0xA0, 0xA4, 0xA8, 0xAC and later offsets. |
-| [`func_L01_0056E308`](pal/shared/func_L01_0056E308.c) | pal/shared | 84 | BYTES 8/84 (4 words differ). The final two flag-byte loads use a different register and the compiler emits a conditional move. |
 | [`func_L04_004A0D98`](pal/shared/func_L04_004A0D98.c) | pal/shared | 20 | BYTES 9/20 (3 words differ) Differing instruction offsets include 0x0, 0x4, 0x8. |
 | [`func_L05_003E2578`](pal/shared/func_L05_003E2578.c) | pal/shared | 88 | BYTES 12/88 (8 words differ) Differing instruction offsets include 0xC, 0x10, 0x14, 0x18 and later offsets. |
 | [`func_L05_00466380`](pal/shared/func_L05_00466380.c) | pal/shared | 20 | BYTES 9/20 (3 words differ) Differing instruction offsets include 0x0, 0x4, 0x8. |
@@ -1019,7 +1012,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_00483408`](pal/shared/func_L01_00483408.c) | pal/shared | 224 | BYTES 25/224 (18 words differ). obj and state get s0/s1 the other way round (with the saves), and the &D_00222C28 address in a0 is loaded before the f13 load of state->f6C ahead of the func_004535C0 call. |
 | [`func_L01_004850D8`](pal/shared/func_L01_004850D8.c) | pal/shared | 424 | MATCH: exact, but only with the func_L00_005A81B0 parameters reordered (f32 third): same registers, but its five src/pal declarations put the f32 last. |
 | [`func_L01_004971C0`](pal/shared/func_L01_004971C0.c) | pal/shared | 132 | BYTES 5/132 (2 words differ): before the second call retail issues lui $a1 before lwc1 $f12. sched2 breaks the tie the other way because the epilogue ld $s1 also depends on the load. |
-| [`func_L01_004C5600`](pal/shared/func_L01_004C5600.c) | pal/shared | 340 | MATCH, but only by reusing the local r for the +0x60 test (`r = vars->f60; if (r != 0)`). Testing `vars->f60` directly loads it into $v0 instead of $v1 (2 words differ). |
 | [`func_L01_00575248`](pal/shared/func_L01_00575248.c) | pal/shared | 596 | BYTES 16/596 (8 words differ), same size. The two add.s for the column bounds are swapped, and GCC folds +0x2E into the D_24F120 base where retail keeps the base and uses lhu/sh 0x2E(v0), which also reorders the loop setup. |
 | [`func_L01_00576998`](pal/shared/func_L01_00576998.c) | pal/shared | 600 | MATCH. Exact, but only with func_L01_00573B60 declared (void *, void *, s32, f32, f32, s32); src/overlays/shared/L01_00573B60.c puts the last s32 before the floats (same EABI registers). With that order, BYTES 38/600 (12 words differ). |
 | [`func_003FE9E8`](pal/game/func_003FE9E8.c) | pal/game | 276 | SIZE ours 280 / disc 276. The draft records the verified bindings, remaining control-flow differences and input-domain limits. |
