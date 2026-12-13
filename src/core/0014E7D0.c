@@ -29,7 +29,7 @@ typedef struct Type3 {
     f32 f14;
 } Type3;
 
-extern s32 D_0016F7D0[];
+extern s32 D_0016F750[];
 
 extern void func_0014AC78(f32 *arg0, f32 *arg1, f32 *spec, f32 *levels, f32 *places, s32 *count, s32 capacity);
 extern void func_0014A8C8(f32 *arg0, f32 *arg1, f32 *arg2, s32 arg3, f32 *arg4, s32 arg5, f32 arg6);
@@ -66,7 +66,7 @@ void func_0014E7D0(void *arg0, f32 *arg1, f32 *arg2, Type3 *arg3, Type1 *arg4, s
     s32 k;
     f32 *pitch;
 
-    s32 reduced = D_0016F7D0[0] > 0;
+    s32 reduced = D_0016F750[0] > 0;
     n = reduced ? 28 : 100;
     x = xbuf;
     y = ybuf;

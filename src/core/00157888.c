@@ -12,14 +12,14 @@ typedef struct {
     Record records[100];
 } Table;
 
-extern Table *D_0021DDF8;
+extern Table *D_0021DD70;
 extern u8 D_01F38000[];
 extern s32 func_00157738(u8 *, u32);
 
 /* Visit records selected by the next channel and count calls. */
 s32 func_00157888(s32 channel)
 {
-    Table *table = D_0021DDF8;
+    Table *table = D_0021DD70;
     s32 count = 0;
 
     if (table != NULL && table->active) {
@@ -34,7 +34,7 @@ s32 func_00157888(s32 channel)
         bit = 1U << (channel & 31);
         for (i = 0; i < 100 && table->records[i].offset; i++) {
             if (table->records[i].mask[word] & bit) {
-                func_00157738((u8 *)(table->records[i].offset + (u32)D_0021DDF8), (u32)D_01F38000);
+                func_00157738((u8 *)(table->records[i].offset + (u32)D_0021DD70), (u32)D_01F38000);
                 count++;
             }
         }

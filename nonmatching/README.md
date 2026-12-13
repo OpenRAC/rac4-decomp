@@ -96,7 +96,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EC77C0`](net/func_01EC77C0.c) | net | 184 | BYTES 9/184 |
 | [`func_004B1F38`](game/func_004B1F38.c) | game | 512 | BYTES 25/508 |
 | [`func_L00_00528178`](l00_multiplayer_menu/func_L00_00528178.c) | l00_multiplayer_menu | 464 | BYTES 23/464 |
-| [`func_00137058`](core/func_00137058.c) | core | 160 | BYTES 8/160 |
 | [`func_0047EB98`](game/func_0047EB98.c) | game | 24 | BYTES 1/20 - the OR operand order (regmove tie); delay slot fixed by -fno-delayed-branch |
 | [`func_004DC200`](game/func_004DC200.c) | game | 200 | BYTES 10/200 |
 | [`func_00548280`](game/func_00548280.c) | game | 280 | BYTES 15/276 |
@@ -270,7 +269,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_0013EEB0`](core/func_0013EEB0.c) | core | 140 | SIZE ours 132 / disc 140 |
 | [`func_0013EF40`](core/func_0013EF40.c) | core | 148 | SIZE ours 144 / disc 148 |
 | [`func_0014A0B8`](core/func_0014A0B8.c) | core | 108 | not recorded |
-| [`func_00154F70`](core/func_00154F70.c) | core | 200 | SIZE ours 204 / retail 200 |
 | [`func_001550F8`](core/func_001550F8.c) | core | 360 | SIZE ours 372 / retail 360 |
 | [`func_001559E0`](core/func_001559E0.c) | core | 36 | SIZE 60/36 (tail-call form; tools/try_func.py func_001559E0 build/try/func_001559E0/p1.c --diff) |
 | [`func_00155A98`](core/func_00155A98.c) | core | 72 | not recorded |
@@ -289,7 +287,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_00161AE8`](core/func_00161AE8.c) | core | 180 | not recorded |
 | [`func_00161C70`](core/func_00161C70.c) | core | 128 | not recorded |
 | [`func_00162DC0`](core/func_00162DC0.c) | core | 732 | not recorded |
-| [`func_00163300`](core/func_00163300.c) | core | 108 | not recorded |
 | [`func_00427278`](game/func_00427278.c) | game | 0 | not recorded |
 | [`func_00437CA8`](game/func_00437CA8.c) | game | 0 | not recorded |
 | [`func_004394A8`](game/func_004394A8.c) | game | 0 | not recorded |

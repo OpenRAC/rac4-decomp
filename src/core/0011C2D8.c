@@ -37,7 +37,7 @@ typedef struct {
     u8 *data;
 } FILE_;
 
-extern s32 D_00163EF4__pal[];
+extern s32 D_00163E74[];
 
 extern s32 func_0011D3E8(s32, s32 (*)(void *));
 extern void func_0011C6C0(u8 *);
@@ -51,12 +51,12 @@ s32 func_0011C2D8(void *arg0) {
     s32 t;
 
     if (fp == NULL) {
-        return func_0011D3E8(D_00163EF4__pal[0], func_0011C2D8);
+        return func_0011D3E8(D_00163E74[0], func_0011C2D8);
     }
     /* newlib's CHECK_INIT macro, written out. */
     do {
         if (fp->data == 0) {
-            fp->data = (u8 *)D_00163EF4__pal[0];
+            fp->data = (u8 *)D_00163E74[0];
         }
         if (*(s32 *)(fp->data + 0x38) == 0) {
             func_0011C6C0(fp->data);

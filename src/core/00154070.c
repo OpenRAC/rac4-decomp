@@ -60,10 +60,10 @@ typedef struct {
     u8 padC[0x14];
 } Semaphore;
 
-extern Thread D_001B9580;
-extern u8 D_001B98C0[];
-extern u8 D_002259FF[];
-extern char D_001A4528[];
+extern Thread D_001B9500;
+extern u8 D_001B9840[];
+extern u8 D_0022597F[];
+extern char D_001A44A8[];
 extern void func_00153C30(void *);
 extern s32 func_00126A90(void);
 extern s32 func_00126BA0(Semaphore *);
@@ -80,19 +80,19 @@ void func_00154070(s32 priority)
     s32 id;
     s32 old;
 
-    D_001B9580.entry = func_00153C30;
-    D_001B9580.priority = priority;
-    D_001B9580.stackSize = 0x1800;
-    D_001B9580.stack = D_001B98C0;
-    D_001B9580.gp = D_002259FF;
+    D_001B9500.entry = func_00153C30;
+    D_001B9500.priority = priority;
+    D_001B9500.stackSize = 0x1800;
+    D_001B9500.stack = D_001B9840;
+    D_001B9500.gp = D_0022597F;
     sem.maximum = 1;
     sem.initial = 0;
     D_1BCC28.ready = func_00126BA0(&sem);
     if (D_1BCC28.ready == -1) {
-        func_0011D5D8(D_001A4528);
+        func_0011D5D8(D_001A44A8);
         for (;;) {}
     }
-    id = func_001269A0(&D_001B9580);
+    id = func_001269A0(&D_001B9500);
     D_1BCC28.thread = id;
     if (id > 0)
         func_00127AD0(id, NULL);

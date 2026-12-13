@@ -23,16 +23,16 @@ typedef struct State1 {
     f32 f170[2];
 } State1;
 
-extern PointTable D_001A2AC0;
-extern PointTable D_001A2F10;
-extern PointTable D_001A3268;
-extern PointTable D_001A3540;
-extern PointTable D_001A37D0;
-extern f32 D_001A2450[];
-extern f32 D_001A2480[];
-extern f32 *D_0016F8E8[];
-extern f32 *D_0016F900[];
-extern PointTable *D_0016F918[];
+extern PointTable D_001A2A40;
+extern PointTable D_001A2E90;
+extern PointTable D_001A31E8;
+extern PointTable D_001A34C0;
+extern PointTable D_001A3750;
+extern f32 D_001A23D0[];
+extern f32 D_001A2400[];
+extern f32 *D_0016F868[];
+extern f32 *D_0016F880[];
+extern PointTable *D_0016F898[];
 
 void func_0014FB70(PointTable **tabs, s32 n, s32 *idx, Vec2f *out);
 
@@ -58,17 +58,17 @@ void func_0014F900(f32 sel, s32 *idx, f32 *out, s32 count, State1 *st)
     vals = st->f140;
     acc = st->f170;
     if (sel > 0.8f) {
-        bias = D_001A2450;
-        mats = D_0016F8E8;
-        tabs[0] = &D_001A2AC0;
+        bias = D_001A23D0;
+        mats = D_0016F868;
+        tabs[0] = &D_001A2A40;
     } else {
-        bias = D_001A2480;
-        mats = D_0016F900;
-        tabs[0] = &D_001A2F10;
+        bias = D_001A2400;
+        mats = D_0016F880;
+        tabs[0] = &D_001A2E90;
     }
-    tabs[1] = &D_001A3268;
-    tabs[2] = &D_001A3540;
-    tabs[3] = &D_001A37D0;
+    tabs[1] = &D_001A31E8;
+    tabs[2] = &D_001A34C0;
+    tabs[3] = &D_001A3750;
     offset = 0;
     i = 0;
     pos = &offset;
@@ -76,7 +76,7 @@ void func_0014F900(f32 sel, s32 *idx, f32 *out, s32 count, State1 *st)
         if (i < 4) {
             func_0014FB70(tabs, i, &idx[offset], (Vec2f *)&vals[offset]);
         } else {
-            src = &D_0016F918[i - 4]->f4[idx[offset]];
+            src = &D_0016F898[i - 4]->f4[idx[offset]];
             vals[offset] = src->x;
             vals[offset + 1] = src->y;
         }

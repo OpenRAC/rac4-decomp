@@ -1,7 +1,7 @@
 /* cflags: -G0 -fno-opt-stack */
 #include "common.h"
 
-extern f32 *D_0016F89C;
+extern f32 *D_0016F81C;
 extern void func_00147D88(f32 *arg0, s32 arg1, s32 *arg2, f32 *arg3);
 extern f32 func_00147DE0(f32 value);
 
@@ -34,7 +34,7 @@ void func_00147E48(f32 *arg0, f32 *arg1, f32 arg2)
     sq = arg1[0] * arg1[0] + 1.0f;
     lin = arg1[0] * -2.0f;
     for (i = 0, j = 0; i < 5; j += 32, i++) {
-        env[i] = base - func_00147DE0(sq + lin * D_0016F89C[j]) * 0.5f;
+        env[i] = base - func_00147DE0(sq + lin * D_0016F81C[j]) * 0.5f;
     }
     for (k = 1; k < 0x40; k++) {
         fraction = (k & 15) * 0.0625f;

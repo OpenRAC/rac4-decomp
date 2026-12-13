@@ -1,7 +1,7 @@
 /* cflags: -fno-opt-stack @divpad */
 #include "common.h"
 
-extern s32 D_0016F7D0[];
+extern s32 D_0016F750[];
 extern void func_00147D88(f32 *, s32, s32 *, f32 *);
 extern void func_00147D50(f32 *, s32, f32, f32 *);
 extern void func_0014C750(f32 *, s32, f32, f32 *);
@@ -52,11 +52,11 @@ void func_0014C810(s32 *state, f32 *spec, f32 *pitch, f32 *level, f32 *values, f
             scale = 1.0f;
         else
             scale = 1.0f / peak;
-        if (D_0016F7D0[0] > 0)
+        if (D_0016F750[0] > 0)
             func_00147D50(values, n, scale, values);
         else
             func_0014C750(values, n, scale, values);
-        if (D_0016F7D0[0] > 0)
+        if (D_0016F750[0] > 0)
             func_00147D50(spec, width, scale, normalized);
         else
             func_0014C750(spec, width, scale, normalized);
