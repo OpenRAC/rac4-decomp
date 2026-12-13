@@ -5,7 +5,7 @@
 extern s32 func_L00_007697C0(s32 identifier);
 
 /* Pick a menu mode from the profile word at +0x3C and store it on the context. */
-s32 func_L00_0072AC80(void) {
+s32 func_L00_0072AC80(void *menu) {
     s32 *profile = *(s32 **)((u8 *)D_002234A4 + 0x3C);
 
     if (*profile == -1) {
