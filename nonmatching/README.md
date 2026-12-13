@@ -1154,3 +1154,18 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_0043AE18`](pal/game/func_0043AE18.c) | pal/game | 180 | BYTES 4/180 (2 words differ). Review instruction order. |
 | [`func_L01_004FA370`](pal/shared/func_L01_004FA370.c) | pal/shared | 128 | BYTES 11/128 (5 words differ). Review register allocation. |
 | [`func_L01_0055D0F8`](pal/shared/func_L01_0055D0F8.c) | pal/shared | 208 | BYTES 29/208 (18 words differ). Review register allocation. |
+| [`func_0046CAB8`](pal/game/func_0046CAB8.c) | pal/game | 56 | SIZE ours 68 / disc 56. BYTES 12/68 including the unmatched tail. Review the function boundary. |
+| [`func_0012FEA8`](pal/core/func_0012FEA8.c) | pal/core | 8 | BYTES 0/8 after relocation masking. Link unverified. The tail jump points to 0x0021DB1C in core.bss. Its runtime binding is unknown. The callee name and prototype are provisional. |
+| [`func_L01_005C6B78`](pal/shared/func_L01_005C6B78.c) | pal/shared | 388 | BYTES 65/388 (31 words differ). Review register allocation. |
+| [`func_L05_004F5928`](pal/l05_dark_cathedral/func_L05_004F5928.c) | pal/l05_dark_cathedral | 124 | BYTES 14/124 (4 words differ). Review instruction order. |
+| [`func_L01_004A72C0`](pal/shared/func_L01_004A72C0.c) | pal/shared | 464 | BYTES 74/464 (34 words differ). Review register allocation. |
+| [`func_L41_00449918`](pal/l41_battledome_tower/func_L41_00449918.c) | pal/l41_battledome_tower | 480 | BYTES 95/480 (35 words differ). Review instruction order. |
+| [`func_L00_00520DE8`](pal/l00_multiplayer_menu/func_L00_00520DE8.c) | pal/l00_multiplayer_menu | 236 | BYTES 4/236 (2 words differ). Review the function boundary. |
+| [`func_01EA21A0`](pal/net/func_01EA21A0.c) | pal/net | 516 | BYTES 40/516 (16 words differ). Review instruction order. |
+| [`func_0015B858`](pal/core/func_0015B858.c) | pal/core | 276 | BYTES 32/276 (25 words differ). Review compiler profile and instruction selection. |
+| [`func_L01_00513AD8`](pal/l01_dreadzone_station/func_L01_00513AD8.c) | pal/l01_dreadzone_station | 664 | BYTES 2/664 (2 words differ). Review register allocation. |
+| [`func_00151D80`](pal/core/func_00151D80.c) | pal/core | 356 | BYTES 38/356 (12 words differ). Review instruction order. |
+| [`func_01EC29E8`](pal/net/func_01EC29E8.c) | pal/net | 472 | BYTES 29/472 (9 words differ). Review instruction order. |
+| [`func_00490EB8`](pal/game/func_00490EB8.c) | pal/game | 1188 | BYTES 0/1188 after relocation masking. Link unverified. All 79 jump table entries match main .data at 0x003D1060. Four calls land eight bytes inside the catalogue entries at 0x0013BD48 and 0x0013BC28. Resolve both function boundaries before promotion. |
+| [`func_L01_00477F60`](pal/shared/func_L01_00477F60.c) | pal/shared | 720 | BYTES 97/720 (31 words differ). Review instruction order. |
+| [`func_0045D968`](pal/game/func_0045D968.c) | pal/game | 1620 | SIZE ours 1616 / disc 1620. BYTES 221/1620 including the unmatched tail. Review instruction order. |
