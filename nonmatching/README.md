@@ -1169,3 +1169,22 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_00490EB8`](pal/game/func_00490EB8.c) | pal/game | 1188 | BYTES 0/1188 after relocation masking. Link unverified. All 79 jump table entries match main .data at 0x003D1060. Four calls land eight bytes inside the catalogue entries at 0x0013BD48 and 0x0013BC28. Resolve both function boundaries before promotion. |
 | [`func_L01_00477F60`](pal/shared/func_L01_00477F60.c) | pal/shared | 720 | BYTES 97/720 (31 words differ). Review instruction order. |
 | [`func_0045D968`](pal/game/func_0045D968.c) | pal/game | 1620 | SIZE ours 1616 / disc 1620. BYTES 221/1620 including the unmatched tail. Review instruction order. |
+| [`func_L01_004D7930`](pal/shared/func_L01_004D7930.c) | pal/shared | 108 | BYTES 4/108 (4 words differ). Review register allocation. |
+| [`func_L01_0048CE50`](pal/shared/func_L01_0048CE50.c) | pal/shared | 148 | BYTES 14/148 (5 words differ). Review the remaining code generation differences. |
+| [`func_00494418`](pal/game/func_00494418.c) | pal/game | 492 | BYTES 82/492 (43 words differ). Review frame layout and saved registers. |
+| [`func_L08_004D2168`](pal/l08_mining_facility/func_L08_004D2168.c) | pal/l08_mining_facility | 212 | BYTES 27/212 (21 words differ). Review register allocation. |
+| [`func_L01_004130E0`](pal/shared/func_L01_004130E0.c) | pal/shared | 248 | BYTES 3/248 (3 words differ). Review register allocation. |
+| [`func_L05_004E0DD0`](pal/shared/func_L05_004E0DD0.c) | pal/shared | 372 | BYTES 68/372 (23 words differ). Review the remaining code generation differences. |
+| [`func_L01_004C7E68`](pal/shared/func_L01_004C7E68.c) | pal/shared | 180 | BYTES 14/180 (7 words differ). Review register allocation. |
+| [`func_01EA7F50`](pal/net/func_01EA7F50.c) | pal/net | 424 | BYTES 2/424 (2 words differ). Review register allocation. |
+| [`func_L08_004A1670`](pal/l08_mining_facility/func_L08_004A1670.c) | pal/l08_mining_facility | 236 | BYTES 34/236 (10 words differ). Review instruction order. |
+| [`func_L00_00756128`](pal/l00_multiplayer_menu/func_L00_00756128.c) | pal/l00_multiplayer_menu | 516 | BYTES 22/516 (12 words differ). Review the control flow and delay slots. |
+| [`func_0043E538`](pal/game/func_0043E538.c) | pal/game | 540 | BYTES 87/540 (35 words differ). Review instruction order. |
+| [`func_L00_0060D310`](pal/shared/func_L00_0060D310.c) | pal/shared | 308 | BYTES 3/308 (3 words differ). Review register allocation. |
+| [`func_L01_00452E98`](pal/shared/func_L01_00452E98.c) | pal/shared | 332 | BYTES 45/332 (13 words differ). Review instruction order. |
+| [`func_L01_0042B1F8`](pal/shared/func_L01_0042B1F8.c) | pal/shared | 744 | BYTES 8/744 (6 words differ). Review register allocation. |
+| [`func_004F5C08`](pal/game/func_004F5C08.c) | pal/game | 412 | BYTES 49/412 (24 words differ). Review instruction order. |
+| [`func_L00_00591E30`](pal/shared/func_L00_00591E30.c) | pal/shared | 456 | BYTES 31/456 (11 words differ). Review instruction order. |
+| [`func_01EAB878`](pal/net/func_01EAB878.c) | pal/net | 492 | BYTES 1/492 (1 words differ). Review instruction order. |
+| [`func_01EEE654`](pal/net/func_01EEE654.c) | pal/net | 1592 | BYTES 85/1592 (42 words differ). Review instruction order. |
+| [`func_00157B30`](pal/core/func_00157B30.c) | pal/core | 292 | BYTES 0/292 after relocation masking. Interface or input assumptions under review. The exact C expects exactly 16 uppercase hexadecimal digits. The caller at 0x00157CC8 passes the text following an option prefix. Its length is not established by that call. |
