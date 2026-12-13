@@ -1144,3 +1144,13 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EFEBA8__pal`](pal/net/func_01EFEBA8.c) | pal/net | 412 | BYTES 1/412 (1 words differ). Review instruction order. |
 | [`func_01EECD38__pal`](pal/net/func_01EECD38.c) | pal/net | 468 | BYTES 56/468 (27 words differ). Review register allocation. |
 | [`func_01ECC498__pal`](pal/net/func_01ECC498.c) | pal/net | 840 | BYTES 2/840 (2 words differ). Review the data layout. |
+| [`func_L01_0045C348`](pal/shared/func_L01_0045C348.c) | pal/shared | 100 | BYTES 7/100 (5 words differ). Review register allocation. |
+| [`func_0046C7A8`](pal/game/func_0046C7A8.c) | pal/game | 104 | BYTES 7/104 (6 words differ). Review register allocation. |
+| [`func_00127600`](pal/core/func_00127600.c) | pal/core | 104 | BYTES 0/104 after relocation masking. COP0 inline assembly outside the matching policy. Matches at link with a shared inline COP0 read and sync barrier. Kept out of src until a permitted implementation is available. |
+| [`func_001276D0`](pal/core/func_001276D0.c) | pal/core | 104 | BYTES 0/104 after relocation masking. COP0 inline assembly outside the matching policy. Matches at link with a shared inline COP0 read and sync barrier. Kept out of src until a permitted implementation is available. |
+| [`func_00127738`](pal/core/func_00127738.c) | pal/core | 104 | BYTES 0/104 after relocation masking. COP0 inline assembly outside the matching policy. Matches at link with a shared inline COP0 read and sync barrier. Kept out of src until a permitted implementation is available. |
+| [`func_0046CE70`](pal/game/func_0046CE70.c) | pal/game | 252 | BYTES 31/252 (20 words differ). Review the data layout. |
+| [`func_00127568`](pal/core/func_00127568.c) | pal/core | 124 | BYTES 0/124 after relocation masking. COP0 inline assembly outside the matching policy. Matches at link with a shared inline COP0 read. Kept out of src until a permitted implementation is available. |
+| [`func_0043AE18`](pal/game/func_0043AE18.c) | pal/game | 180 | BYTES 4/180 (2 words differ). Review instruction order. |
+| [`func_L01_004FA370`](pal/shared/func_L01_004FA370.c) | pal/shared | 128 | BYTES 11/128 (5 words differ). Review register allocation. |
+| [`func_L01_0055D0F8`](pal/shared/func_L01_0055D0F8.c) | pal/shared | 208 | BYTES 29/208 (18 words differ). Review register allocation. |
