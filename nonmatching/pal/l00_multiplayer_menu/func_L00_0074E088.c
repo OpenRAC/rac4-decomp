@@ -1,77 +1,51 @@
-/* cflags: -fno-strength-reduce */
-/* PAL SCES_532.85 near draft.
- * SIZE ours 340 / disc 336.
- * The clamp restores the retail copy/movz sequence and register choice. The loop retains an
- * extra test and different cursor lifetimes. Requires an initialized menu with the advertised
- * row bounds. PAL forwards a float to the widget provider while its canonical C declaration
- * still omits it.
- * Relocation bindings and private interfaces still require independent verification.
- * Reproduce: python3 tools/check_func.py --version pal func_L00_0074E088 nonmatching/pal/l00_multiplayer_menu/func_L00_0074E088.c --diff
+/* PAL SCES_532.85 near miss. BYTES 4/336 (2 words differ).
+ * First differing words at +0x114, +0x11C.
+ * Review instruction order.
+ * Reproduce with python3 tools/check_func.py --version pal func_L00_0074E088 nonmatching/pal/l00_multiplayer_menu/func_L00_0074E088.c --diff
  */
-#include "pal/multiplayer_menu_items.h"
-
-extern void func_L00_00764E68(s32, s32, s32, PalMenuItem *, f32);
-
+#include "common.h"
+typedef struct Row Row;
 typedef struct {
-    PalMenuItemMethods base;
-    void (*f24)(PalMenuItem *, s32, s32);
-} RowMethods;
-
+    u8 pad[36];
+    void (*set)(Row *, s32, s32);
+} Methods;
+struct Row {
+    u8 pad[88];
+    Methods *vt;
+};
 typedef struct {
-    PalMultiplayerMenu base;
-    u8 pad244[0x1C];
-    s32 words[0x100];
-    s32 count;
-    s32 start;
-    s32 selection;
+    u8 pad[0xb0];
+    Row *rows[100];
+    s32 flags;
+    u8 gap[28];
+    char *items[256];
+    s32 count, top, selected;
 } Menu;
-// Clamp the visible row and refresh six menu slots from the list at +0x260.
-void func_L00_0074E088(Menu *menu, s32 arg1) {
-    s32 count;
-    s32 last;
-    s32 v;
-    s32 i;
-    PalMenuItem **widgets;
-    s32 *words;
-
-    count = menu->count;
-    last = count - 1;
-    v = (arg1 <= last) ? arg1 : last;
-    if (!(-1 < v)) {
-        v = 0;
+extern void func_L00_00769E78(char *, s32, s32, Row *, f32);
+extern void func_L00_0071F750(Menu *, s32, s32);
+void func_L00_0074E088(Menu *m, s32 selection) {
+    s32 i, n;
+    s32 limit = m->count - 1;
+    n = selection <= limit ? selection : limit;
+    if (n < 0)
+        n = 0;
+    m->top = m->selected = n;
+    if (m->top + 5 >= m->count) {
+        s32 top = m->count - 6;
+        if (top > limit)
+            top = limit;
+        if (top < 0)
+            top = 0;
+        m->top = top;
     }
-    menu->selection = v;
-    menu->start = v;
-    if (!(v + 5 < count)) {
-        s32 w;
-
-        w = count - 6;
-        if (last < w) {
-            w = last;
-        }
-        if (!(-1 < w)) {
-            w = 0;
-        }
-        menu->start = w;
-    }
-    widgets = menu->base.fB0;
-    words = menu->words;
-    i = 0;
-    do {
-        s32 base;
-        s32 idx;
-
-        base = menu->start;
-        idx = i + base;
-        if (idx < menu->count) {
-            PalMenuItem **slot = &widgets[i + 1];
-            func_L00_00764E68(words[idx], 0, menu->base.f240 | 0x14, *slot, 1.0f);
-            ((RowMethods *)(*slot)->f58)->f24(*slot, 4, 0);
-            ++i;
+    for (i = 0; i < 6; i++) {
+        s32 idx = i + m->top;
+        if (idx < m->count) {
+            func_L00_00769E78(m->items[idx], 0, m->flags | 0x14, m->rows[i + 1], 1.0f);
+            m->rows[i + 1]->vt->set(m->rows[i + 1], 4, 0);
         } else {
-            ++i;
-            ((RowMethods *)widgets[i]->f58)->f24(widgets[i], 1, 0);
+            m->rows[i + 1]->vt->set(m->rows[i + 1], 1, 0);
         }
-    } while (i < 6);
-    func_L00_0071F750(&menu->base, menu->selection - menu->start + 1, 0);
+    }
+    func_L00_0071F750(m, m->selected - m->top + 1, 0);
 }
