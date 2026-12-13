@@ -29,3 +29,4 @@ ASM_FUNC(func_001268A0, EE_SYSCALL(17));
 ASM_FUNC(func_001268B0, EE_SYSCALL(18));
 /* A second entry point uses the same selector. */
 ASM_FUNC(func_001268C0, EE_SYSCALL(18));
+ASM_FUNC(func_001268D0, EE_SYSCALL(19));
