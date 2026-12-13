@@ -77,6 +77,10 @@ job_progress() {
 
 # --- build ---
 
+# The build step's Debian packages and Python requirements (lib.sh, setup_debian).
+debian_packages=(ca-certificates curl git make patch xz-utils gcc g++ python3 python3-venv python3-dev wine)
+debian_requirements=requirements.txt
+
 # SN ProDG's mirrors (docs/build/toolchain.md), at fixed commits.
 sn_301_url=https://github.com/AngheloAlf/SN-Systems-ProDG_for_PS2_3.01
 sn_301_commit=d74f6fe08d24e7cf0df48cb570d85ad04db167c5
@@ -161,8 +165,8 @@ job_build() {
     cp baserom/us/SCUS_974.65 baserom/SCUS_974.65
     say "Tools"
     bootstrap_download_tools
-    # The image's Python already has requirements.txt: the scripts use it as their venv.
-    [ -e venv ] || ln -s /opt/venv venv
+    # setup_debian's environment has requirements.txt: the scripts use it as their venv.
+    [ -e venv ] || ln -s "$VIRTUAL_ENV" venv
     sn_mirror sn-prodg-3.01 "$sn_301_url" "$sn_301_commit"
     sn_mirror sn-prodg-24 "$sn_24_url" "$sn_24_commit"
     isolated_profiles
@@ -191,7 +195,7 @@ case $job in
         setup_pixi
         ;;
     checks | progress) setup_pixi ;;
-    build) ;;
+    build) setup_debian "$debian_requirements" "${debian_packages[@]}" ;;
     *)
         echo "unknown job: $job" >&2
         exit 2

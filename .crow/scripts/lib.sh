@@ -155,6 +155,67 @@ container_packages() {
     fi
 }
 
+# --- the 32-bit build system ---
+
+# rac1 to rac4 build with 32-bit programs (SN ProDG under Wine, 32-bit Linux compilers), and pixi
+# has nothing 32-bit. So their build step runs in i386/debian (build.yaml) and gets its packages
+# here, from snapshot.debian.org at one date: every run and agent gets the same ones, as the old
+# build images did. The .deb files and the Python environment stay in the cache.
+debian_snapshot=20261201T000000Z
+
+# Debian's PACKAGES and pip's REQUIREMENTS file, for the build step only.
+setup_debian() {
+    local requirements=$1 debs=$cache/debian-$debian_snapshot venv key
+    shift
+    say "tools from Debian bookworm ($debian_snapshot)"
+    if [ "$(dpkg --print-architecture 2> /dev/null)" != i386 ] || [ "$(id -u)" != 0 ]; then
+        echo "the build step needs build.yaml's i386/debian image, as root" >&2
+        exit 1
+    fi
+    # Plain http: apt checks every file against Debian's signed lists, and the image has no
+    # certificates yet.
+    rm -f /etc/apt/sources.list.d/* /etc/apt/apt.conf.d/docker-clean
+    {
+        echo "deb http://snapshot.debian.org/archive/debian/$debian_snapshot bookworm main"
+        echo "deb http://snapshot.debian.org/archive/debian/$debian_snapshot bookworm-updates main"
+        echo "deb http://snapshot.debian.org/archive/debian-security/$debian_snapshot bookworm-security main"
+    } > /etc/apt/sources.list
+    mkdir -p "$debs/archives/partial" "$debs/lists/partial"
+    local apt=(env DEBIAN_FRONTEND=noninteractive apt-get -q -o Acquire::Retries=3
+        -o Acquire::Check-Valid-Until=false -o Dir::Cache::archives="$debs/archives"
+        -o Dir::State::lists="$debs/lists")
+    lock debian
+    quiet apt-update "${apt[@]}" update
+    quiet apt-install "${apt[@]}" install -y --no-install-recommends "$@"
+    unlock
+    echo "Debian packages: $*"
+
+    # pip's packages in a virtual environment, one per requirements file and snapshot.
+    key=$({ echo "$debian_snapshot"; cat "$requirements"; } | sha256sum | cut -c1-16)
+    venv=$cache/venv-$key
+    lock_cache
+    if [ ! -e "$venv/.done" ]; then
+        rm -rf "$venv"
+        python3 -m venv "$venv"
+        quiet pip "$venv/bin/pip" install --no-cache-dir -r "$requirements"
+        touch "$venv/.done"
+    fi
+    # Environments of older requirements beyond the newest three.
+    # shellcheck disable=SC2012
+    ls -dt "$cache"/venv-*/ 2> /dev/null | tail -n +4 | while IFS= read -r old; do rm -rf "$old"; done
+    unlock_cache
+    export VIRTUAL_ENV=$venv PATH=$venv/bin:$PATH
+    echo "Python packages: $requirements (venv-$key)"
+
+    # A fresh Wine prefix in the workspace, for the SN tools.
+    if command -v wineboot > /dev/null; then
+        export WINEDEBUG=-all WINEPREFIX=$out/wine
+        rm -rf "$WINEPREFIX"
+        quiet wineboot sh -c 'wineboot -i && wineserver -w'
+        echo "Wine prefix made"
+    fi
+}
+
 # curl and certificates to fetch pixi and the build's tools with. A plain Ubuntu image has
 # neither.
 bootstrap_download_tools() {
@@ -214,33 +275,39 @@ setup_pixi() {
     python3 --version
 }
 
+# --- the forge ---
+
+# git with the bot's token when the job has it (publish). The OpenRAC repositories are visible only
+# to signed-in users, so after the clone even a fetch needs it. The token reaches git only through
+# its environment: never its command line, the remote's address, .git or the log.
+git_forge() {
+    if [ -n "$forgejo_repo_token" ]; then
+        GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_1=http.extraHeader \
+            GIT_CONFIG_VALUE_1="Authorization: token $forgejo_repo_token" git "$@"
+    else
+        git "$@"
+    fi
+}
+
 # --- pull requests and the merge queue ---
 
 event=${CI_PIPELINE_EVENT:-manual}
 
-# A pull request: its head merged into the target branch. A conflict fails the check. A push to
-# the merge queue's branch (queue/<base>) is already merged.
+# A pull request: the clone step merged it into its target branch (progress.yaml), as only that
+# step can read the repository. A push to the merge queue's branch (queue/<base>) is already merged.
 merge_target() {
     [ "$event" = pull_request ] || return 0
-    local head target=${CI_COMMIT_TARGET_BRANCH:?no target branch} depth
-    local ref="+refs/heads/$target:refs/remotes/origin/$target"
-    head=$(git rev-parse HEAD)
-    git fetch -q --no-tags origin "$ref"
-    # The clone is shallow: deepen both sides until they meet.
-    for depth in 50 200 1000; do
-        git merge-base HEAD "origin/$target" > /dev/null 2>&1 && break
-        git fetch -q --no-tags --deepen="$depth" origin "$head" "$ref"
-    done
-    git merge-base HEAD "origin/$target" > /dev/null 2>&1 \
-        || git fetch -q --no-tags --unshallow origin "$head" "$ref"
-    git checkout -q --detach "origin/$target"
-    if ! git -c user.name="Crow CI" -c user.email=ci@openrac.dev \
-        merge -q --no-ff --no-edit -m "Merge pull request into $target" "$head" > "$out/merge.log" 2>&1; then
-        cat "$out/merge.log" >&2
-        echo "the pull request does not merge cleanly into $target: merge $target into it" >&2
+    local target=${CI_COMMIT_TARGET_BRANCH:?no target branch}
+    if ! git merge-base --is-ancestor "origin/$target" HEAD 2> /dev/null; then
+        echo "the clone step did not merge $target: its merge_pull_request setting is off" >&2
         exit 1
     fi
-    say "Checking ${head::10} merged into $target ($target at $(git rev-parse --short=10 HEAD^1))"
+    if git rev-parse -q --verify HEAD^2 > /dev/null; then
+        say "Checking $(git rev-parse --short=10 HEAD^2) merged into $target" \
+            "($target at $(git rev-parse --short=10 HEAD^1))"
+    else
+        say "Checking $(git rev-parse --short=10 HEAD), which already holds $target"
+    fi
 }
 
 # --- progress reports ---
@@ -272,23 +339,35 @@ check_reports() {
         echo "$report: valid"
     done < <(python3 .crow/scripts/reports.py paths "$reports")
 
-    # The reports last published, to compare with. A missing branch compares with itself.
+    # The reports to compare with: a pull request's target branch, staged the same way, else the
+    # last published ones. A missing branch compares with itself.
     rm -rf "$out/published"
     mkdir -p "$out/published"
-    if git fetch -q --no-tags --depth=1 origin "+refs/heads/$progress_branch:refs/remotes/origin/$progress_branch" 2> /dev/null; then
-        git archive "origin/$progress_branch" | tar -x -C "$out/published"
+    if [ "$event" = pull_request ]; then
+        git worktree add -q --detach "$out/target" "origin/$CI_COMMIT_TARGET_BRANCH"
+        (cd "$out/target" && reports=$out/published && stage_reports) > /dev/null 2>&1 \
+            || echo "the target branch's reports could not be staged: no comparison"
+        git worktree remove --force "$out/target"
+    elif git_forge fetch -q --no-tags --depth=1 origin "+refs/heads/$progress_branch:refs/remotes/origin/$progress_branch" 2> /dev/null; then
+        git_forge archive "origin/$progress_branch" | tar -x -C "$out/published"
     fi
-    say "Progress (change since the published reports)"
+    if [ "$event" = pull_request ]; then
+        say "Progress (change against $CI_COMMIT_TARGET_BRANCH)"
+    else
+        say "Progress (change since the published reports)"
+    fi
     python3 .crow/scripts/reports.py summary "$reports" "$out/published"
+    # The merge queue's tick posts these lines as a comment on the pull request.
+    [ "$event" != pull_request ] || python3 .crow/scripts/reports.py comment "$reports" "$out/published"
 }
 
 # The staged reports on the progress branch, one commit per change, as Lombyte does. Only from
-# the base branch's newest commit; a later push publishes its own. The token reaches git only
-# for the push: never its command line, the remote's address, .git or the log.
+# the base branch's newest commit; a later push publishes its own. git reads and pushes with the
+# bot's token (git_forge).
 publish_reports() {
-    local sha dir=$out/publish auth
+    local sha dir=$out/publish
     sha=$(git rev-parse HEAD)
-    git fetch -q --no-tags --depth=1 origin "+refs/heads/$base_branch:refs/remotes/origin/$base_branch"
+    git_forge fetch -q --no-tags --depth=1 origin "+refs/heads/$base_branch:refs/remotes/origin/$base_branch"
     if [ "$(git rev-parse "origin/$base_branch")" != "$sha" ]; then
         say "$base_branch moved on: its own run publishes"
         return 0
@@ -297,11 +376,18 @@ publish_reports() {
     rm -rf "$dir"
     git init -q "$dir"
     git -C "$dir" remote add origin "$(git remote get-url origin)"
-    if git -C "$dir" fetch -q --no-tags --depth=1 origin "$progress_branch" 2> /dev/null; then
+    # ls-remote: 0 the branch is there, 2 it is not; anything else is an error.
+    local found=0
+    git_forge ls-remote --exit-code origin "refs/heads/$progress_branch" > /dev/null || found=$?
+    if [ "$found" = 0 ]; then
+        git_forge -C "$dir" fetch -q --no-tags --depth=1 origin "$progress_branch"
         git -C "$dir" checkout -q -b "$progress_branch" FETCH_HEAD
         git -C "$dir" rm -q -r --ignore-unmatch .
-    else
+    elif [ "$found" = 2 ]; then
         git -C "$dir" checkout -q --orphan "$progress_branch"
+    else
+        echo "cannot read the $progress_branch branch" >&2
+        exit 1
     fi
     cp -a "$reports/." "$dir/"
     {
@@ -315,11 +401,12 @@ publish_reports() {
         echo "already current"
         return 0
     fi
-    git -C "$dir" -c user.name="Crow CI" -c user.email=ci@openrac.dev \
-        commit -q -m "progress @ ${sha::7}"
-    auth="Authorization: token $forgejo_repo_token"
-    GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_1=http.extraHeader GIT_CONFIG_VALUE_1=$auth \
-        git -C "$dir" push -q origin "HEAD:refs/heads/$progress_branch"
+    # The author of the published commit (the merge queue's: who clicked merge) makes it too.
+    local name email
+    name=$(git log -1 --format=%an "$sha")
+    email=$(git log -1 --format=%ae "$sha")
+    git -C "$dir" -c user.name="$name" -c user.email="$email" commit -q -m "progress @ ${sha::7}"
+    git_forge -C "$dir" push -q origin "HEAD:refs/heads/$progress_branch"
     echo "published progress @ ${sha::7}"
 }
 

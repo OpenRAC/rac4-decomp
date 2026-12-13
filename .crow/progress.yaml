@@ -17,6 +17,18 @@ clone:
     settings:
       recursive: false
       lfs: false
+    when:
+      - event: [push, manual]
+  # A pull request is checked merged into its target branch. Only the clone step can read the
+  # repository, so it does the merge.
+  - name: clone-merged
+    image: codefloe.com/crow-plugins/clone:1.2.3
+    settings:
+      recursive: false
+      lfs: false
+      merge_pull_request: true
+    when:
+      - event: pull_request
 
 steps:
   - name: progress

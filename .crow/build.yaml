@@ -20,7 +20,8 @@ clone:
 
 steps:
   - name: build
-    # rac1-decomp's build image (its tools/docker/Dockerfile, as tools/docker/run.sh uses): 32-bit Debian with Wine.
-    image: ghcr.io/openrac/rac1-build:latest
+    # 32-bit Debian: the build's tools are 32-bit. ci.sh adds its packages from
+    # snapshot.debian.org (lib.sh, setup_debian).
+    image: docker.io/i386/debian:bookworm@sha256:d7b4cda12aec9a2cca14c6720f4825664673e75caf70d6637d8553d166854703
     commands:
       - bash .crow/scripts/ci.sh build

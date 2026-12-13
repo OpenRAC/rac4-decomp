@@ -22,8 +22,7 @@
 </p>
 
 > [!IMPORTANT]
-> **rac4-decomp has moved to [git.openrac.dev](https://git.openrac.dev/OpenRAC/rac4-decomp).**
-> The code and pull requests now live on our own server, next to our own [CI](https://ci.openrac.dev).
+> **rac4-decomp has moved to [git.openrac.dev](https://git.openrac.dev/OpenRAC/rac4-decomp)**
 >
 > - **This GitHub repository** stays up to date, but it is a read-only mirror
 > - **Pull requests:** [sign in](https://git.openrac.dev/user/login) with your Discord or GitHub account
