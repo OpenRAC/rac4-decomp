@@ -176,6 +176,24 @@ static __inline__ vu0_q vu0_scale(vu0_q a, vu0_q b) {
     return result;
 }
 
+static __inline__ vu0_q vu0_sub_y_w(vu0_q v, vu0_q a, vu0_q b) {
+    __asm__("vsuby.w %0, %1, %2y" : "+j"(v) : "j"(a), "j"(b));
+    return v;
+}
+
+static __inline__ vu0_q vu0_clear(void) {
+    vu0_q result;
+    __asm__("vsub.xyzw %0, $vf0, $vf0" : "=j"(result));
+    return result;
+}
+
+/* Preserve the original w at the 1891 PAL vsub.xyz clears. Plain C
+ * writes individual components with scalar stores on SN 2.95.3 -O2. */
+static __inline__ vu0_q vu0_clear_xyz(vu0_q v) {
+    __asm__("vsub.xyz %0, $vf0, $vf0" : "+j"(v));
+    return v;
+}
+
 /* Quaternion vector rotation with the stored quaternion already scaled.
  * The two cross products add a multiple of the original vector before
  * subtracting the reversed outer product. Only xyz of t is ever read.
@@ -293,6 +311,13 @@ static __inline__ void vu0_start_unit(vu0_q squared, vu0_q *saved) {
     __asm__("vrsqrt Q, $vf0w, %0x" : : "j"(squared));
 }
 
+static __inline__ s32 vu0_begin_normalize(vu0_q squared, vu0_q *saved) {
+    s32 bits;
+    __asm__("qmfc2 %0, %1" : "=r"(bits) : "j"(squared));
+    vu0_start_unit(squared, saved);
+    return bits;
+}
+
 static __inline__ vu0_q vu0_apply_unit_xyz(const vu0_q *v) {
     vu0_q r;
     __asm__("vwaitq\n\tlqc2 %0, 0(%1)\n\tvmulq.xyz %0, %0, Q" : "=j"(r) : "r"(v), "m"(*v));
@@ -376,6 +401,20 @@ static __inline__ void vu0_unit_direction_read_first(vu0_q *vector, vu0_q *saved
     vu0_finish_unit_direction(vector, saved, cleared, squared, bits);
 }
 
+static __inline__ vu0_q vu0_normalize_xyz(vu0_q *v, vu0_q *saved, vu0_q *cleared,
+                                           vu0_q squared, vu0_q fallback) {
+    vu0_q r;
+    if (vu0_begin_normalize(squared, saved)) {
+        r = vu0_apply_unit_xyz(v);
+        *v = r;
+    } else {
+        __asm__("vsub.xyz %0, $vf0, $vf0" : "=j"(r) : "0"(fallback));
+        *cleared = r;
+        *v = r;
+    }
+    return r;
+}
+
 /* Of the PAL vmaddz.x instructions, 2361 reduce into the product.
  * Unlike vu0_sum_xyz this retains its yzw lanes. The same catalogue
  * has 149 sqc2 from VF0, 107 rotates from VF0 and 269 set-x/y sites.
@@ -409,6 +448,19 @@ static __inline__ vu0_q vu0_rotated_axis(void) {
 
 static __inline__ void vu0_store_axis(vu0_q *p) {
     __asm__("sqc2 $vf0, %0" : "=m"(*p));
+}
+
+/* The resident VU0 microprogram at 0xC60 takes and returns data in
+ * VF15, independent of the compiler's allocatable VF bank. We counted
+ * 1275 PAL calls with a preceding transfer and an interlocked result
+ * through VF15. A plain C sin/cos pair emits calls on SN 2.95.3 -O2.
+ * Model the ABI clobber just as for 0xC88 in L01_004BB560.
+ */
+static __inline__ vu0_q vu0_mp_c60(f32 angle) {
+    vu0_q pair;
+    __asm__("qmtc2.ni %0, $vf15\n\tvcallms 0xC60\n\tqmfc2.i %0, $vf15"
+            : "=r"(pair) : "0"(angle) : "vf15");
+    return pair;
 }
 
 static __inline__ s32 vu0_bits(f32 scale) {
