@@ -293,6 +293,21 @@ static __inline__ vu0_q vu0_axis_w(void) {
     return v;
 }
 
+/*
+ * Masked copies and arithmetic. Across the verified PAL catalogue there
+ * are 347 vmove.xyz and 49 vmove.xy sites, 187 vmr32.xyzw, 241/219
+ * vaddx.x/y and 21/22 vmulx.x/y. We also counted 1352 vopmula.xyz,
+ * 1347 vopmsub.xyz and 74 vaddax.xyz. A synthetic C test of the cross
+ * product, blend, shuffle, masked copy and scale/add with SN 2.95.3 -O2
+ * generated only COP1 loads/stores and scalar arithmetic (252 bytes).
+ * A masked destination is an input too. Do not lose its other lanes.
+ */
+static __inline__ vu0_q vu0_cross_xyz(vu0_q old, vu0_q a, vu0_q b) {
+    __asm__("vopmula.xyz ACC, %1, %2\n\tvopmsub.xyz %0, %2, %1"
+            : "+j"(old) : "j"(a), "j"(b));
+    return old;
+}
+
 static __inline__ vu0_q vu0_lerp_xyz(vu0_q a, vu0_q b, vu0_q t) {
     __asm__("vaddax.xyz ACC, %0, $vf0x\n\tvmsubax.xyz ACC, %0, %2x\n\tvmaddx.xyz %0, %1, %2x"
             : "+j"(a) : "j"(b), "j"(t));
