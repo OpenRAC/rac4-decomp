@@ -1,0 +1,10 @@
+#include "asm_func.h"
+
+/*
+ * Hand-written EE system call entries. Each loads the selector directly
+ * into $3 and executes syscall without a compiler prologue. SN GCC cannot
+ * express this kernel calling convention in ordinary C.
+ */
+#define EE_SYSCALL(id) "    addiu $3, $0, " #id "\n    syscall\n    jr $31\n    nop\n"
+
+ASM_FUNC(func_00126790, EE_SYSCALL(1));
