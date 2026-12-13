@@ -1,91 +1,90 @@
 /* cflags: @ee296 -O2 -G0 */
-/*
- * PAL SCES_532.85 near miss. This file is outside the build.
- *
- * Stock verdict: BYTES 48/372 (27 words differ).
- *
- * Stopped after six stock variants. Best p5.c scores 48/372 (27 words). Sharing the
- * invalid-state block at its retail position and using a typed output and two-argument handler
- * improved the original 218-byte difference. Saved s1/s2 assignments remain swapped, the
- * branch to the D_1AFD28 preparation is branch-likely, and the request/callback setup at
- * +0xF4..+0x128 orders the loads and stores differently. The four-argument variant p6
- * increases the difference. Known D_00167F40 slot 0x24 provider func_01EBE028 reads only the
- * context and request pointer, stores the request's callback and user context and dispatches
- * through func_01EC2228. The address transformation func_01EA8C68 forwards its registers
- * despite the existing (void) definition, so its typed contract needs integration attention
- * before landing. The report callback and D_1AFD40/D_1AFD78 declarations should share the ABI
- * established by func_01EA5278.
- *
- * Reproduce from the clone root:
- * python3 tools/check_func.py --version pal func_01EA37F0__pal nonmatching/pal/net/func_01EA37F0.c --diff
+/* PAL SCES_532.85 near miss. BYTES 11/372 (7 words differ).
+ * First differing words at +0xA8, +0xFC, +0x104, +0x10C.
+ * Review instruction order.
+ * Reproduce with python3 tools/check_func.py --version pal func_01EA37F0__pal nonmatching/pal/net/func_01EA37F0.c --diff
  */
 #include "common.h"
-
-typedef struct { u8 b[8]; } A8;
-typedef struct { s32 kind; A8 addr; char _pC[8]; u16 f14; u16 f16; } Src_18;
-typedef struct { char _p0[0x14]; s32 f14; } Ctx;
-typedef struct { s32 f0; s32 f4; } State;
-typedef struct { A8 hdr; s32 f8; void (*fC)(); s32 f10; } Req;
-typedef struct { char _p0[0x24]; s32 (*f24)(s32, Req *); } Iface;
-
+typedef struct {
+    s32 kind;
+    u8 addr[16];
+    u16 port, pad;
+} Source;
+typedef void (*Callback)(void *);
+typedef struct {
+    int valid;
+    Callback cb;
+    Source source;
+} Input;
+typedef struct {
+    s32 state, status;
+} Reply;
+typedef struct {
+    u8 hdr[8];
+    s32 port;
+    Callback cb;
+    int arg;
+} Request;
+typedef struct {
+    u8 pad[0x24];
+    int (*start)(s32, Request *);
+} Ops;
+typedef struct {
+    u8 pad[0x14];
+    s32 handle;
+} Context;
 extern s32 func_01EA3778(s32);
-extern s32 func_01EA8C68(A8 *, A8 *);
-extern void func_01EA5278();
-extern Ctx *D_00167EFC;
-extern Iface *D_00167F40;
-extern s32 D_00167F70[];
-extern s32 D_1AFD40[];
-extern Src_18 D_1AFD28;
-extern s32 D_1AFD78[];
-
-s32 func_01EA37F0__pal(s32 a0, State *out) {
-    s32 f;
-    Req req;
-    s32 v;
-
-    if (out == 0) {
-        return 0x17;
+extern s32 func_01EA8C68(void *, const void *);
+extern void func_01EA5278(void *);
+extern Context *D_00167F7C;
+extern Ops *D_00167FC0;
+extern s32 D_00167FF0;
+extern s32 D_001AFDC0[];
+extern Source D_001AFDA8;
+extern Callback D_001AFDF8;
+s32 func_01EA37F0__pal(Input *in, Reply *out) {
+    Request req;
+    int status;
+    Ops *ops;
+    int handle;
+    if (!out)
+        return 23;
+    out->status = 30;
+    out->state = 1;
+    if (!in) {
+        out->status = 23;
+        return 23;
     }
-    out->f4 = 0x1E;
-    out->f0 = 1;
-    if (a0 == 0) {
+    if (!in->valid) {
+        out->status = 38;
+        return 38;
+    }
+    if (!in->cb)
         goto invalid;
+    if (D_00167FF0 && D_001AFDC0[0] && !D_001AFDC0[1]) {
+        in->cb(D_001AFDC0);
+        out->status = 0;
+        return 0;
     }
-    if (((s32 *)a0)[0] == 0) {
-        out->f4 = 0x26;
-        return 0x26;
+    if (in->source.kind == 3)
+        func_01EA3778((s32)&in->source);
+    if (D_001AFDA8.kind != 3) {
+    invalid:
+        out->status = 23;
+        return 23;
     }
-    f = ((s32 *)a0)[1];
-    if (f == 0) {
-        goto invalid;
+    D_001AFDF8 = in->cb;
+    func_01EA8C68(req.hdr, D_001AFDA8.addr);
+    handle = D_00167F7C->handle;
+    ops = D_00167FC0;
+    req.cb = func_01EA5278;
+    req.port = D_001AFDA8.port;
+    req.arg = 0;
+    status = ops->start(handle, &req);
+    if (status && status != 0xd2fe) {
+        out->status = 37;
+        return 37;
     }
-    if (D_00167F70[0] != 0) {
-        if (D_1AFD40[0] != 0 && D_1AFD40[1] == 0) {
-            ((void (*)(s32 *))f)(D_1AFD40);
-            out->f4 = 0;
-            return 0;
-        }
-    }
-    if (((s32 *)a0)[2] == 3) {
-        func_01EA3778(a0 + 8);
-    }
-    if (D_1AFD28.kind == 3) {
-        goto setup;
-    }
-invalid:
-    out->f4 = 0x17;
-    return 0x17;
-setup:
-    D_1AFD78[0] = ((s32 *)a0)[1];
-    func_01EA8C68(&req.hdr, &D_1AFD28.addr);
-    req.f8 = D_1AFD28.f14;
-    req.fC = func_01EA5278;
-    req.f10 = 0;
-    v = D_00167F40->f24(D_00167EFC->f14, &req);
-    if (v != 0 && (u32)v != 0xD2FE) {
-        out->f4 = 0x25;
-        return 0x25;
-    }
-    out->f4 = 0;
+    out->status = 0;
     return 0;
 }
