@@ -272,6 +272,16 @@ static __inline__ vu0_q vu0_transform(vu0_q v, vu0_q x, vu0_q y,
     return x;
 }
 
+/* A resident column can be reused or loaded before a potentially aliasing
+ * store. Keep that read at its C definition. The PAL image has 14 adjacent
+ * full-width rotation chains and 17 adjacent four-column transforms. */
+static __inline__ vu0_q vu0_rotate_resident(vu0_q v, vu0_q x, vu0_q y, vu0_q z) {
+    vu0_q result;
+    __asm__("vmulax.xyzw ACC, %2, %1x\n\tvmadday.xyzw ACC, %3, %1y\n\tvmaddaz.xyzw ACC, %4, %1z\n\tvmaddw.xyzw %0, $vf0, %1w"
+            : "=j"(result) : "j"(v), "j"(x), "j"(y), "j"(z));
+    return result;
+}
+
 /*
  * VF0 is the architectural (0, 0, 0, 1) constant. The PAL image has
  * 32 transfers from VF0 to a GPR and 199 moves of VF0.w. Plain C
@@ -281,6 +291,12 @@ static __inline__ vu0_q vu0_axis_w(void) {
     vu0_q v;
     __asm__("qmfc2 %0, $vf0" : "=r"(v));
     return v;
+}
+
+static __inline__ vu0_q vu0_lerp_xyz(vu0_q a, vu0_q b, vu0_q t) {
+    __asm__("vaddax.xyz ACC, %0, $vf0x\n\tvmsubax.xyz ACC, %0, %2x\n\tvmaddx.xyz %0, %1, %2x"
+            : "+j"(a) : "j"(b), "j"(t));
+    return a;
 }
 
 static __inline__ vu0_q vu0_rotate_lanes(vu0_q v) {
@@ -486,6 +502,13 @@ static __inline__ vu0_q vu0_scale_f(vu0_q v, f32 scale) {
     vu0_q factor;
     s64 bits = *(s32 *)&scale;
     __asm__("qmtc2 %2, %1\n\tvmulx.xyz %0, %0, %1x" : "+j"(v), "=&j"(factor) : "r"(bits));
+    return v;
+}
+
+static __inline__ vu0_q vu0_set_zf(vu0_q v, f32 z) {
+    vu0_q factor;
+    s64 bits = *(s32 *)&z;
+    __asm__("qmtc2 %2, %1\n\tvaddx.z %0, $vf0, %1x" : "+j"(v), "=&j"(factor) : "r"(bits));
     return v;
 }
 
