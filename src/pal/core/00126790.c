@@ -146,3 +146,11 @@ ASM_FUNC(func_00126FE0, EE_SYSCALL(125));
 ASM_FUNC(func_00126FF0, EE_SYSCALL(126));
 ASM_FUNC(func_00127000, EE_SYSCALL(127));
 ASM_FUNC(func_00127010, EE_SYSCALL(130));
+
+/* Hand-written leaf. Read CP0 Status with mfc0 and return the inverse of bit 0. */
+ASM_FUNC(func_001275F0,
+    "    mfc0 $2, $12\n"
+    "    xori $2, $2, 1\n"
+    "    jr $31\n"
+    "    andi $2, $2, 1\n"
+);
