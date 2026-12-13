@@ -8,6 +8,7 @@ dpmul	0x00130E90
 dpdiv	0x00131138
 dpcmp	0x001313B8
 fptoui	0x00131850
+fptodp	0x00131918
 # PAL newlib math wrapper matched in src/libm/wf_sqrt.c.
 sqrtf	0x00136C90
 fabsf	0x00135960

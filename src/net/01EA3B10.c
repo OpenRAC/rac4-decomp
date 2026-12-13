@@ -6,7 +6,7 @@ extern s32 D_00167F2C[];
 extern s32 D_00167F3C[];
 
 // Calls a callback on the record's sub-object and returns a status code.
-s32 func_01EA3B10(u8 *a0) {
+s32 func_01EA3B10(u8 *a0, s32 mode) {
     s32 r;
 
     if (a0 == 0) {
