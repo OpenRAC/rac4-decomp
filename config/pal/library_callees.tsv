@@ -15,3 +15,5 @@ fabsf	0x00135960
 __ieee754_sqrtf	0x001345D0
 __kernel_rem_pio2f	0x00134860
 scalbnf	0x00135AB8
+# PAL double to single conversion in src/libgcc/fp-bit.c.
+dptofp	0x00131628

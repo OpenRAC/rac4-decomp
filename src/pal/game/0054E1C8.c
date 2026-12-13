@@ -18,8 +18,8 @@ extern const s32 D_003D4E98[];
 
 extern void *memcpy(void *, const void *, u32);
 extern void func_004E88B8(s32, u64, s32);
-extern s32 func_004495D8(s32, s32);
-extern void func_0044A8E0(s32, s32, s32, s32, u64, s32, f32, f32, f32, f32);
+extern u64 func_004495D8(s32, s32);
+extern void func_0044A8E0(f32, f32, f32, f32, s32, s32, s32, s32, u64, u64);
 
 void func_0054E1C8(void)
 {
@@ -36,13 +36,83 @@ void func_0054E1C8(void)
     memcpy(first, D_003D4E78, sizeof(first));
     for (i = 0; i < 8; i++) {
         D_002210B4 = (f32)i * D_002210AC;
-        func_0044A8E0(0, 0, 0x40, 0x40, color, func_004495D8(first[i], 1),
-                      D_002210B4, D_002210B8, D_0022220C, D_002210C4);
+        func_0044A8E0(D_002210B4, D_002210B8, D_0022220C, D_002210C4,
+                      0, 0, 0x40, 0x40, color, func_004495D8(first[i], 1));
     }
     memcpy(second, D_003D4E98, sizeof(second));
     for (i = 0; i < 8; i++) {
         D_002210B4 = (f32)i * D_002210AC;
-        func_0044A8E0(0, 0, 0x40, 0x40, color, func_004495D8(second[i], 1),
-                      D_002210B4, D_002210C0, D_0022220C, D_002210A8);
+        func_0044A8E0(D_002210B4, D_002210C0, D_0022220C, D_002210A8,
+                      0, 0, 0x40, 0x40, color, func_004495D8(second[i], 1));
+    }
+}
+
+f32 D_002210E8 = 1.0f;
+
+extern const s32 D_003D4EB8[];
+extern const s32 D_002210F0[];
+extern s8 D_00212738[];
+extern char D_00355A00[][32];
+
+extern s32 func_0054D5A8(u32);
+extern void func_00457648(f32, f32, u64, const char *, f32, s32);
+
+void func_0054E450(void)
+{
+    s32 images[2][4];
+    s32 i, j, k;
+    f32 w, h, dx, dy, x, y, row, left;
+
+    D_002210AC = D_0022109C * (f32)D_001D3FC0[0];
+    D_002210B0 = D_0022109C * (f32)D_001D3FC0[1];
+    w = (f32)D_001D3FC0[0] * 0.045f;
+    h = (f32)D_001D3FC0[1] * 0.045f;
+    y = D_002210B0 * 5.75f;
+    memcpy(images, D_003D4EB8, sizeof(images));
+    {
+        u8 active[2][4] = {
+            { func_0054D5A8(2), func_0054D5A8(3), func_0054D5A8(4), func_0054D5A8(5) },
+            { func_0054D5A8(6), func_0054D5A8(7), func_0054D5A8(8), func_0054D5A8(15) }
+        };
+
+        func_00457648(100.0f, y, (s32)0x80808080, D_00355A00[0], D_002210E8, -1);
+        y += h;
+        dx = D_002210AC * 0.125f;
+        dy = D_002210B0 * 0.125f;
+        for (i = 0; i < 2; i++) {
+            x = 100.0f;
+            row = y + (f32)i * (dy + h);
+            for (j = 0; j < 4; j++) {
+                if (active[i][j]) {
+                    func_0044A8E0(x, row, w, h, 0, 0, 32, 32, 0x80D6CBBEULL, func_004495D8(images[i][j], 1));
+                }
+                x += dx + w;
+            }
+        }
+        {
+            s32 icons[2][2];
+            memcpy(icons, D_002210F0, sizeof(icons));
+            {
+                u8 flags[2][2] = {
+                    { D_00212738[2] > 0, D_00212738[0] > 0 },
+                    { D_00212738[1] > 0, D_00212738[3] > 0 }
+                };
+
+                left = D_002210AC * 4.75f;
+                y = D_002210B0 * 5.75f;
+                func_00457648(left, y, (s32)0x80808080, D_00355A00[1], D_002210E8, -1);
+                y += h;
+                for (k = 0; k < 2; k++) {
+                    x = left + dx;
+                    row = y + (f32)k * (dy + h);
+                    for (j = 0; j < 2; j++) {
+                        if (flags[k][j]) {
+                            func_0044A8E0(x, row, w, h, 0, 0, 32, 32, 0x80D6CBBEULL, func_004495D8(icons[k][j], 1));
+                        }
+                        x += dx + w;
+                    }
+                }
+            }
+        }
     }
 }
