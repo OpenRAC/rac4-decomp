@@ -57,7 +57,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_00568C08`](shared/func_L01_00568C08.c) | shared | 432 | BYTES 12/428 |
 | [`func_L00_005472D0`](l00_multiplayer_menu/func_L00_005472D0.c) | l00_multiplayer_menu | 556 | BYTES 16/556 |
 | [`func_L00_007412D0`](l00_multiplayer_menu/func_L00_007412D0.c) | l00_multiplayer_menu | 1032 | BYTES 30/1028 (retail's size, 30 differing bytes; the prologue is exact â€” the |
-| [`func_L01_003CEBA0`](shared/func_L01_003CEBA0.c) | shared | 200 | BYTES 6/200 |
 | [`func_0048A7C8`](game/func_0048A7C8.c) | game | 232 | BYTES 7/232 |
 | [`func_004B2AD8`](game/func_004B2AD8.c) | game | 256 | BYTES 8/252 |
 | [`func_004AF280`](game/func_004AF280.c) | game | 184 | BYTES 6/184 |
@@ -127,7 +126,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_00159EC0`](core/func_00159EC0.c) | core | 184 | BYTES 15/184 |
 | [`func_01ED6218`](net/func_01ED6218.c) | net | 60 | BYTES 5/60 |
 | [`func_L10_004DCB98`](shared/func_L10_004DCB98.c) | shared | 192 | BYTES 16/192 |
-| [`func_L01_005BAEC0`](shared/func_L01_005BAEC0.c) | shared | 168 | BYTES 14/164 |
 | [`func_L01_004330A8`](shared/func_L01_004330A8.c) | shared | 528 | BYTES 45/524 |
 | [`func_004B8B20`](game/func_004B8B20.c) | game | 104 | BYTES 9/104 |
 | [`func_01E9A590`](net/func_01E9A590.c) | net | 136 | BYTES 12/136 |
@@ -159,7 +157,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_001614C0`](core/func_001614C0.c) | core | 104 | BYTES 14/104 |
 | [`func_L01_004EF298`](shared/func_L01_004EF298.c) | shared | 496 | BYTES 68/496. Both 68 (p33) and 85 (p18) need -fno-thread-jumps, which |
 | [`func_004DCCB8`](game/func_004DCCB8.c) | game | 472 | BYTES 65/472 |
-| [`func_L01_004C45A0`](shared/func_L01_004C45A0.c) | shared | 120 | BYTES 16/116 |
 | [`func_L00_00705188`](shared/func_L00_00705188.c) | shared | 104 | BYTES 14/100 |
 | [`func_01EEBC70`](net/func_01EEBC70.c) | net | 192 | BYTES 27/192 |
 | [`func_L41_004463A8`](shared/func_L41_004463A8.c) | shared | 112 | BYTES 16/112 |
@@ -175,7 +172,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01ED8278`](net/func_01ED8278.c) | net | 184 | BYTES 30/184 |
 | [`func_004954E0`](game/func_004954E0.c) | game | 56 | BYTES 8/48 |
 | [`func_01EFEB30`](net/func_01EFEB30.c) | net | 120 | BYTES 20/120; GCC hoists D_0019DA58 into $s4, retail recomputes per iteration |
-| [`func_L01_00569478`](shared/func_L01_00569478.c) | shared | 1128 | BYTES 191/1128 (retail's size, 191 differing bytes; permuter output-256-2, re-checked with tools/try_func.py) |
 | [`func_L01_0054D320`](shared/func_L01_0054D320.c) | shared | 128 | BYTES 22/128 |
 | [`func_01EFB300`](net/func_01EFB300.c) | net | 140 | BYTES 25/140 |
 | [`func_L00_0071BEB8`](l00_multiplayer_menu/func_L00_0071BEB8.c) | l00_multiplayer_menu | 328 | BYTES 59/328 (24 words differ) |
@@ -222,7 +218,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EFC994`](net/func_01EFC994.c) | net | 128 | BYTES 79/128 (@ee32-030926, first at retail size; was SIZE 124/128) |
 | [`func_01EACF60`](net/func_01EACF60.c) | net | 80 | BYTES 50/80 |
 | [`func_01F0682C`](net/func_01F0682C.c) | net | 348 | BYTES 223/348 |
-| [`func_L01_00592CD0`](shared/func_L01_00592CD0.c) | shared | 32 | BYTES 21/32 |
 | [`func_L00_00520AB4`](l00_multiplayer_menu/func_L00_00520AB4.c) | l00_multiplayer_menu | 92 | BYTES 61/92 |
 | [`func_01EFEBA8`](net/func_01EFEBA8.c) | net | 412 | BYTES 277/412 |
 | [`func_0011A41C`](core/func_0011A41C.c) | core | 252 | BYTES 179/252 |
@@ -355,7 +350,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_006A9338`](shared/func_L00_006A9338.c) | shared | 300 | not recorded |
 | [`func_L00_006AA5F8`](shared/func_L00_006AA5F8.c) | shared | 280 | SIZE ours 212 / retail 280 |
 | [`func_L00_006D1E38`](shared/func_L00_006D1E38.c) | shared | 192 | not recorded |
-| [`func_L00_00703588`](shared/func_L00_00703588.c) | shared | 400 | not recorded |
 | [`func_L00_00707778`](l00_multiplayer_menu/func_L00_00707778.c) | l00_multiplayer_menu | 736 | not recorded |
 | [`func_L00_00707A98`](l00_multiplayer_menu/func_L00_00707A98.c) | l00_multiplayer_menu | 392 | not recorded |
 | [`func_L00_00708FC0`](l00_multiplayer_menu/func_L00_00708FC0.c) | l00_multiplayer_menu | 408 | SIZE ours 420 / retail 408 |

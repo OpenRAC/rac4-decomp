@@ -1,0 +1,75 @@
+/* cflags: -mno-split-addresses */
+#include "common.h"
+#include "vu0.h"
+
+extern u8 D_0021DE3B[];
+extern s64 func_L01_0045C0A0(void *);
+extern s32 func_L01_0045B2C0(u8 *);
+extern void func_L01_00459978(u8 *);
+extern void func_L01_0045BF60(void *);
+extern s32 func_0045CEC8(s32);
+extern s32 func_L01_005926C8(u8 *, s32, s32);
+extern void func_L01_00568C08(void *);
+extern s32 func_L01_005AE158(void *);
+extern s32 func_004E1F90(s32, s32, void *);
+extern f32 func_00488A58(void *);
+extern s32 func_004765F0(void *);
+extern void func_00473A88(void *, u8, s32);
+extern void func_004771B0(u8 *, u8 *);
+extern void func_L00_0061E6E0(u8 *, s32, s32);
+extern void func_L01_0045B258(u8 *);
+extern void func_L00_005F15B8(s32);
+extern void func_L01_00459A60(u8 *);
+extern u8 func_00483368(void *);
+extern s32 func_00453508(s16 *);
+
+/* Update the paired objects and save the first active position. */
+void func_L01_004592F0(u8 *obj)
+{
+    u8 *vars = *(u8 **)(obj + 0xAC);
+    if (func_L01_0045C0A0(obj)) {
+        if (vars[0x458] && vars[0x45A] && func_L01_0045B2C0(obj)) {
+            func_L01_00459978(obj);
+            func_L01_0045BF60(obj);
+        }
+        return;
+    }
+    if (D_0021DE3B[0]) {
+        if (*(s16 *)(obj + 0xBC) != 0x2727) {
+            func_L01_005926C8(obj, 0x2727, func_0045CEC8(*(s16 *)(obj + 0xBC)));
+            func_L01_005926C8(*(u8 **)(vars + 0xAC), 0x2726,
+                              func_0045CEC8(*(s16 *)(*(u8 **)(vars + 0xAC) + 0xBC)));
+        }
+    } else if (*(s16 *)(obj + 0xBC) == 0x2727) {
+        func_L01_005926C8(obj, 0x2130, func_0045CEC8(*(s16 *)(obj + 0xBC)));
+        func_L01_005926C8(*(u8 **)(vars + 0xAC), 0x2133,
+                          func_0045CEC8(*(s16 *)(*(u8 **)(vars + 0xAC) + 0xBC)));
+        func_L01_00568C08(obj);
+        func_L01_00568C08(*(u8 **)(vars + 0xAC));
+    }
+    if (func_L01_005AE158(obj)) func_004E1F90(8, 0, obj);
+    if (func_00488A58(obj) <= 0.0f && func_004765F0(obj) &&
+        !(*(s32 *)((u8 *)func_004765F0(obj) + 4) & 0x100)) {
+        func_00473A88(obj, 2, 2);
+    }
+    func_004771B0(obj, NULL);
+    if (*(f32 *)(vars + 0x280) < *(s32 *)(vars + 0x284) * 0.5f) {
+        if (*(u16 *)(*(u8 **)(vars + 0x5F0) + 0x74) & 6) {
+            *(u16 *)(*(u8 **)(vars + 0x5F0) + 0x74) &= ~6;
+            *(u16 *)(*(u8 **)(vars + 0x5F0) + 0x74) |= 0x18;
+        }
+    }
+    if (obj[0x20] == 9 || obj[0x20] == 6) *(s32 *)(vars + 0x50) &= ~8;
+    else *(s32 *)(vars + 0x50) |= 8;
+    func_L00_0061E6E0(obj, 5, -1);
+    func_L01_0045B258(obj);
+    func_L00_005F15B8((s32)obj);
+    func_L01_00459A60(obj);
+    vars[0x482] = 0;
+    if (func_00483368(obj)) *(s16 *)(vars + 0x60E) = 0;
+    else func_00453508((s16 *)(vars + 0x60E));
+    if (!vars[0x61A] && *(s32 *)(vars + 0x140)) {
+        *(vu0_q *)(vars + 0x590) = *(vu0_q *)(obj + 0x10);
+        vars[0x61A] = 1;
+    }
+}
