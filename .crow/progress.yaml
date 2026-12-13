@@ -1,0 +1,25 @@
+# The progress reports are current, agree and pass objdiff. No game build.
+# .crow/scripts/ci.sh progress.
+# A plain Ubuntu container per run; every tool comes from pixi (.crow/README.md).
+labels:
+  platform: linux/amd64
+
+when:
+  - event: pull_request
+  # The merge queue tests its batches there (git.openrac.dev/OpenRAC/merge-queue).
+  - event: push
+    branch: queue/main
+  - event: manual
+
+clone:
+  - name: clone
+    image: codefloe.com/crow-plugins/clone:1.2.3
+    settings:
+      recursive: false
+      lfs: false
+
+steps:
+  - name: progress
+    image: ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+    commands:
+      - bash .crow/scripts/ci.sh progress

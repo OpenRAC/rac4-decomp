@@ -352,10 +352,9 @@ the main-image functions with no matching C in units of 64 KB of their section
 distinct level program with its own functions ("Level 01: Dreadzone Station (and 21)",
 categories `levels` and `level_01`). Categories `core` (the whole main program), `core_text`,
 `libgcc`, `libm`, `net_text`, `menu_text`, `frontbin`, `level_code`, `common`, `levels`,
-`level_NN`. Exact and fuzzy are computed apart. `.github/workflows/progress.yml` checks both,
-validates them with objdiff-cli and uploads them as `SCUS_974.65_report` and
-`SCES_532.85_report`; ByteMatch shows both versions, `SCUS_974.65` by default (the project's
-default-version setting).
+`level_NN`. Exact and fuzzy are computed apart. Crow CI (`.crow/`) checks both, validates them
+with objdiff-cli and puts them on the `progress` branch; ByteMatch shows both versions,
+`SCUS_974.65` by default (`reports.json` there).
 
 After matching new functions:
 

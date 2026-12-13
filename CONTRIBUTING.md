@@ -125,9 +125,9 @@ to check a match against. Every name in `src/` is your own work
   tool-specific: no session links.
 - Never commit retail data: `asm/`, `assets/`, `baserom/`, `build/`, `venv/`,
   `toolchain/` and `private/` are ignored by git.
-- CI (`.github/workflows/progress.yml`) checks and uploads both reports
-  (`progress/report.json` for SCUS_974.65, `progress/pal/report.json` for SCES_532.85) to
-  [ByteMatch](https://bytematch.dev/OpenRAC/rac-deadlocked-decomp).
+- CI (Crow, `.crow/`) checks both reports (`progress/report.json` for SCUS_974.65,
+  `progress/pal/report.json` for SCES_532.85) and puts them on the `progress` branch for
+  [ByteMatch](https://bytematch.dev/OpenRAC/rac4-decomp).
   It cannot build the game, so the report is generated on your machine.
 
 For LLM agents, [`docs/agents/agent-workflow.md`](docs/agents/agent-workflow.md) describes

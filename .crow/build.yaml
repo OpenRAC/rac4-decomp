@@ -1,0 +1,26 @@
+# The game built from each disc the agent has, byte for byte, and the reports made again from it
+# equal the committed ones. .crow/scripts/ci.sh build.
+# Any Linux agent takes it; one without discs builds nothing (.crow/README.md, Discs).
+labels:
+  platform: linux/amd64
+
+when:
+  # Not on pull requests: the merge queue runs it once per batch.
+  # The merge queue tests its batches there (git.openrac.dev/OpenRAC/merge-queue).
+  - event: push
+    branch: queue/main
+  - event: manual
+
+clone:
+  - name: clone
+    image: codefloe.com/crow-plugins/clone:1.2.3
+    settings:
+      recursive: false
+      lfs: false
+
+steps:
+  - name: build
+    # rac1-decomp's build image (its tools/docker/Dockerfile, as tools/docker/run.sh uses): 32-bit Debian with Wine.
+    image: ghcr.io/openrac/rac1-build:latest
+    commands:
+      - bash .crow/scripts/ci.sh build

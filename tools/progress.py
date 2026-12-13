@@ -36,8 +36,7 @@ one "Shared level code" unit (category common) and one unit per level program wi
 functions ("Level 01: Dreadzone Station", categories levels and level_01). Categories: core
 (everything in the main image and frontbin), core_text, libgcc, libm, net_text, menu_text,
 frontbin; level_code, common, levels and level_NN. The same for both versions.
-.github/workflows/progress.yml checks both and uploads them as SCUS_974.65_report and
-SCES_532.85_report.
+Crow CI (.crow/) checks both and puts them on the progress branch for ByteMatch.
 """
 import argparse
 import collections

@@ -1,0 +1,25 @@
+# A push to main: the progress job, then the reports go to the progress branch for ByteMatch.
+# .crow/scripts/ci.sh publish.
+# forgejo_repo_token: the openrac-ci bot's Forgejo token, an OpenRAC org secret (.crow/README.md).
+labels:
+  platform: linux/amd64
+
+when:
+  - event: push
+    branch: main
+
+clone:
+  - name: clone
+    image: codefloe.com/crow-plugins/clone:1.2.3
+    settings:
+      recursive: false
+      lfs: false
+
+steps:
+  - name: publish
+    image: ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+    environment:
+      FORGEJO_REPO_TOKEN:
+        from_secret: forgejo_repo_token
+    commands:
+      - bash .crow/scripts/ci.sh publish
