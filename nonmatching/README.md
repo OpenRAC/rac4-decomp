@@ -1115,3 +1115,32 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_0046CCF8`](pal/game/func_0046CCF8.c) | pal/game | 40 | SIZE ours 48 / disc 40. BYTES 8/48 including the unmatched tail. Review the function boundary. |
 | [`func_004784B8`](pal/game/func_004784B8.c) | pal/game | 132 | BYTES 26/132 (19 words differ). Review register allocation. |
 | [`func_004785C0`](pal/game/func_004785C0.c) | pal/game | 124 | BYTES 23/124 (17 words differ). Review register allocation. |
+| [`func_L01_005014E8`](pal/shared/func_L01_005014E8.c) | pal/shared | 168 | BYTES 9/168 (7 words differ). Review register allocation. |
+| [`func_L01_00427730`](pal/shared/func_L01_00427730.c) | pal/shared | 176 | BYTES 6/176 (2 words differ). Review instruction order. |
+| [`func_L00_006832F0`](pal/shared/func_L00_006832F0.c) | pal/shared | 508 | BYTES 62/508 (26 words differ). Review compiler profile and instruction selection. |
+| [`func_L01_004D1268`](pal/shared/func_L01_004D1268.c) | pal/shared | 640 | BYTES 87/640 (44 words differ). Review register allocation. |
+| [`func_L41_003DFF18`](pal/l41_battledome_tower/func_L41_003DFF18.c) | pal/l41_battledome_tower | 300 | BYTES 14/300 (12 words differ). Review register allocation. |
+| [`func_L01_0042C460`](pal/shared/func_L01_0042C460.c) | pal/shared | 332 | BYTES 24/332 (8 words differ). Review instruction order. |
+| [`func_L00_0070B538__pal`](pal/l00_multiplayer_menu/func_L00_0070B538.c) | pal/l00_multiplayer_menu | 732 | BYTES 44/732 (22 words differ). Review instruction order. |
+| [`func_L00_0074C1E8`](pal/l00_multiplayer_menu/func_L00_0074C1E8.c) | pal/l00_multiplayer_menu | 352 | BYTES 34/352 (11 words differ). Review instruction order. |
+| [`func_L01_00434378`](pal/shared/func_L01_00434378.c) | pal/shared | 364 | BYTES 20/364 (20 words differ). Review frame layout and saved registers. |
+| [`func_L01_004294C8`](pal/shared/func_L01_004294C8.c) | pal/shared | 400 | BYTES 20/400 (20 words differ). Review frame layout and saved registers. |
+| [`func_L05_003E70D0`](pal/shared/func_L05_003E70D0.c) | pal/shared | 424 | BYTES 75/424 (33 words differ). Review register allocation. |
+| [`func_L00_0068E180`](pal/shared/func_L00_0068E180.c) | pal/shared | 664 | BYTES 16/664 (16 words differ). Review frame layout and saved registers. |
+| [`func_L00_005C60F8`](pal/shared/func_L00_005C60F8.c) | pal/shared | 700 | BYTES 15/700 (10 words differ). Review instruction order. |
+| [`func_L01_0058BE08`](pal/shared/func_L01_0058BE08.c) | pal/shared | 84 | BYTES 16/84 (4 words differ). Review instruction order. |
+| [`func_L00_0060C1A0`](pal/shared/func_L00_0060C1A0.c) | pal/shared | 192 | BYTES 20/192 (20 words differ). Review frame layout and saved registers. |
+| [`func_L10_004D60B8`](pal/l10_torval_ruins/func_L10_004D60B8.c) | pal/l10_torval_ruins | 92 | BYTES 17/92 (10 words differ). Review register allocation. |
+| [`func_L01_004AA338`](pal/shared/func_L01_004AA338.c) | pal/shared | 180 | BYTES 30/180 (11 words differ). Review the remaining code generation differences. |
+| [`func_L05_004D8218`](pal/l05_dark_cathedral/func_L05_004D8218.c) | pal/l05_dark_cathedral | 216 | BYTES 37/216 (21 words differ). Review the remaining code generation differences. |
+| [`func_L01_004ED018`](pal/shared/func_L01_004ED018.c) | pal/shared | 52 | BYTES 9/52 (5 words differ). Review register allocation. |
+| [`func_L01_004FF490`](pal/shared/func_L01_004FF490.c) | pal/shared | 52 | BYTES 9/52 (5 words differ). Review compiler profile and instruction selection. |
+| [`func_L00_005EEBD0`](pal/shared/func_L00_005EEBD0.c) | pal/shared | 124 | BYTES 23/124 (17 words differ). Review register allocation. |
+| [`func_L01_0058BD08`](pal/shared/func_L01_0058BD08.c) | pal/shared | 112 | BYTES 8/112 (2 words differ). Review instruction order. |
+| [`func_L01_004ED050`](pal/shared/func_L01_004ED050.c) | pal/shared | 52 | BYTES 9/52 (5 words differ). Review register allocation. |
+| [`func_01F0682C__pal`](pal/net/func_01F0682C.c) | pal/net | 348 | SIZE ours 364 / disc 348. BYTES 70/364 including the unmatched tail. Review compiler profile and instruction selection. |
+| [`func_01F05F30__pal`](pal/net/func_01F05F30.c) | pal/net | 188 | BYTES 15/188 (11 words differ). Review register allocation. |
+| [`func_01EEBC70__pal`](pal/net/func_01EEBC70.c) | pal/net | 192 | BYTES 3/192 (1 words differ). Review instruction order. |
+| [`func_01EFEBA8__pal`](pal/net/func_01EFEBA8.c) | pal/net | 412 | BYTES 1/412 (1 words differ). Review instruction order. |
+| [`func_01EECD38__pal`](pal/net/func_01EECD38.c) | pal/net | 468 | BYTES 56/468 (27 words differ). Review register allocation. |
+| [`func_01ECC498__pal`](pal/net/func_01ECC498.c) | pal/net | 840 | BYTES 2/840 (2 words differ). Review the data layout. |
