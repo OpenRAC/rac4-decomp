@@ -154,3 +154,30 @@ ASM_FUNC(func_001275F0,
     "    jr $31\n"
     "    andi $2, $2, 1\n"
 );
+
+/* Hand-written interrupt disable loop. Retail retries di and sync.p
+ * until mfc0 confirms that Status bit 16 has cleared. */
+ASM_FUNC(func_0012D420,
+    "    mfc0 $3, $12\n"
+    "    lui $2, 1\n"
+    "    and $3, $3, $2\n"
+    "    beq $3, $0, .Ldisabled_0012D420\n"
+    "    sltu $4, $0, $3\n"
+    "    nop\n"
+    ".Lretry_0012D420:\n"
+    "    di\n"
+    "    sync.p\n"
+    "    mfc0 $2, $12\n"
+    "    lui $3, 1\n"
+    "    and $2, $2, $3\n"
+    "    nop\n"
+    "    nop\n"
+    "    bne $2, $0, .Lretry_0012D420\n"
+    "    nop\n"
+    "    jr $31\n"
+    "    daddu $2, $4, $0\n"
+    ".Ldisabled_0012D420:\n"
+    "    daddu $4, $0, $0\n"
+    "    jr $31\n"
+    "    daddu $2, $4, $0\n"
+);
