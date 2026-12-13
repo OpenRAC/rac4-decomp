@@ -1090,3 +1090,28 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L05_004DF398`](pal/shared/func_L05_004DF398.c) | pal/shared | 112 | BYTES 21/112 (17 words differ). Review register allocation. |
 | [`func_00147BA8__pal`](pal/core/func_00147BA8.c) | pal/core | 132 | BYTES 9/132 (6 words differ). Review compiler profile and instruction selection. |
 | [`func_001480B0__pal`](pal/core/func_001480B0.c) | pal/core | 68 | BYTES 7/68 (7 words differ). Use the PAL format strings and variadic declaration. The remaining difference is the stack layout. No unused local buffer is retained. |
+| [`func_00153AF0__pal`](pal/core/func_00153AF0.c) | pal/core | 320 | BYTES 53/320 (23 words differ). Review instruction order. |
+| [`func_00147C30__pal`](pal/core/func_00147C30.c) | pal/core | 164 | BYTES 3/164 (3 words differ). Review instruction order. |
+| [`func_00507270`](pal/game/func_00507270.c) | pal/game | 384 | BYTES 20/384 (20 words differ). Reusing the logic from nonmatching/game/func_005061D8.c with a closer PAL compiler profile. |
+| [`func_004F7B70`](pal/game/func_004F7B70.c) | pal/game | 536 | BYTES 12/536 (12 words differ). Review frame layout and saved registers. |
+| [`func_001521D0__pal`](pal/core/func_001521D0.c) | pal/core | 372 | BYTES 23/372 (7 words differ). Review instruction order. |
+| [`func_0015A568`](pal/core/func_0015A568.c) | pal/core | 536 | BYTES 20/536 (17 words differ). Review register allocation. |
+| [`func_00527288`](pal/game/func_00527288.c) | pal/game | 848 | BYTES 59/848 (23 words differ). Review register allocation. |
+| [`func_004FA7F0`](pal/game/func_004FA7F0.c) | pal/game | 852 | BYTES 12/852 (12 words differ). Review compiler profile and instruction selection. |
+| [`func_004FA370`](pal/game/func_004FA370.c) | pal/game | 912 | BYTES 57/912 (25 words differ). Review instruction order. |
+| [`func_004F9FB0`](pal/game/func_004F9FB0.c) | pal/game | 956 | BYTES 20/956 (20 words differ). Review frame layout and saved registers. |
+| [`func_00453E20`](pal/game/func_00453E20.c) | pal/game | 40 | BYTES 4/40 (4 words differ). Review compiler profile and instruction selection. |
+| [`func_00453E48`](pal/game/func_00453E48.c) | pal/game | 40 | BYTES 4/40 (4 words differ). Review compiler profile and instruction selection. |
+| [`func_0051BF70`](pal/game/func_0051BF70.c) | pal/game | 24 | BYTES 3/24 (2 words differ). Review the function boundary. |
+| [`func_0048F600`](pal/game/func_0048F600.c) | pal/game | 72 | SIZE ours 80 / disc 72. BYTES 8/80 including the unmatched tail. Review the function boundary. |
+| [`func_004EB098`](pal/game/func_004EB098.c) | pal/game | 92 | BYTES 16/92 (4 words differ). Review instruction order. |
+| [`func_005139E0`](pal/game/func_005139E0.c) | pal/game | 48 | SIZE ours 56 / disc 48. BYTES 8/56 including the unmatched tail. Review the function boundary. |
+| [`func_0047C950`](pal/game/func_0047C950.c) | pal/game | 48 | BYTES 2/48 (1 words differ). Review the function boundary. |
+| [`func_004913B8`](pal/game/func_004913B8.c) | pal/game | 116 | SIZE ours 140 / disc 116. BYTES 27/140 including the unmatched tail. Review the function boundary. |
+| [`func_00516810`](pal/game/func_00516810.c) | pal/game | 64 | SIZE ours 72 / disc 64. BYTES 8/72 including the unmatched tail. Review the function boundary. |
+| [`func_0048F578`](pal/game/func_0048F578.c) | pal/game | 72 | SIZE ours 80 / disc 72. BYTES 8/80 including the unmatched tail. Review the function boundary. |
+| [`func_0044E7A8`](pal/game/func_0044E7A8.c) | pal/game | 188 | BYTES 17/188 (17 words differ). Review frame layout and saved registers. |
+| [`func_004761C8`](pal/game/func_004761C8.c) | pal/game | 156 | BYTES 13/156 (6 words differ). Review instruction order. |
+| [`func_0046CCF8`](pal/game/func_0046CCF8.c) | pal/game | 40 | SIZE ours 48 / disc 40. BYTES 8/48 including the unmatched tail. Review the function boundary. |
+| [`func_004784B8`](pal/game/func_004784B8.c) | pal/game | 132 | BYTES 26/132 (19 words differ). Review register allocation. |
+| [`func_004785C0`](pal/game/func_004785C0.c) | pal/game | 124 | BYTES 23/124 (17 words differ). Review register allocation. |
