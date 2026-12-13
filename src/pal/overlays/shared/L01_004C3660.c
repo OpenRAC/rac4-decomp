@@ -4,7 +4,7 @@
 extern s32 func_00453CE8(void *);
 extern void func_00481900(u8 *, s32, void *, s32, s32, s32, f32);
 extern f32 func_00475FB0(f32 first, f32 last, f32 fraction);
-extern void func_L01_004C3740(void);
+extern s32 func_L01_004C3740(u8 *, s32);
 
 s32 func_L01_004C3660(u8 *arg0, s32 arg1) {
     u8 *vars = *(u8 **)(arg0 + 0xAC);
