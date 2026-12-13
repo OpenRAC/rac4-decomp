@@ -8,9 +8,12 @@ dpmul	0x00130E90
 dpdiv	0x00131138
 dpcmp	0x001313B8
 fptoui	0x00131850
+fptodp	0x00131918
 # PAL newlib math wrapper matched in src/libm/wf_sqrt.c.
 sqrtf	0x00136C90
 fabsf	0x00135960
 __ieee754_sqrtf	0x001345D0
 __kernel_rem_pio2f	0x00134860
 scalbnf	0x00135AB8
+# PAL double to single conversion in src/libgcc/fp-bit.c.
+dptofp	0x00131628

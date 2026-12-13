@@ -1,23 +1,5 @@
 /* cflags: @ee296 -O2 -G0 -fno-strict-aliasing */
-#include "common.h"
-
-typedef struct {
-    s32 arg;
-    u32 field;
-    s32 size;
-    s32 count;
-    u8 *source;
-    u8 *destination;
-} NetTransferArgs;
-
-typedef struct {
-    u8 pad00[4];
-    s32 size;
-    s32 count;
-    u8 pad0C[8];
-    s32 type;
-    s32 (*transfer)(NetTransferArgs *);
-} NetField;
+#include "pal/net_transfer_field.h"
 
 typedef struct {
     u8 pad00[0x28];
@@ -65,7 +47,7 @@ s32 func_01ECC080(NetTransfer *request, s32 argument, u32 which)
     if (destination == NULL) {
         return 0;
     }
-    if (field->type == 5) {
+    if (field->mode == 5) {
         NetTransferArgs args;
         args.arg = argument;
         args.field = which;
@@ -73,8 +55,8 @@ s32 func_01ECC080(NetTransfer *request, s32 argument, u32 which)
         args.size = field->size;
         args.destination = destination;
         args.count = field->count;
-        if (field->transfer != NULL) {
-            return field->transfer(&args);
+        if (field->comparison.transfer != NULL) {
+            return field->comparison.transfer(&args);
         }
     } else {
         s32 i;

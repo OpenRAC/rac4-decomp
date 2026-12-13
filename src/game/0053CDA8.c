@@ -5,7 +5,7 @@ typedef int u128 __attribute__((mode(TI)));
 typedef struct { u8 pad[0xBE]; u8 b0 : 3; u8 b3 : 1; u8 b4 : 1; u8 b5 : 3; } Type1;
 extern void func_00438F58(s32 arg0, void *arg1);
 extern void func_0044E060(void *arg0, void *arg1, u128 arg2, s64 arg3);
-extern void func_00496E78();
+extern void func_00496E78(s32 index, u32 mask, s32 enable);
 extern s32 D_0021EDD4[];
 extern s32 D_0021EDD8[];
 extern u8 D_221280[];

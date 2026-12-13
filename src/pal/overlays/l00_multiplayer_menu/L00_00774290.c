@@ -25,7 +25,7 @@ extern s32 func_0015B568(void);
 extern s32 D_00172304[];
 
 // menu request
-s32 func_L00_00774290(void) {
+s32 func_L00_00774290(u8 *state) {
     Req req;
     Ctx *c;
     char *id;

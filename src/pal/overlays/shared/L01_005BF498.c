@@ -17,7 +17,7 @@ typedef struct {
 } Type1;
 
 extern void func_0048EBC0(u8 *arg0, u8 *arg1);
-extern s32 func_0048EC60(void *arg0);
+extern u16 func_0048EC60(void *arg0);
 
 // Initialise the record: fill f10 from arg1, keep a copy in f20, store arg1 in f0, and set the scalars from the arguments.
 void func_L01_005BF498(Type1 *arg0, u128 *arg1, s32 arg2, f32 arg3, f32 arg4) {
