@@ -752,13 +752,11 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L05_004F46A0`](pal/l05_dark_cathedral/func_L05_004F46A0.c) | pal/l05_dark_cathedral | 444 | SIZE 436/444. The two random calls are in retail order. The save frame and instructions in the slot scan still differ. |
 | [`func_L06_00401AE8`](pal/l06_temple_of_shaar/func_L06_00401AE8.c) | pal/l06_temple_of_shaar | 84 | SIZE 80/84. Fast math produces the retail clamp but replaces the divide with reciprocal multiplication. |
 | [`func_L07_003C9E08`](pal/l07_valix_lighthouse/func_L07_003C9E08.c) | pal/l07_valix_lighthouse | 312 | BYTES 141/312 (47 words). The float constant is hoisted, two pvar stores are exchanged, and the mode dispatch uses a different schedule. |
-| [`func_L07_0049BA20`](pal/l07_valix_lighthouse/func_L07_0049BA20.c) | pal/l07_valix_lighthouse | 472 | SIZE 464/472. Two early loop exits share the result assignment, and the cursor check moves ahead of the ID and null checks. |
 | [`func_L07_00542D30`](pal/l07_valix_lighthouse/func_L07_00542D30.c) | pal/l07_valix_lighthouse | 216 | SIZE 204/216. A redundant byte mask and two nops before division are absent, and the table and index use exchanged registers. |
 | [`func_L08_004B8CD0`](pal/l08_mining_facility/func_L08_004B8CD0.c) | pal/l08_mining_facility | 376 | BYTES 6/376 (2 words differ). Review instruction order. |
 | [`func_L08_004B9D48`](pal/l08_mining_facility/func_L08_004B9D48.c) | pal/l08_mining_facility | 264 | SIZE 228/264. The loop omits the retail branch-likely structure and the two nops before division. |
 | [`func_L08_004D2240`](pal/l08_mining_facility/func_L08_004D2240.c) | pal/l08_mining_facility | 436 | SIZE 448/436. Scalar velocity stores replace the retail GPR packing and quadword store. Some saved floating-point registers are exchanged. |
 | [`func_L13_004DE878`](pal/l13_maraxus_prison/func_L13_004DE878.c) | pal/l13_maraxus_prison | 168 | BYTES 10/168 (5 words differ). Review instruction order. |
-| [`func_L14_003E9C98`](pal/l14_ghost_station/func_L14_003E9C98.c) | pal/l14_ghost_station | 472 | SIZE 468/472. A pointer increment occupies the first return delay slot and the following loop loses its alignment nop. |
 | [`func_L15_004A24B0`](pal/l15_control_level/func_L15_004A24B0.c) | pal/l15_control_level | 116 | BYTES 3/116. Three words differ because the private-state pointer lands in a0 rather than a1. |
 | [`func_L15_004DF238`](pal/l15_control_level/func_L15_004DF238.c) | pal/l15_control_level | 196 | SIZE 192/196. The compiler reuses the recently stored pointer instead of reloading it from state and moves the fallback store. |
 | [`func_L15_004E4E18`](pal/l15_control_level/func_L15_004E4E18.c) | pal/l15_control_level | 372 | SIZE 340/372. The direction constant is hoisted into a saved register used for the position table in retail. The slot-clear branches also differ. |
@@ -999,7 +997,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EEF414`](pal/net/func_01EEF414.c) | pal/net | 660 | SIZE ours 652 / disc 660. [Follow-up](pal/net/func_01EEF414.md). |
 | [`func_01EF6F04`](pal/net/func_01EF6F04.c) | pal/net | 572 | BYTES 1/572 (1 words differ). Review instruction order. |
 | [`func_01EFA794`](pal/net/func_01EFA794.c) | pal/net | 408 | SIZE ours 396 / disc 408. Each width-check path and the character reload are placed differently before the final trimming call. The cursor starts within the text buffer, and the caller supplies valid row bounds, positive capacity, and storage for the active row range. Positional references: 0/4; unresolved: 0. |
-| [`func_01EFAD0C`](pal/net/func_01EFAD0C.c) | pal/net | 584 | BYTES 75/584 (47 words differ). |
 | [`func_01F0A710`](pal/net/func_01F0A710.c) | pal/net | 352 | BYTES 1/352 (1 words differ). Review instruction order. |
 | [`func_01EA6EC0__pal`](pal/net/func_01EA6EC0.c) | pal/net | 272 | BYTES 4/272 (3 words differ). The unsigned available-space test around +0x50..+0x58 uses a different temporary register. Valid ring bounds, initialized counts and readable source of size bytes are required. The C declaration in 01EF55DC omits the PAL data and size arguments. Reconcile queue types and callers before landing an exact replacement. Stock positional references: 4/4; unresolved: 0. [Follow-up](pal/net/func_01EA6EC0.md). |
 | [`func_01EA70F8__pal`](pal/net/func_01EA70F8.c) | pal/net | 208 | BYTES 1/208 (1 words differ). The branch at +0x70 is likely in this build. Its target and delay-slot content agree with PAL. Copy mode needs scratch storage for the unread ring bytes. Some legacy callers carry the queue and scratch pointers as address words. Additional whole-file optimization, scheduling, EE29 and EE32 profile checks did not improve the retained branch difference. Stock positional references: 4/4; unresolved: 0. [Follow-up](pal/net/func_01EA70F8.md). |
@@ -1043,7 +1040,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EAD158`](pal/net/func_01EAD158.c) | pal/net | 508 | BYTES 2/508 (1 words differ). Review register allocation. |
 | [`func_01EAD368`](pal/net/func_01EAD368.c) | pal/net | 620 | BYTES 107/620 (47 words differ). Review register allocation. |
 | [`func_01EB5C40__pal`](pal/net/func_01EB5C40.c) | pal/net | 332 | SIZE ours 336 / disc 332. See the archived bounds and ABI notes. |
-| [`func_01ECE350`](pal/net/func_01ECE350.c) | pal/net | 568 | SIZE ours 564 / disc 568. See the archived bounds and ABI notes. |
 | [`func_01ED0488`](pal/net/func_01ED0488.c) | pal/net | 496 | SIZE ours 500 / disc 496. BYTES 78/500 including the unmatched tail. Review the control flow and delay slots. |
 | [`func_01EE3070`](pal/net/func_01EE3070.c) | pal/net | 484 | BYTES 0/484 after relocation masking. Link unverified. One jump has no catalogue destination. Its binding remains unresolved. |
 | [`func_01EED0B8`](pal/net/func_01EED0B8.c) | pal/net | 436 | SIZE ours 464 / disc 436. See the archived bounds and ABI notes. |
@@ -1059,12 +1055,9 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_00535F10`](pal/l00_multiplayer_menu/func_L00_00535F10.c) | pal/l00_multiplayer_menu | 520 | SIZE ours 532 / disc 520. See the archived bounds and ABI notes. |
 | [`func_004D0978__pal`](pal/shared/func_004D0978.c) | pal/shared | 336 | SIZE ours 328 / disc 336. See the archived bounds and ABI notes. |
 | [`func_00546CC0`](pal/shared/func_00546CC0.c) | pal/shared | 572 | SIZE ours 588 / disc 572. See the archived bounds and ABI notes. |
-| [`func_004A0928`](pal/game/func_004A0928.c) | pal/game | 1104 | BYTES 117/1104 (59 words differ). |
 | [`func_01EE0648`](pal/net/func_01EE0648.c) | pal/net | 820 | BYTES 128/820 (64 words differ). |
 | [`func_01EB6B80`](pal/net/func_01EB6B80.c) | pal/net | 1004 | SIZE ours 1024 / disc 1004. |
-| [`func_01ED3320`](pal/net/func_01ED3320.c) | pal/net | 848 | SIZE ours 836 / disc 848. |
 | [`func_01ED0678`](pal/net/func_01ED0678.c) | pal/net | 824 | SIZE ours 676 / disc 824. |
-| [`func_01F02C18`](pal/net/func_01F02C18.c) | pal/net | 920 | SIZE ours 916 / disc 920. |
 | [`func_L00_00719978`](pal/l00_multiplayer_menu/func_L00_00719978.c) | pal/l00_multiplayer_menu | 1160 | BYTES 2/1160 (2 words differ). Follow-up tied the retained draft. |
 | [`func_004F32D0`](pal/game/func_004F32D0.c) | pal/game | 88 | BYTES 12/88 (5 words differ). |
 | [`func_01EBE908`](pal/net/func_01EBE908.c) | pal/net | 920 | SIZE ours 916 / disc 920. |
