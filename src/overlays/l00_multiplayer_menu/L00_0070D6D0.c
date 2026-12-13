@@ -1,0 +1,113 @@
+#include "common.h"
+typedef s32 (*DialogPredicate)(void);
+s32 func_L00_00719EE8(void);
+s32 func_L00_00719A28(void *, s32, s32, s32, DialogPredicate, s32, f32, s32);
+extern void *D_002233A4;
+extern struct Context *D_00220D14;
+typedef struct Request {
+    s32 word_00, word_04, word_08;
+    char text_0c[15];
+    char text_1b[384];
+    struct Request *next_19c;
+} Request;
+
+typedef struct Member {
+    u8 pad0[0x1C];
+    s32 x1C;
+} Member;
+
+typedef struct Team {
+    s32 x0;
+    s32 x4;
+    Member **x8;
+} Team;
+
+typedef struct Teams {
+    u8 x0;
+    s32 x4;
+    u8 pad8[0x28];
+    Team x30[1];
+} Teams;
+
+typedef struct Session {
+    u8 pad0[0x34];
+    s32 *x34;
+    u8 pad38[0x14];
+    Teams *x4C;
+} Session;
+
+extern s32 D_L00_003F41E0[];
+extern char D_00220B30[];
+/* Keep the retail gp-relative load. The strong definition is in L00_00713698.c. */
+s32 D_00220B0C __attribute__((weak)) = -1;
+extern const char *func_0045E038(s32 id);
+extern s32 func_0011D920(char *destination, const char *format, ...);
+extern s32 func_L00_00709AC8(Request *request);
+
+/* Returns the current team of teams, or 0 when there is none. */
+static inline Team *func_L00_007114F0_team(Teams *teams)
+{
+    Team *team = 0;
+
+    if (teams->x0 != 0 && teams->x4 >= 0) {
+        team = &teams->x30[teams->x4];
+    }
+    return team;
+}
+
+/* Returns 1 when id is a member of the current team of teams. */
+static inline u8 func_L00_007114F0_has(Teams *teams, s32 id)
+{
+    s32 found = 0;
+    Team *team = func_L00_007114F0_team(teams);
+    s32 i;
+
+    if (team != 0) {
+        for (i = 0; i < team->x4; i++) {
+            if (team->x8[i]->x1C == id) {
+                found = 1;
+                break;
+            }
+        }
+    }
+    return found;
+}
+
+/* Sends a request for player id until it succeeds or the retry dialog is cancelled; refuses self and team members. */
+s32 func_L00_0070D6D0(s32 id)
+{
+    Session *session = D_002233A4;
+    Teams *teams = session->x4C;
+    s32 *player = session->x34;
+    struct Context *context = D_00220D14;
+    s32 ok;
+    s32 sent;
+    Request request;
+
+    request.word_00 = D_L00_003F41E0[1];
+    request.word_04 = 1;
+    request.word_08 = id;
+    func_0011D920(request.text_1b, D_00220B30, D_00220B0C);
+    ok = 1;
+    if (id == player[0]) {
+        ok = 0;
+        func_L00_00719A28(context, (s32)func_0045E038(0x33F0), (s32)func_0045E038(0x33F1), 4,
+                          func_L00_00719EE8, 0, 0.6f, 0);
+    }
+    if (ok && func_L00_007114F0_has(teams, id)) {
+        ok = 0;
+        func_L00_00719A28(context, (s32)func_0045E038(0x33F0), (s32)func_0045E038(0x3631), 4,
+                          func_L00_00719EE8, 0, 0.6f, 0);
+    }
+    if (ok) {
+        do {
+            sent = func_L00_00709AC8(&request);
+            if (sent == 0 && func_L00_00719A28(context, (s32)func_0045E038(0x2ED6), (s32)func_0045E038(0x33F4),
+                                               0x18, func_L00_00719EE8, 0, 0.6f, 0) == 0x10) {
+                ok = 0;
+                sent = 1;
+            }
+        } while (sent == 0);
+    }
+    return ok;
+}
