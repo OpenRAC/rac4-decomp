@@ -1,8 +1,7 @@
-/* Not matched: PAL SCES_532.85.
- * BYTES 30/1028 (16 words differ).
- * Retail loads the dx operands first but keeps dx in f2 and dy in f3 (writing dx first swaps the registers
- * everywhere, 68/1028), and twice uses bc1t + nop where ours emits bc1tl with abs.s in the delay slot.
- * Reproduce: python3 tools/check_func.py --version pal func_L00_00745B00 nonmatching/pal/l00_multiplayer_menu/func_L00_00745B00.c --diff
+/* PAL SCES_532.85 near miss. BYTES 10/1028 (4 words differ).
+ * First differing words at +0x13C, +0x140, +0x1A8, +0x1AC.
+ * Review instruction order.
+ * Reproduce with python3 tools/check_func.py --version pal func_L00_00745B00 nonmatching/pal/l00_multiplayer_menu/func_L00_00745B00.c --diff
  */
 #include "common.h"
 
@@ -30,7 +29,7 @@ void func_L00_00745B00(Type0 *arg0, s32 arg1, s32 arg2) {
     Obj *o;
     f32 sp0, sp4, sp8, spC, sp10, sp14;
     f32 f20, f21, f22, f23;
-    f32 dx, dy;
+    f32 dy, dx, x, y;
     s32 s1;
     s32 s0;
 
@@ -53,8 +52,7 @@ void func_L00_00745B00(Type0 *arg0, s32 arg1, s32 arg2) {
         if (s0 == arg0->unk230) continue;
         o = arg0->unkB0[s0];
         o->vt->fn(o, &sp8, &spC);
-        dy = spC - sp4;
-        dx = sp8 - sp0;
+        dx = sp8 - sp0; dy = spC; dy -= sp4;
         if (arg1 < 0) {
             f32 ndy;
             if (!(dy < f22)) continue;
@@ -108,8 +106,7 @@ void func_L00_00745B00(Type0 *arg0, s32 arg1, s32 arg2) {
             if (s0 == arg0->unk230) continue;
             o = arg0->unkB0[s0];
             o->vt->fn(o, &sp10, &sp14);
-            dy = sp14 - sp4;
-            dx = sp10 - sp0;
+            dx = sp10 - sp0; dy = sp14; dy -= sp4;
             if (arg1 < 0) {
                 if (!(f20 <= dy)) continue;
                 dx = __builtin_fabsf(dx);

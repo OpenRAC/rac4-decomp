@@ -1,15 +1,13 @@
-/* Not matched: PAL SCES_532.85.
- * BYTES 10/588 (10 words differ).
- * Same size and code; in both state-set calls on p->xBC retail keeps the p->x268 slti result
- * in $v1 and the method pointer in $v0, this version swaps them (allocator tie).
- * Reproduce: python3 tools/check_func.py --version pal func_L00_00728D00 nonmatching/pal/l00_multiplayer_menu/func_L00_00728D00.c --diff
+/* PAL SCES_532.85 near miss. BYTES 0/588 after relocation masking. Link unverified.
+ * The switch table in .rodata still needs a linked placement check.
+ * Reproduce with python3 tools/check_func.py --version pal func_L00_00728D00 nonmatching/pal/l00_multiplayer_menu/func_L00_00728D00.c --diff
  */
 #include "common.h"
 
 typedef struct VObj VObj;
 typedef struct {
     u8 pad0[0x20];
-    void (*x20)(VObj *, s32, s32);
+    s32 (*x20)(VObj *, s32, s32);
 } VTable;
 struct VObj {
     u8 pad0[0x4];

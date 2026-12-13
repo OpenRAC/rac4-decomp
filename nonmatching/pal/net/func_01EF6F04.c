@@ -1,114 +1,70 @@
-/* cflags: @ee296 -O2 -G0 -mno-split-addresses */
-/*
- * PAL near match. SIZE ours 544 / disc 572.
- *
- * The nested action switch shares the report blocks differently from the PAL code.
- * The initialized widget, controller and target paths must satisfy the retail diagnostic preconditions. Reconcile the local state view with the C owner of 01EEF814.
- * 11/17 checked references match at their offsets. 6/6 displaced or regrouped references have a full target in the retail body.
- *
- * Reproduce from the clone root after copying this file:
- * python tools/check_func.py --version pal func_01EF6F04 nonmatching/pal/net/func_01EF6F04.c --diff
+/* cflags: @ee296 -Os -G0 -mno-split-addresses */
+/* PAL SCES_532.85 near miss. BYTES 1/572 (1 words differ).
+ * First differing word at +0x1CC.
+ * Review instruction order.
+ * Reproduce with python3 tools/check_func.py --version pal func_01EF6F04 nonmatching/pal/net/func_01EF6F04.c --diff
  */
 #include "common.h"
-
-#include "network_diagnostic.h"
-
-typedef struct InputController InputController;
-typedef struct {
-    u8 pad00[0xC];
-    s32 (*test)(InputController *, s32, u16);
-} InputMethods;
-struct InputController {
-    u8 pad00[0xD8];
-    const InputMethods *methods;
-};
-
-typedef struct {
-    u8 pad00[4];
-    InputController *input;
-} InputContext;
-
-typedef struct {
-    s32 initialized;
-    u8 pad04[0x7C];
-    InputContext *context;
-    u8 pad84[0x30];
-    s32 button;
-    char *text;
-    s32 fBC;
-} InputWidget;
-
-typedef struct {
-    u8 pad00[0x24];
-    s32 active;
-} NetworkWidgetState;
-
-typedef struct {
-    u8 pad00[0x5B10];
-    s32 active;
-} InputTarget;
-
-typedef struct NoticeSink NoticeSink;
-typedef struct {
-    u8 pad00[0xC];
-    void (*send)(NoticeSink *, s32, const char *);
-} NoticeMethods;
-struct NoticeSink {
-    const NoticeMethods *methods;
-};
-
-extern char D_0019CD58[];
-extern const char D_0019CD70[];
 extern s32 func_01EEE12C(void);
 extern s32 func_01EEE39C(void);
-extern void func_01EEF814(NetworkWidgetState *, s32, s32);
-extern u32 func_0011AB04(const char *);
-extern void func_01EE68FC(InputTarget *, char *, s32);
-
-/* Process the widget's configured button and submit its pending text. */
-s32 func_01EF6F04(InputWidget *widget, InputTarget *target)
-{
-    InputController *input = widget->context->input;
-    NetworkWidgetState *state = (NetworkWidgetState *)func_01EEE12C();
-    s32 slot;
-
-    if (widget->initialized == 0)
-        func_01F0C090(D_0019CD58, 0x7B);
-    if (input == NULL)
-        func_01F0C090(D_0019CD58, 0x7C);
-    if (target == NULL)
-        func_01F0C090(D_0019CD58, 0x7D);
-    if (widget->button == -1)
-        func_01F0C090(D_0019CD58, 0x82);
-    if (widget->text == NULL)
-        func_01F0C090(D_0019CD58, 0x88);
-
-    if (state->active == 0) {
-        if (input->methods->test(input, 0x11, widget->button) == 0)
-            return 1;
-        switch (widget->button) {
-        case 0x10: slot = 1; goto report;
-        case 0x40: slot = 0; goto report;
-        case 0x80: slot = 2; goto report;
-        case 0x20: slot = 3; goto report;
-        case 0x4: slot = 6; goto report;
-        case 0x1: slot = 7; goto report;
-        case 0x8: slot = 4;
-        report:
-            func_01EEF814(state, slot, (s32)widget);
-            break;
-        case 0x2:
-            func_01EEF814(state, 5, (s32)widget);
-            break;
-        }
-        if (target->active == 0) {
-            if (func_0011AB04(widget->text) != 0) {
-                NoticeSink *sink;
-                func_01EE68FC(target, widget->text, widget->fBC);
-                sink = (NoticeSink *)func_01EEE39C();
-                sink->methods->send(sink, 1, D_0019CD70);
+extern char D_0019CD58[], D_0019CD70[];
+extern void func_01F0C090(char *, s32);
+extern void func_01EEF814(u8 *, s32, u8 *);
+extern s32 func_0011AB04(char *);
+extern void func_01EE68FC(u8 *, char *, s32);
+s32 func_01EF6F04(u8 *p, u8 *q) {
+    u8 *a = *(u8 **)(*(u8 **)(p + 128) + 4);
+    u8 *b = (u8 *)func_01EEE12C();
+    u8 *c;
+    if (!*(s32 *)p)
+        func_01F0C090(D_0019CD58, 123);
+    if (!a)
+        func_01F0C090(D_0019CD58, 124);
+    if (!q)
+        func_01F0C090(D_0019CD58, 125);
+    if (*(s32 *)(p + 180) == -1)
+        func_01F0C090(D_0019CD58, 130);
+    if (!*(char **)(p + 184))
+        func_01F0C090(D_0019CD58, 136);
+    if (!*(s32 *)(b + 36)) {
+        if ((*(s32(**)(u8 *, s32, u16))(*(u8 **)(a + 216) + 12))(a, 17, (u16) * (s32 *)(p + 180))) {
+            switch (*(s32 *)(p + 180)) {
+            case 512:
+            case 256:
+                break;
+            case 16:
+                func_01EEF814(b, 1, p);
+                break;
+            case 64:
+                func_01EEF814(b, 0, p);
+                break;
+            case 128:
+                func_01EEF814(b, 2, p);
+                break;
+            case 32:
+                func_01EEF814(b, 3, p);
+                break;
+            case 4:
+                func_01EEF814(b, 6, p);
+                break;
+            case 1:
+                func_01EEF814(b, 7, p);
+                break;
+            case 8:
+                func_01EEF814(b, 4, p);
+                break;
+            case 2:
+                func_01EEF814(b, 5, p);
+                break;
             }
-            return 0;
+            if (!*(s32 *)(q + 0x5B10)) {
+                if (func_0011AB04(*(char **)(p + 184))) {
+                    func_01EE68FC(q, *(char **)(p + 184), *(s32 *)(p + 188));
+                    c = (u8 *)func_01EEE39C();
+                    (*(void (**)(u8 *, s32, char *))(*(u8 **)c + 12))(c, 1, D_0019CD70);
+                }
+                return 0;
+            }
         }
     }
     return 1;

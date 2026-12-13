@@ -1,4 +1,4 @@
-#include "common.h"
+#include "pal/l00_menu_layout.h"
 #include "vu0.h"
 
 typedef struct Widget Widget;
@@ -51,7 +51,6 @@ extern const char *func_L00_00769340(s32 identifier);
 extern const char *func_L00_00769B90(s32 index);
 extern void func_L00_0074CF58(void *arg0, s32 arg1);
 extern void func_L00_00601990(s32 arg0, s32 arg1, s32 arg2);
-extern void func_L00_0071B998(s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
 // Resets four menu slots, sets widget texts from D_L00_0021E070, scales widgets by D_00171DB8 byte 0xBD.
 void func_L00_0074BC28(Menu_0074BC28 *self) {
@@ -86,8 +85,8 @@ void func_L00_0074BC28(Menu_0074BC28 *self) {
     func_L00_0074CF58(self, *(s16 *)(D_L00_0021E070 + 0x1A4));
     func_L00_00601990(1, 1, 0x400);
     self->x298 = 0;
-    func_L00_0071B998(self->x274[0], self->x284[0], 10, 500, 150, 400, vec_x(*D_0022134C), vec_y(*D_0022134C),
-                      vec_z(*D_0022134C));
+    func_L00_0071B998(vec_x(*D_0022134C), vec_y(*D_0022134C), vec_z(*D_0022134C),
+                      self->x274[0], self->x284[0], 10, 500, 150, 400);
     if (D_00171DB8.xBD == 4 || D_00171DB8.xBD == 2) {
         self->xB0[2]->vt->f48(self->xB0[2], 0.9f, 0.9f);
         self->xB0[3]->vt->f48(self->xB0[3], 0.9f, 0.9f);

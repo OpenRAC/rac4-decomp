@@ -1,24 +1,28 @@
-/* Not matching yet: PAL WIP; main .text 0x004DB940, 84B. Not part of the build. */
-/*
- * No primary exact. Closest shared-return84B form has native initial ID branch/return
- * instructions, but folds provider+36 into address/negativeoffset bases rather than native
- * highpart copy and fullbase rematerializations. Branch joins/likelydelay differ and explicit ANDI
- * count1F survives before SRAV; native directly consumes a0 low5. No
- * cast/width/mask-removal/flags/register workaround was attempted. Address/result sco
- * No match, masked-score, source-ABI or binding approval is implied.
- * Retained source SHA256: 33828af51c6517868809acf6119b3097b14940ee8463bcd9f1272be20e16059e
- * Reproduce when separately authorized: python3 tools/check_func.py --version pal
- *   func_004DB940 nonmatching/pal/game/func_004DB940.c --diff
+/* cflags: -mno-split-addresses */
+/* PAL SCES_532.85 near miss. BYTES 14/84 (5 words differ).
+ * First differing words at +0xC, +0x18, +0x30, +0x34.
+ * Review instruction order.
+ * Reproduce with python3 tools/check_func.py --version pal func_004DB940 nonmatching/pal/game/func_004DB940.c --diff
  */
 #include "common.h"
-extern s32 D_00171BC0[];
-
-s32 func_004DB940(s32 id) {
+typedef struct {
+    u8 pad[0x18];
+    s32 bits;
+    u8 pad1C[0xA];
+    u8 flag;
+    u8 pad27[0xF];
+    s16 limit;
+} Progress;
+extern Progress D_00171BC0;
+s32 func_004DB940(s32 id)
+{
+    Progress *p;
     if (id == 0 || id == 5) {
 available:
         return 1;
     }
-    if (*(s16 *)((u8 *)D_00171BC0 + 0x36) >= id) goto available;
-    if (id < 5 && *((u8 *)D_00171BC0 + 0x26) != 0) goto available;
-    return (*(s32 *)((u8 *)D_00171BC0 + 0x18) >> ((u32)id & 31)) & 1;
+    p = &D_00171BC0;
+    if (p->limit >= id) goto available;
+    if (id < 5 && p->flag) goto available;
+    return (D_00171BC0.bits >> id) & 1;
 }

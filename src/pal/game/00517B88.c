@@ -1,0 +1,72 @@
+/* cflags: -mvu0-use-vf0-vf2 */
+#include "common.h"
+#include "vu0.h"
+typedef struct Obj Obj;
+struct Obj {
+    u8 pad[0x20];
+    u8 state;
+    u8 pad21[0x87];
+    void (*callback)(Obj *);
+    u8 *data;
+    u8 padB0[12];
+    s16 id;
+};
+typedef struct {
+    Obj *obj, *other;
+    u8 pad[12];
+    int value;
+    u8 pad18[2];
+    u8 flag;
+    u8 pad1B[9];
+    int state, type;
+    u8 pad2C[0x24];
+} Slot;
+typedef struct { u8 pad[0x22F0]; Slot slots[6]; } Owner;
+extern void func_005179B0(u8 *);
+extern int func_0051BF70(u8 *, Obj *);
+extern void func_004794F0(u8 *);
+extern void func_0046BDD0(Obj *);
+
+void func_00517B88(u8 *p, int i, int value)
+{
+
+    int old = ((Owner *)(i * 0x50 + p))->slots[0].type;
+    vu0_q tmp[1];
+    ((Owner *)(i * 0x50 + p))->slots[0].value = value;
+    if (((Owner *)(i * 0x50 + p))->slots[0].state != 3) {
+        ((Owner *)(i * 0x50 + p))->slots[0].state = 3;
+        if (((Owner *)(i * 0x50 + p))->slots[0].obj && ((Owner *)(i * 0x50 + p))->slots[0].obj->state != 254 && ((Owner *)(i * 0x50 + p))->slots[0].obj->state != 253 && ((Owner *)(i * 0x50 + p))->slots[0].obj->callback)
+            ((Owner *)(i * 0x50 + p))->slots[0].obj->callback(((Owner *)(i * 0x50 + p))->slots[0].obj);
+    }
+    if (((Owner *)(i * 0x50 + p))->slots[0].type == 13)
+        func_005179B0(p);
+    ((Owner *)(i * 0x50 + p))->slots[0].state = 0;
+    ((Owner *)(i * 0x50 + p))->slots[0].type = 0;
+    if (((Owner *)(i * 0x50 + p))->slots[0].obj) {
+        if (func_0051BF70(p, ((Owner *)(i * 0x50 + p))->slots[0].obj)) {
+            ((Owner *)(i * 0x50 + p))->slots[0].flag = 0;
+            func_004794F0(p + 0x2180);
+        }
+        if (((Owner *)(i * 0x50 + p))->slots[0].obj->id == 0x2106) {
+            Obj *child = *(Obj **)(((Owner *)(i * 0x50 + p))->slots[0].obj->data + 0x33C);
+            if (child)
+                func_0046BDD0(child);
+        }
+        func_0046BDD0(((Owner *)(i * 0x50 + p))->slots[0].obj);
+        ((Owner *)(i * 0x50 + p))->slots[0].obj = NULL;
+    }
+    if (((Owner *)(i * 0x50 + p))->slots[0].other && i != 3) {
+        func_0046BDD0(((Owner *)(i * 0x50 + p))->slots[0].other);
+        ((Owner *)(i * 0x50 + p))->slots[0].other = NULL;
+    }
+    if (!i) {
+        int type = old;
+        if (type == -1) type = 0;
+        else type = -1;
+    }
+    if (i == 1) {
+        *(vu0_q *)(p + 0xB00) = vu0_ones();
+        tmp[0] = vu0_ones();
+        *(vu0_q *)(p + 0xBB0) = tmp[0];
+    }
+}

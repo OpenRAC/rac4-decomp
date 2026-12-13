@@ -1,75 +1,54 @@
-/* PAL SCES_532.85 near miss.
- * BYTES 6/328 (2 words differ). Initializing the stack word changes the two instructions at +0x38 and +0x3C.
- * All subsequent words and all 11 relocations agree.
- * Tests up to 70 enabled conditions against mixed menu option values. The standalone draft uses the verified
- * mixed-value layout and shared menu option declaration. The earlier byte-identical exploration left the
- * stack word uninitialized before a callee read. This retained version initializes it and uses the canonical
- * bit-word getter and setter.
- * Run python3 tools/check_func.py --version pal func_L00_00710E58
- * nonmatching/pal/l00_multiplayer_menu/func_L00_00710E58.c --diff.
+/* PAL SCES_532.85 near miss. BYTES 0/328 after relocation masking. Link unverified.
+ * Check the switch table in .rodata at link time before promotion.
+ * Reproduce with python3 tools/check_func.py --version pal func_L00_00710E58 nonmatching/pal/l00_multiplayer_menu/func_L00_00710E58.c --diff
  */
 #include "common.h"
-
-#include "pal/menu_options.h"
-
-typedef struct {
-    u8 pad00[0x20];
-    u16 f20[3];
-    u8 pad26[2];
-    s32 f28[11];
-} MenuOptionMixedValues;
-
-s32 func_L00_00710440(s32 index, const MenuOptionMixedValues *values);
-
-extern s32 func_L00_0070C490(s32 index, s32 value);
-extern s32 func_L00_0070C4D0(s32 index, s32 word_address, s32 value);
-
+typedef struct MenuOptionMixedValues MenuOptionMixedValues;
 typedef struct {
     u8 enabled;
-    u8 pad01[3];
-    u32 operation;
-    s32 operand;
-} MenuOptionCondition;
-
+    int op, value;
+} Rule;
 typedef struct {
-    u8 pad00[0x118];
-    MenuOptionCondition conditions[70];
-} MenuOptionConditions;
-
-
-s32 func_L00_00710E58(const MenuOptionConditions *config, const MenuOptionMixedValues *values)
-{
-    s32 ok = 1;
-    s32 i;
-    s32 word = 0;
-
+    u8 pad[0x118];
+    Rule rules[70];
+} Filter;
+typedef struct {
+    u8 pad[12];
+    u8 skip;
+    u8 rest[3];
+} Option;
+extern Option D_L00_004B7310[];
+extern void func_L00_007102F0(int, int *, int);
+extern int func_L00_007102B0(int, int);
+extern int func_L00_00710440(int, const MenuOptionMixedValues *);
+int func_L00_00710E58(Filter *filter, const MenuOptionMixedValues *values) {
+    int i, ok = 1;
+    int word, limit, current;
     for (i = 0; i < 70 && ok; i++) {
-        const MenuOption *option = &D_L00_004B7310[i];
-        const MenuOptionCondition *condition = &config->conditions[i];
-        if (condition->enabled && ((const u8 *)option)[0xC] == 0) {
-            s32 expected;
-            s32 actual;
-            func_L00_0070C4D0(i, (s32)&word, condition->operand);
-            expected = func_L00_0070C490(i, word);
-            actual = func_L00_00710440(i, values);
-            switch (condition->operation) {
+        Rule *r = &filter->rules[i];
+        Option *o = &D_L00_004B7310[i];
+        if (r->enabled && !o->skip) {
+            func_L00_007102F0(i, &word, r->value);
+            limit = func_L00_007102B0(i, word);
+            current = func_L00_00710440(i, values);
+            switch (r->op) {
             case 0:
-                ok = expected > actual;
+                ok = current < limit;
                 break;
             case 1:
-                ok = expected >= actual;
+                ok = current <= limit;
                 break;
             case 2:
-                ok = actual == expected;
+                ok = current == limit;
                 break;
             case 3:
-                ok = expected <= actual;
+                ok = current >= limit;
                 break;
             case 4:
-                ok = expected < actual;
+                ok = current > limit;
                 break;
             case 5:
-                ok = actual != expected;
+                ok = current != limit;
                 break;
             }
         }

@@ -1,9 +1,7 @@
-/* Not matched: PAL SCES_532.85.
- * BYTES 20/376 (15 words differ), same size.
- * Register allocation: retail keeps position in $s2 and dir in $s3 (ours swaps them), and
- * scale * 2.85 lands in $f0 instead of retail's $f1, so the position->z load takes $f1 and
- * the height store is scheduled after the flag store instead of before it.
- * Reproduce: python3 tools/check_func.py --version pal func_00414D48 nonmatching/pal/game/func_00414D48.c --diff
+/* PAL SCES_532.85 near miss. BYTES 17/376 (15 words differ).
+ * First differing words at +0xC, +0x14, +0x74, +0x80.
+ * Review register allocation.
+ * Reproduce with python3 tools/check_func.py --version pal func_00414D48 nonmatching/pal/game/func_00414D48.c --diff
  */
 #include "common.h"
 
@@ -18,7 +16,7 @@ typedef struct {
     s32 time;
     u8 flag;
 } State;
-extern char *func_0046C1F0(s32 classId, s32 privateSize);
+extern char *func_0046C1F0(s32 classId, u32 privateSize);
 extern void func_00470FD0(void *object);
 extern void func_00477558(void *object);
 extern void func_00470990(void *object, s32, s32, s32);
@@ -27,9 +25,8 @@ extern Quadword func_0047B5F8(Quadword, s32);
 extern void func_0047B8A0(void *, Quadword, void *);
 extern void func_00477680(void *, void *);
 extern s32 D_0021DE40;
-s32 D_0021E7A8 = 0;
+extern s32 D_0021EEA8;
 
-/* Spawns class 0x307 at position, fills its private state and sets its heading from dir or a matrix. */
 char *func_00414D48(Vec4 *position, Vec4 *dir, f32 scale, s32 unused, u8 flag)
 {
     char *object = func_0046C1F0(0x307, 0x80);
@@ -44,15 +41,15 @@ char *func_00414D48(Vec4 *position, Vec4 *dir, f32 scale, s32 unused, u8 flag)
         state->time = D_0021DE40;
         state->radius = scale * 2.85f;
         state->height = position->z;
-        state->flag = flag;
         *(u8 *)(object + 0x30) = 0xFF;
+        state->flag = flag;
         *(u16 *)(object + 0x32) = 0x40;
         *(f32 *)(object + 0x70) = *(f32 *)(*(char **)(object + 0x24) + 0x24) * state->scale;
         *(Vec4 *)(object + 0x10) = *position;
         *(f32 *)(object + 0xF8) = func_00472F70();
         if (dir->x != 0.0f || dir->y != 0.0f || dir->z != 0.0f) {
             *(Vec4 *)(object + 0xF0) = *dir;
-        } else if (D_0021E7A8 != 0) {
+        } else if (D_0021EEA8 != 0) {
             func_0047B8A0(object + 0xC0, func_0047B5F8(*(Quadword *)(object + 0x10), 0), tmp);
             func_00477680(object + 0xC0, object + 0xF0);
         }
