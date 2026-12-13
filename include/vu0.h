@@ -232,6 +232,29 @@ static __inline__ vu0_q vu0_sqrt_x(vu0_q *saved, vu0_q v) {
 }
 
 /*
+ * Column-major transforms on PAL. We counted 1296 vmulax.xyzw,
+ * 1299 vmadday.xyzw, 1025 vmaddaz.xyzw and 1034 vmaddw.xyzw.
+ * SN GCC 2.95.3 -O2 uses scalar COP1 for a C matrix product. A fully
+ * resident four-column asm needs five inputs at once. The common PAL
+ * form uses only three VF registers, reloading columns as they expire.
+ * Describe those loads with memory operands and keep the whole ACC
+ * chain in one block. The point form implicitly adds a translation.
+ */
+static __inline__ vu0_q vu0_transform_point(vu0_q v, vu0_q x, vu0_q y,
+                                            const vu0_q *z, const vu0_q *translation) {
+    __asm__("vmulax.xyzw ACC, %0, %2x\n\tlqc2 %0, %3\n\tvmadday.xyzw ACC, %1, %2y\n\tvmaddaz.xyzw ACC, %0, %2z\n\tlqc2 %1, %4\n\tvmaddw.xyzw %0, %1, $vf0w"
+            : "+&j"(x), "+&j"(y) : "j"(v), "m"(*z), "m"(*translation));
+    return x;
+}
+
+static __inline__ vu0_q vu0_transform(vu0_q v, vu0_q x, vu0_q y,
+                                      const vu0_q *z, const vu0_q *w) {
+    __asm__("vmulax.xyzw ACC, %0, %2x\n\tlqc2 %0, %3\n\tvmadday.xyzw ACC, %1, %2y\n\tlqc2 %1, %4\n\tvmaddaz.xyzw ACC, %0, %2z\n\tvmaddw.xyzw %0, %1, %2w"
+            : "+&j"(x), "+&j"(y) : "j"(v), "m"(*z), "m"(*w));
+    return x;
+}
+
+/*
  * VF0 is the architectural (0, 0, 0, 1) constant. The PAL image has
  * 32 transfers from VF0 to a GPR and 199 moves of VF0.w. Plain C
  * construction on SN 2.95.3 -O2 uses integer immediates or memory.
@@ -246,6 +269,16 @@ static __inline__ vu0_q vu0_rotate_lanes(vu0_q v) {
     vu0_q rotated;
     __asm__("vmr32.xyzw %0, %1" : "=j"(rotated) : "j"(v));
     return rotated;
+}
+
+static __inline__ vu0_q vu0_add_x(vu0_q dst, vu0_q v) {
+    __asm__("vaddx.x %0, %0, %1x" : "+j"(dst) : "j"(v));
+    return dst;
+}
+
+static __inline__ vu0_q vu0_add_y(vu0_q dst, vu0_q v) {
+    __asm__("vaddx.y %0, %0, %1x" : "+j"(dst) : "j"(v));
+    return dst;
 }
 
 /*
@@ -378,6 +411,16 @@ static __inline__ void vu0_store_axis(vu0_q *p) {
     __asm__("sqc2 $vf0, %0" : "=m"(*p));
 }
 
+static __inline__ s32 vu0_bits(f32 scale) {
+    union { f32 f; s32 i; } bits;
+    bits.f = scale;
+    return bits.i;
+}
+
+static __inline__ vu0_q vu0_from_float(f32 scale) {
+    return vu0_scalar(vu0_bits(scale));
+}
+
 /*
  * The PAL vector library also pairs a transfer with its first use.
  * 945 qmtc2 immediately precede vmulx.xyz (550 functions) and 332
@@ -434,6 +477,27 @@ static __inline__ vu0_q vu0_sub_z(vu0_q v, vu0_q delta) {
 
 static __inline__ vu0_q vu0_set_w(vu0_q v, vu0_q other) {
     __asm__("vmove.w %0, %1" : "+j"(v) : "j"(other));
+    return v;
+}
+
+/*
+ * Construct a vector from scalar words or doublewords. PAL 97e47a65 has
+ * 3950 pextlw in 792 functions and 2900 pcpyld in 1066. SN 2.95.3 -O2
+ * -G8 -fopt-stack accepts two TI operands for __builtin_pextlw/pcpyld,
+ * but passing scalar words or doublewords adds daddu/por conversions.
+ * A union filled through its scalar array spills via sw/sd and lq.
+ * The library uses the low halves of scalar GPRs directly. For operands
+ * already in TI mode, use the builtins, which need no conversion there.
+ */
+static __inline__ u64 vu0_pair(u32 lo, u32 hi) {
+    u64 pair;
+    __asm__("pextlw %0, %1, %2" : "=r"(pair) : "r"(hi), "r"(lo));
+    return pair;
+}
+
+static __inline__ vu0_q vu0_pack(u64 xy, u64 zw) {
+    vu0_q v;
+    __asm__("pcpyld %0, %1, %2" : "=r"(v) : "r"(zw), "r"(xy));
     return v;
 }
 
