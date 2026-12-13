@@ -2115,7 +2115,7 @@ main	.text	00410830	356	function
 main	.text	00410998	164	function
 main	.text	00410A40	184	function
 main	.text	00410AF8	508	function
-main	.text	00410CF8	472	function
+main	.text	00410CF8	468	function
 main	.text	00410ED0	284	function
 main	.text	00410FF0	920	function
 main	.text	00411388	720	function
@@ -9446,7 +9446,7 @@ frontbin	.text	004105B0	356	function
 frontbin	.text	00410718	164	function
 frontbin	.text	004107C0	184	function
 frontbin	.text	00410878	508	function
-frontbin	.text	00410A78	472	function
+frontbin	.text	00410A78	468	function
 frontbin	.text	00410C50	284	function
 frontbin	.text	00410D70	920	function
 frontbin	.text	00411108	720	function
