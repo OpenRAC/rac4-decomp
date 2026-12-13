@@ -181,3 +181,13 @@ ASM_FUNC(func_0012D420,
     "    jr $31\n"
     "    daddu $2, $4, $0\n"
 );
+
+/* Hand-written counterpart. Read CP0 Status before ei and return the old enable bit. */
+ASM_FUNC(func_0012D470,
+    "    mfc0 $2, $12\n"
+    "    lui $3, 1\n"
+    "    and $2, $2, $3\n"
+    "    ei\n"
+    "    jr $31\n"
+    "    sltu $2, $0, $2\n"
+);
