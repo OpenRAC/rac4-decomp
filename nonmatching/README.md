@@ -76,7 +76,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01F05F30`](net/func_01F05F30.c) | net | 188 | BYTES 8/188. Canonical allocator and full table extent; index/address register tie remains. |
 | [`func_L00_00596268`](shared/func_L00_00596268.c) | shared | 144 | BYTES 6/140 |
 | [`func_01EA3348`](net/func_01EA3348.c) | net | 116 | BYTES 5/116 |
-| [`func_L10_004D43E0`](shared/func_L10_004D43E0.c) | shared | 184 | BYTES 8/184 |
 | [`func_L01_00516CE8`](shared/func_L01_00516CE8.c) | shared | 320 | BYTES 14/320 |
 | [`func_L00_007105E0`](l00_multiplayer_menu/func_L00_007105E0.c) | l00_multiplayer_menu | 200 | BYTES 9/196 |
 | [`func_L00_00766300`](l00_multiplayer_menu/func_L00_00766300.c) | l00_multiplayer_menu | 200 | BYTES 9/196 |
@@ -89,7 +88,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004DC200`](game/func_004DC200.c) | game | 200 | BYTES 10/200 |
 | [`func_00548280`](game/func_00548280.c) | game | 280 | BYTES 15/276 |
 | [`func_00146570`](core/func_00146570.c) | core | 200 | BYTES 11/200 |
-| [`func_L41_00446500`](shared/func_L41_00446500.c) | shared | 840 | BYTES 46/836 |
 | [`func_004AEE80`](game/func_004AEE80.c) | game | 744 | BYTES 41/744 |
 | [`func_0015E718`](core/func_0015E718.c) | core | 144 | BYTES 8/144 |
 | [`func_L00_0068A9B8`](shared/func_L00_0068A9B8.c) | shared | 664 | BYTES 37/664 |
@@ -125,7 +123,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_00538DE0`](l00_multiplayer_menu/func_L00_00538DE0.c) | l00_multiplayer_menu | 292 | BYTES 23/292 |
 | [`func_00159EC0`](core/func_00159EC0.c) | core | 184 | BYTES 15/184 |
 | [`func_01ED6218`](net/func_01ED6218.c) | net | 60 | BYTES 5/60 |
-| [`func_L10_004DCB98`](shared/func_L10_004DCB98.c) | shared | 192 | BYTES 16/192 |
 | [`func_L01_004330A8`](shared/func_L01_004330A8.c) | shared | 528 | BYTES 45/524 |
 | [`func_004B8B20`](game/func_004B8B20.c) | game | 104 | BYTES 9/104 |
 | [`func_01E9A590`](net/func_01E9A590.c) | net | 136 | BYTES 12/136 |
@@ -437,7 +434,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L05_004DD810`](shared/func_L05_004DD810.c) | shared | 112 | not recorded |
 | [`func_L05_004DF3B8`](shared/func_L05_004DF3B8.c) | shared | 280 | SIZE ours 296 / retail 280 |
 | [`func_L05_00569978`](shared/func_L05_00569978.c) | shared | 128 | not recorded |
-| [`func_L06_004013F0`](shared/func_L06_004013F0.c) | shared | 112 | SIZE ours 120 / retail 112 |
 | [`func_L06_004C7220`](shared/func_L06_004C7220.c) | shared | 224 | not recorded |
 | [`func_L07_00407258`](shared/func_L07_00407258.c) | shared | 440 | not recorded |
 | [`func_L07_00499B30`](shared/func_L07_00499B30.c) | shared | 256 | not recorded |
