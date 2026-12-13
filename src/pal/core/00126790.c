@@ -8,3 +8,4 @@
 #define EE_SYSCALL(id) "    addiu $3, $0, " #id "\n    syscall\n    jr $31\n    nop\n"
 
 ASM_FUNC(func_00126790, EE_SYSCALL(1));
+ASM_FUNC(func_001267A0, EE_SYSCALL(2));
