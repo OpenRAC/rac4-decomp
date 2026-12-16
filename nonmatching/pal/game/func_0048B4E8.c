@@ -1,10 +1,9 @@
-/* Not matching yet. SIZE ours 516 / disc 532.
- * Reproduce with
- * python tools/check_func.py --version pal func_0048B4E8 nonmatching/pal/game/func_0048B4E8.c --diff
+/* PAL SCES_532.85 near miss. BYTES 67/532 (26 words differ).
+ * First differing words at +0xDC, +0xE0, +0xE8, +0xEC.
+ * Review register allocation.
+ * Reproduce with python3 tools/check_func.py --version pal func_0048B4E8 nonmatching/pal/game/func_0048B4E8.c --diff
  */
-#include "common.h"
-
-typedef int u128 __attribute__((mode(TI)));
+#include "vu0.h"
 
 typedef struct AudioEntry {
     s32 handle;
@@ -13,7 +12,11 @@ typedef struct AudioEntry {
     u8 flags;
     u8 state;
     u8 previous;
-    u8 pad0A[0xE];
+    u8 pad0A[2];
+    u16 channel;
+    u8 pad0E[4];
+    u16 options;
+    u8 *owner;
     u32 userdata;
     s32 unknown1C;
     f32 gain;
@@ -23,36 +26,53 @@ typedef struct AudioEntry {
     u8 pad30[0x20];
 } AudioEntry;
 
-extern u8 D_001D2280[];
+typedef struct {
+    u32 id;
+    void *data;
+    u16 value;
+    s16 last;
+    u16 gain, timer;
+    u8 mode, pad[3];
+    s32 a, b;
+    u8 *owner;
+    vu0_q pos, vel;
+    s32 c;
+    u8 gap[16];
+    s32 flags;
+    u8 end[40];
+} Channel;
+typedef struct {
+    u8 pad[0x2c0];
+    Channel channels[256];
+} Bank;
+extern Bank D_001D2280;
 
-extern void func_0048B778(void *, s32, u32, u32 *, u32 *, void *);
-extern s32 func_004E2AB8(s32 owner);
+extern void func_0048B778(s32, s32, s32, s32 *, s32 *, s32);
+extern s32 func_004E2AB8(u8 *owner);
 extern s32 func_004E0E28(s32 channel);
 extern void func_0048B970(s32 handle, s64 userdata);
 extern void func_00159268(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s64);
 
-/* Select a channel, initialize its state and submit the sound command. */
-s32 func_0048B4E8(void *manager, AudioEntry *entry)
-{
+s32 func_0048B4E8(s32 manager, AudioEntry *entry) {
     u8 workspace[0x40];
-    u32 primary;
-    u32 secondary;
+    s32 primary;
+    s32 secondary;
     s32 mode;
     s32 result = 0;
 
-    func_0048B778(manager, entry->id, entry->kind, &primary, &secondary, workspace);
+    func_0048B778(manager, entry->id, entry->kind, &primary, &secondary, (s32)workspace);
     switch (entry->kind) {
     case 0:
     case 1:
     case 2:
-        if (*(s32 *)((u8 *)entry + 0x14) != 0) {
-        mode = 8;
+        if (entry->owner != 0) {
+            mode = 8;
         } else {
-        mode = (*(u16 *)((u8 *)entry + 0x12) & 1) != 0 ? 6 : 7;
+            mode = (entry->options & 1) != 0 ? 6 : 7;
         }
         break;
     case 6:
-        mode = (*(u16 *)((u8 *)entry + 0x12) >> 2) & 1;
+        mode = (entry->options >> 2) & 1;
         break;
     case 4:
         mode = 0;
@@ -65,45 +85,42 @@ s32 func_0048B4E8(void *manager, AudioEntry *entry)
     }
 
     if (primary != 0) {
-        s32 index = (u8)func_004E2AB8(*(s32 *)((u8 *)entry + 0x14));
-        s32 byte_index;
-        u8 *channel;
-        s32 priority;
+        s32 index = (u8)func_004E2AB8(entry->owner);
+        s64 priority;
         if (index == 0xFF) {
-        goto done;
+            goto done;
         }
         result = 0;
-        *(u16 *)((u8 *)entry + 0xC) = func_004E0E28(index);
-        byte_index = index * 0x80;
-        channel = D_001D2280 + byte_index;
-        *(void **)(channel + 0x2C4) = entry->pad30;
-        *(s16 *)(channel + 0x2CA) = -1;
-        *(u16 *)(channel + 0x2C8) = *(u16 *)((u8 *)entry + 0x4A);
-        *(u16 *)(channel + 0x2CC) = 0x400;
-        *(s32 *)(channel + 0x2D8) = 0;
-        *(s32 *)(channel + 0x2DC) = *(s32 *)((u8 *)entry + 0x14);
-        *(s32 *)(channel + 0x300) = 0;
-        *(u128 *)(D_001D2280 + byte_index + 0x2F0) = 0;
-        if (*(s32 *)((u8 *)entry + 0x14) != 0) {
-                *(u128 *)(D_001D2280 + byte_index + 0x2E0) = *(u128 *)(*(u8 **)((u8 *)entry + 0x14) + 0x10);
-                *(f32 *)(channel + 0x2E8) += 1.0f;
+        entry->channel = func_004E0E28(index);
+        D_001D2280.channels[index].data = entry->pad30;
+        D_001D2280.channels[index].value = *(u16 *)(entry->pad30 + 26);
+        D_001D2280.channels[index].last = -1;
+        D_001D2280.channels[index].gain = 1024;
+        D_001D2280.channels[index].owner = entry->owner;
+        D_001D2280.channels[index].b = 0;
+        D_001D2280.channels[index].c = 0;
+        D_001D2280.channels[index].vel = 0;
+        if (entry->owner) {
+            vu0_q *pos = &D_001D2280.channels[index].pos;
+            *pos = *(vu0_q *)(entry->owner + 16);
+            ((f32 *)pos)[2] += 1.0f;
         } else {
-                result = 17;
-                *(u128 *)(channel + 0x2E0) = 0;
+            u8 *base = (u8 *)&D_001D2280 + (u32)index * 128;
+            result = 17;
+            qzero(base + 0x2e0);
         }
-        channel = D_001D2280 + byte_index;
-        *(u32 *)(channel + 0x2C0) = (u32)-1;
-        *(s32 *)(channel + 0x314) = result;
-        *(u8 *)(channel + 0x2D0) = 8;
-        *(u16 *)(channel + 0x2CE) = 0;
-        *(s32 *)(channel + 0x2D4) = 0;
+        D_001D2280.channels[index].id = 0xffffffffU;
+        D_001D2280.channels[index].flags = result;
+        D_001D2280.channels[index].mode = 8;
+        D_001D2280.channels[index].timer = 0;
+        D_001D2280.channels[index].a = 0;
         priority = 1;
-        if (*(u16 *)((u8 *)entry + 0x12) & 2) {
-                priority = 5;
+        if (entry->options & 2) {
+            priority = 5;
         }
         result = 1;
-        func_00159268(primary, secondary, 0, 0, 0x400, 0, mode, 0, 0,
-                         priority, (s32)func_0048B970, (u64)entry->userdata);
+        func_00159268(primary, secondary, 0, 0, 0x400, 0, mode, 0, 0, (s32)priority, (s32)func_0048B970,
+                      (u64)entry->userdata);
         entry->state = 3;
     }
 done:

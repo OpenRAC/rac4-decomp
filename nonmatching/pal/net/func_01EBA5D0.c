@@ -1,67 +1,48 @@
-/* cflags: @ee296 -O2 -G0 -fno-gcse */
-/*
- * PAL SCES_532.85 near miss. SIZE ours 228 / disc 176.
- * Historical compiled precursor: BYTES 2/176 (2 words differ).
- *
- * The archive uses the byte-copy helper to read the group pointer. The precursor reversed operands in two address additions. The callback receives the
- * owner, group, and assigned index. Caller evidence is still needed for a complete packed
- * record and for the selected group and peer indices to fit the live arrays.
- *
- * The archive copies the group pointer from the modeled padding into a typed local. The
- * reported verdict belongs to the compiled precursor.
- *
- * Reproduce from the clone root:
- *   python3 tools/check_func.py --version pal func_01EBA5D0__pal nonmatching/pal/net/func_01EBA5D0.c --diff
+/* cflags: @ee296 -O2 -G0 */
+/* PAL SCES_532.85 near miss. BYTES 19/176 (8 words differ).
+ * First differing words at +0x64, +0x68, +0x6C, +0x70.
+ * Check the packed group pointer and the valid range of both indices before landing.
+ * Reproduce with python3 tools/check_func.py --version pal func_01EBA5D0__pal nonmatching/pal/net/func_01EBA5D0.c --diff
  */
-#include "pal/net_peers.h"
-
-extern void *func_0011A370(void *out, const void *in, u32 size);
-
-typedef struct PalNetPeerGroup {
-    PalNetPeer **by_index;
-    PalNetPeer *selected[3];
-    u32 mode;
-    s32 f14;
-} PalNetPeerGroup;
+#include "common.h"
 
 typedef struct {
-    u32 word;
-} __attribute__((packed)) Packet;
+    u8 f0;
+    u8 f1;
+    u8 b;
+    u8 f3;
+} Type1;
 
-extern s32 func_01EBC2E8(PalNetPeerState *, PalNetPeerGroup *, u16);
+extern s32 func_01EBC2E8(void *, void *, u16);
 
-/* Insert an unassigned peer in the indicated group and update its selections. */
-s32 func_01EBA5D0__pal(PalNetPeerState *owner, s32 raw_index, const Packet *input)
-{
-    u32 index = (u32)raw_index & 0xFFFF;
-    s32 result = 2;
+s32 func_01EBA5D0__pal(void *c, u16 slot, void *pkt) {
+    u8 *owner = c;
+    Type1 packet;
+    u8 *entries;
+    u8 *entry;
+    u32 *table;
+    u16 idx;
+    u32 i;
+    s32 r;
 
-    if (owner != NULL) {
-        PalNetPeerGroup *groups;
-        Packet packet = *input;
-        u16 assigned = owner->f1A4;
-
-        func_0011A370(&groups, owner->pad188, sizeof(groups));
-        if (groups != NULL) {
-            PalNetPeerGroup *group = &groups[((u8 *)&packet)[2]];
-            PalNetPeer **by_index = group->by_index;
-
-            if (by_index[assigned] != NULL) {
-                PalNetPeer **slot = &by_index[index];
-
-                if (*slot == NULL) {
-
-
-                    *slot = &owner->peers[index];
-                    group->mode++;
-                    result = func_01EBC2E8(owner, group, assigned);
-                    if (result != 0) {
-                        return result;
-                    }
-                }
+    if (owner == 0) {
+        return 2;
+    }
+    entries = *(u8 **)(owner + 0x188);
+    packet = *(Type1 *)pkt;
+    idx = *(u16 *)(owner + 0x1A4);
+    if (entries != 0) {
+        i = packet.b;
+        entry = (u8 *)((((i << 1) + i) << 3) + (u32)entries);
+        table = *(u32 **)entry;
+        if (table[idx] != 0 && table[slot] == 0) {
+            table[slot] = *(u32 *)(owner + 0x184) + slot * 0x50;
+            *(s32 *)(entry + 0x10) += 1;
+            r = func_01EBC2E8(owner, entry, idx);
+            if (r != 0) {
+                return r;
             }
         }
-        result = 0;
     }
-    return result;
+    return 0;
 }

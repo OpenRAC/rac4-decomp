@@ -1,0 +1,42 @@
+/* cflags: -mvu0-use-vf0-vf2 */
+#include "vu0.h"
+
+typedef struct {
+    vu0_q position;
+    f32 f10, f14, f18;
+    s32 f1C, remaining, duration;
+    f32 f28;
+    u8 pad2C[0x3C - 0x2C];
+    s32 type;
+    u8 pad40[0x10];
+} EffectSlot;
+
+extern void *func_L15_004D71F0(void);
+extern f32 func_004725D8(f32, f32);
+extern s32 func_00472590(s32, s32);
+
+void func_L15_004E1A60(vu0_q position) {
+    union {
+        vu0_q vector;
+        f32 lanes[4];
+    } copy;
+    EffectSlot *slot;
+    s32 duration;
+    f32 scale;
+
+    slot = func_L15_004D71F0();
+    if (slot != NULL) {
+        copy.vector = vu0_copy(position);
+        slot->position = copy.vector;
+        slot->f10 = func_004725D8(0.0100000007f, 0.0200000014f);
+        slot->f14 = func_004725D8(0.000200000009f, 0.000400000019f);
+        scale = func_004725D8(0.25f, 0.75f);
+        slot->f1C = 0;
+        slot->f18 = scale;
+        duration = func_00472590(17, 50);
+        slot->remaining = duration;
+        slot->duration = duration;
+        slot->f28 = func_004725D8(0.175f, 0.25f);
+        slot->type = 2;
+    }
+}

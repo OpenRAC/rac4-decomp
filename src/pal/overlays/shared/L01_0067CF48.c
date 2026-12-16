@@ -1,0 +1,59 @@
+#include "common.h"
+
+extern f32 D_L01_00222C88;
+extern f32 D_L01_00222C8C;
+extern s32 D_L01_0021E8A4;
+extern s32 D_L01_0021E8A8;
+extern f32 func_L01_0067CEA8(void *object);
+
+s32 func_L01_0067CF48(void *object) {
+    u8 *obj = object;
+    u8 *probe;
+    u8 *link;
+    s32 blocked = 0;
+    f32 metric;
+    f32 field;
+    s32 status;
+    s32 mode;
+
+    probe = *(u8 **)(obj + 0x2EF0);
+    if (probe == NULL || probe[0x31] != 0) {
+        blocked = 1;
+    }
+    link = *(u8 **)(obj + 0x2EF0);
+    if (link != NULL) {
+        if (obj[0x266D] != 0) {
+            *(f32 *)(obj + 0x2654) = 0.0f;
+        } else {
+            *(f32 *)(obj + 0x2654) = func_L01_0067CEA8(link);
+        }
+    }
+
+    status = 5;
+    if (D_L01_00222C8C >= 0.99f || D_L01_00222C88 >= 0.99f || (!blocked && *(f32 *)(obj + 0x2654) > 5.0f))
+        return 1;
+    metric = D_L01_00222C8C;
+    field = *(f32 *)(obj + 0x2654);
+    if (0.93f <= metric) {
+        status = 4;
+    }
+    if (0.98f <= metric) {
+        status--;
+    }
+    mode = D_L01_0021E8A4;
+    if (mode == 1) {
+        status--;
+    }
+    if (mode == 0) {
+        if (D_L01_0021E8A8 == 1) {
+            status -= 2;
+        }
+    }
+    if (10.0f <= field) {
+        status--;
+    }
+    if (25.0f <= field) {
+        status--;
+    }
+    return status > 0 ? status : 1;
+}

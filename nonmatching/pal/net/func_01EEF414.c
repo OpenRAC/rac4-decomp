@@ -1,169 +1,107 @@
-/* cflags: @ee296 -Os -G0 -mno-split-addresses */
-/*
- * PAL SCES_532.85 near miss.
- * Stock verdict: SIZE ours 652 / disc 660.
- *
- * Uses the provider arities for 01EEF28C, 01F09218 and 01EF072C and applies the evidenced signed option-word contract. See func_01EEF414.md for the follow-up.
- *
- * Reproduce from the clone root.
- * python3 tools/check_func.py --version pal func_01EEF414 nonmatching/pal/net/func_01EEF414.c --diff
+/* cflags: @ee296 -O2 -G0 -falign-jumps=1 -mno-split-addresses */
+/* PAL SCES_532.85 near miss. BYTES 2/660 (2 words differ).
+ * First differing words at +0x1C4, +0x1C8.
+ * Review register allocation.
+ * Reproduce with python3 tools/check_func.py --version pal func_01EEF414 nonmatching/pal/net/func_01EEF414.c --diff
  */
 #include "common.h"
-
-#include "network_diagnostic.h"
-#include "net_registry.h"
-
 typedef struct {
-    u8 pad00[0x3A30];
-    s32 active;
-} NetworkChannel;
-
-typedef struct NetworkClock NetworkClock;
+    u8 pad[0x3A30];
+    int ready;
+} Entry;
 typedef struct {
-    u8 pad00[0x64];
-    void (*advance)(NetworkClock *);
-} ClockMethods;
-struct NetworkClock {
-    const ClockMethods *methods;
-};
-
-typedef struct NetworkOptions NetworkOptions;
+    u8 pad[0x18];
+    int enabled;
+    u8 gap[8];
+    int notify;
+    u8 gap2[0x54];
+    void (***listener)(void *);
+    u8 gap3[0x24];
+    Entry *a, *b;
+    void *ctx;
+    u8 gap4[0x301C];
+    int active;
+    void *manager;
+} State;
 typedef struct {
-    u8 pad00[0x1C];
-    void (*setOption)(NetworkOptions *, u32);
-} OptionsMethods;
-struct NetworkOptions {
-    u8 pad00[0x10];
-    const OptionsMethods *methods;
-};
-
-typedef struct NetworkRouter NetworkRouter;
-typedef struct NetworkOptionSource NetworkOptionSource;
-
-typedef struct {
-    u8 pad00[0x18];
-    s32 selectChannel;
-    u8 pad1C[8];
-    s32 tickClock;
-    u8 pad28[0x54];
-    NetworkClock *clock;
-    u8 pad80[0x24];
-    NetworkChannel *local;
-    NetworkChannel *alternate;
-    NetworkRouter *router;
-    u8 padB0[0x30C8 - 0xB0];
-    RegistryEntry *registry;
-    s32 online;
-    char *callbackRecord;
-    s64 selected;
-} NetworkModule;
-
-extern char D_0019C480[];
-extern s32 func_01EED598__pal(void);
-extern s32 func_01EEE13C(void);
-extern s32 func_01EEF164(void *);
-extern s32 func_01EF072C(void);
-extern s32 func_01EE635C(void *);
-extern s32 func_01F07C34(void);
-extern s32 func_01F07BCC(NetworkOptionSource *, s32 *);
-extern s32 func_01EEE45C(void);
-extern s32 func_01EEFD40(NetworkModule *);
-extern void func_01EEF25C(NetworkModule *);
-extern void func_01EEF28C(u8 *, s32 *);
-extern s32 func_01F09218(NetworkRouter *);
-extern void func_01EEF358(s32, s32);
-extern void func_01F04C74(char *, s32);
-extern s32 func_01EEF3F8(s32, s32);
-
-/* Service pending network channels and dispatch the current update mode. */
-void func_01EEF414(NetworkModule *module, s32 mode)
-{
+    u8 pad[16];
+    void (**ops)(void *, int);
+} Handler;
+extern int func_01EED598(void);
+extern u8 D_0019C480[];
+extern void func_01F0C090(u8 *, int);
+extern void *func_01EEE13C(void);
+extern int func_01EF072C();
+extern int func_01EEF164(void *);
+extern int func_01EE635C(Entry *);
+extern void *func_01F07C34(void);
+extern int func_01F07BCC(void *, int *);
+extern Handler *func_01EEE45C(void);
+extern int func_01EEFD40(State *);
+extern void func_01EEF25C(State *);
+extern void func_01EEF28C(State *, Entry **, int);
+extern int func_01F09218(void *);
+extern void func_01EEF358(State *, Entry *);
+extern void func_01F04C74(void *, int);
+extern void func_01EEF3F8(State *, Entry *);
+int func_01EEF414(State *s, int mode) {
     struct {
-        s32 address;
-        s32 option;
-    } event;
-    s32 callbackMode;
-    char *callbackRecord;
-    s64 selected;
-
-    if (func_01EED598__pal() != 0)
-        return;
-
-    if (module->local == NULL || module->alternate == NULL)
+        Entry *e;
+        int value;
+    } tmp;
+    int a, b, r;
+    Handler *h;
+    r = func_01EED598();
+    if (r)
+        return r;
+    if (!s->a || !s->b)
         func_01F0C090(D_0019C480, 0x4E6);
-
-    func_01EEE13C();
-    func_01EF072C();
-    if (func_01EEF164(module) != 0) {
-        s32 alternateStatus;
-        s32 localStatus;
-        event.address = 0;
-        alternateStatus = func_01EE635C(module->alternate);
-        localStatus = func_01EE635C(module->local);
-        if (alternateStatus == 0 && localStatus == 0) {
-            event.option = 1;
-            if (func_01F07BCC((NetworkOptionSource *)func_01F07C34(), &event.option) != 0) {
-                NetworkOptions *options;
-                if ((u32)event.option >= 2u)
+    func_01EF072C(func_01EEE13C());
+    if (func_01EEF164(s)) {
+        tmp.e = NULL;
+        b = func_01EE635C(s->b);
+        a = func_01EE635C(s->a);
+        if (!b && !a) {
+            tmp.value = 1;
+            if (func_01F07BCC(func_01F07C34(), &tmp.value)) {
+                if ((u32)tmp.value >= 2)
                     func_01F0C090(D_0019C480, 0x508);
-                options = (NetworkOptions *)func_01EEE45C();
-                options->methods->setOption(options, event.option);
+                h = func_01EEE45C();
+                h->ops[7](h, tmp.value);
             }
         }
-        if (module->online != 0)
-            func_01EEFD40(module);
-        func_01EEF25C(module);
-
+        if (s->active)
+            func_01EEFD40(s);
+        func_01EEF25C(s);
         switch (mode) {
         case 0:
-            func_01EEF28C((u8 *)module, &event.address);
-            selected = event.address;
-            if (module->selectChannel != 0) {
-                if (selected == 0)
-                    goto dispatchZero;
-                if (module->online != 0) {
-                    if (func_01F09218(module->router) == 0)
-                        goto dispatchZero;
-                }
-                func_01EEF358((s32)module, event.address);
-            }
-        dispatchZero:
-            callbackRecord = module->callbackRecord;
-            callbackMode = 0;
-            goto tick;
+            func_01EEF28C(s, &tmp.e, 1);
+            if (s->enabled && *(s32 *)&tmp.e && (!s->active || func_01F09218(s->ctx)))
+                func_01EEF358(s, tmp.e);
+            func_01F04C74(s->manager, 0);
+            if (s->notify)
+                (*s->listener)[25](s->listener);
+            break;
         case 1:
-            func_01EEF28C((u8 *)module, &event.address);
-            callbackRecord = module->callbackRecord;
-            callbackMode = 1;
-        tick:
-            func_01F04C74(callbackRecord, callbackMode);
-            if (module->tickClock != 0)
-                module->clock->methods->advance(module->clock);
+            func_01EEF28C(s, &tmp.e, 1);
+            func_01F04C74(s->manager, 1);
+            if (s->notify)
+                (*s->listener)[25](s->listener);
             break;
         case 2:
-            if (module->local->active != 0)
-                event.address = (s32)module->local;
-            else if (module->alternate->active != 0)
-                event.address = (s32)module->alternate;
-            selected = event.address;
-            if (module->selectChannel != 0) {
-                if (selected == 0)
-                    goto dispatchTwo;
-                if (module->online != 0) {
-                    if (func_01F09218(module->router) == 0)
-                        goto dispatchTwo;
-                }
-                func_01EEF358((s32)module, event.address);
-            }
-        dispatchTwo:
-            func_01F04C74(module->callbackRecord, 2);
+            if (s->a->ready)
+                tmp.e = s->a;
+            else
+                tmp.e = s->b->ready ? s->b : tmp.e;
+            if (s->enabled && *(s32 *)&tmp.e && (!s->active || func_01F09218(s->ctx)))
+                func_01EEF358(s, tmp.e);
+            func_01F04C74(s->manager, 2);
             break;
         }
-        if (module->local != NULL)
-            func_01EEF3F8((s32)module, (s32)module->local);
-        if (module->alternate != NULL)
-            func_01EEF3F8((s32)module, (s32)module->alternate);
+        if (s->a)
+            func_01EEF3F8(s, s->a);
+        if (s->b)
+            func_01EEF3F8(s, s->b);
     }
-    func_01EEE13C();
-    func_01EF072C();
+    return func_01EF072C(func_01EEE13C());
 }

@@ -1,20 +1,7 @@
-/* cflags: @ee296 -O2 -G0 -mno-split-addresses -falign-jumps=1 -falign-loops=1 */
-/*
- * PAL SCES_532.85 near miss. This file is outside the build.
- *
- * Stock verdict: SIZE ours 380 / disc 384.
- *
- * p7.c gives SIZE ours 380 / disc 384. This is the best draft with the tracked four-argument
- * func_01EFC7B4 declaration. The PAL caller also sets f12 to the measured width, but the PAL
- * callee uses only a1, a2 and a3; the historical float parameter needs independent contract
- * evidence. The closer stack and initial guards are preserved; the callback setup and loop
- * back-edge delay slots still differ. The +0x7C measure callback and text bounds need
- * verification. The width loops rely on the measured terminal span fitting, and the proposed
- * literal/flag names need independent canonical binding evidence. The eight-run log records
- * two Windows scratch-script collisions, for which neither object was accepted.
- *
- * Reproduce from the clone root:
- * python3 tools/check_func.py --version pal func_01EFC814 nonmatching/pal/net/func_01EFC814.c --diff
+/* cflags: @ee296 -Os -G0 -mno-split-addresses -Wa,-mips4 */
+/* PAL SCES_532.85 near miss. BYTES 0/384 after relocation masking. Interface or input assumptions under review.
+ * The extra floating argument to func_01EFC7B4 still conflicts with its existing prototype.
+ * Reproduce with python3 tools/check_func.py --version pal func_01EFC814 nonmatching/pal/net/func_01EFC814.c --diff
  */
 #include "common.h"
 
@@ -39,37 +26,34 @@ struct TextBox {
 };
 
 extern s32 func_01EFCDF0(s8 *, s32);
-extern void func_01EFC7B4(s32, s32, s32, u8 *);
-extern s32 D_0016E5B8;
-extern char D_0019D630[], D_0019D680[], D_0019D6D0[];
+extern void func_01EFC7B4(s32, s32, s32, f32, u8 *);
+extern s32 D_0016E638;
+extern char D_0019D6B0[], D_0019D700[], D_0019D750[];
 
-/* Trim the visible text span until the measured width fits. */
-void func_01EFC814(TextBox *box)
-{
+void func_01EFC814(TextBox *box) {
     s32 position = box->f2C0;
     f32 width;
-    s8 *text = box->text;
 
     if (position != box->f2DC || position <= 0)
         return;
 
-    if (D_0016E5B8 != 0) {
+    if (D_0016E638 != 0) {
         do {
-            box->f2DC = func_01EFCDF0(text, box->f2DC);
+            box->f2DC = func_01EFCDF0(box->text, box->f2DC);
             width = box->methods->measure(box, box->f2DC, box->f2C0);
-            func_01EFC7B4((s32)D_0019D630, box->f2DC, box->f2C0, (u8 *)text);
+            func_01EFC7B4((s32)D_0019D6B0, box->f2DC, box->f2C0, width, (u8 *)box->text);
         } while (width < box->f4E4 && box->f2DC > 0);
         do {
-            box->f2E0 = func_01EFCDF0(text, box->f2E0);
+            box->f2E0 = func_01EFCDF0(box->text, box->f2E0);
             width = box->methods->measure(box, box->f2DC, box->f2E0);
-            func_01EFC7B4((s32)D_0019D680, box->f2DC, box->f2E0, (u8 *)text);
+            func_01EFC7B4((s32)D_0019D700, box->f2DC, box->f2E0, width, (u8 *)box->text);
         } while (box->f4E4 < width);
     } else {
-        box->f2DC = func_01EFCDF0(text, position);
+        box->f2DC = func_01EFCDF0(box->text, position);
         do {
-            box->f2E0 = func_01EFCDF0(text, box->f2E0);
+            box->f2E0 = func_01EFCDF0(box->text, box->f2E0);
             width = box->methods->measure(box, box->f2DC, box->f2E0);
-            func_01EFC7B4((s32)D_0019D6D0, box->f2DC, box->f2E0, (u8 *)text);
+            func_01EFC7B4((s32)D_0019D750, box->f2DC, box->f2E0, width, (u8 *)box->text);
         } while (box->f4E4 < width);
     }
 }

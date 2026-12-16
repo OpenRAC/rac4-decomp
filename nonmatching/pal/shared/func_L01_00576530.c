@@ -1,13 +1,8 @@
-/* Not matching yet: PAL WIP; level_01 .text 0x00576530, 544B. Not part of the build. */
-/*
- * Preheader GPR/FPR assignment and address-addend materialization differ. Both entire scan/result
- * loops are identical to native only under an explanatory static comparison deleting native
- * NOPs+1CC/+1D0 and rebasing relative branches. Actual objects are unmodified and nonexact. Both
- * DIVs begin+1CC versus native+1D4.
- * No match, masked-score, source-ABI or binding approval is implied.
- * Retained source SHA256: 9b603025315d6a40be851e322267841b855fec8fee7b63767e3b2988f3e75eb5
- * Reproduce when separately authorized: python3 tools/check_func.py --version pal
- *   func_L01_00576530 nonmatching/pal/shared/func_L01_00576530.c --diff
+/* cflags: @divpad */
+/* PAL SCES_532.85 near miss. BYTES 74/544 (30 words differ).
+ * First differing words at +0x0, +0x8, +0x1C, +0x20.
+ * Review the remaining code generation differences.
+ * Reproduce with python3 tools/check_func.py --version pal func_L01_00576530 nonmatching/pal/shared/func_L01_00576530.c --diff
  */
 #include "common.h"
 

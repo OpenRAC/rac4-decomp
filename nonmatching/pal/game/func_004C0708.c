@@ -1,77 +1,71 @@
-/* PAL near miss.
- * SIZE ours 388 / disc 384.
- * Register allocation and the two stride induction variables differ.
- *
- * Reproduce from the clone root after copying this file:
- * python tools/check_func.py --version pal func_004C0708 nonmatching/pal/game/func_004C0708.c --diff
+/* PAL SCES_532.85 near miss. BYTES 29/384 (17 words differ).
+ * First differing words at +0x38, +0x3C, +0x60, +0x68.
+ * Review register allocation.
+ * Reproduce with python3 tools/check_func.py --version pal func_004C0708 nonmatching/pal/game/func_004C0708.c --diff
  */
-
-#include "pal/resident_selection_menu.h"
-
-extern u8 D_0030B358[];
-extern s32 D_0021F218;
-extern s32 D_0021DE98;
-
-extern s32 func_004BF020(s32);
-extern s32 func_004BFA60(u32);
-extern s32 func_00505B20(void);
-
-static inline PalSelectionItem *item_at(PalSelectionList *list, s32 index)
-{
-    if (index < 0)
-        return pal_selected_item(list);
-    return &list->items[index];
-}
-
-/* Selects the first eligible item or the last item in the mapped group. */
-s32 func_004C0708(void)
-{
-    u8 *page = (u8 *)((u32)D_0030B358 + (u32)func_00505B20() * 0x258U);
-    s32 group = func_004BFA60(D_0021F218);
+#include "common.h"
+typedef struct {
+    u8 used, pad, active, pad3;
+    s32 id, type;
+} Item;
+typedef struct {
+    u8 pad[8];
+    Item *item;
+    u8 rest[12];
+} Row;
+typedef struct {
+    u8 pad[0x34];
+    Row *rows;
+    u8 rest[0x18];
+    s32 count, selected;
+} List;
+typedef struct {
+    u8 pad[0x1EC];
+    List list;
+    u8 rest[0x14];
+} Screen;
+extern Screen D_0030B358[];
+extern s32 D_0021F218, D_0021DE98;
+extern s32 func_00506BB8(void);
+extern s32 func_004C0888(s32);
+extern s32 func_004BFE48(s32);
+s32 func_004C0708(void) {
     s32 result = -1;
-    s32 mode = D_0021DE98;
-    s32 predicate;
-    PalSelectionList *list;
-    s32 count;
-    s32 index;
-
-    if (mode != 1 && mode != 0x15)
-        return result;
-    predicate = func_004BF020(group);
-    list = (PalSelectionList *)(page + 0x1EC);
-    if (predicate != 0) {
-        s32 searching = 1;
-
-        count = list->count;
-        for (index = 0; index < count; ++index) {
-            PalSelectionData *data = item_at(list, index)->data;
-            const u8 *flags = (const u8 *)data;
-
-            if (flags[2] != 0 && flags[0] == 0 && searching) {
-                result = index;
-                searching = 0;
+    Screen *s = &D_0030B358[func_00506BB8()];
+    s32 id = func_004C0888(D_0021F218);
+    s32 i, j, first;
+    List *list;
+    Row *row;
+    Item *item;
+    if (D_0021DE98 == 1 || D_0021DE98 == 21) {
+        s32 mode = func_004BFE48(id);
+        list = &s->list;
+        if (mode) {
+            first = 1;
+            for (i = 0; i < list->count; i++) {
+                j = i;
+                if (j < 0 && (j = list->selected) < 0)
+                    row = NULL;
+                else
+                    row = &list->rows[j];
+                item = row->item;
+                if (item->active && !item->used && first) {
+                    result = i;
+                    first = 0;
+                }
             }
-        }
-        return result;
-    }
-
-    count = list->count;
-    for (index = 0; index < count; ++index) {
-        PalSelectionData *data = item_at(list, index)->data;
-
-        if (data->count == 1) {
-            result = (data->other ^ group) == 0 ? index : result;
+        } else {
+            for (i = 0; i < list->count; i++) {
+                j = i;
+                if (j < 0 && (j = list->selected) < 0)
+                    row = NULL;
+                else
+                    row = &list->rows[j];
+                item = row->item;
+                if (item->type == 1 && item->id == id)
+                    result = i;
+            }
         }
     }
     return result;
 }
-
-/* December 8 PAL follow-up.
- * SIZE ours 388 / disc 384.
- * Moving result initialization and testing a positive mode guard ties the retained body.
- * Indexed byte offsets reduce the two scans to 368 bytes. Retail keeps the cursor fallback and
- * multiplies the slot width inside the iteration. The active lists and payloads must be valid
- * in both accepted modes.
- */
-
-/* Reproduce: python3 tools/check_func.py --version pal func_004C0708 nonmatching/pal/game/func_004C0708.c --diff */

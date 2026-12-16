@@ -1,9 +1,8 @@
 /* cflags: -fno-opt-stack */
-/* Not matched: PAL SCES_532.85.
- * BYTES 7/508 (7 words differ).
- * The two hoisted address spills (&out[2] and &power) take swapped stack slots (0x270/0x274),
- * and the D_0016F7D0[0] load uses v0/v1 swapped (retail: lui v1 / lw v0).
- * Reproduce: python3 tools/check_func.py --version pal func_0014B008 nonmatching/pal/core/func_0014B008.c --diff
+/* PAL SCES_532.85 near miss. BYTES 4/508 (4 words differ).
+ * First differing words at +0x58, +0x68, +0x110, +0x1AC.
+ * Review frame layout and saved registers.
+ * Reproduce with python3 tools/check_func.py --version pal func_0014B008 nonmatching/pal/core/func_0014B008.c --diff
  */
 #include "common.h"
 
@@ -11,7 +10,7 @@ extern s32 D_0016F7D0[];
 
 void func_0014D058(s32 arg0, s32 arg1);
 f32 func_00147E00(f32 value);
-void func_001480F8(void *, s32, s32);
+void *func_001480F8(void *, s32, s32);
 void func_00147A60(s32 arg0, s32 arg1, s32 arg2);
 void func_00147030(s32 arg0, s32 arg1, s32 arg2);
 void func_0014A6C8(f32 *arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4);

@@ -1,15 +1,14 @@
 /* cflags: -fno-opt-stack */
-/* Not matched: PAL SCES_532.85.
- * BYTES 10/388 (4 words differ).
- * The im address (addiu $s1,$sp,0x110) is scheduled after the pos init instead of before it, and the D_0016F7D0
- * address uses lui $v0 where retail has lui $v1.
- * Reproduce: python3 tools/check_func.py --version pal func_00149570 nonmatching/pal/core/func_00149570.c --diff
+/* PAL SCES_532.85 near miss. BYTES 8/388 (2 words differ).
+ * First differing words at +0x80, +0x84.
+ * Review instruction order.
+ * Reproduce with python3 tools/check_func.py --version pal func_00149570 nonmatching/pal/core/func_00149570.c --diff
  */
 #include "common.h"
 
-extern s32 D_0016F7D0;
+extern s32 D_0016F7D0[];
 
-void func_001480F8(void *, s32, s32);
+void *func_001480F8(void *, s32, s32);
 void func_00147030(s32, s32, s32);
 void func_00147A60(s32, s32, s32);
 
@@ -41,7 +40,7 @@ void func_00149570(f32 *arg0, s32 arg1, f32 *arg2, s32 arg3) {
     }
     *p = 0.0f;
     func_001480F8(im, 0, sizeof(im));
-    if (D_0016F7D0 > 0) {
+    if (D_0016F7D0[0] > 0) {
         func_00147A60((s32)re, (s32)im, 0x80);
     } else {
         func_00147030((s32)re, (s32)im, 0x80);

@@ -1,101 +1,89 @@
-/* cflags: @ee296 -O2 -G0 -fno-gcse */
-/*
- * PAL near match. SIZE ours 468 / disc 472.
- *
- * The shared invalid-input exit and the pool/span registers are scheduled differently. The existing prefix and the reverse span iteration follow the retail order.
- * The routine assumes a valid block slot, a prefix that fits the old block, and a bounded span count and total. The allocator and bitmap helpers use 32-bit block addresses.
- * 0/4 checked references match at their offsets. 4/4 displaced or regrouped references have a full target in the retail body.
- *
- * Reproduce from the clone root after copying this file:
- * python tools/check_func.py --version pal func_01EB6510 nonmatching/pal/net/func_01EB6510.c --diff
+/* cflags: @ee296 -O2 -G0 */
+/* PAL SCES_532.85 near miss. BYTES 13/472 (13 words differ).
+ * First differing words at +0x18, +0x20, +0x4C, +0x60.
+ * Review register allocation.
+ * Reproduce with python3 tools/check_func.py --version pal func_01EB6510 nonmatching/pal/net/func_01EB6510.c --diff
  */
 #include "common.h"
 
-typedef struct {
-    void *data;
-    s32 size;
-} PalNetSpan;
-
-typedef struct {
-    PalNetSpan v[8];
-    s32 total;
-    s32 count;
-} PalNetSpans;
-
-
-typedef struct PalNetBlock {
+typedef struct Node {
     u32 size;
-    struct PalNetBlock *next;
-    u8 bytes[1];
-} PalNetBlock;
+    struct Node *next;
+} Node;
 
 typedef struct {
     u32 capacity;
     u32 used;
-    void *bitmap;
-    PalNetBlock *head;
-} PalNetBlockPool;
+    struct Pool *pool;
+    Node *head;
+} List;
 
-extern s32 func_01EB6788(void *bitmap, u32 size);
-extern void func_01EB6890(void *bitmap, u32 address);
-extern void func_0011A370(void *dest, const void *source, s32 size);
+typedef struct {
+    u8 *data;
+    s32 length;
+} Chunk;
 
-/* Replaces an allocated block with a larger block and appends the supplied spans. */
-s32 func_01EB6510(PalNetBlockPool *pool, PalNetBlock **block, PalNetSpans *spans,
-                  s32 prefix)
-{
-    PalNetBlock *old;
-    PalNetBlock *replacement;
-    PalNetBlock *previous;
+typedef struct {
+    Chunk chunks[8];
+    u32 total;
+    s32 count;
+} Chunks;
+
+extern s32 func_01EB6788(void *, u32);
+extern void *func_0011A370(u8 *, u8 *, s32);
+extern void func_01EB6890(struct Pool *, u32);
+
+s32 func_01EB6510(List *list, Node **handle, Chunks *parts, s32 length) {
     u32 size;
-    u8 *dest;
+    Node *node;
+    u8 *dst;
     s32 i;
+    Node *prev, *head;
+    Node **old = handle;
+    struct Pool *pool;
 
-    if (pool == NULL) goto invalid;
-    if (pool->bitmap == NULL) return 2;
-    if (pool->capacity == 0) goto invalid;
-    old = *block;
-    if (old == NULL || spans == NULL || spans->total == 0) {
-        return 2;
-    }
-    size = old->size + spans->total + 8;
-    if (pool->capacity - pool->used < size) {
-        return 0x12D;
-    }
-    replacement = (PalNetBlock *)func_01EB6788(pool->bitmap, size);
-    if (replacement == NULL) {
-        return 0x12D;
-    }
-    old = *block;
-    replacement->size = old->size + spans->total;
-    dest = replacement->bytes + prefix;
-    func_0011A370(replacement->bytes, old->bytes, prefix);
-    for (i = spans->count - 1; i >= 0; i--) {
-        PalNetSpan *span = &spans->v[i];
-        if (span->data != NULL && span->size != 0) {
-            func_0011A370(dest, span->data, span->size);
-            dest += span->size;
+    if (!list || !list->pool || !list->capacity) return 2;
+    if (!*old) return 2;
+    if (!parts) return 2;
+    if (!parts->total) return 2;
+    size = parts->total + (*old)->size + 8;
+    if (list->capacity - list->used < size) return 301;
+    dst = (u8 *)func_01EB6788(list->pool, size);
+    if (!dst) return 301;
+    node = (Node *)dst;
+    node->size = parts->total + (*old)->size;
+    dst += 8;
+    func_0011A370(dst, (u8 *)*old + 8, length);
+    dst += length;
+    for (i = parts->count - 1; i >= 0; i--) {
+        if (parts->chunks[i].data && parts->chunks[i].length) {
+            func_0011A370(dst, parts->chunks[i].data, parts->chunks[i].length);
+            dst += parts->chunks[i].length;
         }
     }
-    previous = pool->head;
-    old = *block;
-    if (previous == old) {
-        replacement->next = old->next;
-        pool->head = replacement;
-    } else {
-        while (previous != NULL && previous->next != old) {
-            previous = previous->next;
-        }
-        if (previous == NULL) {
-            return 0x12C;
-        }
-        replacement->next = old->next;
-        previous->next = replacement;
-    }
-    func_01EB6890(pool->bitmap, (u32)*block);
-    *block = replacement;
-    pool->used += spans->total;
+    head = list->head;
+    if (head != *old) goto search;
+    pool = list->pool;
+    node->next = (*old)->next;
+    list->head = node;
+    goto finish;
+replace:
+    pool = list->pool;
+    node->next = (*old)->next;
+    prev->next = node;
+finish:
+    func_01EB6890(pool, (u32)*old);
+    *old = node;
+    list->used += parts->total;
     return 0;
-invalid:
-    return 2;
+search:
+    if ((prev = head) != NULL) {
+        Node *target;
+        do {
+        target = *old;
+        if (target == prev->next) goto replace;
+        prev = prev->next;
+        } while (prev);
+    }
+    return 300;
 }

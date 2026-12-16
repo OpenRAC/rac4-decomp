@@ -1,0 +1,13 @@
+/* cflags: @ee29 -O2 -G0 */
+/* PAL SCES_532.85 near miss. BYTES 0/104 after relocation masking. COP0 inline assembly outside the matching policy.
+ * Matches at link with a shared inline COP0 read and sync barrier. Kept out of src until a permitted implementation is available.
+ * Reproduce with python3 tools/check_func.py --version pal func_00127600 nonmatching/pal/core/func_00127600.c --diff
+ */
+#include "../nonmatching/pal/core/ee_status.h"
+extern s32 func_001268F0(s32);
+
+s32 func_00127600(s32 id) {
+    s32 enabled = begin_operation();
+    s32 result = func_001268F0(id);
+    return finish_operation(enabled, result);
+}

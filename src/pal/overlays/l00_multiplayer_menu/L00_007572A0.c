@@ -1,4 +1,4 @@
-#include "common.h"
+#include "pal/l00_menu_layout.h"
 
 typedef struct VObj VObj;
 typedef struct {
@@ -42,7 +42,6 @@ extern void func_L00_0071FD20(void *, s32, s32, s32, u32);
 extern void func_L00_0071F230(Obj *);
 extern void func_L00_00757F78(Obj *);
 extern void func_L00_00757F50(s32);
-extern void func_L00_0071B998(s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
 void func_L00_007572A0(Obj *p) {
     s32 i;
@@ -68,5 +67,5 @@ void func_L00_007572A0(Obj *p) {
     D_0021F50D = 1;
     r = (*(VObj **)((u8 *)p + 0xD8))->x58->xA8(*(VObj **)((u8 *)p + 0xD8));
     D_00221488 = r;
-    func_L00_0071B998(r, 1, 0x118, 0x1E0, 0x50, 0x17C, 0.04f, -0.66f, -2.26f);
+    func_L00_0071B998(0.04f, -0.66f, -2.26f, r, 1, 0x118, 0x1E0, 0x50, 0x17C);
 }
