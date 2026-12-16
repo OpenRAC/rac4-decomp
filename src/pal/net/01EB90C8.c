@@ -41,7 +41,7 @@ extern s32 func_01EBCFD8(void *, u16, u16);
 
 /* Moves the slot of peer idx on (2 -> 3, 1 -> 4). When this side is the host, links the
    new peer with every connected one, then reports the join and sends the clock. */
-void func_01EB90C8(Conn *c, Slot *slot, u16 idx)
+void func_01EB90C8__pal(Conn *c, Slot *slot, u16 idx)
 {
     IovList l;
     u8 join[0x42];

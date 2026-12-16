@@ -7,7 +7,7 @@ void func_0011EAA0(char *, s32, char *);
 s32 func_01EE0E18(s32, s32, s32);
 
 /* Enter state 0x31 after processing the two-byte response. */
-s32 func_01EE0D90(s32 *state, void *payload, s32 length)
+s32 func_01EE0D90__pal(s32 *state, void *payload, s32 length)
 {
     if (length != 2)
         func_0011EAA0(D_00199F28, 0x573, D_0019A438);

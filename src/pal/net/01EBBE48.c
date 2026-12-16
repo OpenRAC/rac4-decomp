@@ -44,7 +44,7 @@ extern s8 D_001971D0[31][3];
 extern s8 D_00197230[32][3];
 
 /* Points *out at row idx of the fixed table for n entries; past 32 entries, builds the table at c->f198. */
-s32 func_01EBBE48(Conn *c, u32 n, u16 idx, s8 **out) {
+s32 func_01EBBE48__pal(Conn *c, u32 n, u16 idx, s8 **out) {
     s32 r = 0;
 
     if (n < idx) {

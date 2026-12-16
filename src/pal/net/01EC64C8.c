@@ -4,7 +4,7 @@
 extern s32 func_01EC51F8(u32);
 
 /* Dispatches the supported notice codes to the session callback. */
-s32 func_01EC64C8(NetSession *p, s32 unused, const u8 *data, u32 size)
+s32 func_01EC64C8__pal(NetSession *p, s32 unused, const u8 *data, u32 size)
 {
     s32 event;
     u32 handle;

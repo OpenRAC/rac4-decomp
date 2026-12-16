@@ -8,7 +8,7 @@ extern void func_01EE9B6C(u8 *);
 extern void func_01EE74F0(SetupSession *);
 
 /* Configure the main session and activate its request handler. */
-void func_01EE7098(SetupSession *session, s32 kind, u8 *record, s32 length, RequestHandler *handler, s32 refresh)
+void func_01EE7098__pal(SetupSession *session, s32 kind, u8 *record, s32 length, RequestHandler *handler, s32 refresh)
 {
     const char *name;
 

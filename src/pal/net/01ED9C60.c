@@ -1,7 +1,7 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 
-s32 func_01ED9C60(s32 arg0, s32 arg1) {
+s32 func_01ED9C60__pal(s32 arg0, s32 arg1) {
     if (arg0 == 3) {
         goto block11;
     }

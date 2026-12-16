@@ -36,9 +36,9 @@ typedef struct Type3 {
 extern f32 D_001A3A38[];
 extern f32 D_001A3A58[];
 extern f32 func_00147E20(f32 x);
-extern void func_0014F900(f32 x, s32 *src, s32 *dst, s32 n, void *arg);
+extern void func_0014F900__pal(f32 x, s32 *src, s32 *dst, s32 n, void *arg);
 
-void func_00150E80(Type1 *a0, Type2 *a1, void *a2, Type3 *out) {
+void func_00150E80__pal(Type1 *a0, Type2 *a1, void *a2, Type3 *out) {
     f32 lo;
     f32 hi;
     f32 cur;
@@ -95,6 +95,6 @@ void func_00150E80(Type1 *a0, Type2 *a1, void *a2, Type3 *out) {
         sel = 0;
     }
     out->f10 = D_001A3A58[sel];
-    func_0014F900(s->f4, a1->fC, out->f14, 12, a2);
+    func_0014F900__pal(s->f4, a1->fC, out->f14, 12, a2);
     s->f4 = s->f4 * a0->f40;
 }

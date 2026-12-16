@@ -33,7 +33,7 @@ extern void func_01EA5688(s32, s32, s32);
 extern void func_01EA56D0(void);
 
 /* Initializes the network driver once and records successful setup. */
-s32 func_01EA1D30(void)
+s32 func_01EA1D30__pal(void)
 {
     NetSetup setup;
     NetDriver *driver;

@@ -17,7 +17,7 @@ extern f32 func_0014D1D8(f32 value);
 extern s32 func_0014D9E0(Detector *state, f32 value);
 extern void func_0014DA78(s16 mode, Detector *state, f32 threshold, f32 level);
 extern void func_0014DB18(Detector *state, f32 value);
-extern s32 func_0014DDC0(s16 mode, u16 period, Detector *state, f32 threshold);
+extern s32 func_0014DDC0__pal(s16 mode, u16 period, Detector *state, f32 threshold);
 extern s32 func_0014DE80(const Detector *state, s32 mode, f32 strength);
 extern void func_0014D738(u8 index, DampingState *state);
 extern s32 func_0014D5A0(DampingState *state, s16 target);
@@ -41,7 +41,7 @@ s32 func_0014D450(State *state, f32 pitch, f32 strength)
     func_0014D9E0(state->detector, pitch);
     func_0014DA78((s16)state->mode, state->detector, threshold, level);
     func_0014DB18(state->detector, pitch);
-    state->active = func_0014DDC0((s16)state->mode, state->period, state->detector, threshold);
+    state->active = func_0014DDC0__pal((s16)state->mode, state->period, state->detector, threshold);
     if (func_0014DE80(state->detector, positive, strength)) {
         func_0014D738(index, state->damping);
         if (state->updateEnabled)

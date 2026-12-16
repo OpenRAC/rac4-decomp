@@ -9,7 +9,7 @@ void func_0014ADD8(f32 *arg0, f32 *arg1, u32 arg2, f32 fparg0);
 void func_001496F8(f32 *, s32, f32 *, s32);
 
 // Keeps the found peaks below arg1 that pass the envelope and level thresholds, then ends the list with 0x7FFF.
-void func_00149370(f32 *arg0, s32 arg1, s32 *arg2, s32 *arg3, f32 arg4) {
+void func_00149370__pal(f32 *arg0, s32 arg1, s32 *arg2, s32 *arg3, f32 arg4) {
     f32 coef[8];
     f32 autoc[8];
     f32 refl[8];

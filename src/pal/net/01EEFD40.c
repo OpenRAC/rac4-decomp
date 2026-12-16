@@ -16,7 +16,7 @@ typedef struct {
 
 extern void func_01EED528(s32);
 extern void func_01F0C090(char *arg0, s32 arg1);
-extern void func_01F086EC(Type2 *);
+extern void func_01F086EC__pal(Type2 *);
 extern void func_01F0A16C(RegistryEntry *, char *, s32, char *, s32);
 extern void func_01EEF178(Type1 *, char *, char *);
 extern char D_0019C480[];
@@ -34,7 +34,7 @@ s32 func_01EEFD40(Type1 *o) {
         return 0;
     }
     if (o->fAC != 0) {
-        func_01F086EC(o->fAC);
+        func_01F086EC__pal(o->fAC);
         if (o->fAC->f8B7C == 0 && func_01F0A2A0(o->f30C8) != 0) {
             func_01F0A16C(o->f30C8, a, 0x101, b, 0x101);
             func_01EEF178(o, a, b);

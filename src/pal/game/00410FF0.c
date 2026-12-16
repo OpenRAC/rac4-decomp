@@ -6,11 +6,11 @@ extern s32 func_00412D68(ResidentBigInt *, s32 *);
 extern s32 func_00412A38(s32, ResidentBigInt *);
 extern s32 func_00412BB0(s32, ResidentBigInt *);
 extern s32 func_00412620(ResidentBigInt *, ResidentBigInt *);
-extern s32 func_0040ED08(u64, void *);
+extern s32 func_0040ED08__pal(u64, void *);
 extern s32 func_00411658(s64, ResidentBigInt *);
 extern s32 func_00412878(s32, ResidentBigInt *);
 extern s32 func_00411710(ResidentBigInt *, ResidentBigInt *, ResidentBigInt *, ResidentBigInt *);
-extern s32 func_0040F000(s32, ResidentBigInt *);
+extern s32 func_0040F000__pal(s32, ResidentBigInt *);
 extern s32 func_00412C08(s32, ResidentBigInt *);
 
 /* Divides a by b with 64-bit digits: quotient in q, remainder in r. Returns 0 or an error code. */
@@ -68,7 +68,7 @@ s32 func_00410FF0(ResidentBigInt *a, ResidentBigInt *b, ResidentBigInt *q, Resid
             if (func_0040EAE0(r, b) >= 0) {
                 if ((err = func_00412620(b, r)) != 0)
                     break;
-                if ((err = func_0040ED08(1, q)) != 0)
+                if ((err = func_0040ED08__pal(1, q)) != 0)
                     break;
             }
             if ((err = func_00411658(a->digits[i], r)) != 0)
@@ -79,14 +79,14 @@ s32 func_00410FF0(ResidentBigInt *a, ResidentBigInt *b, ResidentBigInt *q, Resid
                 if ((err = func_00411710(r, b, &t0, &t1)) != 0)
                     break;
                 while (func_0040EAE0(&t1, r) > 0) {
-                    if ((err = func_0040F000(1, &t0)) != 0)
+                    if ((err = func_0040F000__pal(1, &t0)) != 0)
                         break;
                     if ((err = func_00412620(b, &t1)) != 0)
                         break;
                 }
                 if (err != 0)
                     break;
-                if ((err = func_0040ED08(t0.digits[0], q)) != 0)
+                if ((err = func_0040ED08__pal(t0.digits[0], q)) != 0)
                     break;
                 if ((err = func_00412620(&t1, r)) != 0)
                     break;
@@ -103,7 +103,7 @@ s32 func_00410FF0(ResidentBigInt *a, ResidentBigInt *b, ResidentBigInt *q, Resid
             break;
         if ((err = func_00412620(b, r)) != 0)
             break;
-        err = func_0040ED08(1, q);
+        err = func_0040ED08__pal(1, q);
     } while (0);
     func_00410478(&t0);
     func_00410478(&t1);

@@ -38,7 +38,7 @@ extern s32 func_01EA6EC0(NetTransferQueue *queue, u8 *data, u32 size);
 extern void *func_0011A370(void *out, const void *in, u32 size);
 
 /* Update the transfer record and notify its registered handler. */
-s32 func_01ECEB10(NetGroupIndexContext *group, s32 flags, s32 groupIndex, TransferMessage *message)
+s32 func_01ECEB10__pal(NetGroupIndexContext *group, s32 flags, s32 groupIndex, TransferMessage *message)
 {
     Ent *entry;
     s32 defaultGroup = 0x100;

@@ -29,7 +29,7 @@ typedef struct {
 
 extern Type2 D_1BCC28;
 
-s32 func_00154DE0(s32 arg0, Type3 *arg1) {
+s32 func_00154DE0__pal(s32 arg0, Type3 *arg1) {
     s32 idx = arg0 - 1;
     Type1 *e;
     s32 ret;

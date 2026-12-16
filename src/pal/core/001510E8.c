@@ -25,7 +25,7 @@ typedef struct Type1 {
 } Type1;
 
 /* Returns 0x181A for null p; else stores 4, string D_001A3BA0, constants and f68 = func_00135770(145/160), f6A = f68 * 160 - 145. */
-s32 func_001510E8(Type1 *p) {
+s32 func_001510E8__pal(Type1 *p) {
     if (p == 0) {
         return 0x181A;
     }

@@ -1,7 +1,7 @@
 /* cflags: @ee296 -Os -G0 */
 #include "pal/net_text_layout.h"
 
-extern void func_01EFA118(void *, s8, s32);
+extern void func_01EFA118__pal(void *, s8, s32);
 
 void func_01EFB098__pal(NetTextContext *o) {
     s32 idx = o->fF4;
@@ -11,7 +11,7 @@ void func_01EFB098__pal(NetTextContext *o) {
     if (val < t[idx].f0) {
         if (idx > 0) {
             if (idx == o->fF0) {
-                func_01EFA118(o, -0x7F, 1);
+                func_01EFA118__pal(o, -0x7F, 1);
                 return;
             } else {
                 o->fF4 = idx - 1;

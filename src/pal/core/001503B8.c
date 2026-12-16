@@ -4,7 +4,7 @@
 extern f32 func_00147E00(f32);
 
 /* Adds a growing ramp to a[] plus a bias on even entries (the bias grows once i reaches scale * 0.1875), and maps b[] through func_00147E00. */
-void func_001503B8(s32 n, f32 *a, f32 *b, f32 step, f32 scale) {
+void func_001503B8__pal(s32 n, f32 *a, f32 *b, f32 step, f32 scale) {
     s32 i;
     s32 limit;
     f32 ramp;

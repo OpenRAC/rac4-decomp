@@ -5,7 +5,7 @@ typedef struct { char _p0[0x84]; u32 f84; } Iface;
 extern Iface *D_00167F40;
 extern void *func_0011A518(void *a0, s32 a1, s32 a2);
 extern s32 func_01E9E710(void *a0);
-extern u32 func_01EA9BC8(void);
+extern u32 func_01EA9BC8__pal(void);
 
 /* Initializes the network parameter block and assigns its sequence value. */
 s32 func_01EA2750__pal(u8 *a0) {
@@ -18,7 +18,7 @@ s32 func_01EA2750__pal(u8 *a0) {
     if (D_00167F40 != 0) {
         *(u32 *)(a0 + 0x148) = D_00167F40->f84 + 1;
     } else {
-        *(u32 *)(a0 + 0x148) = func_01EA9BC8() % 1000 + 0x1770;
+        *(u32 *)(a0 + 0x148) = func_01EA9BC8__pal() % 1000 + 0x1770;
     }
     *(s32 *)(a0 + 0xA4) = 0;
     *(s32 *)(a0 + 0xAC) = 0;

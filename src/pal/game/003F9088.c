@@ -10,7 +10,7 @@ typedef struct {
 extern s32 func_0012A538(PalRpcClient *client, s32 id, s32 mode);
 extern s32 func_00127A08(s32 usec);
 
-s32 func_003F9088(PalRpcClient *client, s32 id, s32 mode)
+s32 func_003F9088__pal(PalRpcClient *client, s32 id, s32 mode)
 {
     s32 attempts = 0;
     s32 status;

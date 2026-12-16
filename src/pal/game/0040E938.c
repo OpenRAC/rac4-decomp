@@ -25,7 +25,7 @@ extern void func_00403440(void *buffer);
 
 /* Reallocates the buffer to n + 0x32 bytes keeping its contents, reads once more from the stream
  * unless it hit the end, and returns the data and its length. */
-s32 func_0040E938(Buf *b, s32 *outData, u32 *outLen, s32 n)
+s32 func_0040E938__pal(Buf *b, s32 *outData, u32 *outLen, s32 n)
 {
     s32 p;
     s32 got;

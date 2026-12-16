@@ -5,7 +5,7 @@ extern s32 func_01EC3460(void);
 extern s32 func_01EC3498(void);
 
 /* Retrieves the two words stored in a state-8 record under the lock. */
-s32 func_01EC3E48(s32 id, u32 *out)
+s32 func_01EC3E48__pal(s32 id, u32 *out)
 {
     s32 err = func_01EC3460();
     s32 ret;

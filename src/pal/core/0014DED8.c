@@ -17,7 +17,7 @@ typedef struct Type1 {
 extern void *(*D_0016F7C0[])(u32 count, u32 bytes);
 
 /* Allocates a 0x18-byte state block into *out and seeds it; returns 0, or 1 on failure. */
-s32 func_0014DED8(Type1 **out, s16 count, f32 rate)
+s32 func_0014DED8__pal(Type1 **out, s16 count, f32 rate)
 {
     Type1 *obj;
 

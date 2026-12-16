@@ -56,5 +56,7 @@ void func_01EC2228(s32 arg0, s32 status, s32 arg2, NetAddressWords value, s32 ta
                   NetAddressSession *session);
 void func_01EA5278(NetAddressSession *session, s32 status, NetAddressWords value, s32 tag,
                   NetAddressCompletionContext *context);
+void func_01EA5278__pal(NetAddressSession *session, s32 status, NetAddressWords value, s32 tag,
+                  NetAddressCompletionContext *context);
 
 #endif

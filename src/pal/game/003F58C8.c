@@ -10,7 +10,7 @@ static inline void fill_random(u8 *p) {
     }
 }
 
-void func_003F58C8(u8 *buf, u8 *key, u32 len) {
+void func_003F58C8__pal(u8 *buf, u8 *key, u32 len) {
     u8 hist[2][20];
     u32 i;
 

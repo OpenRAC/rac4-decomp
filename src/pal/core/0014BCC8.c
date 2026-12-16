@@ -5,7 +5,7 @@ extern const f32 D_001A0198[];
 extern void func_00147D88(f32 *arg0, s32 arg1, s32 *arg2, f32 *arg3);
 
 /* Collects up to five falling maxima of samples into peaks, stores the last strong one's slot in best, returns the count. */
-s32 func_0014BCC8(f32 *samples, s32 *peaks, s32 *best)
+s32 func_0014BCC8__pal(f32 *samples, s32 *peaks, s32 *best)
 {
     s32 idx;
     f32 val;

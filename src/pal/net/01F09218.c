@@ -23,7 +23,7 @@ typedef struct {
 } Type1;
 extern Type3 D_001BD330;
 extern void *func_01EF33D4(s8 *arg0, u8 *arg1);
-extern u32 func_01EED8A4(s32, s32, s32);
+extern u32 func_01EED8A4__pal(s32, s32, s32);
 
 /* Looks up the entry named by the object; when its query gives nothing, checks a default record, then queries again. */
 s32 func_01F09218(Type1 *a0) {
@@ -37,7 +37,7 @@ s32 func_01F09218(Type1 *a0) {
     }
     if (e->fB0->f44(e) == 0) {
         Type3 t = D_001BD330;
-        func_01EED8A4(t.f4, 0x11, 0x11);
+        func_01EED8A4__pal(t.f4, 0x11, 0x11);
     }
     return e->fB0->f44(e);
 }

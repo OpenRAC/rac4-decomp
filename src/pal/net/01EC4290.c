@@ -6,7 +6,7 @@ extern s32 func_01EC3498(void);
 extern s32 func_01EA7E28(s32, s32 *);
 
 /* Looks up a record and reads the nested result under the lock. */
-s32 func_01EC4290(s32 id, s32 *out)
+s32 func_01EC4290__pal(s32 id, s32 *out)
 {
     s32 err = func_01EC3460();
     s32 ret;

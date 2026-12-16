@@ -5,12 +5,12 @@ extern s32 D_0016F7D0[];
 extern void func_00147D88(f32 *, s32, s32 *, f32 *);
 extern void func_00147D50(f32 *, s32, f32, f32 *);
 extern void func_0014C750(f32 *, s32, f32, f32 *);
-extern void func_0014AE10(f32 *, f32 *, s32, f32 *, f32 *, s32 *, s32, f32);
+extern void func_0014AE10__pal(f32 *, f32 *, s32, f32 *, f32 *, s32 *, s32, f32);
 extern s32 func_0014C3B8(f32, f32 *, f32 *, s32, f32 *, f32 *, f32 *);
 extern f32 func_0014CBD0(f32, f32, f32);
 
 /* Normalize spectral peaks and refine the pitch estimate. */
-void func_0014C810(s32 *state, f32 *spec, f32 *pitch, f32 *level, f32 *values, f32 *bins, s32 length, s32 capacity)
+void func_0014C810__pal(s32 *state, f32 *spec, f32 *pitch, f32 *level, f32 *values, f32 *bins, s32 length, s32 capacity)
 {
     f32 normalized[256];
     f32 samples[100];
@@ -70,7 +70,7 @@ void func_0014C810(s32 *state, f32 *spec, f32 *pitch, f32 *level, f32 *values, f
                 values[i] *= tmp * tmp;
             }
         }
-        func_0014AE10(values, bins, n, samples, input, &count, capacity, 54.4f);
+        func_0014AE10__pal(values, bins, n, samples, input, &count, capacity, 54.4f);
         func_0014C3B8(initial, samples, input, count, &total, &frequency, &score);
     } else {
         frequency = initial;

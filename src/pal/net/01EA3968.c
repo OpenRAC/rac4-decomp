@@ -39,7 +39,7 @@ extern s32 func_01E9EE28(Src_18 *p, s32 *kind, A8 *dst, u16 *a, u16 *b);
 extern s32 D_00167FF0;
 extern Filter *D_00167FBC;
 
-s32 func_01EA3968(Obj *o, Source *src, Result *res) {
+s32 func_01EA3968__pal(Obj *o, Source *src, Result *res) {
     Info info;
     A8 addr;
     u16 a;

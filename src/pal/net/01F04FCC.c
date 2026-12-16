@@ -35,7 +35,7 @@ extern s32 func_01EF31D0(s32 arg0, s32 arg1, s32 *arg2);
 extern s32 func_01EF328C(s32 arg0, s32 arg1, s32 *arg2);
 extern s32 func_01EF339C(s32 a, void *b, void *out);
 extern void func_01F0C090(char *arg0, s32 arg1);
-extern void func_01F05D6C(Type1 *arg0);
+extern void func_01F05D6C__pal(Type1 *arg0);
 extern s32 func_01EEE12C(void);
 extern void func_01EEF814(void *arg0, s32 arg1, s32 arg2);
 extern s32 func_01EF0B3C(s32 arg0);
@@ -58,7 +58,7 @@ extern u8 D_0019E2B8__pal[];
 extern u8 D_0019E2C8__pal[];
 
 /* Runs the base init, sets the vtable and defaults, reads attributes from element a0->f0, then builds a new object stored at a0->f27C. */
-void func_01F04FCC(Type1 *a0) {
+void func_01F04FCC__pal(Type1 *a0) {
     void *list;
 
     func_01EF382C(a0);
@@ -85,7 +85,7 @@ void func_01F04FCC(Type1 *a0) {
     func_01EF308C(a0->f0, (s32)D_0019E2A0__pal, &a0->f264);
     func_01EF339C(a0->f0, D_0019E2B0__pal, &a0->fA0);
     if (a0->f264 != 0) {
-        func_01F05D6C(a0);
+        func_01F05D6C__pal(a0);
     } else {
         func_01EEF814((void *)func_01EEE12C(), 0xC, (s32)a0);
     }

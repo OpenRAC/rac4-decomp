@@ -18,7 +18,7 @@ extern NetLayout *D_001B7444;
 extern s32 func_01ECBA88(NetField *, u8 *, u8 *);
 
 /* Transfers an indexed field with its handler or by iterating the elements. */
-s32 func_01ECC080(NetTransfer *request, s32 argument, u32 which)
+s32 func_01ECC080__pal(NetTransfer *request, s32 argument, u32 which)
 {
     NetLayout *layout;
     NetField *field;

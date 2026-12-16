@@ -6,11 +6,11 @@ typedef struct {
     char f24[4];
 } Object;
 
-extern void func_00408E40(void *, s32, s32, s32, s32, s32, s32, s32);
+extern void func_00408E40__pal(void *, s32, s32, s32, s32, s32, s32, s32);
 extern s32 func_004090A0(Object *, s32);
 
 s32 func_00408370(Object *object, s32 arg1)
 {
-    func_00408E40(object->f24, 0, 0, 0, 0, 0, 0, 0);
+    func_00408E40__pal(object->f24, 0, 0, 0, 0, 0, 0, 0);
     return func_004090A0(object, arg1);
 }

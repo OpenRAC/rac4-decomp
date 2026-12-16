@@ -20,7 +20,7 @@ extern s32 func_01EBAEE0(Ctx_1C0 *, Item_50 **, u32, u16, IovList *);
 extern s32 func_01EBEE20(s32, s32, IovList *);
 
 // Pushes a type-10 header, sends to the slots in [start, end) whose bit is set in mask, then pops the header.
-s32 func_01EB81C0(Ctx_1C0 *c, u16 start, u16 end, u8 *mask, u16 flags, IovList *l) {
+s32 func_01EB81C0__pal(Ctx_1C0 *c, u16 start, u16 end, u8 *mask, u16 flags, IovList *l) {
     u16 msg;
     u32 n;
     s32 deferred;

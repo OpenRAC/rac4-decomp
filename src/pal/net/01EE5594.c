@@ -10,10 +10,10 @@ typedef struct { char _p0[0x58]; void (*f58)(Obj *, Query *); } VT;
 struct Obj { VT *vt; char _p4[0x1C]; Sub *f20; char _p24[0x8AA0]; s32 f8AC4; s32 f8AC8; Query f8ACC; s32 f8AFC[0x400]; };
 extern void *func_0011A518(void *, s32, u32);
 extern void (*D_0016E40C)(s32 *);
-extern void func_01EEBEA4(Obj *, s32);
+extern void func_01EEBEA4__pal(Obj *, s32);
 
 // Resets the object's query block, runs the query (virtual slot 0x58), hands its two result words to the sub-object and signals state 8.
-void func_01EE5594(Obj *o) {
+void func_01EE5594__pal(Obj *o) {
     s32 out[4];
     o->f8AFC[0x400] = 0;
     func_0011A518(&o->f8ACC, 0, sizeof(Query));
@@ -22,5 +22,5 @@ void func_01EE5594(Obj *o) {
     o->f8AC8 = 3;
     o->vt->f58(o, &o->f8ACC);
     o->f20->f8->f2C(o->f20, o->f8ACC.f20, o->f8ACC.f24, out);
-    func_01EEBEA4(o, 8);
+    func_01EEBEA4__pal(o, 8);
 }

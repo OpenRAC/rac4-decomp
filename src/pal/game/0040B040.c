@@ -12,7 +12,7 @@ s32 func_0040B040(u32 *consumed, const u8 *record, u32 available)
     u32 headerSize;
     s32 result;
 
-    result = func_0040D948(consumed, &tag, &header, &field, record, available);
+    result = func_0040D948__pal(consumed, &tag, &header, &field, record, available);
     if (result != 0) {
         return result;
     }

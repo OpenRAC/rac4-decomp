@@ -20,7 +20,7 @@ typedef struct {
 extern u32 func_001550F8(u32 key, Type1 flags, void *table, s32 count);
 
 /* Packs four flag bits from arg0, then returns its key byte or the func_001550F8 lookup, with high flag bits set. */
-u32 func_00155438(Type2 *arg0, void *arg1, s32 arg2) {
+u32 func_00155438__pal(Type2 *arg0, void *arg1, s32 arg2) {
     Type1 flags;
     u32 high;
     u32 key;

@@ -15,6 +15,7 @@ struct Type2 {
 
 extern const char D_004ACE68[];
 extern const char D_004ACE80[];
+extern TimeValue *func_L00_00520F68__pal(TimeValue *out);
 extern TimeValue *func_L00_00521408(void);
 extern void func_L00_00521468(TimeValue *);
 extern s32 func_L00_00521510(const char *, s32, s32, TimeValue *);

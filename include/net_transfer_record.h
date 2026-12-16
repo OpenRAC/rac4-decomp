@@ -80,5 +80,6 @@ void func_01EC4DF0(s32 handle);
 s32 func_01ECED98(NetGroupIndexContext *group, s32 arg1, s32 arg2, u8 *message);
 s32 func_01EA70B0(NetTransferQueue *queue, s32 state);
 s32 func_01ECEB10(NetGroupIndexContext *group, s32 flags, s32 groupIndex, TransferMessage *message);
+s32 func_01ECEB10__pal(NetGroupIndexContext *group, s32 flags, s32 groupIndex, TransferMessage *message);
 
 #endif

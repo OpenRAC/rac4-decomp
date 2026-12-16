@@ -54,7 +54,7 @@ extern void func_01ED3AE0(s32 arg0);
 
 /* Allocates and initialises the record for n (1..256) slots from params p; on any allocation failure releases what was
  * allocated and returns 0. */
-Rec_B4 *func_01ED1E10(u32 n, Params *p) {
+Rec_B4 *func_01ED1E10__pal(u32 n, Params *p) {
     Rec_B4 *r;
     s32 fail;
     s32 w;

@@ -29,10 +29,10 @@ extern s32 func_01EEAB08(Type1 *);
 extern void func_01EED528(s32 arg0);
 extern void func_01EEAF24(Type1 *);
 extern void func_01EF0C1C(void *a0);
-extern void func_01EEBEA4(Type1 *, s32);
+extern void func_01EEBEA4__pal(Type1 *, s32);
 
 /* Asserts f20, returns if func_01EED598__pal() is set, polls by f8698, runs methods 0x3C/0x40 (code 9 unless f869C is 200 or 0x12E), calls func_01EEAF24 on 0x12E; past 0xE10 counts reports code 2, else method 0x50. */
-void func_01EEB9E8(Type1 *o) {
+void func_01EEB9E8__pal(Type1 *o) {
     s32 r;
 
     if (o->f20 == 0) {
@@ -65,6 +65,6 @@ void func_01EEB9E8(Type1 *o) {
     o->f86A0++;
     if (r != 0) {
         o->f0->f50(o);
-        func_01EEBEA4(o, 1);
+        func_01EEBEA4__pal(o, 1);
     }
 }

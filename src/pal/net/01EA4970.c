@@ -22,7 +22,7 @@ extern PendingEntry D_001BB8D8__pal[127];
 extern s32 func_01EAB210(u32 *);
 
 /* Notify expired entries and clear their callbacks. */
-s32 func_01EA4970(void)
+s32 func_01EA4970__pal(void)
 {
     u8 text[16];
     u32 now;

@@ -59,7 +59,7 @@ static inline s32 func_01ED8790_run(Type1 *req, Type3 *obj) {
 }
 
 /* Looks up the object's current entry, checks the size against it, runs its callbacks and clears its bit. */
-s32 func_01ED8790(Type3 *arg0, s32 arg1, u32 arg2) {
+s32 func_01ED8790__pal(Type3 *arg0, s32 arg1, u32 arg2) {
     Type1 req;
     Type4 *tbl;
     s32 id;

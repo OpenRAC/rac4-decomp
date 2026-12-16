@@ -23,7 +23,7 @@ extern s8 D_0019B850[];
 extern s8 D_0019B868[];
 
 /* Builds "OLD --> NEW" from the names of the current state at 0x5B10 and of arg1, then stores arg1 as the state. */
-void func_01EE955C(u8 *arg0, s32 arg1) {
+void func_01EE955C__pal(u8 *arg0, s32 arg1) {
     u8 line[0x80];
     s8 from[0x40];
     s8 to[0x40];

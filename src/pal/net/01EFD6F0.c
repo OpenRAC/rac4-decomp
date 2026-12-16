@@ -48,7 +48,7 @@ extern u8 D_0019D908[];
 extern u8 D_0019D920[];
 
 /* Builds the object at arg0: base setup and defaults, then reads its settings by name from the table in f0. */
-void func_01EFD6F0(Type1 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void func_01EFD6F0__pal(Type1 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 name;
     s32 *p;
 

@@ -73,7 +73,7 @@ extern void func_01EA45A0(Session *);
 extern void func_01EA8B78(void *);
 
 /* Close an active session and defer completion if the channel must drain. */
-s32 func_01EA3F58(Request *request)
+s32 func_01EA3F58__pal(Request *request)
 {
     Session *s;
     Completion event;

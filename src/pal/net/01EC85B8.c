@@ -17,7 +17,7 @@ extern void *func_0011A370(void *, const void *, u32);
 extern s32 func_01EC51F8(u32);
 
 /* Decode a session notification and dispatch its optional recipient list. */
-s32 func_01EC85B8(Session *session, s32 type, u8 *data, u32 size)
+s32 func_01EC85B8__pal(Session *session, s32 type, u8 *data, u32 size)
 {
     u16 value;
     u8 code;

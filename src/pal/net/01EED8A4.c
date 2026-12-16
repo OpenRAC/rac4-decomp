@@ -19,7 +19,7 @@ struct Type2 {
 };
 
 /* Dispatches a query on slot arg2 of arg0 to the handler that matches the slot's mode. */
-u32 func_01EED8A4(s32 arg0, s32 arg1, s32 arg2) {
+u32 func_01EED8A4__pal(s32 arg0, s32 arg1, s32 arg2) {
     Type1 *obj = (Type1 *)arg0;
     s32 ret = 0;
 

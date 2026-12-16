@@ -21,7 +21,7 @@ typedef struct {
 
 extern char D_0019E4F0[];
 extern void func_01F0C090(char *, s32);
-extern void func_01F093F0(Type1 *, Type2 *);
+extern void func_01F093F0__pal(Type1 *, Type2 *);
 
 /* Commits t0 bytes written at a3 to one of the two sub-records, flushing it when it is full and both are idle. */
 void func_01F09840(Type1 *a0, s32 a1, Type2 *a2, s32 a3, s32 t0) {
@@ -40,6 +40,6 @@ void func_01F09840(Type1 *a0, s32 a1, Type2 *a2, s32 a3, s32 t0) {
     }
     ge = a2->f4 >= a2->f0;
     if (ge != 0 && a0->f8B90.fC == 0 && a0->f8BA8.fC == 0) {
-        func_01F093F0(a0, a2);
+        func_01F093F0__pal(a0, a2);
     }
 }

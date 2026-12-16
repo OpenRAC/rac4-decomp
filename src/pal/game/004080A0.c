@@ -40,7 +40,7 @@ typedef struct {
 } Handler;
 
 extern char D_003CD0B8[];
-extern s32 func_003FE788(void *, void *, s32);
+extern s32 func_003FE788__pal(void *, void *, s32);
 
 s32 func_004080A0(s32 method, Channel *channel, s32 value)
 {
@@ -50,7 +50,7 @@ s32 func_004080A0(s32 method, Channel *channel, s32 value)
     if (!(channel->f2C & 8)) {
         return 0x203;
     }
-    result = func_003FE788(channel, &handler, (s32)D_003CD0B8);
+    result = func_003FE788__pal(channel, &handler, (s32)D_003CD0B8);
     if (result != 0) {
         return result;
     }

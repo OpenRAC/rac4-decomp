@@ -9,7 +9,7 @@ typedef struct {
 } Number;
 
 /* Exchange the owned words and their sizes. */
-s32 func_0040EA30(Number *left, Number *right)
+s32 func_0040EA30__pal(Number *left, Number *right)
 {
     Number old;
 

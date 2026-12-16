@@ -6,7 +6,7 @@ void func_0014A848(const f32 *values, s32 first, s32 end, s32 capacity, s32 *pos
 f32 func_0014AFA8(f32 *arg0, f32 fparg0, f32 fparg1, f32 fparg2);
 
 /* Refine spectrum peaks. With fewer than four peaks, sample 36 evenly spaced bins. */
-void func_0014AC78(f32 *arg0, f32 *arg1, f32 *spec, f32 *levels, f32 *places, s32 *count, s32 capacity)
+void func_0014AC78__pal(f32 *arg0, f32 *arg1, f32 *spec, f32 *levels, f32 *places, s32 *count, s32 capacity)
 {
     s32 peaks[100];
     s32 i;

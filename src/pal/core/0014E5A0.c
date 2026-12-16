@@ -5,7 +5,7 @@ extern f32 func_00147DE0(f32 value);
 
 // Samples arg0 every step entries through func_00147DE0 (at most 80 points plus the last entry),
 // then rebuilds arg0 by linear interpolation between those points.
-void func_0014E5A0(f32 *arg0, s32 n, f32 step) {
+void func_0014E5A0__pal(f32 *arg0, s32 n, f32 step) {
     f32 buf[328];
     f32 *a;
     f32 *b;

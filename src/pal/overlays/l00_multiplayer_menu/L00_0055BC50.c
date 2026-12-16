@@ -3,7 +3,7 @@
 
 extern s32 func_L00_00559DD0(void);
 extern s32 func_L00_0055BA58(s32 index, u8 *output, u32 *size);
-/* Level 00's second copy of func_00405B48's code (the catalogue gives the first, at 0x00534BD8, that name). */
+/* Level 00's second copy of func_00405B48__pal's code (the catalogue gives the first, at 0x00534BD8, that name). */
 extern s32 func_L00_00565460(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, u32 t1, s32 *t2);
 
 /* Overwrite a 0xB0-byte payload buffer with random bytes. */

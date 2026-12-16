@@ -13,7 +13,7 @@ extern void func_01EA06A8(s32 *address);
 extern s32 func_01EA6C60(NetTransferQueue *queue, s64 size, s32 address);
 
 /* Find an available transfer record and allocate its storage. */
-s32 func_01ECAA58(s32 *out, s32 size, s32 value, u32 scope, s32 type, s32 target, s32 tag, s32 first, s32 last)
+s32 func_01ECAA58__pal(s32 *out, s32 size, s32 value, u32 scope, s32 type, s32 target, s32 tag, s32 first, s32 last)
 {
     NetGroupIndexContext *group;
     GroupRecord *range;

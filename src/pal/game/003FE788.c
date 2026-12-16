@@ -14,7 +14,7 @@ typedef struct {
 } EntryTable;
 
 /* Look up a key and write the associated value when it is present. */
-s32 func_003FE788(const EntryTable *table, void **out, const void *key)
+s32 func_003FE788__pal(const EntryTable *table, void **out, const void *key)
 {
     u32 index;
 

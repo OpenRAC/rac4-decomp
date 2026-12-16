@@ -24,7 +24,7 @@ extern void *func_0011A370(void *, const void *, u32);
 extern s32 func_01E9B700(u8 *, u8 *, u8 *);
 
 /* Drain payload spans across queued buffers and schedule another direct read. */
-s32 func_01E9C7F0(s32 arg0, s32 arg1, Receiver *receiver, u8 *out, s32 capacity, s32 *flags)
+s32 func_01E9C7F0__pal(s32 arg0, s32 arg1, Receiver *receiver, u8 *out, s32 capacity, s32 *flags)
 {
     struct { s32 op, handle, size; } request;
     NetTransferList vectors;

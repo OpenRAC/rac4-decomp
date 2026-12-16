@@ -18,7 +18,7 @@ extern s32 func_01EA8BD0(Type1, Type1);
 extern s32 D_001695B0;
 
 /* Finds the socket in ctx->list matching addr, port and the 10-bit id of *hdr; id 0 retargets a listening socket. */
-Sock *func_01EC1AF0(SockCtx *ctx, u16 *hdr, Type1 addr, s32 port) {
+Sock *func_01EC1AF0__pal(SockCtx *ctx, u16 *hdr, Type1 addr, s32 port) {
     Sock *s;
     Sock *found = 0;
     u16 flags;

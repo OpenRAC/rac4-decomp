@@ -12,7 +12,7 @@ extern Type2 D_001B9380;
 extern s32 D_001B9538;
 
 /* Polls request completion: mode 0 waits until it is done, otherwise checks once; on completion stores the result word in *out when out is given. */
-s32 func_00152DB8(s32 mode, s32 *out) {
+s32 func_00152DB8__pal(s32 mode, s32 *out) {
     s32 r;
 
     if (D_0016F964[0] == -1) {

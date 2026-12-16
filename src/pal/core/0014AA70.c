@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Picks the largest mag[] in each width-wide pos[] window up to 256 (else table[] at the window centre plus 1e-6f) and returns the count. */
-s32 func_0014AA70(f32 *table, f32 *mag, f32 *pos, s32 count, f32 *outA, f32 *outB, s32 max, f32 width)
+s32 func_0014AA70__pal(f32 *table, f32 *mag, f32 *pos, s32 count, f32 *outA, f32 *outB, s32 max, f32 width)
 {
     f32 half = width * 0.5f;
     f32 lo = half;

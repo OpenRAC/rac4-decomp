@@ -47,7 +47,7 @@ s32 func_00148978(void **arg0);
 s32 func_00148D10(s32 **arg0);
 
 // Allocates the object and its 0x38-byte settings block, creates each sub-object and sets the defaults; returns 1 on failure.
-s32 func_0014E1E8(Type1 **arg0, s32 arg1) {
+s32 func_0014E1E8__pal(Type1 **arg0, s32 arg1) {
     Type1 *p;
     Type2 *q;
 

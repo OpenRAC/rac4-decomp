@@ -16,7 +16,7 @@ extern s32 func_01EAC500(u8 *arg0, u32 arg1, u32 arg2, u32 arg3, Tbl_c *arg4);
 extern s32 func_01EAC688(u8 *arg0, u32 arg1, u32 arg2, u32 arg3, Tbl_c *arg4);
 
 /* Runs one step of the table request in *state on arg1 or the arg3 mask, advancing *state; 0x31 on a failed call. */
-s32 func_01EA62C8(Type1 *arg0, u32 arg1, u16 *arg2, u8 *arg3, u32 arg4, u32 arg5, u16 *arg6, u32 *arg7, s32 *state, u32 arg9) {
+s32 func_01EA62C8__pal(Type1 *arg0, u32 arg1, u16 *arg2, u8 *arg3, u32 arg4, u32 arg5, u16 *arg6, u32 *arg7, s32 *state, u32 arg9) {
     s32 err = 0;
     u32 id = 0;
 

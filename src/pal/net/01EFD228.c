@@ -7,7 +7,7 @@ extern void func_01F0C090(char *arg0, s32 arg1);
 extern char D_0019D7D0[];
 
 // Counts the valid multi-byte sequences in str (len bytes): each lead byte gives the trailing length checked by func_01EFD1AC.
-s32 func_01EFD228(s8 *str, u32 len) {
+s32 func_01EFD228__pal(s8 *str, u32 len) {
     s32 count = 0;
     u32 extra;
 

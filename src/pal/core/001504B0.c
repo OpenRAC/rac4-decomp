@@ -3,7 +3,7 @@
 
 /* Spreads two arrays backwards in place: entries from the top down to limit are repeated factor times,
    lower entries are copied once and followed by factor - 1 zeros. */
-void func_001504B0(s32 dst, s32 src, s32 factor, f32 *x, f32 *y, s32 limit) {
+void func_001504B0__pal(s32 dst, s32 src, s32 factor, f32 *x, f32 *y, s32 limit) {
     s32 k;
 
     dst--;

@@ -9,7 +9,7 @@ extern s32 func_01EA4EE0(s32);
 extern void func_01EC9BA0(s32, s32, u32);
 
 /* Request ownership from a peer, or complete a local ownership change. */
-s32 func_01ECACD8(u32 index)
+s32 func_01ECACD8__pal(u32 index)
 {
     Request req;
     Response response;

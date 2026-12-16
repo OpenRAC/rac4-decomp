@@ -4,7 +4,7 @@ extern f32 D_0019E9B0[];
 extern f32 D_0019EDA8[];
 
 // Recombines the real (arg0) and imaginary (arg1) halves of a packed real transform with the twiddle table for arg2.
-void func_00147098(f32 *arg0, f32 *arg1, s32 arg2) {
+void func_00147098__pal(f32 *arg0, f32 *arg1, s32 arg2) {
     f32 *a = arg0;
     f32 *b = arg0 + arg2;
     f32 *c = arg1;

@@ -11,7 +11,7 @@ s32 func_0040AF58(s32 *moved, u8 *a, u32 n, u8 *b, u32 m)
     u32 offset = 0;
     while (offset < m) {
         u8 *record = b + offset;
-        s32 status = func_0040D948(&size, &tag, &tagEnd, &payload, record, m - offset);
+        s32 status = func_0040D948__pal(&size, &tag, &tagEnd, &payload, record, m - offset);
         if (status != 0) {
             return status;
         }

@@ -21,7 +21,7 @@ extern s32 func_01EABFD0(u32 arg0);
 extern void *func_0011A370(void *, const void *, u32);
 
 /* Parses a received message of kind 1-14 and passes its fields to the f208 or f20C callback. */
-s32 func_01EBC660(Conn *c, u16 arg1, u8 *p, u32 size) {
+s32 func_01EBC660__pal(Conn *c, u16 arg1, u8 *p, u32 size) {
     u8 data[0x80];
     u16 list[0x3F8];
     u8 kind;

@@ -45,7 +45,7 @@ extern s32 func_01EEE13C(void);
 extern void *func_01EF04A4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, char *arg4);
 extern s32 func_01EF0550(s32 object, s32 pointer_word);
 extern void func_01F02184(Type2 *p, Type4 *out);
-extern void func_01F023B4(Type2 *arg0, s32 node, s32 arg2);
+extern void func_01F023B4__pal(Type2 *arg0, s32 node, s32 arg2);
 extern s32 func_01EE3AC0(void *arg0);
 extern void func_01F0C090(char *arg0, s32 arg1);
 extern s32 func_01EE3960(void *arg0);
@@ -57,7 +57,7 @@ extern u8 D_0019DF00__pal[];
 extern u8 D_0019DF08__pal[];
 
 /* Allocates arg0's row table, then reads the "ROW" and "MY_RECORD_ROW" child elements of arg1. */
-s32 func_01F021B0(Type2 *arg0, void *arg1) {
+s32 func_01F021B0__pal(Type2 *arg0, void *arg1) {
     s32 n;
     s32 i;
     s32 node;
@@ -82,7 +82,7 @@ s32 func_01F021B0(Type2 *arg0, void *arg1) {
         name = func_01EE3A98((void *)node);
         if (name != 0) {
             if (func_0011A8A0((void *)name, D_0019DF00__pal) == 0) {
-                func_01F023B4(arg0, node, 0);
+                func_01F023B4__pal(arg0, node, 0);
             } else if (func_0011A8A0((void *)name, D_0019DF08__pal) == 0) {
                 if (arg0->fD8 != 0) {
                     func_01EF0550(arg0->f80->f8, arg0->fD8->f10);
@@ -96,7 +96,7 @@ s32 func_01F021B0(Type2 *arg0, void *arg1) {
                 p->f10 = v;
                 p->f0 = arg0->fE0;
                 p->f8 = 0;
-                func_01F023B4(arg0, node, 1);
+                func_01F023B4__pal(arg0, node, 1);
             }
         }
     }

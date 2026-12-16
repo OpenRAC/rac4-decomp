@@ -17,7 +17,7 @@ extern u8 D_01F38000[];
 extern s32 func_00157738(u8 *, u32);
 
 /* Visit records selected by the next channel and count calls. */
-s32 func_00157888(s32 channel)
+s32 func_00157888__pal(s32 channel)
 {
     Table *table = D_0021DDF8;
     s32 count = 0;

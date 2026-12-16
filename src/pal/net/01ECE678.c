@@ -10,7 +10,7 @@ extern void func_01EC9BA0(s32, s32, u32);
 extern s32 func_01EC9858(s32);
 
 /* Resolve an incoming ownership request, then send the decision to the group or requester. */
-s32 func_01ECE678(Group *group, s32 unused, s32 peer, u16 *message)
+s32 func_01ECE678__pal(Group *group, s32 unused, s32 peer, u16 *message)
 {
     Request req;
     Response response;

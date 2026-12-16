@@ -2,7 +2,7 @@
 /* RAC3 reference: OpenRAC/rac3-decomp func_L39_0050CA80. */
 #include "common.h"
 
-s32 func_0040A600(s32 code)
+s32 func_0040A600__pal(s32 code)
 {
     if (code == 0) {
         return 0;

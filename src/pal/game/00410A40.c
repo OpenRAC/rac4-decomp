@@ -10,7 +10,7 @@ typedef struct {
 
 extern u64 func_0012FE48(u64, u64);
 
-s32 func_00410A40(const LargeInteger *number, u64 *inverse)
+s32 func_00410A40__pal(const LargeInteger *number, u64 *inverse)
 {
     u64 low = number->limbs[0];
     u64 bit;

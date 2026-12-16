@@ -44,14 +44,14 @@ extern void func_0011C6C0(u8 *);
 
 /* Flushes the pending output of one stream through its write callback, or of
    every stream when the pointer is null. */
-s32 func_0011C2D8(void *arg0) {
+s32 func_0011C2D8__pal(void *arg0) {
     FILE_ *fp = (FILE_ *)arg0;
     u8 *p;
     s32 n;
     s32 t;
 
     if (fp == NULL) {
-        return func_0011D3E8(D_00163EF4__pal[0], func_0011C2D8);
+        return func_0011D3E8(D_00163EF4__pal[0], func_0011C2D8__pal);
     }
     /* newlib's CHECK_INIT macro, written out. */
     do {

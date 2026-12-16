@@ -28,7 +28,7 @@ extern s32 func_01EF328C(s32, s32, s32 *);
 extern s32 func_01EE3A18(void *, const u8 *);
 
 /* Read row attributes and assign a new id. Both highlights share the same field. */
-s32 func_01F02880(RowStyle *style, s32 node)
+s32 func_01F02880__pal(RowStyle *style, s32 node)
 {
     s32 *highlight;
     u32 id;

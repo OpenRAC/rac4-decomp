@@ -7,7 +7,7 @@ typedef struct {
     u32 length;
 } EncodedField;
 
-s32 func_0040D948(u32 *consumed, s32 *tag, s32 *position, EncodedField *field, const u8 *bytes, u32 available)
+s32 func_0040D948__pal(u32 *consumed, s32 *tag, s32 *position, EncodedField *field, const u8 *bytes, u32 available)
 {
     u32 offset;
     u32 cursor;

@@ -34,7 +34,7 @@ extern char D_001A3D48[];
 extern char D_001A3D78[];
 extern char D_001A3DA0[];
 
-s32 func_001518C8(Alloc alloc, Release release)
+s32 func_001518C8__pal(Alloc alloc, Release release)
 {
     s32 delay;
     s32 *slot;

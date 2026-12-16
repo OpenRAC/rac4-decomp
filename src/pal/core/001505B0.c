@@ -2,7 +2,7 @@
 #include "common.h"
 
 /* Scale the samples down if their sum exceeds 32767. */
-void func_001505B0(s32 count, f32 *samples)
+void func_001505B0__pal(s32 count, f32 *samples)
 {
     f32 scale = 1.0f;
     f32 sum = 0.0f;

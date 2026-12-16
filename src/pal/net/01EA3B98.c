@@ -63,7 +63,7 @@ extern Handler *D_00167FB0;
 extern s32 D_001B1EA8[4];
 extern SlotTable D_001AFE00;
 
-s32 func_01EA3B98(s32 flag) {
+s32 func_01EA3B98__pal(s32 flag) {
     s32 size = sizeof(SlotTable);
     s32 ret = 0;
     s32 r;

@@ -37,5 +37,6 @@ typedef struct NetworkSlotQueue {
 } NetworkSlotQueue;
 
 char *func_01EF7C5C(NetworkSlotQueue *queue);
+char *func_01EF7C5C__pal(NetworkSlotQueue *queue);
 
 #endif

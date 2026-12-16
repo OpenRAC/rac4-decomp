@@ -6,7 +6,7 @@ extern void func_00147D88(f32 *arg0, s32 arg1, s32 *arg2, f32 *arg3);
 extern f32 func_00147DE0(f32 value);
 
 /* Adjust bins 1 through 63 using a five-point envelope, then restore the peak level. */
-void func_00147E48(f32 *arg0, f32 *arg1, f32 arg2)
+void func_00147E48__pal(f32 *arg0, f32 *arg1, f32 arg2)
 {
     f32 env[5];
     s32 idx;

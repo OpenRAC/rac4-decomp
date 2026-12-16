@@ -4,7 +4,7 @@ typedef struct { u8 pad0[0x5a0]; u32 f5a0, f5a4; u8 pad5a8[0x6e0-0x5a8]; u32 f6e
 extern char D_00195580[];
 extern void func_00146638(Type1 *, char *);
 /* Initialize the two buffers for the selected mode. */
-void func_00141518(Type1 *p) {
+void func_00141518__pal(Type1 *p) {
     *(volatile u32 *)0x10002010 = (*(volatile u32 *)0x10002010 & 0xff7fffff) | 0x800000;
     if (p->f87c == 0) {
         u32 a = 0x70000000;

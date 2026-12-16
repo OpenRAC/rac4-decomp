@@ -142,7 +142,7 @@ extern s32 func_01EDDED0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern s32 func_01EDDF08(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Registers the message handlers of this module: func_01EAA7B8(message id, table, handler). */
-s32 func_01EDDFD8(void) {
+s32 func_01EDDFD8__pal(void) {
     func_01EAA7B8(0x4, 1, func_01EDBB60);
     func_01EAA7B8(0x6, 1, func_01EDBBC0);
     func_01EAA7B8(0x8, 1, func_01EDBC10);

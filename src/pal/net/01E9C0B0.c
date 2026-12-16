@@ -4,7 +4,7 @@
 extern s32 func_00155FE0(void *request, s32 mode);
 
 /* Waits for the request to report completion. */
-s32 func_01E9C0B0(void *request)
+s32 func_01E9C0B0__pal(void *request)
 {
     s32 status;
     s32 delay;

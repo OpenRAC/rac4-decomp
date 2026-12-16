@@ -46,7 +46,7 @@ extern void func_01F06988(s8 *);
 extern s32 func_01EF3318(s32, s32, s32 *);
 
 /* Build list box entries from ITEM nodes and resolve optional links. */
-void func_01F05D6C(ParsedMenu *menu)
+void func_01F05D6C__pal(ParsedMenu *menu)
 {
     s32 nodes[100];
     s32 i;

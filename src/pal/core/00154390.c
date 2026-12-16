@@ -57,7 +57,7 @@ extern s32 func_00154010(void *arg0);
 extern void func_00154058(u8 *a0);
 
 /* Copies the pending items of entry arg0 - 1 to arg1 under the semaphore, or resends the last one as state 3 when its timer expired. */
-s32 func_00154390(s32 arg0, Out *arg1) {
+s32 func_00154390__pal(s32 arg0, Out *arg1) {
     Entry *e;
     s32 ret;
     u64 now;

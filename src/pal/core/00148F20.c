@@ -3,9 +3,9 @@
 extern void func_00147D10(f32 *arg0, f32 *arg1, s32 arg2, f32 *arg3);
 extern void func_00147D88(f32 *arg0, s32 arg1, s32 *arg2, f32 *arg3);
 extern s32 func_00149208(f32 *values, s32 count);
-extern void func_00149370(f32 *values, s32 count, f32 *peaks, s32 *peak_count, f32 scale);
+extern void func_00149370__pal(f32 *values, s32 count, f32 *peaks, s32 *peak_count, f32 scale);
 extern f32 func_00148DD8(f32 value);
-extern s32 func_0014B938(f32 *values, s32 count, f32 *peaks, s32 peak_count, f32 *candidates, f32 *weights,
+extern s32 func_0014B938__pal(f32 *values, s32 count, f32 *peaks, s32 peak_count, f32 *candidates, f32 *weights,
                          s32 *choice, f32 x, f32 y);
 extern s32 func_0014D010(s32 arg0, f32 fparg0);
 extern f32 func_0014CDF8(const f32 *real, const f32 *imaginary, s32 length, f32 frequency);
@@ -31,7 +31,7 @@ f32 func_00148F20(const f32 *real, const f32 *imaginary, void *state)
     func_00147D10((f32 *)real, (f32 *)imaginary, 92, spectrum);
     func_00147D88(spectrum, 92, &i, &peak);
     count = func_00149208(spectrum, 86);
-    func_00149370(spectrum, count, peaks, &peak_count, peak);
+    func_00149370__pal(spectrum, count, peaks, &peak_count, peak);
     if (peak > 0.0f) {
         peak = 1.0f / peak;
     }
@@ -39,7 +39,7 @@ f32 func_00148F20(const f32 *real, const f32 *imaginary, void *state)
         spectrum[i] *= peak;
         spectrum[i] = func_00148DD8(spectrum[i]);
     }
-    found = func_0014B938(spectrum, count, peaks, peak_count, candidates, weights, &choice,
+    found = func_0014B938__pal(spectrum, count, peaks, peak_count, candidates, weights, &choice,
                           ((f32 *)state)[0], ((f32 *)state)[1]);
     count = func_0014D010(count, candidates[found - 1]);
     for (i = found - 1; i >= 0; i--) {

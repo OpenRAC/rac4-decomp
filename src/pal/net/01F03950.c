@@ -7,7 +7,7 @@ extern u32 func_0011AB04(const char *);
 extern char D_0019DF78[];
 
 /* Copy the property text if it fits the destination, otherwise log the error. */
-void func_01F03950(void *owner, s32 value)
+void func_01F03950__pal(void *owner, s32 value)
 {
     char *text = (char *)value;
 

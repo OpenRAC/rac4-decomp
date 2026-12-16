@@ -2,7 +2,7 @@
 #include "common.h"
 
 void func_003F7478(unsigned int *p);
-void func_003F74B8(unsigned int *w, unsigned int *h);
+void func_003F74B8__pal(unsigned int *w, unsigned int *h);
 
 static inline void copy_bytes(u8 *dst, u8 *src, s32 n) {
     s32 i;
@@ -15,7 +15,7 @@ static inline void copy_bytes(u8 *dst, u8 *src, s32 n) {
 /* SHA-1 over len bytes of data; the five state words live big-endian in digest.
  * flags 1: start from the initial state, 2: refuse a length that is not a whole
  * number of blocks, 4: finish with the bit length total * 8. */
-void func_003F7B38(u8 *data, s32 len, u8 *digest, s32 total, s32 flags) {
+void func_003F7B38__pal(u8 *data, s32 len, u8 *digest, s32 total, s32 flags) {
     unsigned int w[16];
     unsigned int h[5];
     u8 buf[64];
@@ -55,7 +55,7 @@ void func_003F7B38(u8 *data, s32 len, u8 *digest, s32 total, s32 flags) {
             w[i] = (p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
             p += 4;
         }
-        func_003F74B8(w, h);
+        func_003F74B8__pal(w, h);
         len -= 64;
         data += 64;
     }
@@ -84,7 +84,7 @@ void func_003F7B38(u8 *data, s32 len, u8 *digest, s32 total, s32 flags) {
     if (flags & 4) {
         w[14] = 0;
         w[15] = bits;
-        func_003F74B8(w, h);
+        func_003F74B8__pal(w, h);
     }
     for (i = 0; i < 5; i++) {
         digest[0] = h[i] >> 24;

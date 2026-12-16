@@ -34,7 +34,7 @@ static inline void iov_push(IovList *l, void *p, s32 n) {
 }
 
 // Builds an 8-byte header for record idx/sub, pushes it on l and sends it to the group's peers (mode 1) or to every other member (mode 0).
-s32 func_01EB8BE0(Ctx_1DC *c, u8 idx, u8 sub, u16 flags, u8 prio, IovList *l) {
+s32 func_01EB8BE0__pal(Ctx_1DC *c, u8 idx, u8 sub, u16 flags, u8 prio, IovList *l) {
     Msg_8 msg;
     u16 self;
     s32 state;

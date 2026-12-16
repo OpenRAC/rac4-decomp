@@ -35,7 +35,7 @@ extern void func_01EC9BA0(s32, s32, u32);
 extern void *func_0011A518(void *, s32, u32);
 
 /* Clear the selected entry and deliver the group change. */
-s32 func_01ECEA28(Group *group, s32 unused, s32 flags, u16 *index)
+s32 func_01ECEA28__pal(Group *group, s32 unused, s32 flags, u16 *index)
 {
     Entry *entry;
     Change change;

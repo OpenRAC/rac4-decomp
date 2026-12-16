@@ -50,7 +50,7 @@ extern u8 D_0021BC10[3][0x800], D_0021DC98[];
 extern char D_001A4DF0[], D_001A4E10[], D_001A4E30[], D_001A4E58[];
 extern char D_001A4E80[], D_001A4EA8[], D_001A4ED0[];
 extern void *func_0011A518(void *, s32, u32);
-extern s32 func_001510E8(Type1 *);
+extern s32 func_001510E8__pal(Type1 *);
 extern void func_0011EAA0(char *, s32, char *);
 extern s32 func_00147AB8(s32 mode);
 extern s32 func_001514F0(Object **, Object **, Object **);
@@ -73,7 +73,7 @@ s32 func_001629A8(void)
         ctx->objects[0] = NULL;
         ctx->objects[1] = NULL;
         ctx->objects[2] = NULL;
-        func_001510E8(&config);
+        func_001510E8__pal(&config);
         bits = config.f60;
         length = bits >> 3;
         if (bits & 7)

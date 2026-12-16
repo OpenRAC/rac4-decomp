@@ -89,7 +89,7 @@ extern s32 func_01EA95C0(s32 *);
 extern s32 func_01EA7830(u8 *, Type2, s32, s32, s32, s32 *);
 extern s32 func_01EAB288(void *);
 extern u16 func_01EBD5C8(u8 *);
-extern s32 func_01EB6428(Queue *, void *);
+extern s32 func_01EB6428__pal(Queue *, void *);
 extern void func_01EBF978(Net *, Peer *);
 
 static inline void hdr_read(u8 *d, u16 *flags, u16 *hl, u16 *len) {
@@ -106,7 +106,7 @@ static inline void hdr_read(u8 *d, u16 *flags, u16 *hl, u16 *len) {
     *len &= 0x7FF;
 }
 
-s32 func_01EBF3D8(Net *n) {
+s32 func_01EBF3D8__pal(Net *n) {
     Buf6 buf;
     u16 flags1;
     u16 hl1;
@@ -268,7 +268,7 @@ s32 func_01EBF3D8(Net *n) {
                 }
                 node = node->f4;
                 if (done != 0) {
-                    func_01EB6428(&p->f24, done);
+                    func_01EB6428__pal(&p->f24, done);
                 }
             }
             break;
@@ -299,7 +299,7 @@ s32 func_01EBF3D8(Net *n) {
         }
         node = node ? node->f4 : 0;
         if (done != 0) {
-            func_01EB6428(&n->f2C, done);
+            func_01EB6428__pal(&n->f2C, done);
         }
     }
     return 0;

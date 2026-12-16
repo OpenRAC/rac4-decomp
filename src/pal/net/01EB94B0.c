@@ -3,7 +3,7 @@
 #include "pal/net_peers.h"
 
 extern s32 func_01EB9820(char *state, s32 target);
-extern void func_01EB90C8(PalNetPeerState *, PalNetPeer *, u32);
+extern void func_01EB90C8__pal(PalNetPeerState *, PalNetPeer *, u32);
 
 /* Update a matching peer and forward its pending event. */
 void func_01EB94B0(PalNetPeerState *state, PalNetTransportPeer *target)
@@ -19,7 +19,7 @@ void func_01EB94B0(PalNetPeerState *state, PalNetTransportPeer *target)
         } else if (target == peer->second) {
             peer->second_pending = 1;
         }
-        func_01EB90C8(state, peer, index);
+        func_01EB90C8__pal(state, peer, index);
     } else {
         func_01EBE4D8(state->transport, target);
     }

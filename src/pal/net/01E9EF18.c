@@ -16,7 +16,7 @@ typedef struct {
 extern s32 func_01EA8C08(u8 *out, Type1 value);
 
 /* Copies the kind, port and address of a network address record into the caller's outputs; 0x17 on bad arguments or kind. */
-s32 func_01E9EF18(Addr_18 *p, s32 *kind, A16 *dst, u32 size, u16 *a, u16 *b) {
+s32 func_01E9EF18__pal(Addr_18 *p, s32 *kind, A16 *dst, u32 size, u16 *a, u16 *b) {
     s32 r = 0;
     s32 k;
     union { A8 bytes; Type1 value; } t;

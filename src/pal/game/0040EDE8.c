@@ -7,7 +7,7 @@ s32 func_00412D00(s32, Big *);
 extern void func_00403330(void *, const void *, u32);
 
 /* r = a - b on 64-bit limbs; 0x109 when a < b or on a final borrow */
-s32 func_0040EDE8(Big *a, Big *b, Big *r) {
+s32 func_0040EDE8__pal(Big *a, Big *b, Big *r) {
     s32 m = b->f4;
     s32 n = a->f4;
     u64 *bd = b->f8;

@@ -8,7 +8,7 @@ extern u32 D_00168C00;
 extern void func_01EA9A48(void);
 
 // Draws the next word of the Mersenne Twister table and mixes it into a three-word state.
-u32 func_01EA9BC8(void) {
+u32 func_01EA9BC8__pal(void) {
     u32 y;
     u32 a;
     u32 b;

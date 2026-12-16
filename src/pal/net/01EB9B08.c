@@ -21,13 +21,13 @@ extern s32 func_01EBA5D0(void *c, u16 src, void *pkt);
 extern s32 func_01EBA680(u8 *c, s32 src, void *pkt);
 extern int func_01EBA758(void *c, int unused, void *pkt);
 extern s32 func_01EBA7C0(void *c, u16 src, u8 *pkt, s32 size);
-extern s32 func_01EBC660(void *c, u16 src, u8 *pkt, s32 size);
-extern s32 func_01EBCC20(void *c, u16 src, u8 *pkt);
+extern s32 func_01EBC660__pal(void *c, u16 src, u8 *pkt, s32 size);
+extern s32 func_01EBCC20__pal(void *c, u16 src, u8 *pkt);
 extern s32 func_01EBCD70(s32 c, s32 src, void *pkt);
 extern s32 func_01EBD450(u8 *c, u16 src, u8 *pkt);
 
 /* Dispatches a received message to the handler for its type. */
-s32 func_01EB9B08(Conn *c, u16 src, s32 type, u8 *pkt, s32 size, s32 arg5)
+s32 func_01EB9B08__pal(Conn *c, u16 src, s32 type, u8 *pkt, s32 size, s32 arg5)
 {
     s32 res;
 
@@ -114,13 +114,13 @@ s32 func_01EB9B08(Conn *c, u16 src, s32 type, u8 *pkt, s32 size, s32 arg5)
         }
         break;
     case 14:
-        res = func_01EBC660(c, src, pkt, size);
+        res = func_01EBC660__pal(c, src, pkt, size);
         if (res != 0) {
             return res;
         }
         break;
     case 15:
-        res = func_01EBCC20(c, src, pkt);
+        res = func_01EBCC20__pal(c, src, pkt);
         if (res != 0) {
             return res;
         }

@@ -10,7 +10,7 @@ extern Type6 D_1AFD40[];
 extern void (*D_1AFD78)(Type6 *);
 
 /* Records the completion and reports the two configured addresses. */
-void func_01EA5278(NetAddressSession *arg0, s32 arg1, NetAddressWords arg2, s32 arg3, NetAddressCompletionContext *arg4) {
+void func_01EA5278__pal(NetAddressSession *arg0, s32 arg1, NetAddressWords arg2, s32 arg3, NetAddressCompletionContext *arg4) {
     Type5 *out;
     NetConfiguredAddress *in;
     u32 i;

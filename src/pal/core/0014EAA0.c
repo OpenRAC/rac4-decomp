@@ -10,7 +10,7 @@ typedef struct {
     f32 gain;
 } Parameters;
 
-void func_0014EAA0(const Parameters *params, f32 *level, f32 *period)
+void func_0014EAA0__pal(const Parameters *params, f32 *level, f32 *period)
 {
     f32 frequency;
     f32 minimum = 50.0f;

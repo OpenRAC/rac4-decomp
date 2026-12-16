@@ -11,7 +11,7 @@ typedef struct {
 extern void *func_0011A518(void *, s32, s32);
 
 /* Store the address representation for the selected endpoint kind. */
-s32 func_01E9ED00(Endpoint *out, u32 kind, const void *data, u16 port, u16 extra)
+s32 func_01E9ED00__pal(Endpoint *out, u32 kind, const void *data, u16 port, u16 extra)
 {
     Short address;
     s32 result = 0;

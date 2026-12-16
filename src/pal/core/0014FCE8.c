@@ -6,7 +6,7 @@ static inline f32 lerp_at(f32 *p, s32 idx, f32 t)
 }
 
 /* Resamples two channels at a quadratic pitch curve, blending each with its history buffer in state, then adds offset to out[start..count). */
-void func_0014FCE8(s32 count, s32 start, f32 *state, f32 *out, f32 *srcL, f32 *outR, f32 *srcR, f32 offset, f32 step, f32 unused, f32 mix)
+void func_0014FCE8__pal(s32 count, s32 start, f32 *state, f32 *out, f32 *srcL, f32 *outR, f32 *srcR, f32 offset, f32 step, f32 unused, f32 mix)
 {
     f32 *histL = state + 0x202;
     f32 *histR = state + 0x243;

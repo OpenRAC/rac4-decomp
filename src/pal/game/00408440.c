@@ -1,12 +1,14 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 
+struct RecordStorage;
+
 typedef struct {
     char _p0[8];
-    s32 (*f8)();
+    void (*f8)(struct RecordStorage *);
 } Methods;
 
-extern s32 func_004094E0();
+extern void func_004094E0(struct RecordStorage *);
 
 s32 func_00408440(Methods *methods)
 {

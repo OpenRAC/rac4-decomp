@@ -44,7 +44,7 @@ extern void func_01F0C090(char *, s32);
 extern s32 func_01EEE45C(void);
 
 /* Package the pending subrecord and notify the submission sink. */
-void func_01F093F0(Type1 *owner, Type2 *record)
+void func_01F093F0__pal(Type1 *owner, Type2 *record)
 {
     NetworkSubmission submission;
     NetworkSink *sink;

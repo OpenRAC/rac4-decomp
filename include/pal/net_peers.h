@@ -45,6 +45,7 @@ typedef struct PalNetSpans {
 typedef s32 PalNetStatsCallback(PalNetPeerState *state, u32 *bytes, u32 *unused,
                                 u32 *progress, u32 *other_progress);
 PalNetStatsCallback func_01EB7300;
+PalNetStatsCallback func_01EB7300__pal;
 s32 func_01EB7560(PalNetPeerState *state, u16 index, u32 *transferred,
                   u32 *total, u32 *other_transferred, u32 *other_total);
 

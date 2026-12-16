@@ -44,7 +44,7 @@ extern s8 D_0019BFE0[];
 extern s8 D_0019BFF8[];
 
 /* Formats "OLD --> NEW" state names around setting the state at +4 to arg1; asserts if the text would overflow. */
-void func_01EEBEA4(Type1 *arg0, s32 arg1) {
+void func_01EEBEA4__pal(Type1 *arg0, s32 arg1) {
     s8 from[0x40];
     s8 to[0x40];
     s32 len;

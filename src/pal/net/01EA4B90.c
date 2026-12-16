@@ -21,7 +21,7 @@ extern s32 func_01EA8CA0(s32 *, NetAddressWords, s32);
 extern s32 func_01EAB2A0(void *, u32 *);
 
 /* Poll the pending address records and deliver completions or timeouts. */
-s32 func_01EA4B90(s32 dispatch)
+s32 func_01EA4B90__pal(s32 dispatch)
 {
     u8 address[16];
     s32 ready;

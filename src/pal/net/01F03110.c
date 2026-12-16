@@ -20,7 +20,7 @@ typedef struct {
     u32 *indices;
 } State;
 
-void func_01F03110(State *state)
+void func_01F03110__pal(State *state)
 {
     s32 i = 0;
     s32 count = state->count;

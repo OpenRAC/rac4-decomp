@@ -11,7 +11,7 @@ extern char D_0019C580__pal[];
 extern void *func_0011A518(void *, s32, u32);
 
 /* Replace or remove a value, remembering the first available slot for insertion. */
-s32 func_01EEFF4C(Table *table, char *key, char *value)
+s32 func_01EEFF4C__pal(Table *table, char *key, char *value)
 {
     u32 length;
     u32 i;

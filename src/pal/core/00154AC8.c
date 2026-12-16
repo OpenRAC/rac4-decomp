@@ -11,7 +11,7 @@ extern char D_001A45B0__pal[];
 extern char D_001A45C8[];
 
 /* Calls func_0012CB20 on "Lgkbm"; on success runs func_001547C8, then func_0012C888 and func_0012CA90 on the result, printing "Error stopping Module" or "Error Unloading the module" and returning 0x80000000 if either fails. */
-s32 func_00154AC8(void) {
+s32 func_00154AC8__pal(void) {
     s32 out;
     s32 fd;
 

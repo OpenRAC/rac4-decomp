@@ -32,7 +32,7 @@ extern s32 func_01EA9550(s32 *arg0, s64 arg1);
 extern s32 func_01EA42D8(s32);
 
 /* Allocates every buffer of the session context; returns the first nonzero status, else 0. */
-s32 func_01ECD868(void) {
+s32 func_01ECD868__pal(void) {
     u32 i;
 
     if (D_00167F38->fF8 != 0 && D_00167F38->fFC != 0) {

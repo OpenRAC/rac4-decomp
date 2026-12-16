@@ -22,7 +22,7 @@ s32 func_L00_005334F0(PalMethodBuffer *object)
     return 1;
 }
 
-s32 func_L00_005335C0(PalMethodBuffer *object)
+s32 func_L00_005335C0__pal(PalMethodBuffer *object)
 {
     object->data = D_004A2FC8;
     return 1;

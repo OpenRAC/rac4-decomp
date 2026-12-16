@@ -22,8 +22,8 @@ extern void *func_0011A370(void *, const void *, s32);
 extern void func_01EAE230(u8 *, u8 *, u32);
 extern s32 func_01EDF348(Conn *, u8, u8 *, u32 *);
 extern s32 func_01EE00A0(Conn *, u8 *, s32);
-extern s32 func_01EE0D90(Conn *, u8 *, s32);
-extern s32 func_01EDFE90(Conn *, u8 *, s32);
+extern s32 func_01EE0D90__pal(Conn *, u8 *, s32);
+extern s32 func_01EDFE90__pal(Conn *, u8 *, s32);
 extern u32 func_01EE05B8(Conn *, s32, u32);
 extern char D_00199F28[];
 extern char D_0019A070[];
@@ -32,7 +32,7 @@ extern char D_0019A0E8[];
 extern char D_0019A108[];
 
 /* SSL record layer: buffer incoming bytes, parse 5-byte record headers (type, version 3.0, length), decrypt and check each record, then dispatch it by content type. */
-s32 func_01EDFB28(Conn *c, u8 *src, u32 len) {
+s32 func_01EDFB28__pal(Conn *c, u8 *src, u32 len) {
     u32 used = 0;
     s32 total = 0;
     u32 n;
@@ -117,10 +117,10 @@ s32 func_01EDFB28(Conn *c, u8 *src, u32 len) {
                 func_01EE00A0(c, p, plen);
                 break;
             case 21:
-                func_01EE0D90(c, p, plen);
+                func_01EE0D90__pal(c, p, plen);
                 break;
             case 22:
-                func_01EDFE90(c, p, plen);
+                func_01EDFE90__pal(c, p, plen);
                 break;
             case 23:
                 func_01EE05B8(c, (s32)p, plen);

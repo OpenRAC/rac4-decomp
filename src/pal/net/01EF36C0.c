@@ -17,7 +17,7 @@ typedef struct {
 } Action;
 
 /* Clear both action slots and invoke the handler. */
-void func_01EF36C0(Handler *handler, s32 event, void *source, void *context, Action *actions)
+void func_01EF36C0__pal(Handler *handler, s32 event, void *source, void *context, Action *actions)
 {
     s32 count = 1;
 

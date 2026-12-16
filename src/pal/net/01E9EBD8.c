@@ -27,7 +27,7 @@ extern void func_0011A518(void *, s32, s32);
 extern s32 func_01EA8C38(u8 *out, Type1 value);
 
 /* Clears the endpoint ep and fills it from the address src of the given kind; returns 0, or 0x17 for a bad argument or kind. */
-s32 func_01E9EBD8(NetEndpoint *ep, u32 kind, void *src, u16 port, u16 scope)
+s32 func_01E9EBD8__pal(NetEndpoint *ep, u32 kind, void *src, u16 port, u16 scope)
 {
     Type1 value;
     s32 err = 0;

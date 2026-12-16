@@ -3,7 +3,7 @@
 
 extern const f32 D_001A0198[];
 
-s32 func_0014BBE0(f32 *values, f32 *output, f32 center, f32 floor)
+s32 func_0014BBE0__pal(f32 *values, f32 *output, f32 center, f32 floor)
 {
     f32 lower;
     f32 upper;

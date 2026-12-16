@@ -27,7 +27,7 @@ extern void *func_01ED3EA8(void);
 extern void func_01ED3F48(void *o, u32 seq, void *data, u32 len);
 
 /* Packet receive callback: routes a packet to the slot entry matching id (claiming a free 0xFFFE slot if none), or with flag 8 to the per-id object in fB0. */
-void func_01ED2850(u16 id, u8 ch, s32 unused, u8 flags, u16 seq, void *data, u32 len, void *s) {
+void func_01ED2850__pal(u16 id, u8 ch, s32 unused, u8 flags, u16 seq, void *data, u32 len, void *s) {
     Tbl *t;
     u16 *p;
     void *o;

@@ -5,7 +5,7 @@ extern const f32 D_001A0198[];
 extern void func_00147D88(f32 *arg0, s32 arg1, s32 *arg2, f32 *arg3);
 
 /* Checks the 2x/3x harmonic bins of the last peak; if quiet, re-picks a lone peak or drops it. */
-void func_0014BE70(f32 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
+void func_0014BE70__pal(f32 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
     s32 count;
     s32 i;
     s32 last;

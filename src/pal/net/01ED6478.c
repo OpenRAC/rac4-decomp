@@ -34,7 +34,7 @@ extern s32 D_1BCA44;
 
 /* Clears four terminator bytes, then sends the 0x66-byte block either through the queued request path
    (copying it to D_001B7878 first) or directly with func_01ED5DD0. */
-s32 func_01ED6478(Type1 *arg0, s32 arg1, s32 arg2) {
+s32 func_01ED6478__pal(Type1 *arg0, s32 arg1, s32 arg2) {
     Msg msg;
 
     arg0->f0[0x14] = 0;

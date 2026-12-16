@@ -18,7 +18,7 @@ extern void func_01F0C090(char *, s32);
 extern char D_0019E4F0[];
 
 /* Download manager step: runs the sync hook, flushes a pending request, dispatches on state f8B7C (1 restarts, 3 finishes when func_01F09B50 is done, others assert), then runs the sync hook again. */
-void func_01F086EC(Type1 *a0) {
+void func_01F086EC__pal(Type1 *a0) {
     s32 state = a0->f8B7C;
 
     if (func_01EED598__pal()) {

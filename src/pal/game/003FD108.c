@@ -18,14 +18,14 @@ typedef struct {
     char f14[0x14];
 } Channel;
 
-extern s32 func_003FE788(Channel *, Info **, s32);
+extern s32 func_003FE788__pal(Channel *, Info **, s32);
 extern s32 func_004066E8(s32, void *, s32, s32, s32, s32, s32, s32);
 
 s32 func_003FD108(s32 method, Channel *channel)
 {
     Info *found;
 
-    if (func_003FE788(channel, &found, method) != 0) {
+    if (func_003FE788__pal(channel, &found, method) != 0) {
         return 0;
     }
     return func_004066E8(0, channel->f14, found->f18, found->f4, found->f1C, found->fC, found->f20, found->f24);

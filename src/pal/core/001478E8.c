@@ -3,7 +3,7 @@
 extern void func_001473E8(f32 *arg0, f32 *arg1, s32 arg2);
 
 // Splits the float array at arg0 into the arg3 and arg4 arrays, zero-fills the remaining tails, then calls func_001473E8.
-void func_001478E8(const f32 *arg0, s32 arg1, s32 arg2, f32 *arg3, f32 *arg4) {
+void func_001478E8__pal(const f32 *arg0, s32 arg1, s32 arg2, f32 *arg3, f32 *arg4) {
     s32 quarter = arg1 >> 2;
     s32 half = arg1 >> 1;
     s32 bit = 1 << arg2;

@@ -61,7 +61,7 @@ s32 func_00478000(void *arg0);
         : (o)->fB8) \
      : (o))
 
-s32 func_00415808(s32 arg0, Type1 *arg1, Type4 *arg2)
+s32 func_00415808__pal(s32 arg0, Type1 *arg1, Type4 *arg2)
 {
     Type3 *info;
     Type2 *rec;

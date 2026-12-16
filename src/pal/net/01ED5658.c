@@ -15,7 +15,7 @@ extern void func_01ED5590(s32);
 extern void func_01ED55B0(Info *);
 
 /* Forward valid status data and report its result. */
-void func_01ED5658(NetworkStatus *status)
+void func_01ED5658__pal(NetworkStatus *status)
 {
     if (status->failed != 0) {
         func_01ED5590(2);

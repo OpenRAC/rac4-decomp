@@ -22,7 +22,7 @@ extern s32 func_L00_005DCDC0(Sess *, s32);
 extern char *func_0045E850(s32);
 extern s32 func_L00_0071D890(s32 a0, s32 a1, char *text, s32 a3, void *t0, s32 t1, f32 scale, s32 t2);
 extern s32 func_00469D70(Sess *, s32, s32 *);
-extern void func_00157888(s32);
+extern void func_00157888__pal(s32);
 extern void func_L00_0075AC70(void);
 
 s32 func_L00_0075ACB0(void) {
@@ -40,7 +40,7 @@ s32 func_L00_0075ACB0(void) {
             }
         }
         if (func_00469D70(D_0021DDF8, 0x10000, buf) == 0) {
-            func_00157888(0x50);
+            func_00157888__pal(0x50);
             return 1;
         }
     }

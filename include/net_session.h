@@ -49,8 +49,11 @@ s32 func_01EC4318(u32 *out, const NetSessionOptions *options);
 s32 func_01EC5248(u32 index);
 s32 func_01EC5280(s32 index);
 s32 func_01EC3E48(s32 index, u32 *out);
+s32 func_01EC3E48__pal(s32 index, u32 *out);
 s32 func_01EC4290(s32 index, s32 *out);
+s32 func_01EC4290__pal(s32 index, s32 *out);
 s32 func_01EC6150__pal(NetSession *session, s32 opcode, u8 *data, u32 size);
 s32 func_01EC64C8(NetSession *session, s32 opcode, const u8 *data, u32 size);
+s32 func_01EC64C8__pal(NetSession *session, s32 opcode, const u8 *data, u32 size);
 
 #endif

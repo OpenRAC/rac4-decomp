@@ -41,7 +41,7 @@ extern s32 func_01ED32B8(void *arg0);
 extern s32 func_01ED3670(void *, u8 *, s32, u8 *, s32);
 
 /* Drains every channel of the session room and reports each packet through the room callback. */
-s32 func_01ED0C50(void *arg0) {
+s32 func_01ED0C50__pal(void *arg0) {
     Ev ev;
     u32 tag;
     Room *room;

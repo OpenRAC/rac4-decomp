@@ -4,9 +4,9 @@
 extern s32 func_L00_00621580();
 extern s32 func_L00_006B52D0();
 extern s32 func_00516810();
-extern s32 func_L00_006BC8F0();
+extern void func_L00_006BC8F0(void *owner);
 extern void func_L00_006BD060();
-extern s32 func_L00_006BE570();
+extern void func_L00_006BE570(u8 *);
 extern s32 func_00523DF0();
 extern s32 func_0054A308();
 extern s32 D_0021E734;

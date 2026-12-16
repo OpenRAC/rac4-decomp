@@ -28,12 +28,12 @@ typedef struct { u8 pad00[16]; u32 clock; } Owner;
 extern Limits *D_00167FB8__pal;
 extern Owner *D_00167F7C__pal;
 extern Layout *D_001B7444__pal;
-extern s32 func_01ECC080(Record *, u32, u32);
+extern s32 func_01ECC080__pal(Record *, u32, u32);
 extern void *func_0011A370(void *, const void *, u32);
 extern s32 func_01E9FFD8(Mask *, s32);
 
 /* Encode selected fields and update cached values and send times. */
-s32 func_01ECB088(Record *record, u32 channel, u8 force, Mask *mask, u8 *flags, u8 *out, u32 *length)
+s32 func_01ECB088__pal(Record *record, u32 channel, u8 force, Mask *mask, u8 *flags, u8 *out, u32 *length)
 {
     u8 emitted = 0;
     u8 i;
@@ -80,7 +80,7 @@ s32 func_01ECB088(Record *record, u32 channel, u8 force, Mask *mask, u8 *flags, 
                 continue;
             src = record->current + layout->offsets[i];
             dst = record->previous + layout->offsets[i];
-            if (!func_01ECC080(record, channel, i))
+            if (!func_01ECC080__pal(record, channel, i))
                 continue;
         }
         if (field->size * field->count + 1 > 510 - *length)

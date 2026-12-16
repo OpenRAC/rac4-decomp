@@ -38,7 +38,7 @@ void func_0014FB70(PointTable **tabs, s32 n, s32 *idx, Vec2f *out);
 
 /* Decodes six stages of index pairs into 12 values, each stage adding a 2x(n) matrix product of the
  * values decoded so far, then writes the values plus a bias table to out. */
-void func_0014F900(f32 sel, s32 *idx, f32 *out, s32 count, State1 *st)
+void func_0014F900__pal(f32 sel, s32 *idx, f32 *out, s32 count, State1 *st)
 {
     PointTable *tabs[4];
     s32 offset;

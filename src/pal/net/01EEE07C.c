@@ -1,7 +1,7 @@
 /* cflags: @ee296 -O2 -G0 -falign-jumps=1 -mno-split-addresses */
 #include "common.h"
 
-s32 func_01EEE07C(s32 ch)
+s32 func_01EEE07C__pal(s32 ch)
 {
     if (ch == ' ') {
         return 1;

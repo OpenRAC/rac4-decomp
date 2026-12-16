@@ -11,7 +11,7 @@ typedef struct {
 extern s32 func_004104C8(s32, Number *);
 
 /* Add a single 64-bit limb, extending the number on carry. */
-s32 func_0040ED08(u64 addend, Number *number)
+s32 func_0040ED08__pal(u64 addend, Number *number)
 {
     u64 *words = number->words;
     s32 index;

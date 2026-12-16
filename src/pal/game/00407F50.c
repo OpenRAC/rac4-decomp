@@ -37,7 +37,7 @@ typedef struct {
 extern char D_003CD058[];
 extern char D_003CD068[];
 extern s32 func_003FE6F0(void *, s32, void *);
-extern s32 func_003FE788(void *, void *, s32);
+extern s32 func_003FE788__pal(void *, void *, s32);
 extern s32 func_003FE8B0(void *, void *, s32);
 extern s32 func_003FE928(void *, s32 *, s32, s32);
 
@@ -48,11 +48,11 @@ s32 func_00407F50(s32 method, Channel *channel, s32 *type)
     s32 *record;
     s32 result;
 
-    result = func_003FE788(channel, &found, (s32)D_003CD058);
+    result = func_003FE788__pal(channel, &found, (s32)D_003CD058);
     if (result == 0) {
         return result;
     }
-    if (func_003FE788(channel, &slot, (s32)D_003CD068) != 0) {
+    if (func_003FE788__pal(channel, &slot, (s32)D_003CD068) != 0) {
         return 0x203;
     }
     result = func_003FE8B0(channel, &record, 8);

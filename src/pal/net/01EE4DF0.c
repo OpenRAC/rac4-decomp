@@ -10,7 +10,7 @@ extern char D_0019B0A8[];
 extern char D_0019B0B0[];
 
 /* Returns src with & ' " < > replaced by XML entities, in a buffer from heap (src itself if nothing changes). */
-char *func_01EE4DF0(s32 heap, char *src, u32 len) {
+char *func_01EE4DF0__pal(s32 heap, char *src, u32 len) {
     u32 i;
     u32 n;
     u32 j;

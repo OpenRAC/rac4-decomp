@@ -1,0 +1,154 @@
+#include "pal/player_slots.h"
+#include "vu0.h"
+
+typedef struct {
+    s32 enterRegion, stayRegion, linkedIndex, tableIndex;
+    s32 animationTimer, checkTimer, updateTimer;
+    f32 angularVelocity;
+    u8 pad20[0x10];
+    vu0_q target;
+} StationObjectState;
+
+typedef struct {
+    u8 pad00[0x10];
+    vu0_q position;
+    u8 state;
+    u8 pad21[0x10];
+    u8 visible;
+    u8 pad32[2];
+    u16 flags;
+    u8 pad36[0x33];
+    u8 phase;
+    u8 pad6A[0x42];
+    StationObjectState *vars;
+    u8 padB0[0xE];
+    u8 entered;
+    u8 padBF[0x31];
+    union {
+        vu0_q rotation;
+        f32 angles[4];
+    } transform;
+} StationObject;
+
+extern s32 D_0021E8A4, D_0021E8A8, D_0021DE3C;
+extern u32 D_00171C94[];
+extern StationObject *D_00222E14[1];
+extern s32 func_L01_004BC7A0(StationObject *);
+extern s32 func_L01_004BE4B0(StationObject *);
+extern s64 func_L01_004BE7C0(StationObject *);
+extern void func_L01_004BE810(StationObject *);
+extern s32 func_00453CE8(s32 *);
+extern f32 func_00454208(f32, f32);
+extern s32 func_L01_0056DB18(s32);
+extern s32 func_00472518(s32, s32, void *);
+extern s32 func_00472590(s32, s32);
+extern void func_00474148(StationObject *, s32, s32, f32);
+extern void func_L01_00591BD8(u8 *, s32, s32);
+/* The level entry takes pos, vel, mode in a0-a2 and the four floats
+ * in f12-f15, like the resident angle helper. Its caller interleaves
+ * target and vel, so keep its declaration separate. */
+extern f32 func_004767E0__pal(f32 *pos, f32 target, f32 *vel, f32 step, f32 accel, f32 maxSpeed, s32 mode);
+
+static inline s32 first_update(StationObject *o, u8 mask)
+{
+    if (!(o->entered & mask)) {
+        o->entered |= mask;
+        return 1;
+    }
+    return 0;
+}
+
+static inline s32 first_state(StationObject *o)
+{
+    if ((o->entered ^ 1) & 1) {
+        o->entered |= 1;
+        return 1;
+    }
+    return 0;
+}
+
+static inline void refresh_station(StationObject *o, StationObjectState *v)
+{
+    v->updateTimer = (s32)(func_00472590(7, 9) * 50.0f);
+    func_L01_004BE810(o);
+}
+
+static inline f32 station_angle(StationObject *o, StationObjectState *v)
+{
+    return func_00454208(vec_x(v->target) - vec_x(o->position), vec_y(v->target) - vec_y(o->position));
+}
+
+void func_L01_004BDE50__pal(StationObject *o)
+{
+    StationObjectState *v = o->vars;
+    s32 i;
+    u8 *player;
+    f32 targetAngle;
+
+    if (func_L01_004BC7A0(o)) return;
+    if (!D_0021E8A4 && !D_0021E8A8 && !(D_00171C94[0] & 0x10000000)) {
+        o->visible = 0;
+        o->flags |= 1;
+        return;
+    }
+    if (D_0021DE3C == 2) {
+        o->visible = 0;
+        o->flags |= 1;
+        D_00222E14[0][v->linkedIndex].flags |= 1;
+        D_00222E14[0][v->linkedIndex].visible = 0;
+    } else {
+        o->visible = 1;
+        o->flags &= ~1;
+        D_00222E14[0][v->linkedIndex].flags &= ~1;
+        D_00222E14[0][v->linkedIndex].visible = 1;
+    }
+
+    switch (o->phase) {
+    case 0:
+        if (first_update(o, 2)) refresh_station(o, v);
+        if (func_00453CE8(&v->updateTimer)) refresh_station(o, v);
+        if (func_L01_0056DB18(v->enterRegion)) func_L01_00591BD8((u8 *)o, 1, 1);
+        break;
+    case 1:
+        if (first_update(o, 2)) {
+            refresh_station(o, v);
+            v->checkTimer = (s32)(func_00472590(20, 40) * 50.0f);
+        }
+        if (o->state == 1) {
+            if (func_00453CE8(&v->updateTimer)) refresh_station(o, v);
+            if (o->state == 1 && func_00453CE8(&v->checkTimer) && station_angle(o, v) < 3.0f) {
+                v->checkTimer = (s32)(func_00472590(20, 40) * 50.0f);
+                if (func_L01_004BE4B0(o)) func_L01_00591BD8((u8 *)o, 2, -1);
+            }
+        }
+        if (!func_L01_0056DB18(v->stayRegion)) func_L01_00591BD8((u8 *)o, 1, 0);
+        break;
+    }
+
+    switch (o->state) {
+    case 1:
+        if (first_state(o)) {
+            v->animationTimer = (s32)(func_00472590(3, 6) * 50.0f);
+            func_00474148(o, 0, 8, 0.0f);
+        }
+        if (func_00453CE8(&v->animationTimer)) {
+            v->animationTimer = (s32)(func_00472590(3, 6) * 50.0f);
+            func_00474148(o, func_00472590(0, 2), 8, 0.0f);
+        }
+        break;
+    case 2:
+        if (first_state(o)) func_00474148(o, 3, 8, 0.0f);
+        for (i = 0, player = D_003660F8[0]; i < PAL_PLAYER_SLOT_COUNT; player = D_003660F8[++i]) {
+            if (player && func_00472518((s32)(player + 0xA0), v->stayRegion, NULL)) {
+                v->target = *(vu0_q *)(player + 0xA0);
+                break;
+            }
+        }
+        if (!func_L01_004BE7C0(o)) func_L01_00591BD8((u8 *)o, 1, 1);
+        break;
+    }
+    targetAngle = station_angle(o, v);
+    func_004767E0__pal(&o->transform.angles[2], targetAngle, &v->angularVelocity,
+                  0.0050265486f, 0.0050265486f, 0.18849558f, 0);
+    D_00222E14[0][v->linkedIndex].transform.rotation = o->transform.rotation;
+}

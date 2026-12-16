@@ -16,6 +16,8 @@ typedef struct {
     s32 f1CC;
     s32 f1D0;
     s32 f1D4;
+    u8 pad1D8[0x1E4 - 0x1D8];
+    s32 f1E4;
 } PalCardState;
 
 extern PalCardState D_001719C8[];

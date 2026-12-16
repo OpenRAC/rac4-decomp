@@ -16,7 +16,7 @@ extern void *func_0011A370(void *, const void *, u32);
 extern s32 func_01EC5618(void *, s32, s32, u8 *, u32, s32);
 
 /* Build a variable-length peer message, with an optional two-byte identifier. */
-s32 func_01EC84A8(s32 index, s32 id, u8 size, u8 *data, u32 type)
+s32 func_01EC84A8__pal(s32 index, s32 id, u8 size, u8 *data, u32 type)
 {
     u8 bytes[0x290];
     s32 result = func_01EC3460();

@@ -7,7 +7,7 @@ extern s32 func_0040F0C0(S *);
 extern s32 func_0040F3C8(S *, u32, u32 *, u8 *);
 
 /* Writes the big number a into out as len big-endian bytes, zero-padding the front; 0x10C when max < len or a needs more than len bytes. */
-s32 func_0040F2D0(S *a, u32 len, u32 max, u32 *outLen, u8 *out)
+s32 func_0040F2D0__pal(S *a, u32 len, u32 max, u32 *outLen, u8 *out)
 {
     u32 n;
     s32 i;

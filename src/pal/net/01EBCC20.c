@@ -10,7 +10,7 @@ extern void func_01EABCD0(s32 value);
 extern s32 func_01EABCE0(u32 delta, s32 value);
 
 /* Updates the clock from the active peer or answers another peer's clock request. */
-s32 func_01EBCC20(PalNetPeerState *state, u16 index, u8 *input)
+s32 func_01EBCC20__pal(PalNetPeerState *state, u16 index, u8 *input)
 {
     u8 response[10];
     PalNetSpans spans;

@@ -73,7 +73,7 @@ extern s32 func_L00_00507530(Type1 *, s32);
 extern s32 func_L00_004FD460(Type1 *, s32, s32, u8 *);
 extern void *func_L00_00500070(Type1 *, u8 *, s32, void **);
 extern void func_L00_00507F78(void *, s32);
-extern s32 func_L00_00500430(void *, void *);
+extern s32 func_L00_00500430(const void *, const void *);
 extern s32 func_L00_004FFF98(Type1 *);
 extern s32 func_L00_005080C8(void *, s32);
 extern void func_L00_004F7EA0(void *);

@@ -10,7 +10,7 @@ typedef struct Type1 {
 extern void *func_00501B58(Type1 *, u32);
 extern u8 D_00222210;
 /* Insert a unique key into one of 1024 open-addressed slots. */
-s32 func_00501BC8(Type1 *table, u32 key, void *value)
+s32 func_00501BC8__pal(Type1 *table, u32 key, void *value)
 {
     if (table->f4 < 0x400) {
         if (func_00501B58(table, key))

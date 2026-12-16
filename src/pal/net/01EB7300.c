@@ -2,7 +2,7 @@
 #include "pal/net_peers.h"
 
 /* Aggregates the active records' transfer totals and progress. */
-s32 func_01EB7300(PalNetPeerState *context, u32 *bytes, u32 *unused, u32 *progress, u32 *other_progress)
+s32 func_01EB7300__pal(PalNetPeerState *context, u32 *bytes, u32 *unused, u32 *progress, u32 *other_progress)
 {
     u32 total = 0;
     u32 copied = 0;

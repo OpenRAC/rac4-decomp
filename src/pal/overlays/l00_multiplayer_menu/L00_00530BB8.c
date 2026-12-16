@@ -61,7 +61,7 @@ extern s32 func_L00_00533630(const PalRecordRegistration **, const PalRecordRegi
 extern s32 func_L00_00533958(const u8 *);
 extern s32 func_003FE8B0(s32, s32 *, s32);
 extern s32 func_003FE928(s32, s32 *, s32, s32);
-extern s32 func_003FE788(const PalRecordContext *, void **, const void *);
+extern s32 func_003FE788__pal(const PalRecordContext *, void **, const void *);
 extern s32 func_003FE6F0(PalRecordContext *, s32, s32);
 
 /* Install both record handlers, then append the prepared record to the context. */
@@ -104,7 +104,7 @@ s32 func_L00_00530BB8(void *target, PalRecordContext *context, const PalRecordCo
     if (status != 0) {
         return status;
     }
-    status = func_003FE788(context, &prepared->firstData, first->installer);
+    status = func_003FE788__pal(context, &prepared->firstData, first->installer);
     if (status != 0) {
         return status;
     }
@@ -120,7 +120,7 @@ s32 func_L00_00530BB8(void *target, PalRecordContext *context, const PalRecordCo
     if (status != 0) {
         return status;
     }
-    status = func_003FE788(context, &prepared->secondData, second->installer);
+    status = func_003FE788__pal(context, &prepared->secondData, second->installer);
     if (status != 0) {
         return status;
     }

@@ -8,7 +8,7 @@ static inline u32 rol(u32 v, s32 n) {
 
 /* One 80-step block of the five-word hash whose state func_003F7478 sets up: w holds the 16 message words,
  * expanded in place; the result is added to state. */
-void func_003F74B8(u32 *w, u32 *state) {
+void func_003F74B8__pal(u32 *w, u32 *state) {
     u32 a = state[0];
     u32 b = state[1];
     u32 c = state[2];

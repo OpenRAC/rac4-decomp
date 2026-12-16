@@ -23,7 +23,7 @@ extern EventCallback D_00168000__pal;
 extern void *func_0011A518(void *, s32, u32);
 
 /* Forward type-one events with their three payload words in callback order. */
-void func_01EA6188(s32 first, s32 second, const EventBytes *bytes, u32 type)
+void func_01EA6188__pal(s32 first, s32 second, const EventBytes *bytes, u32 type)
 {
     EventPayload payload;
     Event event;

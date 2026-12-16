@@ -5,7 +5,7 @@ extern void func_01EE38C4(void **);
 extern void func_01EE4CDC(void *);
 
 /* Replace the alternate session's document and activate its handler. */
-void func_01EE7260(SetupSession *session, s32 kind, u8 *record, s32 length, RequestHandler *handler)
+void func_01EE7260__pal(SetupSession *session, s32 kind, u8 *record, s32 length, RequestHandler *handler)
 {
     const char *name;
 

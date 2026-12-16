@@ -2,7 +2,7 @@
 
 s32 func_L00_006A1230(s32 handle, f32 a, f32 b);
 
-s32 func_L00_0071B3C8(void *arg0, f32 fparg0, f32 fparg1) {
+s32 func_L00_0071B3C8__pal(void *arg0, f32 fparg0, f32 fparg1) {
     s32 temp_a0;
     s32 temp_a0_2;
     s32 temp_a0_3;

@@ -21,7 +21,7 @@ extern void func_0011A518(void *, s32, s32);
 
 /* MD4 block transform: decodes the 64-byte block into sixteen little-endian words, runs the three
  * MD4 rounds over the context state, adds the result back into it and clears the decoded words. */
-void func_01EB1278(Md5 *ctx, u8 *block) {
+void func_01EB1278__pal(Md5 *ctx, u8 *block) {
     u32 a = ctx->state[0], b = ctx->state[1], c = ctx->state[2], d = ctx->state[3];
     u32 x[16];
 

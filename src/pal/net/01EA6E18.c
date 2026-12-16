@@ -3,7 +3,7 @@
 #include "net_transfer_record.h"
 
 /* Advance the write cursor, account for the bytes and notify the queue. */
-s32 func_01EA6E18(NetTransferQueue *queue, u32 count)
+s32 func_01EA6E18__pal(NetTransferQueue *queue, u32 count)
 {
     s32 available = 0;
     s32 status = 2;

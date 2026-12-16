@@ -21,7 +21,7 @@ extern s32 func_00411B20();
 extern s32 func_004106A0();
 
 /* Fills a table of seven handlers, using the built-in one for each argument that is null. */
-void func_00408E40(Type1 *t, void *a, void *b, void *c, void *d, void *e, void *f, void *g)
+void func_00408E40__pal(Type1 *t, void *a, void *b, void *c, void *d, void *e, void *f, void *g)
 {
     if (a != 0) {
         t->f0 = a;

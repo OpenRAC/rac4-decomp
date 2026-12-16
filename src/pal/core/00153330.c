@@ -2,7 +2,7 @@
 #include "common.h"
 
 /* Queue release events for entries absent from the incoming byte list. */
-s32 func_00153330(u8 *arg0, u8 *arg1)
+s32 func_00153330__pal(u8 *arg0, u8 *arg1)
 {
     s32 n = *(s32 *)(arg0 + 0x100);
     u8 *chars = arg1 + 0x14;

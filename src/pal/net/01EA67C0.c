@@ -22,10 +22,10 @@ typedef struct {
 } Transport;
 extern Transport *D_00167FBC__pal;
 extern void *func_0011A518(void *, s32, u32);
-extern s32 func_01EA62C8(Session *, u32, u16 *, u8 *, u32, u32, u16 *, u32 *, s32 *, u32);
+extern s32 func_01EA62C8__pal(Session *, u32, u16 *, u8 *, u32, u32, u16 *, u32 *, s32 *, u32);
 
 /* Submit a prepared membership change and notify the owner for each selected bit. */
-void func_01EA67C0(Session *session, u32 index, u8 *mask, u32 size, u32 base, u32 mode, u32 flags)
+void func_01EA67C0__pal(Session *session, u32 index, u8 *mask, u32 size, u32 base, u32 mode, u32 flags)
 {
     struct {
         u16 keys[1016];
@@ -44,7 +44,7 @@ void func_01EA67C0(Session *session, u32 index, u8 *mask, u32 size, u32 base, u3
     if (!session->active)
         return;
     func_0011A518(keys, 0, sizeof(selected.keys));
-    status = func_01EA62C8(session, index, &selected.key, mask, size, base, keys, &count, &operation, flags);
+    status = func_01EA62C8__pal(session, index, &selected.key, mask, size, base, keys, &count, &operation, flags);
     if (status)
         return;
     if (mode >= 1 && mode <= 3) {

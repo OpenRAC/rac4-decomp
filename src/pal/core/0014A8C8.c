@@ -3,10 +3,10 @@
 
 extern f32 func_00147DE0(f32);
 extern f32 func_00147E00(f32);
-extern s32 func_0014AA70(f32 *table, f32 *mag, f32 *pos, s32 count, f32 *outA, f32 *outB, s32 max, f32 width);
+extern s32 func_0014AA70__pal(f32 *table, f32 *mag, f32 *pos, s32 count, f32 *outA, f32 *outB, s32 max, f32 width);
 
-/* Fills out[256] stepwise from the levels and places func_0014AA70 returns, then decays the tail by 0.999. */
-void func_0014A8C8(f32 *table, f32 *mag, f32 *pos, s32 count, f32 *out, s32 max, f32 width)
+/* Fills out[256] stepwise from the levels and places func_0014AA70__pal returns, then decays the tail by 0.999. */
+void func_0014A8C8__pal(f32 *table, f32 *mag, f32 *pos, s32 count, f32 *out, s32 max, f32 width)
 {
     f32 levels[100];
     f32 places[256];
@@ -19,7 +19,7 @@ void func_0014A8C8(f32 *table, f32 *mag, f32 *pos, s32 count, f32 *out, s32 max,
     f32 prev;
     f32 place;
 
-    n = func_0014AA70(table, mag, pos, count, levels, places, max, width);
+    n = func_0014AA70__pal(table, mag, pos, count, levels, places, max, width);
     k = 0;
     end = 0;
     value = func_00147E00(func_00147DE0(levels[0]) + -0.05f);

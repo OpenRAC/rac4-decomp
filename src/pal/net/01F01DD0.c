@@ -17,7 +17,7 @@ extern char D_0019DC20[];
 extern void *func_0011A518(void *, s32, s32);
 
 /* Allocate a pointer table and clear each row of cells. */
-s32 func_01F01DD0(Table *table)
+s32 func_01F01DD0__pal(Table *table)
 {
     s32 i;
 

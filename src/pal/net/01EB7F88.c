@@ -17,7 +17,7 @@ extern s32 func_01EBAEE0(void *c, Item_50 **arg1, u32 n, u16 d, s32 e5);
 extern s32 func_01EBEE20(s32, s32, PalNetSpans *);
 
 // Pushes a 2-byte header on l, sends it to record idx (or to every eligible record when idx is 0xFFFF), then pops the header.
-s32 func_01EB7F88(Ctx_1C0 *c, u16 idx, u16 flags, PalNetSpans *l) {
+s32 func_01EB7F88__pal(Ctx_1C0 *c, u16 idx, u16 flags, PalNetSpans *l) {
     u16 msg;
     u32 n;
     s32 deferred;

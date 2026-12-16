@@ -10,7 +10,7 @@ extern s32 func_0011AE00(const char *, const char *, u32);
 extern char *func_00122110(char *, s32);
 
 /* Resolve leading directory components against the current path. */
-s32 func_01EE67DC(void *context, char *path, char *relative)
+s32 func_01EE67DC__pal(void *context, char *path, char *relative)
 {
     s32 parents;
     char *cursor;

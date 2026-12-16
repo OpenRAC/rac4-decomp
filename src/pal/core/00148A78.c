@@ -20,7 +20,7 @@ extern void func_0014A5E8(const Ring *, s32, s32, void *);
 extern f32 fabsf(f32);
 
 /* Track four rolling estimates and choose a bounded shift at the strongest change. */
-s32 func_00148A78(void *state, const Ring *ring, s32 position, s32 length, f32 *work)
+s32 func_00148A78__pal(void *state, const Ring *ring, s32 position, s32 length, f32 *work)
 {
     Filter *filter = state;
     f32 *powers = filter->power;

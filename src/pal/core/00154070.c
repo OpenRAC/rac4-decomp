@@ -73,7 +73,7 @@ extern s32 func_00127AD0(s32, void *);
 extern s32 func_00126A30(s32, s32);
 
 /* Set up the worker and temporarily change the calling thread priority. */
-void func_00154070(s32 priority)
+void func_00154070__pal(s32 priority)
 {
     Semaphore sem;
     s32 caller = func_00126A90();

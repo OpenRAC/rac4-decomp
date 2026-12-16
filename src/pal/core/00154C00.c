@@ -30,7 +30,7 @@ extern s32 func_00126BE0(s32);
 extern void func_00126BC0(s32);
 
 /* Assign a free slot to the id and copy its ten-byte descriptor. */
-s32 func_00154C00(s32 id, Info *out)
+s32 func_00154C00__pal(s32 id, Info *out)
 {
     s32 i;
     Entry *entry;

@@ -89,7 +89,7 @@ extern void *func_0011A370(void *, const void *, u32);
 extern void func_01EC9B30(u32 a0, s32 a1);
 extern void func_01EC9BA0(s32 a, s32 id, u32 code);
 
-s32 func_01ECDF68(Owner *o, s32 arg1, u32 len, Packet *pkt) {
+s32 func_01ECDF68__pal(Owner *o, s32 arg1, u32 len, Packet *pkt) {
     Entry *ent;
     s32 created;
     Layout *lay;

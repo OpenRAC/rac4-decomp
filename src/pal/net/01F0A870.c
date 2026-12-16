@@ -26,7 +26,7 @@ extern char D_0019E658__pal[], D_0019E6B0__pal[], D_0019E6B8__pal[];
 extern char D_0019E6C0__pal[], D_0019E6C8__pal[];
 
 /* Collect the names from the form's child nodes and index their storage in place. */
-s32 func_01F0A870(Form *form, Node *root)
+s32 func_01F0A870__pal(Form *form, Node *root)
 {
     Node *node = func_01EE3960(root);
     char *name = NULL;

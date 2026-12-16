@@ -11,7 +11,7 @@ typedef struct {
 extern s32 func_004105C0(s32, Number *);
 
 /* Read big-endian bytes into the number's low-to-high limb array. */
-s32 func_0040F138(const u8 *bytes, s32 length, Number *number)
+s32 func_0040F138__pal(const u8 *bytes, s32 length, Number *number)
 {
     s32 count;
     s32 full_words;

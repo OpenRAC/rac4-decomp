@@ -24,7 +24,7 @@ void func_0014FF60(void *arg0, void *arg1, f32 *arg2, f32 *arg3, f32 *arg4,
                    f32 *arg5, f32 *arg6, s32 *arg7, f32 arg8, f32 arg9,
                    f32 arg10, f32 *arg11, s32 *arg12);
 
-void func_0014FE60(Type1 *o, f32 *sel, void *arg2, s32 *pos, f32 *arg4, s32 *arg5)
+void func_0014FE60__pal(Type1 *o, f32 *sel, void *arg2, s32 *pos, f32 *arg4, s32 *arg5)
 {
     f32 limit = o->unk48 * 160.0f;
     f32 ratio = o->unk4C;

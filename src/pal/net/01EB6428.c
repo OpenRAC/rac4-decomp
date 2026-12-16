@@ -16,7 +16,7 @@ typedef struct {
 extern void func_01EB6890(void *bitmap, u32 block);
 
 /* Unlinks a known allocation and clears its bitmap entries. */
-s32 func_01EB6428(NetPool *pool, NetBlock *block)
+s32 func_01EB6428__pal(NetPool *pool, NetBlock *block)
 {
     void *bitmap;
     NetBlock *head;

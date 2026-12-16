@@ -15,7 +15,7 @@ extern float func_00131628(double);
 
 /* When x1 (axis 0 or 1) or y1 (axis 2 or 3) lies outside the margin around x0 or y0, pushes it further out by
  * step times the truncated distance, then returns the distance between (x0, y0) and (x1, y1). */
-float func_01EF3EEC(s32 x0, s32 y0, s32 x1, s32 y1, s32 axis, s32 margin, s32 step) {
+float func_01EF3EEC__pal(s32 x0, s32 y0, s32 x1, s32 y1, s32 axis, s32 margin, s32 step) {
     double d;
 
     switch (axis) {

@@ -10,7 +10,7 @@ extern long func_00126718(const char *, char **, s32);
 extern s32 func_0011AE00(const char *, const char *, u32);
 
 /* Decode one byte, recognizing decimal references and named entities. */
-s8 func_01F06A04(char *text, s32 *offset)
+s8 func_01F06A04__pal(char *text, s32 *offset)
 {
     char *end;
     s32 i;

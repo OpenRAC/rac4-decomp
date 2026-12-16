@@ -61,7 +61,7 @@ extern void func_01EF0C54(void *);
 extern void func_01EF0BA8(void *);
 
 /* Checks the config, copies its names into obj, stops a pending sub-call and notifies the listener. */
-s32 func_01EEA104(Obj *obj, Config *cfg, Listener *l, s32 arg3)
+s32 func_01EEA104__pal(Obj *obj, Config *cfg, Listener *l, s32 arg3)
 {
     if (cfg->fC == 0 || func_0011AB04(cfg->fC) > 0x100) {
         func_01F0C090(D_0019B8F0, 0xB8);

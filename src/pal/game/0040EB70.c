@@ -11,7 +11,7 @@ extern s32 func_004105C0(s32, Type1 *);
 extern s32 func_004104C8(s32, Type1 *);
 
 /* Adds two multi-word numbers of 64-bit limbs: r = a + b. */
-s32 func_0040EB70(Type1 *a, Type1 *b, Type1 *r) {
+s32 func_0040EB70__pal(Type1 *a, Type1 *b, Type1 *r) {
     u64 *big;
     u64 *small;
     u64 *d;

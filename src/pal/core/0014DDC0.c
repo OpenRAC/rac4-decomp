@@ -2,7 +2,7 @@
 
 typedef struct Detector Detector;
 
-s32 func_0014DDC0(s16 mode, u16 period, Detector *state, f32 threshold)
+s32 func_0014DDC0__pal(s16 mode, u16 period, Detector *state, f32 threshold)
 {
     u8 *p = (u8 *)state;
     s32 selected = mode;

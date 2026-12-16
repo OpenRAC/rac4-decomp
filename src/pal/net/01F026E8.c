@@ -38,7 +38,7 @@ extern u8 D_0019DEC8[];
 extern u8 D_0019DF58__pal[];
 
 /* Reads one column's attributes from the element arg1 into the next entry of arg0's column table. */
-s32 func_01F026E8(Type2 *arg0, void *arg1) {
+s32 func_01F026E8__pal(Type2 *arg0, void *arg1) {
     s32 link;
 
     if (arg1 == 0) {

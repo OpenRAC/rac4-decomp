@@ -33,7 +33,7 @@ s32 func_0011AB04(char *);
 void func_L00_005C2930(char *dst, char *src, s32 n);
 s32 func_0012E370(void);
 long func_0012FEB0(s32, long);
-s32 func_01ED6478(void *, void *, s32);
+s32 func_01ED6478__pal(void *, void *, s32);
 void func_0015B558(s32);
 s32 func_0015B568(void);
 void func_0015A080(void);
@@ -57,7 +57,7 @@ s32 func_L00_0076AC00(u8 *st, char *name, char *pass) {
     st[0x2C] = 1;
     c->x0 = 1;
     c->x8 = func_0012FEB0(func_0012E370(), 0x24000);
-    func_0015B558(func_01ED6478(&r, D_0015CC10, 0));
+    func_0015B558(func_01ED6478__pal(&r, D_0015CC10, 0));
     g = (u8 *)&D_001721E0;
     ok = 1;
     while (st[0x2C] != 0) {

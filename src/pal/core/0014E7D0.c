@@ -31,10 +31,10 @@ typedef struct Type3 {
 
 extern s32 D_0016F7D0[];
 
-extern void func_0014AC78(f32 *arg0, f32 *arg1, f32 *spec, f32 *levels, f32 *places, s32 *count, s32 capacity);
-extern void func_0014A8C8(f32 *arg0, f32 *arg1, f32 *arg2, s32 arg3, f32 *arg4, s32 arg5, f32 arg6);
-extern void func_0014C810(s32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4, f32 *arg5, s32 arg6, s32 arg7);
-extern void func_0014E5A0(f32 *arg0, s32 n, f32 step);
+extern void func_0014AC78__pal(f32 *arg0, f32 *arg1, f32 *spec, f32 *levels, f32 *places, s32 *count, s32 capacity);
+extern void func_0014A8C8__pal(f32 *arg0, f32 *arg1, f32 *arg2, s32 arg3, f32 *arg4, s32 arg5, f32 arg6);
+extern void func_0014C810__pal(s32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4, f32 *arg5, s32 arg6, s32 arg7);
+extern void func_0014E5A0__pal(f32 *arg0, s32 n, f32 step);
 extern void func_001481C0(void *destination, const void *source, u32 bytes);
 extern void func_0014B008(f32 *arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4);
 extern void func_0014B218(s32 arg0, f32 *arg1, f32 *arg2);
@@ -45,7 +45,7 @@ extern f32 func_0014B5D8(f32 *arg0, s32 arg1, f32 *arg2, f32 arg3, f32 arg4);
 extern f32 func_0014CCA0(f32 level, f32 value, f32 minimum, f32 speed, f32 target);
 
 /* Estimate pitch and spectral envelope, then update the level from buffered samples. */
-void func_0014E7D0(void *arg0, f32 *arg1, f32 *arg2, Type3 *arg3, Type1 *arg4, s32 arg5, s32 arg6, s32 *arg7, f32 *arg8)
+void func_0014E7D0__pal(void *arg0, f32 *arg1, f32 *arg2, Type3 *arg3, Type1 *arg4, s32 arg5, s32 arg6, s32 *arg7, f32 *arg8)
 {
     f32 xbuf[100];
     f32 ybuf[100];
@@ -72,12 +72,12 @@ void func_0014E7D0(void *arg0, f32 *arg1, f32 *arg2, Type3 *arg3, Type1 *arg4, s
     y = ybuf;
     spec = specbuf;
     s = arg4->f48;
-    func_0014AC78(arg1, arg2, spec, x, y, &len, n);
+    func_0014AC78__pal(arg1, arg2, spec, x, y, &len, n);
     pitch = arg3->f8;
     scale = 512.0f / arg3->f8[0];
-    func_0014A8C8(spec, x, y, len, spec, n, scale);
-    func_0014C810(&arg4->f8, spec, pitch, &arg3->f8[1], x, y, len, n);
-    func_0014E5A0(spec, 0x100, scale);
+    func_0014A8C8__pal(spec, x, y, len, spec, n, scale);
+    func_0014C810__pal(&arg4->f8, spec, pitch, &arg3->f8[1], x, y, len, n);
+    func_0014E5A0__pal(spec, 0x100, scale);
     if (arg4->f44 != 0) {
         sum0 = 0.0f;
         sum1 = 0.0f;

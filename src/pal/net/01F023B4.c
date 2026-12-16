@@ -53,7 +53,7 @@ extern s32 func_01F029AC(Type2 *arg0, s32 arg1, Type1 *arg2);
 extern void func_01F0C090(char *arg0, s32 arg1);
 
 /* Reads one row element: its score and name, then each of its column children into the row's cells. */
-s32 func_01F023B4(Type2 *arg0, s32 node, s32 mine) {
+s32 func_01F023B4__pal(Type2 *arg0, s32 node, s32 mine) {
     Type4 *row;
     s32 i;
     s32 child;

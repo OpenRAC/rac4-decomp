@@ -16,7 +16,7 @@ extern s32 D_00163F00[][9];
 extern s32 D_001640B0[][9];
 
 // Decodes one C-SJIS, C-EUCJP, C-JIS or single-byte character of s into *pwc; returns its length, 0 or -1.
-s32 func_0011EFF8(Reent *r, s32 *pwc, u8 *s, u32 n, s32 *state) {
+s32 func_0011EFF8__pal(Reent *r, s32 *pwc, u8 *s, u32 n, s32 *state) {
     s32 discard;
     u8 *t = s;
 

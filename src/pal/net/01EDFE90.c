@@ -16,7 +16,7 @@ extern void func_01EAEA48(u8 *, u8 *, u32);
 extern char D_00199FA8__pal[], D_0019A188__pal[], D_0019A190__pal[], D_0019A1A8__pal[];
 
 /* Dispatch a sequence of framed records and update both running digests. */
-s32 func_01EDFE90(Context *ctx, u8 *p, u32 size)
+s32 func_01EDFE90__pal(Context *ctx, u8 *p, u32 size)
 {
     u32 total = 0;
     if (size < 4)

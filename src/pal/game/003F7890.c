@@ -2,10 +2,10 @@
 #include "common.h"
 
 extern void func_003F7478(u32 *state);
-extern void func_003F74B8(u32 *block, u32 *state);
+extern void func_003F74B8__pal(u32 *block, u32 *state);
 
 /* Hash a buffer in one pass: 64-byte blocks, 0x80 pad, bit length, then the 20-byte digest written big-endian. */
-void func_003F7890(u8 *data, s32 len, u8 *out)
+void func_003F7890__pal(u8 *data, s32 len, u8 *out)
 {
     u32 block[16];
     u32 state[5];
@@ -39,7 +39,7 @@ void func_003F7890(u8 *data, s32 len, u8 *out)
             block[i] = (p[0] << 24) | (p[1] << 16) | (p[2] << 8) | p[3];
             p += 4;
         }
-        func_003F74B8(block, state);
+        func_003F74B8__pal(block, state);
         len -= 0x40;
         data += 0x40;
     }
@@ -67,7 +67,7 @@ void func_003F7890(u8 *data, s32 len, u8 *out)
     }
     block[15] = bits;
     block[14] = 0;
-    func_003F74B8(block, state);
+    func_003F74B8__pal(block, state);
     for (i = 0; i < 5; i++) {
         out[0] = state[i] >> 24;
         out[1] = state[i] >> 16;

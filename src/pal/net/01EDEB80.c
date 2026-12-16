@@ -37,7 +37,7 @@ extern void *func_0011A518(void *, s32, u32);
 extern void *func_0011A370(void *, const void *, u32);
 
 /* Initialize the digest contexts and write the outgoing header. */
-s32 func_01EDEB80(Type2 *state, u8 *out)
+s32 func_01EDEB80__pal(Type2 *state, u8 *out)
 {
     Md5 *f1B0 = &state->f1B0;
     Type1 *f150 = &state->f150;

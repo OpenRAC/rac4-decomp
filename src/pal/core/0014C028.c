@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Insert a candidate in descending bin order if it meets the peak threshold. */
-void func_0014C028(f32 *spectrum, s32 candidate, s32 *peaks, s32 *count, s32 *best)
+void func_0014C028__pal(f32 *spectrum, s32 candidate, s32 *peaks, s32 *count, s32 *best)
 {
     s32 index = candidate;
     s32 n = *count;

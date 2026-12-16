@@ -5,7 +5,7 @@
 extern char D_0019D240[];
 
 /* Move the viewport selection in response to vertical input. */
-void func_01EFA118(void *arg, s8 direction, s32 keepCursor)
+void func_01EFA118__pal(void *arg, s8 direction, s32 keepCursor)
 {
     NetTextContext *viewport = arg;
     s32 selected;

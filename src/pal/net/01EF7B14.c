@@ -10,17 +10,17 @@ extern s32 func_01EF7CA8(void *, u32);
 
 static inline s32 first_folded_char(NetworkSlotQueue *queue)
 {
-    s32 c = (s8)*func_01EF7C5C(queue);
+    s32 c = (s8)*func_01EF7C5C__pal(queue);
     return (D_00191F81[c] & 1) != 0 ? c + 0x20 : c;
 }
 
 /* Step between groups of entries with the same initial character. */
-void func_01EF7B14(void *arg, u32 direction)
+void func_01EF7B14__pal(void *arg, u32 direction)
 {
     NetworkSlotQueue *queue = arg;
     s32 origin;
     s8 initial;
-    s32 first = (s8)*func_01EF7C5C(queue);
+    s32 first = (s8)*func_01EF7C5C__pal(queue);
 
     origin = queue->current;
     if (D_00191F81[first] & 1)

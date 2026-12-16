@@ -16,7 +16,7 @@ extern char D_001A3DB8[];
 extern s32 D_1B9300[];
 
 /* Sends request 1 through the shared buffer at D_0016F8DC and copies the 0x14C-byte reply into arg1. */
-s32 func_00152618(s32 arg0, Info14C *arg1) {
+s32 func_00152618__pal(s32 arg0, Info14C *arg1) {
     s32 ret;
 
     if (D_0016F8E4[0] == -1) {

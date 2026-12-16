@@ -8,7 +8,7 @@ typedef struct {
 } Type1;
 
 /* Subtracts a u64 from a bignum in place, propagating the borrow; 0x109 on underflow. */
-s32 func_0040F000(u64 value, Type1 *num) {
+s32 func_0040F000__pal(u64 value, Type1 *num) {
     u64 *d = num->f8;
     s32 last;
     s32 i;

@@ -30,10 +30,10 @@ typedef struct {
 } Out;
 
 extern Type1 D_1BCC28;
-extern s32 func_00155438(Item *, void *, s32);
+extern s32 func_00155438__pal(Item *, void *, s32);
 
-/* Checks entry arg0 (1-based) is in state 4, then stores func_00155438 of each item of arg1 with type 1 or 3 into arg2[1..5] and the count into arg2[0]. */
-s32 func_001545D8(s32 arg0, Out *arg1, s32 *arg2) {
+/* Checks entry arg0 (1-based) is in state 4, then stores func_00155438__pal of each item of arg1 with type 1 or 3 into arg2[1..5] and the count into arg2[0]. */
+s32 func_001545D8__pal(s32 arg0, Out *arg1, s32 *arg2) {
     s32 ret;
     s32 i;
     s32 n;
@@ -74,7 +74,7 @@ s32 func_001545D8(s32 arg0, Out *arg1, s32 *arg2) {
             if (n >= 5) {
                 return 0x8000000D;
             }
-            arg2[n + 1] = func_00155438(&arg1->items[i], D_1BCC28.f7C, D_1BCC28.f84);
+            arg2[n + 1] = func_00155438__pal(&arg1->items[i], D_1BCC28.f7C, D_1BCC28.f84);
             n++;
             break;
         case 2:

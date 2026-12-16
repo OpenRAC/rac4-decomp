@@ -3,6 +3,9 @@ typedef struct {
     s32 mode;
     u8 pad[0x4B];
     u8 active;
+    s32 field50;
+    s32 dispatchMode;
+    s32 argument;
 } State;
 extern State D_003D9C48;
 extern void *D_0021DE54;
