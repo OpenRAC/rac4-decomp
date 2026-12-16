@@ -27,7 +27,7 @@ typedef struct Type3 {
     u8 f11;
     u8 f12;
     char pad13[0xD];
-    Type4 f20[1];
+    Type4 f20[0];
 } Type3;
 
 typedef struct Type1 {
@@ -54,12 +54,39 @@ extern void func_0046FBA0(void *a0, void *a1);
 extern void func_0046F068(u8 *entry);
 extern void func_0046EDD8(u8 *arg0);
 
+/* Fade the blend weight, then unlink and free the record when it expires. */
+void func_0046F220(Type1 *arg0, Type2 *arg1, s32 arg2) {
+    Type2 **p;
+    Type2 *cur;
+
+    if (arg2 > 0) {
+        arg1->f1C = 1.0f / arg2;
+        arg1->f18 -= arg1->f1C;
+        if (!(arg1->f18 <= 0.0f)) {
+            return;
+        }
+    }
+    p = &arg0->f50;
+    while (1) {
+        cur = *p;
+        if (cur == NULL) {
+            break;
+        }
+        if (cur == arg1) {
+            *p = arg1->f10;
+            func_0046F068((u8 *)arg1);
+            break;
+        }
+        p = &cur->f10;
+    }
+}
+
 static inline Type4 *anim_keys(Type3 *anim) {
     return anim->f20;
 }
 
-/* Sets the animation, frame and frame key of obj; with count >= 2 links a blend record of weight 1/count, else frees the records of weight > 0. */
-void func_0046FB90(Type1 *obj, Type3 *anim, s32 arg2, f32 frame, s32 count) {
+/* Set the animation and frame key. Keep the previous pose for a multi-frame blend. */
+void func_0046F2B0(Type1 *obj, Type3 *anim, s32 arg2, f32 frame, s32 count) {
     Type2 *e;
     Type2 **p;
     Type2 *cur;

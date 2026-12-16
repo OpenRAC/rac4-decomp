@@ -29,7 +29,7 @@ extern u32 func_004989C0(s32 a0, s32 a1);
 extern s32 func_00454480(s32 color, s32 target, f32 blend);
 extern f32 func_00475FF0(f32 value, f32 lower, f32 upper);
 extern f32 func_004756D0(f32 a, f32 b, f32 t);
-extern f32 func_004992B8(f32 value, f32 scale, f32 low, f32 high);
+extern f32 func_00498580(f32 value, f32 scale, f32 low, f32 high);
 extern s32 func_00506760(u32 id, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 /* Sets the colours of this context's bar items, pulsing them while the ratio is below 0.6. */
@@ -63,7 +63,7 @@ void func_004A6C78(void)
         if (ratio < 0.6f) {
             spread = func_00475FF0(ratio, 0.0f, 0.6f);
             state->f48 += func_004756D0(0.01f, 0.2f, 1.0f - spread);
-            shaped = func_004992B8(state->f48, 0.5f, 0.2f, 0.3f);
+            shaped = func_00498580(state->f48, 0.5f, 0.2f, 0.3f);
             span = func_00475FF0(ratio, 0.6f, 0.0f);
             bottom = func_00454480(bottom, func_00454480(bottom, top, span), shaped);
             top = func_00454480(top, func_00454480(top, 0x80FFFFFF, span), shaped);
@@ -76,7 +76,7 @@ void func_004A6C78(void)
         if (ratio < 0.6f) {
             spread = func_00475FF0(ratio, 0.0f, 0.6f);
             state->f48 += func_004756D0(0.01f, 0.2f, 1.0f - spread);
-            shaped = func_004992B8(state->f48, 0.5f, 0.2f, 0.3f);
+            shaped = func_00498580(state->f48, 0.5f, 0.2f, 0.3f);
             span = func_00475FF0(ratio, 0.6f, 0.0f);
             top = func_00454480(top, func_00454480(top, 0x80FFFFFF, span), shaped);
         }

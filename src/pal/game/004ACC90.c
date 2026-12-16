@@ -23,7 +23,7 @@ extern Player D_00308C80[];
 extern u8 D_0021DEB9;
 
 extern s32 func_00505B20(void);
-extern void func_004AB800(f32 *out, f32 x, f32 y);
+extern void func_004AAA58(f32 *out, f32 x, f32 y);
 extern s32 func_005052D0(s32 handle, f32 a, f32 b);
 extern s32 func_00506978(s32 handle, f32 a, f32 b);
 extern s32 func_00504B90(u32 id, f32 amount);
@@ -38,7 +38,7 @@ void func_004ACC90(void) {
     f32 sx;
     f32 sy;
 
-    func_004AB800(pos, st->x, st->y);
+    func_004AAA58(pos, st->x, st->y);
     func_005052D0(0x70008, pos[0], pos[1]);
     angle = D_00308C80[ctx].angle;
     sy = st->height / D_00308C80[ctx].scale * 1.33333f;

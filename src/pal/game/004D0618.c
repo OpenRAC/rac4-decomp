@@ -4,7 +4,7 @@ extern s32 func_00506BB8(void);
 extern void func_00502520(void *);
 extern void func_004D0B60(void);
 extern void func_004D07B0(void), func_004D07F0(void), func_004D08E0(void);
-extern s32 func_004A2468(void *);
+extern s32 func_004A1730(void *);
 typedef struct Type1 {
     s32 f0, f4, f8;
     char pad[0x9D4];
@@ -30,7 +30,7 @@ void func_004D0618(void *descriptor)
         func_004D07B0();
     if (p->f8 & 2)
         func_004D07F0();
-    func_004A2468((char *)p + 0x974);
+    func_004A1730((char *)p + 0x974);
     if (p->f8 & 4)
         func_004D08E0();
 }

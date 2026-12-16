@@ -19,7 +19,7 @@ extern Type2 D_003073A8[];
 extern f32 func_004760C0(f32 *value, f32 target, f32 fraction, f32 minimum);
 extern s32 func_0049C388(s32 arg0);
 extern s32 func_00506BB8(void);
-void func_0049E850(s32 player, s32 index);
+void func_0049DB18(s32 player, s32 index);
 
 // Ease each slot's level toward its target and refresh the slots that changed.
 
@@ -47,7 +47,7 @@ void func_0049E710(void) {
         r = func_0049C388((s32)e);
         changed = func_004760C0(&e->f28, (f32)e->f24, 0.0f, 0.04f) != 0.0f;
         if (changed | r) {
-            func_0049E850(player, i);
+            func_0049DB18(player, i);
         }
     }
 }

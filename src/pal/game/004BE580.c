@@ -12,7 +12,7 @@ extern s32 func_0044B728(f32);
 extern s32 func_00505410(u32 id, f32 amount);
 extern void func_004BF6A0(void);
 extern void func_004BFB88(void);
-extern s32 func_004A2468(void *);
+extern s32 func_004A1730(void *);
 extern void func_004C1068(void);
 
 static inline f32 unit_ratio(f32 x, f32 start, f32 length)
@@ -52,7 +52,7 @@ void func_004BE580(s32 *descriptor)
         func_004BF6A0();
     if (*(s32 *)(p + 4) & 4)
         func_004BFB88();
-    func_004A2468(p + 0x1EC);
+    func_004A1730(p + 0x1EC);
     if (*(s32 *)(p + 4) & 1)
         func_004C1068();
 }

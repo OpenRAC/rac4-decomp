@@ -45,7 +45,7 @@ extern Inf *func_0054BF00(s32 a);
 extern void func_L01_006C6AD0(u8 *p);
 extern void func_L01_006C6C38(u8 *p);
 extern s32 func_0046BBF0(s32 a, s32 b);
-extern s32 func_0046BC78(s32 a, s32 b);
+extern s32 func_0046B3B8(s32 a, s32 b);
 
 // Updates the counters in D_00171BC0 for the current level and slot (D_0021DE98, D_0021EC58).
 void func_L01_00589AE8(void) {
@@ -79,7 +79,7 @@ void func_L01_00589AE8(void) {
     if (n != 0) {
         D_00171BC0.xC += n;
     }
-    n = func_0046BC78(D_0021DE98, D_0021EC58);
+    n = func_0046B3B8(D_0021DE98, D_0021EC58);
     if (n != 0) {
         D_00171BC0.x0 += n;
     }

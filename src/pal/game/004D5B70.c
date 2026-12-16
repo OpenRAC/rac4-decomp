@@ -11,7 +11,7 @@ extern u32 D_002212CC;
 extern void func_00502520(void *);
 extern void func_004D6868(void);
 extern void func_004D60D8(void);
-extern s32 func_004A2468(void *);
+extern s32 func_004A1730(void *);
 extern void func_004D61E8(void);
 extern void func_004D6468(void);
 extern void *func_0046E100(s32);
@@ -44,7 +44,7 @@ void func_004D5B70(void *arg0)
         if (state->flags & 1) {
             func_004D60D8();
         }
-        func_004A2468(state->context);
+        func_004A1730(state->context);
         if (state->flags & 2) {
             func_004D61E8();
         }

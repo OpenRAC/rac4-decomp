@@ -94,7 +94,7 @@ f32 D_00222074 = 0;
 s32 D_00222078 = 0;
 
 extern f32 func_0043AD58(f32 *v, f32 cur, f32 target, f32 k, f32 damp, f32 limit);
-extern void func_004763B0(f32 *, f32 *, f32, f32, f32, f32);
+extern f32 func_00475AD0(f32 *, f32 *, f32, f32, f32, f32);
 extern void func_L00_0058EB10(s32, f32, f32);
 
 void func_L00_0058B868(Obj *p)
@@ -151,9 +151,9 @@ void func_L00_0058B868(Obj *p)
     r->x20 = 0.2f;
     r->x2 = 0;
     if (r->x2C != 0.0f) {
-        func_004763B0(&r->x28, &r->x30, r->x2C, r->x34, r->x38, 1.0f);
+        func_00475AD0(&r->x28, &r->x30, r->x2C, r->x34, r->x38, 1.0f);
     } else if (r->x28 != 0.0f) {
-        func_004763B0(&r->x28, &r->x30, 0.0f, r->x34, r->x38, 1.0f);
+        func_00475AD0(&r->x28, &r->x30, 0.0f, r->x34, r->x38, 1.0f);
     }
     *(s32 *)&r->x2C = 0;
     func_L00_0058EB10(p->x94, D_0022206C, D_00222074);

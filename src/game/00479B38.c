@@ -23,11 +23,11 @@ typedef struct {
 
 extern void *func_00476690(void *object);
 extern void *func_0046D428(s32 object_class, s32 selector, s32 unused);
-extern f32 func_0047A298(u128 *pos, Moby *moby, f32 a, f32 b, f32 c, f32 d, s32 *blocked);
-extern Moby *D_00264CE0[];
+extern f32 func_00479960(u128 *pos, Moby *moby, f32 a, f32 b, f32 c, f32 d, s32 *blocked);
+extern Moby *D_00264BE0[];
 
-/* Returns the non-blocked moby of the NULL-terminated list D_00264CE0 with the smallest func_0047A298 distance; with check set, skips more mobys by flags, class id and func_0046D428. */
-Moby *func_0047A470(u128 pos, s32 check, f32 a, f32 b, f32 c, f32 d)
+/* Select the nearest unobstructed moby, optionally checking its flags and class. */
+Moby *func_00479B38(u128 pos, s32 check, f32 a, f32 b, f32 c, f32 d)
 {
     s32 i;
     Moby *m;
@@ -36,7 +36,7 @@ Moby *func_0047A470(u128 pos, s32 check, f32 a, f32 b, f32 c, f32 d)
     f32 dist;
     s32 blocked;
 
-    for (i = 0; (m = D_00264CE0[i]) != NULL; i++) {
+    for (i = 0; (m = D_00264BE0[i]) != NULL; i++) {
         f32 *info = func_00476690(m);
         s32 *hook;
 
@@ -59,7 +59,7 @@ Moby *func_0047A470(u128 pos, s32 check, f32 a, f32 b, f32 c, f32 d)
                 continue;
             }
         }
-        dist = func_0047A298(&pos, m, a, b, c, d, &blocked);
+        dist = func_00479960(&pos, m, a, b, c, d, &blocked);
         if (blocked == 0 && dist < bestDist) {
             bestDist = dist;
             best = m;

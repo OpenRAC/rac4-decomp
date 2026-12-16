@@ -3,13 +3,12 @@
 
 extern f32 func_004757A0(f32 *current, f32 target, f32 step);
 extern f32 func_00475D18(f32 a, f32 b, f32 *p, s32 mode);
-extern f32 func_00476548(f32, f32, s32);
-extern f32 func_00454328(f32 angle, f32 step);
+extern f32 func_00475C68(f32, f32, s32);
+extern f32 func_00453B10(f32 angle, f32 step);
 
-/* Angle form of func_004763B0: moves the angle *pos toward target through the angular velocity *vel and returns
- * the remaining difference given by func_00476548. Mode 2 picks the turn direction from the signs of target and
- * *pos (1 or -1 when they differ, else 0). */
-f32 func_004767E0(f32 *pos, f32 *vel, s32 mode, f32 target, f32 step, f32 accel, f32 max_speed)
+/* Approach the target angle and return the remaining turn. In mode 2, choose
+ * a direction from the signs when the two angles are on opposite sides of zero. */
+f32 func_00475F00(f32 *pos, f32 *vel, s32 mode, f32 target, f32 step, f32 accel, f32 max_speed)
 {
     f32 dist;
     f32 brake;
@@ -23,7 +22,7 @@ f32 func_004767E0(f32 *pos, f32 *vel, s32 mode, f32 target, f32 step, f32 accel,
             mode = 0;
         }
     }
-    dist = func_00476548(target, *pos, mode);
+    dist = func_00475C68(target, *pos, mode);
     if (*vel == 0.0f && dist == 0.0f) {
         return 0.0f;
     }
@@ -46,13 +45,13 @@ f32 func_004767E0(f32 *pos, f32 *vel, s32 mode, f32 target, f32 step, f32 accel,
             }
         }
         if (__builtin_fabsf(*vel) < __builtin_fabsf(dist)) {
-            *pos = func_00454328(*vel, *pos);
+            *pos = func_00453B10(*vel, *pos);
         } else {
             *pos = target;
         }
     } else {
         *vel = *vel < 0.0f ? *vel + accel : *vel - accel;
-        *pos = func_00454328(*vel, *pos);
+        *pos = func_00453B10(*vel, *pos);
     }
-    return func_00476548(target, *pos, mode);
+    return func_00475C68(target, *pos, mode);
 }

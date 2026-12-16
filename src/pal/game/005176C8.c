@@ -15,7 +15,7 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x7E8];
-    s32 slot[2];
+    void *slot[2];
 } Slots;
 
 extern s32 D_00220D90[];
@@ -23,8 +23,8 @@ extern Info *func_0054A290(s32, s32);
 extern void func_00515B28(u8 *);
 extern s32 func_00472E70(s32, s32);
 extern void func_00524030(u8 *, s32, s32, s32, f32);
-extern void func_0046FB00(void *, s32, s32);
-extern s32 func_0046F9E0(u8 *, s32, s32, s32, f32, s32, s32);
+extern void func_0046F220(void *, void *, s32);
+extern void *func_0046F9E0(u8 *, s32, s32, s32, f32, s32, s32);
 
 // For entry w (or the player's entry at +0x2318 when w is -1): copies its 0xB0-byte
 // record from func_0054A290, picks two values from it, and either calls func_00524030
@@ -32,7 +32,7 @@ extern s32 func_0046F9E0(u8 *, s32, s32, s32, f32, s32, s32);
 // the player's slots at +0x7E8.
 void func_005176C8(u8 *p, s32 w) {
     Info info;
-    s32 *slot;
+    void **slot;
     s32 *tbl;
     s32 a;
     s32 b;
@@ -89,10 +89,10 @@ void func_005176C8(u8 *p, s32 w) {
     }
     i = 0;
     if (b == -1) {
-        slot = (s32 *)(p + 0x7E8);
+        slot = (void **)(p + 0x7E8);
         for (i = 1; i >= 0; i--) {
             if (*slot != 0) {
-                func_0046FB00(*(void **)(p + 0x2EF0), *slot, 0);
+                func_0046F220(*(void **)(p + 0x2EF0), *slot, 0);
                 *slot = 0;
             }
             *(s32 *)(p + 0x7F4) = 0;

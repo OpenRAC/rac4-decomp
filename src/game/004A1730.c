@@ -31,19 +31,17 @@ struct Type1 {
 };
 
 s32 func_004A0E20(Type1 *p);
-s32 func_005056E0(s32 handle, float *a, float *b);
+s32 func_00504648(s32 handle, float *a, float *b);
 s32 func_00504840(u32 a0, f32 a1, f32 a2, f32 a3, f32 a4);
 void func_004A15D0(Type1 *p);
-void func_004A23D0(Type1 *p);
+void func_004A1698(Type1 *p);
 f32 func_004757E0(f32 *value, f32 target, f32 fraction, f32 minimum);
 void func_004A0D78(Type1 *p, f32 *a, f32 *b, f32 *c, f32 *d, s32 mode);
-s32 func_005052D0(s32 handle, f32 a, f32 b);
-void func_004A0F98(Type1 *arg0, s32 arg1, s32 *arg2, s32 *arg3);
+s32 func_00504238(s32 handle, f32 a, f32 b);
+void func_004A0F98(Type1 *arg0, s32 arg1, f32 *arg2, f32 *arg3);
 
-/* Runs the pending updates, eases the scroll position toward its target and, when anything moved,
- * places the rows and marks the ones in view; then calls the row callback for each marked row in
- * view. Returns nonzero when anything was updated. */
-s32 func_004A2468(Type1 *p)
+/* Update the scroll position and visible row range, then refresh dirty rows in view. */
+s32 func_004A1730(Type1 *p)
 {
     f32 x;
     f32 y;
@@ -61,14 +59,14 @@ s32 func_004A2468(Type1 *p)
     s32 j;
 
     if (func_004A0E20(p) != 0) {
-        func_005056E0(p->f2C, &x, &y);
+        func_00504648(p->f2C, &x, &y);
         func_00504840(p->f2C + 2, 0.0f, 0.0f, x, y);
     }
     if (p->f58 & 1) {
         func_004A15D0(p);
     }
     if (p->f58 & 2) {
-        func_004A23D0(p);
+        func_004A1698(p);
     }
     changed = p->f58 != 0;
     p->f58 = 0;
@@ -89,8 +87,8 @@ s32 func_004A2468(Type1 *p)
         for (j = 0; j < p->f50; j++) {
             pos = p->f60;
             pos -= p->f34[j].f10;
-            func_005052D0(p->f34[j].f4, b, pos);
-            func_004A0F98(p, j, (s32 *)&a, (s32 *)&size);
+            func_00504238(p->f34[j].f4, b, pos);
+            func_004A0F98(p, j, &a, &size);
             size *= 0.5f;
             top = pos - size;
             pos = pos + size;

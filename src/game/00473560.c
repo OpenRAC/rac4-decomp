@@ -11,7 +11,7 @@ typedef struct {
 } Type1;
 
 /* Splits total over 20 slots by weight / sum of weights, via func_005481A8, skipping slots func_00527340 flags. */
-void func_00473E40(Type1 *a0, s32 total)
+void func_00473560(Type1 *a0, s32 total)
 {
     f32 sum;
     f32 scale;

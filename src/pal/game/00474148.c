@@ -18,7 +18,7 @@ typedef struct {
 } Object;
 extern void func_0047C880(Object *, s32, u16);
 extern void func_004740D0(Object *, s32, f32);
-extern void func_0046FB90(Object *, Animation *, s32, f32, s32);
+extern void func_0046F2B0(Object *, Animation *, s32, f32, s32);
 
 void func_00474148(Object *object, s32 index, s32 mode, f32 frame)
 {
@@ -32,7 +32,7 @@ void func_00474148(Object *object, s32 index, s32 mode, f32 frame)
         func_004740D0(object, index, frame);
     } else {
         animation = ((Resource *)((u32)object->resource + ((u32)index << 2)))->animations[0];
-        func_0046FB90(object, animation, index, frame, mode);
+        func_0046F2B0(object, animation, index, frame, mode);
         object->flags55 &= 0xFD;
     }
 }

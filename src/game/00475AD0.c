@@ -4,7 +4,7 @@
 extern f32 func_004757A0(f32 *current, f32 target, f32 step);
 
 /* Moves *pos toward target through the velocity *vel and returns the new velocity. */
-f32 func_004763B0(f32 *pos, f32 *vel, f32 target, f32 step, f32 accel, f32 max_speed)
+f32 func_00475AD0(f32 *pos, f32 *vel, f32 target, f32 step, f32 accel, f32 max_speed)
 {
     f32 dist = target - *pos;
     f32 brake;

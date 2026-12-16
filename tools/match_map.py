@@ -413,6 +413,19 @@ def resolve(hits_by_name, info):
     return out
 
 
+def protect_catalogue_hits(hits, built, disc):
+    """Keep a resolved PAL find inside an inventory entry only if no C proves that entry.
+
+    A US function can match an early return in another US function shared with PAL.
+    The latter proves its whole extent just as it did before moving out of src/pal/.
+    """
+    proven = Extents((*key, a, len(built[name][0]))
+                     for name, (key, addresses) in hits.items() for a in addresses
+                     if disc.names.get((*key, a), (None, None))[1] == len(built[name][0]))
+    return {name: (key, addresses) for name, (key, addresses) in hits.items()
+            if not any(proven.overlaps(key, a, len(built[name][0])) for a in addresses)}
+
+
 def near_places(near, info, disc):
     """{US name: (key, address, closeness)} for the near misses whose US function's code is a PAL
     function's (retail.normalise() equal, same size)."""
@@ -468,6 +481,17 @@ def native_shared_places():
         for name, kind, size, _, _, places in level_catalogue.read_catalogue()
         if kind == "shared"
     }
+
+
+def recorded_shared_places(rows, shared):
+    """US shared extents recorded separately from the old lists' single address.
+
+    Keep only catalogue copies. The native comparison must still prove each copy
+    against this build and the current disc before it goes in the new map.
+    """
+    return {r["name"]: [p for p in shared[r["name"]] if p in r["places"]]
+            for r in rows if r["status"] == "match" and len(r["places"]) > 1
+            and r["name"] in shared and r["names"] == [r["name"]]}
 
 
 def level_places():
@@ -601,7 +625,10 @@ def write():
     built = compiled()
     new = new_us_names()
     table = check_func.places()
-    shared = native_shared_places() if levels.V == "pal" else {}
+    shared = native_shared_places()
+    if levels.V == "us":
+        shared = recorded_shared_places(read_map(), shared)
+        new.update(shared)
     # the C this disc's catalogue names is compared at its catalogue place first: a match proves
     # its function's extent, so on PAL, where US C is searched for rather than named by its
     # address, the code of other C found inside it (the same tail after PAL's own first
@@ -637,6 +664,8 @@ def write():
                 hits[name] = (k0, [a for k, a in found if k == k0])
                 break
     hits = resolve(hits, info)
+    if levels.V == "pal":
+        hits = protect_catalogue_hits(hits, built, pal)
     # the menu .text's matches in frontbin's copy of it too (its second link): the inventory
     # takes their extents there as well, so the pairs stay pairs
     fb_hits, fb_info = {}, {}
@@ -655,6 +684,8 @@ def write():
     fb_hits.update(twins)
     fb_info.update(twin_info)
     fb_hits = resolve(fb_hits, fb_info)
+    if levels.V == "pal":
+        fb_hits = protect_catalogue_hits(fb_hits, built, pal)
     rows = []
     for name, f in sorted(src.items()):
         if name in native:

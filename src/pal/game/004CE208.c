@@ -46,7 +46,7 @@ extern s32 func_00505B20(void);
 extern f32 func_00454158(f32);
 extern void func_00461E08(int);
 extern s32 func_00472560(s32);
-extern void func_0046FB90(void *, void *, s32, f32, s32);
+extern void func_0046F2B0(void *, void *, s32, f32, s32);
 extern void func_0046F008(void *);
 extern void func_0046EDD8(u8 *);
 extern void func_00470FD0(void *);
@@ -90,7 +90,7 @@ void func_004CE208(void) {
             }
             rec->f54 = track;
             rec->f50 = main->f24->f48[track]->f10;
-            func_0046FB90(main, main->f24->f48[rec->f40[track]], rec->f40[track], 0.0f, rec->f5C);
+            func_0046F2B0(main, main->f24->f48[rec->f40[track]], rec->f40[track], 0.0f, rec->f5C);
         }
         func_0046F008(main);
         func_0046EDD8((u8 *)main);

@@ -10,7 +10,7 @@ extern u8 D_0031E898[];
 extern s32 D_0021FCBC;
 extern s32 func_00506BB8(void);
 extern void func_0045E6A0(void), func_00502520(void *), func_004D8650(void), func_004D8AD8(void), func_004D8808(void);
-extern s32 func_004A2468(void *);
+extern s32 func_004A1730(void *);
 
 void func_004D8540(void *object)
 {
@@ -31,7 +31,7 @@ void func_004D8540(void *object)
     }
     if (state->flags & 1)
         func_004D8AD8();
-    func_004A2468((u8 *)state + 0x4BC);
+    func_004A1730((u8 *)state + 0x4BC);
     if (state->flags & 2)
         func_004D8808();
     if (phase == 0) {

@@ -20,7 +20,7 @@ extern void func_005014B0(s32 *a0);
 extern s32 func_0044B728(f32);
 extern s32 func_00505410(u32 id, f32 amount);
 extern void func_004C6FE0(void);
-extern s32 func_004A2468(void *);
+extern s32 func_004A1730(void *);
 extern void func_004C7BF8(void);
 extern void func_004C5FC8(void);
 
@@ -59,7 +59,7 @@ void func_004C67C8(s32 *descriptor)
     }
     if (D_0030B9D8[idx].f10 & 4)
         func_004C6FE0();
-    func_004A2468(p->fAB4);
+    func_004A1730(p->fAB4);
     if (D_0030B9D8[idx].f10 & 2)
         func_004C7BF8();
     if (D_0030B9D8[idx].f10 & 1)

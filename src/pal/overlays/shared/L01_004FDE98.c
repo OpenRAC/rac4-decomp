@@ -4,10 +4,10 @@
 typedef int u128 __attribute__((mode(TI)));
 
 extern f32 func_00475FB0(f32 first, f32 last, f32 fraction);
-extern void func_004767E0(s32 a, s32 b, s32 c, f32 d, f32 e, f32 f, f32 g);
+extern f32 func_00475F00(f32 *a, f32 *b, s32 c, f32 d, f32 e, f32 f, f32 g);
 
-// Copies the vector at arg 2, clamps v[1] to +/-0.5235988 and calls func_004767E0 twice.
-void func_L01_004FDE98(s32 arg0, s32 arg1, u128 *v, s32 a3, s32 t0, s32 t1, s32 t2, s32 t3, f32 x) {
+// Copies the vector at arg 2, clamps v[1] to +/-0.5235988 and calls func_00475F00 twice.
+void func_L01_004FDE98(s32 arg0, s32 arg1, u128 *v, f32 *a3, f32 *t0, f32 *t1, f32 *t2, s32 t3, f32 x) {
     u128 copy[1];
     f32 *p;
     f32 a;
@@ -57,6 +57,6 @@ void func_L01_004FDE98(s32 arg0, s32 arg1, u128 *v, s32 a3, s32 t0, s32 t1, s32 
     d = hi < d ? hi : d;
     d = lo > d ? lo : d;
     p[1] = d;
-    func_004767E0(t1, t2, 0, d, k0, k1, k2);
-    func_004767E0(a3, t0, 0, p[2], k3, k4, k5);
+    func_00475F00(t1, t2, 0, d, k0, k1, k2);
+    func_00475F00(a3, t0, 0, p[2], k3, k4, k5);
 }

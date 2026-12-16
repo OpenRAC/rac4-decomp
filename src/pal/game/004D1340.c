@@ -16,7 +16,7 @@ extern void func_004D1BE8(void);
 extern void func_004D1968(void);
 extern void func_004D19A8(void);
 extern void func_004D19E8(void);
-extern s32 func_004A2468(void *);
+extern s32 func_004A1730(void *);
 
 void func_004D1340(void *object)
 {
@@ -41,7 +41,7 @@ void func_004D1340(void *object)
     if (state->flags & 2) {
         func_004D19A8();
     }
-    func_004A2468(state->list);
+    func_004A1730(state->list);
     if (state->flags & 4) {
         func_004D19E8();
     }

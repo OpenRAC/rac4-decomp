@@ -17,7 +17,7 @@ typedef struct {
 } ObjB;
 
 extern s32 func_L02_004C8C70(ObjA *, ObjB *, f32 *);
-extern void func_004763B0(f32 *, f32 *, f32, f32, f32, f32);
+extern f32 func_00475AD0(f32 *, f32 *, f32, f32, f32, f32);
 
 void func_L02_004C9038(ObjA *a, ObjB *b)
 {
@@ -39,9 +39,9 @@ void func_L02_004C9038(ObjA *a, ObjB *b)
                 b->x1C4 = MAX(0.0f, v - 0.00349065871f);
             }
         } else if (0.0f < a->xF4) {
-            func_004763B0(&a->xF4, &b->x1C4, buf[0], 0.000558505359f, 0.000279252679f, 0.0104719764f);
+            func_00475AD0(&a->xF4, &b->x1C4, buf[0], 0.000558505359f, 0.000279252679f, 0.0104719764f);
         } else {
-            func_004763B0(&a->xF4, &b->x1C4, buf[0], 0.000558505359f, 0.000279252679f, 0.00523598818f);
+            func_00475AD0(&a->xF4, &b->x1C4, buf[0], 0.000558505359f, 0.000279252679f, 0.00523598818f);
         }
     }
     a->xF4 = MAX(-0.785398185f, MIN(0.785398185f, a->xF4 + b->x1C4));

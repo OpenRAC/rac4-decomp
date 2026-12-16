@@ -15,7 +15,7 @@ typedef solver_s128 s128; typedef solver_u128 u128;
 
 f32 func_0046C940(void *);                          /* extern */
 f32 func_00472EB8(f32, f32);                /* extern */
-M2C_UNK func_00481810(void *, s128, f32);           /* extern */
+void func_00480EC8(u8 *, s128, f32);
 M2C_UNK func_00481900(void *, M2C_UNK, void *, M2C_UNK, M2C_UNK, M2C_UNK, f32); /* extern */
 M2C_UNK func_00481A48(void *, u8, M2C_UNK);         /* extern */
 M2C_UNK func_L01_00597190(void *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, f32, f32, f32); /* extern */
@@ -30,7 +30,7 @@ s32 func_L01_004C3FB0(void *arg0, s32 arg1) {
         M2C_FIELD(temp_17, f32 *, 0x498) = func_00472EB8(1.7f, 1.7f);
         break;
     case 1:
-        func_00481810(arg0, M2C_FIELD(temp_17, s128 *, 0x500), M2C_FIELD(temp_17, f32 *, 0x498) * 0.020000001f);
+        func_00480EC8(arg0, M2C_FIELD(temp_17, s128 *, 0x500), M2C_FIELD(temp_17, f32 *, 0x498) * 0.020000001f);
         if ((func_0046C940(arg0) >= 11.0f) && (func_0046C940(arg0) <= 13.0f)) {
             func_L01_00597190(arg0, 2, 0x801, 0, 1, 0, 1.0f, (f32) M2C_FIELD(temp_17, u8 *, 0x352), 2.0f);
         }

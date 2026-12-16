@@ -2,7 +2,7 @@
 
 extern void func_0047C880(void *, s32, s32);
 extern void func_004740D0(void *, s32, f32);
-extern void func_0046FB90(void *, void *, s32, f32, s32);
+extern void func_0046F2B0(void *, void *, s32, f32, s32);
 
 void func_00474260(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 value)
 {
@@ -15,7 +15,7 @@ void func_00474260(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 value)
         return;
     }
     entry = *(u8 **)(*(u32 *)(arg0 + 0x24) + (arg1 << 2) + 0x48);
-    func_0046FB90(arg0, entry, arg1, value, arg2);
+    func_0046F2B0(arg0, entry, arg1, value, arg2);
     arg0[0x55] &= 0xFD;
     if ((arg3 & 0x10) != 0) {
         *(u16 *)(arg0 + 0x36) |= 4;

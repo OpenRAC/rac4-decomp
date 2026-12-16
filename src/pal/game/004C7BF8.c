@@ -42,7 +42,7 @@ typedef struct {
 
 extern const char *func_0045E850(s32);
 extern s32 func_0046BBF0(s32, s32);
-extern s32 func_0046BC78(s32, s32);
+extern s32 func_0046B3B8(s32, s32);
 extern void func_00498618(void *, s32, s32);
 extern void func_00498C98(void *arg0);
 extern s32 func_004A1A60(s32 *arg0, s32 arg1);
@@ -92,7 +92,7 @@ void func_004C7BF8(void)
             func_00505238(func_004A1A60(&D_002218C8, 0x30), (u32)func_0045E850(r[3]));
             func_00504F68(func_004A1A60(&D_002218C8, 0x30), 1);
             a = func_0046BBF0(p->fB2C, q->f4);
-            b = func_0046BC78(p->fB2C, q->f4);
+            b = func_0046B3B8(p->fB2C, q->f4);
             func_00498618(D_0030B900, a, 0);
             func_00498618(D_0030B930, b, 0);
             func_00505238(func_004A1A60(&D_002218C8, 0x28), (u32)D_0030B900);

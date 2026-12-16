@@ -231,6 +231,22 @@ class NativeUpdateTests(unittest.TestCase):
                 self.assertEqual(row[2], "match")
                 self.assertEqual(row[4], ",".join("%s:%s:%08X:%d" % place for place in expected))
 
+    def test_recorded_us_copies_must_still_be_in_the_catalogue_and_match(self):
+        relative = self.prepare("us")
+        name = "func_L01_00100000"
+        primary, same, changed, stale = [
+            ("level_%02d" % i, ".text", i * 0x100000, len(FIRST_CODE)) for i in range(1, 5)]
+        self.tables["us"][name] = (*primary, "shared")
+        self.discs["us"].update({primary: FIRST_CODE, same: FIRST_CODE, changed: bytes(len(FIRST_CODE))})
+        previous = {"name": name, "names": [name], "status": "match",
+                    "places": [primary, same, changed, stale]}
+        shared = match_map.recorded_shared_places([previous], {name: [primary, same, changed]})
+        for masks, expected in (({}, [primary, same]), ({0: 0xFFFF}, [primary])):
+            with self.subTest(masks=masks):
+                row = match_map.native_row(name, relative, {name: (FIRST_CODE, masks)},
+                                           self.tables["us"], shared[name])
+                self.assertEqual(match_map.parse_places(row[4]), expected)
+
     def test_pal_level_c_counted_under_another_catalogue_name_keeps_its_place(self):
         relative = self.prepare()
         name, other = "func_L02_00200000", "func_L01_00100000"
@@ -313,6 +329,18 @@ class NativeUpdateTests(unittest.TestCase):
 
 
 class ExtentTests(unittest.TestCase):
+    def test_shared_pal_function_protects_its_early_return(self):
+        for key in (("main", ".text"), match_map.FRONTBIN_TEXT):
+            with self.subTest(key=key):
+                disc = FakeDisc({}, {(*key, 0x1000): ("whole", 92)})
+                built = {"whole": (bytes(92), {}), "part": (bytes(12), {})}
+                hits = {"part": (key, [0x100C]), "whole": (key, [0x1000])}
+                self.assertEqual(match_map.protect_catalogue_hits(hits, built, disc),
+                                 {"whole": (key, [0x1000])})
+                # An unproved inventory entry can still be recut by a unique find.
+                del hits["whole"]
+                self.assertEqual(match_map.protect_catalogue_hits(hits, built, disc), hits)
+
     def test_only_a_different_overlapping_extent_conflicts(self):
         key = ("level_00", ".text")
         claimed = match_map.Extents([("level_00", ".text", 0x1000, 0x40),

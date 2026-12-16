@@ -47,14 +47,14 @@ typedef struct {
     Type4 *f3038;
 } Type6;
 
-extern Type6 *D_002215D8;
+extern Type6 *D_002214D8;
 
 void func_0048D228(s32 first, s32 second, s32 mask, u16 *out_first, u16 *out_second, s32 *cost);
 void func_0048D330(u16 first, u16 second, s32 mask, u16 *out_first, u16 *out_second, s32 *cost);
 void func_0048D758(u16 arg0, u16 arg1, s32 arg2, u16 *arg3, u16 *arg4, s32 *arg5);
 
 /* Cheapest route from node arg0 to node arg1 through the links of arg0's area. */
-void func_0048E530(u16 arg0, u16 arg1, s32 arg2, u16 *arg3, u16 *arg4, s32 *arg5) {
+void func_0048DA78(u16 arg0, u16 arg1, s32 arg2, u16 *arg3, u16 *arg4, s32 *arg5) {
     u16 b0;
     u16 b1;
     u16 c0;
@@ -74,20 +74,20 @@ void func_0048E530(u16 arg0, u16 arg1, s32 arg2, u16 *arg3, u16 *arg4, s32 *arg5
     *arg3 = 0xFFFF;
     *arg4 = 0xFFFF;
     *arg5 = 0xFFFFFF;
-    n0 = &D_002215D8->f3018[arg0];
-    e0 = &D_002215D8->f3010[n0->f8];
-    area = &D_002215D8->f3030[e0->f8];
-    ((u16 *)area)[4] |= 0x1000;
-    it = &D_002215D8->f3038[area->f4];
+    n0 = &D_002214D8->f3018[arg0];
+    e0 = &D_002214D8->f3010[n0->f8];
+    area = &D_002214D8->f3030[e0->f8];
+    *(u16 *)((u8 *)area + 8) |= 0x1000;
+    it = &D_002214D8->f3038[area->f4];
     end = it + area->f6;
     for (; it != end; it++) {
         func_0048D758(it->f2, arg1, arg2, &b0, &b1, &bCost);
         if (b0 == 0xFFFF) {
             continue;
         }
-        node = &D_002215D8->f3018[it->f0];
+        node = &D_002214D8->f3018[it->f0];
         if (arg0 == it->f0) {
-            e = &D_002215D8->f3020[node->f4];
+            e = &D_002214D8->f3020[node->f4];
             eend = e + node->f6;
             for (; e != eend; e++) {
                 if (((u16 *)e)[0] == it->f2) {
@@ -117,5 +117,5 @@ void func_0048E530(u16 arg0, u16 arg1, s32 arg2, u16 *arg3, u16 *arg4, s32 *arg5
             }
         }
     }
-    ((u16 *)area)[4] &= 0xEFFF;
+    *(u16 *)((u8 *)area + 8) &= 0xEFFF;
 }

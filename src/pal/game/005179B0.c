@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern void func_0046FB00(void *, s32, s32);
+extern void func_0046F220(void *, void *, s32);
 extern void func_00474148(void *, s32, s32, f32);
 extern s32 func_00513728(void *, s32);
 extern void func_00524030(void *, s32, s32, s32, f32);
@@ -14,9 +14,9 @@ void func_005179B0(u8 *arg0) {
         arg0[0x265A] = 0;
         arg0[0x2658] = 0;
         for (i = 0; i < 2; i++) {
-            s32 *slot = (s32 *)(arg0 + 0x7E8) + i;
+            void **slot = (void **)(arg0 + 0x7E8) + i;
             if (*slot != 0) {
-                func_0046FB00(*(void **)(arg0 + 0x2EF0), *slot, 0);
+                func_0046F220(*(void **)(arg0 + 0x2EF0), *slot, 0);
                 *slot = 0;
             }
         }
@@ -34,9 +34,9 @@ void func_005179B0(u8 *arg0) {
         arg0[0x2658] = 0;
         if (*(s32 *)(arg0 + 0x7E8) != 0) {
             for (i = 0; i < 2; i++) {
-                s32 *slot = (s32 *)(arg0 + 0x7E8) + i;
+                void **slot = (void **)(arg0 + 0x7E8) + i;
                 if (*slot != 0) {
-                    func_0046FB00(*(void **)(arg0 + 0x2EF0), *slot, 8);
+                    func_0046F220(*(void **)(arg0 + 0x2EF0), *slot, 8);
                     *slot = 0;
                 }
             }

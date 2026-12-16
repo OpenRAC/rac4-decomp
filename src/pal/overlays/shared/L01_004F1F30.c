@@ -9,7 +9,7 @@ typedef struct {
     f32 f24;
 } State;
 
-extern f32 func_004763B0(f32 *pos, f32 *vel, f32 target, f32 step, f32 accel, f32 max_speed);
+extern f32 func_00475AD0(f32 *pos, f32 *vel, f32 target, f32 step, f32 accel, f32 max_speed);
 
 /* Advance the position toward target and lower the cached bound if needed. */
 s32 func_L01_004F1F30(void *unused, State *state, f32 target, f32 speed, f32 cap)
@@ -20,7 +20,7 @@ s32 func_L01_004F1F30(void *unused, State *state, f32 target, f32 speed, f32 cap
     if (target == state->f18)
         return 0;
 
-    func_004763B0(&state->f18, &state->f20, target, cap, cap, speed);
+    func_00475AD0(&state->f18, &state->f20, target, cap, cap, speed);
     value = state->f14 + state->f18;
     limit = state->f24;
     if (value < limit)

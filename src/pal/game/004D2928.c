@@ -5,7 +5,7 @@ typedef struct {
     char list[0x6C];
 } State;
 extern State D_0031B050[];
-extern s32 func_00506BB8(void), func_004A2468(void *);
+extern s32 func_00506BB8(void), func_004A1730(void *);
 extern void func_004D2D48(void), func_004D2AD0(void), func_004D2B10(void), func_004D2C08(void), func_00502520(void *);
 void func_004D2928(void *descriptor)
 {
@@ -25,7 +25,7 @@ void func_004D2928(void *descriptor)
         func_004D2AD0();
     if (p->flags & 2)
         func_004D2B10();
-    func_004A2468(p->list);
+    func_004A1730(p->list);
     if (p->flags & 4)
         func_004D2C08();
 }

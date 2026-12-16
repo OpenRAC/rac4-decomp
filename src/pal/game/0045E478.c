@@ -11,7 +11,7 @@ typedef struct Q {
     s32 x0;
 } Q;
 
-extern s32 D_0021EC98__pal;
+extern s32 D_0021F358;
 extern u32 D_0021DAF0;
 extern s32 D_0021E298__pal;
 extern Q D_00222648__pal;
@@ -32,7 +32,7 @@ s32 func_0045E478(s16 a, s16 b) {
     s32 r;
     u32 g;
 
-    if (D_0021EC98__pal > 0) {
+    if (D_0021F358 > 0) {
         if (func_0048ACE8(&D_00222648__pal, D_00222468__pal, buf) != 0) {
             return 0;
         }
