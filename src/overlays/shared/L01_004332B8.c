@@ -1,4 +1,4 @@
-/* cflags: -mno-split-addresses -fno-expensive-optimizations */
+/* cflags: -mno-split-addresses */
 #include "common.h"
 
 extern u32 func_L00_005BD140(u32 a, u32 b, f32 t);

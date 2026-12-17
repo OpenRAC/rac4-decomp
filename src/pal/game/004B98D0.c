@@ -1,4 +1,3 @@
-/* cflags: -fno-gcse */
 #include "pal/menu_selection_0030A260.h"
 
 extern s32 D_L00_00221890;

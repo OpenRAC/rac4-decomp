@@ -1,4 +1,4 @@
-/* cflags: @ee296 -O2 -G0 -fno-gcse */
+/* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 
 extern void *func_01EA90F0(s32 id);

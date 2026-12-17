@@ -1,4 +1,3 @@
-/* cflags: -fno-sched-spec */
 #include "common.h"
 
 typedef int u128 __attribute__((mode(TI)));

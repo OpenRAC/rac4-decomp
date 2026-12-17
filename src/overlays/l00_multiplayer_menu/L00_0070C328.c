@@ -1,4 +1,3 @@
-/* cflags: -fno-schedule-insns -fno-schedule-insns2 */
 #include "common.h"
 
 typedef struct {

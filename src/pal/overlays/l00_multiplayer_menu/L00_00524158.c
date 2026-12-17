@@ -1,4 +1,4 @@
-/* cflags: @ee29 @eeas -O0 -G0 */
+/* cflags: @ee29 @eeas -G0 */
 #include "common.h"
 
 #define STEP(w, x, y, z, shift, index) { \

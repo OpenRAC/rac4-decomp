@@ -13,11 +13,11 @@ typedef struct {
     HudEntry *table1;
 } HudState;
 
-extern HudState D_0023F530;
-u8 D_0021EF74 = 0;
+extern HudState D_0023F430;
+u8 D_0021EEF4 = 0;
 extern s32 func_0045EB08(s32);
 
-/* Looks up group id, and returns the index of its n-th element when both of its entries are loaded, else 0; a failed lookup sets D_0021EF74, which disables later lookups. */
+/* Looks up group id, and returns the index of its n-th element when both of its entries are loaded, else 0; a failed lookup sets D_0021EEF4, which disables later lookups. */
 s32 func_0045EB60(s32 id, s32 n)
 {
     s32 g;
@@ -25,17 +25,17 @@ s32 func_0045EB60(s32 id, s32 n)
     Pair *p;
     s32 idx;
 
-    if (D_0021EF74 == 0) {
+    if (D_0021EEF4 == 0) {
         g = func_0045EB08(id);
-        D_0021EF74 = (u32)g >> 31;
-        grp = (Group *)(g * 8 + (u32)D_0023F530.f10);
+        D_0021EEF4 = (u32)g >> 31;
+        grp = (Group *)(g * 8 + (u32)D_0023F430.f10);
         if (grp->f0 == 0xFFFF || n >= grp->f2) {
             return 0;
         }
         idx = grp->f4 + n;
-        p = (Pair *)(idx * 4 + (u32)D_0023F530.f14);
-        if (!(D_0023F530.table1[p->f0].address & 0x80000000)) {
-            return (D_0023F530.table2[p->f2].address & 0x80000000) ? 0 : idx;
+        p = (Pair *)(idx * 4 + (u32)D_0023F430.f14);
+        if (!(D_0023F430.table1[p->f0].address & 0x80000000)) {
+            return (D_0023F430.table2[p->f2].address & 0x80000000) ? 0 : idx;
         }
     }
     return 0;

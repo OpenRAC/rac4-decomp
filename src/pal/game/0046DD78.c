@@ -1,4 +1,4 @@
-/* cflags: -O2 -G8 -fopt-stack -mno-check-zero-division -IC:/Users/shaar/Documents/Dev/rac4-decomp/include -IC:/Users/shaar/Documents/Dev/rac4-decomp/tools/ext/rac3-decomp -IC:/Users/shaar/Documents/Dev/rac4-decomp/tools/ext/rac3-decomp/include -IC:/Users/shaar/Documents/Dev/rac4-decomp/tools/ext/rac3-decomp/src/levels/shared */
+/* cflags: -O2 -G8 -fopt-stack -mno-check-zero-division */
 #include "common.h"
 
 extern u8 D_001BBC40[];

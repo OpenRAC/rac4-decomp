@@ -1,4 +1,4 @@
-/* cflags: -O2 -G8 -fopt-stack -mvu0-use-vf0-vf2 -fno-schedule-insns -ffast-math */
+/* cflags: -O2 -G8 -fopt-stack -mvu0-use-vf0-vf2 -ffast-math */
 #include "vu0.h"
 
 extern f32 func_00525B60(u8 *obj, vu0_q *vel);

@@ -1,5 +1,4 @@
 /* cflags: -G0 */
-/* cflags: -G0 */
 #include "common.h"
 
 extern s32 (*D_002121F0)();

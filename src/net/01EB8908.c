@@ -1,4 +1,4 @@
-/* cflags: @ee296 -O2 -G0 -falign-jumps=8 */
+/* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 
 extern s32 func_01EB87A0(u8 *, s32);

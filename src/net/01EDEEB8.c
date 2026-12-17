@@ -1,4 +1,4 @@
-/* cflags: @ee296 -O2 -G0 -fno-strength-reduce */
+/* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 
 extern char D_00199DF8[];

@@ -1,4 +1,4 @@
-/* cflags: @ee296 -O2 -G0 -fno-expensive-optimizations */
+/* cflags: @ee296 -O2 -G0 */
 #include "pal/net_peers.h"
 
 extern s32 func_01EA9828(u8 *out, s32 value);

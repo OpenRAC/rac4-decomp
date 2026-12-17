@@ -1,4 +1,4 @@
-/* cflags: @ee296 -O2 -G0 -fno-gcse -mno-split-addresses -Wa,-mips4 */
+/* cflags: @ee296 -O2 -G0 -mno-split-addresses -Wa,-mips4 */
 #include "common.h"
 
 typedef struct Obj Obj;

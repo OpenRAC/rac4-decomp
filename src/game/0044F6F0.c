@@ -2,8 +2,8 @@
 /* C from the PAL source src/pal/game/0044FEB0.c (same code), renamed to the US addresses retail uses. */
 #include "common.h"
 
-extern f32 func_00454158(f32);
-extern f32 func_00454140(f32);
+extern f32 func_00453940(f32);
+extern f32 func_00453928(f32);
 
 f32 func_0044F6F0(void *context, s32 mode, f32 phase)
 {
@@ -23,10 +23,10 @@ f32 func_0044F6F0(void *context, s32 mode, f32 phase)
         result = 1.0f - phase;
         break;
     case 3:
-        result = func_00454158(((phase - 0.5f) * 2.0f) * 3.1415927f) * 0.5f + 0.5f;
+        result = func_00453940(((phase - 0.5f) * 2.0f) * 3.1415927f) * 0.5f + 0.5f;
         break;
     case 4:
-        result = func_00454140(((phase - 0.5f) * 2.0f) * 3.1415927f) * 0.5f + 0.5f;
+        result = func_00453928(((phase - 0.5f) * 2.0f) * 3.1415927f) * 0.5f + 0.5f;
         break;
     case 5:
         result = 0.0f;

@@ -1,5 +1,4 @@
 /* cflags: @ee29 -O2 -G0 -ffast-math -Wuninitialized */
-/* cflags: @ee29 -O2 -G0 -ffast-math -Wuninitialized */
 #include "common.h"
 #define __int128 long long
 #define __int64 long

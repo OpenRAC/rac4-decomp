@@ -1,4 +1,3 @@
-/* cflags: -fno-strength-reduce */
 #include "pal/dialog_71d890.h"
 #include "pal/mask_state.h"
 #include "pal/profile_001721E0.h"

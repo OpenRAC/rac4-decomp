@@ -1,4 +1,4 @@
-/* cflags: -fno-schedule-insns2 -Wuninitialized */
+/* cflags: -Wuninitialized */
 #include "common.h"
 #define __int128 long long
 #define __int64 long

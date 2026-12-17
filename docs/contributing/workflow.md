@@ -146,6 +146,8 @@ accesses with `$gp = 0x22597F`, jump tables) to the address a link would give
 it and compares that with the address retail's instruction encodes. Fix every
 mismatch it reports in the C (the right `D_XXXXXXXX`, callee or case label)
 and build again. An overlay function counts in every level that contains it.
+The audit also covers the matches of `config/us/map.tsv` that the function lists leave out, so
+update the map first, and it fails when a matched source has no object.
 
 The two audit scripts above check US source functions. For exact PAL-native C
 in `src/pal/`, update its PAL map row after compiling, then check the masked

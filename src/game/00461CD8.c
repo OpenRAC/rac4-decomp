@@ -29,8 +29,8 @@ typedef struct Moby {
     u8 unk38[0xC8];
 } Moby;
 
-extern Moby *D_002214F4;
-extern Moby *D_00221510;
+extern Moby *D_002213F4;
+extern Moby *D_00221410;
 
 /* Copies the settings of src into dst, then syncs flag 0x8 of every live moby that uses dst. */
 void func_00461CD8(Type1 *dst, Type1 *src) {
@@ -51,7 +51,7 @@ void func_00461CD8(Type1 *dst, Type1 *src) {
     for (i = 0; i < src->fC; i++) {
         dst->f48[i] = src->f48[i];
     }
-    for (m = D_002214F4; m < D_00221510; m++) {
+    for (m = D_002213F4; m < D_00221410; m++) {
         if (m->f24 != 0 && m->f20 < 0xFD && m->f24 == dst) {
             u16 *flags = &m->f36;
             if (*flags & 8) {

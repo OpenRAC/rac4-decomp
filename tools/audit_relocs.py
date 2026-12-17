@@ -5,7 +5,8 @@ Check where the relocations of every exact function point.
 tools/audit_matches.py masks the fields the linker fills in, so a function
 that reads `D_00221FD1` where retail reads `D_00220B50`, or calls the wrong
 function, still counts as exact. This tool resolves each relocation of an
-exact function (build/matches.json) to the address a link would put there
+exact function (build/matches.json, and the matches in config/us/map.tsv
+that the function lists leave out) to the address a link would put there
 and compares it with the address the retail instruction encodes:
 
 - R_MIPS_26 (j/jal): the jump target;
@@ -110,6 +111,30 @@ def load_tables():
     return sizes, ovl, ovl_dirs, alias, lib_syms
 
 
+def mapped_matches(text, directories):
+    """name -> (level or None, address, size, source) of every US match in config/us/map.tsv.
+
+    The function lists leave many functions out, and then nothing placed them: a match
+    with PAL's addresses passed unseen. frontbin's own code has no sections here."""
+    found = {}
+    for line in text.splitlines():
+        if not line or line.startswith("#"):
+            continue
+        name, source, status, _, places, _ = line.split("\t")
+        if status != "match" or not source.startswith("src/") or source.startswith("src/pal/"):
+            continue
+        program, _, address, size = places.split(",")[0].split(":")[:4]
+        level = None
+        if program.startswith("level_"):
+            level = "L" + program.removeprefix("level_")
+            if level not in directories:
+                continue
+        elif program != "main":
+            continue
+        found[name] = (level, int(address, 16), int(size), source)
+    return found
+
+
 class Checker:
     named_address = staticmethod(name_addr)
     def __init__(self):
@@ -174,6 +199,16 @@ class Checker:
     def mapped_callee_addresses(self, name, lvl):
         """Exact mapped addresses usable when a relocation takes a function's address."""
         return ()
+
+    def add_matches(self, matches):
+        """Place the map's matches that the function lists do not have."""
+        for name, (level, address, size, _) in matches.items():
+            if name in self.ovl or name in self.sizes:
+                continue
+            if level is None:
+                self.sizes[name] = address, size
+            else:
+                self.ovl[name] = level, address, size
 
     def place(self, name):
         """(retail address, retail sections) of a function name, or None."""
@@ -299,12 +334,15 @@ class Checker:
                     report(f, off, "26", sym, ours, ret)
                 elif typ == R_LO16:
                     h = last_hi.get(si)
-                    if h is None or func_at(section_index, h) is not f:
+                    # Functions that branch into each other can share a lui: the pair then spans
+                    # two functions, and each half is compared at its own function's place.
+                    hf = None if h is None else func_at(section_index, h)
+                    if hf is None or hf[3] not in exact or hf[6] != f[6]:
                         report(f, off, "LO16", sym, None, None)
                         continue
                     hi_used[h] = True
                     a = ((our_word(section_index, h) & 0xFFFF) << 16) + sext16(w & 0xFFFF)
-                    ret = ((((retail_word(f, h) & 0xFFFF) << 16) + sext16(rw & 0xFFFF)) & 0xFFFFFFFF)
+                    ret = ((((retail_word(hf, h) & 0xFFFF) << 16) + sext16(rw & 0xFFFF)) & 0xFFFFFFFF)
                     ours = resolve(sym, a)
                     if (ours != ret and a == 0 and sym.name.startswith("func_")
                             and ret in self.mapped_callee_addresses(sym.name, f[6])):
@@ -397,12 +435,19 @@ def main() -> int:
     verbose = "-v" in sys.argv
     exact = set(json.loads((ROOT / "build" / "matches.json").read_text())["exact"])
     c = Checker()
+    matches = mapped_matches((ROOT / "config" / "us" / "map.tsv").read_text(), c.ovl_dirs)
+    c.add_matches(matches)
+    exact |= set(matches)
     # src/pal/ is C for the PAL disc under PAL names (as in audit_matches.py): not US functions.
     paths = [p for p in glob.glob(str(ROOT / "build" / "obj" / "*.o")) if not Path(p).name.startswith("pal_")]
     if "--libs" in sys.argv:
         paths += glob.glob(str(ROOT / "build" / "libgcc" / "*.o")) + glob.glob(str(ROOT / "build" / "libm" / "*.o"))
     for path in sorted(paths):
         c.check_object(path, exact, set(args))
+    built = {Path(p).name for p in paths}
+    missing = sorted({m[3] for n, m in matches.items() if (not args or n in args)
+                      and not m[3].startswith(("src/libgcc/", "src/libm/"))
+                      and m[3][4:-2].replace("/", "_") + ".o" not in built})
     (ROOT / "build" / "relocs.json").write_text(json.dumps({"mismatches": c.mismatches, "unresolved": c.unresolved}, indent=1))
     funcs = sorted({m["function"] for m in c.mismatches})
     print("%d relocations checked in %d exact functions (calls to shared overlay functions in another level,"
@@ -423,7 +468,11 @@ def main() -> int:
     if verbose or len(c.unresolved) <= 20:
         for u in c.unresolved:
             print("  unresolved: %s+0x%X %s %s" % (u["function"], u["offset"], u["type"], u["symbol"]))
-    return 1 if c.mismatches or c.unresolved else 0
+    for source in missing[:20]:
+        print("  not checked: %s has no object (tools/build.sh)" % source)
+    if missing:
+        print("%d matched sources have no object" % len(missing))
+    return 1 if c.mismatches or c.unresolved or missing else 0
 
 
 if __name__ == "__main__":

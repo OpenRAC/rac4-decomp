@@ -1,4 +1,4 @@
-/* cflags: @ee296 -O2 -G0 -fno-gcse */
+/* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 extern s32 D_0016A048[];
 extern s32 D_0016A074[];

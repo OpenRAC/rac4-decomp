@@ -32,30 +32,30 @@ typedef struct {
     Mat3 m;
 } CamOut;
 
-extern s32 D_001721F4[];
-extern Cam D_00229D80[];
-extern CamOut D_00229CC0;
-extern f32 D_002373F0[];
-extern f32 func_00454158(f32);
-extern f32 func_00454140(f32);
-extern void func_00453FE8(void *dst, void *src, s32 size);
+extern s32 D_00172174[];
+extern Cam D_00229C80[];
+extern CamOut D_00229BC0;
+extern f32 D_002372F0[];
+extern f32 func_00453940(f32);
+extern f32 func_00453928(f32);
+extern void func_004537D0(void *dst, void *src, s32 size);
 
 void func_0043D360(s32 idx)
 {
     Cam *c;
     u128 q;
 
-    if (D_001721F4[0] >= 2) {
-        Cam *a = &D_00229D80[idx];
+    if (D_00172174[0] >= 2) {
+        Cam *a = &D_00229C80[idx];
 
         if (a->mode == 1) {
             f32 h = a->fov * 0.5f;
-            D_002373F0[0] = func_00454158(h) / func_00454140(h);
+            D_002372F0[0] = func_00453940(h) / func_00453928(h);
         } else {
-            D_002373F0[0] = 0.62f;
+            D_002372F0[0] = 0.62f;
         }
     }
-    c = &D_00229D80[idx];
+    c = &D_00229C80[idx];
     c->inv.r[0].x = -c->m.r[1].x;
     c->inv.r[1].x = -c->m.r[1].y;
     c->inv.r[2].x = -c->m.r[1].z;
@@ -67,7 +67,7 @@ void func_0043D360(s32 idx)
     c->inv.r[1].z = c->m.r[0].y;
     c->inv.r[2].z = c->m.r[0].z;
     c->pos = q;
-    D_00229CC0.q0 = q;
-    D_00229CC0.q10 = D_00229D80[idx].q10;
-    func_00453FE8(&D_00229CC0.m, &D_00229D80[idx].m, 0x30);
+    D_00229BC0.q0 = q;
+    D_00229BC0.q10 = D_00229C80[idx].q10;
+    func_004537D0(&D_00229BC0.m, &D_00229C80[idx].m, 0x30);
 }

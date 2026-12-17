@@ -1,4 +1,4 @@
-/* cflags: @ee296 -O2 -G0 -fno-gcse */
+/* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 
 extern void *func_0011A370(u8 *, u8 *, s32);

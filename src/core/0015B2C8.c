@@ -1,4 +1,3 @@
-/* cflags: -fno-gcse */
 #include "common.h"
 
 extern s32 func_01E9E5D0(void *arg0, s32 arg1);

@@ -1,4 +1,4 @@
-/* cflags: @ee296 -O2 -G0 -fno-expensive-optimizations -mno-split-addresses */
+/* cflags: @ee296 -O2 -G0 -mno-split-addresses */
 #include "common.h"
 
 extern u8 D_0019B460[];

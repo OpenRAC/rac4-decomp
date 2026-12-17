@@ -1,10 +1,10 @@
 /* cflags: */
 /* C from the PAL source src/pal/game/004490A8.c (same code), renamed to the US addresses retail uses. */
 #include "common.h"
-extern s32 D_0021EE48;
+extern s32 D_0021EDC8;
 s32 func_00448A68(s32 index)
 {
-    s32 selector = D_0021EE48;
+    s32 selector = D_0021EDC8;
     if (index == 4)
         return 0;
     if (selector == 1)

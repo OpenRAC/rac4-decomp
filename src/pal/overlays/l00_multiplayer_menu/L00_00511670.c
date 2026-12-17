@@ -1,4 +1,4 @@
-/* cflags: @ee296 @eeas -O2 -G0 -fno-strength-reduce */
+/* cflags: @ee296 @eeas -O2 -G0 */
 #include "common.h"
 
 typedef struct {

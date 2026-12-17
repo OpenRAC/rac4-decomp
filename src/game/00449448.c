@@ -23,16 +23,16 @@ typedef struct {
     Type1 *f0;
 } Type4;
 
-extern Type1 *D_00221320;
-u8 D_0021EBF4 = 0;
+extern Type1 *D_00221220;
+u8 D_0021EB74 = 0;
 
 /* Runs the callback of every node in the list, skipping nodes whose object is marked 0xFE or 0xFD. */
 void func_00449448(Type4 *a0) {
     Type1 *n;
     Type2 *o;
 
-    if (a0->f0 != D_00221320) {
-        D_0021EBF4 = 1;
+    if (a0->f0 != D_00221220) {
+        D_0021EB74 = 1;
     }
     a0->f0->fC->f8 = 0;
     for (n = a0->f0; n != 0; n = n->f8) {
@@ -47,5 +47,5 @@ void func_00449448(Type4 *a0) {
         }
         n->f0(o);
     }
-    D_0021EBF4 = 0;
+    D_0021EB74 = 0;
 }

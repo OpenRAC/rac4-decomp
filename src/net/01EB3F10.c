@@ -1,4 +1,4 @@
-/* cflags: @ee296 -O2 -G0 -fno-gcse */
+/* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 
 s32 func_01EA9BC8(void);

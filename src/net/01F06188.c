@@ -1,4 +1,4 @@
-/* cflags: @ee296 -Os -G0 -fno-gcse -mno-split-addresses */
+/* cflags: @ee296 -Os -G0 -mno-split-addresses */
 #include "common.h"
 
 typedef struct Type1 Type1;

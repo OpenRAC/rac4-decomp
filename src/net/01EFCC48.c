@@ -1,4 +1,4 @@
-/* cflags: @ee296 -O2 -G0 -fno-gcse -mno-split-addresses */
+/* cflags: @ee296 -O2 -G0 -mno-split-addresses */
 #include "common.h"
 
 extern s32 func_01EF370C(s32 arg0);

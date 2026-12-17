@@ -1,4 +1,3 @@
-/* cflags: -fno-gcse */
 #include "common.h"
 
 typedef int u128 __attribute__((mode(TI)));

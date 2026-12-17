@@ -1,4 +1,4 @@
-/* cflags: @ee29 @eeas -O0 -G8 -fno-strict-aliasing */
+/* cflags: @ee29 @eeas -G8 -fno-strict-aliasing */
 /* C adapted from rac3 func_L39_004E7E58 (L39); names from relocations vs retail. */
 #include "common.h"
 

@@ -1,4 +1,4 @@
-/* cflags: @ee296 -O2 -G0 -falign-jumps=1 -fno-gcse -mno-split-addresses */
+/* cflags: @ee296 -O2 -G0 -falign-jumps=1 -mno-split-addresses */
 #include "core_string.h"
 #include "net_registry.h"
 

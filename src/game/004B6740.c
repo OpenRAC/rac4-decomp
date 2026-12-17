@@ -1,4 +1,4 @@
-/* cflags: -G0 -Wuninitialized -G8 */
+/* cflags: -Wuninitialized */
 #include "pal/decomp.h"
 typedef long long s128; typedef unsigned long long u128;
 

@@ -2,10 +2,10 @@
 /* C from the PAL source src/pal/game/0044AE78.c (same code), renamed to the US addresses retail uses. */
 #include "common.h"
 
-extern s32 D_001D3FC0[];
-extern s32 D_00221F20;
-extern s32 D_00221370;
-extern s32 func_0044E5B0(s32, u32, s64);
+extern s32 D_001D3F40[];
+extern s32 D_00221E20;
+extern s32 D_00221270;
+extern s32 func_0044DF08(s32, u32, s64);
 
 s32 func_0044A7D0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u64 arg4, u64 arg5, u64 arg6, s32 arg7, f32 f12, f32 f13, f32 f14, f32 f15, f32 f16, f32 f17) {
     s32 x1;
@@ -37,10 +37,10 @@ s32 func_0044A7D0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u64 arg4, u64 arg5, u6
     f17 *= scale;
     du = (s32)f16;
     dv = (s32)f17;
-    x1 = (s32)f12 + D_001D3FC0[4] - 8;
-    x0 = (s32)f14 + D_001D3FC0[4] - 8;
-    y0 = (s32)f13 + D_001D3FC0[5] - 8;
-    y1 = (s32)f15 + D_001D3FC0[5] - 8;
+    x1 = (s32)f12 + D_001D3F40[4] - 8;
+    x0 = (s32)f14 + D_001D3F40[4] - 8;
+    y0 = (s32)f13 + D_001D3F40[5] - 8;
+    y1 = (s32)f15 + D_001D3F40[5] - 8;
     u1 = x1 + du;
     v0 = y0 + dv;
     u0 = x0 + du;
@@ -66,7 +66,7 @@ s32 func_0044A7D0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u64 arg4, u64 arg5, u6
     st1 = (end1 << 20) | (end0 << 4);
     q28 = (u64)u1 | ((u64)v0 << 16);
     q38 = (u64)u0 | ((u64)v1 << 16);
-    buffer = D_00221F20;
+    buffer = D_00221E20;
     *(u64 *)(buffer + 0x00) = arg6;
     *(u64 *)(buffer + 0x08) = 0x156;
     *(u64 *)(buffer + 0x10) = head;
@@ -83,7 +83,7 @@ s32 func_0044A7D0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u64 arg4, u64 arg5, u6
     *(u64 *)(buffer + 0x68) = (u64)x1 | ((u64)y0 << 16);
     *(u64 *)(buffer + 0x70) = st1;
     *(u64 *)(buffer + 0x78) = (u64)x0 | ((u64)y1 << 16);
-    D_00221F20 += 0x80;
-    func_0044E5B0((s32)&D_00221370, 6, arg6);
+    D_00221E20 += 0x80;
+    func_0044DF08((s32)&D_00221270, 6, arg6);
     return 1;
 }

@@ -1,4 +1,4 @@
-/* cflags: -O2 -G8 -fopt-stack -mvu0-use-vf0-vf2 -fno-schedule-insns */
+/* cflags: -O2 -G8 -fopt-stack -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
 

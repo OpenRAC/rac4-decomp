@@ -5,14 +5,14 @@
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
-extern s32 D_001721F4[];
-extern s32 D_0021DE28;
+extern s32 D_00172174[];
+extern s32 D_0021DDA0;
 
 f32 func_0043A760(f32 *v, f32 cur, f32 target, f32 k, f32 damp, f32 limit) {
     f32 d = target - cur;
     f32 a;
 
-    if (D_001721F4[0] >= 2 && D_0021DE28 == 1) {
+    if (D_00172174[0] >= 2 && D_0021DDA0 == 1) {
         f32 fps = 30.0f;
 
         k = k * 60.0f / fps;

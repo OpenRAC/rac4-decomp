@@ -1,4 +1,4 @@
-/* cflags: -O1 -G8 -fschedule-insns -fschedule-insns2 */
+/* cflags: -G8 -fschedule-insns -fschedule-insns2 */
 #include "common.h"
 #define __int128 long long
 #define __int64 long

@@ -1,4 +1,4 @@
-/* cflags: @ee32-040921 -O2 -G0 -fno-gcse */
+/* cflags: @ee32-040921 -O2 -G0 */
 #include "common.h"
 
 typedef struct {

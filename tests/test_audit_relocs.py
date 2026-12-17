@@ -58,6 +58,29 @@ def checker(sections, overlay=False):
     return c
 
 
+class MappedMatches(unittest.TestCase):
+    ROWS = (
+        '# a comment\n'
+        'func_00110000\tsrc/game/00110000.c\tmatch\tfunc_00110000\tmain:.text:00110000:8\t100.00\n'
+        'func_L01_00120000\tsrc/overlays/shared/L01_00120000.c\tmatch\tfunc_L01_00120000'
+        '\tlevel_01:.text:00120000:12,level_02:.text:00130000:12\t100.00\n'
+        'func_00110000__pal\tsrc/pal/game/00110080.c\tmatch\tfunc_00110080\tmain:.text:00110080:8\t100.00\n'
+        'func_00140000\tsrc/game/00140000.c\tdiffers\t-\t-\t0.00\n'
+        'func_FB_00150000\tsrc/frontbin/FB_00150000.c\tmatch\tfunc_FB_00150000\tfrontbin:.text:00150000:8\t100.00\n')
+
+    def test_us_matches_only_at_their_first_place(self):
+        self.assertEqual(audit.mapped_matches(self.ROWS, {'L01': 'l01'}), {
+            'func_00110000': (None, 0x110000, 8, 'src/game/00110000.c'),
+            'func_L01_00120000': ('L01', 0x120000, 12, 'src/overlays/shared/L01_00120000.c')})
+
+    def test_a_function_missing_from_the_lists_is_placed(self):
+        c = checker({})
+        c.add_matches({'func_00200000': (None, 0x200000, 8, 'a.c'), 'func_L01_00210000': ('L01', 0x210000, 8, 'b.c'),
+                       'func_00110000': (None, 0x999999, 4, 'c.c')})
+        self.assertEqual(c.sizes, {'func_00110000': (0x110000, 8), 'func_00200000': (0x200000, 8)})
+        self.assertEqual(c.ovl, {'func_L01_00210000': ('L01', 0x210000, 8)})
+
+
 class RelocationTests(unittest.TestCase):
     def check(self, c, function, obj, expected_checks=1):
         with tempfile.TemporaryDirectory() as directory:

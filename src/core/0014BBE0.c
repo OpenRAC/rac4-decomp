@@ -1,4 +1,3 @@
-/* cflags: -fno-gcse */
 #include "common.h"
 
 extern const f32 D_001A0198[];

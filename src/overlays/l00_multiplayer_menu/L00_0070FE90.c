@@ -1,4 +1,4 @@
-/* cflags: -O2 -G8 -fno-cse-follow-jumps -fno-cse-skip-blocks */
+/* cflags: -O2 -G8 */
 #include "common.h"
 extern int func_0045E038(int);
 extern void func_L00_0070F878(int);

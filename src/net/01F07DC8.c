@@ -1,4 +1,4 @@
-/* cflags: @ee296 -O2 -G0 -falign-jumps=1 -fno-gcse -mno-split-addresses */
+/* cflags: @ee296 -O2 -G0 -falign-jumps=1 -mno-split-addresses */
 #include "common.h"
 
 void func_0015DB88(void **);

@@ -1,4 +1,3 @@
-/* cflags: -fmove-all-movables */
 #include "common.h"
 #include "pal/multiplayer_menu_items.h"
 

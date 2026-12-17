@@ -1,4 +1,4 @@
-/* cflags: @ee296 -Os -G0 -mno-split-addresses -fno-regmove */
+/* cflags: @ee296 -Os -G0 -mno-split-addresses */
 #include "common.h"
 
 #include "network_allocator.h"

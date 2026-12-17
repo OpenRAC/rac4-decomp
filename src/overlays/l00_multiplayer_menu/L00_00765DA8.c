@@ -1,4 +1,4 @@
-/* cflags: -O3 -G8 */
+/* cflags: -G8 */
 #include "common.h"
 
 typedef struct {

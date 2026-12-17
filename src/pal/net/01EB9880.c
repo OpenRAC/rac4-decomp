@@ -1,4 +1,4 @@
-/* cflags: @ee296 -O2 -G0 -fno-expensive-optimizations -fno-gcse */
+/* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 #include "pal/net_peers.h"
 

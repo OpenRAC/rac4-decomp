@@ -1,4 +1,4 @@
-/* cflags: @ee29 -O2 -G8 -fno-schedule-insns2 -Wuninitialized */
+/* cflags: @ee29 -O2 -G8 -Wuninitialized */
 #include "common.h"
 
 extern s16 func_L00_005C82E0(void);

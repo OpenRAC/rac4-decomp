@@ -1,5 +1,4 @@
 /* cflags: -fno-delayed-branch -Wuninitialized */
-/* cflags: -fno-delayed-branch -Wuninitialized */
 #include "common.h"
 #define __int128 long long
 #define __int64 long

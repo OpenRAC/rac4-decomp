@@ -1,4 +1,4 @@
-/* cflags: -O2 -G8 -fno-strength-reduce */
+/* cflags: -O2 -G8 */
 #include "common.h"
 
 extern s32 D_0021EE54;

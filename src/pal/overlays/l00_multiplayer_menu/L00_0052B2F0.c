@@ -1,4 +1,4 @@
-/* cflags: @ee29 -O2 -G0 -fno-strict-aliasing -fno-strength-reduce */
+/* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 #include "common.h"
 
 typedef struct {

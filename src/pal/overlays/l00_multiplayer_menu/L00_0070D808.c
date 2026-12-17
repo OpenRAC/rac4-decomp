@@ -1,4 +1,4 @@
-/* cflags: @ee29-01 -O2 -G8 -fno-schedule-insns -fno-schedule-insns2 */
+/* cflags: @ee29-01 -O2 -G8 */
 #include "pal/l00_menu_queue.h"
 
 MenuQueueNode *func_L00_0070D808(void)

@@ -1,4 +1,3 @@
-/* cflags: -fno-gcse */
 #include "common.h"
 typedef struct {
     s32 phase;
