@@ -19,7 +19,7 @@ extern void func_00403308(void *, s32, s32);
 extern s32 func_0040B5B8(void *, s32, Pair *, Record *);
 extern s32 func_0040B410(s32);
 extern s32 func_00408FB8(Record *, void *, void *, Record *);
-extern s32 func_003FE980(void *, void **, s32);
+extern s32 func_003FE980__pal(void *, void **, s32);
 extern void func_00403440(void *);
 
 /* Reserve a record, fill it from a pair of entries, and free temporary storage. */
@@ -41,7 +41,7 @@ s32 func_00408C10(void **out, void *owner)
 finish:
     error = func_00408FB8(record, D_003CD220, D_003CD3D0, &tmp);
     if (!error)
-        error = func_003FE980(owner, &record->data, record->length);
+        error = func_003FE980__pal(owner, &record->data, record->length);
     goto cleanup;
 
 prepare:

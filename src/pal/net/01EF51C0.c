@@ -37,7 +37,8 @@ extern void *func_01F07FE4(void);
 extern s32 func_01F0833C(char *arg0, const void *arg1, U64P *arg2);
 extern char D_0019C940[];
 extern Type1 D_0016E550;
-extern s32 D_0021DA34;
+/* PAL network flag at 0x21DA34, distinct from the US display state. */
+extern s32 D_21DA34__pal;
 
 /* Gets the 8-byte id of a name (parsed with func_01EA8C68 unless it starts with a letter, else looked up with
  * func_01F0833C) and stores it at +0x88; when not found, starts a request with func_01EF505C as its callback.
@@ -68,7 +69,7 @@ u8 *func_01EF51C0__pal(Type2 *arg0, char *arg1, s32 arg2, s32 *arg3) {
     } else {
         func_01EEDCD0(req.f0, arg1, 0x100);
         req.f108 = func_01EF505C;
-        D_0021DA34 = 0;
+        D_21DA34__pal = 0;
         func_0011A518(&D_0016E550, 0, 0x88);
         ok = 0;
         if (func_01EA8DC8__pal(&addr, 1, &ok) != 0) {

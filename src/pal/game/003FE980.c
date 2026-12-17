@@ -6,7 +6,7 @@ extern void func_00403308(void *, s32, s32);
 extern void func_00403440(void *buffer);
 
 // If func_003FE9E8 succeeds, clears and frees the block in *slot, empties the slot and returns its result.
-s32 func_003FE980(s32 owner, s32 *slot, s32 size) {
+s32 func_003FE980__pal(s32 owner, s32 *slot, s32 size) {
     s32 rec = func_003FE9E8(owner, *slot, size, 0);
 
     if (rec == 0) {

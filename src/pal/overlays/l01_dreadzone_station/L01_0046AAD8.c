@@ -2,7 +2,7 @@
 
 typedef int u128 __attribute__((mode(TI)));
 typedef u128 Quadword;
-extern s32 func_0048F600(u16);
+extern s32 func_L01_005C1050(u16);
 extern Quadword func_L01_0046A700(const u8 *object);
 extern s32 func_L01_005DB390(u128 *records, u128 vec_a, u128 vec_b);
 extern u128 *D_00297780[];
@@ -11,7 +11,7 @@ extern u128 *D_00297780[];
 s32 func_L01_0046AAD8(u8 *arg0)
 {
     u8 *linked = *(u8 **)(arg0 + 0xAC);
-    s32 idx = func_0048F600(*(u16 *)(linked + 0x3DC));
+    s32 idx = func_L01_005C1050(*(u16 *)(linked + 0x3DC));
     u128 *rec;
     u128 vec;
     Quadword ret;

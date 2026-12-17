@@ -29,7 +29,7 @@ extern void func_00126E20(s32);
 extern void func_001476A0(void *);
 
 /* Initialize both packets once and submit the selected one. */
-void func_00147810(s32 arg0)
+void func_00147810__pal(s32 arg0)
 {
     if (D_0016F884 == 0) {
         D_0016F830.f0 |= (s32)((u32)D_0011A160 - (u32)D_00119200) >> 4;

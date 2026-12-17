@@ -3,7 +3,7 @@
 
 extern s32 *func_003FEBB8(s32, s32);
 extern s32 func_004033D0(s32, s32);
-extern s32 func_003FE980(s32, s32 *, s32);
+extern s32 func_003FE980__pal(s32, s32 *, s32);
 
 // Resizes the block held in *slot to size bytes and updates its bookkeeping record.
 s32 func_003FEB00(s32 owner, s32 *slot, s32 size) {
@@ -18,7 +18,7 @@ s32 func_003FEB00(s32 owner, s32 *slot, s32 size) {
         return 0x206;
     }
     if (rec == 0) {
-        return func_003FE980(owner, slot, size);
+        return func_003FE980__pal(owner, slot, size);
     }
     rec[0] = block;
     rec[1] = size;

@@ -1,0 +1,56 @@
+/* cflags: -O2 -G8 */
+#include "common.h"
+typedef s32 (*PalDialogPredicate)(void);
+s32 func_L00_00719A28(void *, s32, s32, s32, PalDialogPredicate, s32, f32, s32);
+struct Context;
+extern struct Context *D_00220D14;
+
+typedef struct PalConfirmationPanel PalConfirmationPanel;
+
+typedef struct {
+    u8 pad00[0x144];
+    s32 (*status)(PalConfirmationPanel *);
+} PalConfirmationMethods;
+
+struct PalConfirmationPanel {
+    u8 pad00[0x58];
+    const PalConfirmationMethods *methods;
+    u8 pad5C[0x4C];
+    u8 visible;
+};
+
+typedef struct {
+    u8 pad00[0x108];
+    PalConfirmationPanel *panel;
+    u8 pad10C[0xC];
+    s32 pending_state;
+} PalConfirmationContext;
+
+extern const char *func_0045E038(s32 id);
+extern void func_L00_0070B098(void);
+extern u8 D_L00_003F3D78[];
+extern char D_L00_00220A78[];
+u8 D_L00_00220A60 = 0;
+
+/* Handle the response to the peer confirmation and queue the panel state. */
+void func_L00_0070ADF0(void)
+{
+    PalConfirmationContext *ctx = (PalConfirmationContext *)D_00220D14;
+    const char *text = func_0045E038(0x33E9);
+    s32 result = func_L00_00719A28(ctx, (s32)text, (s32)D_L00_003F3D78, 3, NULL, 0, 0.6f, 0);
+
+    if (result == 1) {
+        PalConfirmationPanel *panel;
+        char *label = D_L00_00220A78;
+
+        D_L00_00220A60 = result;
+        text = func_0045E038(0x33EA);
+        func_L00_00719A28(ctx, (s32)label, (s32)text, 4, NULL, 0, 0.6f, 0);
+        panel = ctx->panel;
+        if (panel->methods->status(panel) != 12) {
+            ctx->pending_state = 12;
+        }
+    } else {
+        func_L00_0070B098();
+    }
+}

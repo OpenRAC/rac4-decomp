@@ -6,7 +6,7 @@ extern s32 D_0021DE98;
 extern s32 D_0021EC58;
 extern u8 D_00397060[];
 
-extern void func_L00_00714A78(u8 *);
+extern void func_L00_00714A90(u8 *);
 extern void func_00484A60(u8 *);
 extern void func_00489328(u8 *, f32, f32, f32, f32);
 extern void func_00489398(u8 *, f32, f32, f32, f32, f32, f32, f32);
@@ -38,7 +38,7 @@ s32 func_L01_0043B070(u8 *moby) {
         return 0;
     }
     vars = *(u8 **)(moby + 0xAC);
-    func_L00_00714A78(moby);
+    func_L00_00714A90(moby);
     big = 1.5f;
     func_00484A60(moby);
     func_00489328(moby, 0.7f, 0.1f, 0.8f, big);

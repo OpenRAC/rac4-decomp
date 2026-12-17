@@ -40,7 +40,7 @@ typedef union
  */
 
 /*
- * func_00131A90(x,y)
+ * func_00131A90__pal(x,y)
  * Return x mod y in exact arithmetic
  * Method: shift and subtract
  */
@@ -50,7 +50,7 @@ typedef s32 __int32_t;
 static const double one = 1.0;
 extern const double D_00193840[];
 
-double func_00131A90(double x, double y)
+double func_00131A90__pal(double x, double y)
 {
 	__int32_t n,hx,hy,hz,ix,iy,sx,i;
 	__uint32_t lx,ly,lz;

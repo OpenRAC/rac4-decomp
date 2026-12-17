@@ -79,7 +79,7 @@ extern s32 func_004BFE48(s32);
 extern s32 func_004BFDF8(s32);
 extern s32 func_0045D348(void);
 extern void func_004A2178(List *, Ent *, s32);
-extern s32 func_L00_0064C128(Ent *, s32);
+extern s32 func_004C1DE0(Ent *, s32);
 extern s32 func_L00_0064C168(Ent *, s32);
 extern s32 func_004A2798(s32 *, s32);
 extern s32 func_00506000(s32, s32);
@@ -176,7 +176,7 @@ void func_L11_005AEE30(void)
             if (e->b2) {
                 s32 h;
             on:
-                h = func_L00_0064C128(e, 0);
+                h = func_004C1DE0(e, 0);
                 if (h != 0) {
                     s32 *q = &it->x4;
                     s32 t;

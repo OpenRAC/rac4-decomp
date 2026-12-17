@@ -3,7 +3,7 @@
 extern f32 func_00136788(f32, f32);
 
 /* Apply a dead band of 16 on either side of the current value. */
-s16 func_0014D5A0(void *object, s16 requested)
+s16 func_0014D5A0__pal(void *object, s16 requested)
 {
     s32 selected = requested;
     f32 selected_float;
