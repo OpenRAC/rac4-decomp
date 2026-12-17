@@ -15981,7 +15981,6 @@ func_01EB2C50	nonmatching/net/func_01EB2C50.c	near	func_01EB2C50	main:net.text:0
 func_01EB3628	nonmatching/net/func_01EB3628.c	near	func_01EB3628	main:net.text:01EB3628:116	99.14
 func_01EB37A8	nonmatching/net/func_01EB37A8.c	near	func_01EB37A8	main:net.text:01EB37A8:144	99.31
 func_01EB5C40	nonmatching/net/func_01EB5C40.c	near	func_01EB5C40	main:net.text:01EB5C40:332	47.29
-func_01EB5EA0	nonmatching/net/func_01EB5EA0.c	near	func_01EB5EA0	main:net.text:01EB5EA0:268	99.63
 func_01EBA498	nonmatching/net/func_01EBA498.c	near	func_01EBA498	main:net.text:01EBA498:312	80.77
 func_01EBA5D0	nonmatching/net/func_01EBA5D0.c	near	func_01EBA5D0	main:net.text:01EBA5D0:176	87.50
 func_01EBC2E8	nonmatching/net/func_01EBC2E8.c	near	func_01EBC2E8	main:net.text:01EBC2E8:364	97.53
@@ -16007,7 +16006,6 @@ func_01ED9C08	nonmatching/net/func_01ED9C08.c	near	func_01ED9C08	main:net.text:0
 func_01EDB108	nonmatching/net/func_01EDB108.c	near	func_01EDB108	main:net.text:01EDB108:144	90.97
 func_01EE5BD0	nonmatching/net/func_01EE5BD0.c	near	func_01EE5BD0	main:net.text:01EE5BD0:288	79.51
 func_01EE73DC	nonmatching/net/func_01EE73DC.c	near	func_01EE73DC	main:net.text:01EE73DC:276	0.00
-func_01EE74F0	nonmatching/net/func_01EE74F0.c	near	func_01EE74F0	main:net.text:01EE74F0:304	99.34
 func_01EEBC70	nonmatching/net/func_01EEBC70.c	near	func_01EEBC70	main:net.text:01EEBC70:192	85.94
 func_01EECD38	nonmatching/net/func_01EECD38.c	near	func_01EECD38	main:net.text:01EECD38:468	0.00
 func_01EF2244	nonmatching/net/func_01EF2244.c	near	func_01EF2244	main:net.text:01EF2244:280	0.00
@@ -16062,7 +16060,6 @@ func_L00_0068AC58	nonmatching/shared/func_L00_0068AC58.c	near	func_L00_0068E420	
 func_L00_006A9338	nonmatching/shared/func_L00_006A9338.c	near	func_L00_006ACB58	level_00:.text:006ACB58:308	0.00
 func_L00_006AA1F0	nonmatching/shared/func_L00_006AA1F0.c	near	func_L00_006ADA10	level_00:.text:006ADA10:272	95.22
 func_L00_006AA5F8	nonmatching/shared/func_L00_006AA5F8.c	near	func_L00_006ADE18	level_00:.text:006ADE18:280	0.00
-func_L00_006EE740	nonmatching/shared/func_L00_006EE740.c	near	func_L00_006F2300	level_00:.text:006F2300:48	93.75
 func_L00_00705188	nonmatching/shared/func_L00_00705188.c	none	-	-	0.00
 func_L00_00707778	nonmatching/l00_multiplayer_menu/func_L00_00707778.c	near	func_L00_0070B538	level_00:.text:0070B538:732	0.00
 func_L00_00707A98	nonmatching/l00_multiplayer_menu/func_L00_00707A98.c	near	func_L00_0070B858	level_00:.text:0070B858:392	0.00
@@ -16265,3 +16262,7 @@ func_L41_003DEA10	src/overlays/l41_battledome_tower/L41_003DEA10.c	differs	-	-	0
 func_L41_0040DCA0	src/overlays/l41_battledome_tower/L41_0040DCA0.c	differs	-	-	0.00
 func_L41_00441068	src/overlays/l41_battledome_tower/L41_00441068.c	differs	-	-	0.00
 func_L41_0044C830	src/overlays/l41_battledome_tower/L41_0044C830.c	differs	-	-	0.00
+func_01EB5EA0	src/net/01EB5EA0.c	differs	-	-	0.00
+func_01EE74F0	src/net/01EE74F0.c	differs	-	-	0.00
+func_01EEF414__pal	src/pal/net/01EEF414.c	match	func_01EEF414	main:net.text:01EEF414:660	100.00
+func_L00_006EE740	src/overlays/shared/L00_006EE740.c	differs	-	-	0.00

@@ -60,3 +60,6 @@ src/net/01F02C18.c
 
 # From the #112 batch 11, audited the same way on 2026-12-17: 33 relocations, 0 mismatches, 0 unresolved.
 src/net/01EF4504.c
+
+# NTSC-U 01EE74F0 uses D_0019B460 from network_setup.h. Verified 7/7 relocations.
+src/net/01EE74F0.c

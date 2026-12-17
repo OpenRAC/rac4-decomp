@@ -1,11 +1,11 @@
-/* Not matching yet: BYTES 1/268 (tools/try_func.py func_01EB5EA0 --diff). Not part of the build. */
-/* cflags: @ee296 -O3 -G0 */
+/* cflags: @ee296 -O2 -G0 */
+/* NTSC-U counterpart of src/pal/net/01EB5EA0.c. */
 #include "common.h"
 
 extern s32 D_00169508;
 extern char D_001B26C0[];
 extern char D_001B2700[];
-extern void func_0011A518(void *, s32, s32);
+extern void *func_0011A518(void *, s32, s32);
 extern s32 func_01E9BF20(void *, void *, void *, s32);
 extern s32 func_01EB4D80(u8 *);
 
@@ -31,10 +31,16 @@ s32 func_01EB5EA0(s32 *arg0, s32 arg1, s32 *arg2) {
         return 0xC350;
     }
     i = 0;
-    while (i < arg1 && i < n) {
-        arg0[i * 2] = func_01EB4D80(buf + i * 16);
-        i++;
-        (*arg2)++;
+    if (arg1 > 0) {
+        if (n > 0) {
+            do {
+                arg0[i * 2] = func_01EB4D80(buf + i * 16);
+                i++;
+                (*arg2)++;
+            } while (i < arg1 && i < n);
+        } else {
+            return 0;
+        }
     }
     return 0;
 }

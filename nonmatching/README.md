@@ -14,14 +14,12 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_003CF4F0`](shared/func_L01_003CF4F0.c) | shared | 144 | BYTES 0/144, exact under the masks; held because tools/audit_relocs.py cannot yet check its callback address (func_L00_005DB6B8's level 01 copy, 0x003CF580) |
 | [`func_00128008`](core/func_00128008.c) | core | 372 | exact only with -fvolatile-global, which makes every global access volatile; CONTRIBUTING.md allows no volatile (left out of #259) |
 | [`func_01ECC1C0`](net/func_01ECC1C0.c) | net | 296 | BYTES 1/296 |
-| [`func_01EB5EA0`](net/func_01EB5EA0.c) | net | 268 | BYTES 1/268 |
 | [`func_0011E858`](core/func_0011E858.c) | core | 240 | BYTES 1/240 |
 | [`func_01EA70F8`](net/func_01EA70F8.c) | net | 208 | BYTES 1/208 |
 | [`func_L00_0053F170`](l00_multiplayer_menu/func_L00_0053F170.c) | l00_multiplayer_menu | 1984 | BYTES 12/1980 |
 | [`func_001492B8`](core/func_001492B8.c) | core | 164 | BYTES 1/164 |
 | [`func_01EA46B0`](net/func_01EA46B0.c) | net | 160 | BYTES 1/160 |
 | [`func_0049D9D8`](game/func_0049D9D8.c) | game | 320 | BYTES 2/316 |
-| [`func_01EE74F0`](net/func_01EE74F0.c) | net | 304 | BYTES 2/304 |
 | [`func_01EB37A8`](net/func_01EB37A8.c) | net | 144 | BYTES 1/144 |
 | [`func_01ECA098`](net/func_01ECA098.c) | net | 136 | BYTES 1/136 |
 | [`func_01EB3628`](net/func_01EB3628.c) | net | 116 | BYTES 1/116 |
@@ -106,7 +104,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_00433540`](shared/func_L01_00433540.c) | shared | 368 | BYTES 22/364 |
 | [`func_004CCDC0`](game/func_004CCDC0.c) | game | 176 | BYTES 11/176 |
 | [`func_01EEDF50`](net/func_01EEDF50.c) | net | 144 | BYTES 9/144 |
-| [`func_L00_006EE740`](shared/func_L00_006EE740.c) | shared | 48 | BYTES 3/48 |
 | [`func_L01_0049A8F0`](shared/func_L01_0049A8F0.c) | shared | 208 | BYTES 13/208 |
 | [`func_001260B0`](core/func_001260B0.c) | core | 188 | BYTES 12/188 |
 | [`func_0015B498`](core/func_0015B498.c) | core | 172 | BYTES 11/172 |
@@ -936,7 +933,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EC7920`](pal/net/func_01EC7920.c) | pal/net | 376 | SIZE ours 384 / disc 376. See the archived bounds and ABI notes. |
 | [`func_01EE8B88`](pal/net/func_01EE8B88.c) | pal/net | 400 | BYTES 38/400 (13 words differ). Review instruction order. |
 | [`func_01EEC268`](pal/net/func_01EEC268.c) | pal/net | 540 | SIZE ours 528 / disc 540. [Follow-up](pal/net/func_01EEC268.md). |
-| [`func_01EEF414`](pal/net/func_01EEF414.c) | pal/net | 660 | BYTES 2/660 (2 words differ). Review register allocation. |
 | [`func_01EF6F04`](pal/net/func_01EF6F04.c) | pal/net | 572 | BYTES 1/572 (1 words differ). Review instruction order. |
 | [`func_01EFA794`](pal/net/func_01EFA794.c) | pal/net | 408 | SIZE ours 396 / disc 408. Each width-check path and the character reload are placed differently before the final trimming call. The cursor starts within the text buffer, and the caller supplies valid row bounds, positive capacity, and storage for the active row range. Positional references: 0/4; unresolved: 0. |
 | [`func_01F0A710`](pal/net/func_01F0A710.c) | pal/net | 352 | BYTES 1/352 (1 words differ). Review instruction order. |

@@ -1,9 +1,4 @@
-/* cflags: @ee296 -O2 -G0 -falign-jumps=1 -mno-split-addresses */
-/* PAL SCES_532.85 near miss. BYTES 2/660 (2 words differ).
- * First differing words at +0x1C4, +0x1C8.
- * Review register allocation.
- * Reproduce with python3 tools/check_func.py --version pal func_01EEF414 nonmatching/pal/net/func_01EEF414.c --diff
- */
+/* cflags: @ee296 -Os -G0 -mno-split-addresses */
 #include "common.h"
 typedef struct {
     u8 pad[0x3A30];
@@ -31,7 +26,7 @@ extern int func_01EED598(void);
 extern u8 D_0019C480[];
 extern void func_01F0C090(u8 *, int);
 extern void *func_01EEE13C(void);
-extern int func_01EF072C();
+extern int func_01EF072C(void *);
 extern int func_01EEF164(void *);
 extern int func_01EE635C(Entry *);
 extern void *func_01F07C34(void);
@@ -44,7 +39,7 @@ extern int func_01F09218(void *);
 extern void func_01EEF358(State *, Entry *);
 extern void func_01F04C74(void *, int);
 extern void func_01EEF3F8(State *, Entry *);
-int func_01EEF414(State *s, int mode) {
+int func_01EEF414__pal(State *s, int mode) {
     struct {
         Entry *e;
         int value;

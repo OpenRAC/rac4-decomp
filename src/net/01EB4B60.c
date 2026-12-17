@@ -26,7 +26,7 @@ extern void func_01EB5A88(void);
 extern void func_01EB5B08(void);
 extern void func_01EB5B88(void);
 extern void func_01EB5BC8(void);
-extern void func_01EB5EA0(void);
+extern s32 func_01EB5EA0(s32 *, s32, s32 *);
 
 /* Fills the entry table at D_1B6700, publishes it and returns it. */
 s32 *func_01EB4B60(void)
