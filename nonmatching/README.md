@@ -66,7 +66,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004AF280`](game/func_004AF280.c) | game | 184 | BYTES 6/184 |
 | [`func_01ECE8F8`](net/func_01ECE8F8.c) | net | 300 | BYTES 10/300 |
 | [`func_004B2520`](game/func_004B2520.c) | game | 240 | BYTES 8/236 |
-| [`func_005165F8`](game/func_005165F8.c) | game | 744 | BYTES 26/744 |
 | [`func_L41_003E3060`](shared/func_L41_003E3060.c) | shared | 432 | BYTES 15/428 |
 | [`func_0012E3F0`](core/func_0012E3F0.c) | core | 112 | BYTES 4/112 |
 | [`func_0051AFD8`](game/func_0051AFD8.c) | game | 336 | BYTES 12/336 |
@@ -186,7 +185,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_0054D320`](shared/func_L01_0054D320.c) | shared | 128 | BYTES 22/128 |
 | [`func_L00_0071BEB8`](l00_multiplayer_menu/func_L00_0071BEB8.c) | l00_multiplayer_menu | 328 | BYTES 59/328 (24 words differ) |
 | [`func_L00_0051C9C8`](l00_multiplayer_menu/func_L00_0051C9C8.c) | l00_multiplayer_menu | 192 | BYTES 35/192 (@ee29, first at retail size; was SIZE 176/192) |
-| [`func_L00_006F7E18`](shared/func_L00_006F7E18.c) | shared | 1440 | BYTES 276/1440 |
 | [`func_01EBA498`](net/func_01EBA498.c) | net | 312 | BYTES 60/312 |
 | [`func_00128310`](core/func_00128310.c) | core | 56 | BYTES 11/56 (@ee29, MMIO SIO poll; excluded by policy) |
 | [`func_0014A150`](core/func_0014A150.c) | core | 132 | BYTES 26/132 |
@@ -269,7 +267,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_00161C70`](core/func_00161C70.c) | core | 128 | not recorded |
 | [`func_00162DC0`](core/func_00162DC0.c) | core | 732 | not recorded |
 | [`func_00163300`](core/func_00163300.c) | core | 108 | not recorded |
-| [`func_00427278`](game/func_00427278.c) | game | 0 | not recorded |
 | [`func_00437CA8`](game/func_00437CA8.c) | game | 0 | not recorded |
 | [`func_004394A8`](game/func_004394A8.c) | game | 0 | not recorded |
 | [`func_004396F0`](game/func_004396F0.c) | game | 0 | not recorded |
@@ -400,7 +397,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_0076D158`](l00_multiplayer_menu/func_L00_0076D158.c) | l00_multiplayer_menu | 120 | SIZE ours 116 / retail 120 |
 | [`func_L00_0076E838`](l00_multiplayer_menu/func_L00_0076E838.c) | l00_multiplayer_menu | 520 | not recorded |
 | [`func_L00_00771528`](l00_multiplayer_menu/func_L00_00771528.c) | l00_multiplayer_menu | 0 | not recorded |
-| [`func_L00_007716D8`](l00_multiplayer_menu/func_L00_007716D8.c) | l00_multiplayer_menu | 0 | not recorded |
 | [`func_L00_00772D80`](l00_multiplayer_menu/func_L00_00772D80.c) | l00_multiplayer_menu | 784 | not recorded |
 | [`func_L00_00774710`](l00_multiplayer_menu/func_L00_00774710.c) | l00_multiplayer_menu | 696 | not recorded |
 | [`func_L00_00777520`](l00_multiplayer_menu/func_L00_00777520.c) | l00_multiplayer_menu | 560 | not recorded |

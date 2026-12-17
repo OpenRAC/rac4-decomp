@@ -57,3 +57,6 @@ src/net/01EE4AA0.c
 src/net/01EFAD0C.c
 src/net/01EFF30C.c
 src/net/01F02C18.c
+
+# From the #112 batch 11, audited the same way on 2026-12-17: 33 relocations, 0 mismatches, 0 unresolved.
+src/net/01EF4504.c

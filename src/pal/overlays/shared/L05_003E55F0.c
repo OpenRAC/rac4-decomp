@@ -6,7 +6,7 @@ extern void func_00474368(u8 *, s32, s32);
 
 // State machine on the object's state: runs between 1 and 4 by the byte at +0xC of its +0xAC
 // block, moving the float at +8 by 0.036 a frame towards 1 or 0 in states 2 and 4.
-void func_L05_003E55F0(u8 *arg0) {
+void func_L05_003E55F0__pal(u8 *arg0) {
     u8 *vars;
 
     if (arg0[0x20] == 0) {

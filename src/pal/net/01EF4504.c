@@ -66,7 +66,7 @@ static inline void resetBounds(f32 *x, f32 *y, f32 *w, f32 *h)
 }
 
 /* Choose a focus target in the requested direction, retrying from the opposite edge. */
-s32 func_01EF4504(void *object, u8 *input, void **listener, s32 settings, s32 page)
+s32 func_01EF4504__pal(void *object, u8 *input, void **listener, s32 settings, s32 page)
 {
     f32 source[2], dest[2];
     Point points[5], current[5];

@@ -19,7 +19,7 @@ typedef union {
 } DoubleWord;
 
 /* Shift the significand in two halves and extend the square root one bit per iteration. */
-double func_00132BA8(double x)
+double func_00132BA8__pal(double x)
 {
     double rounded;
     s32 hi, root, highTrial, sum, exponent, shift;

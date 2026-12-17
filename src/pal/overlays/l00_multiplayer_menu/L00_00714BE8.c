@@ -15,7 +15,7 @@ typedef struct T {
 } T;
 
 // Apply a color to the object's sub-handle based on its mode.
-void func_L00_00714BE8(T *arg0) {
+void func_L00_00714BE8__pal(T *arg0) {
     s32 c;
     s32 a;
     s32 t;
