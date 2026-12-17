@@ -1983,7 +1983,6 @@ func_0046D340	src/game/0046D340.c	match	func_0046D340	main:.text:0046D340:96,fro
 func_0046D3A0	src/game/0046D3A0.c	match	func_0046D3A0	main:.text:0046D3A0:104,frontbin:.text:0046C160:104	100.00
 func_0046D408	src/game/0046D408.c	match	func_0046D408	main:.text:0046D408:32,frontbin:.text:0046C1C8:32	100.00
 func_0046D428	src/game/0046D428.c	match	func_0046D428	main:.text:0046D428:92,frontbin:.text:0046C1E8:92	100.00
-func_0046D5A8	src/game/0046D5A8.c	match	func_0046D5A8	main:.text:0046D5A8:8,frontbin:.text:0046C368:8	100.00
 func_0046D5B8	src/game/0046D5B8.c	match	func_0046D5B8	main:.text:0046D5B8:8,frontbin:.text:0046C378:8	100.00
 func_0046D5C0	src/game/0046D5C0.c	match	func_0046D5C0	main:.text:0046D5C0:64,frontbin:.text:0046C380:64	100.00
 func_0046D668	src/game/0046D668.c	match	func_0046D668	main:.text:0046D668:60,frontbin:.text:0046C428:60	100.00
@@ -2415,7 +2414,6 @@ func_00498D10	src/game/00498D10.c	match	func_00498D10	main:.text:00498D10:8,fron
 func_00498D18	src/game/00498D18.c	match	func_00498D18	main:.text:00498D18:88,frontbin:.text:00497A08:88	100.00
 func_00498D70	src/game/00498D70.c	match	func_00498D70	main:.text:00498D70:12,frontbin:.text:00497A60:12	100.00
 func_00498D80	src/game/00498D80.c	match	func_00498D80	main:.text:00498D80:12,frontbin:.text:00497A70:12	100.00
-func_00498DA8	src/game/00498DA8.c	match	func_00498DA8	main:.text:00498DA8:8,frontbin:.text:00497A98:8	100.00
 func_00498DB0	src/game/00498DB0.c	match	func_00498DB0	main:.text:00498DB0:24,frontbin:.text:00497AA0:24	100.00
 func_00498DC8	src/game/00498DC8.c	match	func_00498DC8	main:.text:00498DC8:12,frontbin:.text:00497AB8:12	100.00
 func_00498DD8	src/game/00498DD8.c	match	func_00498DD8	main:.text:00498DD8:12,frontbin:.text:00497AC8:12	100.00
@@ -4590,7 +4588,6 @@ func_005140F0	src/pal/game/005140F0.c	other	-	-	0.00
 func_005143D0	src/pal/game/005143D0.c	other	-	-	0.00
 func_005146F8	src/pal/game/005146F8.c	other	-	-	0.00
 func_00514A58	src/game/00514A58.c	match	func_00514A58	main:.text:00514A58:48,frontbin:.text:005136E8:48	100.00
-func_00515730	src/game/00515730.c	match	func_00515730	main:.text:00515730:8,frontbin:.text:005143C0:8	100.00
 func_00515780	src/game/00515780.c	match	func_00515780	main:.text:00515780:8,frontbin:.text:00514410:8	100.00
 func_00515790	src/game/00515790.c	match	func_00515790	main:.text:00515790:80,frontbin:.text:00514420:80	100.00
 func_005160D8	src/game/005160D8.c	match	func_005160D8	main:.text:005160D8:100,frontbin:.text:00514D68:100	100.00
