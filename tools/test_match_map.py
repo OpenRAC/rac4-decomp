@@ -419,7 +419,10 @@ class NativeFrontbinTwinTests(unittest.TestCase):
         disc = FakeDisc(finds, names)
         hits, _ = match_map.native_frontbin_twins(native, built, disc, match_map.Extents(()), offsets)
         self.assertEqual(hits, {"func_00108000": (fb, [0x00107D80])})
-        del names[(*fb, 0x00107D80)]               # the copy is not cut yet: no twin, not the other
+        del names[(*fb, 0x00107D80)]               # the copy is not cut yet: the map cuts it
+        hits, _ = match_map.native_frontbin_twins(native, built, disc, match_map.Extents(()), offsets)
+        self.assertEqual(hits, {"func_00108000": (fb, [0x00107D80])})
+        finds[(fb, b"short setter".ljust(20))] = [0x00103000]    # other code there: no twin, not the other
         hits, _ = match_map.native_frontbin_twins(native, built, disc, match_map.Extents(()), offsets)
         self.assertEqual(hits, {})
 

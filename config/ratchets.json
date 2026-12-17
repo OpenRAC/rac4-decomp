@@ -3,5 +3,7 @@
   "hardcoded_addresses": 164,
   "private_paths": 1,
   "shared_us_places": 20,
+  "unlisted_pal_places": 1,
+  "unlisted_us_places": 1,
   "volatile": 201
 }

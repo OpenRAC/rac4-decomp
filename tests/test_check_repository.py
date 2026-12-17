@@ -14,6 +14,8 @@ PAL = "func_00400000__pal\tsrc/pal/game/00400100.c\tmatch\tfunc_00400100\tmain:.
 GOOD = {
     "config/us/map.tsv": US,
     "config/pal/map.tsv": PAL,
+    "config/us/inventory.tsv": "main\t.text\t00400000\t8\tfunction\n",
+    "config/pal/inventory.tsv": "main\t.text\t00400100\t8\tfunction\n",
     "src/game/00400000.c": "extern int D_00200000;\n",
     "src/pal/game/00400100.c": "extern int D_00200080;\n",
 }
@@ -53,6 +55,17 @@ class CheckRepository(unittest.TestCase):
 
     def test_missing_source(self):
         self.assert_error("does not exist", {"config/us/map.tsv": US + US.replace("00400000", "00400010")})
+
+    def test_unlisted_places(self):
+        level = US.replace("main:.text:00400000:8", "level_01:.text:00500000:16")
+        row = "func_00400000\tmain\t{}\tab\t0\t2\t00:00480000,01:00500000\n"
+        for files, n in (({}, 0),
+                         ({"config/us/inventory.tsv": "main\t.text\t00400000\t24\tfunction\n"}, 1),
+                         ({"config/us/inventory.tsv": "main\t.text\t00400010\t8\tfunction\n"}, 1),
+                         ({"config/us/map.tsv": level, "config/us/functions.tsv": row.format(16)}, 0),
+                         ({"config/us/map.tsv": level, "config/us/functions.tsv": row.format(12)}, 1)):
+            _, counts = self.run_check(files=files)
+            self.assertEqual((counts["unlisted_us_places"], counts["unlisted_pal_places"]), (n, 0), files)
 
     def test_disassembly(self):
         # Put together here, so this file does not look like disassembly itself.

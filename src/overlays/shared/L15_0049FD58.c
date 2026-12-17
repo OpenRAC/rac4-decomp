@@ -7,7 +7,7 @@ extern void func_L15_0049FFA0(u8 *);
 extern u32 func_L01_00627A98(void);
 extern s32 func_L01_00627B78(u32, s32, s32, s32);
 extern s32 func_L01_00627AB8(u32, f32);
-extern s32 func_L05_005FE048(u32, OverlayAssetVector *, OverlayAssetVector *);
+extern s32 func_L01_00627B10(u32, OverlayAssetVector *, OverlayAssetVector *);
 typedef struct Obj Obj;
 extern void func_00473A88(Obj *, u8, s32);
 extern void func_L15_004A01A0(u8 *);
@@ -61,7 +61,7 @@ state_two:
         *(u32 *)(state + 0x1A8) = id;
         func_L01_00627B78(id, 1, (s32)(u32)obj, -1);
         func_L01_00627AB8(*(u32 *)(state + 0x1A8), 35.0f);
-        func_L05_005FE048(*(u32 *)(state + 0x1A8), (OverlayAssetVector *)(obj + 0x10),
+        func_L01_00627B10(*(u32 *)(state + 0x1A8), (OverlayAssetVector *)(obj + 0x10),
                          (OverlayAssetVector *)(obj + 0x10));
         *(s32 *)(state + 0x19C) = 0;
     }

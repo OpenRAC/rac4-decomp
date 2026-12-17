@@ -16,7 +16,9 @@ Errors, always:
   config/same_addresses.txt.
 
 Ratchets (config/ratchets.json): counts of what the rules forbid but older files still have. A
-count may go down, but never up.
+count may go down, but never up. unlisted_us_places and unlisted_pal_places count the map's matches
+that the function lists (inventory.tsv, functions.tsv) do not have with that size: the lists were not
+regenerated after a match moved a cut (docs/build/levels.md, "After matching new functions").
 
 The checks search text, they do not parse C. They cannot replace the build or the audits.
 """
@@ -106,6 +108,29 @@ def same_address_files(us_rows, pal_rows, code):
     return found
 
 
+def list_places(inventory, catalogue):
+    """{(program, address): size} of every function in a version's inventory.tsv and functions.tsv."""
+    out = {}
+    for line in inventory.splitlines():
+        if line and not line.startswith("#"):
+            program, _, address, size, *_ = line.split("\t")
+            out[program, address] = size
+    for line in catalogue.splitlines():
+        if line and not line.startswith("#"):
+            _, _, size, _, _, _, places = line.split("\t")[:7]
+            for place in places.split(","):
+                level, address = place.split(":")
+                out["level_" + level, address] = size
+    return out
+
+
+def unlisted(rows, listed):
+    """The map's matched places that the function lists do not have, or have with another size."""
+    places = [p.split(":") for r in rows if r[2] == "match" for p in r[4].split(",")]
+    return sorted({f"{program}:{address}" for program, _, address, size in places
+                   if listed.get((program, address)) != size})
+
+
 def reviewed(text):
     return {line.split("#")[0].strip() for line in text.splitlines()} - {""}
 
@@ -130,7 +155,7 @@ def check(root):
             for name, rx in COUNTED.items():
                 counts[name] += len(rx.findall(code[rel]))
 
-    present, maps = set(files), {}
+    present, maps, stale = set(files), {}, {}
     for version in ("us", "pal"):
         table = f"config/{version}/map.tsv"
         maps[version] = map_rows(texts.get(table, ""))
@@ -138,6 +163,9 @@ def check(root):
             errors.append(f"{table}: missing or empty")
         for source in sorted({r[1] for r in maps[version]} - present):
             errors.append(f"{table}: {source} does not exist")
+        stale[version] = unlisted(maps[version], list_places(
+            texts.get(f"config/{version}/inventory.tsv", ""), texts.get(f"config/{version}/functions.tsv", "")))
+        counts[f"unlisted_{version}_places"] = len(stale[version])
     # Two sources that claim one US function: at most one can be right.
     places = Counter(r[3] for r in maps["us"] if r[2] == "match" and not r[1].startswith("src/pal/"))
     counts["shared_us_places"] = sum(n - 1 for n in places.values())

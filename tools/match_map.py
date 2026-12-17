@@ -570,10 +570,12 @@ def frontbin_copy(offsets, address):
 
 def native_frontbin_twins(native, built, disc, claimed, offsets=()):
     """({name: (key, [frontbin addresses])}, {name: ("text", menu address)}) of the C of
-    src/pal/ that matches in the menu .text: where frontbin's copy of it starts a function of
-    the inventory that no other C proves or overlaps (for resolve(), like the US matches).
+    src/pal/ that matches in the menu .text: where frontbin has a copy of it that no other C
+    proves or overlaps (for resolve(), like the US matches).
     With the pairs' offsets (frontbin_offsets()), only at the copy they predict: the same code
-    elsewhere in frontbin (a short setter, say) is another function."""
+    elsewhere in frontbin (a short setter, say) is another function. The inventory need not
+    start a function there: it takes its cuts from this map, so asking for one would let each
+    --write add only the next function of a row. Without offsets, only where it starts one."""
     hits, info = {}, {}
     for name, row in native.items():
         places = parse_places(row[4]) if row[2] == "match" else []
@@ -582,8 +584,7 @@ def native_frontbin_twins(native, built, disc, claimed, offsets=()):
         code, masks = built[name]
         want = frontbin_copy(offsets, places[0][2])
         found = [a for a in disc.find(FRONTBIN_TEXT, code, masks)
-                 if (want is None or a == want)
-                 and (*FRONTBIN_TEXT, a) in disc.names
+                 if (a == want if want is not None else (*FRONTBIN_TEXT, a) in disc.names)
                  and not claimed.overlaps(FRONTBIN_TEXT, a, len(code), same=True)]
         if found:
             hits[name] = (FRONTBIN_TEXT, found)

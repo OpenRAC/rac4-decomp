@@ -362,4 +362,5 @@ After matching new functions:
 
 When a match moves an inventory cut, update that version's inventory and
 catalogue, then regenerate its map and both reports as shown above before
-committing.
+committing. `tools/check_repository.py` fails when the map has a match that the
+lists do not have with the same size.
