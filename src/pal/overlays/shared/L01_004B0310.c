@@ -36,7 +36,7 @@ extern Moby *D_003660F8[10];
 
 extern s32 func_L01_0058A000(void *);
 extern s32 func_L01_004B0620(s32);
-extern void func_L00_00714A50(void *);
+extern void func_L00_00714A58(void *);
 extern s32 func_00453CE8(s32 *);
 extern void func_004E2EF0(s32 a, s32 b, Moby *m);
 extern s32 func_L01_00589E70(Moby *m);
@@ -81,7 +81,7 @@ void func_L01_004B0310(Moby *m) {
             }
         }
         v->xAC = (f32)v->x74[D_0021DFEC] * 50.0f;
-        func_L00_00714A50(m);
+        func_L00_00714A58(m);
         if (v->x8C[0] == 0) {
             for (k = 0; k < 5; k++) {
                 v->x8C[k] = v->x88;

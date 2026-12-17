@@ -3,7 +3,7 @@
 extern u8 D_00399790[];
 
 extern s32 func_00472E40(s32);
-extern void func_L00_00714A90(u8 *);
+extern void func_L00_00714B78(u8 *);
 extern void func_00484A60(u8 *);
 extern void func_00489328(u8 *, f32, f32, f32, f32);
 extern void func_00489398(u8 *, f32, f32, f32, f32, f32, f32, f32);
@@ -61,7 +61,7 @@ void func_L01_00469BA0(u8 *moby) {
     if (func_00472E40(2)) {
         *(u16 *)(moby + 0x34) |= 0x8000;
     }
-    func_L00_00714A90(moby);
+    func_L00_00714B78(moby);
     func_00484A60(moby);
     func_00489328(moby, 1.0f, 1.0f, 2.0f, 6.0f);
     func_00489398(moby, 0.008f, 0.008f, 0.20000002f, 0.20000002f, 0.080000006f, 0.080000006f, 0.22000001f);

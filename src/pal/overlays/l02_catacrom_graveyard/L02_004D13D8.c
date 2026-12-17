@@ -6,7 +6,7 @@
 
 extern u8 *D_L02_002228AC;
 extern s32 func_L01_0058A000(u8 *);
-extern void func_L00_006EF730(u8 *);
+extern void func_L00_006F9238(u8 *);
 extern void func_00474368(u8 *, s32, s32);
 extern s32 func_00453CE8(s32 *);
 extern s32 func_L01_00589E70(u8 *);
@@ -37,7 +37,7 @@ void func_L02_004D13D8(u8 *moby) {
         if (fresh != 0) {
             moby[0x30] = 0xFF;
             *(s32 *)(vars + 0x70) = (s32)((f32)*(s32 *)(vars + 0x6C) * 50.0f);
-            func_L00_006EF730(moby);
+            func_L00_006F9238(moby);
             moby[0x31] = 0;
             *(u16 *)(moby + 0x34) |= 1;
             for (scan = D_00222894; scan < D_L02_002228AC; scan += 0x100) {

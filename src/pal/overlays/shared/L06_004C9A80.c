@@ -16,7 +16,7 @@ typedef struct {
 
 Moby_4C9A80 *D_002220D8 = 0;
 
-extern void func_L00_006EF730(Moby_4C9A80 *);
+extern void func_L00_006F9238(Moby_4C9A80 *);
 extern void func_00474368(void *object, s32 state, s32 animation);
 
 void func_L06_004C9A80(Moby_4C9A80 *arg0) {
@@ -35,6 +35,6 @@ void func_L06_004C9A80(Moby_4C9A80 *arg0) {
             *p++ = v->f70;
         }
     }
-    func_L00_006EF730(arg0);
+    func_L00_006F9238(arg0);
     func_00474368(arg0, 1, -1);
 }

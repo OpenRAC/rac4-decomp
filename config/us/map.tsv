@@ -16357,3 +16357,6 @@ func_0014D5A0__pal	src/pal/core/0014D5A0.c	other	-	-	0.00
 func_003FE980__pal	src/pal/game/003FE980.c	other	-	-	0.00
 func_00404BE8	src/pal/game/00404BE8.c	other	-	-	0.00
 func_00458000	src/pal/game/00458000.c	other	-	-	0.00
+func_0013A148__pal	src/pal/core/0013A148.c	other	-	-	0.00
+func_004F0A70__pal	src/pal/game/004F0A70.c	other	-	-	0.00
+func_01EAB2A0__pal	src/pal/net/01EAB2A0.c	other	-	-	0.00
