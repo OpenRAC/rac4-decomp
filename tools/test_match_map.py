@@ -375,6 +375,31 @@ class FakeDisc:
 
 
 class NativeFrontbinTwinTests(unittest.TestCase):
+    def test_pal_search_skips_a_tail_inside_a_predicted_menu_copy(self):
+        fb = match_map.FRONTBIN_TEXT
+        native = {FIRST: (FIRST, "src/pal/game/a.c", "match", FIRST, "main:.text:00100000:12", 100.0)}
+        built = {FIRST: (FIRST_CODE, {})}
+        disc = FakeDisc({(fb, FIRST_CODE): [0x300000, 0x300100]},
+                        {(*fb, 0x300000): ("head", 4), (*fb, 0x300004): ("tail", 8)})
+        offsets = [(0x100000, 0x200000)]
+        claimed, searched, twins, _ = match_map.native_extents(native, built, disc, offsets, protect_twins=True)
+        self.assertEqual(twins, {FIRST: (fb, [0x300000])})
+        self.assertTrue(searched.overlaps(fb, 0x300004, 8))
+        self.assertFalse(searched.overlaps(fb, 0x300000, 12))
+        self.assertFalse(searched.overlaps(fb, 0x30000C, 8))
+        self.assertFalse(searched.overlaps(fb, 0x300104, 8))
+        self.assertFalse(claimed.overlaps(fb, 0x300000, 12, same=True))
+
+    def test_no_twin_protection_without_prediction_or_outside_pal(self):
+        fb = match_map.FRONTBIN_TEXT
+        native = {FIRST: (FIRST, "src/pal/game/a.c", "match", FIRST, "main:.text:00100000:12", 100.0)}
+        built = {FIRST: (FIRST_CODE, {})}
+        disc = FakeDisc({(fb, FIRST_CODE): [0x300000]}, {(*fb, 0x300000): ("head", 4)})
+        for offsets, pal in (([], True), ([(0x100000, 0x200000)], False)):
+            _, searched, _, _ = match_map.native_extents(native, built, disc, offsets, protect_twins=pal)
+            self.assertFalse(searched.overlaps(fb, 0x300004, 8))
+            self.assertEqual(searched.overlaps(("main", ".text"), 0x100004, 8), pal)
+
     def test_twins_need_an_inventory_start_outside_other_proven_extents(self):
         fb = match_map.FRONTBIN_TEXT
         native = {

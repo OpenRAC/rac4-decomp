@@ -134,7 +134,67 @@ def frontend_pairs(fb, be):
     return pairs
 
 
-def level_places(number, fb_masked):
+def padded_copies(sec, data, entries, extra, proven, resident):
+    """Recover a pointed-to resident copy following padding at a previous match's end.
+
+    The first masked hit can be a different function with different constants.
+    Short functions are not searched for at all. Require a unique full identity
+    and keep any intervening linker remnant for the ordinary splitter to classify.
+    """
+    candidates = [(a, n) for a, n, kind in entries
+                  if kind == "function" and a % 8 and a in extra and a not in proven
+                  and sec.w[(a - sec.base) // 4] in (0, inv.FILL)]
+    if not candidates:
+        return entries
+    pointers = {x for words in sec.others for x in words
+                if sec.base <= x < sec.base + len(data)}
+    possible = collections.defaultdict(list)
+    for a, n in candidates:
+        if a in pointers:
+            continue
+        for start in range(a + 4, a + n, 8):
+            if start not in pointers:
+                continue
+            k = key(data[start - sec.base:a + n - sec.base], start)
+            if k in resident:
+                possible[k].append((a, start))
+            break
+    if not possible:
+        return entries
+    # Never choose between duplicate occurrences, or split off a called entry.
+    used = {key(data[a - sec.base:a - sec.base + n], a) for a, n, _ in entries}
+    targets = {inv.branch_target(w, sec.base + 4 * i) for i, w in enumerate(sec.w)}
+    cuts = set()
+    for k, locations in possible.items():
+        if k not in used and len(locations) == 1:
+            a, start = locations[0]
+            if a not in targets:
+                cuts.update((a + 4, start))
+    return sec.entries(extra | cuts, proven=proven) if cuts else entries
+
+
+def framed_copies(sec, data, entries, extra, proven, framed):
+    """Keep a verified resident stack frame together across a spurious call target.
+
+    Some data in .text decodes as calls into the middle of a known function.
+    Never supersede a proven level extent, dispatch entry or data pointer.
+    """
+    result = []
+    for a, n, kind in entries:
+        if (result and kind == "function" and a % 8 and a not in proven
+                and a not in extra and a not in sec.vtable and a + n in extra):
+            start, size, prev = result[-1]
+            if (prev == "function" and start + size == a and start % 8 == 0
+                    and start in extra and start not in proven
+                    and key(data[start - sec.base:a + n - sec.base], start) in framed
+                    and not any(a in words for words in sec.others)):
+                result[-1] = (start, size + n, kind)
+                continue
+        result.append((a, n, kind))
+    return result
+
+
+def level_places(number, fb_masked, resident=(), framed=()):
     """[(address, bytes, remnant)] of one level's functions."""
     sec = inv.program_sections(levels.dirname(number), levels.elf_path(number), [".text"])[0]
     base, w = sec.base, sec.w
@@ -147,8 +207,13 @@ def level_places(number, fb_masked):
             i = m.find(fm, i + 1)
         if i >= 0:
             extra |= {base + i, base + i + size}
-    entries = sec.entries(extra, proven=inv.proven_extents("level_%02d" % number).get(".text"))
+    proven = inv.proven_extents("level_%02d" % number).get(".text", {})
+    entries = sec.entries(extra, proven=proven)
     data = struct.pack("<%dI" % len(w), *w)
+    if resident:
+        entries = padded_copies(sec, data, entries, extra, proven, resident)
+    if framed:
+        entries = framed_copies(sec, data, entries, extra, proven, framed)
     return [(a, data[a - base:a - base + n], k == "remnant") for a, n, k in entries]
 
 
@@ -160,8 +225,22 @@ def main(argv=()):
     print("frontbin: %d of its %d .text functions paired with the main image's %d (%d bytes)"
           % (len(pairs), len(fb), len(mt), sum(len(b) for a, b, _ in mt if a in pairs)))
     mt_key = collections.defaultdict(list)
+    resident = set()
+    framed = set()
+    proven = inv.proven_extents("main").get(".text", {}) if levels.V == "pal" else {}
     for a, b, k in mt:
-        mt_key[key(b, a)].append(a)
+        identity = key(b, a)
+        mt_key[identity].append(a)
+        if levels.V == "pal" and k == "function":
+            resident.add(identity)
+            if len(b) >= 32 and proven.get(a) == a + len(b):
+                w = inv.words(b)
+                if (inv.is_frame_opener(w[0]) and w[-2] == inv.JR_RA
+                        and w[-1] == 0x27BD0000 | (-w[0] & 0xFFFF)
+                        and inv.JR_RA not in w[:-2]):
+                    framed.add(identity)
+    resident = {k for k in resident if len(mt_key[k]) == 1}
+    framed &= resident
     fb_key = collections.defaultdict(list)
     paired_fb = set(pairs.values())
     for a, b, k in fb:
@@ -171,7 +250,7 @@ def main(argv=()):
                  for a, b, k in mt if len(b) >= 32 and k != "remnant"]
     found = {}
     for number in inv.distinct_levels():
-        for a, body, remnant in level_places(number, mt_masked):
+        for a, body, remnant in level_places(number, mt_masked, resident, framed):
             e = found.setdefault(key(body, a), {"size": len(body), "remnant": remnant, "places": []})
             e["places"].append((number, a))
         print("level %02d: %d distinct so far" % (number, len(found)), flush=True)

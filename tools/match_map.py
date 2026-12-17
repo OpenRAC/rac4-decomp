@@ -617,6 +617,19 @@ def write_payload(path, payload, expected=None):
             os.unlink(temporary)
 
 
+def native_extents(native, built, disc, offsets, protect_twins):
+    """Reserve PAL menu copies before a search can claim just their return path."""
+    places = [place for row in native.values() if row[2] == "match" for place in parse_places(row[4])]
+    claimed = Extents(places)
+    twins, info = native_frontbin_twins(native, built, disc, claimed, offsets)
+    if protect_twins and offsets:
+        # A predicted, unique copy is as long as its native menu function even
+        # when the previous Frontbin inventory split that function in two.
+        places.extend((*key, hits[0], len(built[name][0]))
+                      for name, (key, hits) in twins.items() if len(hits) == 1)
+    return claimed, Extents(places) if protect_twins else Extents(()), twins, info
+
+
 def write():
     import check_func
     import levels
@@ -637,8 +650,9 @@ def write():
     at = level_places()
     native = {name: native_row(name, f, built, table, shared.get(native_place(name, table, at)[0], ()), at)
               for name, f in src.items() if f.startswith("src/pal/") or (levels.V == "us" and name in new)}
-    claimed = Extents(place for row in native.values() if row[2] == "match" for place in parse_places(row[4]))
-    searched = claimed if levels.V == "pal" else Extents(())
+    import level_catalogue
+    offsets = frontbin_offsets(level_catalogue.read_pairs())
+    claimed, searched, twins, twin_info = native_extents(native, built, pal, offsets, protect_twins=levels.V == "pal")
     hits = {}
     for name, f in src.items():
         if name not in built or name in native:
@@ -679,9 +693,6 @@ def write():
                 fb_hits[name] = (FRONTBIN_TEXT, found)
                 fb_info[name] = ("text", addrs[0])
     # and the C of src/pal/ that matches there, so frontbin's copy keeps its proven extent too
-    import level_catalogue
-    twins, twin_info = native_frontbin_twins(native, built, pal, claimed,
-                                             frontbin_offsets(level_catalogue.read_pairs()))
     fb_hits.update(twins)
     fb_info.update(twin_info)
     fb_hits = resolve(fb_hits, fb_info)
