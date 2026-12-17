@@ -1,9 +1,9 @@
-/* cflags: -fno-schedule-insns */
 #include "common.h"
 
-extern void func_00453C68(void *object, f32 value, s32 mask);
+extern u32 func_00453C68(u32 color, u32 target, f32 blend);
 
-void func_004986E0(void *object)
+/* Blends a colour halfway to white. */
+u32 func_004986E0(u32 color)
 {
-    func_00453C68(object, 0.5f, (s32)0x80FFFFFF);
+    return func_00453C68(color, 0x80FFFFFF, 0.5f);
 }

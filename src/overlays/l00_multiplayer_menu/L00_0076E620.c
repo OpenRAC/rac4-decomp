@@ -1,7 +1,5 @@
-/* cflags: -fno-schedule-insns -fno-schedule-insns2 */
 #include "common.h"
 void func_L00_0076E620(void *arg0) {
-    (*(s32 *)((u8 *)(arg0) + 0x1B00)) = 0;
     (*(s8 *)((u8 *)(arg0) + 0)) = 0;
     (*(s8 *)((u8 *)(arg0) + 1)) = 0;
     (*(s8 *)((u8 *)(arg0) + 2)) = 0;
@@ -19,4 +17,5 @@ void func_L00_0076E620(void *arg0) {
     (*(s8 *)((u8 *)(arg0) + 0x20)) = 0;
     (*(s32 *)((u8 *)(arg0) + 0x428)) = 0;
     (*(s32 *)((u8 *)(arg0) + 0xF94)) = 0;
+    (*(s32 *)((u8 *)(arg0) + 0x1B00)) = 0;
 }

@@ -1,4 +1,3 @@
-/* cflags: -fno-schedule-insns */
 #include "common.h"
 
 typedef struct {
@@ -24,7 +23,6 @@ void func_L01_00571438(void *object, void *arg1, void *arg2, void *arg3)
 
     if (object != NULL && state != NULL) {
         u8 mode = 2;
-        state->f22 = 1;
         state->f00 = arg1;
         state->f08 = arg2;
         state->f0C = arg3;
@@ -35,5 +33,6 @@ void func_L01_00571438(void *object, void *arg1, void *arg2, void *arg3)
         state->f18 = 0;
         state->f1C = 0;
         state->f20 = 0;
+        state->f22 = 1;
     }
 }
