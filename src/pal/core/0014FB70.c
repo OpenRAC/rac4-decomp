@@ -19,7 +19,7 @@ typedef struct PointTable {
 
 /* Add the complex product of the selected and reference points, scaled by the
  * inverse squared length of the reference point, to the base coordinates. */
-void func_0014FB70(PointTable **tabs, s32 n, s32 *idx, Vec2f *out)
+void func_0014FB70__pal(PointTable **tabs, s32 n, s32 *idx, Vec2f *out)
 {
     Vec2f p;
     Vec2f *base;

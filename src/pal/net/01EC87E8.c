@@ -22,7 +22,7 @@ extern s32 func_01EA9828(u8 *buffer, s32 value);
 extern s32 func_01EC6F70(s32 peer, s32 buffer, s32 size, u32 timeout);
 
 /* Emit the capability record for the current session. */
-s32 func_01EC87E8(Session *session)
+s32 func_01EC87E8__pal(Session *session)
 {
     s32 address = 0;
     s32 extended = func_01EC78C8(session->f00);

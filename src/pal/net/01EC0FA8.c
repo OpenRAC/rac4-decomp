@@ -66,7 +66,7 @@ extern s32 func_01EC2558(u16, Item **);
 extern s32 func_01EC0DB8(void *, void *);
 
 /* The caller supplies a payload containing both the token and id. */
-s32 func_01EC0FA8(EntryPool *pool, PoolEntry **out, Packet *packet, NetAddressWords address, s32 value)
+s32 func_01EC0FA8__pal(EntryPool *pool, PoolEntry **out, Packet *packet, NetAddressWords address, s32 value)
 {
     Payload data;
     struct {

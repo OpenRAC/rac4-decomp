@@ -10,7 +10,7 @@ typedef struct {
 struct ScrollDraw { const DrawMethods *ops; };
 
 /* Draw the scrollbars and their active end buttons. */
-void func_01EEC818(ScrollDraw *draw, void *target, f32 x, f32 y, f32 unused, f32 width, f32 height, f32 vButton, f32 vLength, f32 vStart, f32 vVisible, f32 hLength, f32 hButton, f32 hStart, f32 hVisible)
+void func_01EEC818__pal(ScrollDraw *draw, void *target, f32 x, f32 y, f32 unused, f32 width, f32 height, f32 vButton, f32 vLength, f32 vStart, f32 vVisible, f32 hLength, f32 hButton, f32 hStart, f32 hVisible)
 {
     f32 right = x + width + 1.0f;
     f32 bottom, edge;

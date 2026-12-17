@@ -19,7 +19,7 @@ extern s32 func_00410FF0(LargeInteger *, LargeInteger *, LargeInteger *, LargeIn
 extern s32 func_004122D0(LargeInteger *, LargeInteger *, LargeInteger *, s32 *, s32 *, LargeInteger *, LargeInteger *);
 
 /* Compute the common divisor and coefficients using rotating remainders. */
-s32 func_00411D30(LargeInteger *a, LargeInteger *b, LargeInteger *x, LargeInteger *y, LargeInteger *gcd)
+s32 func_00411D30__pal(LargeInteger *a, LargeInteger *b, LargeInteger *x, LargeInteger *y, LargeInteger *gcd)
 {
     LargeInteger r0, r1, prev, product, adjusted;
     s32 prevSign, sign;

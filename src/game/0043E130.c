@@ -1,0 +1,81 @@
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad00[0x30];
+    vu0_q *scratch;
+    s16 timer, index;
+    u8 pad38[0x20];
+    u8 count;
+    u8 pad59[3];
+    u8 done, mode;
+} State;
+
+typedef struct {
+    u8 pad00[0x10];
+    vu0_q position;
+    u8 pad20[0xAC - 0x20];
+    State *state;
+} Object;
+
+extern void func_0047AAE8(Object *);
+extern s32 func_0043FB38(Object *, vu0_q *, s32);
+extern void func_0046C448(Object *, vu0_q *, vu0_q *, s32);
+extern s32 func_0043E328(Object *);
+extern s32 func_00453508(s16 *);
+extern s32 func_0043E908(void *);
+extern s32 func_0043E910(void *);
+extern s32 func_0043E500(Object *);
+extern s32 D_0021DE10;
+
+/* Run the selected update and end the effect outside the world bounds. */
+s32 func_0043E130(Object *object)
+{
+    State *state = object->state;
+    s32 done = 0;
+    vu0_q pos;
+    s32 outside;
+
+    func_0047AAE8(object);
+    switch (state->mode) {
+    case 0:
+    case 2: {
+        vu0_q scratch[32];
+        vu0_q extra;
+        s32 i;
+
+        /* Retail counts down over the 32 slots without writing them. */
+        for (i = 31; i != -1; --i) {
+        }
+        if (!state->mode)
+            state->count = func_0043FB38(object, scratch, 32);
+        else
+            func_0046C448(object, &extra, scratch, state->index);
+        state->scratch = scratch;
+        done = func_0043E328(object);
+        if (D_0021DE10 != 0x256B && D_0021DE10 != 0x256C) {
+            if (state->done || func_00453508(&state->timer))
+                done = 1;
+        }
+        state->scratch = 0;
+        break;
+    }
+    case 4:
+        done = func_0043E908(object);
+        break;
+    case 5:
+        done = func_0043E910(object);
+        break;
+    case 1:
+    case 3:
+        done = func_0043E500(object);
+        if (func_00453508(&state->timer))
+            done = 1;
+        break;
+    }
+    pos = object->position;
+    outside = vec_x(pos) < 2.0f || vec_x(pos) > 1021.0f ||
+              vec_y(pos) < 2.0f || vec_y(pos) > 1021.0f ||
+              vec_z(pos) < 2.0f || vec_z(pos) > 1021.0f;
+    return outside ? 1 : done;
+}

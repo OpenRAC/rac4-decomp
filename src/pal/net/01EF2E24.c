@@ -31,7 +31,7 @@ extern void ** func_01F0BA20(void);
 extern void ** func_01EF6A88(void);
 extern void ** func_01F0BB78(void);
 extern void ** func_01F0C390(void);
-void func_01EF2E24(void)
+void func_01EF2E24__pal(void)
 {
     s32 *registry = (s32 *)func_01EF2CC4();
     func_01EF2D88(registry, (s32)func_01EF2C14());

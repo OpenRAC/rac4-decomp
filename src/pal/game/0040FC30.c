@@ -15,7 +15,7 @@ extern void func_00403440(void *);
 
 /* Swaps x[0]/x[1] and y[0]/y[1], builds a table of n numbers (tab[0] = first, the others allocated)
  * from m, x, y and q, combines them over i = 1..count-1, frees the table and swaps back; returns the error. */
-s32 func_0040FC30(ResidentBigInt *m, s32 n, ResidentBigInt *x, ResidentBigInt *y, ResidentBigInt *z, ResidentBigInt *first, s32 q) {
+s32 func_0040FC30__pal(ResidentBigInt *m, s32 n, ResidentBigInt *x, ResidentBigInt *y, ResidentBigInt *z, ResidentBigInt *first, s32 q) {
     ResidentBigInt t;
     ResidentBigInt u;
     s32 sign;

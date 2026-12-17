@@ -1,7 +1,7 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 
-s32 func_01EA42D8(s32 status)
+s32 func_01EA42D8__pal(s32 status)
 {
     s32 result;
 

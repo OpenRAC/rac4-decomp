@@ -80,7 +80,7 @@ extern s32 func_01EA3B10(u8 *, s32);
 extern s32 func_01EA20C0(s32 *, s32);
 
 /* The session supplies a live group until the completion callback returns. */
-void func_01EA23A8(u8 *context, s32 state, s32 peer, s32 slot, s32 reason)
+void func_01EA23A8__pal(u8 *context, s32 state, s32 peer, s32 slot, s32 reason)
 {
     NetConfiguredAddressValue other, local;
     Ready ready;

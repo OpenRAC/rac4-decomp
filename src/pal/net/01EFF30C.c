@@ -62,7 +62,7 @@ extern s32 func_01EF2624(void *);
 extern s32 func_01EE6B64(s32, char *, void *, s32, s32);
 
 /* Collect the selected names and values before dispatching the current path. */
-void func_01EFF30C(void *registry, s32 destination)
+void func_01EFF30C__pal(void *registry, s32 destination)
 {
     NetworkRegistry *r = registry;
     TextPairList fields, extra;

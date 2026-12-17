@@ -15,7 +15,7 @@ extern s32 func_01F088D0(void *, char *, s32, s32, char *);
 extern char D_0019C480[];
 
 /* Starts the module if it is not ready (returns 0), else calls func_01F088D0 with the lookup result for a, or a itself. */
-s32 func_01EEF178(Type1 *o, char *a, char *b) {
+s32 func_01EEF178__pal(Type1 *o, char *a, char *b) {
     const char *s;
 
     if (a == 0) {

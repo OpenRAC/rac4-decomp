@@ -29,7 +29,7 @@ extern s32 func_00505B70(s32, s32);
 extern void func_L41_0040E218(s32, s32);
 
 /* Builds the player's slot widgets in group 0xA0000 and the 0xA0001 label, then refreshes the four entries. */
-void func_L41_0040EDE0(s32 arg0)
+void func_L41_0040EDE0__pal(s32 arg0)
 {
     s32 saved;
     s32 index;

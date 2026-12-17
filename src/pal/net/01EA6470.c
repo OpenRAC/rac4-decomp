@@ -34,7 +34,7 @@ extern void func_01EABFF8(u32, void *);
 extern void *func_0011A518(void *, s32, u32);
 
 /* Update ownership for the selected entries and notify the group. */
-void func_01EA6470(Group *group, u32 owner, u32 index, u8 *mask, u32 length, u32 base, u16 *owners, u32 count, u32 command)
+void func_01EA6470__pal(Group *group, u32 owner, u32 index, u8 *mask, u32 length, u32 base, u16 *owners, u32 count, u32 command)
 {
     Event event;
     u32 pos, i, bit;

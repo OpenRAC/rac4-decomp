@@ -30,7 +30,7 @@ extern s32 func_01EA92A0(s32, s32, s32, u8 *);
 extern s32 func_01EA93B8(s32, s32, s32, u8 *);
 
 /* Populate the callback table with built-in and optional handlers. */
-void func_01EA5EC8(void)
+void func_01EA5EC8__pal(void)
 {
     func_01EA6280(0, 0, func_01EA5948);
     func_01EA6280(1, 0, func_01EA5AB8);

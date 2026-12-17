@@ -18,7 +18,7 @@ extern s32 D_00221388;
 extern u8 D_003CD4C0[];
 
 /* Draw the link between two valid objects or clear the stale target. */
-void func_00416F88(Type1 *object)
+void func_00416F88__pal(Type1 *object)
 {
     u8 *data = object->fAC;
     Type1 *target;

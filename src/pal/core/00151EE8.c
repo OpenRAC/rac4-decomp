@@ -8,7 +8,7 @@ extern char D_001A3F50[];
 extern char D_001A3F80[];
 
 /* Sends request 8 through the shared buffer at D_0016F95C and copies the reply into arg2. */
-s32 func_00151EE8(s32 arg0, s32 arg1, u8 *arg2, s32 *arg3)
+s32 func_00151EE8__pal(s32 arg0, s32 arg1, u8 *arg2, s32 *arg3)
 {
     Request *p;
     s32 result;

@@ -4,7 +4,7 @@
 extern f32 func_00135878(f32);
 
 /* Apply a symmetric cosine window, generating the weights with a recurrence. */
-void func_0014A230(f32 *values, s32 count, f32 a, f32 b)
+void func_0014A230__pal(f32 *values, s32 count, f32 a, f32 b)
 {
     f32 *first = values;
     f32 *last = &values[count - 1];

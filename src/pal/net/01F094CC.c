@@ -3,7 +3,7 @@
 
 extern u8 *func_01EEE45C(void);
 
-void func_01F094CC(u8 *arg0) {
+void func_01F094CC__pal(u8 *arg0) {
     u8 scratch[0x1C] __attribute__((aligned(16)));
     u8 *ptr1;
 

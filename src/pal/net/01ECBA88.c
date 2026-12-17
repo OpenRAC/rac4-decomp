@@ -2,7 +2,7 @@
 #include "pal/net_transfer_field.h"
 
 /* Compare the two field values using the configured mode and threshold. */
-s32 func_01ECBA88(NetField *field, u8 *a, u8 *b)
+s32 func_01ECBA88__pal(NetField *field, u8 *a, u8 *b)
 {
     if (!field)
         return 0;

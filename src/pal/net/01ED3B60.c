@@ -18,7 +18,7 @@ typedef struct {
 extern void func_01ED3B08(Queue *queue);
 extern void *func_0011A370(void *out, const void *in, u32 count);
 
-void func_01ED3B60(Queue *queue, u32 kind, u32 sequence, const u8 *data, u32 count) {
+void func_01ED3B60__pal(Queue *queue, u32 kind, u32 sequence, const u8 *data, u32 count) {
     u32 slot = sequence & 63;
     s32 delta;
 

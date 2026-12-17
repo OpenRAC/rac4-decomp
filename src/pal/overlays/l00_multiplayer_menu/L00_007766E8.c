@@ -38,7 +38,7 @@ s32 func_L00_00779A28(Ctx *c, s32 a);
 s32 func_L00_00776898(u8 *st);
 s32 func_L00_00776038(u8 *arg0);
 
-s32 func_L00_007766E8(u8 *st, s32 arg1)
+s32 func_L00_007766E8__pal(u8 *st, s32 arg1)
 {
     Req r;
     Ctx *c;

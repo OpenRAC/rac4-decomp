@@ -1,5 +1,5 @@
 #include "common.h"
-s32 func_0014D0E0(f32 x) {
+s32 func_0014D0E0__pal(f32 x) {
     s32 r;
     if (x > 96.0f) {
         r = 261;

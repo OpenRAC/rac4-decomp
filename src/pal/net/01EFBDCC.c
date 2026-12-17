@@ -50,7 +50,7 @@ extern s32 func_0011AB04(char *);
 extern void func_01EFC3A4(Editor *, Draw *, s32);
 
 /* Draw the current slice of text and update the cursor blink. */
-void func_01EFBDCC(Editor *s, const char *text)
+void func_01EFBDCC__pal(Editor *s, const char *text)
 {
     char buffer[128];
     char *line;

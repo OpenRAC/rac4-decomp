@@ -13,7 +13,7 @@ extern s32 func_001492B8(f32 *arg0, s32 arg1, s32 arg2);
 extern void func_00149360(f32 *a0, f32 f12, f32 f13);
 
 /* Builds 92 power bins, scales them by 1/peak, scores the candidates, stores the choice in state and returns it. */
-f32 func_00148F20(const f32 *real, const f32 *imaginary, void *state)
+f32 func_00148F20__pal(const f32 *real, const f32 *imaginary, void *state)
 {
     f32 spectrum[92];
     f32 weights[4];

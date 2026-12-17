@@ -26,7 +26,7 @@ extern void *func_01EF33D4(s8 *arg0, u8 *arg1);
 extern u32 func_01EED8A4__pal(s32, s32, s32);
 
 /* Looks up the entry named by the object; when its query gives nothing, checks a default record, then queries again. */
-s32 func_01F09218(Type1 *a0) {
+s32 func_01F09218__pal(Type1 *a0) {
     Type2 *e;
     if (a0->f8B7C == 0) {
         return 1;

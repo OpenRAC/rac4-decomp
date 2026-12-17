@@ -45,7 +45,7 @@ extern void *func_0011A518(void *, s32, u32);
 extern s32 func_01E9B700(u8 *, u8 *, u8 *);
 
 /* Fills in the address and two bytes of the current entry and releases it, then sends request 0x10 once when the list is empty. */
-s32 func_01E9CC80(s32 a, s32 b, Type1 *p, Pair *out2, Type4 *out)
+s32 func_01E9CC80__pal(s32 a, s32 b, Type1 *p, Pair *out2, Type4 *out)
 {
     Msg_0C m;
     NetTransferList l;

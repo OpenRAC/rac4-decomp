@@ -45,7 +45,7 @@ struct TextBox {
 
 extern char D_0019D6A8[];
 
-void func_01EFC3A4(TextBox *box, Display *display, s32 enabled) {
+void func_01EFC3A4__pal(TextBox *box, Display *display, s32 enabled) {
     if (enabled != 0) {
         f32 x = box->f18 + box->methods->measure(box, box->f2DC, box->f2C0);
         s32 style;

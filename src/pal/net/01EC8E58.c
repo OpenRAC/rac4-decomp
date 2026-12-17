@@ -11,7 +11,7 @@ extern s32 func_01EA0668(u32 size);
 extern void func_0011A518(void *dest, s32 value, s32 size);
 
 /* Allocates and zeros the buffer and resets the associated state field. */
-void func_01EC8E58(void)
+void func_01EC8E58__pal(void)
 {
     NetState *state;
     s32 *buffer = &D_001B6AD0;

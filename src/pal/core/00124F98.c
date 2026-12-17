@@ -83,7 +83,7 @@ extern mchunkptr D_00164220[];
     }
 
 /* Allocate a suitably aligned chunk from the bins or the top chunk. */
-void *func_00124F98(s32 reent_ptr, u32 bytes) {
+void *func_00124F98__pal(s32 reent_ptr, u32 bytes) {
     mchunkptr victim;
     u32 victim_size;
     s32 idx;

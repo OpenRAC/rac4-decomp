@@ -2,7 +2,7 @@
 #include "menu_token.h"
 
 /* Count the tokens up to and including the end of the first element. */
-void func_0040A9D0(u32 *index, const MenuToken *tokens)
+void func_0040A9D0__pal(u32 *index, const MenuToken *tokens)
 {
     s32 depth;
     *index = 0;

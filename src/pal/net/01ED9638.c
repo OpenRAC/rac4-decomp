@@ -8,7 +8,7 @@ extern u8 D_001B79B0[];
 extern s32 func_01ED94F0(u8 *, s32);
 extern void func_0011A518(u8 *, s32, s32);
 
-s32 func_01ED9638(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 *arg8) {
+s32 func_01ED9638__pal(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 *arg8) {
     s32 index;
     u8 *p;
     s32 flags;

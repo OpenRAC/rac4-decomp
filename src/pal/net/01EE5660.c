@@ -28,7 +28,7 @@ extern void func_01EEBEA4__pal(Obj *, s32);
 extern void func_01EED528(s32);
 
 /* Poll the sub-object and pass any completed result back to it. */
-void func_01EE5660(Obj *o)
+void func_01EE5660__pal(Obj *o)
 {
     struct {
         s32 status;

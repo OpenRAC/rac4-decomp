@@ -1,0 +1,21 @@
+/* cflags: -G16 */
+#include "common.h"
+#include "pal/effect_0041B550.h"
+
+extern PalEffectQuad D_002212B0;
+extern s32 D_0021EDD4;
+#define OBJECT_EFFECT_QUAD D_002212B0
+#define OBJECT_EFFECT_MODE D_0021EDD4
+#include "object_effect.h"
+
+extern void func_0042EDD8(void *, s32);
+
+/* Start the effect and switch the object to its next state. */
+void func_0042F638(u8 *moby)
+{
+    if (moby) {
+        startObjectEffect(moby);
+        func_0042EDD8(moby, 1);
+        finishObjectEffect(moby);
+    }
+}

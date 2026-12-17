@@ -17,7 +17,7 @@ typedef union { f32 f; s32 i; } FloatWord;
 extern const f32 D_00193A98;
 
 /* Reduce the mantissa around one and evaluate the even and odd series separately. */
-f32 func_00133508(f32 input)
+f32 func_00133508__pal(f32 input)
 {
     s32 bits, exp, adjust, side, upper;
     f32 f, k, correction, scale, squared, fourth, even, odd, half;

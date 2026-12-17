@@ -48,7 +48,7 @@ extern char D_19D9E8[];
 extern char D_0019D9F0[];
 
 /* Initialize a checkbox from its settings and link it to the parent. */
-void func_01EFDF74(void *object, s32 arg1, s32 arg2, s32 arg3) {
+void func_01EFDF74__pal(void *object, s32 arg1, s32 arg2, s32 arg3) {
     Type1 *arg0 = object;
     char *s;
 

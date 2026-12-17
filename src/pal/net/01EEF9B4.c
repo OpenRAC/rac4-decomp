@@ -16,7 +16,7 @@ extern Obj *D_0016E4B8;
 extern Obj *D_0016E4BC;
 
 /* Destroys the two singleton objects through their deleting virtual at 0x8 and clears them. */
-void func_01EEF9B4(void) {
+void func_01EEF9B4__pal(void) {
     func_01F074FC(func_01F07100());
     if (D_0016E4B8 != 0) {
         func_01EEE13C();

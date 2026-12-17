@@ -51,7 +51,7 @@ typedef struct {
 } TextPanel;
 
 /* Initialize the panel name, dimensions, colors and cursor defaults. */
-void func_01EF9260(TextPanel *panel)
+void func_01EF9260__pal(TextPanel *panel)
 {
     func_01EEDCD0(panel->name, D_0019D2B0__pal, sizeof(panel->name));
     panel->fB8 = 0x3000;

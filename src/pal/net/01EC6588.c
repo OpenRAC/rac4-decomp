@@ -10,7 +10,7 @@ extern s32 func_01EA9850(u8 *arg0, u16 *arg1);
 extern s32 func_01EC5328(s32 *);
 
 /* Strips an optional 16-bit id from a 0x40-byte payload, hands it to the callback and advances the state. */
-s32 func_01EC6588(s32 *arg0, s32 arg1, u8 *arg2, s32 arg3) {
+s32 func_01EC6588__pal(s32 *arg0, s32 arg1, u8 *arg2, s32 arg3) {
     u16 id;
     s32 val;
     s32 ret;

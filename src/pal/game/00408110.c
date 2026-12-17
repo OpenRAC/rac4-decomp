@@ -23,7 +23,7 @@ typedef struct {
 extern s32 func_00408490(Obj *, s32 *, Ops *);
 
 /* Walks a null-terminated list of handlers matching ctx->f4 and kind, returning the first final status. */
-s32 func_00408110(Src *src, Ctx *ctx, s32 kind, Obj *obj, s32 arg, Entry **list, s32 arg2, s32 unused)
+s32 func_00408110__pal(Src *src, Ctx *ctx, s32 kind, Obj *obj, s32 arg, Entry **list, s32 arg2, s32 unused)
 {
     s32 key;
     s32 r;

@@ -14,7 +14,7 @@ typedef struct {
 
 extern PalTransformTable D_00406328 __attribute__((section(".sdata")));
 
-void func_003FBF60(u32 key, s32 *out0, s32 *out1, s32 *out2)
+void func_003FBF60__pal(u32 key, s32 *out0, s32 *out1, s32 *out2)
 {
     PalTransformTable *table;
     u32 zero = 0;

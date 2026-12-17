@@ -62,7 +62,7 @@ extern s32 func_001314C0(double);
 extern void func_01F092E4(u8 *, u8 *, u8 *, s32, s32);
 
 /* Draw the progress boxes, transfer counts, status and percentage. */
-void func_01F08B94(s32 address)
+void func_01F08B94__pal(s32 address)
 {
     Progress *p = (Progress *)address;
     Context context;

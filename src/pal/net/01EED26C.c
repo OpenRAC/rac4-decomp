@@ -2,7 +2,7 @@
 #include "pal/net_draw.h"
 
 // Draws a panel and colors the scrollbar endpoints from the visible range.
-void func_01EED26C(NetDraw *draw, void *target, u32 color, u32 fill, s32 unused, const char *label, f32 x, f32 y, f32 unused_f, f32 w, f32 h, f32 start, f32 visible)
+void func_01EED26C__pal(NetDraw *draw, void *target, u32 color, u32 fill, s32 unused, const char *label, f32 x, f32 y, f32 unused_f, f32 w, f32 h, f32 start, f32 visible)
 {
     f32 right;
     f32 bottom = y + h;

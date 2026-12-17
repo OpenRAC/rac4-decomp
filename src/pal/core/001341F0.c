@@ -90,7 +90,7 @@ pio2_2t =  6.0770999344e-11, /* 0x2e85a308 */
 pio2_3  =  6.0770943833e-11, /* 0x2e85a300 */
 pio2_3t =  6.1232342629e-17; /* 0x248d3132 */
 
-__int32_t func_001341F0(float x, float *y)
+__int32_t func_001341F0__pal(float x, float *y)
 {
         float z,w,t,r,fn;
         float tx[3];

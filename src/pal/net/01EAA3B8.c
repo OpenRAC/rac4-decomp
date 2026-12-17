@@ -13,7 +13,7 @@ extern s32 func_01EAA2A8(s32, Stream *, s16 *);
 extern s32 func_01EAA130(s32, Stream *, char *, s32);
 
 /* Transfer a length-prefixed string and roll back the cursor on failure. */
-s32 func_01EAA3B8(s32 mode, Stream *s, char *text)
+s32 func_01EAA3B8__pal(s32 mode, Stream *s, char *text)
 {
     s16 length;
     char *saved = s->cursor;

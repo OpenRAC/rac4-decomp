@@ -26,7 +26,7 @@ extern s32 func_01E9DD18(void *p);
 
 /* Sends a request for p's id, releases each of p's pending entries, unlinks the node with p's id from the
  * D_00167F6C__pal list (fixing the tail D_00167F70__pal) and releases p. */
-s32 func_01E9C678(void *arg0, void *arg1, Node *p, s32 arg3) {
+s32 func_01E9C678__pal(void *arg0, void *arg1, Node *p, s32 arg3) {
     s32 request[4];
     s32 response[20];
     Node *n = D_00167F6C__pal;

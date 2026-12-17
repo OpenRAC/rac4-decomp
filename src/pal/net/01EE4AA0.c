@@ -22,7 +22,7 @@ extern void (*D_0016AC6C[])(u8 *);
 extern s32 func_01EE4204(Reader *, u8 *, s32);
 
 /* Append text, preserving references into the retained portion of the buffer. */
-s32 func_01EE4AA0(void *context, u8 *text, s32 length, s32 unused)
+s32 func_01EE4AA0__pal(void *context, u8 *text, s32 length, s32 unused)
 {
     Reader *reader = context;
     u8 *start;

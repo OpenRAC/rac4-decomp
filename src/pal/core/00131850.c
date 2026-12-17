@@ -21,7 +21,7 @@ static inline s32 isInfinite(Number *n)
 }
 
 /* Convert a nonnegative float to an unsigned integer, saturating on overflow. */
-u32 func_00131850(f32 value)
+u32 func_00131850__pal(f32 value)
 {
     Number n;
 

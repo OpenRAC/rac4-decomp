@@ -159,7 +159,7 @@ s32 func_L00_0050DB10(const u8 *first, const u8 *second, const u8 *third, s32 *r
     return status;
 }
 
-s32 func_L00_0055A860(void *input, s32 value, s32 *result)
+s32 func_L00_0055A860__pal(void *input, s32 value, s32 *result)
 {
     TableDescriptor descriptor;
     ValueDescriptor data;

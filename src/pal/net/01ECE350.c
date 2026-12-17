@@ -21,7 +21,7 @@ extern void *func_0011A370(void *, const void *, u32);
 extern void func_01EC9BA0(s32, s32, u32);
 
 /* The dispatcher supplies complete field payloads. Validate each field before using its layout. */
-s32 func_01ECE350(s32 a, s32 b, u32 index, Header *h) {
+s32 func_01ECE350__pal(s32 a, s32 b, u32 index, Header *h) {
     u32 i = 0;
     s32 length;
     u8 *p;

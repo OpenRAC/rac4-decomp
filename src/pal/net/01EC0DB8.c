@@ -39,7 +39,7 @@ extern Ops *D_00168220;
 extern void func_01EB6250(s32 *);
 extern void func_01EBFA50(Obj *, Peer *, u16, s32, Hdr *);
 extern s32 func_01EBFB30(Obj *, s32 *, PalNetSpans *, u16, int);
-s32 func_01EC0DB8(Obj *o, Peer *p) {
+s32 func_01EC0DB8__pal(Obj *o, Peer *p) {
     Hdr hdr;
     PalNetSpans list;
     Msg msg;

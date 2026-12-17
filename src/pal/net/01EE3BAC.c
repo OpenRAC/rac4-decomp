@@ -9,7 +9,7 @@ extern const char D_0019AF58[];
 extern char *func_01EE3B50(char *, const char *, u32);
 
 /* Copy plain runs as a block and escape the five XML delimiters. */
-char *func_01EE3BAC(char *out, const char *text, u32 length)
+char *func_01EE3BAC__pal(char *out, const char *text, u32 length)
 {
     u32 i, start = 0;
     for (i = 0; i < length; i++) {

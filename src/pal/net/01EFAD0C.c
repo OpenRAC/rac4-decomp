@@ -7,7 +7,7 @@ extern s32 func_01EFCDF0(s8 *, s32);
 extern s32 func_01EFCE48(char *, s32);
 
 /* fF4 selects an allocated line. The first line starts at zero. */
-void func_01EFAD0C(NetTextContext *p) {
+void func_01EFAD0C__pal(NetTextContext *p) {
     NetTextLine *other;
     s32 delta, end;
     if (p->fF4 > 0) {

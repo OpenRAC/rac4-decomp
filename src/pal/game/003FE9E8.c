@@ -18,7 +18,7 @@ extern void func_00403330(void *, const void *, u32);
 extern void func_00403440(void *buffer);
 
 // Appends {a, b, c} to the list, growing it by 10 entries when full; returns 0x206 if the allocation fails, else 0.
-s32 func_003FE9E8(EntryList *list, s32 a, s32 b, s32 c)
+s32 func_003FE9E8__pal(EntryList *list, s32 a, s32 b, s32 c)
 {
     if (list->capacity < list->count + 1) {
         u32 capacity = list->count + 10;

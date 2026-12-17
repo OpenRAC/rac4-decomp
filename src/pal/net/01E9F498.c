@@ -9,7 +9,7 @@ extern void * func_0011A518(void *,int,u32);
 extern void * func_0011A370(void *,const void *,u32);
 extern s32 func_01EA9850(u8 *,u16 *);
 extern void func_01E9FCF8(Msg *,u8 *);
-int func_01E9F498(int a,int b,int c,u8 *buf){
+int func_01E9F498__pal(int a,int b,int c,u8 *buf){
  u8 data[0x130];
  Msg m;
  struct {u16 type,len;} h;

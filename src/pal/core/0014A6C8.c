@@ -2,7 +2,7 @@
 #include "common.h"
 
 /* Use Levinson-Durbin recursion to compute prediction and reflection coefficients and the residual error. */
-void func_0014A6C8(f32 *r, s32 order, f32 *lpc, f32 *refl, f32 *err)
+void func_0014A6C8__pal(f32 *r, s32 order, f32 *lpc, f32 *refl, f32 *err)
 {
     f32 tmp[20];
     f32 *cur;

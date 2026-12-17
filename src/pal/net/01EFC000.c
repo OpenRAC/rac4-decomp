@@ -51,7 +51,7 @@ extern void func_01F0C090(char *, s32);
 extern s32 func_01EF4188(void *, u8 *, void **, s32, s32);
 
 /* Move the cursor and keep the visible substring within the editor width. */
-void func_01EFC000(Editor *s, u8 key)
+void func_01EFC000__pal(Editor *s, u8 key)
 {
     char *text = s->text;
     s32 length = func_0011AB04(text);

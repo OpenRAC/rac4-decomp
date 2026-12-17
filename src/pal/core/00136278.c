@@ -21,7 +21,7 @@ extern const s32 D_00193F58;
 extern const char D_00193FE0[];
 
 /* Report an out-of-domain argument to the single-precision arcsine. */
-f32 func_00136278(f32 x)
+f32 func_00136278__pal(f32 x)
 {
     f32 result;
     MathException exc;

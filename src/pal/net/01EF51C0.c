@@ -42,7 +42,7 @@ extern s32 D_0021DA34;
 /* Gets the 8-byte id of a name (parsed with func_01EA8C68 unless it starts with a letter, else looked up with
  * func_01F0833C) and stores it at +0x88; when not found, starts a request with func_01EF505C as its callback.
  * Returns arg0 + 0x80, or 0 when arg0 is in an error state or func_01EA7F50 fails. */
-u8 *func_01EF51C0(Type2 *arg0, char *arg1, s32 arg2, s32 *arg3) {
+u8 *func_01EF51C0__pal(Type2 *arg0, char *arg1, s32 arg2, s32 *arg3) {
     U64P id;
     Type3 req;
     U64P addr;

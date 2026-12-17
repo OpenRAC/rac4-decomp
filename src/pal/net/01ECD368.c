@@ -38,7 +38,7 @@ extern void func_01EA06A8(s32 *);
 extern void func_01EC8FB8(s32, s32);
 
 /* Clear the departing peer and update ownership for the affected entries. */
-void func_01ECD368(Group *group, u32 index)
+void func_01ECD368__pal(Group *group, u32 index)
 {
     Change change;
     Event event;

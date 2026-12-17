@@ -51,7 +51,7 @@ extern char D_0019DBD0[];
 extern u8 D_0019DBD8[];
 
 /* Initialize the submit control, apply its display settings and attach it. */
-void func_01EFFAC0(void *object, s32 arg1, s32 arg2, s32 arg3) {
+void func_01EFFAC0__pal(void *object, s32 arg1, s32 arg2, s32 arg3) {
     Type1 *arg0 = object;
     char *name;
 

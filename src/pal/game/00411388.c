@@ -21,7 +21,7 @@ extern s32 func_00411710(Big *, Big *, Big *, Big *);
 extern s32 func_00412C08(s32, Big *);
 
 /* Reduce a modulo b using 64-bit digits. */
-s32 func_00411388(Big *a, Big *b, Big *r)
+s32 func_00411388__pal(Big *a, Big *b, Big *r)
 {
     Big t0;
     Big t1;

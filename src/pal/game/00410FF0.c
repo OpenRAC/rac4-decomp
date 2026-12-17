@@ -14,7 +14,7 @@ extern s32 func_0040F000__pal(s32, ResidentBigInt *);
 extern s32 func_00412C08(s32, ResidentBigInt *);
 
 /* Divides a by b with 64-bit digits: quotient in q, remainder in r. Returns 0 or an error code. */
-s32 func_00410FF0(ResidentBigInt *a, ResidentBigInt *b, ResidentBigInt *q, ResidentBigInt *r)
+s32 func_00410FF0__pal(ResidentBigInt *a, ResidentBigInt *b, ResidentBigInt *q, ResidentBigInt *r)
 {
     ResidentBigInt t0;
     ResidentBigInt t1;

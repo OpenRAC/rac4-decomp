@@ -102,7 +102,7 @@ extern u8 D_0019D458[];
 extern u8 D_0019D468[];
 
 /* Set up text area dimensions, storage, edit options and registration. */
-void func_01EF9350(void *object, s32 source, s32 entries, s32 layout)
+void func_01EF9350__pal(void *object, s32 source, s32 entries, s32 layout)
 {
     TextArea *p = object;
     char *readOnly, *editable, *blink;

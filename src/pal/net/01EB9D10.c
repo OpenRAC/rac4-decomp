@@ -60,7 +60,7 @@ extern s32 func_01EBE248(void *, void *, void **);
 extern s32 func_01EBF148(void *, Request *, PalNetTransportPeer **);
 
 /* Update the selected peer slot and try each of its two addresses. */
-s32 func_01EB9D10(Conn *c, u16 src, u8 *pkt)
+s32 func_01EB9D10__pal(Conn *c, u16 src, u8 *pkt)
 {
     Request req;
     Packet data;

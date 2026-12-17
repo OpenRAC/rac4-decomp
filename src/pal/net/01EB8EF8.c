@@ -12,7 +12,7 @@ extern s32 func_01EB96E0(s32, s32, s32);
 extern s32 func_01EB9700(s32, s32, s32);
 
 /* Picks the handler for the message kind and calls it on the session when it belongs to arg0. */
-void func_01EB8EF8(void *arg0, void *arg1, u32 kind, s32 arg3, void **session)
+void func_01EB8EF8__pal(void *arg0, void *arg1, u32 kind, s32 arg3, void **session)
 {
     Handler fn = NULL;
 

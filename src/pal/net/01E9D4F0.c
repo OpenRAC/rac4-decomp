@@ -8,7 +8,7 @@ extern void * func_0011A518(void*,int,int);
 extern void * func_0011A9EC(char*,char*);
 extern s32 func_0011D5D8(char*,...);
 extern int func_0011AB04(char*),func_01E9B0F0(Desc*,int*),func_01E9B240(int,Key*),func_01E9B788(int,int,char*,int,int),func_01E9B268(int,Key*),func_0011A8A0(char*,char*);
-int func_01E9D4F0(int arg,char *buf)
+int func_01E9D4F0__pal(int arg,char *buf)
 {
  Key key,*a,*b;
  Desc desc;

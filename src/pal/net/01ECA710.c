@@ -75,7 +75,7 @@ extern void *func_0011A370(void *, const void *, u32);
 extern s32 func_01EC97D0(u32 id);
 
 /* Reserve a free group entry, allocate its field buffers, and add it to the group. */
-s32 func_01ECA710(s32 *out, s32 mode, s32 flagA, s32 delay, s32 flag9, s32 value, s32 flagB, const void *src, const char *name, u32 type)
+s32 func_01ECA710__pal(s32 *out, s32 mode, s32 flagA, s32 delay, s32 flag9, s32 value, s32 flagB, const void *src, const char *name, u32 type)
 {
     Entry *entry = NULL;
     Owner *group;

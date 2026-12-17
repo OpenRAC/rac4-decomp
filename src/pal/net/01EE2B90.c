@@ -3,7 +3,7 @@
 #include "pal/network_time.h"
 
 /* Read YYMMDDhhmmss and count seconds from noon. */
-s32 func_01EE2B90(TimeValue *value, const char *text, s32 result)
+s32 func_01EE2B90__pal(TimeValue *value, const char *text, s32 result)
 {
 #include "pal/network_time.inc"
 }

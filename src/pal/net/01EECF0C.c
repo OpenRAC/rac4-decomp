@@ -9,7 +9,7 @@ extern const Text24 D_0019C058;
 extern const char D_0019C070[];
 
 /* Center the unsupported-image message in the fallback panel. */
-void func_01EECF0C(NetDraw *draw, void *target, s32 unused, s32 x, s32 y, s32 w, s32 h)
+void func_01EECF0C__pal(NetDraw *draw, void *target, s32 unused, s32 x, s32 y, s32 w, s32 h)
 {
     f32 left = x;
     f32 top = y;

@@ -6,7 +6,7 @@ s32 func_0040A780(s32 *h, s32 a, s32 b, s32 c, s32 d);
 
 /* Writes a bit string: a header byte holding the number of unused bits of the
    last byte, the whole bytes, then the last byte with its unused bits cleared. */
-s32 func_0040B808(s32 *h, s32 a1, s32 a2, Bits *p)
+s32 func_0040B808__pal(s32 *h, s32 a1, s32 a2, Bits *p)
 {
     u8 unused;
     u8 last;

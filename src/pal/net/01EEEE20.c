@@ -49,7 +49,7 @@ extern void *D_0016E4B0;
 extern char D_0019C480[];
 
 /* Shuts a session down: closes its links and handlers, releases its buffers, then the module pointer */
-void func_01EEEE20(Session *s)
+void func_01EEEE20__pal(Session *s)
 {
     s32 session;
 

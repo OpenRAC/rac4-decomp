@@ -22,7 +22,7 @@ extern void func_01F02AE0(Grid *, s32, s32);
 extern void func_01F0316C(Grid *, s32);
 
 /* Rows use 24-byte cells. The header uses 32-byte cells, with the same enabled field. */
-void func_01F02C18(void *obj, s32 dir) {
+void func_01F02C18__pal(void *obj, s32 dir) {
     Grid *p = obj;
     s32 i, j, col, step = 0;
     switch (dir) {

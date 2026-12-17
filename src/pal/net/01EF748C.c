@@ -62,7 +62,7 @@ extern u8 D_0019D068__pal[];
 extern u8 D_0019D080[];
 
 /* Apply the list settings, populate its entries and attach the control. */
-void func_01EF748C(void *object, s32 arg1, s32 arg2, s32 arg3) {
+void func_01EF748C__pal(void *object, s32 arg1, s32 arg2, s32 arg3) {
     Type1 *arg0 = object;
 
     func_01EF382C(arg0, arg1, arg3);
