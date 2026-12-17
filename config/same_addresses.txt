@@ -1,0 +1,59 @@
+# US sources that rightly name the same data addresses as their PAL twin (tools/check_repository.py).
+# Add a file only when tools/audit_relocs.py resolves all its relocations on the US disc with 0 mismatches.
+# The first 38 were on main before the check. Audited on 2026-12-17 with audit_relocs.py's checker at their
+# places in config/us/map.tsv: 295 relocations, 0 mismatches, 0 unresolved.
+src/core/0014B938.c
+src/core/0014BBE0.c
+src/core/0014BCC8.c
+src/core/0014BE70.c
+src/core/00152618.c
+src/core/00154390.c
+src/core/001545D8.c
+src/core/00154C00.c
+src/core/00154DE0.c
+src/core/00154F70.c
+src/game/003FBDD8.c
+src/game/00405B48.c
+src/net/01EA2750.c
+src/net/01EA5278.c
+src/net/01EA8CA0.c
+src/net/01EAB6A8.c
+src/net/01EABC10.c
+src/net/01EB5540.c
+src/net/01EB5B88.c
+src/net/01ECAA58.c
+src/net/01ECCE40.c
+src/net/01ECD868.c
+src/net/01ECDF68.c
+src/net/01ECEA28.c
+src/net/01ECEB10.c
+src/net/01ECFE78.c
+src/net/01ED8790.c
+src/net/01EDFB28.c
+src/net/01EE1550.c
+src/net/01EE7098.c
+src/net/01EE7260.c
+src/net/01EF5938.c
+src/net/01EF9D10.c
+src/net/01EFA118.c
+src/net/01EFAFCC.c
+src/net/01F01120.c
+src/net/01F01DD0.c
+src/net/01F03950.c
+# From #283, audited the same way on 2026-12-17: 0 mismatches, 0 unresolved.
+src/core/00124F98.c
+src/core/00125B30.c
+src/game/003F92E0.c
+src/game/003FBF60.c
+src/net/01EA23A8.c
+src/net/01EA5EC8.c
+src/net/01EA6470.c
+src/net/01EBF9D0.c
+src/net/01EC0FA8.c
+src/net/01ECA710.c
+src/net/01ECD368.c
+src/net/01ECE350.c
+src/net/01EE4AA0.c
+src/net/01EFAD0C.c
+src/net/01EFF30C.c
+src/net/01F02C18.c

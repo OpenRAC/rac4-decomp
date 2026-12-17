@@ -2,7 +2,7 @@
 # The jobs of Crow CI (.crow/*.yaml), one per workflow:
 #
 #   .crow/scripts/ci.sh checks     tool tests, build scripts parse, tools compile
-#   .crow/scripts/ci.sh progress   the committed progress reports are current and valid
+#   .crow/scripts/ci.sh progress   the repository's rules, and the committed progress reports are current and valid
 #   .crow/scripts/ci.sh publish    progress, then the reports go to the progress branch
 #   .crow/scripts/ci.sh build      the game built from the agent's discs (none: nothing to do)
 #
@@ -66,6 +66,8 @@ stage_reports() {
 # maps and the reports again.
 job_progress() {
     local version
+    say "Repository rules"
+    python3 tools/check_repository.py
     say "The committed reports are current"
     for version in "${versions[@]}"; do
         quiet "progress-$version" python3 tools/progress.py --version "$version" --check

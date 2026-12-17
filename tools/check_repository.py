@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""
+The repository's strict checks, as in rac1-decomp. They need no disc and no build.
+
+  python3 tools/check_repository.py             # every check (CI runs this on each pull request)
+  python3 tools/check_repository.py --update    # save lower counts (config/ratchets.json)
+
+Errors, always:
+- retail or build data: disc and binary file types, NUL bytes, disassembly with instruction bytes;
+- a file at the top level, or of a type in src/, include/ or nonmatching/, that does not belong there;
+- a register pin or an empty asm barrier in src/ or include/ (CONTRIBUTING.md, "Build fidelity");
+- a map row whose source file does not exist;
+- a US file that names exactly the data addresses of its PAL twin. Most data moved between the
+  versions and the byte check masks addresses, so this is how a PAL copy passes as a US match.
+  Where tools/audit_relocs.py proves that the addresses are right on the US disc, list the file in
+  config/same_addresses.txt.
+
+Ratchets (config/ratchets.json): counts of what the rules forbid but older files still have. A
+count may go down, but never up.
+
+The checks search text, they do not parse C. They cannot replace the build or the audits.
+"""
+import json
+import re
+import subprocess
+import sys
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RATCHETS = "config/ratchets.json"
+SAME_ADDRESSES = "config/same_addresses.txt"
+
+BANNED = {".iso", ".elf", ".bin", ".o", ".a", ".irx", ".vag", ".wad", ".img", ".7z", ".zip", ".pss", ".s"}
+IMAGES = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".svg", ".webp"}
+# spimdisasm's and splat's lines: /* [file offset] [address] instruction bytes */ mnemonic
+DISASSEMBLY = re.compile(r"/\*\s*(?:[0-9A-Fa-f]+\s+){1,2}[0-9A-Fa-f]{8}\s*\*/\s+[a-z]")
+
+TOP_DIRS = {".claude", ".crow", "config", "docs", "include", "nonmatching", "progress", "research", "src", "tests",
+            "tools"}
+TOP_FILES = {".dockerignore", ".gitattributes", ".gitignore", ".recomp.json", "AGENTS.md", "CONTRIBUTING.md",
+             "LEGAL.md", "LICENSE", "README.md", "THIRD_PARTY_NOTICES.md", "diff_settings.py", "pixi.lock",
+             "pixi.toml", "requirements.txt"}
+SOURCE_TYPES = {"src": {".c", ".h", ".inc"}, "include": {".h", ".inc"},
+                "nonmatching": {".c", ".h", ".inc", ".json", ".md"}}
+
+COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
+DATA_NAME = re.compile(r"\bD_(?:L\d\d_)?[0-9A-F]{6,8}\b")
+STEERING = {
+    "register pin": re.compile(r"\bregister\b[^;{}]*?\b(?:__asm__|__asm|asm)\b"),
+    "empty asm barrier": re.compile(r"\b(?:__asm__|__asm|asm)\b\s*(?:__volatile__|volatile)?\s*\(\s*\"\s*\""),
+}
+COUNTED = {
+    "volatile": re.compile(r"\bvolatile\b"),
+    "address_aliases": re.compile(r"^[ \t]*#[ \t]*define[ \t]+(?:D|func)_(?:L\d\d_)?[0-9A-F]{6,8}", re.M),
+    "hardcoded_addresses": re.compile(r"\*\s*\)\s*\(?\s*0x[0-9A-Fa-f]{5,8}\b"),
+}
+PRIVATE_PATH = re.compile(r"\b[A-Za-z]:[\\/]+Users[\\/]+\w+|/home/\w+/|/Users/\w+/")
+
+
+def tracked(root):
+    """Untracked files count too, so a check before `git add` agrees with CI."""
+    out = subprocess.run(["git", "ls-files", "-coz", "--exclude-standard"], cwd=root, capture_output=True, check=True)
+    return sorted({p for p in out.stdout.decode().split("\0") if p and (root / p).is_file()})
+
+
+def misplaced(rel):
+    path = Path(rel)
+    if len(path.parts) == 1:
+        return None if rel in TOP_FILES else "does not belong at the top level"
+    top = path.parts[0]
+    if top not in TOP_DIRS:
+        return f"unknown top-level folder {top}/"
+    if top in SOURCE_TYPES and path.name != "README.md" and path.suffix not in SOURCE_TYPES[top]:
+        return f"not a source file, so not in {top}/"
+    return None
+
+
+def retail(rel, data, text):
+    suffix = Path(rel).suffix.lower()
+    if suffix in BANNED:
+        return "banned file type"
+    if suffix not in IMAGES and b"\0" in data:
+        return "holds NUL bytes"
+    if DISASSEMBLY.search(text):
+        return "holds disassembly with retail's instruction bytes"
+    return None
+
+
+def map_rows(text):
+    rows = (line.split("\t") for line in text.splitlines() if line and not line.startswith("#"))
+    return [r for r in rows if len(r) >= 5]
+
+
+def same_address_files(us_rows, pal_rows, code):
+    """US sources that match, name data, and name exactly the data their own PAL source names."""
+    pal = {r[0]: r[1] for r in pal_rows if r[1].startswith("src/pal/")}
+    found = set()
+    for name, source, status, *_ in us_rows:
+        if status != "match" or source.startswith("src/pal/"):
+            continue
+        names = set(DATA_NAME.findall(code.get(source, "")))
+        twins = {pal[n] for n in (name, name + "__pal") if n in pal}
+        if names and any(names == set(DATA_NAME.findall(code.get(t, ""))) for t in twins):
+            found.add(source)
+    return found
+
+
+def reviewed(text):
+    return {line.split("#")[0].strip() for line in text.splitlines()} - {""}
+
+
+def check(root):
+    """(errors, counts) of the checkout at root."""
+    errors, counts, code, texts = [], Counter(dict.fromkeys(COUNTED, 0)), {}, {}
+    files = tracked(root)
+    counts["private_paths"] = 0
+    for rel in files:
+        data = (root / rel).read_bytes()
+        text = data.decode(errors="replace")
+        if rel.startswith("config/"):
+            texts[rel] = text
+        for why in (misplaced(rel), retail(rel, data, text)):
+            if why:
+                errors.append(f"{rel}: {why}")
+        counts["private_paths"] += len(PRIVATE_PATH.findall(text))
+        if rel.startswith(("src/", "include/")):
+            code[rel] = COMMENT.sub(" ", text)
+            errors += [f"{rel}: {name}" for name, rx in STEERING.items() if rx.search(code[rel])]
+            for name, rx in COUNTED.items():
+                counts[name] += len(rx.findall(code[rel]))
+
+    present, maps = set(files), {}
+    for version in ("us", "pal"):
+        table = f"config/{version}/map.tsv"
+        maps[version] = map_rows(texts.get(table, ""))
+        if not maps[version]:
+            errors.append(f"{table}: missing or empty")
+        for source in sorted({r[1] for r in maps[version]} - present):
+            errors.append(f"{table}: {source} does not exist")
+    # Two sources that claim one US function: at most one can be right.
+    places = Counter(r[3] for r in maps["us"] if r[2] == "match" and not r[1].startswith("src/pal/"))
+    counts["shared_us_places"] = sum(n - 1 for n in places.values())
+
+    same = same_address_files(maps["us"], maps["pal"], code)
+    allowed = reviewed(texts.get(SAME_ADDRESSES, ""))
+    errors += [f"{f}: names the same data addresses as its PAL twin ({SAME_ADDRESSES})" for f in sorted(same - allowed)]
+    errors += [f"{SAME_ADDRESSES}: {f} no longer needs its line" for f in sorted(allowed - same)]
+    return errors, dict(counts)
+
+
+def ratchet_errors(counts, saved):
+    return [f"{name}: {saved.get(name, 'not saved')} -> {n}, and it may not go up"
+            for name, n in sorted(counts.items()) if name not in saved or n > saved[name]]
+
+
+def main(argv):
+    if argv not in ([], ["--update"]):
+        print(__doc__)
+        return 2
+    path = ROOT / RATCHETS
+    saved = json.loads(path.read_text()) if path.exists() else {}
+    errors, counts = check(ROOT)
+    up = ratchet_errors(counts, saved)
+    if argv:
+        if saved and up:
+            print("\n".join(up))
+            print("*** not saved: a count went up")
+            return 1
+        path.write_text(json.dumps(counts, indent=2, sort_keys=True) + "\n", newline="\n")
+        print(f"saved {len(counts)} counts")
+        return 0
+    errors += up
+    for e in errors:
+        print(e)
+    if errors:
+        print(f"*** {len(errors)} problem(s)")
+        return 1
+    lower = sum(n < saved[name] for name, n in counts.items())
+    print("repository checks OK" + (f"; {lower} count(s) lower: run --update" if lower else ""))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

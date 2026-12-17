@@ -1,4 +1,4 @@
-# The progress reports are current, agree and pass objdiff. No game build.
+# The repository's rules hold; the progress reports are current, agree and pass objdiff. No game build.
 # .crow/scripts/ci.sh progress.
 # A plain Ubuntu container per run; every tool comes from pixi (.crow/README.md).
 labels:

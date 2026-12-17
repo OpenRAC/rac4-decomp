@@ -118,14 +118,14 @@ to check a match against. Every name in `src/` is your own work
 - Commits cluster related matches (a family of twins, one file, one level), 10 or more functions
   each where possible; a tool change is its own commit. Prioritise clusters of 10+ when choosing
   what to match.
-- Run the build, the audit and `tools/progress.py --check` (and `--version pal --check`) before
+- Run `python3 tools/check_repository.py`, the build, both audits and `tools/progress.py --check` (and `--version pal --check`) before
   pushing.
 - Commit messages: a short summary line, then an optional body. Add
   `Co-Authored-By:` for anyone (or any tool) who helped, and nothing else
   tool-specific: no session links.
 - Never commit retail data: `asm/`, `assets/`, `baserom/`, `build/`, `venv/`,
   `toolchain/` and `private/` are ignored by git.
-- CI (Crow, `.crow/`) checks both reports (`progress/report.json` for SCUS_974.65,
+- CI (Crow, `.crow/`) runs `tools/check_repository.py` and checks both reports (`progress/report.json` for SCUS_974.65,
   `progress/pal/report.json` for SCES_532.85) and puts them on the `progress` branch for
   [ByteMatch](https://bytematch.dev/OpenRAC/rac4-decomp).
   It cannot build the game, so the report is generated on your machine.

@@ -9,7 +9,7 @@ repositories (rac1-decomp to rac4-decomp) use the same workflows, scripts and pr
 | Workflow | Runs on | What it does |
 |---|---|---|
 | `checks` | `queue/main`, by hand | Tool tests, the build scripts parse, the tools compile |
-| `progress` | pull requests, `queue/main`, by hand | The committed progress reports are current and pass objdiff |
+| `progress` | pull requests, `queue/main`, by hand | The repository's rules hold (`tools/check_repository.py`), the committed progress reports are current and pass objdiff |
 | `build` | `queue/main`, by hand | The game built from the agent's discs matches them, and so do the reports |
 | `publish` | push to `main` | `progress`, then the reports go to the `progress` branch |
 

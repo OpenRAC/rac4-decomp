@@ -62,6 +62,21 @@ contributor and every agent follows these rules:
 - Every commit still leaves the build and the checks green. The description lists the functions,
   grouped by commit.
 
+## Strict checks
+
+`python3 tools/check_repository.py` must pass before every push; CI runs it on each pull request.
+It needs no disc. It rejects retail data, stray files, register pins, empty asm barriers, map rows
+without a source, and US files that copy their PAL twin's data addresses.
+
+- **Counts never go up.** `config/ratchets.json` holds the old rule breaks that are left. Fix the
+  new one instead of raising a count. When a count drops, run the tool with `--update`.
+- **US files use US addresses.** The byte check masks addresses, so `EXACT` does not prove them.
+  Run `tools/audit_relocs.py`. Add a file to `config/same_addresses.txt` only when the audit
+  resolves all its relocations on the US disc with 0 mismatches.
+- **Never commit generated reports or maps without their sources.**
+- A red pull request is not merged. Reviewers follow
+  [`docs/contributing/reviewing.md`](docs/contributing/reviewing.md).
+
 ## Matching workflow
 
 - Use `config/functions.tsv` and `config/overlay_functions.tsv` to choose
