@@ -10,24 +10,18 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_00461740`](game/func_00461740.c) | game | 0 | BYTES 0/588, exact only with inline asm (plzcw), which matched C may not use |
 | [`func_00461EA0`](game/func_00461EA0.c) | game | 0 | BYTES 0/476, exact only with inline asm (plzcw), which matched C may not use |
 | [`func_004F7420`](game/func_004F7420.c) | game | 928 | BYTES 0/924, exact only with inline asm (plzcw), which matched C may not use |
-| [`func_01F04538`](net/func_01F04538.c) | net | 176 | BYTES 0/176, masked exact held for terminated writable input and complete paired-delimiter proof; the caller-supplied extent is ignored. |
-| [`func_L01_003CF4F0`](shared/func_L01_003CF4F0.c) | shared | 144 | BYTES 0/144, exact under the masks; held because tools/audit_relocs.py cannot yet check its callback address (func_L00_005DB6B8's level 01 copy, 0x003CF580) |
-| [`func_00128008`](core/func_00128008.c) | core | 372 | exact only with -fvolatile-global, which makes every global access volatile; CONTRIBUTING.md allows no volatile (left out of #259) |
+| [`func_01F04538`](net/func_01F04538.c) | net | 176 | BYTES 0/176; masked exact held for input-domain proof |
 | [`func_01ECC1C0`](net/func_01ECC1C0.c) | net | 296 | BYTES 1/296 |
 | [`func_0011E858`](core/func_0011E858.c) | core | 240 | BYTES 1/240 |
 | [`func_01EA70F8`](net/func_01EA70F8.c) | net | 208 | BYTES 1/208 |
-| [`func_L00_0053F170`](l00_multiplayer_menu/func_L00_0053F170.c) | l00_multiplayer_menu | 1984 | BYTES 12/1980 |
 | [`func_001492B8`](core/func_001492B8.c) | core | 164 | BYTES 1/164 |
 | [`func_01EA46B0`](net/func_01EA46B0.c) | net | 160 | BYTES 1/160 |
 | [`func_0049D9D8`](game/func_0049D9D8.c) | game | 320 | BYTES 2/316 |
 | [`func_01EB37A8`](net/func_01EB37A8.c) | net | 144 | BYTES 1/144 |
 | [`func_01ECA098`](net/func_01ECA098.c) | net | 136 | BYTES 1/136 |
 | [`func_01EB3628`](net/func_01EB3628.c) | net | 116 | BYTES 1/116 |
-| [`func_L00_0053F930`](l00_multiplayer_menu/func_L00_0053F930.c) | l00_multiplayer_menu | 2004 | BYTES 18/2004 |
 | [`func_L00_0076F770`](l00_multiplayer_menu/func_L00_0076F770.c) | l00_multiplayer_menu | 208 | BYTES 2/204 |
-| [`func_004B8928`](game/func_004B8928.c) | game | 184 | BYTES 2/184 |
 | [`func_004BA620`](game/func_004BA620.c) | game | 184 | BYTES 2/184 |
-| [`func_L00_0053BFF8`](l00_multiplayer_menu/func_L00_0053BFF8.c) | l00_multiplayer_menu | 616 | BYTES 7/616 |
 | [`func_00147C30`](core/func_00147C30.c) | core | 164 | BYTES 2/164 |
 | [`func_004A68D8`](game/func_004A68D8.c) | game | 464 | BYTES 6/464 |
 | [`func_L00_00715B30`](l00_multiplayer_menu/func_L00_00715B30.c) | l00_multiplayer_menu | 1160 | BYTES 15/1160 |
@@ -39,15 +33,12 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004F9680`](game/func_004F9680.c) | game | 232 | BYTES 4/228 |
 | [`func_01ED9820`](net/func_01ED9820.c) | net | 316 | BYTES 6/316 |
 | [`func_L01_006ACC90`](shared/func_L01_006ACC90.c) | shared | 400 | BYTES 8/400 |
-| [`func_L00_00515E08`](l00_multiplayer_menu/func_L00_00515E08.c) | l00_multiplayer_menu | 376 | BYTES 8/376 |
 | [`func_0015E098`](core/func_0015E098.c) | core | 92 | BYTES 2/92 |
 | [`func_004B5138`](game/func_004B5138.c) | game | 280 | BYTES 6/276 |
 | [`func_004F6AF0`](game/func_004F6AF0.c) | game | 536 | BYTES 12/536 |
-| [`func_L00_0053C490`](l00_multiplayer_menu/func_L00_0053C490.c) | l00_multiplayer_menu | 712 | BYTES 16/712 |
 | [`func_004C6DD0`](game/func_004C6DD0.c) | game | 752 | BYTES 17/752 |
 | [`func_004AB220`](game/func_004AB220.c) | game | 488 | BYTES 11/484 |
 | [`func_01F0BCC8`](net/func_01F0BCC8.c) | net | 260 | BYTES 6/260 |
-| [`func_L00_0053A138`](l00_multiplayer_menu/func_L00_0053A138.c) | l00_multiplayer_menu | 736 | BYTES 17/736 |
 | [`func_005133C8`](game/func_005133C8.c) | game | 416 | BYTES 10/412 |
 | [`func_004ED688`](game/func_004ED688.c) | game | 288 | BYTES 7/288 |
 | [`func_01EBC2E8`](net/func_01EBC2E8.c) | net | 364 | BYTES 9/364 |
@@ -61,7 +52,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_003CEBA0`](shared/func_L01_003CEBA0.c) | shared | 200 | BYTES 6/200 |
 | [`func_0048A7C8`](game/func_0048A7C8.c) | game | 232 | BYTES 7/232 |
 | [`func_004B2AD8`](game/func_004B2AD8.c) | game | 256 | BYTES 8/252 |
-| [`func_004AF280`](game/func_004AF280.c) | game | 184 | BYTES 6/184 |
 | [`func_01ECE8F8`](net/func_01ECE8F8.c) | net | 300 | BYTES 10/300 |
 | [`func_004B2520`](game/func_004B2520.c) | game | 240 | BYTES 8/236 |
 | [`func_L41_003E3060`](shared/func_L41_003E3060.c) | shared | 432 | BYTES 15/428 |
@@ -69,12 +59,11 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_0051AFD8`](game/func_0051AFD8.c) | game | 336 | BYTES 12/336 |
 | [`func_00522118`](game/func_00522118.c) | game | 616 | BYTES 22/616 |
 | [`func_004D4E80`](game/func_004D4E80.c) | game | 832 | BYTES 30/828 |
-| [`func_L00_0072EC88`](l00_multiplayer_menu/func_L00_0072EC88.c) | l00_multiplayer_menu | 312 | BYTES 12/308 |
 | [`func_L01_00432D58`](shared/func_L01_00432D58.c) | shared | 528 | BYTES 21/524 |
 | [`func_0013B368`](core/func_0013B368.c) | core | 244 | BYTES 10/244 |
 | [`func_0013C2E8`](core/func_0013C2E8.c) | core | 292 | BYTES 12/292 |
 | [`func_01ED1C78`](net/func_01ED1C78.c) | net | 284 | BYTES 12/284 |
-| [`func_01F05F30`](net/func_01F05F30.c) | net | 188 | BYTES 8/188. Canonical allocator and full table extent; index/address register tie remains. |
+| [`func_01F05F30`](net/func_01F05F30.c) | net | 188 | BYTES 8/188 |
 | [`func_L00_00596268`](shared/func_L00_00596268.c) | shared | 144 | BYTES 6/140 |
 | [`func_01EA3348`](net/func_01EA3348.c) | net | 116 | BYTES 5/116 |
 | [`func_L10_004D43E0`](shared/func_L10_004D43E0.c) | shared | 184 | BYTES 8/184 |
@@ -115,7 +104,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_0011C568`](core/func_0011C568.c) | core | 116 | BYTES 8/116 |
 | [`func_004F6750`](game/func_004F6750.c) | game | 496 | BYTES 35/496 |
 | [`func_L41_0043A718`](shared/func_L41_0043A718.c) | shared | 320 | BYTES 23/320 |
-| [`func_L00_0071C498`](l00_multiplayer_menu/func_L00_0071C498.c) | l00_multiplayer_menu | 472 | BYTES 34/472 |
 | [`func_L00_0051F4B0`](l00_multiplayer_menu/func_L00_0051F4B0.c) | l00_multiplayer_menu | 148 | BYTES 11/148 |
 | [`func_L01_00428860`](shared/func_L01_00428860.c) | shared | 400 | BYTES 30/400 |
 | [`func_00526090`](game/func_00526090.c) | game | 848 | BYTES 64/848 |
@@ -144,9 +132,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_00491AC0`](game/func_00491AC0.c) | game | 192 | BYTES 20/192 |
 | [`func_01EF4E64`](net/func_01EF4E64.c) | net | 76 | BYTES 8/76 |
 | [`func_01EFA2C8`](net/func_01EFA2C8.c) | net | 160 | BYTES 17/160 |
-| [`func_00406D60`](game/func_00406D60.c) | game | 536 | BYTES 57/536 |
 | [`func_0011C798`](core/func_0011C798.c) | core | 168 | BYTES 18/168 |
-| [`func_00147D88`](core/func_00147D88.c) | core | 84 | BYTES 9/84 |
 | [`func_004C34D8`](game/func_004C34D8.c) | game | 712 | BYTES 77/712 |
 | [`func_0012E918`](core/func_0012E918.c) | core | 92 | BYTES 10/92 |
 | [`func_004CB0F0`](game/func_004CB0F0.c) | game | 88 | BYTES 10/88 |
@@ -186,7 +172,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_00128310`](core/func_00128310.c) | core | 56 | BYTES 11/56 (@ee29, MMIO SIO poll; excluded by policy) |
 | [`func_0014A150`](core/func_0014A150.c) | core | 132 | BYTES 26/132 |
 | [`func_0048EC08`](game/func_0048EC08.c) | game | 80 | BYTES 15/76; mask-before-store folds to the wrong slots |
-| [`func_L00_00516FC0`](l00_multiplayer_menu/func_L00_00516FC0.c) | l00_multiplayer_menu | 200 | BYTES 40/196 |
 | [`func_01EE5BD0`](net/func_01EE5BD0.c) | net | 288 | BYTES 59/288 |
 | [`func_L00_007321E0`](l00_multiplayer_menu/func_L00_007321E0.c) | l00_multiplayer_menu | 112 | BYTES 23/108 |
 | [`func_01EB5B88`](net/func_01EB5B88.c) | net | 60 | BYTES 13/60 |
@@ -196,7 +181,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_0051C548`](l00_multiplayer_menu/func_L00_0051C548.c) | l00_multiplayer_menu | 248 | BYTES 73/248 |
 | [`func_00153AF0`](core/func_00153AF0.c) | core | 320 | BYTES 96/320 |
 | [`func_01EB5540`](net/func_01EB5540.c) | net | 124 | BYTES 38/124 (@ee32-030210, was 51/124) |
-| [`func_L00_00513458`](l00_multiplayer_menu/func_L00_00513458.c) | l00_multiplayer_menu | 88 | BYTES 27/88 |
 | [`func_00155FE0`](core/func_00155FE0.c) | core | 316 | BYTES 100/316 |
 | [`func_01EADF8C`](net/func_01EADF8C.c) | net | 48 | BYTES 14/44 |
 | [`func_L00_0052ACF0`](l00_multiplayer_menu/func_L00_0052ACF0.c) | l00_multiplayer_menu | 252 | BYTES 83/252 |
@@ -204,7 +188,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_00739248`](l00_multiplayer_menu/func_L00_00739248.c) | l00_multiplayer_menu | 160 | BYTES 57/160 |
 | [`func_01EA8CA0`](net/func_01EA8CA0.c) | net | 80 | BYTES 29/80 |
 | [`func_L01_005888C0`](shared/func_L01_005888C0.c) | shared | 56 | BYTES 22/56; mask coalesces to dying $a0, index stuck in $a2 |
-| [`func_L00_005CF440`](shared/func_L00_005CF440.c) | shared | 92 | BYTES 35/84 |
 | [`func_L00_0070EC08`](l00_multiplayer_menu/func_L00_0070EC08.c) | l00_multiplayer_menu | 160 | BYTES 67/160 |
 | [`func_01EF9D10`](net/func_01EF9D10.c) | net | 200 | BYTES 88/200 |
 | [`func_01ED6120`](net/func_01ED6120.c) | net | 244 | BYTES 111/244 |
@@ -234,6 +217,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01F072C8`](net/func_01F072C8.c) | net | 56 | BYTES 48/52 |
 | [`func_001270C0`](core/func_001270C0.c) | core | 164 | SIZE ours 152 / disc 164: retail's two sync instructions need inline asm |
 | [`func_00127E70`](core/func_00127E70.c) | core | 404 | SIZE ours 392 / retail 404 |
+| [`func_00128008`](core/func_00128008.c) | core | 372 | exact only with -fvolatile-global, which makes every global access volatile; CONTRIBUTING.md allows no volatile (left out of #259) |
 | [`func_00128250`](core/func_00128250.c) | core | 188 | SIZE ours 192 / retail 188 |
 | [`func_0012D4E8`](core/func_0012D4E8.c) | core | 64 | SIZE ours 56 / retail 64 |
 | [`func_0012E370`](core/func_0012E370.c) | core | 124 | SIZE ours 160 / retail 124 (@ee29, MMIO EE timer; excluded by policy) |
@@ -242,6 +226,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_00138048`](core/func_00138048.c) | core | 184 | EXACT only with volatile, which matched C forbids; without it SIZE ours 180 / retail 184 |
 | [`func_0013EEB0`](core/func_0013EEB0.c) | core | 140 | SIZE ours 132 / disc 140 |
 | [`func_0013EF40`](core/func_0013EF40.c) | core | 148 | SIZE ours 144 / disc 148 |
+| [`func_001469F8`](core/func_001469F8.c) | core | 104 | COMPILE: reads the hardware register 0x10002010 through a volatile hardcoded address (not allowed in matched C), and tools/ps2eeas_nops.py stops on the short bltz loop |
 | [`func_0014A0B8`](core/func_0014A0B8.c) | core | 108 | not recorded |
 | [`func_00154F70`](core/func_00154F70.c) | core | 200 | SIZE ours 204 / retail 200 |
 | [`func_001550F8`](core/func_001550F8.c) | core | 360 | SIZE ours 372 / retail 360 |
@@ -249,13 +234,11 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_00155A98`](core/func_00155A98.c) | core | 72 | not recorded |
 | [`func_00157D60`](core/func_00157D60.c) | core | 0 | not recorded |
 | [`func_00157F98`](core/func_00157F98.c) | core | 496 | not recorded |
-| [`func_001582A8`](core/func_001582A8.c) | core | 340 | not recorded |
 | [`func_001593C8`](core/func_001593C8.c) | core | 188 | EXACT only with volatile, which matched C forbids; without it SIZE ours 184 / retail 188 |
 | [`func_00159570`](core/func_00159570.c) | core | 56 | SIZE ours 44 / retail 56 |
 | [`func_00159D00`](core/func_00159D00.c) | core | 220 | EXACT |
 | [`func_0015A538`](core/func_0015A538.c) | core | 536 | not recorded |
 | [`func_0015C2D8`](core/func_0015C2D8.c) | core | 984 | not recorded |
-| [`func_0015D818`](core/func_0015D818.c) | core | 500 | not recorded |
 | [`func_0015FA68`](core/func_0015FA68.c) | core | 932 | not recorded |
 | [`func_001619C0`](core/func_001619C0.c) | core | 212 | not recorded |
 | [`func_00161AE8`](core/func_00161AE8.c) | core | 180 | not recorded |
@@ -263,8 +246,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_00162DC0`](core/func_00162DC0.c) | core | 732 | not recorded |
 | [`func_00163300`](core/func_00163300.c) | core | 108 | not recorded |
 | [`func_00437CA8`](game/func_00437CA8.c) | game | 0 | not recorded |
-| [`func_004394A8`](game/func_004394A8.c) | game | 0 | not recorded |
-| [`func_004396F0`](game/func_004396F0.c) | game | 0 | not recorded |
 | [`func_004399A0`](game/func_004399A0.c) | game | 0 | not recorded |
 | [`func_00439B28`](game/func_00439B28.c) | game | 0 | not recorded |
 | [`func_00446880`](game/func_00446880.c) | game | 0 | not recorded |
@@ -281,24 +262,20 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_00462608`](game/func_00462608.c) | game | 0 | SIZE ours 520 / disc 776. Texture branches share packet field calculations, shrinking the generated function |
 | [`func_004635C8`](game/func_004635C8.c) | game | 0 | SIZE ours 228 / disc 240. Transfer setup retains fewer registers; confirm the fixed fallback limit symbol if revisiting |
 | [`func_00465450`](game/func_00465450.c) | game | 0 | not recorded |
-| [`func_00468D90`](game/func_00468D90.c) | game | 0 | SIZE ours 152 / disc 196. Packet field copies reuse the source and destination bases; retail advances the source and duplicates the destination |
 | [`func_00468E58`](game/func_00468E58.c) | game | 0 | SIZE ours 596 / disc 652. Chunk scan and status accounting keep fewer temporaries and schedule branches differently |
 | [`func_00473650`](game/func_00473650.c) | game | 296 | not recorded |
 | [`func_00477B90`](game/func_00477B90.c) | game | 136 | SIZE ours 144 / retail 136 |
 | [`func_00479280`](game/func_00479280.c) | game | 624 | not recorded |
 | [`func_00487FA0`](game/func_00487FA0.c) | game | 2064 | SIZE ours 2112 / retail 2064 -- but this is the best SHAPE the function has |
-| [`func_00489278`](game/func_00489278.c) | game | 240 | not recorded |
 | [`func_004934F8`](game/func_004934F8.c) | game | 288 | not recorded |
 | [`func_00498730`](game/func_00498730.c) | game | 352 | EXACT bytes, but its 3 calls to libgcc fptoui (0x131850, emitted for the float-to-u32 cast) are unresolved by tools/audit_relocs.py; land once the audit maps libgcc names |
-| [`func_0049A3A8`](game/func_0049A3A8.c) | game | 56 | SIZE ours 52 / retail 56; sq/lq $ra where retail has sd/ld, sltu into $v1 not $v0 |
-| [`func_004AB120`](game/func_004AB120.c) | game | 72 | SIZE ours 68 / retail 72 |
 | [`func_004B89E0`](game/func_004B89E0.c) | game | 200 | SIZE ours 204 / retail 200 |
-| [`func_004BCC40`](game/func_004BCC40.c) | game | 488 | not recorded |
 | [`func_004C8388`](game/func_004C8388.c) | game | 8 | not recorded |
 | [`func_004CB298`](game/func_004CB298.c) | game | 176 | not recorded |
 | [`func_004E0638`](game/func_004E0638.c) | game | 488 | not recorded |
 | [`func_004E7450`](game/func_004E7450.c) | game | 208 | SIZE ours 148 / disc 208 |
 | [`func_004E80F8`](game/func_004E80F8.c) | game | 112 | SIZE ours 104 / disc 112 |
+| [`func_004F1E38`](game/func_004F1E38.c) | game | 104 | COMPILE: needs volatile for the poll of D_00221EA8->fC (matched C may not use it), and tools/ps2eeas_nops.py then stops on the short loop ("GNU as pads this branch more than ps2eeas did") |
 | [`func_004F6960`](game/func_004F6960.c) | game | 384 | not recorded |
 | [`func_004F8B60`](game/func_004F8B60.c) | game | 664 | SIZE ours 580 / retail 664 |
 | [`func_004F8F30`](game/func_004F8F30.c) | game | 960 | not recorded |
@@ -312,7 +289,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_00527458`](game/func_00527458.c) | game | 40 | SIZE ours 8 / retail 40 |
 | [`func_00548A18`](game/func_00548A18.c) | game | 232 | not recorded |
 | [`func_00548B00`](game/func_00548B00.c) | game | 544 | not recorded |
-| [`func_0054ADC8`](game/func_0054ADC8.c) | game | 156 | not recorded |
 | [`func_01EA0368`](net/func_01EA0368.c) | net | 296 | SIZE ours 288 / retail 296 |
 | [`func_01EA6C60`](net/func_01EA6C60.c) | net | 156 | SIZE ours 160 / retail 156 |
 | [`func_01EAE460`](net/func_01EAE460.c) | net | 136 | SIZE ours 140 / retail 136 |
@@ -320,12 +296,9 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EB2C50`](net/func_01EB2C50.c) | net | 92 | SIZE ours 72 / retail 92 |
 | [`func_01EBD718`](net/func_01EBD718.c) | net | 52 | SIZE ours 40 / retail 52 |
 | [`func_01EBF978`](net/func_01EBF978.c) | net | 88 | SIZE ours 64 / retail 88 |
-| [`func_01ECC498`](net/func_01ECC498.c) | net | 840 | not recorded |
 | [`func_01ECCE40`](net/func_01ECCE40.c) | net | 136 | SIZE ours 144 / retail 136 |
 | [`func_01ECFE78`](net/func_01ECFE78.c) | net | 148 | not recorded |
 | [`func_01ED5778`](net/func_01ED5778.c) | net | 232 | SIZE ours 216 / retail 232 |
-| [`func_01ED5A90`](net/func_01ED5A90.c) | net | 144 | SIZE ours 152 / retail 144 |
-| [`func_01ED8528`](net/func_01ED8528.c) | net | 96 | SIZE ours 108 / retail 96 |
 | [`func_01EE73DC`](net/func_01EE73DC.c) | net | 276 | SIZE ours 288 / retail 276 |
 | [`func_01EECD38`](net/func_01EECD38.c) | net | 468 | not recorded |
 | [`func_01EF2244`](net/func_01EF2244.c) | net | 280 | SIZE ours 296 / retail 280 |
@@ -352,7 +325,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_0068DF88`](shared/func_L00_0068DF88.c) | shared | 568 | not recorded |
 | [`func_L00_006A9338`](shared/func_L00_006A9338.c) | shared | 300 | not recorded |
 | [`func_L00_006AA5F8`](shared/func_L00_006AA5F8.c) | shared | 280 | SIZE ours 212 / retail 280 |
-| [`func_L00_006D1E38`](shared/func_L00_006D1E38.c) | shared | 192 | not recorded |
 | [`func_L00_00703588`](shared/func_L00_00703588.c) | shared | 400 | not recorded |
 | [`func_L00_00707778`](l00_multiplayer_menu/func_L00_00707778.c) | l00_multiplayer_menu | 736 | not recorded |
 | [`func_L00_00707A98`](l00_multiplayer_menu/func_L00_00707A98.c) | l00_multiplayer_menu | 392 | not recorded |
@@ -368,7 +340,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_00747638`](l00_multiplayer_menu/func_L00_00747638.c) | l00_multiplayer_menu | 352 | not recorded |
 | [`func_L00_00750930`](l00_multiplayer_menu/func_L00_00750930.c) | l00_multiplayer_menu | 352 | SIZE ours 340 / retail 352 |
 | [`func_L00_00752858`](l00_multiplayer_menu/func_L00_00752858.c) | l00_multiplayer_menu | 120 | not recorded |
-| [`func_L00_00754CF8`](l00_multiplayer_menu/func_L00_00754CF8.c) | l00_multiplayer_menu | 168 | not recorded |
 | [`func_L00_0075B3A8`](l00_multiplayer_menu/func_L00_0075B3A8.c) | l00_multiplayer_menu | 240 | not recorded |
 | [`func_L00_007652B0`](l00_multiplayer_menu/func_L00_007652B0.c) | l00_multiplayer_menu | 488 | not recorded |
 | [`func_L00_00766068`](l00_multiplayer_menu/func_L00_00766068.c) | l00_multiplayer_menu | 424 | not recorded |
@@ -386,13 +357,13 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_00771528`](l00_multiplayer_menu/func_L00_00771528.c) | l00_multiplayer_menu | 0 | not recorded |
 | [`func_L00_00772D80`](l00_multiplayer_menu/func_L00_00772D80.c) | l00_multiplayer_menu | 784 | not recorded |
 | [`func_L00_00774710`](l00_multiplayer_menu/func_L00_00774710.c) | l00_multiplayer_menu | 696 | not recorded |
-| [`func_L00_00777520`](l00_multiplayer_menu/func_L00_00777520.c) | l00_multiplayer_menu | 560 | not recorded |
 | [`func_L00_007777A8`](l00_multiplayer_menu/func_L00_007777A8.c) | l00_multiplayer_menu | 520 | not recorded |
 | [`func_L00_0077A638`](l00_multiplayer_menu/func_L00_0077A638.c) | l00_multiplayer_menu | 52 | not recorded |
 | [`func_L00_0077AB60`](l00_multiplayer_menu/func_L00_0077AB60.c) | l00_multiplayer_menu | 32 | not recorded |
 | [`func_L00_0077AFF0`](l00_multiplayer_menu/func_L00_0077AFF0.c) | l00_multiplayer_menu | 456 | not recorded |
 | [`func_L00_0077B8A0`](l00_multiplayer_menu/func_L00_0077B8A0.c) | l00_multiplayer_menu | 56 | not recorded |
 | [`func_L01_003CD200`](shared/func_L01_003CD200.c) | shared | 200 | not recorded |
+| [`func_L01_003CF4F0`](shared/func_L01_003CF4F0.c) | shared | 144 | not recorded |
 | [`func_L01_003EA180`](shared/func_L01_003EA180.c) | shared | 168 | not recorded |
 | [`func_L01_00415EC0`](shared/func_L01_00415EC0.c) | shared | 344 | not recorded |
 | [`func_L01_00426AB8`](shared/func_L01_00426AB8.c) | shared | 176 | not recorded |
@@ -401,7 +372,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_00440B80`](shared/func_L01_00440B80.c) | shared | 200 | not recorded |
 | [`func_L01_004483F8`](shared/func_L01_004483F8.c) | shared | 64 | not recorded |
 | [`func_L01_0044BC50`](shared/func_L01_0044BC50.c) | shared | 264 | SIZE ours 260 / retail 264 |
-| [`func_L01_00454EE0`](l01_dreadzone_station/func_L01_00454EE0.c) | l01_dreadzone_station | 304 | not recorded |
 | [`func_L01_00455FD8`](l01_dreadzone_station/func_L01_00455FD8.c) | l01_dreadzone_station | 440 | not recorded |
 | [`func_L01_00459A60`](shared/func_L01_00459A60.c) | shared | 384 | not recorded |
 | [`func_L01_0045F7E0`](shared/func_L01_0045F7E0.c) | shared | 328 | not recorded |
@@ -410,7 +380,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_004A88F8`](shared/func_L01_004A88F8.c) | shared | 184 | not recorded |
 | [`func_L01_004AF530`](shared/func_L01_004AF530.c) | shared | 240 | not recorded |
 | [`func_L01_004B9808`](shared/func_L01_004B9808.c) | shared | 456 | not recorded |
-| [`func_L01_004BDAE8`](shared/func_L01_004BDAE8.c) | shared | 240 | SIZE ours 204 / retail 240 |
 | [`func_L01_004C8460`](shared/func_L01_004C8460.c) | shared | 248 | not recorded |
 | [`func_L01_004CA294`](shared/func_L01_004CA294.c) | shared | 164 | SIZE ours 156 / retail 164 |
 | [`func_L01_004CF340`](shared/func_L01_004CF340.c) | shared | 640 | not recorded |
@@ -656,7 +625,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_0073D900`](pal/l00_multiplayer_menu/func_L00_0073D900.c) | pal/l00_multiplayer_menu | 160 | BYTES 9/160 (7 words differ). The flag array and alternate tint exchange registers s3 and s4. Both call relocations match. |
 | [`func_L00_0073E760`](pal/l00_multiplayer_menu/func_L00_0073E760.c) | pal/l00_multiplayer_menu | 388 | BYTES 6/388 (6 words differ). Context temporaries and the signed count clamp still differ. The two context references and three call targets agree. |
 | [`func_L00_00741338`](pal/l00_multiplayer_menu/func_L00_00741338.c) | pal/l00_multiplayer_menu | 248 | BYTES 16/248 (14 words). The saved widget and loop bases occupy exchanged registers. |
-| [`func_L00_0074E088`](pal/l00_multiplayer_menu/func_L00_0074E088.c) | pal/l00_multiplayer_menu | 336 | BYTES 4/336 (2 words differ). Review instruction order. |
 | [`func_L00_00755F78`](pal/l00_multiplayer_menu/func_L00_00755F78.c) | pal/l00_multiplayer_menu | 428 | BYTES 49/428 (23 words differ). Explicitly initializes the list on each path. The profile context reference matches and scan registers still differ. |
 | [`func_L00_007566F0`](pal/l00_multiplayer_menu/func_L00_007566F0.c) | pal/l00_multiplayer_menu | 420 | BYTES 36/420 (13 words differ). The availability check and error-buffer setup differ. The two shifted call targets have been verified. |
 | [`func_L00_00757C28`](pal/l00_multiplayer_menu/func_L00_00757C28.c) | pal/l00_multiplayer_menu | 136 | BYTES 2/136 (2 words differ). The accepted-state store uses v1 instead of v0. |
@@ -864,14 +832,11 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_006BA630`](pal/shared/func_L00_006BA630.c) | pal/shared | 416 | BYTES 2/416 (2 words differ): only the vec_z pextuw/mtc1 scratch register differs ($v0 here, $v1 in retail), an allocator tie with no other integer value in the block. |
 | [`func_L00_006EE7C0`](pal/shared/func_L00_006EE7C0.c) | pal/shared | 824 | MATCH. Exact, but only with the function taking s32 idx; src/overlays/shared/L00_006EAB90.c declares and calls the US twin func_L00_006EAC00 as (void), although retail passes the slot in $a0. |
 | [`func_L00_006FB220`](pal/shared/func_L00_006FB220.c) | pal/shared | 768 | MATCH, but only with two steering locals: `slot = i;` at the top of the loop body and the named index `last = slot - 1;`. Without both BYTES 247/768 (83 words differ); without `last` alone BYTES 13/768 (4 words differ). |
-| [`func_L01_00407058`](pal/shared/func_L01_00407058.c) | pal/shared | 272 | BYTES 6/272 (3 words differ). Registers and stores match; the constant 10 for f44 is loaded before 4 and 6, retail loads it after them. |
 | [`func_L01_00428E50`](pal/shared/func_L01_00428E50.c) | pal/shared | 236 | MATCH, but only with `func_L00_00724B70` declared unprototyped: retail passes 0x1D0000, while src/overlays/shared/L00_00724B70.c defines it `(void)`. |
-| [`func_L01_00433B70`](pal/shared/func_L01_00433B70.c) | pal/shared | 524 | Exact, but only with a redundant `t != 0 &&` test repeated inside the `if (t != 0)` block; without it SIZE ours 528 / disc 524. |
 | [`func_L01_0043D530`](pal/shared/func_L01_0043D530.c) | pal/shared | 204 | SIZE ours 200 / disc 204: retail leaves the last jal delay slot empty (only volatile reproduces it). The s0/s1 allocation and the lui $a1/lwc1 $f12 and prot3w/mtc1 $f12 orders around the calls also differ. |
 | [`func_L01_0046CAB8`](pal/shared/func_L01_0046CAB8.c) | pal/shared | 272 | BYTES 8/272 (3 words differ). Before the func_004535C0 call retail loads f13 from the slot before the &D_00222C28 address in a0; ours loads a0 first. |
 | [`func_L01_004718C0`](pal/shared/func_L01_004718C0.c) | pal/shared | 216 | MATCH. Exact, but only with func_00477F80 declared returning a 128-bit quad; src/game/00477F80.c defines it returning long (SIZE 228/216 with long). |
 | [`func_L01_00474048`](pal/shared/func_L01_00474048.c) | pal/shared | 436 | BYTES 8/436 (2 words differ). The qzero sq $zero store is scheduled one slot before addiu $a0, -1; retail has them the other way round. |
-| [`func_L01_0047F3F0`](pal/shared/func_L01_0047F3F0.c) | pal/shared | 804 | BYTES 17/804 (9 words differ): all in the final bone copy after func_0046D160. Retail loads matrix row 0, the position and matrix row 1, stores those three, then loads row 2; ours loads all four quadwords first. |
 | [`func_L01_00483408`](pal/shared/func_L01_00483408.c) | pal/shared | 224 | BYTES 25/224 (18 words differ). obj and state get s0/s1 the other way round (with the saves), and the &D_00222C28 address in a0 is loaded before the f13 load of state->f6C ahead of the func_004535C0 call. |
 | [`func_L01_004850D8`](pal/shared/func_L01_004850D8.c) | pal/shared | 424 | MATCH: exact, but only with the func_L00_005A81B0 parameters reordered (f32 third): same registers, but its five src/pal declarations put the f32 last. |
 | [`func_L01_004971C0`](pal/shared/func_L01_004971C0.c) | pal/shared | 132 | BYTES 5/132 (2 words differ): before the second call retail issues lui $a1 before lwc1 $f12. sched2 breaks the tie the other way because the epilogue ld $s1 also depends on the load. |
@@ -1070,7 +1035,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L05_004F5928`](pal/l05_dark_cathedral/func_L05_004F5928.c) | pal/l05_dark_cathedral | 124 | BYTES 14/124 (4 words differ). Review instruction order. |
 | [`func_L01_004A72C0`](pal/shared/func_L01_004A72C0.c) | pal/shared | 464 | BYTES 74/464 (34 words differ). Review register allocation. |
 | [`func_L41_00449918`](pal/l41_battledome_tower/func_L41_00449918.c) | pal/l41_battledome_tower | 480 | BYTES 95/480 (35 words differ). Review instruction order. |
-| [`func_L00_00520DE8`](pal/l00_multiplayer_menu/func_L00_00520DE8.c) | pal/l00_multiplayer_menu | 236 | BYTES 4/236 (2 words differ). Review the function boundary. |
 | [`func_01EA21A0`](pal/net/func_01EA21A0.c) | pal/net | 516 | BYTES 40/516 (16 words differ). Review instruction order. |
 | [`func_0015B858`](pal/core/func_0015B858.c) | pal/core | 276 | BYTES 32/276 (25 words differ). Review compiler profile and instruction selection. |
 | [`func_L01_00513AD8`](pal/l01_dreadzone_station/func_L01_00513AD8.c) | pal/l01_dreadzone_station | 664 | BYTES 2/664 (2 words differ). Review register allocation. |
@@ -1114,5 +1078,3 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_0046A808`](pal/shared/func_L01_0046A808.c) | pal/shared | 456 | BYTES 66/456 (24 words differ). Review instruction order. |
 | [`func_L01_00451518`](pal/shared/func_L01_00451518.c) | pal/shared | 136 | BYTES 5/136 (2 words differ). Review instruction order. |
 | [`func_004963D0`](pal/game/func_004963D0.c) | pal/game | 200 | BYTES 8/200 (3 words differ). Review the control flow and delay slots. |
-| [`func_001469F8`](core/func_001469F8.c) | core | 104 | COMPILE: reads the hardware register 0x10002010 through a volatile hardcoded address (not allowed in matched C), and tools/ps2eeas_nops.py stops on the short bltz loop |
-| [`func_004F1E38`](game/func_004F1E38.c) | game | 104 | COMPILE: needs volatile for the poll of D_00221EA8->fC (matched C may not use it), and tools/ps2eeas_nops.py then stops on the short loop ("GNU as pads this branch more than ps2eeas did") |

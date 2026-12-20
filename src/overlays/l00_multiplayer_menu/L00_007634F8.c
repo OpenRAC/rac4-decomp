@@ -42,7 +42,7 @@ extern void *func_L00_0071AEF0(void *);
 extern void func_L00_0071ADF0(Item *, u32, s32, char *);
 extern void func_L00_0071AFE8(Menu *, Desc *);
 extern const char *func_0045E038(s32 id);
-extern const char *func_0053FB68(s32);
+extern const char *func_L00_006F5728(s32);
 extern s32 func_L00_00764660(void);
 extern s32 *func_L00_00764668(void);
 extern u8 D_004C0688[];
@@ -73,10 +73,10 @@ Menu *func_L00_007634F8(Menu *self)
     self->x58 = D_004C0688;
     {
         const char *o[10] = {
-            func_0053FB68(0), func_0053FB68(1), func_0053FB68(2),
-            func_0053FB68(3), func_0053FB68(4), func_0053FB68(5),
-            func_0053FB68(6), func_0053FB68(7), func_0053FB68(8),
-            func_0053FB68(9)
+            func_L00_006F5728(0), func_L00_006F5728(1), func_L00_006F5728(2),
+            func_L00_006F5728(3), func_L00_006F5728(4), func_L00_006F5728(5),
+            func_L00_006F5728(6), func_L00_006F5728(7), func_L00_006F5728(8),
+            func_L00_006F5728(9)
         };
         ItemList A;
         ItemList B;

@@ -205,12 +205,14 @@ the instruction:
 - `mtc1 $v, $f`, `prot3w $t, $v; mtc1 $t, $f`, `pextuw $t, $zero, $v; mtc1 $t, $f`
   (reading x, y, z `f32` lanes from a 128-bit `vu0_q` vector): `vec_x(v)`,
   `vec_y(v)`, `vec_z(v)`.
+- Use `pextlw_asm(a, b)` for `pextlw $d, $a, $b` and `pcpyld_asm(hi, lo)`
+  for `pcpyld $d, $hi, $lo` outside delay slots. Both return `vu0_q` and
+  accept literal zero for either source register.
 - `plzcw $d, $s` (usually as `30 - plzcw(n)`): `plzcw_asm(n)`.
 - `blezl $x, 1f` with `sub $x, $zero, $x` in its slot (integer abs):
   `abs_asm(x)`. The `abs()` builtin gives `bltzl` + `negu` instead.
 
-Any other MMI instruction (`pextlw`, `pcpyld`, `pcpyud`, `pexew`, ...) has no
-helper yet: that is a wall.
+Stop at MMI instructions without a helper, such as `pcpyud` and `pexew`.
 
 ## Walls: stop at once and name the wall in NOTES.md
 

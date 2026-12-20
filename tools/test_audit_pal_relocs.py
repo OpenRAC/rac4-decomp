@@ -30,6 +30,22 @@ def check(payload, retail, catalogue, program="level_01"):
 
 
 class PalNativeRelocationTests(unittest.TestCase):
+    def test_explicit_pal_data_binding_is_local_to_program_and_symbol(self):
+        checker = pal.PalChecker([], catalogue=[], gp=PAL_GP)
+        checker.data_places = {("level_01", DATA): 0x3000, ("level_01", DATA + "__pal"): 0x4000}
+        checker.caller_program = "level_01"
+        self.assertEqual(checker.named_address(DATA), 0x3000)
+        for suffix in ("", "__gp", "__lui"):
+            self.assertEqual(checker.named_address(DATA + "__pal" + suffix), 0x4000)
+        checker.caller_program = "level_02"
+        self.assertEqual(checker.named_address(DATA + "__pal"), 0x2214E0)
+
+    def test_pal_alias_falls_back_to_shared_data_binding(self):
+        checker = pal.PalChecker([], catalogue=[], gp=PAL_GP)
+        checker.data_places = {("level_01", DATA): 0x3000}
+        checker.caller_program = "level_01"
+        self.assertEqual(checker.named_address(DATA + "__pal"), 0x3000)
+
     def test_compiler_generated_pal_library_callee(self):
         payload = elf_bytes(
             [ElfSection(".text", words(0x0C000000))],

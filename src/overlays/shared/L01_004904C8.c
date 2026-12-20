@@ -15,7 +15,7 @@ typedef struct {
 
 extern s32 D_0021DDB4, D_0021DE10, D_0021EBD8;
 extern s32 D_0021E824, D_0021E828;
-u8 *D_L01_00221C98 = NULL;
+u8 *D_L01_00221BE8 = NULL;
 extern s32 func_L01_00585D40(void *);
 extern s32 func_L01_004907C8(void *);
 extern s32 func_0047BA40(vu0_q, s32);
@@ -92,7 +92,7 @@ void func_L01_004904C8(u8 *moby)
             }
         }
         if (last) func_00527310(last);
-        D_L01_00221C98 = NULL;
+        D_L01_00221BE8 = NULL;
         func_00473A88(moby, 2, -1);
     }
 }

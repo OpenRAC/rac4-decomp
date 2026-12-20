@@ -14,3 +14,14 @@ s32 func_L41_00445800(void)
 }
 extern u8 D_L41_002226A8[];
 extern s32 func_004535C0(void *context, const f32 *position, f32 radius, f32 value);
+
+s64 func_L41_004458F8(void)
+{
+    s32 result;
+    if (D_L41_00221960 == NULL)
+        return 0;
+    result = 144;
+    if (D_L41_00221960->state->status80 < 0)
+        return 0;
+    return result;
+}

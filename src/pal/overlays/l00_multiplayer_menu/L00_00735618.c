@@ -65,7 +65,7 @@ extern void *func_004A37A8(s32);
 extern s32 func_004A3AF0(void *, s32, s32);
 extern void func_0050EE58(Object *, void *);
 extern s32 func_00506000(s32, s32);
-extern s32 func_L00_006A0DB8(s32 handle, u32 resource);
+extern s32 func_L00_006A0DB8__pal(s32 handle, u32 resource);
 extern void func_L00_0071FD20(void *, s32, s32, s32, u32);
 
 static inline Manager *getManager(void)
@@ -137,6 +137,6 @@ void func_L00_00735618(Obj *p) {
     func_00506000(p->x240 | 0x2, 0);
     func_00506000(p->x240 | 0x5, 0);
     func_00506000(p->x240 | 0x4, 0);
-    func_L00_006A0DB8(p->x240 | 0xC, 1);
+    func_L00_006A0DB8__pal(p->x240 | 0xC, 1);
     func_L00_0071FD20(p, 0x20, 2, 0xF, 0x10);
 }

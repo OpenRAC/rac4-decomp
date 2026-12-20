@@ -114,11 +114,15 @@ name; never write your own `__asm__` for them.
 | `mtc1 $v, $f` (x lane of `vu0_q`) | `(s32)v` adds `dsll32`/`dsra32`; union spills via `sq`/`lwc1` | `vec_x(v)` |
 | `prot3w $t, $v; mtc1 $t, $f` (y lane of `vu0_q`) | shifts/masks or stack spills | `vec_y(v)` |
 | `pextuw $t, $zero, $v; mtc1 $t, $f` (z lane of `vu0_q`) | shifts/masks or stack spills | `vec_z(v)` |
+| `pextlw $d, $a, $b` | `__builtin_pextlw` adds `por` copies for two `u64` inputs | `pextlw_asm(a, b)` |
+| `pcpyld $d, $hi, $lo` | `__builtin_pcpyld(v, 0)` builds zero in a register | `pcpyld_asm(hi, lo)` |
 | `plzcw $d, $s` (as `30 - plzcw(n)`, a log2) | `__builtin_plzcw` on 128 bits adds `por` and a sign extension | `plzcw_asm(n)` |
 | `blezl $x, 1f` + `sub $x, $zero, $x` (integer abs) | `bltzl` + `negu` (the `abs()` builtin) | `abs_asm(x)` |
 
-Other MMI instructions such as `pextlw` and `pcpyld` have no helper yet; treat
-them as a wall for now.
+To pack four signed words in order from low to high, use
+`pcpyld_asm(pextlw_asm(w, z), pextlw_asm(y, x))`. Either helper accepts
+literal zero for `$zero`. These forms keep the MMI instruction out of delay
+slots. Other MMI instructions such as `pcpyud` and `pexew` have no helper yet.
 
 - A file uses a helper at all of its sites or none.
 - A helper fits only where retail's use fits its evidence. Retail has

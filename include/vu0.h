@@ -52,6 +52,34 @@ typedef struct { f32 x, y, z, w; } vu0_f4;
 #define qzero_f4(d) __asm__("sq $0, %0" : "=m"(*(vu0_f4 *)(d)))
 
 /*
+ * pextlw_asm(a, b) interleaves the low two words of each register.
+ * From low to high the result is b0, a0, b1, a1. pcpyld_asm(hi, lo)
+ * joins the low doublewords of two such results into one quadword.
+ *
+ * The US catalogue (main, frontbin and distinct level functions, excluding
+ * remnants) has 4726 pextlw in 958 functions, none in a delay slot, and
+ * 3571 pcpyld in 1304 functions, 36 in delay slots. Of these, 396 pextlw
+ * and 858 pcpyld read $zero directly, as in func_L01_0052F128 and
+ * func_L01_004E4550 respectively.
+ *
+ * SN GCC 2.95.3 (tested 2026-12-14) adds por copies for __builtin_pextlw
+ * on two u64 arguments. Both __builtin_pextlw(0, x) and
+ * __builtin_pcpyld(v, 0) build zero with por. The J constraint and %z
+ * let either source be $zero directly. Use these outside delay slots.
+ */
+static __inline__ vu0_q pextlw_asm(u64 a, u64 b) {
+    vu0_q r;
+    __asm__("pextlw %0, %z1, %z2" : "=r"(r) : "rJ"(a), "rJ"(b));
+    return r;
+}
+
+static __inline__ vu0_q pcpyld_asm(vu0_q hi, vu0_q lo) {
+    vu0_q r;
+    __asm__("pcpyld %0, %z1, %z2" : "=r"(r) : "rJ"(hi), "rJ"(lo));
+    return r;
+}
+
+/*
  * vec_x(v), vec_y(v), vec_z(v): read the x, y, z float lanes of a 128-bit
  * vector (`vu0_q`). Retail uses `mtc1 v, f` for x, `prot3w t, v; mtc1 t, f`
  * for y (2140 sites in 693 functions, 7 in delay slots), and

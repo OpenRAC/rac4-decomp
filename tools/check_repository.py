@@ -166,8 +166,11 @@ def check(root):
         stale[version] = unlisted(maps[version], list_places(
             texts.get(f"config/{version}/inventory.tsv", ""), texts.get(f"config/{version}/functions.tsv", "")))
         counts[f"unlisted_{version}_places"] = len(stale[version])
-    # Two sources that claim one US function: at most one can be right.
-    places = Counter(r[3] for r in maps["us"] if r[2] == "match" and not r[1].startswith("src/pal/"))
+    # A shared catalogue name may represent distinct placements in several programs.
+    # Count multiple claims to the same program, section and start address.
+    places = Counter(tuple(place.split(":")[:3])
+                     for row in maps["us"] if row[2] == "match" and not row[1].startswith("src/pal/")
+                     for place in row[4].split(","))
     counts["shared_us_places"] = sum(n - 1 for n in places.values())
 
     same = same_address_files(maps["us"], maps["pal"], code)

@@ -2,7 +2,7 @@
 #include "vu0.h"
 
 extern u8 D_L00_00247C80[];
-s32 D_0021DE98 = -1;
+s32 D_0021DE10 = -1;
 
 s32 func_L00_005DCC30(u8 *arg0) {
     union { vu0_q q; f32 x; } slot0;
@@ -16,7 +16,7 @@ s32 func_L00_005DCC30(u8 *arg0) {
     if (*(s16 *)(arg0 + 0x430) == 12) {
         return 0;
     }
-    value3 = D_0021DE98;
+    value3 = D_0021DE10;
     if (*(s32 *)(arg0 + 0x2F0) == 0) {
         goto block27;
     }

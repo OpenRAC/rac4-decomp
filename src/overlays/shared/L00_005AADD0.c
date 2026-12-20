@@ -20,7 +20,7 @@ typedef struct {
 extern Header D_0023A740;
 extern Entry D_0023AAD8[];
 extern s32 D_001D3F40[];
-s32 D_0021E450 = 0;
+s32 D_0021E3D0 = 0;
 
 extern s32 func_004469E8(s32, s32 *, s32 *);
 extern s32 func_L00_005AB248(s32);
@@ -61,6 +61,6 @@ void func_L00_005AADD0(s32 column, f32 opacity)
     func_004576A0(buf, left, left + width, inset + 2, height - inset, D_001D3F40[0] / 2 + 2, left + width / 2 + 1, D_0023A740.font, 3);
     func_00455E78(buf, func_00453C68(0, -0x80000000, opacity), text, -1, 0x80000000LL, 1.0f, 1.0f);
     func_004576A0(buf, left, left + D_0023AAD8[D_0023A740.current].widths[column], inset, D_001D3F40[0] - inset, D_001D3F40[0] / 2, left + D_0023AAD8[D_0023A740.current].widths[column] / 2, D_0023A740.font, 3);
-    func_00455E78(buf, func_00453C68(D_0021E450 & 0xFFFFFF, D_0021E450, opacity), text, -1, 0x80000000LL, 1.0f, 1.0f);
+    func_00455E78(buf, func_00453C68(D_0021E3D0 & 0xFFFFFF, D_0021E3D0, opacity), text, -1, 0x80000000LL, 1.0f, 1.0f);
 }
 

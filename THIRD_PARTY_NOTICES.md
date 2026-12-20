@@ -119,6 +119,18 @@ Addresses, field layouts, argument types and control flow were checked against
 RAC4 PAL rather than inferred from a fingerprint alone. No proprietary SDK source,
 samples or headers were used.
 
+The C of the 110 rows at rac3-decomp commit `bda452666ccf4dfe21b3a75c4ca2966a9e67129a` was not reconstructed
+independently: it started from the matching C of those functions in
+[rac3-decomp](https://github.com/OpenRAC/rac3-decomp/tree/bda452666ccf4dfe21b3a75c4ca2966a9e67129a), most of them
+in its level 39 (the multiplayer menu), which links the same network, SSL and DNAS libraries. It was then given
+this game's names and checked against SCES_532.85; each file says so in its first-line comment.
+
+Part of those libraries derives from SSLeay and OpenSSL 0.9.x (for example the DES key schedule and block function
+in `src/pal/game/003FEC70.c` and `src/pal/game/003FEF38.c`). This product includes software developed by the
+OpenSSL Project for use in the OpenSSL Toolkit (https://www.openssl.org/). This product includes cryptographic
+software written by Eric Young (eay@cryptsoft.com). See
+[the OpenSSL and original SSLeay licenses](docs/licenses/openssl-0.9.6.txt).
+
 ## Standard C library algorithm references (`src/core/`)
 
 The matching reconstructions in this contribution were written against the retail

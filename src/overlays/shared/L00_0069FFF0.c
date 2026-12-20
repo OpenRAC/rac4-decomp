@@ -1,3 +1,4 @@
+/* cflags: -O2 -G8 -Wuninitialized -ffunction-sections */
 #include "common.h"
 
 typedef struct { s32 key; void *value; } Slot;
@@ -21,4 +22,11 @@ void *func_L00_0069FFF0(Hash *h, s32 key) {
         i += 0x13D573;
     }
     return 0;
+}
+
+#include "pal/word_insert.h"
+
+s32 func_L00_006A0DB8(void *table, s32 key, s32 new_value)
+{
+    PAL_WORD_INSERT_RETURN(table, key, new_value, D_0022338D, func_L00_0069FFF0)
 }

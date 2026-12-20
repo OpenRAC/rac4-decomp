@@ -1,7 +1,7 @@
 #include "common.h"
 
-extern u8 D_0055E7B0;
+extern u8 D_0021E728;
 
 u8 func_L01_0055E7B0(void) {
-    return D_0055E7B0;
+    return D_0021E728;
 }

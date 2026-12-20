@@ -30,7 +30,9 @@ s32 func_L00_0055D560(u32 *size, void *unused, const s32 *rounds)
     return 0;
 }
 
-s32 func_L00_0055D660(void)
+struct Context;
+
+s32 func_L00_0055D660(struct Context *ctx, u32 *out, const u32 *in)
 {
     return 9;
 }

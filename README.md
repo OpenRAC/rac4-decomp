@@ -96,6 +96,7 @@ Keep the build matching retail. Never commit game images, extracted game data or
 - [rac3-uya-decomp-pal](https://github.com/OpenRAC/rac3-uya-decomp-pal) - levels from the disc, the function inventory, the catalogue and the report.
 - [rac3-uya-decomp](https://github.com/OpenRAC/rac3-uya-decomp) by vetusmagnus - compiler research for the closest engine relative.
 - [OpenRAC](https://github.com/OpenRAC/OpenRAC) - sourcing policy and the sibling decompilations.
+- [openrac-deadlocked](https://github.com/hdglifezach/openrac-deadlocked) by hdglifezach - matched functions offered in its `decomp/matched`; each file it gave says so on its first lines.
 - [Lombyte](https://github.com/lombyte-project/Lombyte) - checked for coverage of this game (none).
 - [Wrench](https://github.com/chaoticgd/wrench) by chaoticgd - modding tools, the packed image and the level overlays.
 - [GCC](https://gcc.gnu.org) and [newlib](https://sourceware.org/newlib/) - the library sources in `src/libgcc/` and `src/libm/`.

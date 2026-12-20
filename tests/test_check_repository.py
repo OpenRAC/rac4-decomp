@@ -67,6 +67,17 @@ class CheckRepository(unittest.TestCase):
             _, counts = self.run_check(files=files)
             self.assertEqual((counts["unlisted_us_places"], counts["unlisted_pal_places"]), (n, 0), files)
 
+    def test_shared_catalogue_name_only_conflicts_at_the_same_placement(self):
+        source = "src/game/00400010.c"
+        shared = f"func_00400010\t{source}\tmatch\tfunc_00400000\t{{}}\t100.00\n"
+        for placement, expected in (("level_01:.text:00400000:8", 0), ("main:.text:00400000:8", 1)):
+            with self.subTest(placement=placement):
+                _, counts = self.run_check(files={
+                    "config/us/map.tsv": US + shared.format(placement),
+                    source: "void func_00400010(void) {}\n",
+                })
+                self.assertEqual(counts["shared_us_places"], expected)
+
     def test_disassembly(self):
         # Put together here, so this file does not look like disassembly itself.
         for numbers in ("100000 24020001", "0010 00100000 24020001"):

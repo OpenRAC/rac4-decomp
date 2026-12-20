@@ -59,7 +59,8 @@ assembler (`@eeas`, see that page), as retail's was. So:
   one of them stays in `nonmatching/` ([`docs/agents/levers.md`](docs/agents/levers.md)).
   Inline assembly is allowed in three cases only, following rac3-decomp:
   - **the vector-library helpers in [`include/vu0.h`](include/vu0.h)**
-    (`qzero`, `vec_x`, `vec_y`, `vec_z`, `plzcw_asm`, `abs_asm`). These are small
+    (`qzero`, `qzero_f4`, `vec_x`, `vec_y`, `vec_z`, `pextlw_asm`,
+    `pcpyld_asm`, `plzcw_asm`, `abs_asm`). These are small
     macros/inlines for instructions that retail proves were asm in the original: the compiler
     cannot emit the instruction, or cannot place it the way retail does.
     Each is defined once there with its evidence, and a file uses a helper

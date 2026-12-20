@@ -48,7 +48,11 @@ class PalChecker(audit_relocs.Checker):
     """Use the existing relocation checker with PAL native placements."""
 
     def named_address(self, name):
-        base = re.sub(r"(?:__gp|__lui|_)$", "", name).removesuffix(PAL_SUFFIX)
+        symbol = re.sub(r"(?:__gp|__lui|_)$", "", name)
+        # A PAL definition can share its address-based name with unrelated data.
+        if (self.caller_program, symbol) in self.data_places:
+            return self.data_places[self.caller_program, symbol]
+        base = symbol.removesuffix(PAL_SUFFIX)
         return self.data_places.get((self.caller_program, base), audit_relocs.name_addr(base))
 
     def __init__(self, rows, catalogue=None, gp=None):

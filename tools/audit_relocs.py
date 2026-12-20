@@ -30,7 +30,8 @@ it. A shared overlay function is named after its address in its first level
 level counts if retail's target there has the same normalised code (the
 function list gives all copies of one code one name, so a twin counts too).
 A call to a function catalogued in config/us/functions.tsv (resident or
-shared) counts at its exact named placement in the caller's level.
+shared), or a reference to its address, counts at its exact named placement
+in the caller's level.
 
 The libraries (build/libgcc, build/libm) are verbatim GCC and newlib source
 built by their own scripts: --libs checks them too. Their constant pools are
@@ -198,7 +199,8 @@ class Checker:
 
     def mapped_callee_addresses(self, name, lvl):
         """Exact mapped addresses usable when a relocation takes a function's address."""
-        return ()
+        target = self.catalogue_copies.get((name, lvl))
+        return () if target is None else (target,)
 
     def add_matches(self, matches):
         """Place the map's matches that the function lists do not have."""
@@ -309,6 +311,10 @@ class Checker:
             if rs["sh_type"] != "SHT_REL" or rs["sh_info"] not in code_sections:
                 continue
             section_index = rs["sh_info"]
+            hi_sites = {}
+            for r in rs.iter_relocations():
+                if r["r_info_type"] == R_HI16:
+                    hi_sites.setdefault(r["r_info_sym"], []).append(r["r_offset"])
             last_hi = {}  # symbol index -> offset of its latest HI16
             hi_used = {}
             for r in rs.iter_relocations():
@@ -317,7 +323,7 @@ class Checker:
                 f = func_at(section_index, off)
                 if typ == R_HI16:
                     last_hi[si] = off
-                    hi_used[off] = False
+                    hi_used.setdefault(off, False)
                 if f is None or f[3] not in exact:
                     continue
                 w, rw = our_word(section_index, off), retail_word(f, off)
@@ -337,6 +343,14 @@ class Checker:
                     # Functions that branch into each other can share a lui: the pair then spans
                     # two functions, and each half is compared at its own function's place.
                     hf = None if h is None else func_at(section_index, h)
+                    if hf is None:
+                        # A loop's exit may be laid out before its setup and still use
+                        # the setup's high half. Require a unique HI16 for this symbol
+                        # within the same function and section.
+                        candidates = [site for site in hi_sites.get(si, ()) if f[0] <= site < f[1]]
+                        if len(candidates) == 1:
+                            h, = candidates
+                            hf = f
                     if hf is None or hf[3] not in exact or hf[6] != f[6]:
                         report(f, off, "LO16", sym, None, None)
                         continue

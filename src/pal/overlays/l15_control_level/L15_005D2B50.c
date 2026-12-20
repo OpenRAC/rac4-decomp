@@ -83,7 +83,7 @@ extern s32 func_004C1DE0(Ent *, s32);
 extern s32 func_L00_0064C168(Ent *, s32);
 extern s32 func_004A2798(s32 *, s32);
 extern s32 func_00506000(s32, s32);
-extern s32 func_L00_006A0DB8(s32, s32);
+extern s32 func_L00_006A0DB8__pal(s32, s32);
 extern s32 func_L00_006A0BE8(s32, s32);
 extern s32 func_00507270(u32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern s32 func_005060D8(u32, s32);
@@ -181,7 +181,7 @@ void func_L15_005D2B50(void)
                     s32 *q = &it->x4;
                     s32 t;
                     func_00506000(func_004A2798(q, 2), 1);
-                    func_L00_006A0DB8(func_004A2798(q, 2), h);
+                    func_L00_006A0DB8__pal(func_004A2798(q, 2), h);
                     t = func_004A2798(q, 2);
                     func_L00_006A0BE8(t, func_L00_0064C168(e, 0));
                 } else {

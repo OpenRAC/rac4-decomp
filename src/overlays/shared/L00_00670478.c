@@ -2,7 +2,7 @@
 #include "vu0.h"
 typedef vu0_q Matrix[4];
 extern Matrix D_L00_0032C300[];
-Matrix *D_00220030 = D_L00_0032C300;
+Matrix *D_0021FF70 = D_L00_0032C300;
 void func_L00_00670478(void)
 {
     vu0_q tmp[1];
@@ -10,7 +10,7 @@ void func_L00_00670478(void)
     i = 0;
     do {
         int offset = i++ * sizeof(Matrix);
-        vu0_q *m = (vu0_q *)(offset + (u32)D_00220030);
+        vu0_q *m = (vu0_q *)(offset + (u32)D_0021FF70);
         vu0_q z, y, x;
         vu0_store_axis(&m[3]);
         z = vu0_rotate_lanes(m[3]);

@@ -172,6 +172,29 @@ class FunctionSectionRelocationTests(unittest.TestCase):
             "function": SECOND, "offset": 0, "type": "LO16", "symbol": "D_%08X" % MARKER,
         }])
 
+    def test_lo16_can_precede_the_only_hi16_in_its_function(self):
+        symbol = "D_%08X" % MARKER
+        code = words(0x25080000, 0x3C080000, 0x25080000)
+        payload = elf_bytes(
+            [ElfSection(".text", code)],
+            [ElfSymbol(FIRST, 1, 0, len(code)), ElfSymbol(symbol, 0, 0, 0, 0)],
+            relocations=[(1, [(0, audit.R_LO16, 2), (4, audit.R_HI16, 2),
+                              (8, audit.R_LO16, 2)])],
+        )
+        for low in (0x2220, 0x2224):
+            with self.subTest(low=low):
+                placed = words(0x25080000 | low, 0x3C080022, 0x25082220)
+                result = self.check(payload, {FIRST: (0x1000, [section(0x1000, placed)])})
+                self.assertEqual(result.checked, 2)
+                self.assertEqual(result.unresolved, [])
+                self.assertEqual(len(result.mismatches), int(low != 0x2220))
+
+    def test_us_callback_uses_the_callers_catalogue_placement(self):
+        result = checker({})
+        result.catalogue_copies[(SECOND, "L01")] = 0x3000
+        self.assertEqual(result.mapped_callee_addresses(SECOND, "L01"), (0x3000,))
+        self.assertEqual(result.mapped_callee_addresses(SECOND, "L02"), ())
+
     def test_jump_table_uses_its_proving_function_and_target_section(self):
         sections = [ElfSection(".text.first", words(0)),
                     ElfSection(".text.second", words(0x3C080000, 0x25080000)),

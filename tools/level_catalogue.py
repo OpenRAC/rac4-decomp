@@ -13,7 +13,8 @@ tools/levels.py dump) and config/<version>/inventory.tsv:
 1. Each distinct level program's .text is cut into functions by tools/inventory.py (call targets,
    returns, tail calls, padding, joined pieces, linker remnants), plus the starts and ends of the
    main image's resident .text functions wherever their code (address fields masked) is found in
-   the level, as rac1-decomp adds the executable's functions it finds in each level. The 33
+   the level, as rac1-decomp adds the executable's functions it finds in each level. A data
+   pointer after a linker remnant can also identify an exact copy of a local callback. The 33
    levels whose program is a byte-identical copy of a lower-numbered one
    (config/<version>/levels.tsv) are not cut again: they are that level.
 2. Two places are one function when their instructions are equal apart from what linking
@@ -173,6 +174,37 @@ def padded_copies(sec, data, entries, extra, proven, resident):
     return sec.entries(extra | cuts, proven=proven) if cuts else entries
 
 
+def skipped_call_targets(sec, entries):
+    """Targets reached only by apparent calls in words skipped by a forward b.
+
+    Stop at any possible entry into the skipped words. A real call or branch
+    to the same target anywhere else takes precedence.
+    """
+    lo, hi = sec.base, sec.base + 4 * len(sec.w)
+    starts = {a for a, _, _ in entries} | sec.vtable
+    starts.update(x for words in sec.others for x in words if lo <= x < hi)
+    starts.update(x for x in sec.w if lo <= x < hi)
+    targets = {lo + 4 * i: t for i, w in enumerate(sec.w)
+               if (t := inv.branch_target(w, lo + 4 * i)) is not None}
+    starts.update(targets.values())
+    skipped, live = set(), set()
+    after_slot = until = lo
+    for i, w in enumerate(sec.w):
+        pc = lo + 4 * i
+        if pc in starts:
+            until = pc
+        if pc not in targets:
+            continue
+        if after_slot <= pc < until and w >> 26 == 3:
+            skipped.add(targets[pc])
+        else:
+            live.add(targets[pc])
+        if (pc >= until and w >> 16 == 0x1000 and pc + 8 < targets[pc] < hi
+                and (not i or not inv.has_delay_slot(sec.w[i - 1])) and pc + 4 not in starts):
+            after_slot, until = pc + 8, targets[pc]
+    return skipped - live
+
+
 def framed_copies(sec, data, entries, extra, proven, framed):
     """Keep a verified resident stack frame together across a spurious call target.
 
@@ -180,15 +212,78 @@ def framed_copies(sec, data, entries, extra, proven, framed):
     Never supersede a proven level extent, dispatch entry or data pointer.
     """
     result = []
+    skipped = None
+    i = 0
+    while i < len(entries):
+        start, size, kind = entries[i]
+        i += 1
+        end = start + size
+        if kind == "function" and start in extra and start not in proven and start % 8 == 0:
+            j = i
+            while end not in extra and j < len(entries):
+                a, n, part = entries[j]
+                if (a != end or part != "function" or a in proven or a in sec.vtable
+                        or a == sec.entry or any(a in words for words in sec.others)):
+                    break
+                # An aligned cut needs independent evidence unless it is
+                # the stack restore in the return's delay slot.
+                if a % 8 == 0 and not (n == 4 and sec.w[(a - sec.base) // 4 - 1] == inv.JR_RA):
+                    if skipped is None:
+                        skipped = skipped_call_targets(sec, entries)
+                    if a not in skipped:
+                        break
+                end += n
+                j += 1
+            if j > i and end in extra and key(data[start - sec.base:end - sec.base], start) in framed:
+                size = end - start
+                i = j
+        result.append((start, size, kind))
+    return result
+
+
+def callback_copies(sec, data, entries, extra, proven):
+    """Split a pointed leaf from a linker remnant using a second copy in this level.
+
+    Both addresses must occur in data. Compare the entire body without masking,
+    excluding trivial two-word returns. Keep the original cut unless inventory
+    independently classifies the prefix as a remnant and agrees on both ends.
+    """
+    pointers = {x for words in sec.others for x in words
+                if sec.base <= x < sec.base + len(data) and x % 8 == 0}
+    leaves = set()
     for a, n, kind in entries:
-        if (result and kind == "function" and a % 8 and a not in proven
-                and a not in extra and a not in sec.vtable and a + n in extra):
-            start, size, prev = result[-1]
-            if (prev == "function" and start + size == a and start % 8 == 0
-                    and start in extra and start not in proven
-                    and key(data[start - sec.base:a + n - sec.base], start) in framed
-                    and not any(a in words for words in sec.others)):
-                result[-1] = (start, size + n, kind)
+        if kind != "function" or a not in pointers or n < 12:
+            continue
+        i = (a - sec.base) // 4
+        body = sec.w[i:i + n // 4]
+        if (body[-2] == inv.JR_RA and not inv.has_delay_slot(body[-1])
+                and not any(inv.has_delay_slot(x) for x in body[:-2])):
+            leaves.add(data[a - sec.base:a - sec.base + n])
+    cuts = {}
+    for a, n, kind in entries:
+        if (kind != "function" or a % 8 or a in proven or a in pointers
+                or a in sec.vtable or a == sec.entry):
+            continue
+        for start in range(a + 8, a + n - 11, 8):
+            if start not in pointers:
+                continue
+            i = start - sec.base
+            if sec.w[i // 4 - 1] in (0, inv.FILL) and data[i:a + n - sec.base] in leaves:
+                cuts[a] = start
+            break
+    if not cuts:
+        return entries
+    split = {a: (n, kind) for a, n, kind in sec.entries(set(extra) | set(cuts.values()), proven=proven)}
+    result = []
+    for a, n, kind in entries:
+        start = cuts.get(a)
+        if start is not None and a in split and split[a][1] == "remnant":
+            size = a + n - start
+            end = a + split[a][0]
+            padding = sec.w[(end - sec.base) // 4:(start - sec.base) // 4]
+            if (end < start and all(x in (0, inv.FILL) for x in padding)
+                    and split.get(start) == (size, "function")):
+                result.extend([(a, *split[a]), (start, size, "function")])
                 continue
         result.append((a, n, kind))
     return result
@@ -214,6 +309,8 @@ def level_places(number, fb_masked, resident=(), framed=()):
         entries = padded_copies(sec, data, entries, extra, proven, resident)
     if framed:
         entries = framed_copies(sec, data, entries, extra, proven, framed)
+    if resident:
+        entries = callback_copies(sec, data, entries, extra, proven)
     return [(a, data[a - base:a - base + n], k == "remnant") for a, n, k in entries]
 
 

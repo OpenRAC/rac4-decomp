@@ -1,7 +1,7 @@
 /* cflags: -G16 */
 #include "common.h"
 
-f32 D_L41_00221388[4] = {0};
+f32 D_L41_002212D8[4] = {0};
 
 extern f32 D_L41_00381580[];
 extern f32 D_L41_00381598[];
@@ -26,15 +26,15 @@ void func_L41_0040EDE0(s32 index) {
     saved = func_00505B20();
     func_00505AD8(index);
     which = func_L00_0061E468(index);
-    value = D_L41_00221388[index] - 0.05f;
-    D_L41_00221388[index] = value;
+    value = D_L41_002212D8[index] - 0.05f;
+    D_L41_002212D8[index] = value;
     if (value <= 0.0f) {
         func_00504F68(0xA0001, 0);
     } else if (value < 1.0f) {
         func_L00_0069D408(0xA0001, ((s32)(value * 128.0f) << 24) | 0x00D0D0D0);
-        func_L00_0069C7A8(0xA0001, (s32)(D_L41_00221388[index] * 64.0f) << 24);
+        func_L00_0069C7A8(0xA0001, (s32)(D_L41_002212D8[index] * 64.0f) << 24);
         func_L00_0069C340(0xA0001, &outs[0], &outs[1]);
-        bumped = func_004756D0(D_L41_00381580[which], D_L41_00381598[which], D_L41_00221388[index]) + 0.055f;
+        bumped = func_004756D0(D_L41_00381580[which], D_L41_00381598[which], D_L41_002212D8[index]) + 0.055f;
         outs[1] = bumped;
         func_L00_0069BED8(0xA0001, outs[0], bumped);
     }

@@ -1,7 +1,7 @@
 #include "common.h"
 
-extern s32 D_005C54D0;
+extern s32 D_0021E600;
 
 s32 func_L00_005C54D0(void) {
-    return D_005C54D0;
+    return D_0021E600;
 }

@@ -6,6 +6,38 @@ import inventory as inv
 import level_catalogue as catalogue
 
 
+class CallbackCopiesTests(unittest.TestCase):
+    def split(self, pointers=(0x1000, 0x1018), prefix=(0x27BD0020, 0), delta=4,
+              proven=None, called=False, short=False):
+        body = [0x8C82000C, inv.JR_RA, 0x24420004]
+        if short:
+            body = body[1:]
+        first = body + [0] * (4 - len(body))
+        second = body[:-1] + [0x24420000 | delta]
+        words = first + list(prefix) + second + [0]
+        if called:
+            words.extend([0x0C000404, 0])  # jal 0x1010
+        data = struct.pack("<%dI" % len(words), *words)
+        sec = inv.Section("level_00", ".text", 0x1000, data, [list(pointers)])
+        entries = [(0x1000, 4 * len(body), "function"),
+                   (0x1010, 4 * (len(prefix) + len(second)), "function")]
+        return catalogue.callback_copies(sec, data, entries, {0x1010}, proven or {})
+
+    def test_exact_local_leaf_after_remnant(self):
+        self.assertEqual(self.split(), [(0x1000, 12, "function"), (0x1010, 4, "remnant"),
+                                        (0x1018, 12, "function")])
+
+    def test_requires_two_pointers_and_identical_body(self):
+        for entries in (self.split((0x1018,)), self.split((0x1000,)),
+                        self.split(delta=8), self.split(short=True)):
+            self.assertEqual(len(entries), 2)
+
+    def test_preserve_independent_entry_and_control_flow(self):
+        for entries in (self.split((0x1000, 0x1010, 0x1018)), self.split(called=True),
+                        self.split(prefix=(0x10800001, 0)), self.split(proven={0x1010: 0x1024})):
+            self.assertEqual(entries[-1], (0x1010, 20, "function"))
+
+
 class PaddedCopiesTests(unittest.TestCase):
     def split(self, pointers=(0x1010,), proven=None, prefix=(0,), duplicate=False,
               constant=2, call=False):
@@ -45,6 +77,40 @@ class PaddedCopiesTests(unittest.TestCase):
 
 
 class FramedCopiesTests(unittest.TestCase):
+    def skipped(self, other=0, pointers=(), first=0x10000003, second=0):
+        # A forward b skips a word that decodes as jal 0x1028.
+        words = [first, second, 0x0C00040A, 0, other, 0, inv.JR_RA, 0,
+                 0x27BDFFF0, 0xFFBF0000, 0xDFBF0000, 0, inv.JR_RA, 0x27BD0010]
+        data = struct.pack("<14I", *words)
+        sec = inv.Section("level_00", ".text", 0x1000, data, [list(pointers)])
+        entries = [(0x1000, 32, "function"), (0x1020, 8, "function"), (0x1028, 16, "function")]
+        frames = {catalogue.key(data[32:], 0x2000)}
+        return catalogue.framed_copies(sec, data, entries, {0x1020, 0x1038}, {}, frames)
+
+    def test_skipped_call_inside_executable_data(self):
+        self.assertEqual(self.skipped()[1:], [(0x1020, 24, "function")])
+
+    def test_keep_aligned_cut_if_call_can_execute(self):
+        for entries in (self.skipped(other=0x0C00040A), self.skipped(pointers=(0x1008,)),
+                        self.skipped(first=0x10800003), self.skipped(first=0x10000001),
+                        self.skipped(second=0x0C00040A), self.skipped(other=0x1080FFFD)):
+            self.assertEqual(entries[-1], (0x1028, 16, "function"))
+
+    def test_multiple_splits_including_the_return_delay_slot(self):
+        data = struct.pack("<9I", 0x27BDFFF0, 0xFFBF0000, 0x3C020040, 0x24422000,
+                           0xDFBF0000, 0, 0, inv.JR_RA, 0x27BD0010)
+        sec = inv.Section("level_00", ".text", 0x1000, data)
+        entries = [(0x1000, 12, "function"), (0x100C, 20, "function"), (0x1020, 4, "function")]
+        frames = {catalogue.key(data, 0x2000)}
+        extra = {0x1000, 0x1024}
+        self.assertEqual(catalogue.framed_copies(sec, data, entries, extra, {}, frames),
+                         [(0x1000, 36, "function")])
+        sec.others = [[0x1020]]
+        self.assertEqual(catalogue.framed_copies(sec, data, entries, extra, {}, frames), entries)
+        sec.others = []
+        self.assertEqual(catalogue.framed_copies(sec, data, entries, extra, {0x100C: 0x1020}, frames),
+                         entries)
+
     def split(self, proven=None, pointers=(), extra=(), matched=True):
         data = struct.pack("<8I", 0x27BDFFF0, 0xFFBF0000, 0x3C020040, 0x24422000,
                            0xDFBF0000, 0, inv.JR_RA, 0x27BD0010)
