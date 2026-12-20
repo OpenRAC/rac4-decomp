@@ -101,12 +101,14 @@ class PalChecker(audit_relocs.Checker):
         else:
             self.ovl.pop(name, None)
 
-    def check_function(self, elf, path, row):
+    def check_function(self, elf, path, row, siblings=()):
+        """Check one function. The assembler may pair a low half with the high half of another
+        function of the same object, so the other exact functions there are resolved too."""
         name = row["name"]
         for place in audited_places(row["places"]):
             self.caller_program = place[0]
             self.set_place(name, place)
-            self.check_elf(elf, path, {name}, set())
+            self.check_elf(elf, path, {name, *siblings}, {name})
         self.set_place(name, row["places"][0])
 
     def sections(self, program):
@@ -154,8 +156,12 @@ def audited_places(places):
             if not (i and menu and place[:2] == ("frontbin", ".text"))]
 
 
-def audit(rows, object_for=object_path):
-    checker = PalChecker(rows)
+def audit(rows, object_for=object_path, placed=None):
+    placed = rows if placed is None else placed
+    checker = PalChecker(placed)
+    siblings = {}
+    for row in placed:
+        siblings.setdefault(row["file"], set()).add(row["name"])
     for row in rows:
         path = Path(object_for(row))
         if not path.is_file():
@@ -165,7 +171,7 @@ def audit(rows, object_for=object_path):
             names = {function.name for function in elf_layout.functions(elf)}
             if row["name"] not in names:
                 raise ValueError("compiled object %s does not define %s" % (path, row["name"]))
-            checker.check_function(elf, path, row)
+            checker.check_function(elf, path, row, siblings[row["file"]])
     return checker
 
 
@@ -180,7 +186,7 @@ def main(argv=None):
         parser.error("not exact native PAL functions: " + ", ".join(missing))
     rows = [known[name] for name in (args.functions or sorted(known))]
     try:
-        checker = audit(rows)
+        checker = audit(rows, placed=list(known.values()))
     except (FileNotFoundError, ValueError) as error:
         parser.error(str(error))
     result = {"mismatches": checker.mismatches, "unresolved": checker.unresolved}

@@ -118,11 +118,20 @@ name; never write your own `__asm__` for them.
 | `pcpyld $d, $hi, $lo` | `__builtin_pcpyld(v, 0)` builds zero in a register | `pcpyld_asm(hi, lo)` |
 | `plzcw $d, $s` (as `30 - plzcw(n)`, a log2) | `__builtin_plzcw` on 128 bits adds `por` and a sign extension | `plzcw_asm(n)` |
 | `blezl $x, 1f` + `sub $x, $zero, $x` (integer abs) | `bltzl` + `negu` (the `abs()` builtin) | `abs_asm(x)` |
+| PAL: `pcpyud $t, $v, $v; prot3w $s, $t; mtc1 $s, $f` (w lane of `vu0_q`) | union spills via `sq`/`lwc1`; `vec_y`-style code swaps the two scratch registers | `vec_w(v)` |
+| PAL: `vsqrt Q, $vfNx; sqc2; vwaitq; vaddq.x` that keeps the squared vector's YZW lanes | `vu0_sqrt_x` reuses the sum | `vu0_length_x(saved, sum, squared)` |
+| PAL: `li $a, 0; li $b, 0; pextlw` (two separate zero loads) | two `pextlw_asm(0, 0)` are folded into one | `vu0_xy_zero()` |
+| PAL: `li $t, z; pextlw $d, $zero, $t` (constant Z, W = 0) | `vu0_pair` shares a `daddu`; `vu0_bits(0.0f)` adds a COP1 transfer | `vu0_zw_const(z_word)` |
+| PAL: `lui`/`lui`/`pextlw` for two constant float words, high word first | `vu0_pair` shares one `lui` and emits `daddu` for a zero lane | `vu0_pair_const(lo_word, hi_word)` |
+| PAL: `abs.s $d, $s` outside the `jr` delay slot | `fabsf` puts `abs.s` in the `jr` slot; `x < 0 ? -x : x` gives a compare and a branch | `fabs_asm(x)` |
+| PAL: `cvt.w.s $f, $f; cvt.s.w $f, $f` in place | `(f32)(s32)x` adds `mfc1`/`mtc1` | `trunc_float_asm(x)` |
 
 To pack four signed words in order from low to high, use
 `pcpyld_asm(pextlw_asm(w, z), pextlw_asm(y, x))`. Either helper accepts
 literal zero for `$zero`. These forms keep the MMI instruction out of delay
-slots. Other MMI instructions such as `pcpyud` and `pexew` have no helper yet.
+slots. `pcpyud` appears only inside `vec_w`; other MMI instructions such as
+`pexew` have no helper yet. The PAL rows' counts and compiler tests are in
+`include/vu0.h`, next to each helper.
 
 - A file uses a helper at all of its sites or none.
 - A helper fits only where retail's use fits its evidence. Retail has

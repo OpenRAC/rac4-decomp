@@ -1,17 +1,16 @@
-#include "common.h"
-
-typedef int u128 __attribute__((mode(TI)));
+#include "pal/control_target.h"
 
 extern void func_00474368(u8 *, s32, s32);
 
-// Unless the object is in state 2, sets it to state 2 and stores 0.02 at +0x50 of its +0xAC block;
-// then copies the 16 bytes at arg1 to +0x10 of that block.
-void func_L15_004CDDA8(u8 *arg0, u128 *arg1) {
-    u8 *vars = *(u8 **)(arg0 + 0xAC);
+/* Set the step on entry to state 2 and refresh the target on every call. */
+void func_L15_004CDDA8(u8 *object, const vu0_q *position)
+{
+    ControlTarget *self = (ControlTarget *)object;
+    ControlTargetVars *vars = self->vars;
 
-    if (arg0[0x20] != 2) {
-        func_00474368(arg0, 2, -1);
-        *(f32 *)(vars + 0x50) = 0.020000001f;
+    if (self->state != 2) {
+        func_00474368(object, 2, -1);
+        vars->step = 0.020000001f;
     }
-    *(u128 *)(vars + 0x10) = *arg1;
+    vars->position = *position;
 }

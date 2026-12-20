@@ -28,15 +28,19 @@ typedef struct {
 typedef struct {
     u8 pad00[4];
     SceneSlotObject *object;
-    u8 pad08[0xAA];
+    u8 pad08[0x18];
+    s32 polygon;
+    u8 pad24[0x8E];
     u8 fB2;
     u8 fB3;
     u8 fB4;
-    u8 padB5[0x4F];
+    u8 padB5[0x47];
+    s32 fFC;
+    s32 f100;
     u8 f104;
     u8 f105;
     u8 f106;
-    u8 pad107;
+    u8 f107;
     s32 f108;
 } SceneSlotState;
 

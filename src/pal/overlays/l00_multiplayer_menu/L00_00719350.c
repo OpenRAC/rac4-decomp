@@ -1,5 +1,5 @@
 /* cflags: @divpad */
-#include "common.h"
+#include "pal/font.h"
 
 typedef struct {
     u8 pad0[0x50];
@@ -13,13 +13,11 @@ typedef struct {
 
 extern char *func_0011AFC8(char *, const char *, u32);
 extern u32 func_0011AB04(const char *);
-extern void func_00454B68(s32);
-extern s32 func_00454F98(char *, s32, f32);
 extern f32 D_002204A4;
 
 // Width of a text in screen units.
 static inline f32 text_width(char *s, f32 scale) {
-    s32 w = func_00454F98(s, func_0011AB04(s), scale);
+    s32 w = func_00454F98((const u8 *)s, func_0011AB04(s), scale);
     return w * (scale / D_002204A4);
 }
 

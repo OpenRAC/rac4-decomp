@@ -11,7 +11,7 @@ typedef struct {
 
 extern s32 func_L00_00536A58(OS *, u8 **);
 extern s32 func_L00_005263A8(void *);
-extern s32 func_L00_005266A0(s32, u8 *, u8 *, void *, s32);
+extern s32 func_L00_00526C38(s32, u8 *, u8 *, void *, s32);
 extern void *func_L00_004FACD8(s32);
 extern void func_L00_004FB228(void *);
 extern s32 func_L00_004F84C8(s32, s32, s32, s32, s32);
@@ -39,7 +39,7 @@ s32 func_L00_00529878(s32 type, u8 *m, u32 m_len, u8 *sigret, u32 *siglen, void 
     }
     p = s;
     func_L00_00536A58(&sig, &p);
-    i = func_L00_005266A0(i, s, sigret, rsa, 1);
+    i = func_L00_00526C38(i, s, sigret, rsa, 1);
     if (i > 0) {
         *siglen = i;
         ret = 1;

@@ -1,0 +1,54 @@
+/* cflags: @divpad -mvu0-use-vf0-vf3 */
+#include "vu0.h"
+
+typedef struct {
+    u8 pad000[0x1D4];
+    f32 field1D4;
+    u8 pad1D8[0x4B0 - 0x1D8];
+    vu0_q previous;
+} PositionVars;
+
+typedef struct {
+    u8 pad00[0x10];
+    vu0_q position;
+    u8 pad20[0x12];
+    s16 field32;
+    u8 flags;
+    u8 pad35[0xAC - 0x35];
+    PositionVars *vars;
+} PositionObject;
+
+extern s32 func_00487920(u8 *);
+extern void func_00477AD0(u8 *, u8 *);
+extern void func_L01_005AC970(u8 *, s32, s32);
+extern s32 func_L01_005B93B8(void *, s32);
+extern s32 func_L01_00598028(void *, f32, f32, f32);
+
+/* Refresh the saved position only when the object is less than 30 units away. */
+s32 func_L01_004C6518(u8 *object)
+{
+    PositionObject *self = (PositionObject *)object;
+    PositionVars *vars = self->vars;
+    vu0_q scratch[2], weight, delta, previous;
+
+    func_00487920(object);
+    func_00477AD0(object, NULL);
+    if ((self->flags ^ 1) & 1) {
+        func_L01_005AC970(object, 5, -1);
+    }
+    do {
+        previous = vars->previous;
+        delta = self->position;
+        weight = vu0_ones();
+        delta = vu0_sub_xyz(delta, previous);
+        delta = vu0_square(delta);
+        weight = vu0_sum_xyz(delta, weight);
+    } while (0);
+    scratch[1] = vu0_length_x(&scratch[0], weight, delta);
+    if (vu0_read_x(scratch[1]) < 30.0f) {
+        vars->previous = self->position;
+    }
+    func_L01_005B93B8(object, 0);
+    func_L01_00598028(object, self->field32, vars->field1D4, 0.0f);
+    return 1;
+}

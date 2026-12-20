@@ -1,10 +1,8 @@
-#include "common.h"
+#include "pal/deferred_callback_queue.h"
 
 extern s64 func_L01_004B9EC0(int arg0);
 extern void func_L01_0059F8F8(u8 *, u8 *, s32, f32, f32);
 extern s32 func_00487920(u8 *);
-extern void func_L01_005767F8(void *, u8 *, s32);
-extern void func_L01_004BAA40(void);
 
 void func_L01_004B8520(u8 *arg0) {
     u8 *vars;
@@ -21,7 +19,7 @@ void func_L01_004B8520(u8 *arg0) {
             *(s32 *)(vars + 0x54) |= 0x100;
         }
         if (vars[0x482] == 0) {
-            func_L01_005767F8((void *)func_L01_004BAA40, arg0, 0);
+            func_L01_005767F8(func_L01_004BAA40, arg0, 0);
         }
     }
 }

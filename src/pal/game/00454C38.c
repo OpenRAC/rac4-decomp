@@ -1,14 +1,9 @@
-#include "common.h"
+#include "pal/font.h"
 
 /* Reference: OpenRAC/OpenRAC@73f725bf54bb1bf6d8b9bb5b1511ed00d551fbde
  * OpenRAC/games/rac3/ntsc/src/frontbin/3896E8.c func_003899B8.
  * Independently reconstructed from RAC4 PAL retail. */
 
-typedef struct {
-    u32 first;
-    u32 metrics;
-} Glyph;
-extern Glyph *D_0021DF14;
 extern s32 func_00454C18(void);
 s32 func_00454C38(f32 *width, f32 *height, s32 mode)
 {

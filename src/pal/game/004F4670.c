@@ -38,3 +38,18 @@ void func_004F4670(void)
     func_004E88B8(0x42, 0x8000000044UL, 0);
     func_0044A2A0(0, 0, 0, (s32)(D_00220A10 * 128.0f));
 }
+
+/* Update the inverted fade curve for the current frame. */
+void func_004F60A8(s32 t, s32 end, s32 in, s32 out)
+{
+    --end;
+    if (t <= 0 || t >= end)
+        D_00220A10 = 0.0f;
+    else if (t <= in)
+        D_00220A10 = (f32)t / in;
+    else if (t > end - out)
+        D_00220A10 = (f32)(end - t) / out;
+    else
+        D_00220A10 = 1.0f;
+    D_00220A10 = 1.0f - D_00220A10;
+}

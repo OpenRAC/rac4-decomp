@@ -4,7 +4,8 @@
 #include "common.h"
 
 typedef struct L41DescriptorState {
-    u8 unknown00[0x68];
+    u8 unknown00[0x64];
+    f32 value64;
     s32 value68;
     u8 unknown6C[0xC];
     f32 value78;

@@ -6,6 +6,27 @@ import inventory
 
 
 class ProvenBoundaryTests(unittest.TestCase):
+    def test_external_call_after_duplicate_restore(self):
+        words = [0x27BDFFE0, 0x24020001, inventory.JR_RA, 0x27BD0020,
+                 0x27BD0020, 0, 0x0080402D, 0x24030070, 0x27BDFFE0,
+                 0x24020002, inventory.JR_RA, 0x27BD0020]
+        def scan(code, calls=(0x1018,), pointers=(), end=0x1010):
+            return self.section(code, pointers).entries(
+                proven={0x1000: end}, external_calls=set(calls))
+        self.assertEqual(scan(words), [(0x1000, 16, 'function'),
+                                      (0x1010, 4, 'remnant'),
+                                      (0x1018, 24, 'function')])
+        for rows in [scan(words, calls=()), scan(words, calls=(0x1010, 0x1018)),
+                     scan(words, pointers=(0x1010,)), scan(words, pointers=(0x1014,)),
+                     scan(words, end=0x100C)]:
+            self.assertNotIn((0x1010, 4, 'remnant'), rows)
+        for i, word in ((4, 0x27BD0030), (5, 0x24020002), (8, 0x27BDFFF0),
+                        (6, 0x10000002), (11, 0x27BD0030)):
+            changed = words.copy()
+            changed[i] = word
+            self.assertFalse(inventory.Section.after_dead_restore(
+                (0x1000, changed[:4]), changed[4:]))
+
     def section(self, words, pointers=()):
         return inventory.Section('main', 'core.text', 0x1000,
                                  struct.pack('<%dI' % len(words), *words),

@@ -19,7 +19,8 @@ typedef struct {
 
 typedef struct {
     PalMultiplayerMenu menu;
-    u8 pad244[0x28];
+    u8 pad244[0x268 - 0x244];
+    s32 count;
     s32 ids[64];
     u8 pad36C[8];
     s32 choices[64];

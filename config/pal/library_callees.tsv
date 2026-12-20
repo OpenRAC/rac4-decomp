@@ -23,3 +23,5 @@ __ieee754_sqrt	0x00132BA8
 fabs	0x00135300
 scalbn	0x001355B8
 litodp	0x00131408
+__divdi3	0x0012EF00
+__moddi3	0x0012F7E0

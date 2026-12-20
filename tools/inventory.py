@@ -26,7 +26,9 @@ function, so a start that one crosses is not a start, unless a call or a dispatc
 reaches it.
 
 Proven: where C in src/ builds to a function's bytes (config/<version>/map.tsv, tools/match_map.py),
-the function starts and ends where that C does.
+the function starts and ends where that C does. A call from main .text into core.text can expose
+a second stack restore left after a proven return. Split only if this duplicate passes the remnant
+checks and the called body allocates and restores a matching frame of its own.
 
 A function's size is its bytes without the zero words after it, but with the nop in the delay
 slot of its last jump (code_size()); the zero words are padding, not code. An entry made only of
@@ -148,7 +150,7 @@ class Section:
         self.vtable = set()             # function pointers of the lvl.* dispatch tables
         self.entry = None               # the program's entry point, when it is in this section
 
-    def entries(self, extra=(), proven=None):
+    def entries(self, extra=(), proven=None, external_calls=()):
         """[(address, size, kind)] kind: "function" or "remnant"; padding left out. EXTRA:
         addresses that start a function whatever else holds. PROVEN: {start: end} of functions
         whose extent a byte-identical build of their C proves: no start inside one."""
@@ -172,6 +174,7 @@ class Section:
                                    ((w[k] == JR_RA or w[k] >> 26 == 2) and k < (x - base) // 4 - 1)):
                         after.add(x)
         raw = split(w, base, set(extra) | after | self.vtable)
+        independent = extra | after | self.vtable
         # A proved function end can precede linker padding. Do not turn that
         # padding into an unaligned function containing the following remnant.
         # Keep independently discovered entries, including entries at nops.
@@ -219,15 +222,43 @@ class Section:
                 continue
             out.append([base + 4 * a, ws])
         result = []
+        ends = set(proven.values())
         for k, (addr, ws) in enumerate(out):
             proved_size = (proven.get(addr, addr) - addr) // 4
             size = 4 * (proved_size if has_trailing_fill(ws, proved_size) else code_words(ws))
             kind = "function"
+            # A stripped sibling may leave a second copy of the preceding return's
+            # stack restore. The next frame can start with argument arithmetic,
+            # so the ordinary prologue scan misses a call from another section.
+            if (external_calls and addr in ends and addr not in independent and addr + 4 not in independent
+                    and addr + 8 in external_calls and addr not in external_calls
+                    and addr + 4 not in external_calls and k and size >= 20
+                    and self.after_dead_restore(out[k - 1], ws[:size // 4])
+                    and self.is_remnant(addr, ws[:2], result, reached, pointed)):
+                result.append((addr, 4, "remnant"))
+                result.append((addr + 8, size - 8, "function"))
+                continue
             if self.is_remnant(addr, ws, result, reached, pointed):
                 kind = "remnant"
                 size = 4 * code_words_plain(ws)
             result.append((addr, size, kind))
         return result
+
+    @staticmethod
+    def after_dead_restore(previous, ws):
+        """Check duplicated epilogue, alignment and the called function's own frame."""
+        _, before = previous
+        restore = ws[0]
+        if (len(before) < 2 or before[-2] != JR_RA or before[-1] != restore
+                or restore >> 16 != 0x27BD or not 0 < (restore & 0xFFFF) < 0x8000
+                or ws[1] or ws[2] in (0, FILL) or ws[-2] != JR_RA or ws[-1] != restore):
+            return False
+        for word in ws[2:-2]:
+            if has_delay_slot(word):
+                return False
+            if is_frame_opener(word):
+                return ((word + restore) & 0xFFFF) == 0
+        return False
 
     def joined(self, raw, pointed):
         """Joined functions (rac1-decomp's config/overlays/joined.tsv rule, applied from the
@@ -428,8 +459,13 @@ def core_inventory():
     rows = []
     for prog, names in CORE.items():
         proven = proven_extents(prog)
-        for s in program_sections(prog, levels.program_path(prog), names):
-            for addr, size, kind in s.entries(proven=proven.get(s.name)):
+        sections = program_sections(prog, levels.program_path(prog), names)
+        calls = {branch_target(x, s.base + 4 * i) for s in sections
+                 if prog == "main" and s.name == ".text"
+                 for i, x in enumerate(s.w) if x >> 26 == 3}
+        for s in sections:
+            external = calls if s.name == "core.text" else ()
+            for addr, size, kind in s.entries(proven=proven.get(s.name), external_calls=external):
                 rows.append((prog, s.name, addr, size, kind))
     return rows
 

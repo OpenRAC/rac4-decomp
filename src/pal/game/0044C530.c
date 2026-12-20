@@ -1,0 +1,61 @@
+#include "asm_func.h"
+
+/* Interpolate the four floats at +0 and the two at +0x10 from $5 to $6
+ * using $f12. Blend the four packed bytes at +0x18 separately, add 2
+ * to each fixed-point result, then shift right four bits and repack.
+ * PAL has no compiler prologue. SN GCC cannot emit this interleaved
+ * pextlb/pextlh and VU0 accumulator sequence. The never-taken bne
+ * still executes the transfer in its delay slot. OpenRAC/rac3-decomp
+ * marks the matching PAL func_003D2C80 in src/frontbin/3D2C80.c
+ * as handwritten (192 bytes, catalogue hash 8f2bf99827e0cfbb). */
+ASM_FUNC(func_0044C530,
+    ".Lblend_vertex:\n"
+    "    lw $8, 0x18($5)\n"
+    "    nop\n"
+    "    mfc1 $10, $f12\n"
+    "    nop\n"
+    "    pextlb $8, $0, $8\n"
+    "    lw $9, 0x18($6)\n"
+    "    pextlh $8, $0, $8\n"
+    "    qmtc2.ni $10, $vf1\n"
+    "    qmtc2.ni $8, $vf5\n"
+    "    pextlb $9, $0, $9\n"
+    "    pextlh $9, $0, $9\n"
+    "    bne $0, $0, .Lblend_vertex\n"
+    "    qmtc2.ni $9, $vf3\n"
+    "    nop\n"
+    "    vitof0.xyzw $vf5, $vf5\n"
+    "    vsubx.w $vf6, $vf0, $vf1x\n"
+    "    vitof0.xyzw $vf3, $vf3\n"
+    "    nop\n"
+    "    nop\n"
+    "    nop\n"
+    "    lqc2 $vf2, 0($5)\n"
+    "    nop\n"
+    "    vmulaw.xyzw ACC, $vf5, $vf6w\n"
+    "    vmaddx.xyzw $vf5, $vf3, $vf1x\n"
+    "    lqc2 $vf3, 0($6)\n"
+    "    nop\n"
+    "    vmulaw.xyzw ACC, $vf2, $vf6w\n"
+    "    vmaddx.xyzw $vf2, $vf3, $vf1x\n"
+    "    vftoi4.xyzw $vf5, $vf5\n"
+    "    nop\n"
+    "    lqc2 $vf3, 0x10($5)\n"
+    "    nop\n"
+    "    lqc2 $vf4, 0x10($6)\n"
+    "    nop\n"
+    "    vmulaw.xy ACC, $vf3, $vf6w\n"
+    "    ori $8, $0, 2\n"
+    "    vmaddx.xy $vf3, $vf4, $vf1x\n"
+    "    nop\n"
+    "    pcpyh $8, $8\n"
+    "    qmfc2.ni $9, $vf5\n"
+    "    ppach $9, $0, $9\n"
+    "    paddh $9, $9, $8\n"
+    "    psrlh $9, $9, 4\n"
+    "    sqc2 $vf3, 0x10($4)\n"
+    "    ppacb $9, $0, $9\n"
+    "    sqc2 $vf2, 0($4)\n"
+    "    jr $31\n"
+    "    sw $9, 0x18($4)\n"
+);

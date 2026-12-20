@@ -26,7 +26,7 @@ typedef struct {
     f32 fF8;
 } Moby;
 
-extern void func_L01_005A7B30(void *, s32, s32, s32, s32);
+extern void func_L01_005A7B30(void *, s32, s32, s32, void *);
 extern s32 func_L01_0058A760(void *);
 extern void func_00474368(void *, s32, s32);
 
@@ -37,7 +37,7 @@ s32 func_L01_004DA820(Moby *m) {
         return 0;
     }
     v = m->fAC;
-    func_L01_005A7B30(m, 5, 1, 1, 0);
+    func_L01_005A7B30(m, 5, 1, 1, NULL);
     v->f114 = 0;
     v->f116 = 0;
     v->f118 = m->fF8;

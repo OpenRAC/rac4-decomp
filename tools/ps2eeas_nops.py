@@ -81,6 +81,7 @@ import sys
 import rabbitizer as rz
 from elftools.elf.elffile import ELFFile
 from elf_layout import functions
+from ps2eeas_sdata import small_to_gas
 
 def label_index(lines, j):
     """The index of a label that DIRECTLY follows the FP compare before branch J, else J.
@@ -264,6 +265,16 @@ def object_labels(obj_path):
     return labels
 
 
+def follows_compare(lines, j):
+    """True for a bc1 directly after a compare, without a join or explicit nop."""
+    for k in range(j - 1, -1, -1):
+        instruction = lines[k].split("#")[0].strip()
+        if not instruction or instruction.startswith(".set"):
+            continue
+        return instruction.startswith("c.")
+    return False
+
+
 def gnu_padding(text, start, branch, lines, j):
     """Nops GNU as put right before the branch at BRANCH (source line J):
     the object's run of nops there, not counting a delay slot or anything
@@ -335,7 +346,16 @@ EXTERN = re.compile(r"^\s*\.extern\s+(\w+)\s*,\s*(\d+)")
 SMALL = 2           # -G2: an object this size or smaller is $gp-relative, one instruction
 
 
-def macro_access(lines, operands: str) -> bool:
+def small_symbols(lines):
+    # cc.sh runs the small-data rewrite first. A local .sdata definition
+    # stays bare when reached via $gp, but is renamed __lui otherwise.
+    # PAL func_004F60A8 stores an li.s result directly into such a local.
+    local = small_to_gas(lines)
+    local.update(m[1] for line in lines if (m := EXTERN.match(line)) and int(m[2]) <= SMALL)
+    return local
+
+
+def macro_access(small, operands: str) -> bool:
     """A load or store to a bare symbol the assembler expands to `lui $at`
     plus the access (a global bigger than SMALL, or undeclared): the lui
     then sits between the mtc1 and the read, so there is no hazard. A
@@ -346,8 +366,7 @@ def macro_access(lines, operands: str) -> bool:
     sym = re.split(r"\s*[+-]", target)[0]
     if sym.endswith("__gp"):
         return False
-    sizes = {m.group(1): int(m.group(2)) for l in lines if (m := EXTERN.match(l))}
-    return sizes.get(sym, SMALL + 1) > SMALL
+    return sym not in small
 
 
 def reorder_mode(line, reorder, stack):
@@ -364,11 +383,36 @@ def reorder_mode(line, reorder, stack):
     return reorder
 
 
-def move_sites(lines, start, end):
+def noreorder_entries(lines):
+    """Entries enclosed in a file-level noreorder block, as emitted by ASM_FUNC.
+
+    The PAL angle helpers keep mtc1 next to its reader. Their .set noreorder
+    precedes .ent, so looking only inside the function loses the directive.
+    Leave mixed-mode bodies to the normal source and object checks.
+    """
+    reorder, stack, entry = True, [], None
+    result = set()
+    for i, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped.startswith(".set"):
+            reorder = reorder_mode(stripped, reorder, stack)
+            if reorder:
+                entry = None
+        elif re.match(r"^\.ent\s", stripped):
+            entry = None if reorder else i
+        elif re.match(r"^\.end\s", stripped) and entry is not None:
+            result.add(entry)
+            entry = None
+    return result
+
+
+def move_sites(lines, start, end, small=None):
     """Source lines that read the FP register a reorder-mode `mtc1`/`li.s`
     on the previous instruction line wrote; the nop goes before them. A
     macro access to a large global is not one (macro_access())."""
     sites, reorder, pending = [], True, None
+    if small is None:
+        small = small_symbols(lines)
     modes = []
     for j in range(start, end):
         stripped = lines[j].strip()
@@ -393,7 +437,7 @@ def move_sites(lines, start, end):
             pending = None
             continue
         mnemonic, operands = m.group(1), m.group(2)
-        if pending and reads_fpr(mnemonic, operands, pending) and not macro_access(lines, operands):
+        if pending and reads_fpr(mnemonic, operands, pending) and not macro_access(small, operands):
             sites.append(j)
         pending = None
         if reorder and mnemonic in ("mtc1", "li.s"):
@@ -410,10 +454,12 @@ def main() -> None:
         funcs = {function.name: function for function in functions(ELFFile(stream)) if function.size}
 
     labels = object_labels(obj_path)
+    small = small_symbols(lines)
     inserts = {}  # line index -> number of nops to put before it
     as_words = set()  # branch lines to write as .word (GNU as over-padded them)
     loops = fps = moves = divs = 0
     hand_written = noreorder_ranges()
+    noreorder = noreorder_entries(lines)
     i = 0
     while i < len(lines):
         m = re.match(r"^\s*\.ent\s+(\S+)", lines[i])
@@ -440,9 +486,9 @@ def main() -> None:
         function = funcs[name]
         text, start, size = function.section_data, function.start, function.size
         obj_back, obj_fp, obj_moves = scan(start, size, text)
-        src_moves = move_sites(lines, i, end)
+        src_moves = move_sites(lines, i, end, small)
         vram = int(name[5:], 16) if re.fullmatch(r"func_[0-9A-Fa-f]{8}", name) else None
-        if vram is not None and any(a <= vram < b for a, b in hand_written):
+        if i in noreorder or (vram is not None and any(a <= vram < b for a, b in hand_written)):
             obj_moves, src_moves = [], []
         if len(obj_back) != len(src_back) or len(obj_fp) != len(src_bc1) \
                 or len(obj_moves) != len(src_moves):
@@ -478,17 +524,33 @@ def main() -> None:
             if need > 0:
                 inserts[j] = inserts.get(j, 0) + need
                 divs += 1
+        unpadded_targets = set()
         for (target, branch), j in zip(obj_back, src_back):
             span = (branch - target) // 4 + 1 + sum(1 for a in fp_nops if target <= a <= branch)
             gnu = gnu_padding(text, start, branch, lines, j)
             need = max(0, MIN_SPAN - (span - gnu))
-            if gnu > need:
+            # GNU as can transfer its padding to the next back edge to the
+            # same label after the first one becomes a .word (PAL 00470C78).
+            # Keep all such edges explicit in fully noreorder assembly.
+            if gnu > need or (i in noreorder and target in unpadded_targets):
                 as_words.add(j)
+                unpadded_targets.add(target)
                 if need:
                     inserts[j] = inserts.get(j, 0) + need
                     loops += 1
             elif span < MIN_SPAN:
-                inserts[j] = inserts.get(j, 0) + MIN_SPAN - span
+                # GNU as inserts a hazard nop after a reordered FP compare.
+                # Writing any explicit loop padding before the bc1 replaces
+                # that nop on the second pass. Keep the whole gap explicit.
+                # A source nop or a join label already handled above does
+                # not need another gap.
+                replaces_hazard = (
+                    j in src_bc1 and branch - target >= 8
+                    and text[branch - 4:branch] == bytes(4)
+                    and decode(text, branch - 8).getOpcodeName().startswith("c.")
+                    and follows_compare(lines, j)
+                )
+                inserts[j] = inserts.get(j, 0) + MIN_SPAN - span + int(replaces_hazard)
                 loops += 1
         i = end + 1
 

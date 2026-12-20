@@ -16,7 +16,7 @@
  * Same rule as rac3-decomp's include/vu0.h.
  *
  * Counts are over the generated disassembly of the US image and the level
- * overlays (asm/, every catalogued function once).
+ * overlays (asm/, every catalogued function once), except where marked PAL.
  */
 
 typedef int vu0_q __attribute__((mode(TI)));
@@ -110,6 +110,31 @@ static __inline__ f32 vec_z(vu0_q v) {
     s32 t;
     __asm__("pextuw %1, $0, %2\n\tmtc1 %1, %0" : "=f"(r), "=&r"(t) : "r"(v));
     return r;
+}
+
+/*
+ * Read W from a packed vector. On SCES_532.85, 149 adjacent
+ * pcpyud/prot3w/mtc1 sequences in 101 distinct functions duplicate
+ * the high doubleword, then rotate its second word into the low lane.
+ * Every site uses two separate scratch GPRs distinct from the source.
+ * None is in a branch delay slot. Use only for that sequence.
+ *
+ * SN GCC 2.95.3 -O2 on func_L01_00442018 spills union lane[3] via
+ * sq/lwc1 and rejects wide shifts. __builtin_pcpyud with
+ * __builtin_prot3w reuses a temporary and separates the operations.
+ * With vec_y instead, the sequence is adjacent but the two scratch
+ * registers are reversed and eight instruction words differ.
+ */
+static __inline__ f32 vec_w(vu0_q v) {
+    vu0_q upper;
+    s32 bits;
+    f32 w;
+
+    __asm__("pcpyud %1, %3, %3\n\t"
+            "prot3w %2, %1\n\t"
+            "mtc1 %2, %0"
+            : "=f"(w), "=&r"(upper), "=&r"(bits) : "r"(v));
+    return w;
 }
 
 static __inline__ void vec_unpack(f32 *dst, vu0_q v) {
@@ -275,6 +300,21 @@ static __inline__ vu0_q vu0_sqrt_x(vu0_q *saved, vu0_q v) {
     vu0_q root;
     __asm__("vsqrt Q, %2x\n\tsqc2 %2, %1\n\tvwaitq\n\tvaddq.x %0, $vf0, Q" : "=j"(root), "=m"(*saved) : "j"(v));
     return root;
+}
+
+/*
+ * Preserve the squared vector's YZW lanes while replacing X with length.
+ * In 4497 PAL functions (resident 0043..0048 and nonzero level entries
+ * in 003..004), 151 of 484 VSQRT X / stack save / wait / VADDQ X sites
+ * write a separate register. At 86 sites in 68 functions it is the
+ * product from VMUL, VADDAy, VMADDz followed by the two divide pads.
+ * SN 2.95.3 -O2 @divpad -mvu0-use-vf0-vf3 uses COP1 for scalar sqrt
+ * and vu0_sqrt_x reuses the sum in L01_0042C3A0 and L41_00446920.
+ */
+static __inline__ vu0_q vu0_length_x(vu0_q *saved, vu0_q sum, vu0_q squared) {
+    __asm__("vsqrt Q, %2x\n\tsqc2 %2, %1\n\tvwaitq\n\tvaddq.x %0, $vf0, Q"
+            : "+j"(squared), "=m"(*saved) : "j"(sum));
+    return squared;
 }
 
 /*
@@ -613,6 +653,54 @@ static __inline__ u64 vu0_pair(u32 lo, u32 hi) {
     return pair;
 }
 
+/*
+ * Pack XY and ZW separately for a constant XYZ vector with W = 0.
+ * Of 12330 non-remnant PAL level functions (one copy each), 65 have
+ * 90 sites loading X then Y as separate zeros just before pextlw.
+ * The opposite order occurs 454 times. For Z followed by pextlw with
+ * $zero as W, 89 sites load zero and 81 use lui. None of these loads
+ * starts in a delay slot. The final pcpyld can follow a pointer load.
+ *
+ * SN 2.95.3 -O2 folds the two pextlw_asm(0, 0) calls in L01_004C9FE8
+ * into one (108 instead of 124 bytes). Register-only inputs to vu0_pair
+ * share a single daddu. vu0_bits(0.0f) adds a transfer from COP1.
+ * L01_004EB420 also uses the split pair with 0.5f in Z.
+ */
+static __inline__ u64 vu0_xy_zero(void) {
+    u64 pair;
+    s32 x, y;
+    __asm__("li %1, 0\n\tli %2, 0\n\tpextlw %0, %2, %1"
+            : "=r"(pair), "=r"(x), "=r"(y));
+    return pair;
+}
+
+/* Z is a constant float word. Keep the immediate at the call site. */
+#define vu0_zw_const(z_word)                                             \
+    __extension__ ({                                                     \
+        u64 pair_;                                                       \
+        s32 z_;                                                          \
+        __asm__("li %1, %2\n\tpextlw %0, $0, %1"                         \
+                : "=r"(pair_), "=r"(z_) : "i"(z_word));                 \
+        pair_;                                                           \
+    })
+
+/*
+ * Load the high word first for pairs of constant float bit patterns.
+ * The same PAL scan found 52 adjacent lui/lui/pextlw sites in 38
+ * functions and 115 zero/lui/pextlw sites in 92, none starting in a
+ * delay slot. SN 2.95.3 -O2 with vu0_pair in func_00479878 shares one
+ * lui across three 127.0f lanes and emits daddu for the zero lane.
+ */
+#define vu0_pair_const(lo_word, hi_word)                                 \
+    __extension__ ({                                                     \
+        u64 pair_;                                                       \
+        s32 hi_, lo_;                                                    \
+        __asm__("li %1, %3\n\tli %2, %4\n\tpextlw %0, %1, %2"            \
+                : "=r"(pair_), "=r"(hi_), "=r"(lo_)                     \
+                : "i"(hi_word), "i"(lo_word));                          \
+        pair_;                                                           \
+    })
+
 static __inline__ vu0_q vu0_pack(u64 xy, u64 zw) {
     vu0_q v;
     __asm__("pcpyld %0, %1, %2" : "=r"(v) : "r"(zw), "r"(xy));
@@ -676,6 +764,32 @@ static __inline__ s32 plzcw_asm(s32 x) {
 static __inline__ s32 abs_asm(s32 x) {
     __asm__(".set push\n\t.set noreorder\n\tblezl %0, 1f\n\tsub %0, $0, %0\n\t.set pop\n1:" : "+r"(x));
     return x;
+}
+
+/*
+ * PAL SCES_532.85, 14548 distinct catalogued .text functions, one copy
+ * each. All 565 abs.s instructions are outside delay slots. SN cc1 -O2
+ * puts abs.s in the jr slot for both "return fabsf(x)" and the builtin.
+ * The conditional x < 0.0f ? -x : x gives a compare and a branch instead.
+ * The single FP instruction here keeps the placement used by the game,
+ * as in rac3-decomp's fabs_asm.
+ */
+static __inline__ f32 fabs_asm(f32 x) {
+    f32 r;
+    __asm__("abs.s %0, %1" : "=f"(r) : "f"(x));
+    return r;
+}
+
+/*
+ * The same PAL scan finds two adjacent cvt.w.s / cvt.s.w pairs, both
+ * converting back in place, neither in a delay slot (00477FA8 and
+ * L01_0044E418). SN cc1 -O2 inserts mfc1 and mtc1 for (f32)(s32)x,
+ * also when the result is subtracted from x. Keep the word in the FPU.
+ */
+static __inline__ f32 trunc_float_asm(f32 x) {
+    f32 r;
+    __asm__("cvt.w.s %0, %1\n\tcvt.s.w %0, %0" : "=f"(r) : "f"(x));
+    return r;
 }
 
 #endif /* VU0_H */

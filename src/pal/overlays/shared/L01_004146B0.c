@@ -1,5 +1,5 @@
 /* cflags: -fno-thread-jumps */
-#include "common.h"
+#include "pal/player_marker.h"
 
 typedef struct Sub {
     u8 _p0[4];
@@ -49,7 +49,6 @@ extern s32 D_0024AFF0[];
 extern void func_00449A28(void *, void (*)(), Moby *);
 extern void func_L01_00412298();
 extern s32 func_L00_006D1E70(Player *);
-extern void func_L01_0053C428(s32, Moby *, u32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
 
 void func_L01_004146B0(Moby *m, Player *p)
 {
@@ -78,9 +77,9 @@ void func_L01_004146B0(Moby *m, Player *p)
             s->x2E = 0;
         }
         if (s->x4 <= 0.0f && func_L00_006D1E70(p) != 0 && s->x2E >= 5 && p->x266D != 0) {
-            func_L01_0053C428(p->vt->x4C(p), m, 0x200000FF, 0, 3, -1, 4, 0.8f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+            func_L01_0053C428(p->vt->x4C(p), m, 0x200000FF, NULL, 3, -1, 4, 0.8f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
         }
     } else if (p->x266D != 0) {
-        func_L01_0053C428(p->vt->x4C(p), m, 0xA0FFFFFF, 0, 3, -1, 4, 0.8f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+        func_L01_0053C428(p->vt->x4C(p), m, 0xA0FFFFFF, NULL, 3, -1, 4, 0.8f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
     }
 }

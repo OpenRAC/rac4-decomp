@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 from elf_test_objects import ElfSection, ElfSymbol, elf_bytes
 import ps2eeas_nops as nops
+import ps2eeas_sdata as sdata
 
 
 def words(*values):
@@ -76,6 +77,28 @@ class FunctionSectionTests(unittest.TestCase):
             with patch.object(sys, "argv", arguments), redirect_stdout(output):
                 nops.main()
             return dst.read_text(), output.getvalue()
+
+    def test_short_fp_loop_keeps_implicit_compare_gap(self):
+        source = """\t.text
+\t.ent func_00100000
+func_00100000:
+\t.set reorder
+$Lagain:
+\tc.eq.s $f0,$f2
+\t.set noreorder
+\tbc1tl $Lagain
+\tsub.s $f0,$f0,$f2
+\tjr $ra
+\tnop
+\t.end func_00100000
+"""
+        first = words(0x46020032, 0, 0x4503fffd, 0x46020001, 0x03e00008, 0)
+        for explicit in (False, True):
+            with self.subTest(explicit=explicit):
+                text = source.replace("\tbc1tl", "\tnop\n\tbc1tl") if explicit else source
+                result, _ = self.transform(text, [(".text", first)],
+                                           [("func_00100000", ".text", 0, len(first))])
+                self.assertIn("\t.set noreorder\n" + "\tnop\n" * 3 + "\tbc1tl", result)
 
     def test_same_offsets_in_distinct_sections_keep_hazards_separate(self):
         transformed, log = self.transform(
@@ -150,6 +173,67 @@ func_00300000:
         )
         self.assertIn("\tmtc1 $4,$f0\n\t.set\tnoreorder\n\tnop\n\t.set\treorder\n\tadd.s", transformed)
         self.assertIn("0 FP compare(s), 1 mtc1 use(s)", log)
+
+    def test_second_back_edge_cannot_inherit_gnu_padding(self):
+        source = (".set noreorder\n.ent func_00300000\nfunc_00300000:\n.Lagain:\n"
+                  "addi $2,$2,1\naddi $3,$3,1\naddi $4,$4,1\naddi $5,$5,1\n"
+                  "bne $2,$3,.Lagain\nnop\naddi $6,$6,1\nbeq $4,$5,.Lagain\n"
+                  "nop\njr $31\nnop\n.end func_00300000\n.set reorder\n")
+        # First pass has a GNU-inserted nop before the first branch only.
+        code = words(0x20420001, 0x20630001, 0x20840001, 0x20A50001, 0,
+                     0x1443FFFA, 0, 0x20C60001, 0x1085FFF7, 0, 0x03E00008, 0)
+        transformed, log = self.transform(
+            source, [(".text.func_00300000", code)],
+            [("func_00300000", ".text.func_00300000", 0, len(code))])
+        self.assertIn("unpadded 2 branch(es)", log)
+        self.assertEqual(transformed.count(".Lagain - . - 4"), 2)
+        self.assertIn("0x10850000", transformed)
+
+    def test_file_noreorder_covers_whole_assembly_function(self):
+        source = (".set noreorder\n.globl func_00300000\n.ent func_00300000\n"
+                  "func_00300000:\nmtc1 $4,$f0\nadd.s $f2,$f0,$f4\n"
+                  "jr $ra\nnop\n.end func_00300000\n.set reorder\n")
+        code = words(0x44840000, 0x46040080, 0x03E00008, 0)
+        transformed, log = self.transform(
+            source, [(".text.func_00300000", code)],
+            [("func_00300000", ".text.func_00300000", 0, len(code))])
+        self.assertEqual(transformed, source)
+        self.assertIn("0 mtc1 use(s)", log)
+
+    def test_file_noreorder_does_not_cover_mixed_modes_or_next_entry(self):
+        lines = [".set push", ".set noreorder", ".ent a", ".end a",
+                 ".ent b", ".set push", ".set reorder", ".set pop", ".end b",
+                 ".set pop", ".ent c", ".end c"]
+        self.assertEqual(nops.noreorder_entries(lines), {2})
+
+    def test_local_small_store_follows_float_move(self):
+        source = """\t.section .sdata
+fade:
+\t.word 0
+\t.text
+\t.ent func_00300000
+func_00300000:
+\tli.s $f0,1.0
+\ts.s $f0,fade
+\tjr $ra
+\tnop
+\t.end func_00300000
+"""
+        rewritten, _, _ = sdata.rewrite(source.splitlines(True))
+        code = words(0x3C013F80, 0x44810000, 0xE7800000, 0x03E00008, 0)
+        transformed, log = self.transform(
+            "".join(rewritten), [(".text", code)],
+            [("func_00300000", ".text", 0, len(code))],
+        )
+        self.assertIn("\tnop\n\t.set\treorder\n\ts.s $f0,fade", transformed)
+        self.assertIn("1 mtc1 use(s)", log)
+
+    def test_small_definition_after_access_still_uses_lui(self):
+        lines, _, _ = sdata.rewrite([
+            "\tmtc1 $4,$f0\n", "\ts.s $f0,later\n", "\t.sbss\n", "later:\n", "\t.space 4\n"
+        ])
+        self.assertIn("later__lui", lines[1])
+        self.assertEqual(nops.move_sites(lines, 0, len(lines)), [])
 
     def test_pop_restores_reorder_for_following_mtc1(self):
         source = """\t.ent func_00300000

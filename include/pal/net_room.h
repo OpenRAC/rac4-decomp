@@ -14,7 +14,9 @@ typedef struct {
     void *f4C;
     u8 pad50[0x28];
     u8 id;
-    u8 pad79[0x0F];
+    u8 pad79[3];
+    u32 f7C;
+    u8 pad80[8];
     u16 *keys;
     u16 *lookup;
     u8 *slots;

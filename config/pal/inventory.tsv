@@ -432,7 +432,8 @@ main	core.text	0012D28C	404	function
 main	core.text	0012D420	80	function
 main	core.text	0012D470	24	function
 main	core.text	0012D488	96	function
-main	core.text	0012D4E8	64	function
+main	core.text	0012D4E8	4	remnant
+main	core.text	0012D4F0	56	function
 main	core.text	0012D528	64	function
 main	core.text	0012D568	16	function
 main	core.text	0012D578	4	remnant
@@ -648,7 +649,7 @@ main	core.text	0013B018	108	function
 main	core.text	0013B088	108	function
 main	core.text	0013B0F8	108	function
 main	core.text	0013B168	100	function
-main	core.text	0013B1CC	336	function
+main	core.text	0013B1D0	332	function
 main	core.text	0013B320	72	function
 main	core.text	0013B368	244	function
 main	core.text	0013B460	172	function
@@ -663,7 +664,8 @@ main	core.text	0013BB18	180	function
 main	core.text	0013BBD0	88	function
 main	core.text	0013BC28	4	remnant
 main	core.text	0013BC30	280	function
-main	core.text	0013BD48	316	function
+main	core.text	0013BD48	4	remnant
+main	core.text	0013BD50	308	function
 main	core.text	0013BE88	180	function
 main	core.text	0013BF40	200	function
 main	core.text	0013C008	216	function
@@ -1066,7 +1068,8 @@ main	core.text	00155908	164	function
 main	core.text	001559B0	48	function
 main	core.text	001559E0	36	function
 main	core.text	00155A08	140	function
-main	core.text	00155A98	304	function
+main	core.text	00155A98	72	function
+main	core.text	00155AE0	232	function
 main	core.text	00155BC8	36	function
 main	core.text	00155BF0	48	function
 main	core.text	00155C20	168	function
@@ -2006,7 +2009,8 @@ main	.text	00405A20	296	function
 main	.text	00405B48	428	function
 main	.text	00405CF8	64	function
 main	.text	00405D38	104	function
-main	.text	00405DA0	2208	function
+main	.text	00405DA0	216	function
+main	.text	00405E78	1992	function
 main	.text	00406640	64	function
 main	.text	00406680	104	function
 main	.text	004066E8	236	function
@@ -9515,7 +9519,8 @@ frontbin	.text	004057A0	296	function
 frontbin	.text	004058C8	428	function
 frontbin	.text	00405A78	64	function
 frontbin	.text	00405AB8	104	function
-frontbin	.text	00405B20	2208	function
+frontbin	.text	00405B20	216	function
+frontbin	.text	00405BF8	1992	function
 frontbin	.text	004063C0	64	function
 frontbin	.text	00406400	104	function
 frontbin	.text	00406468	236	function

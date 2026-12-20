@@ -1,14 +1,12 @@
-#include "common.h"
-
-typedef int u128 __attribute__((mode(TI)));
+#include "pal/player_marker.h"
 
 typedef struct {
-    u128 pos;
+    vu0_q pos;
     f32 f10;
     u32 color;
     s32 f18;
     f32 f1C;
-    s32 f20;
+    void *object;
     u8 hasPos;
     u8 f25;
     s16 f26;
@@ -30,12 +28,12 @@ s32 D_0021E578 = 0x40;
 extern EntryList D_00231580;
 
 // Unless D_0021DE3C is 2, appends an entry to the 14-slot table D_00231580, alpha of the colour clamped to D_0021E578.
-void func_L01_0053C428(s32 a0, s32 a1, u32 color, u128 *pos, s32 a4, s32 a5, f32 f10, f32 f1C, f32 f28, f32 f30, f32 f34, f32 f38, f32 f3C) {
+void func_L01_0053C428(s32 a0, void *object, u32 color, const vu0_q *pos, s32 a4, s32 a5, s32 unused, f32 f10, f32 f1C, f32 f28, f32 f30, f32 f34, f32 f38, f32 f3C) {
     Entry *e;
 
     if (D_0021DE3C != 2 && D_00231580.count < 14) {
         e = &D_00231580.entries[D_00231580.count];
-        e->f20 = a1;
+        e->object = object;
         e->f10 = f10;
         e->f18 = a4;
         e->f1C = f1C;

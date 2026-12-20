@@ -1,4 +1,4 @@
-#include "common.h"
+#include "pal/context_entries.h"
 
 typedef struct ContextState {
     u8 active;
@@ -9,14 +9,6 @@ typedef struct ContextState {
     u32 retiring;
 } ContextState;
 
-typedef struct Entry {
-    u32 tag;
-    void (*enable)(s32 context);
-    void (*disable)(s32 context);
-} Entry;
-
-extern u8 D_00306E20[];
-extern Entry D_003D8E40[];
 extern s32 D_00221680;
 extern s32 D_0021EE54;
 extern s32 D_0021EE58;
@@ -35,7 +27,7 @@ void func_0049B170(s32 *group)
     s32 context = func_00506BB8();
     ContextState *state = (ContextState *)((u32)D_00306E20 + ((u32)context << 4));
     s32 i;
-    Entry *entry;
+    ContextEntry *entry;
     u32 changed;
 
     if (context == 0 && D_00221680 > 0)

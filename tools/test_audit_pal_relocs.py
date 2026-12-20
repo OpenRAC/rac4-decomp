@@ -175,6 +175,26 @@ class PalNativeRelocationTests(unittest.TestCase):
                 result = check(payload, retail, [], program)
                 self.assertEqual((result.checked, result.mismatches, result.unresolved), (1, [], []))
 
+    def test_high_half_paired_with_another_function_of_the_object(self):
+        # The assembler may order a function's %lo after the %hi of its neighbour.
+        other = "func_L01_00001008"
+        code = words(0x3C020000, 0x8C420000, 0x3C030000, 0x8C630000)
+        payload = elf_bytes(
+            [ElfSection(".text", code)],
+            [ElfSymbol(FUNCTION, 1, 0, 8), ElfSymbol(other, 1, 8, 8), ElfSymbol(DATA, 0, 0, 0)],
+            relocations=[(1, [(8, audit_relocs.R_HI16, 3), (4, audit_relocs.R_LO16, 3),
+                              (0, audit_relocs.R_HI16, 3), (12, audit_relocs.R_LO16, 3)])],
+        )
+        rows = [{"name": FUNCTION, "places": [("level_01", ".text", 0x1000, 8)]},
+                {"name": other, "places": [("level_01", ".text", 0x1008, 8)]}]
+        for low, mismatches in ((0x14E0, 0), (0x14E4, 1)):
+            with self.subTest(low=low):
+                retail = words(0x3C020022, 0x8C420000 | low, 0x3C030022, 0x8C6314E0)
+                checker = pal.PalChecker(rows, catalogue=[], gp=PAL_GP)
+                checker.sections = lambda _: [(0x1000, len(retail), ".text", retail)]
+                checker.check_function(ELFFile(BytesIO(payload)), Path("synthetic.o"), rows[0], {other})
+                self.assertEqual((checker.checked, len(checker.mismatches), checker.unresolved), (1, mismatches, []))
+
     def test_object_path_uses_build_layout(self):
         self.assertEqual(pal.object_path({"file": "src/pal/overlays/shared/L01_0043A2C8.c"}),
                          pal.ROOT / "build/obj/pal_overlays_shared_L01_0043A2C8.o")

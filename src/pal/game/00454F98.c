@@ -1,23 +1,10 @@
-#include "common.h"
+#include "pal/font.h"
 
-typedef struct {
-    u32 first;
-    u32 metrics;
-} Glyph;
-
-typedef struct {
-    s16 glyph;
-    s8 adjust;
-    u8 last;
-} Kern;
-
-extern Glyph *D_0021DF14;
-extern Kern *D_0021DF18;
 u8 D_0021ED58 = 0;
 extern s32 func_00454A70(const u8 *arg0, s32 arg1, s32 *arg2);
 
 /* Adjustment of the kerning list k for the following glyph, 0 when it has none. */
-static inline s32 kerningAdjustment(Kern *k, s32 glyph)
+static inline s32 kerningAdjustment(FontKern *k, s32 glyph)
 {
     s32 value = 0;
 
@@ -61,7 +48,7 @@ s32 func_00454F98(const u8 *text, s32 length, f32 scale)
     left = D_0021DF14[glyph].first >> 25;
     base = (f32)-left * quarter;
     for (offset = 0; running && offset != length; offset++) {
-        Glyph *g;
+        FontGlyph *g;
         f32 width;
         f32 offs;
         f32 height;
@@ -88,7 +75,7 @@ s32 func_00454F98(const u8 *text, s32 length, f32 scale)
         }
         if (g->first & 0xFFF0) {
             pos = x + advance;
-            kern = kerningAdjustment((Kern *)((u32)D_0021DF18 + ((g->first >> 2) & 0x3FFC)), next);
+            kern = kerningAdjustment((FontKern *)((u32)D_0021DF18 + ((g->first >> 2) & 0x3FFC)), next);
         } else {
             pos = x + advance;
             kern = 0.0f;

@@ -11,6 +11,11 @@ typedef struct {
     s32 x10;
 } TowerDisplaySlot;
 
+/* Four groups of two slot indices, read at offsets 0, 8, 0x10 and 0x18. */
+typedef struct {
+    s32 slots[8];
+} TowerIndices;
+
 typedef struct {
     u8 pad0[0x20];
     TowerDisplaySlot displaySlots[3];
@@ -20,6 +25,8 @@ typedef struct {
     u8 group3[10];
     u8 pad5B2[2];
     s32 slotWords[10];
+    u8 pad5DC[0x65C - 0x5DC];
+    TowerIndices *indices;
 } TowerSlots;
 
 extern TowerSlots D_0036D600;

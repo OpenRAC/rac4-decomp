@@ -1,13 +1,6 @@
 #include "common.h"
 #include "pal/menu_options.h"
 
-typedef struct {
-    u8 pad00[0x20];
-    u16 f20[3];
-    u8 pad26[2];
-    s32 f28[11];
-} MenuOptionMixedValues;
-
 s32 func_L00_00710440(s32 index, const MenuOptionMixedValues *values)
 {
     const s32 *word = NULL;

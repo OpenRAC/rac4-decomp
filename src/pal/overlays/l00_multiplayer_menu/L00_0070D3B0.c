@@ -1,4 +1,4 @@
-#include "common.h"
+#include "pal/font.h"
 
 typedef struct {
     s32 f00;
@@ -17,11 +17,8 @@ typedef struct {
 
 extern char *func_0011AFC8(char *, const char *, u32);
 extern void *func_0011A518(void *, s32, u32);
-extern void func_00454B68(s32);
-extern s32 func_00454F98(char *, s32, f32);
 extern s32 func_L00_007697C0(s32);
 
-extern s32 D_0021DF4C;
 extern f32 D_002204A4;
 /* Weak: src/game/00501B28.c defines D_00220AE0 in main; the weak definitions keep the retail gp-relative loads. */
 u8 D_00220AE0 __attribute__((weak)) = 0;
@@ -71,7 +68,7 @@ s32 func_L00_0070D3B0(void *arg0, ChatMessage *msg)
             breakDst = dst;
             len--;
         }
-        width = func_00454F98((char *)D_003F2358[D_00220AE4].text, len, 1.0f);
+        width = func_00454F98(D_003F2358[D_00220AE4].text, len, 1.0f);
         if (len == 0x50 || width >= maxWidth || full) {
             if (breakSrc != NULL) {
                 src = breakSrc + 1;

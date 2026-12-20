@@ -1,4 +1,5 @@
-#include "common.h"
+/* cflags: -G16 */
+#include "pal/station_effect_timers.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
@@ -21,7 +22,6 @@ typedef struct {
 } Arena;
 
 extern Arena D_0023F700;
-extern f32 D_00222B60;
 s32 D_0021E304 = 0;
 
 extern void func_L01_0052F9B0(u128, f32);
@@ -35,8 +35,8 @@ void func_L01_00531970(void) {
     if (D_0023F700.x74 == 0x10B) {
         D_0021E304 = 0x32;
     }
-    if (D_00222B60 >= 0.0f) {
-        D_00222B60 = D_00222B60 - 0.05f;
+    if (D_00222B60[0] >= 0.0f) {
+        D_00222B60[0] = D_00222B60[0] - 0.05f;
     }
     if (D_0021E304 == 0) {
         if (D_0023F700.x1F0->x23 != 0x7F) {
@@ -55,7 +55,7 @@ void func_L01_00531970(void) {
             func_L01_0052FB20(D_0023F700.x1F0->x10, 1.0f);
         }
         if (func_00453CE8(&D_0021E304)) {
-            D_00222B60 = 0.6f;
+            D_00222B60[0] = 0.6f;
             D_0023F700.x1F0->x31 = 1;
             D_0023F700.x1F0->x23 = 3;
         }

@@ -30,7 +30,7 @@ typedef struct {
 extern u8 *func_00476F70(void *);
 extern void *func_0047C510(void *);
 extern u8 *func_0053E038(void *);
-extern void func_L01_005A7B30(void *, s32, s32, s32, s32);
+extern void func_L01_005A7B30(void *, s32, s32, s32, void *);
 
 // Set up the object at vars+0x1D8: fill its parameters, pick its two indices (0x1C4/0x1C8) and copy values into its info block.
 void func_L01_00502598(u8 *arg0) {
@@ -71,7 +71,7 @@ void func_L01_00502598(u8 *arg0) {
     } else if (*(s32 *)(vars + 0x1C8) == -1) {
         *(s32 *)(vars + 0x1C8) = *(s32 *)(vars + 0x1C4);
     }
-    func_L01_005A7B30(*(void **)(vars + 0x1D8), 4, 1, 1, 0);
+    func_L01_005A7B30(*(void **)(vars + 0x1D8), 4, 1, 1, NULL);
     extra = func_0053E038(*(void **)(vars + 0x1D8));
     if (*(s32 *)(vars + 0x54) < 2) {
         *(s32 *)(vars + 0x54) = 100;

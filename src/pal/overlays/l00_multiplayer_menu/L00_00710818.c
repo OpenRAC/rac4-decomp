@@ -2,7 +2,6 @@
 #include "pal/menu_options.h"
 
 extern s32 func_L00_00710358(s32 *values, s32 index);
-extern void func_L00_007102F0(s32 index, u32 *word, s32 value);
 
 /* Copy one indexed value into the selected packed setting. */
 static inline void copy_setting(s32 *values, s32 index, u8 *settings, s32 base, s32 reverse_first_pair)
