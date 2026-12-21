@@ -161,7 +161,8 @@ container_packages() {
 # has nothing 32-bit. So their build step runs in i386/debian (build.yaml) and gets its packages
 # here, from snapshot.debian.org at one date: every run and agent gets the same ones, as the old
 # build images did. The .deb files and the Python environment stay in the cache.
-debian_snapshot=20261201T000000Z
+# Not older than build.yaml's image: apt fails if the image's libc6 is newer than the snapshot's.
+debian_snapshot=20261221T000000Z
 
 # Debian's PACKAGES and pip's REQUIREMENTS file, for the build step only.
 setup_debian() {
