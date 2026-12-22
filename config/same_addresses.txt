@@ -63,3 +63,6 @@ src/net/01EF4504.c
 
 # NTSC-U 01EE74F0 uses D_0019B460 from network_setup.h. Verified 7/7 relocations.
 src/net/01EE74F0.c
+
+# NTSC-U 01ED6218 uses D_00169CD0, which has the same address on both discs. The full-build relocation audit resolves it with 0 mismatches.
+src/net/01ED6218.c

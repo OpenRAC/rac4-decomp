@@ -14,7 +14,7 @@ typedef struct Type2 {
 extern Type1 *D_00168220;
 
 /* Copies the 0x42-byte message and hands its 0x40-byte payload to the callback, if one is set. */
-s32 func_01EBCD70(s32 arg0, s32 arg1, Type2 *arg2) {
+s32 func_01EBCD70__pal(s32 arg0, s32 arg1, Type2 *arg2) {
     Type2 msg;
 
     if (D_00168220 != 0) {

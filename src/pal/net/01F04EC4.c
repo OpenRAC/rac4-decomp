@@ -35,7 +35,7 @@ extern char D_0019E1F8[];
 extern void func_01EEDCD0(char *, char *, s32);
 
 /* Copies the default name and resets the display fields, then calls the object's refresh method. */
-void func_01F04EC4(Type1 *a0) {
+void func_01F04EC4__pal(Type1 *a0) {
     func_01EEDCD0(a0->f38, D_0019E1F8, 0x40);
     a0->fB4 = 0xE;
     a0->fB8 = 1;

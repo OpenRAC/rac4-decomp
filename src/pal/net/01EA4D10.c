@@ -17,7 +17,7 @@ extern Type2 D_001AFE28[];
 extern s32 D_00167FEC[];
 
 /* Moves entries in state 1 or 2 to state 4, notifies and clears every state-4 entry, then releases the held handle and clears the table. */
-s32 func_01EA4D10(void) {
+s32 func_01EA4D10__pal(void) {
     u8 buf[16];
     Type2 *p;
     u32 i;

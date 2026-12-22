@@ -29,7 +29,7 @@ typedef struct {
 extern void *func_0011A518(void *, s32, u32);
 extern s32 func_01E9D828(void *, u32, void *);
 
-s32 func_01E9D060(s32 arg0, s32 arg1, Node *node, Reply *reply, s32 *count, Address *address, s32 port) {
+s32 func_01E9D060__pal(s32 arg0, s32 arg1, Node *node, Reply *reply, s32 *count, Address *address, s32 port) {
     Request request;
     u8 message[0x36];
     u16 netPort;

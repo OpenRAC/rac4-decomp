@@ -6,7 +6,7 @@ extern u8 *func_0046C1F0(s32, s32);
 extern void func_0046D258(u8 *, s32, u8 *);
 extern void func_00474368(u8 *, s32, s32);
 extern void func_0046D160(u8 *, s32, u128 *);
-extern void func_00477680(u128 *, u8 *);
+extern void func_00477680__pal(u128 *, u8 *);
 
 // Creates a moby of class 0x200F with 0x10 bytes of data attached to owner: stores joint, bone
 // and flags (bit 3 sets +0xA), scales it to 0.4 * scale relative to the owner's own scale (1.0 when
@@ -52,7 +52,7 @@ s32 func_L01_00432918(u8 *owner, s32 joint, s32 bone, s32 flags, f32 scale) {
     *(s16 *)(v2 + 4) = 0x25;
     v1[9] = bone;
     func_0046D160(*(u8 **)(moby + 0xB8), (s8)bone, mtx);
-    func_00477680(mtx, moby + 0xF0);
+    func_00477680__pal(mtx, moby + 0xF0);
     m = (u128 *)(moby + 0xC0);
     m[0] = mtx[0];
     m[1] = mtx[1];

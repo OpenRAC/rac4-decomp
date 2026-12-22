@@ -43,7 +43,7 @@ extern void func_01EFBFB4(u8 *p);
 extern char D_0019D500[];
 
 /* Copies the string D_0019D500 into the object, clears its buffers and sets its fields to fixed starting values. */
-void func_01EFB760(Type1 *p)
+void func_01EFB760__pal(Type1 *p)
 {
     func_01EEDCD0(p->f38, D_0019D500, 0x40);
     func_01EFBFB4((u8 *)p);

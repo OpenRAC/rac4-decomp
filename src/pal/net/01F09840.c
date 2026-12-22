@@ -24,7 +24,7 @@ extern void func_01F0C090(char *, s32);
 extern void func_01F093F0__pal(Type1 *, Type2 *);
 
 /* Commits t0 bytes written at a3 to one of the two sub-records, flushing it when it is full and both are idle. */
-void func_01F09840(Type1 *a0, s32 a1, Type2 *a2, s32 a3, s32 t0) {
+void func_01F09840__pal(Type1 *a0, s32 a1, Type2 *a2, s32 a3, s32 t0) {
     s32 ge;
 
     if (a2 != &a0->f8B90 && a2 != &a0->f8BA8) {

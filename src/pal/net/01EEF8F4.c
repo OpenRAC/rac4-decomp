@@ -18,7 +18,7 @@ extern Obj *D_0016E4B8;
 extern Obj *D_0016E4BC;
 
 /* Creates the two singleton objects on first use and calls the virtual at 0x24 of each. */
-void func_01EEF8F4(void) {
+void func_01EEF8F4__pal(void) {
     s32 heap;
     Obj *o;
 

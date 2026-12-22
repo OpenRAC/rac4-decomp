@@ -23,7 +23,7 @@ extern s32 D_0016E3F0;
 extern void (*D_0016E400[])();
 
 /* Constructor: base constructor, sets the vtable, and on first use fills the callback table and calls its first entry. */
-void func_01EE5104(Obj *o) {
+void func_01EE5104__pal(Obj *o) {
     func_01EE9D90(o);
     o->vt = D_0016FCC8;
     if (D_0016E3F0 == 0) {

@@ -196,6 +196,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_0050E438`](game/func_0050E438.c) | game | 56 | BYTES 27/52 |
 | [`func_01ECFB68`](net/func_01ECFB68.c) | net | 112 | BYTES 59/112 (@ee32-030210, was 85/108) |
 | [`func_01EB5C40`](net/func_01EB5C40.c) | net | 332 | BYTES 175/332 |
+| [`func_0046C690`](game/func_0046C690.c) | game | 136 | EXACT bytes, but only with the scratchpad address 0x70002000 written as a number, which matched C may not use; with a symbol, SIZE ours 128 / disc 136 |
 | [`func_0046D600`](game/func_0046D600.c) | game | 104 | BYTES 53/100 |
 | [`func_004700C8`](game/func_004700C8.c) | game | 40 | BYTES 22/40 (@ee296 -O3 -G8) |
 | [`func_01EB9880`](net/func_01EB9880.c) | net | 152 | BYTES 84/152 |
@@ -306,7 +307,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EFF0CC`](net/func_01EFF0CC.c) | net | 384 | SIZE ours 404 / retail 384 |
 | [`func_01F01F00`](net/func_01F01F00.c) | net | 196 | SIZE ours 200 / retail 196   (standalone) |
 | [`func_01F04BF0`](net/func_01F04BF0.c) | net | 60 | SIZE ours 56 / retail 60 |
-| [`func_01F04C40`](net/func_01F04C40.c) | net | 52 | SIZE ours 48 / retail 52 |
 | [`func_01F073AC`](net/func_01F073AC.c) | net | 172 | SIZE ours 164 / retail 172 |
 | [`func_01F088D0`](net/func_01F088D0.c) | net | 708 | not recorded |
 | [`func_L00_00516990`](l00_multiplayer_menu/func_L00_00516990.c) | l00_multiplayer_menu | 284 | SIZE ours 288 / retail 284 |

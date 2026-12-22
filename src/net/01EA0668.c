@@ -11,3 +11,16 @@ s32 func_01EA0668(u32 arg0) {
     }
     return x;
 }
+
+
+extern void *D_001AF928[];
+
+void *func_01EA44C8(s32 client) {
+    if ((u32)client < 256) {
+        if (!D_001AF928[client]) {
+            D_001AF928[client] = func_01EA0668(0x1A0);
+        }
+        return D_001AF928[client];
+    }
+    return 0;
+}

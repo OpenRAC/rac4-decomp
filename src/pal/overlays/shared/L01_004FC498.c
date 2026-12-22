@@ -4,7 +4,7 @@
 extern int func_0047C6F8(vu0_q, f32, f32 *);
 extern void func_L01_004FC008(u8 *, f32);
 
-void func_L01_004FC498(u8 *obj)
+void func_L01_004FC498__pal(u8 *obj)
 {
     s32 state = obj[0x20];
     vu0_q pos;

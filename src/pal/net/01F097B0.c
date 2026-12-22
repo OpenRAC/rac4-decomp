@@ -30,7 +30,7 @@ static inline void func_01F097B0_reset(Type2 *p) {
 }
 
 /* Stores two arguments, resets two sub-records, reports when the second argument is zero. */
-s32 func_01F097B0(Type1 *a0, s32 a1, s32 a2, s32 a3, s32 t0) {
+s32 func_01F097B0__pal(Type1 *a0, s32 a1, s32 a2, s32 a3, s32 t0) {
     a0->f8B84 = a3;
     a0->f8B88 = t0;
     a0->f8B8C = 0;

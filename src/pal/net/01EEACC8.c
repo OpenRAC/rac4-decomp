@@ -9,7 +9,7 @@ extern void func_01F0C090(char *, s32);
 extern char D_0019B8F0[];
 
 /* Parses the buffer of the object item by item and returns the count; reports and sets the state on failure. */
-s32 func_01EEACC8(Obj *o) {
+s32 func_01EEACC8__pal(Obj *o) {
     Scan s;
     s.n = 0;
     s.p = o->f698;

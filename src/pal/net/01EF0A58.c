@@ -16,7 +16,7 @@ extern Type1 *func_01EEE45C(void);
 extern s32 D_0016E4C8;
 
 /* Calls method f38 of the given object, or of the current one when none is given, and keeps the result. */
-s32 func_01EF0A58(Type1 *a0) {
+s32 func_01EF0A58__pal(Type1 *a0) {
     s32 t = func_01EEE12C();
 
     if (a0 != 0) {

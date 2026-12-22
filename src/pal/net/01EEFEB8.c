@@ -9,7 +9,7 @@ extern Type1 *D_0016E4C0;
 extern char D_0019C580[];
 
 /* Returns the singleton record, allocating and clearing it on first use and storing its owner. */
-Type1 *func_01EEFEB8(s32 a0) {
+Type1 *func_01EEFEB8__pal(s32 a0) {
     if (D_0016E4C0 == 0) {
         D_0016E4C0 = func_01EF04A4(a0, 0x7F4, 0, 0x18, D_0019C580);
         if (D_0016E4C0 == 0) {

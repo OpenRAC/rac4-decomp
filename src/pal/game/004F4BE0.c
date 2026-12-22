@@ -48,7 +48,7 @@ int func_0048A6E0(int);
 void func_00161D00(void);
 void func_0015ADC8(void);
 void func_00449B28(int, int);
-void func_00463E08(void);
+void func_00463E08__pal(void);
 void func_00163550(int);
 void func_004E9020(void);
 /* Drains pending resources and waits for active operations before teardown. */
@@ -98,7 +98,7 @@ void func_004F4BE0(void) {
     D_002069D0[0].f07 = 1;
     func_00449B28(5, 0);
     D_0021DE98 = D_002213E0;
-    func_00463E08();
+    func_00463E08__pal();
     func_00163550(1);
     D_002069D0[0].f07 = 0;
     func_004E9020();

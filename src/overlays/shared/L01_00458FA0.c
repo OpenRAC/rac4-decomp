@@ -1,0 +1,127 @@
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad0[0x10];
+    f32 x10, x14;
+} Sub50;
+
+typedef struct {
+    u8 pad0[0x1A];
+    s16 x1A, x1C;
+    u8 pad1E[0x26];
+    f32 x44;
+} Sub310;
+
+typedef struct {
+    f32 current;
+    s32 maximum;
+    u8 values[6];
+    u8 pad0E[6];
+    f32 x14;
+    u8 pad18[0x14];
+    s16 x2C;
+    u8 pad2E[2];
+    u8 x30, pad31, x32;
+    u8 pad33[3];
+    u8 x36;
+    u8 pad37[5];
+    u8 x3C, x3D;
+} Sub280;
+
+typedef struct {
+    u8 pad0[4];
+    f32 x4;
+    s32 flags;
+} Sub3F0;
+
+extern u64 D_L01_00398160[], D_L01_00398420[];
+extern s32 D_0021DE10, D_0021EBD8;
+extern u8 *func_0046B930(s32, s32);
+extern void func_004706F0(u8 *);
+extern s32 func_00472560(s32);
+/* The callers pass the object in a0 to the empty callback and
+ * to the lookup routines that also accept floating-point inputs. */
+extern void func_L00_00710C48(u8 *);
+extern void func_00484098(u8 *);
+extern s32 func_L01_005B4CC8(u8 *, u8 *, s32, f32);
+extern s32 func_00488870(u8 *, f32, f32, f32, f32);
+extern s32 func_004888E0(u8 *, f32, f32, f32, f32, f32, f32, f32);
+extern s32 func_00488980(u8 *, f32, f32, f32);
+extern void func_004844E0(u8 *, u64 *, u64 *);
+extern void func_L01_005B0B70(u8 *, s32, s32, s32, s32, s32, s32, s32, s32);
+extern void func_L01_00569EA0(void *);
+extern void func_L01_00459978(u8 *);
+extern void func_L01_00459870(u8 *, s32);
+
+void func_L01_00458FA0(u8 *moby)
+{
+    u8 *vars = *(u8 **)(moby + 0xAC);
+    u8 **link = (u8 **)(vars + 0x5F0);
+    Sub50 *s50;
+    Sub310 *s310;
+    Sub280 *s280;
+    Sub3F0 *s3F0;
+    s32 i;
+    u8 *s200;
+    u8 *s438;
+    f32 half, two;
+
+    *link = func_0046B930(*(s16 *)(moby + 0xBC) == 0x246D ? 0x246A : 0x2133, 0);
+    if (!*link) return;
+    *(vu0_q *)(*link + 0x10) = *(vu0_q *)(moby + 0x10);
+    *(vu0_q *)(*link + 0xF0) = *(vu0_q *)(moby + 0xF0);
+    *(u16 *)(*link + 0x32) = *(u16 *)(moby + 0x32);
+    func_004706F0(*link);
+    *(s32 *)(vars + 0x620) = -1;
+    if (func_00472560(2)) {
+        *(u16 *)(moby + 0x34) |= 0x8000;
+        *(u16 *)(*link + 0x34) |= 0x8000;
+    }
+    half = 0.5f;
+    func_L00_00710C48(moby);
+    two = 2.0f;
+    func_L00_00710C48(*link);
+    func_00484098(moby);
+    func_L01_005B4CC8(moby, *link, 0, 3.1415927f);
+    func_00488870(moby, 1.0f, half, two, 6.0f);
+    func_004888E0(moby, 0.00166666671f, 0.00555555569f, 0.0500000045f, 0.116666675f, 0.0666666701f, 0.0666666701f, 0.183333337f);
+    func_00488980(moby, 0.00349065871f, 0.00349065871f, 0.209439531f);
+    s50 = (Sub50 *)(vars + 0x50);
+    s50->x10 = half;
+    s50->x14 = half;
+    *(s32 *)(vars + 0x50) |= 0x302;
+    func_004844E0(moby, D_L01_00398160, D_L01_00398420);
+    s310 = (Sub310 *)(vars + 0x310);
+    s310->x44 = 2.25f;
+    s310->x1C = 0x403;
+    s310->x1A = 7;
+    s280 = (Sub280 *)(vars + 0x280);
+    s280->x2C = 8;
+    s280->x30 = 20;
+    s280->x32 = 14;
+    s280->x14 = two;
+    s280->x3C = 1;
+    s280->x3D = 7;
+    s280->x36 = 0;
+    if (s280->maximum < 2) {
+        s280->maximum = 10;
+        *(f32 *)(vars + 0x280) = (f32)*(s32 *)(vars + 0x284);
+    }
+    s200 = vars + 0x200;
+    s3F0 = (Sub3F0 *)(vars + 0x3F0);
+    s438 = vars + 0x438;
+    for (i = 0; i < 6; i++) {
+        if (s280->values[i] == 0) s280->values[i] = 4;
+    }
+    func_L01_005B0B70(moby, 28, 8, 2, 4, 0xFFFF, 0xFFFF, -1, 9);
+    s200[0x11] = 1;
+    s3F0->x4 = 1.0f;
+    s3F0->flags |= 4;
+    *(u16 *)(moby + 0x36) |= 0x10;
+    func_L01_00569EA0(s438);
+    if (vars[0x458] && vars[0x459]) func_L01_00459978(moby);
+    else func_L01_00459870(moby, 1);
+    if ((D_0021DE10 == 1 || D_0021DE10 == 21) && D_0021EBD8 == 20)
+        *(u16 *)(moby + 0x32) = 0x100;
+}

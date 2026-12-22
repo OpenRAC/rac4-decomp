@@ -7,7 +7,7 @@ typedef struct { u8 b[0xB0]; } Body;
 extern s32 D_21D9A0[];
 
 /* Copies a 0xB4-byte record from arg3 into a stack buffer, sets its two callback fields, calls the handler in D_21D9A0 with it, and returns the record's first word. */
-s32 func_01EA92A0(s32 a0, s32 a1, s32 a2, u8 *arg3) {
+s32 func_01EA92A0__pal(s32 a0, s32 a1, s32 a2, u8 *arg3) {
     Body buf;
     PU32 hdr;
     void (*fn)(void *);

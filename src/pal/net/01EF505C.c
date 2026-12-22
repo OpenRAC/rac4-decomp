@@ -10,7 +10,7 @@ extern Type1 D_0016E550;
 extern s32 D_21DA34__pal;
 
 // Copies the 0x88-byte block to D_0016E550 and raises D_21DA34__pal.
-void func_01EF505C(Type1 *src) {
+void func_01EF505C__pal(Type1 *src) {
     D_0016E550 = *src;
     D_21DA34__pal = 1;
 }

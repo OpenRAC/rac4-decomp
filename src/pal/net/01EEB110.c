@@ -9,7 +9,7 @@ extern s32 func_0011EB90(char *);
 extern char *func_0011A700(char *, s32);
 
 /* Parses a 7-character header line: stores the number that follows (600 when it is not one) and returns the start of the next line. */
-char *func_01EEB110(Type1 *o, char *s) {
+char *func_01EEB110__pal(Type1 *o, char *s) {
     char *p;
 
     if (func_0011AE00(s, D_0019BAB0, 7) != 0) {

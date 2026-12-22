@@ -57,7 +57,7 @@ extern void func_0043D1B8(s32, s32);
 extern s32 func_0043B538(s32);
 extern void func_0043BCC8(s32);
 extern void func_0043CDB8(CameraSource *);
-extern void func_00477680(vu0_q *, vu0_q *);
+extern void func_00477680__pal(vu0_q *, vu0_q *);
 extern void func_0043CE60(s32, vu0_q *, s32);
 extern void func_0043CF28(s32);
 /* PAL passes the current camera at 0x43DCC4. The empty US definition omits the argument. */
@@ -115,7 +115,7 @@ void func_0043DAE8(void) {
             c->matrix[1] = src->basis[1];
             c->matrix[2] = src->basis[2];
         }
-        func_00477680(c->matrix, c->vectors);
+        func_00477680__pal(c->matrix, c->vectors);
         func_0043CE60(i, c->vectors + 1, 0);
         func_0043CE60(i, c->vectors + 2, 1);
         func_0043CE60(i, c->vectors + 3, 2);

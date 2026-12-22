@@ -41,7 +41,7 @@ static inline void mat3_copy(Mat3 *dst, Mat3 *src)
 
 extern void func_00473A88(Obj *, u8, s32);
 extern void func_0046D160(Obj *, s32, void *);
-extern void func_00477680(void *, void *);
+extern void func_00477680__pal(void *, void *);
 extern void func_0046D258(Obj *, s32, void *);
 extern void func_L01_00433A58(Obj *);
 extern s32 func_00453D20(s16 *);
@@ -69,7 +69,7 @@ void func_L01_00433B70(Obj *o)
     if (o->state != 3) {
         if (OBJECT_ACTIVE(o->parent) && s->rotationBone >= 0) {
             func_0046D160(o->parent, s->rotationBone, &transform);
-            func_00477680(&transform, &o->offset);
+            func_00477680__pal(&transform, &o->offset);
             mat3_copy(&o->rotation, &transform.rotation);
         }
         if (OBJECT_ACTIVE(o->parent) && s->positionBone >= 0) {

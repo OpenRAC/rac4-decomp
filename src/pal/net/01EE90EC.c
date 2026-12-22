@@ -23,7 +23,7 @@ extern s32 D_0016E41C;
 
 /* Calls the virtual at 0x28 of every object of the null-terminated list, then refreshes the
    cached value when the current name equals the reference string. */
-void func_01EE90EC(s32 a0) {
+void func_01EE90EC__pal(s32 a0) {
     Obj **p;
     char *s;
     List *l;

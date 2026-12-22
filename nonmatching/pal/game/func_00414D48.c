@@ -23,7 +23,7 @@ extern void func_00470990(void *object, s32, s32, s32);
 extern f32 func_00472F70(void);
 extern Quadword func_0047B5F8(Quadword, s32);
 extern void func_0047B8A0(void *, Quadword, void *);
-extern void func_00477680(void *, void *);
+extern void func_00477680__pal(void *, void *);
 extern s32 D_0021DE40;
 extern s32 D_0021EEA8;
 
@@ -51,7 +51,7 @@ char *func_00414D48(Vec4 *position, Vec4 *dir, f32 scale, s32 unused, u8 flag)
             *(Vec4 *)(object + 0xF0) = *dir;
         } else if (D_0021EEA8 != 0) {
             func_0047B8A0(object + 0xC0, func_0047B5F8(*(Quadword *)(object + 0x10), 0), tmp);
-            func_00477680(object + 0xC0, object + 0xF0);
+            func_00477680__pal(object + 0xC0, object + 0xF0);
         }
         func_00470FD0(object);
     }

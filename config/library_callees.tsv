@@ -3,3 +3,8 @@
 # __udivdi3: the prebuilt EE libgcc object matches all 1488 bytes after relocations;
 # the source rebuild remains unmatched. See src/libgcc/README.md.
 __udivdi3	0x0012FEB0
+# __moddi3, __umoddi3 and fptoui: the NTSC-U retail code equals the independently
+# identified PAL routines (config/pal/library_callees.tsv) after relocations (410, 336 and 50 words).
+__moddi3	0x0012F7E0
+__umoddi3	0x00130480
+fptoui	0x00131850

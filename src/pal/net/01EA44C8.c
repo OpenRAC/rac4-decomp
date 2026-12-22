@@ -103,7 +103,7 @@ void *func_01EA0668__pal(u32 size) {
     return block;
 }
 
-DmeTiming *func_01EA44C8(s32 client) {
+DmeTiming *func_01EA44C8__pal(s32 client) {
     if ((u32)client < 256) {
         if (!D_001AF9A8[client]) {
             D_001AF9A8[client] = func_01EA0668__pal(sizeof(DmeTiming));
