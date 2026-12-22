@@ -22,6 +22,8 @@ steps:
   - name: build
     # 32-bit Debian: the build's tools are 32-bit. ci.sh adds its packages from
     # snapshot.debian.org (lib.sh, setup_debian).
-    image: docker.io/i386/debian:bookworm@sha256:99ac38fb4aa6b89df8db5e0376dae14c606c050751eb232a55cb78c8b8fd403a
+    # The digest is the linux/386 image's own, not the tag's list of images: Podman looks for
+    # amd64 in that list and fails.
+    image: docker.io/i386/debian:bookworm@sha256:303807e6694ad262ce39d2ab431b6f26ebb0e4b36690deb11839620c59799d28
     commands:
       - bash .crow/scripts/ci.sh build
