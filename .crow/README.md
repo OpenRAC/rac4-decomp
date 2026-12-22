@@ -47,8 +47,10 @@ environment stay in the cache. pixi has nothing 32-bit, so this step does not us
 
 ## Discs
 
-An agent without discs builds nothing and `build` passes. `checks` and `progress` never need a
-disc. To build, put the images on the agent, one name each, as in OpenRAC's CI:
+`build` runs only on an agent labelled `discs-rac4=yes` (in its `CROW_AGENT_LABELS`), and fails
+when that agent lacks either image, so a pass always means the discs were checked. `checks` and
+`progress` never need a disc. To build, put the images on the agent, one name each, as in
+OpenRAC's CI, and give it the label:
 
 | File | Release |
 |---|---|
@@ -60,7 +62,7 @@ folder (`/ci-cache/discs` in containers). An image counts only when its SHA-256 
 `scripts/ci.sh`; the hash is read once per copy. A release without a good image is not built,
 and the log says why.
 
-`tools/build_all.sh` needs both discs, so the job builds only with both. It dumps both discs'
+`tools/build_all.sh` needs both discs, so the job fails without both. It dumps both discs'
 programs, gets the newlib headers (`tools/get_newlib.sh`), makes `asm/` (`tools/setup_asm.sh`)
 and runs `tools/build_all.sh`: the game C, libgcc, libm, the byte audit, both maps and both
 reports. It fails when `config/` or `progress/` then differ from what is committed.

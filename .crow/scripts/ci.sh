@@ -4,7 +4,7 @@
 #   .crow/scripts/ci.sh checks     tool tests, build scripts parse, tools compile
 #   .crow/scripts/ci.sh progress   the repository's rules, and the committed progress reports are current and valid
 #   .crow/scripts/ci.sh publish    progress, then the reports go to the progress branch
-#   .crow/scripts/ci.sh build      the game built from the agent's discs (none: nothing to do)
+#   .crow/scripts/ci.sh build      the game built from the agent's discs (none: it fails)
 #
 # A pull request is checked as it will land: merged into its target. checks, progress and
 # publish take their tools from pixi (lib.sh); build has them in its image.
@@ -155,8 +155,8 @@ job_build() {
         found=$((found + 1))
     done
     if [ "$found" != "${#versions[@]}" ]; then
-        echo "tools/build_all.sh needs both discs: nothing was built"
-        return 0
+        echo "tools/build_all.sh needs both discs: nothing was built (.crow/README.md, Discs)" >&2
+        exit 1
     fi
     say "Programs from the discs"
     for version in "${versions[@]}"; do

@@ -1,8 +1,10 @@
 # The game built from each disc the agent has, byte for byte, and the reports made again from it
 # equal the committed ones. .crow/scripts/ci.sh build.
-# Any Linux agent takes it; one without discs builds nothing (.crow/README.md, Discs).
+# Only an agent labelled discs-rac4 takes it, and it fails without its discs (.crow/README.md,
+# Discs).
 labels:
   platform: linux/amd64
+  discs-rac4: "yes"
 
 when:
   # Not on pull requests: the merge queue runs it once per batch.

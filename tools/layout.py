@@ -89,8 +89,20 @@ def retail_bytes(name: str) -> bytes:
     import retail
     from elftools.elf.elffile import ELFFile
     path = retail_elf(name)
+    m = OVERLAY_NAME.match(name)
+    if m and not path.exists():
+        # Without an unpacked disc, the level's program dumped from the US disc: its .text is the
+        # overlay's (tools/levels.py dump, docs/build/levels.md), as tools/audit_matches.py reads it.
+        import levels
+        was = levels.V
+        levels.select("us")
+        try:
+            path = Path(levels.elf_path(int(m.group(1)[1:])))
+        finally:
+            levels.select(was)
     if not path.exists():
-        raise SystemExit(f"{path} not found (overlays: set OVERLAYS or link private/overlays)")
+        raise SystemExit(f"{path} not found (overlays: set OVERLAYS or link private/overlays, "
+                         "or dump the US disc: tools/levels.py dump)")
     row = info(name)
     with open(path, "rb") as f:
         return retail.read(retail.sections(ELFFile(f)), row["addr"], row["size"])
