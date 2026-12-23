@@ -67,9 +67,12 @@ programs, gets the newlib headers (`tools/get_newlib.sh`), makes `asm/` (`tools/
 and runs `tools/build_all.sh`: the game C, libgcc, libm, the byte audit, both maps and both
 reports. It fails when `config/` or `progress/` then differ from what is committed.
 
-Nothing from a disc leaves the agent: the build stays in the workspace and nothing is uploaded
-or cached. Pull request code runs on the agent and can read its disc folder, so keep Crow's
-approval for fork pull requests on.
+It compiles with every processor of the agent, and reuses what earlier runs kept (Caches).
+
+Nothing from a disc leaves the agent: the build stays in the workspace, what it keeps for the
+next runs stays in the agent's cache folder (Caches), and nothing is uploaded. Pull request code
+runs on the agent and can read its disc folder, so keep Crow's approval for fork pull requests
+on.
 
 ## Caches
 
@@ -77,6 +80,12 @@ pixi's environment, objdiff and the build's tools stay on the agent, in the fold
 `/ci-cache` in containers (the owner mounts a host folder there), `/var/cache/openrac-ci` or
 `~/.cache/openrac-ci` on a local agent, in a `rac4-decomp` folder. Without one, each run starts
 from nothing. Every download is checked again at each use.
+
+The build keeps what the next run can reuse in the same folder, under `kept/` (lib.sh, `kept`):
+the game C's objects (`tools/build.sh`, `OBJ_CACHE`), in one folder per version of everything
+they are compiled with but the C files, and the newlib headers, so a run compiles again only what
+its changes reach: a change to `tools/`, `include/` or `.crow/` compiles everything once. What no
+run has used for three days goes.
 
 ## Progress branch
 

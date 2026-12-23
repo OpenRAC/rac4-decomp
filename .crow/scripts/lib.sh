@@ -155,6 +155,24 @@ container_packages() {
     fi
 }
 
+# --- build work kept between runs ---
+
+# The folder where a build keeps what the next run can reuse (.crow/README.md, Caches):
+# $cache/kept/NAME, made if missing, printed. The build tool that uses it reuses an entry only
+# when everything that makes the entry is the same (the entry's key), writes each entry whole (a
+# temporary name renamed into place: runs at once share the folder) and gives an entry it reuses
+# the time of now; here go the entries no run has used for kept_days days. A pull request keeps
+# its own in the workspace, so that its code writes nothing the next runs read.
+kept_days=3
+kept() {
+    local dir=$cache/kept/$1
+    [ "$event" != pull_request ] || dir=$root/.crow-cache/kept/$1
+    mkdir -p "$dir"
+    find "$dir" -mindepth 1 -type f -mtime +"$kept_days" -delete 2> /dev/null || true
+    find "$dir" -mindepth 1 -type d -empty -delete 2> /dev/null || true
+    printf '%s\n' "$dir"
+}
+
 # --- the 32-bit build system ---
 
 # rac1 to rac4 build with 32-bit programs (SN ProDG under Wine, 32-bit Linux compilers), and pixi

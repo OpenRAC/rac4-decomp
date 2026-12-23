@@ -138,6 +138,34 @@ isolated_profiles() {
     echo "build/isolated: ee-gcc 2.9-ee-991111-01, 2.96 and 3.2-ee-040921"
 }
 
+# The newlib headers and libm sources tools/get_newlib.sh checks out, kept on the agent (lib.sh,
+# kept) for each version of that script: its partial clone fetches them one file at a time, over
+# three minutes, and they are 5 MB.
+newlib_headers() {
+    local dir
+    dir=$(kept newlib)/$(sha256sum tools/get_newlib.sh | cut -c1-16)
+    if [ ! -e "$dir/.done" ]; then
+        quiet newlib bash tools/get_newlib.sh
+        lock_cache
+        if [ ! -e "$dir/.done" ]; then
+            rm -rf "$dir"
+            mkdir -p "$dir"
+            cp -a private/newlib/newlib private/include "$dir/"
+            find "$dir" -type f -exec touch {} +
+            touch "$dir/.done"
+        fi
+        unlock_cache
+        echo "newlib headers fetched and kept"
+        return
+    fi
+    rm -rf private/newlib private/include
+    mkdir -p private/newlib
+    cp -a "$dir/newlib" private/newlib/
+    cp -a "$dir/include" private/
+    find "$dir" -type f -exec touch {} +      # used: kept
+    echo "newlib headers: from the cache"
+}
+
 # Both discs' programs built as tools/build_all.sh builds them: the game C, libgcc and libm, the
 # byte audit, then both maps and reports made again. Everything must equal what is committed.
 # Nothing from a disc leaves the agent.
@@ -172,14 +200,15 @@ job_build() {
     sn_mirror sn-prodg-3.01 "$sn_301_url" "$sn_301_commit"
     sn_mirror sn-prodg-24 "$sn_24_url" "$sn_24_commit"
     isolated_profiles
-    quiet newlib bash tools/get_newlib.sh
-    echo "newlib headers ready"
+    newlib_headers
     quiet asm bash tools/setup_asm.sh
     echo "asm/ made"
     # One Wine server for the run, so the SN tools do not start one each.
     wineserver -p
     say "Game, libraries and both reports (tools/build_all.sh)"
-    bash tools/build_all.sh
+    # Every processor: build_all.sh stops at eight when JOBS is unset. The game C's objects are
+    # kept on the agent (lib.sh, kept) and the unchanged ones taken back (tools/build.sh, OBJ_CACHE).
+    JOBS=${JOBS:-$(nproc)} OBJ_CACHE=$(kept objects) bash tools/build_all.sh
     say "The maps and the reports equal the committed ones"
     if ! git diff --quiet -- config progress; then
         git diff --stat -- config progress >&2
