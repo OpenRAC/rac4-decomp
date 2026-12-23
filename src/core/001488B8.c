@@ -4,7 +4,7 @@
 
 extern f32 *D_0016F81C[];
 
-void func_001488B8(f32 *best, s32 n, f32 *w, s32 *k, f32 *bestx, f32 step, f32 x, f32 end, f32 init)
+void func_001488B8(f32 *best, f32 step, f32 x, f32 end, s32 n, const f32 *w, f32 init, const s32 *k, f32 *bestx)
 {
     f32 kk = 4096.0f;
 

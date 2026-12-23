@@ -47,3 +47,14 @@ s32 func_01EC9CB0(s32 arg0) {
     }
     return 0;
 }
+
+/* Release every occupied transfer record. */
+s32 func_01ECA098(void) {
+    u32 i;
+    for (i = 0; i < ((NetTransferRecordTable *)D_00167F38)->f100; i++) {
+        if (D_001B7258.f17C[i] != 0) {
+            func_01EC9CB0(i);
+        }
+    }
+    return 0;
+}

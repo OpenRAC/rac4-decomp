@@ -12,7 +12,7 @@ extern s32 func_01EA4570(u32 index);
 extern s32 func_01EA4EE0(s32 arg0);
 extern void func_01EC8FF0(void *arg0);
 extern s32 func_01EC97B8(void);
-extern void func_01ECA098();
+extern s32 func_01ECA098(void);
 extern s32 func_01ECC958(void *arg0, s32 arg1);
 extern s32 func_01ECCA90(void);
 

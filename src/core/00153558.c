@@ -1,0 +1,289 @@
+/* cflags: @ee296 -O2 -G0 -fno-strict-aliasing */
+/* C adapted from OpenRAC/rac3-decomp func_001901A8 and func_001908B0. */
+#include "common.h"
+
+typedef struct {
+    u8 reserved[2];
+    s16 type;
+    s16 id;
+    u8 pad06[8];
+    u16 flags;
+} InputDevice;
+
+typedef struct {
+    u32 time;
+    u16 key;
+    u16 reserved;
+    u16 leds;
+    u16 modifiers;
+    u16 action;
+    u16 pad0E;
+} KeyEvent;
+
+typedef struct {
+    u16 start;
+    u16 count;
+    KeyEvent events[10];
+} KeyQueue;
+
+typedef struct {
+    InputDevice device;
+    s32 error;
+    u8 pad14[8];
+    s32 state;
+    u8 leds;
+    u8 modifiers;
+    u8 pad22[2];
+    KeyQueue queue;
+    u8 padC8[24];
+    u8 held[32];
+    s32 keyCount;
+    u8 keys[8];
+    u8 pad10C[4];
+} Keyboard;
+
+typedef struct {
+    u32 time;
+    u8 buttons;
+    s8 x;
+    s8 y;
+    s8 wheel;
+} MouseEvent;
+
+typedef struct {
+    InputDevice device;
+    s32 error;
+    u8 pad14[8];
+    s32 state;
+    s32 read;
+    s32 write;
+    u8 pad28[20];
+    u16 count;
+    u8 pad3E[2];
+    MouseEvent events[5];
+} Mouse;
+
+typedef struct {
+    u8 client[40];
+    s32 reply;
+    s32 lock;
+    u8 pad30[12];
+    s32 closeRequest;
+    s32 keyboardCount;
+    s32 mouseCount;
+    u8 pad48[8];
+    s32 keyboardsConnected;
+    s32 miceConnected;
+    u8 pad58[12];
+    s32 keyboardChanged;
+    s32 mouseChanged;
+    u8 pad6C[4];
+
+    unsigned long interval;
+    u8 pad78[16];
+    Keyboard keyboards[4];
+    Mouse mice[4];
+} InputState;
+
+typedef struct {
+    u32 time;
+    s16 type;
+    s16 id;
+    u16 pad08;
+    u8 leds;
+    u8 modifiers;
+    s32 error;
+    u32 count;
+    u8 data[8];
+} InputReport;
+
+typedef struct {
+    s16 major;
+    s16 minor;
+} InputVersion;
+
+typedef struct {
+    u8 keyboards;
+    u8 mice;
+    u8 count;
+    u8 max;
+    InputReport reports[16];
+} InputReadArgs;
+
+typedef struct {
+    u8 keyboards;
+    u8 mice;
+    u8 count;
+    u8 pad3;
+    InputDevice devices[8];
+} InputDeviceArgs;
+
+typedef struct {
+    u16 keyboards;
+    u16 mice;
+    InputVersion version;
+    s16 x2C8;
+    InputVersion result;
+    s16 x2CE;
+    s32 error;
+} InputInitArgs;
+
+typedef struct {
+    InputReadArgs read;
+    u8 pad1C4[0x3C];
+    InputDeviceArgs devices;
+    u8 pad284[0x3C];
+    InputInitArgs init;
+} __attribute__((aligned(64))) InputRpcBuf;
+
+extern InputState D_1BCC28;
+extern InputRpcBuf D_001B9540;
+extern s32 func_0012A718(void *, s32, s32, void *, s32, void *, s32, void *, void *);
+extern s32 func_00126BE0(s32);
+extern void func_00154240(void);
+extern s32 func_00152F00(u8 *device);
+extern s32 func_00153050(u8 *device);
+extern void func_00153170(s32 id);
+extern void func_001536E8(InputReport *report);
+extern void func_00153930(u8 *report);
+
+static __inline__ void updateKey(Keyboard *keyboard, u8 key, s32 action)
+{
+    s32 index = key >> 3;
+    u8 mask = 1 << (key & 7);
+    u8 bits = keyboard->held[index];
+
+    switch (action) {
+    case 1:
+    case 3:
+        bits |= mask;
+        break;
+    case 2:
+        bits &= ~mask;
+        break;
+    }
+    keyboard->held[index] = bits;
+}
+
+static __inline__ s32 queueKey(Keyboard *keyboard, InputReport *report, u8 key, s32 action)
+{
+    KeyQueue *queue = &keyboard->queue;
+    s32 index = queue->count;
+
+    updateKey(keyboard, key, action);
+    if (queue->count >= 10) {
+        return 0x8000000D;
+    }
+    queue->events[index].time = report->time;
+    queue->events[index].key = key;
+    queue->events[index].leds = report->leds;
+    queue->events[index].modifiers = report->modifiers;
+    queue->events[index].action = action;
+    queue->count++;
+    return 0;
+}
+
+extern u8 D_0016F8F8[8];
+
+/* Queue key events for changed keyboard modifiers. */
+void func_00153558(Keyboard *keyboard, InputReport *report) {
+    u8 previous = keyboard->modifiers;
+    u8 modifiers = report->modifiers;
+    u8 changed = previous ^ modifiers;
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        u8 mask = 1 << i;
+
+        if (changed & mask) {
+            u8 key = D_0016F8F8[i];
+            s32 action = (modifiers & mask) ? 1 : 2;
+
+            queueKey(keyboard, report, key, action);
+
+            updateKey(keyboard, key, action);
+        }
+    }
+}
+
+static __inline__ void updateDevices(void)
+{
+    s32 i;
+    s32 n;
+    InputDevice *device;
+    InputDeviceArgs *args = &D_001B9540.devices;
+
+    func_0012A718(&D_1BCC28, 1, 1, args, 0x90, args, 0x90, func_00154240, args);
+    func_00126BE0(D_1BCC28.reply);
+    if (D_1BCC28.keyboardsConnected != args->keyboards) {
+        D_1BCC28.keyboardsConnected = args->keyboards;
+    }
+    if (D_1BCC28.miceConnected != args->mice) {
+        D_1BCC28.miceConnected = args->mice;
+    }
+    n = D_1BCC28.keyboardCount + D_1BCC28.mouseCount;
+    for (i = 0; i < n; i++) {
+        device = &D_001B9540.devices.devices[i];
+        if (device->type == 0) {
+            func_00153170(device->id);
+        } else if (device->type == 1) {
+            func_00152F00((u8 *)device);
+        } else if (device->type == 2) {
+            func_00153050((u8 *)device);
+        }
+    }
+}
+
+void func_00153AF0(void);
+
+/* Poll the device list and dispatch keyboard and mouse reports. */
+void func_00153C30(void *arg) {
+    s32 i;
+    s32 j;
+    InputReport *report;
+    InputReadArgs *read;
+
+    D_001B9540.read.max = 16;
+    D_001B9540.devices.count = D_1BCC28.keyboardCount + D_1BCC28.mouseCount;
+    D_001B9540.devices.mice = 0;
+    D_001B9540.devices.keyboards = 0;
+    for (i = 0; i < D_1BCC28.keyboardCount; i++) {
+        D_1BCC28.keyboards[i].device.id = -1;
+    }
+    for (i = 0; i < D_1BCC28.mouseCount; i++) {
+        D_1BCC28.mice[i].device.id = -1;
+    }
+    func_00153AF0();
+    while (D_1BCC28.keyboardsConnected == 0 && D_1BCC28.miceConnected == 0) {
+        updateDevices();
+    }
+    for (;;) {
+        if (D_001B9540.devices.keyboards != D_1BCC28.keyboardsConnected || D_001B9540.devices.mice != D_1BCC28.miceConnected) {
+            updateDevices();
+        }
+        read = &D_001B9540.read;
+        func_0012A718(&D_1BCC28, 2, 1, read, 0x1D0, read, 0x1D0, func_00154240, read);
+        func_00126BE0(D_1BCC28.reply);
+        if (D_1BCC28.closeRequest != 0) {
+            if (func_0012A718(&D_1BCC28, 4, 1, 0, 0, 0, 0, func_00154240, 0) >= 0) {
+                func_00126BE0(D_1BCC28.reply);
+            }
+            D_1BCC28.closeRequest = 0;
+            continue;
+        }
+        if (D_1BCC28.keyboardsConnected != read->keyboards) {
+            D_1BCC28.keyboardsConnected = read->keyboards;
+        }
+        if (D_1BCC28.miceConnected != read->mice) {
+            D_1BCC28.miceConnected = read->mice;
+        }
+        for (j = 0; j < read->count; j++) {
+            report = &read->reports[j];
+            if (report->type == 1) {
+                func_001536E8(report);
+            } else if (report->type == 2) {
+                func_00153930((u8 *)report);
+            }
+        }
+    }
+}

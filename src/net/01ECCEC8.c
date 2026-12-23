@@ -41,7 +41,7 @@ extern void func_01ECDD00();
 extern void func_01ECC808();
 extern void func_01ECC498();
 extern void func_01ECC970();
-extern void func_01ECA098();
+extern s32 func_01ECA098(void);
 extern void func_01ECF1A0();
 extern void func_01ECE350();
 extern void func_01ECDF68();

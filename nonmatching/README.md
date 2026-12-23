@@ -18,7 +18,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EA46B0`](net/func_01EA46B0.c) | net | 160 | BYTES 1/160 |
 | [`func_0049D9D8`](game/func_0049D9D8.c) | game | 320 | BYTES 2/316 |
 | [`func_01EB37A8`](net/func_01EB37A8.c) | net | 144 | BYTES 1/144 |
-| [`func_01ECA098`](net/func_01ECA098.c) | net | 136 | BYTES 1/136 |
 | [`func_01EB3628`](net/func_01EB3628.c) | net | 116 | BYTES 1/116 |
 | [`func_L00_0076F770`](l00_multiplayer_menu/func_L00_0076F770.c) | l00_multiplayer_menu | 208 | BYTES 2/204 |
 | [`func_004BA620`](game/func_004BA620.c) | game | 184 | BYTES 2/184 |
@@ -120,7 +119,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_004330A8`](shared/func_L01_004330A8.c) | shared | 528 | BYTES 45/524 |
 | [`func_004B8B20`](game/func_004B8B20.c) | game | 104 | BYTES 9/104 |
 | [`func_01EE676C`](net/func_01EE676C.c) | net | 112 | BYTES 10/112 |
-| [`func_01EDB108`](net/func_01EDB108.c) | net | 144 | BYTES 13/144 |
 | [`func_01ED5FE8`](net/func_01ED5FE8.c) | net | 176 | BYTES 16/176 |
 | [`func_0048A9A8`](game/func_0048A9A8.c) | game | 80 | BYTES 7/76 |
 | [`func_01ED3F48`](net/func_01ED3F48.c) | net | 240 | BYTES 23/240 |
@@ -216,6 +214,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EAE2C0`](net/func_01EAE2C0.c) | net | 160 | BYTES 123/160 |
 | [`func_00128430`](core/func_00128430.c) | core | 144 | BYTES 115/144 |
 | [`func_01F072C8`](net/func_01F072C8.c) | net | 56 | BYTES 48/52 |
+| [`func_004DF2B8`](game/func_004DF2B8.c) | game | 432 | SIZE 460/432 with symbolic scratchpad addresses |
 | [`func_001270C0`](core/func_001270C0.c) | core | 164 | SIZE ours 152 / disc 164: retail's two sync instructions need inline asm |
 | [`func_00127E70`](core/func_00127E70.c) | core | 404 | SIZE ours 392 / retail 404 |
 | [`func_00128008`](core/func_00128008.c) | core | 372 | exact only with -fvolatile-global, which makes every global access volatile; CONTRIBUTING.md allows no volatile (left out of #259) |
@@ -320,7 +319,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_005E0FE0`](shared/func_L00_005E0FE0.c) | shared | 176 | not recorded |
 | [`func_L00_00603358`](shared/func_L00_00603358.c) | shared | 192 | not recorded |
 | [`func_L00_0060A250`](shared/func_L00_0060A250.c) | shared | 256 | not recorded |
-| [`func_L00_0060BF78`](shared/func_L00_0060BF78.c) | shared | 0 | not recorded |
 | [`func_L00_0068D9A0`](shared/func_L00_0068D9A0.c) | shared | 456 | not recorded |
 | [`func_L00_0068DF88`](shared/func_L00_0068DF88.c) | shared | 568 | not recorded |
 | [`func_L00_006A9338`](shared/func_L00_006A9338.c) | shared | 300 | not recorded |
@@ -377,8 +375,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_0045F7E0`](shared/func_L01_0045F7E0.c) | shared | 328 | not recorded |
 | [`func_L01_0047D5C8`](shared/func_L01_0047D5C8.c) | shared | 168 | not recorded |
 | [`func_L01_00495220`](shared/func_L01_00495220.c) | shared | 160 | not recorded |
-| [`func_L01_004A88F8`](shared/func_L01_004A88F8.c) | shared | 184 | not recorded |
-| [`func_L01_004AF530`](shared/func_L01_004AF530.c) | shared | 240 | not recorded |
 | [`func_L01_004B9808`](shared/func_L01_004B9808.c) | shared | 456 | not recorded |
 | [`func_L01_004C8460`](shared/func_L01_004C8460.c) | shared | 248 | not recorded |
 | [`func_L01_004CA294`](shared/func_L01_004CA294.c) | shared | 164 | SIZE ours 156 / retail 164 |
@@ -394,12 +390,10 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_005A1778`](shared/func_L01_005A1778.c) | shared | 480 | not recorded |
 | [`func_L01_005A2388`](shared/func_L01_005A2388.c) | shared | 328 | not recorded |
 | [`func_L01_005A2F40`](shared/func_L01_005A2F40.c) | shared | 408 | SIZE ours 384 / retail 408 |
-| [`func_L01_0063ABC0`](shared/func_L01_0063ABC0.c) | shared | 136 | not recorded |
 | [`func_L02_004C4C00`](shared/func_L02_004C4C00.c) | shared | 136 | not recorded |
 | [`func_L02_004C4C98`](shared/func_L02_004C4C98.c) | shared | 240 | not recorded |
 | [`func_L04_00536020`](shared/func_L04_00536020.c) | shared | 32 | NOT IN US (PAL-mapped address; US 0x00536020 holds other code and no US overlay function has these bytes) |
 | [`func_L04_0065F480`](shared/func_L04_0065F480.c) | shared | 136 | not recorded |
-| [`func_L05_003E1F28`](shared/func_L05_003E1F28.c) | shared | 96 | not recorded |
 | [`func_L05_003E3F00`](shared/func_L05_003E3F00.c) | shared | 208 | not recorded |
 | [`func_L05_003E6A18`](shared/func_L05_003E6A18.c) | shared | 424 | not recorded |
 | [`func_L05_00491340`](shared/func_L05_00491340.c) | shared | 200 | not recorded |
@@ -411,7 +405,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L06_004013F0`](shared/func_L06_004013F0.c) | shared | 112 | SIZE ours 120 / retail 112 |
 | [`func_L06_004C7220`](shared/func_L06_004C7220.c) | shared | 224 | not recorded |
 | [`func_L07_00407258`](shared/func_L07_00407258.c) | shared | 440 | not recorded |
-| [`func_L07_00499B30`](shared/func_L07_00499B30.c) | shared | 256 | not recorded |
 | [`func_L07_0053F810`](shared/func_L07_0053F810.c) | shared | 168 | not recorded |
 | [`func_L08_004B7170`](shared/func_L08_004B7170.c) | shared | 376 | not recorded |
 | [`func_L08_004D0750`](shared/func_L08_004D0750.c) | shared | 904 | not recorded |
@@ -421,7 +414,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L10_004D5570`](shared/func_L10_004D5570.c) | shared | 488 | not recorded |
 | [`func_L13_00458878`](shared/func_L13_00458878.c) | shared | 616 | not recorded |
 | [`func_L13_004FE320`](shared/func_L13_004FE320.c) | shared | 48 | 48-byte tail overlaps func_L13_004FE300 and relies on a scheduling barrier |
-| [`func_L41_003D6940`](shared/func_L41_003D6940.c) | shared | 136 | not recorded |
 | [`func_L41_003DF780`](shared/func_L41_003DF780.c) | shared | 304 | not recorded |
 | [`func_L41_0040F218`](shared/func_L41_0040F218.c) | shared | 376 | not recorded |
 | [`func_L41_00443898`](shared/func_L41_00443898.c) | shared | 44 | SIZE ours 48 / retail 44 (one arm of a 72-byte function; joins func_L41_004438C4) |

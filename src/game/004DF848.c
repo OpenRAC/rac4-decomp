@@ -1,0 +1,52 @@
+#include "asm_func.h"
+
+/* Compose the two transforms column by column in VF20 through VF23.
+ * Prepare the screen scale and offset for vertex projection, load four
+ * packet quadwords into VF28 through VF31 and clear VF24 on return.
+ * Retail leaves its results in fixed VU0 registers and chains vmulax,
+ * vmadday, vmaddaz and vmaddw without a stack frame. OpenRAC/rac3-decomp
+ * marks the PAL twin func_003CE780 as handwritten in src/frontbin/3CE780.c. */
+ASM_FUNC(func_004DF848,
+    "    lui $1, %hi(D_00229A80)\n"
+    "    addiu $1, $1, %lo(D_00229A80)\n"
+    "    lui $2, %hi(D_00237240)\n"
+    "    addiu $2, $2, %lo(D_00237240)\n"
+    "    lqc2 $vf10, 0x100($1)\n"
+    "    lqc2 $vf11, 0x110($1)\n"
+    "    lqc2 $vf12, 0x120($1)\n"
+    "    lqc2 $vf13, 0x130($1)\n"
+    "    lui $1, %hi(D_00323280)\n"
+    "    addiu $1, $1, %lo(D_00323280)\n"
+    "    lqc2 $vf20, 0($1)\n"
+    "    lqc2 $vf21, 0x10($1)\n"
+    "    lqc2 $vf22, 0x20($1)\n"
+    "    lqc2 $vf23, 0x30($1)\n"
+    "    vmulax.xyzw ACC, $vf10, $vf20x\n"
+    "    vmadday.xyzw ACC, $vf11, $vf20y\n"
+    "    vmaddaz.xyzw ACC, $vf12, $vf20z\n"
+    "    vmaddw.xyzw $vf20, $vf13, $vf20w\n"
+    "    vmulax.xyzw ACC, $vf10, $vf21x\n"
+    "    vmadday.xyzw ACC, $vf11, $vf21y\n"
+    "    vmaddaz.xyzw ACC, $vf12, $vf21z\n"
+    "    vmaddw.xyzw $vf21, $vf13, $vf21w\n"
+    "    vmulax.xyzw ACC, $vf10, $vf22x\n"
+    "    vmadday.xyzw ACC, $vf11, $vf22y\n"
+    "    vmaddaz.xyzw ACC, $vf12, $vf22z\n"
+    "    vmaddw.xyzw $vf22, $vf13, $vf22w\n"
+    "    vmulax.xyzw ACC, $vf10, $vf23x\n"
+    "    vmadday.xyzw ACC, $vf11, $vf23y\n"
+    "    vmaddaz.xyzw ACC, $vf12, $vf23z\n"
+    "    vmaddw.xyzw $vf23, $vf13, $vf23w\n"
+    "    lqc2 $vf1, 0x1D0($2)\n"
+    "    lqc2 $vf26, 0x190($2)\n"
+    "    lqc2 $vf27, 0x1A0($2)\n"
+    "    vmul.xy $vf26, $vf26, $vf1\n"
+    "    lui $1, %hi(D_003D9D20)\n"
+    "    addiu $1, $1, %lo(D_003D9D20)\n"
+    "    lqc2 $vf28, 0($1)\n"
+    "    lqc2 $vf29, 0x10($1)\n"
+    "    lqc2 $vf30, 0x20($1)\n"
+    "    lqc2 $vf31, 0x30($1)\n"
+    "    jr $31\n"
+    "    qmtc2.ni $0, $vf24\n"
+);

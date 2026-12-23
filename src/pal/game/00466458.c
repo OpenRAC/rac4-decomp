@@ -9,8 +9,8 @@ typedef struct State {
 
 extern State D_001719C8;
 extern s32 D_0021DB64;
-extern u8 D_002214E0;
-extern u8 D_002214E8;
+extern u8 D_002214E0__pal;
+extern u8 D_002214E8__pal;
 s32 D_0021F1D8 = 0;
 s32 D_0021F1DC = 0;
 s32 D_0021F1E0 = 0;
@@ -40,8 +40,8 @@ s32 func_00466458(s32 mode, s32 a, s32 b, s32 c) {
         D_0021F1E0 = 0;
         D_0021F1E4 = 0;
         D_0021F1E8 = 0;
-        D_002214E8 = 0;
-        D_002214E0 = 0;
+        D_002214E8__pal = 0;
+        D_002214E0__pal = 0;
         func_00466760();
         D_001719C8.x10 = 0;
         D_0021DB64 &= ~4;
@@ -61,9 +61,9 @@ s32 func_00466458(s32 mode, s32 a, s32 b, s32 c) {
         D_0021F1D8 = 0;
         D_0021F1DC = 0;
         D_0021F1E8 = 0;
-        D_002214E8 = 0;
+        D_002214E8__pal = 0;
         func_00466760();
-        D_002214E0 = 1;
+        D_002214E0__pal = 1;
         D_0021DB64 |= 4;
         D_0021DB64 &= ~2;
         D_0021DB64 &= ~0x10;
@@ -82,8 +82,8 @@ s32 func_00466458(s32 mode, s32 a, s32 b, s32 c) {
             D_0021F1DC = 0;
             D_0021F1E0 = 0;
             D_0021F1E4 = 0;
-            D_002214E8 = 0;
-            D_002214E0 = 0;
+            D_002214E8__pal = 0;
+            D_002214E0__pal = 0;
             func_00466760();
         }
         break;

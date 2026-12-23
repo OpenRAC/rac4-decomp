@@ -7,7 +7,9 @@ extern s32 func_01EEED28(u8 *a0);
 extern void func_01F08B94(s32);
 
 /* Update two stored objects, then call a virtual method with the state. */
-void func_01EEF28C(u8 *a0, s32 *a1) {
+void func_01EEF28C(void *state, void *entry, s32 notify) {
+    u8 *a0 = state;
+    s32 *a1 = entry;
     s32 v;
     v = *(s32 *)(a0 + 0xA4);
     if (*(s32 *)(v + 0x3A30) != 0) {

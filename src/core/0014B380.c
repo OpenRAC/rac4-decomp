@@ -2,7 +2,7 @@
 #include "common.h"
 
 // Clamps the two inputs, blends them by a ratio chosen from the sign and size of the difference, and clamps the result to 0..1.
-f32 func_0014B380(f32 *arg0, f32 fparg0, f32 fparg1, f32 fparg2, f32 fparg3) {
+f32 func_0014B380(f32 fparg0, f32 fparg1, f32 fparg2, f32 *arg0, f32 fparg3) {
     f32 var_f0;
     f32 var_f14;
     f32 var_f1;

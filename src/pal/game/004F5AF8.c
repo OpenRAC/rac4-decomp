@@ -4,7 +4,7 @@ typedef int u128 __attribute__((mode(TI)));
 
 extern f32 D_0022203C;
 extern s32 D_00222030;
-extern s32 D_00222010;
+extern s32 D_00222010__pal;
 extern f32 D_00222034;
 extern f32 D_00222038;
 extern s32 D_00221318;
@@ -26,7 +26,7 @@ void func_004F5AF8(u8 *obj)
     func_0046D258(obj, *(s16 *)(obj + 0xBC) == 10, &buf);
     D_0022203C = func_00454328(D_0022203C, 0.080285154f);
     f = func_00454158(D_0022203C);
-    *(u128 *)&D_00222010 = buf;
+    *(u128 *)&D_00222010__pal = buf;
     D_00222034 = 0.04f;
     D_00222038 = 0.07f;
     D_00222030 = (((s32)((f * 0.5f + 0.5f) * 13.0f) + 0x17) << 24) | 0xC0;

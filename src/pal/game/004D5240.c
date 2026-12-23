@@ -16,7 +16,7 @@ extern Pad *D_0021DE54;
 extern Card D_001719C8;
 extern u8 D_0021EE98;
 extern u8 D_0021EE99;
-extern u8 D_002214E0;
+extern u8 D_002214E0__pal;
 s32 D_0021FC2C = 0;
 extern s32 func_00466450(void);
 extern void func_00466758(s32);
@@ -112,7 +112,7 @@ void func_004D5240(void)
         }
         break;
     case 14:
-        if (!D_002214E0) {
+        if (!D_002214E0__pal) {
             break;
         }
     case 4:
@@ -124,7 +124,7 @@ void func_004D5240(void)
         }
         break;
     case 21:
-        if (D_0021EE98 && !D_002214E0) {
+        if (D_0021EE98 && !D_002214E0__pal) {
             if (D_0021DE54->buttons & 0x40) {
                 func_00466A20();
                 func_00466640(0);
@@ -152,7 +152,7 @@ void func_004D5240(void)
         }
         break;
     case 6:
-        if (D_0021EE98 && !D_002214E0) {
+        if (D_0021EE98 && !D_002214E0__pal) {
             if (D_0021DE54->buttons & 0x40) {
                 func_00466A20();
                 func_00466640(0);

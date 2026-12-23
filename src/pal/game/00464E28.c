@@ -15,9 +15,9 @@ extern s16 D_00243570[];
 extern s16 D_00243750[];
 extern s32 D_00242D00[];
 extern s32 D_00246AF0[];
-extern s32 D_002214F8;
+extern s32 D_002214F8__pal;
 extern s32 D_002214FC;
-extern s32 D_00221500;
+extern s32 D_00221500__pal;
 extern s32 D_0021DAB4;
 
 void func_00464E28(void)
@@ -37,10 +37,10 @@ void func_00464E28(void)
     id = D_00266860.a[D_00266860.count];
     value = D_00243850[id];
     if (D_00243570[value] == id) {
-        D_002214F8--;
+        D_002214F8__pal--;
         D_00243850[id] = 0xFF;
-        D_00243570[D_002214F8] = -1;
-        D_00242D00[D_002214F8] = 0;
+        D_00243570[D_002214F8__pal] = -1;
+        D_00242D00[D_002214F8__pal] = 0;
     } else if (D_00243750[value] == id) {
         D_00243850[id] = 0xFF;
         D_002214FC--;
@@ -53,9 +53,9 @@ void func_00464E28(void)
     c = *pc;
     D_00266860.a[D_00266860.count] = 0;
     D_00243850[a] = 0xFF;
-    D_00246AF0[D_002214F8] = 0;
+    D_00246AF0[D_002214F8__pal] = 0;
     D_00266860.b[D_00266860.count] = 0;
-    D_00221500 = c;
+    D_00221500__pal = c;
     D_0021DAB4 = b;
     D_00266860.c[D_00266860.count] = 0;
     D_00266860.d[D_00266860.count] = 0;

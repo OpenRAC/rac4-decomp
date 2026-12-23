@@ -21,7 +21,7 @@ extern Release D_0016F96C;
 extern char *D_0016F970;
 extern Request D_001B93C0[];
 extern s32 D_001B9538;
-extern u8 D_001B9540[];
+extern u8 D_001B9540__pal[];
 extern char D_001A3BF0[];
 extern char D_001A3C20[];
 extern char D_001A3C68[];
@@ -43,7 +43,7 @@ s32 func_001518C8__pal(Alloc alloc, Release release)
     u32 bytes;
 
     func_00129D90(0);
-    D_0016F960 = (s32 *)((u32)D_001B9540 | 0x20000000);
+    D_0016F960 = (s32 *)((u32)D_001B9540__pal | 0x20000000);
     *D_0016F960 = 0;
     D_001B9538 = 0;
     while (1) {
@@ -121,8 +121,8 @@ s32 func_001518C8__pal(Alloc alloc, Release release)
             while (1) {}
         }
     }
-    func_00127568(D_001B9540, D_001B9540 + 63);
-    D_001B93C0->size = (s32)D_001B9540;
+    func_00127568(D_001B9540__pal, D_001B9540__pal + 63);
+    D_001B93C0->size = (s32)D_001B9540__pal;
     func_0012A718(D_1B9300, 23, 0, D_001B93C0, 48, D_001B93C0, 0, 0, 0);
     func_0011D5D8(D_001A3DA0, D_0016F970, D_0016F954[0]);
     return 0;

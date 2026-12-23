@@ -10,7 +10,7 @@ extern s16 D_00243570[];
 extern s16 D_00243750[];
 extern Type1 *D_00242D00[];
 extern s32 D_00246AF0[];
-extern s32 D_002214F8;
+extern s32 D_002214F8__pal;
 extern s32 D_002214FC;
 
 extern void func_00488BC8(s32, s32);
@@ -25,15 +25,15 @@ void func_004639F8(Type1 *a0, s32 a1, s32 a2, s32 id)
         D_00243750[D_002214FC] = id;
         D_002214FC++;
     } else {
-        D_00243570[D_002214F8] = id;
-        D_00243850[id] = D_002214F8;
-        D_00242D00[D_002214F8] = a0;
-        D_00246AF0[D_002214F8] = a0->f2D << 10;
+        D_00243570[D_002214F8__pal] = id;
+        D_00243850[id] = D_002214F8__pal;
+        D_00242D00[D_002214F8__pal] = a0;
+        D_00246AF0[D_002214F8__pal] = a0->f2D << 10;
         if (a0->f2D == 0xFF) {
-            D_00246AF0[D_002214F8] = 0x100000;
+            D_00246AF0[D_002214F8__pal] = 0x100000;
         }
         func_004636C0(a0, a1, a2, id);
         func_00488BC8(id, 0);
-        D_002214F8++;
+        D_002214F8__pal++;
     }
 }

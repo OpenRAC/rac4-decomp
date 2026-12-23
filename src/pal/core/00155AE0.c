@@ -10,7 +10,7 @@ typedef struct {
     s32 unk10;
 } RingRpcData;
 
-extern s32 D_0016FCC0;
+extern s32 D_0016FCC0__pal;
 extern RingRpcData D_001BB8C0;
 extern u8 D_001BB0C0[];
 extern s32 func_0012D420(void);
@@ -25,10 +25,10 @@ extern void func_00155BC8(s32 mode);
 void func_00155AE0(s32 mode) {
     s32 *packet;
 
-    if (D_0016FCC0 != 0) {
+    if (D_0016FCC0__pal != 0) {
         return;
     }
-    D_0016FCC0 = 1;
+    D_0016FCC0__pal = 1;
     func_0012D420();
     D_001BB8C0.pkt_table = (void *)((u32)D_001BB0C0 | 0x20000000);
     D_001BB8C0.pkt_table_len = 32;

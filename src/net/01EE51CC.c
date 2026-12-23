@@ -2,7 +2,7 @@
 #include "common.h"
 
 s32 func_01EE50D4(void **);
-s32 func_01EE9E54(void **, s32);
+void func_01EE9E54(void *, s32);
 s32 func_01F070D0();
 extern s32 D_0016FC48[];
 
