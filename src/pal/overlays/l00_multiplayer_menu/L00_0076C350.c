@@ -22,7 +22,7 @@ typedef struct {
 extern s32 func_L00_00782528(s32, s32, s32, s32);
 extern s32 func_L00_007824D0(s32, s32, s32, s32);
 extern void func_0011A518(void *, s32, s32);
-void func_L00_0076C350(Type1 *s, u32 base, s32 unused, s32 n) {
+void func_L00_0076C350__pal(Type1 *s, u32 base, s32 unused, s32 n) {
     u32 buf;
     u32 r;
     u32 align;

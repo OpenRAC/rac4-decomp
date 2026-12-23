@@ -22,9 +22,9 @@ extern s32 func_003FE8B0(void *, void *, s32);
 extern s32 func_003FE6F0(void *, void *, void *);
 extern u8 D_003CD440[];
 
-s32 func_00413168(u8 *dst, u8 *src, u8 *base, u8 **fields, u32 n, void *ctx);
+s32 func_00413168__pal(u8 *dst, u8 *src, u8 *base, u8 **fields, u32 n, void *ctx);
 
-s32 func_004132F8(void *ctx, S *arg) {
+s32 func_004132F8__pal(void *ctx, S *arg) {
     K *s = (K *)arg;
     K *p = 0;
     E **a;
@@ -60,7 +60,7 @@ s32 func_004132F8(void *ctx, S *arg) {
         }
         p->f18 = s->f18;
         for (i = 0; i < n; i++) {
-            if ((r = func_00413168((u8 *)b[i], (u8 *)a[i], (u8 *)a[0], (u8 **)a, 1, ctx)) != 0) break;
+            if ((r = func_00413168__pal((u8 *)b[i], (u8 *)a[i], (u8 *)a[0], (u8 **)a, 1, ctx)) != 0) break;
         }
         break;
     }

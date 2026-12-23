@@ -3,7 +3,7 @@
 
 extern s32 func_00409F88(u32 offset, void *arg4, void *arg5);
 
-s32 func_004055E0(u32 *start, u32 *end, u32 *base, void *arg4, void *arg5) {
+s32 func_004055E0__pal(u32 *start, u32 *end, u32 *base, void *arg4, void *arg5) {
     while ((s32)start < (s32)end) {
         if (func_00409F88((u32)start - (u32)base, arg4, arg5) > 0) {
             u32 value = *start;

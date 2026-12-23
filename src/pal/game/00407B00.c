@@ -27,7 +27,7 @@ struct Connection {
     char f34[8];
 };
 
-void func_00407B00(Connection *connection)
+void func_00407B00__pal(Connection *connection)
 {
     connection->fC->f0(connection);
 }

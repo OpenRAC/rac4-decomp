@@ -1,7 +1,7 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 
-u32 func_00408A80(u8 *data, u32 length)
+u32 func_00408A80__pal(u8 *data, u32 length)
 {
     u32 i;
     u32 bits;

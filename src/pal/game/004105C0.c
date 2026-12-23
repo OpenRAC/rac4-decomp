@@ -11,7 +11,7 @@ extern void *func_004033B0(s32);
 extern void func_00403308(void *, s32, s32);
 extern void func_00403440(void *);
 
-s32 func_004105C0(s32 count, Number *number)
+s32 func_004105C0__pal(s32 count, Number *number)
 {
     u64 *data;
     s32 result;

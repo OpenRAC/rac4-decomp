@@ -5,7 +5,7 @@
 extern long __udivdi3(long, long);
 extern unsigned long __muldi3(unsigned long, unsigned long);
 
-void func_00411970(unsigned long d, unsigned long h, unsigned long l, unsigned long *qp, unsigned long *rp) {
+void func_00411970__pal(unsigned long d, unsigned long h, unsigned long l, unsigned long *qp, unsigned long *rp) {
     unsigned long dh;
     unsigned long dl;
     unsigned long q;

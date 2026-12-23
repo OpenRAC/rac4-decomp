@@ -15,7 +15,7 @@ s32 D_0021E4E8[2] = { 0x40803020, 0x20000080 };
 extern void func_00416EC8(DrawRecord *entry, const s32 *first, const s32 *second);
 
 /* Initialize the two draw records in the object's data block. */
-void func_00416F60(PalObject *object)
+void func_00416F60__pal(PalObject *object)
 {
     func_00416EC8((DrawRecord *)((u8 *)object->data + 0x170),
                   D_0021E4E0, D_0021E4E8);

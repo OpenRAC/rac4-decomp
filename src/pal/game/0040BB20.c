@@ -10,7 +10,7 @@ typedef struct {
 extern s32 func_0040A780(void *, u32, u32, u8 *, u32);
 extern u8 D_003CD420[];
 
-s32 func_0040BB20(void *a0, u32 a1, u32 a2, const Cursor *in)
+s32 func_0040BB20__pal(void *a0, u32 a1, u32 a2, const Cursor *in)
 {
     Cursor c;
     s32 r;

@@ -13,9 +13,9 @@ typedef struct {
 
 extern void func_00403308(void *, s32, u32);
 extern void func_00403440(void *);
-extern void func_004137A8(MenuRecordGroup *);
+extern void func_004137A8__pal(MenuRecordGroup *);
 
-void func_0040DE68(MenuRecordGroup *group)
+void func_0040DE68__pal(MenuRecordGroup *group)
 {
     u32 index;
 
@@ -28,6 +28,6 @@ void func_0040DE68(MenuRecordGroup *group)
     }
     func_00403440(group->items);
     if (group->allocated != 0) {
-        func_004137A8(group);
+        func_004137A8__pal(group);
     }
 }

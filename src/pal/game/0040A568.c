@@ -12,7 +12,7 @@ typedef struct {
     u32 f4;
 } O;
 
-s32 func_0040A568(S *s, O *out, u32 n) {
+s32 func_0040A568__pal(S *s, O *out, u32 n) {
     u8 *p = s->f30;
     u32 i;
 

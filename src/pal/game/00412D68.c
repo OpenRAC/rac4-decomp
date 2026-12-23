@@ -7,7 +7,7 @@ typedef struct {
     s64 *f8;
 } Number;
 
-s32 func_00412D68(Number *number, s32 *out)
+s32 func_00412D68__pal(Number *number, s32 *out)
 {
     s64 word = number->f8[number->f4 - 1];
     s32 zeros = 0;

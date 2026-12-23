@@ -23,16 +23,16 @@ typedef struct {
 } Object;
 
 extern s32 func_00403280(void **, s32);
-extern s32 func_00408260(s32);
+extern s32 func_00408260__pal(s32);
 
-s32 func_0040A2E8(Object *object, s32 arg1, s32 arg2, Connection *connection, s32 arg4, s32 arg5)
+s32 func_0040A2E8__pal(Object *object, s32 arg1, s32 arg2, Connection *connection, s32 arg4, s32 arg5)
 {
     s32 value;
     s32 result;
 
     result = connection->fC->f0(&value, arg1, object->f8);
     if (result != 0) {
-        return func_00408260(result);
+        return func_00408260__pal(result);
     }
     result = func_00403280(&object->f10, value);
     if (result != 0) {
@@ -41,12 +41,12 @@ s32 func_0040A2E8(Object *object, s32 arg1, s32 arg2, Connection *connection, s3
     if (connection->fC->f18 != NULL) {
         result = connection->fC->f18(&object->f10);
         if (result != 0) {
-            return func_00408260(result);
+            return func_00408260__pal(result);
         }
     }
     result = connection->fC->f4(object->f10, arg1, object->f8, arg2, connection, arg4, arg5);
     if (result != 0) {
-        return func_00408260(result);
+        return func_00408260__pal(result);
     }
     return result;
 }

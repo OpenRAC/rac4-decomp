@@ -31,7 +31,7 @@ struct Stream {
     s32 f14;
 };
 
-extern void func_0040B300(s32 *);
+extern void func_0040B300__pal(s32 *);
 
 s32 func_0040DB88(u32 *size, Codec *codec, void **contexts, s32 offset, u32 available, Stream *stream, u32 flags, s32 *base, s32 *error)
 {
@@ -64,7 +64,7 @@ s32 func_0040DB88(u32 *size, Codec *codec, void **contexts, s32 offset, u32 avai
         if (result != 0) {
             if (block.error != 0) {
                 *error = block.error;
-                func_0040B300(error);
+                func_0040B300__pal(error);
             }
             return result;
         }

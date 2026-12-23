@@ -33,7 +33,7 @@ char *func_0011A9EC(void *, void *);
 void *func_0011A518(void *, s32, s32);
 s32 func_0012E370(void);
 long func_0012FEB0(s32, long);
-void func_01ED7B80(void *, s32, void *, s32, s32);
+void func_01ED7B80__pal(void *, s32, void *, s32, s32);
 void func_01EE325C(void *);
 s32 func_01ED5E08(void *, void *, s32);
 void func_0015B558(s32);
@@ -60,7 +60,7 @@ s32 func_L00_0077EF00(u8 *st, char *name, s32 id)
         *(s32 *)(st + 0x94) = id;
     }
     c = D_002234A4;
-    func_01ED7B80(&r, 0, st + 0x11, *(s32 *)(st + 0x94), 1);
+    func_01ED7B80__pal(&r, 0, st + 0x11, *(s32 *)(st + 0x94), 1);
     r.x10C = 0xFF;
     r.x110 = func_L00_0077F1B0;
     r.x114 = 0;

@@ -10,7 +10,7 @@ extern s32 D_001AD380;
 extern s32 D_001AD200;
 
 /* Request operation five and return the scalar reply. */
-s32 func_01E9A738(void)
+s32 func_01E9A738__pal(void)
 {
     s32 *reply = &D_001AD200;
 

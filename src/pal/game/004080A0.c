@@ -42,7 +42,7 @@ typedef struct {
 extern char D_003CD0B8[];
 extern s32 func_003FE788__pal(void *, void *, s32);
 
-s32 func_004080A0(s32 method, Channel *channel, s32 value)
+s32 func_004080A0__pal(s32 method, Channel *channel, s32 value)
 {
     Handler *handler;
     s32 result;

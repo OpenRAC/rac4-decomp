@@ -50,7 +50,7 @@ extern void func_005140F0(Hero *hero);
 extern void *func_0043A518(int arg0, int arg1);
 extern void func_0043D1B8(s32 arg0, s32 arg1);
 extern void func_0043A988(void *arg0);
-extern void func_0043A9D0(s32 arg0);
+extern void func_0043A9D0__pal(s32 arg0);
 extern void func_0043A068(s32 arg0);
 
 /* Resets camera idx: calls func_005140F0 on its hero or copies two globals, replaces its view object and copies the view position */
@@ -83,7 +83,7 @@ void func_0043DDA8(s32 idx, s32 flag)
         c->f464 = 0;
     }
     func_0043A988(c->f50);
-    func_0043A9D0(idx);
+    func_0043A9D0__pal(idx);
     v = c->f50;
     q = v->q30;
     c->q0 = q;

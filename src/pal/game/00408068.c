@@ -34,11 +34,11 @@ typedef struct {
     s32 f2C;
 } Channel;
 
-extern Channel *func_0040A3F8(s32, void *);
+extern Channel *func_0040A3F8__pal(s32, void *);
 
-Channel *func_00408068(s32 method, Channel *channel)
+Channel *func_00408068__pal(s32 method, Channel *channel)
 {
-    Channel *found = func_0040A3F8(0, channel->f14);
+    Channel *found = func_0040A3F8__pal(0, channel->f14);
     if (found != NULL) {
         found->f2C = 0xF1;
     }

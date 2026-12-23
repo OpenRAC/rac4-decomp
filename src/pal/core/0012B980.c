@@ -42,7 +42,7 @@ extern s32 D_001647B4[];
 extern s32 D_001A8800[];
 extern char D_00193188[];
 
-s32 func_0012B980(s32 fd, void *buf, s32 size) {
+s32 func_0012B980__pal(s32 fd, void *buf, s32 size) {
     F *f;
     Q q;
     s32 res;

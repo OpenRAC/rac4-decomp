@@ -35,14 +35,14 @@ typedef struct {
 } Channel;
 
 extern s32 func_003FE788__pal(void *, void *, s32);
-extern s32 func_0040A030(s32, void *, s32, s32);
+extern s32 func_0040A030__pal(s32, void *, s32, s32);
 
-s32 func_00407EE8(s32 method, Channel *channel)
+s32 func_00407EE8__pal(s32 method, Channel *channel)
 {
     s32 found;
 
     if (func_003FE788__pal(channel, &found, method) != 0) {
         return 0;
     }
-    return func_0040A030(0, channel->f14, method, found);
+    return func_0040A030__pal(0, channel->f14, method, found);
 }

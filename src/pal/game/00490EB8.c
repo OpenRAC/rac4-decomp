@@ -26,10 +26,10 @@ extern u8 D_0021DAE0, D_003D8CF0__pal[];
 extern s32 func_0013B0F8(s32);
 extern s32 func_0013BA98(s32, s32);
 extern void func_00490628(Pad *, u8 *, s32);
-extern s32 func_0013BD50(s32, s32, s32, s32);
+extern s32 func_0013BD50__pal(s32, s32, s32, s32);
 extern s32 func_0013BE88(s32, s32, s32, s32);
 extern u8 func_0013BBD0(s32, s32);
-extern s32 func_0013BC30(s32, s32, s32, s32);
+extern s32 func_0013BC30__pal(s32, s32, s32, s32);
 extern s32 func_0013C008(s32, s32, u8 *);
 extern s32 func_0013C190(s32, s32);
 extern s32 func_0013C210(s32, s32);
@@ -62,10 +62,10 @@ void func_00490EB8(Pad *p) {
             p->ready = 0;
             break;
         }
-        p->id = func_0013BD50(a, b, 1, 0);
+        p->id = func_0013BD50__pal(a, b, 1, 0);
         if (!p->id)
             break;
-        p->extended = func_0013BD50(a, b, 2, 0);
+        p->extended = func_0013BD50__pal(a, b, 2, 0);
         if (p->extended > 0)
             p->id = p->extended;
         p->last = 0;
@@ -81,7 +81,7 @@ void func_00490EB8(Pad *p) {
         }
         break;
     case 40:
-        if (!func_0013BD50(a, b, 2, 0)) {
+        if (!func_0013BD50__pal(a, b, 2, 0)) {
             p->step = 99;
             break;
         }
@@ -98,7 +98,7 @@ void func_00490EB8(Pad *p) {
             p->step = 0;
         break;
     case 70:
-        if (!func_0013BC30(a, b, -1, 0))
+        if (!func_0013BC30__pal(a, b, -1, 0))
             p->step = 99;
         p->align[1] = 1;
         p->align[0] = 0;

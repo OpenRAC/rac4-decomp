@@ -6,7 +6,7 @@ extern s32 func_00403468(char *);
 extern char *func_00403358(char *, char *, s32);
 extern void func_00403440(void *);
 
-void func_0040B300(char **arg0) {
+void func_0040B300__pal(char **arg0) {
     char *p;
     s32 i;
     s32 len;

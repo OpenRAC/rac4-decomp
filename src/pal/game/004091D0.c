@@ -12,7 +12,7 @@ typedef struct {
 
 extern void func_00403330(void *, void *, u32);
 struct S_005093A8;
-extern s32 func_00409390(struct S_005093A8 *, u8 *, u32 *, u32, u8 *, void *);
+extern s32 func_00409390__pal(struct S_005093A8 *, u8 *, u32 *, u32, u8 *, void *);
 
 typedef struct {
     u8 data[12];
@@ -26,7 +26,7 @@ typedef struct S_005093A8 {
     s32 (*op)(N *, N *, N *, N *, void *);
 } S_005093A8;
 
-s32 func_004091D0(S_005091E8 *ctx, u8 *out, u32 *outl, u32 outSize, u8 *in, u32 inl, s32 arg6) {
+s32 func_004091D0__pal(S_005091E8 *ctx, u8 *out, u32 *outl, u32 outSize, u8 *in, u32 inl, s32 arg6) {
     u32 done;
     u32 bufLen;
     u32 n;
@@ -46,7 +46,7 @@ s32 func_004091D0(S_005091E8 *ctx, u8 *out, u32 *outl, u32 outSize, u8 *in, u32 
         func_00403330(ctx->buf + bufLen, in, n);
         in += n;
         inl -= n;
-        r = func_00409390((struct S_005093A8 *)ctx, out, &done, outSize, ctx->buf, (void *)arg6);
+        r = func_00409390__pal((struct S_005093A8 *)ctx, out, &done, outSize, ctx->buf, (void *)arg6);
         if (r != 0) {
             return func_0040A600(r);
         }
@@ -57,7 +57,7 @@ s32 func_004091D0(S_005091E8 *ctx, u8 *out, u32 *outl, u32 outSize, u8 *in, u32 
     }
     if (inl >= n) {
         do {
-            r = func_00409390((struct S_005093A8 *)ctx, out, &done, outSize, in, (void *)arg6);
+            r = func_00409390__pal((struct S_005093A8 *)ctx, out, &done, outSize, in, (void *)arg6);
             if (r != 0) {
                 return func_0040A600(r);
             }

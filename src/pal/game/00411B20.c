@@ -9,7 +9,7 @@ typedef struct BN { s32 s; s32 n; u64 *p; s32 pad; } BN;
 extern s32 func_0040EA70(void *, void *);
 extern void func_00410478(void *);
 
-s32 func_00411B20(BN *a, BN *b, BN *c)
+s32 func_00411B20__pal(BN *a, BN *b, BN *c)
 {
     BN t0, t1;
     BN *x;

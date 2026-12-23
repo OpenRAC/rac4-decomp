@@ -5,7 +5,7 @@ typedef struct { s32 a; s32 b; } Args;
 
 extern MenuTransferKey D_003CF870;
 extern s32 func_00408050(s32 *);
-extern s32 func_00408B18(const MenuTransferDescriptor **);
+extern s32 func_00408B18__pal(const MenuTransferDescriptor **);
 s32 func_003FF588(Request *, s32, s32 *, u32, s32, s32, s32, s32);
 s32 func_003FF668(Request *, s32, s32 *, u32, s32, s32);
 
@@ -23,7 +23,7 @@ s32 func_00405B48__pal(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, u32 t1, s32 *t2) 
            && (A.b = a3, A.a = a2, (r = func_003FD478(&s)) == 0)
            && (r = func_003FD588((s32)s, func_00408050, 0)) == 0
            && (r = func_003FF720(&h)) == 0) {
-        r = func_003FF7F0(h, func_00408B18, &A);
+        r = func_003FF7F0(h, func_00408B18__pal, &A);
         if (r != 0) {
             break;
         }

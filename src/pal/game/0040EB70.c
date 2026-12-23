@@ -7,7 +7,7 @@ typedef struct {
     u64 *f8;
 } Type1;
 
-extern s32 func_004105C0(s32, Type1 *);
+extern s32 func_004105C0__pal(s32, Type1 *);
 extern s32 func_004104C8(s32, Type1 *);
 
 /* Adds two multi-word numbers of 64-bit limbs: r = a + b. */
@@ -36,11 +36,11 @@ s32 func_0040EB70__pal(Type1 *a, Type1 *b, Type1 *r) {
         min = a->f4;
     }
     if (r->f0 < max) {
-        err = func_004105C0(max + 1, r);
+        err = func_004105C0__pal(max + 1, r);
         if (err != 0) {
             return err;
         }
-        /* func_004105C0 reallocates the limbs */
+        /* func_004105C0__pal reallocates the limbs */
         d = r->f8;
     } else {
         d = r->f8;

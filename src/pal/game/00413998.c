@@ -7,7 +7,7 @@ extern void func_00403330(void *, void *, s32);
 extern void func_00403440(void *);
 typedef struct { s32 n; u32 cap; u32 d; } S;
 
-s32 func_00413998(S *s, s32 b, s32 a, s32 c) {
+s32 func_00413998__pal(S *s, s32 b, s32 a, s32 c) {
     s32 n = s->n;
     s32 cap = n + 10;
     s32 t = cap * 3;

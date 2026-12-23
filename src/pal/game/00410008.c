@@ -10,16 +10,16 @@ typedef struct {
 
 extern s32 func_0040F570(u64, LargeInteger *);
 extern s32 func_0040EA70(LargeInteger *, LargeInteger *);
-extern s32 func_004106A0(LargeInteger *, LargeInteger *, LargeInteger *, LargeInteger *);
+extern s32 func_004106A0__pal(LargeInteger *, LargeInteger *, LargeInteger *, LargeInteger *);
 extern void func_00410468(s32 *);
 extern void func_00410478(LargeInteger *);
 extern s32 func_00410ED0(LargeInteger *, LargeInteger *, LargeInteger *);
 extern s32 func_00410FF0(LargeInteger *, LargeInteger *, LargeInteger *, LargeInteger *);
 extern s32 func_00413B10(s32);
 
-s32 func_00410090(LargeInteger *, LargeInteger *, LargeInteger *, s32);
+s32 func_00410090__pal(LargeInteger *, LargeInteger *, LargeInteger *, s32);
 
-s32 func_00410008(LargeInteger *base, const LargeInteger *exponent, LargeInteger *modulus, LargeInteger *result, s32 bits, s32 context)
+s32 func_00410008__pal(LargeInteger *base, const LargeInteger *exponent, LargeInteger *modulus, LargeInteger *result, s32 bits, s32 context)
 {
     if (bits < 2) {
         if (exponent->limbs[0] == 0) {
@@ -28,12 +28,12 @@ s32 func_00410008(LargeInteger *base, const LargeInteger *exponent, LargeInteger
         return func_0040EA70(base, result);
     }
     if (exponent->limbs[0] == 3) {
-        return func_00410090(base, modulus, result, context);
+        return func_00410090__pal(base, modulus, result, context);
     }
-    return func_004106A0(base, base, modulus, result);
+    return func_004106A0__pal(base, base, modulus, result);
 }
 
-s32 func_00410090(LargeInteger *base, LargeInteger *modulus, LargeInteger *result, s32 context)
+s32 func_00410090__pal(LargeInteger *base, LargeInteger *modulus, LargeInteger *result, s32 context)
 {
     LargeInteger square;
     LargeInteger scratch;

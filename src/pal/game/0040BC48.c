@@ -4,7 +4,7 @@
 
 extern s32 D_003CD3F0[];
 
-s32 func_0040BC48(u8 *out, s32 *outlen, u32 t) {
+s32 func_0040BC48__pal(u8 *out, s32 *outlen, u32 t) {
     s32 year;
     s8 leap;
     u32 cur;

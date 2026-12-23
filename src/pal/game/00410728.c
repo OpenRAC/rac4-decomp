@@ -13,7 +13,7 @@ extern void func_00410478(Number *);
 extern s32 func_0040EAE0(Number *, Number *);
 extern s32 func_00411D30(Number *, Number *, s32, Number *, Number *);
 
-s32 func_00410728(Number *value, Number *modulus, s32 arg2)
+s32 func_00410728__pal(Number *value, Number *modulus, s32 arg2)
 {
     Number quotient;
     Number remainder;

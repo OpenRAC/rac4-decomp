@@ -25,7 +25,7 @@ typedef struct {
 extern u32 func_004033B0(s32);
 extern void func_00403358(u32, u32, u32);
 
-s32 func_0040E820(Stream *stream, u32 *cursor, u32 *length)
+s32 func_0040E820__pal(Stream *stream, u32 *cursor, u32 *length)
 {
     u32 count;
     s32 result;

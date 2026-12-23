@@ -28,7 +28,7 @@ extern void *func_004033D0(void *, u32);
 extern void func_0040AC40(void *, u32 *, u32, s32 *, s32, s32);
 extern void func_004137F0(void *, s32);
 
-s32 func_0040E728(Object *object)
+s32 func_0040E728__pal(Object *object)
 {
     u32 size;
     s32 extra;

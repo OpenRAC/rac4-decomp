@@ -16,7 +16,7 @@ typedef struct {
 } StreamPair;
 
 extern s32 func_004071F0(void *, s32);
-extern s32 func_00407220(void *);
+extern s32 func_00407220__pal(void *);
 extern s32 func_004071B0(void *, s32 *);
 extern s32 func_00407448(void *, s32, s32);
 extern s32 func_00407478(void *, s32, s32);
@@ -25,7 +25,7 @@ extern void func_00403308(void *, s32, s32);
 extern void func_00403440(void *);
 extern void *func_004033B0(s32);
 
-s32 func_00406848(StreamPair *p, s32 arg1, s32 arg2, s32 arg3)
+s32 func_00406848__pal(StreamPair *p, s32 arg1, s32 arg2, s32 arg3)
 {
     s32 want;
     s32 have;
@@ -65,7 +65,7 @@ s32 func_00406848(StreamPair *p, s32 arg1, s32 arg2, s32 arg3)
     return r;
 }
 
-s32 func_00406940(StreamPair *p, s32 arg1, s32 arg2, s32 arg3)
+s32 func_00406940__pal(StreamPair *p, s32 arg1, s32 arg2, s32 arg3)
 {
     s32 want;
     s32 have;
@@ -78,7 +78,7 @@ s32 func_00406940(StreamPair *p, s32 arg1, s32 arg2, s32 arg3)
             return r;
         }
     } else {
-        r = func_00407220(p->f3C);
+        r = func_00407220__pal(p->f3C);
         if (r != 0) {
             return r;
         }

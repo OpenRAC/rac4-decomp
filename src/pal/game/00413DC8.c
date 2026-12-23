@@ -19,7 +19,7 @@ struct Object {
 extern s32 func_0040A1C8(Object *, s32, s32, s32, s32, s32, s32, s32);
 extern s32 func_0040A258(Object *, s32, s32 *, s32, s32, s32);
 
-s32 func_00413DC8(Object *object, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
+s32 func_00413DC8__pal(Object *object, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
 {
     s32 value;
     s32 result;

@@ -12,10 +12,10 @@ typedef struct {
 } S;
 
 extern s32 func_0040A210(void *, s32, s32 *, s32, s32, s32, s32, s32);
-extern s32 func_0040A2A0(void *, s32, s32 *, s32, s32, s32);
+extern s32 func_0040A2A0__pal(void *, s32, s32 *, s32, s32, s32);
 extern void *func_00403330(void *, void *, u32);
 
-s32 func_00413E80(S *p, void *dst, u32 *len, u32 max, s32 a4, s32 a5) {
+s32 func_00413E80__pal(S *p, void *dst, u32 *len, u32 max, s32 a4, s32 a5) {
     s32 hdr[2];
     s32 x;
     s32 y;
@@ -25,7 +25,7 @@ s32 func_00413E80(S *p, void *dst, u32 *len, u32 max, s32 a4, s32 a5) {
     if (r != 0) {
         return r;
     }
-    r = func_0040A2A0(p, 0, &y, 0, 0, a5);
+    r = func_0040A2A0__pal(p, 0, &y, 0, 0, a5);
     if (r != 0) {
         return r;
     }

@@ -1,7 +1,7 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 
-void func_00408598(u8 *key)
+void func_00408598__pal(u8 *key)
 {
     u32 i;
     u32 bit;

@@ -22,7 +22,7 @@ typedef struct {
 extern PadSlot D_001AF090[2][4];
 extern PadSnapshot *func_0013B8C8(s32 port, s32 slot, PadSnapshot *out);
 
-s32 func_0013BC30(s32 port, s32 slot, s32 index, s32 field)
+s32 func_0013BC30__pal(s32 port, s32 slot, s32 index, s32 field)
 {
     PadSnapshot pad;
 

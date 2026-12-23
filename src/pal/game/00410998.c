@@ -4,16 +4,16 @@
 
 typedef struct { s32 unk0; s32 unk4; unsigned long *unk8; } S;
 extern void func_00410468(s32 *);
-extern s32 func_004105C0(s32, S *);
+extern s32 func_004105C0__pal(s32, S *);
 extern s32 func_00410CF8(s32, S *, s32, s32, s32);
 extern void func_00410478(S *);
 
-s32 func_00410998(s32 a0, s32 a1, s32 a2, s32 a3) {
+s32 func_00410998__pal(s32 a0, s32 a1, s32 a2, s32 a3) {
     S s;
     s32 r;
     func_00410468((s32 *)&s);
     do {
-        r = func_004105C0(1, &s);
+        r = func_004105C0__pal(1, &s);
         if (r != 0) break;
         *s.unk8 = 1;
         s.unk4 = 1;

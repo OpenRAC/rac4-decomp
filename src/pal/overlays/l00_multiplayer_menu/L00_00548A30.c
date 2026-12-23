@@ -24,7 +24,7 @@ typedef struct {
 } Object;
 
 extern s32 func_00403280(void **, s32);
-extern s32 func_00408260(s32);
+extern s32 func_00408260__pal(s32);
 
 typedef struct {
     u8 pad00[0xC];
@@ -42,7 +42,7 @@ s32 func_L00_00548A30(MenuTransferDispatch *dispatch, s32 arg1, s32 arg2, s32 ar
 {
     s32 status = dispatch->methods->dispatch(dispatch->state, arg1, arg2, arg3, arg5);
     if (status != 0) {
-        return func_00408260(status);
+        return func_00408260__pal(status);
     }
     return status;
 }
@@ -54,7 +54,7 @@ s32 func_L00_00548A78(Object *object, s32 arg1, s32 arg2, Connection *connection
 
     result = connection->fC->f0(&value, arg1, object->f8);
     if (result != 0) {
-        return func_00408260(result);
+        return func_00408260__pal(result);
     }
     result = func_00403280(&object->f10, value);
     if (result != 0) {
@@ -63,12 +63,12 @@ s32 func_L00_00548A78(Object *object, s32 arg1, s32 arg2, Connection *connection
     if (connection->fC->f18 != NULL) {
         result = connection->fC->f18(&object->f10);
         if (result != 0) {
-            return func_00408260(result);
+            return func_00408260__pal(result);
         }
     }
     result = connection->fC->f4(object->f10, arg1, object->f8, arg2, connection, arg4, arg5);
     if (result != 0) {
-        return func_00408260(result);
+        return func_00408260__pal(result);
     }
     return result;
 }

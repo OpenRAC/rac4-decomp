@@ -7,7 +7,7 @@ extern s32 func_003FE8B0(void *, void *, s32);
 extern s32 func_003FE928(void *, s32 *, s32, s32);
 extern s32 func_004070B8();
 
-s32 func_00407CE8(s32 method, void *object, s32 *type)
+s32 func_00407CE8__pal(s32 method, void *object, s32 *type)
 {
     s32 *record;
     s32 *link;

@@ -36,7 +36,7 @@ typedef struct {
 
 extern void func_00403330(void *, s32, s32);
 
-s32 func_00407DB8(s32 method, Channel *channel, s32 source)
+s32 func_00407DB8__pal(s32 method, Channel *channel, s32 source)
 {
     if (!(channel->f2C & 2)) {
         return 0x203;

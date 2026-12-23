@@ -10,7 +10,7 @@ typedef struct {
 
 extern void func_004094E0(struct RecordStorage *);
 
-s32 func_00408440(Methods *methods)
+s32 func_00408440__pal(Methods *methods)
 {
     methods->f8 = func_004094E0;
     return 0;

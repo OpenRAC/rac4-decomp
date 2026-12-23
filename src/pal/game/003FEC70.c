@@ -11,7 +11,7 @@ extern u32 D_003CC6B0[8][64];
 #define HPERM_OP(a,t,n,m) ((t)=((((a)<<(16-(n)))^(a))&(m)),\
 	(a)=(a)^(t)^(t>>(16-(n))))
 
-void func_003FEC70(void *ks, void *key)
+void func_003FEC70__pal(void *ks, void *key)
 {
     u32 *k = ks;
     u32 *in = key;

@@ -8,7 +8,7 @@ typedef struct {
 
 extern s32 func_00403380(void *, void *, s32);
 
-s32 func_00409060(Buffer *a, Buffer *b)
+s32 func_00409060__pal(Buffer *a, Buffer *b)
 {
     s32 equal = 0;
 

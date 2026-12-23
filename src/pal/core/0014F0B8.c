@@ -2,7 +2,7 @@
 /* C adapted from OpenRAC/rac3-decomp func_0018BE50. */
 #include "common.h"
 
-void func_0014F0B8(f32 *reflection, f32 *coeff) {
+void func_0014F0B8__pal(f32 *reflection, f32 *coeff) {
     f32 scratch[13];
     f32 *other = scratch;
     f32 *previous;

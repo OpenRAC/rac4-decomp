@@ -3,7 +3,7 @@
 #include "common.h"
 
 extern s32 func_004074A8(void *, void *, void *, u8 *, u32 *, u8 *, u32, s32);
-s32 func_004074F8(void *, void *, void *);
+s32 func_004074F8__pal(void *, void *, void *);
 
 s32 func_00406F78(u8 *arg0, u8 *buf, u32 *outlen, u32 max, s32 arg4, s32 arg5, s32 arg6) {
     u32 len;
@@ -50,7 +50,7 @@ s32 func_00406F78(u8 *arg0, u8 *buf, u32 *outlen, u32 max, s32 arg4, s32 arg5, s
     default:
         return 0x217;
     }
-    if ((r = func_004074F8(arg0 + 0x10, *(void **)(arg0 + 0x48), *(void **)(arg0 + 0x58))) != 0) {
+    if ((r = func_004074F8__pal(arg0 + 0x10, *(void **)(arg0 + 0x48), *(void **)(arg0 + 0x58))) != 0) {
         return r;
     }
     return 0;

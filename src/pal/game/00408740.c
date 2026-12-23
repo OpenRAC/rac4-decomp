@@ -30,7 +30,7 @@ extern void func_003FE7D0(void *);
 extern void func_00403440(void *);
 extern u8 D_003CD188[];
 
-s32 func_00408740(void **arg0, s32 count, s32 arg2, s32 arg3, S8 *arg4) {
+s32 func_00408740__pal(void **arg0, s32 count, s32 arg2, s32 arg3, S8 *arg4) {
     s32 size;
     Obj *obj;
     Buf *buf;

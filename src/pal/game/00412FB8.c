@@ -5,7 +5,7 @@
 typedef struct { s32 cap; s32 n; unsigned long *d; } S;
 extern unsigned long __muldi3(unsigned long, unsigned long);
 
-void func_00412FB8(S *a, S *b) {
+void func_00412FB8__pal(S *a, S *b) {
     unsigned long c;
     s32 i;
     s32 k;

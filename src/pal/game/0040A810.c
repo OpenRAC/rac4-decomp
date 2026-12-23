@@ -21,7 +21,7 @@ extern void func_00403308(void *, s32, u32);
 extern void func_00403330(void *, const void *, u32);
 extern void func_00403440(void *);
 
-s32 func_0040A810(MenuRecordList *list, s32 tag, void *descriptor, s32 length, void *payload)
+s32 func_0040A810__pal(MenuRecordList *list, s32 tag, void *descriptor, s32 length, void *payload)
 {
     u32 capacity;
     u32 bytes;

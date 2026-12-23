@@ -8,7 +8,7 @@ typedef struct {
 
 extern s32 func_003FE928(void *, Bytes *, u8 *, u32);
 
-s32 func_00413168(u8 *output, u8 *input, u32 base, u32 *offsets, u32 count, void *object)
+s32 func_00413168__pal(u8 *output, u8 *input, u32 base, u32 *offsets, u32 count, void *object)
 {
     u32 i;
     Bytes value;

@@ -13,7 +13,7 @@ extern s32 func_0040A0E8(Object *, u32 *);
 extern void func_00403308(void *, s32, u32);
 extern void *func_004033D0(void *, u32);
 
-s32 func_00414088(Object *object, s32 trim)
+s32 func_00414088__pal(Object *object, s32 trim)
 {
     u32 size;
     s32 result;

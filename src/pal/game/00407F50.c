@@ -41,7 +41,7 @@ extern s32 func_003FE788__pal(void *, void *, s32);
 extern s32 func_003FE8B0(void *, void *, s32);
 extern s32 func_003FE928(void *, s32 *, s32, s32);
 
-s32 func_00407F50(s32 method, Channel *channel, s32 *type)
+s32 func_00407F50__pal(s32 method, Channel *channel, s32 *type)
 {
     s32 found;
     s32 *slot;

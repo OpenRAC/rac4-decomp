@@ -2,7 +2,7 @@
 /* C adapted from OpenRAC/rac3-decomp func_L39_00508278. */
 #include "common.h"
 
-s32 func_00408260(u32 arg0) {
+s32 func_00408260__pal(u32 arg0) {
     switch (arg0) {
     case 0: return 0;
     case 1: return 0x207;

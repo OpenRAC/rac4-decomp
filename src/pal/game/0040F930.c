@@ -6,11 +6,11 @@ typedef struct { s32 cap; s32 n; long *d; } S_00510EF0;
 extern s32 func_00413B10(void *);
 extern s32 func_00410AF8(void *, void *, void *, void *);
 extern s32 func_00410CF8(void *, void *, void *, void *, void *);
-extern s32 func_00410998(void *, void *, void *, void *);
+extern s32 func_00410998__pal(void *, void *, void *, void *);
 typedef struct { s32 cap; s32 n; long *d; } S_00511DB0;
 extern s32 func_0040EA70(S_00510EF0 *, S_00510EF0 *);
 
-s32 func_0040F930(void *arg0, s32 count, s32 *tbl, s32 n, void *arg4, void *tmp, void *arg6, void *out, void *arg8) {
+s32 func_0040F930__pal(void *arg0, s32 count, s32 *tbl, s32 n, void *arg4, void *tmp, void *arg6, void *out, void *arg8) {
     S_00511DB0 *buf = arg0;
     s32 ret;
     s32 i;
@@ -67,9 +67,9 @@ s32 func_0040F930(void *arg0, s32 count, s32 *tbl, s32 n, void *arg4, void *tmp,
         }
         if (ret != 0) break;
         if (flag == 0) {
-            ret = func_00410998(tmp, arg6, arg4, out);
+            ret = func_00410998__pal(tmp, arg6, arg4, out);
         } else {
-            ret = func_00410998(out, arg6, arg4, tmp);
+            ret = func_00410998__pal(out, arg6, arg4, tmp);
             if (ret != 0) break;
             ret = func_0040EA70(tmp, out);
         }

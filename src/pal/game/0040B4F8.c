@@ -6,9 +6,9 @@
 
 extern s32 func_0040B730(void *source, void *output);
 
-s32 func_0040B410(s32 error);
+s32 func_0040B410__pal(s32 error);
 
-s32 func_0040B4F8(void *source, void *output)
+s32 func_0040B4F8__pal(void *source, void *output)
 {
-    return func_0040B410(func_0040B730(source, output));
+    return func_0040B410__pal(func_0040B730(source, output));
 }

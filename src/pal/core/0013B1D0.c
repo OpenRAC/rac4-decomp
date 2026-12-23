@@ -19,7 +19,7 @@ extern char D_00195120[];
 extern s32 func_0013C280(void);
 extern s32 func_0013B368__pal();
 
-s32 func_0013B1D0(s32 mode) {
+s32 func_0013B1D0__pal(s32 mode) {
     s32 i;
     s32 r;
 

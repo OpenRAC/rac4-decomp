@@ -4,7 +4,7 @@
 
 extern s32 D_003CD3EC[];
 
-s32 func_0040BEB0(u32 *out, u8 *str, s32 len)
+s32 func_0040BEB0__pal(u32 *out, u8 *str, s32 len)
 {
     s32 tzMin = 0;
     s32 tzHour = 0;

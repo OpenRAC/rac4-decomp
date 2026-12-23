@@ -25,7 +25,7 @@ extern s32 D_00167680;
 extern s32 D_00167BE8, D_00167BEC, D_00167BF0;
 extern void func_00129CE0(const void *buffer, s32 length);
 
-s32 func_001381B8(s32 value)
+s32 func_001381B8__pal(s32 value)
 {
     s32 *payload = &D_00167680;
     s32 result;

@@ -13,7 +13,7 @@ typedef struct {
 
 extern char D_003CD3E8[];
 
-void func_0040B688(Holder *holder, Pair *pair)
+void func_0040B688__pal(Holder *holder, Pair *pair)
 {
     holder->f4 = pair;
     pair->f4 = 0;

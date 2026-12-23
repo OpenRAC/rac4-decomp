@@ -10,7 +10,7 @@ typedef struct {
     s32 length;
 } MenuShortRecord;
 
-s32 func_0040B788(const MenuShortRecord *input, MenuShortRecord *output)
+s32 func_0040B788__pal(const MenuShortRecord *input, MenuShortRecord *output)
 {
     const u8 *data = input->input;
     u32 tag = *data;

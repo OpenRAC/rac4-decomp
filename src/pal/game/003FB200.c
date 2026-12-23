@@ -55,7 +55,7 @@ extern s32 func_00126BA0(S_004B7418 *);
 typedef void *(*memset)(void *, s32, s32);
 extern void *func_003F9D50(u32);
 
-s32 func_003FB200(void)
+s32 func_003FB200__pal(void)
 {
     S_004B7418 s;
     s32 n;

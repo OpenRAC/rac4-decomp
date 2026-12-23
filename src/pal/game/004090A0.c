@@ -26,11 +26,11 @@ extern void func_00410478(void *);
 extern s32 func_0040F138(u8 *, s32, void *);
 extern s32 func_0040F570(s32, void *);
 extern s32 func_0040EAE0(void *, void *);
-extern s32 func_0040F0C0(void *);
+extern s32 func_0040F0C0__pal(void *);
 extern void *func_004033B0(s32);
 extern s32 func_0040A600(s32);
 
-s32 func_004090A0(S *s, In *in) {
+s32 func_004090A0__pal(S *s, In *in) {
     N t;
     s32 r;
 
@@ -49,7 +49,7 @@ s32 func_004090A0(S *s, In *in) {
             r = 0x11;
             break;
         }
-        s->len = (func_0040F0C0(&s->n) + 7) / 8;
+        s->len = (func_0040F0C0__pal(&s->n) + 7) / 8;
         if ((s->buf = func_004033B0(s->len)) == 0) {
             r = 0x10;
             break;

@@ -21,13 +21,13 @@ extern Buffer D_003CD218;
 extern Buffer D_003CD220;
 extern char D_003CD1B0[];
 extern s32 func_00408EF0(Buffer *, Buffer *, Pair *, s32);
-extern s32 func_00409060(Buffer *, Buffer *);
+extern s32 func_00409060__pal(Buffer *, Buffer *);
 extern void func_00403308(void *, s32, s32);
-extern s32 func_0040D0B8(char *, s32, s32, s32, s32, Output *);
-extern s32 func_0040B410(s32);
-extern s32 func_00408D28(void *, u64 *);
+extern s32 func_0040D0B8__pal(char *, s32, s32, s32, s32, Output *);
+extern s32 func_0040B410__pal(s32);
+extern s32 func_00408D28__pal(void *, u64 *);
 
-s32 func_00408B30(void *object, s32 arg1)
+s32 func_00408B30__pal(void *object, s32 arg1)
 {
     u64 keys[2];
     Pair pair;
@@ -40,15 +40,15 @@ s32 func_00408B30(void *object, s32 arg1)
     if (result != 0) {
         return result;
     }
-    if (func_00409060(&name, &D_003CD220) == 0 && func_00409060(&name, &D_003CD218) == 0) {
+    if (func_00409060__pal(&name, &D_003CD220) == 0 && func_00409060__pal(&name, &D_003CD218) == 0) {
         return 0x21E;
     }
     func_00403308(&output, 0, 0xC);
     output.f4 = &keys[0];
     output.f8 = &keys[1];
-    result = func_0040B410(func_0040D0B8(D_003CD1B0, 0, pair.f0, pair.f4, 0, &output));
+    result = func_0040B410__pal(func_0040D0B8__pal(D_003CD1B0, 0, pair.f0, pair.f4, 0, &output));
     if (result != 0) {
         return result;
     }
-    return func_00408D28(object, keys);
+    return func_00408D28__pal(object, keys);
 }

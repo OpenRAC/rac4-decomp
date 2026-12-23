@@ -2,7 +2,7 @@
 /* C adapted from OpenRAC/rac3-decomp func_L39_00507510. */
 #include "common.h"
 
-s32 func_00408260(s32);
+s32 func_00408260__pal(s32);
 
 typedef struct {
     s32 unk0;
@@ -23,19 +23,19 @@ typedef struct {
     s32 unk28;
 } S;
 
-s32 func_004074F8(S *arg0, s32 arg1, s32 arg2) {
+s32 func_004074F8__pal(S *arg0, s32 arg1, s32 arg2) {
     s32 ret;
 
     if (arg0->unk28 == 1) {
         ret = arg0->unkC->unk8(arg0->unk1C, arg0->unk14);
         if (ret != 0) {
-            return func_00408260(ret);
+            return func_00408260__pal(ret);
         }
     }
     arg0->unk28 = 0;
     ret = arg0->unkC->unk10(arg0->unk1C, arg1, arg2);
     if (ret != 0) {
-        return func_00408260(ret);
+        return func_00408260__pal(ret);
     }
     return 0;
 }

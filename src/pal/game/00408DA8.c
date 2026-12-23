@@ -5,7 +5,7 @@ extern char D_003CD440[];
 extern s32 func_00408490(void *, u32 **, char *);
 extern s32 func_003FE8B0(void *, u32 **, s32);
 
-s32 func_00408DA8(u32 **out, void *object)
+s32 func_00408DA8__pal(u32 **out, void *object)
 {
     u32 *key;
     s32 result;

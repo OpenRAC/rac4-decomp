@@ -17,7 +17,7 @@ extern s32 func_00408490(void *, u8 **, void *);
 extern s32 func_003FE8B0(void *, void **, s32);
 extern void func_00403308(void *, s32, s32);
 extern s32 func_0040B5B8(void *, s32, Pair *, Record *);
-extern s32 func_0040B410(s32);
+extern s32 func_0040B410__pal(s32);
 extern s32 func_00408FB8(Record *, void *, void *, Record *);
 extern s32 func_003FE980__pal(void *, void **, s32);
 extern void func_00403440(void *);
@@ -50,7 +50,7 @@ prepare:
     func_00403308(&pair, 0, sizeof(pair));
     pair.first = source;
     pair.second = source + 8;
-    error = func_0040B410(func_0040B5B8(D_003CD1B0, 0, &pair, &tmp));
+    error = func_0040B410__pal(func_0040B5B8(D_003CD1B0, 0, &pair, &tmp));
     if (!error)
         goto finish;
 

@@ -1,7 +1,7 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 
-s32 func_0040B410(s32 error)
+s32 func_0040B410__pal(s32 error)
 {
     switch (error) {
     case 0x258:

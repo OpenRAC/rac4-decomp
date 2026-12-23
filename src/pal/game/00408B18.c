@@ -9,7 +9,7 @@ typedef struct {
 
 extern char D_003CD1A8[];
 
-s32 func_00408B18(PalMethodBuffer *object)
+s32 func_00408B18__pal(PalMethodBuffer *object)
 {
     object->data = D_003CD1A8;
     return 1;

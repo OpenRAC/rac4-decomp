@@ -14,11 +14,11 @@ typedef struct {
 extern char D_003CCF48[];
 extern void *func_004033B0(s32);
 extern void func_00403308(void *, s32, s32);
-extern void func_004076C8(Object *, s32);
+extern void func_004076C8__pal(Object *, s32);
 extern void func_00407360(void *, s32, s32, s32);
 extern void func_00407110(void *, s32, s32, s32);
 
-Object *func_004066E8(Object *object, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7)
+Object *func_004066E8__pal(Object *object, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7)
 {
     if (object == NULL) {
         object = func_004033B0(0x78);
@@ -27,7 +27,7 @@ Object *func_004066E8(Object *object, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s3
         }
     }
     func_00403308(object, 0, 0x78);
-    func_004076C8(object, arg1);
+    func_004076C8__pal(object, arg1);
     object->fC = D_003CCF48;
     object->f64 = arg6;
     object->f68 = arg7;

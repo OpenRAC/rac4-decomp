@@ -7,7 +7,7 @@ typedef struct S { char *buf; s32 len; } S;
 typedef struct T { s32 pad0; S *s; } T;
 extern char *func_004033B0(s32);
 
-s32 func_0040B6A8(T *a, char *b, s32 c)
+s32 func_0040B6A8__pal(T *a, char *b, s32 c)
 {
     S *s;
     char *m;

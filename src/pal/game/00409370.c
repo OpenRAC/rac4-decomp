@@ -6,7 +6,7 @@ typedef struct {
     s32 f8;
 } State;
 
-s32 func_00409370(State *state)
+s32 func_00409370__pal(State *state)
 {
     if (state->f8 != 0) {
         return 6;

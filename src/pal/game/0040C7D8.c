@@ -18,9 +18,9 @@ typedef struct {
     s16 pad;
 } S;
 
-extern s32 func_0040CED8(void *, const u8 *, u32, u32 *, u32);
+extern s32 func_0040CED8__pal(void *, const u8 *, u32, u32 *, u32);
 
-s32 func_0040C7D8(S *out, const u8 *s, u32 len)
+s32 func_0040C7D8__pal(S *out, const u8 *s, u32 len)
 {
     u32 pos;
     s32 state;
@@ -59,7 +59,7 @@ s32 func_0040C7D8(S *out, const u8 *s, u32 len)
         case ',':
         case '.':
             pos++;
-            rc = func_0040CED8(out, s, len, &pos, state);
+            rc = func_0040CED8__pal(out, s, len, &pos, state);
             if (rc)
                 return 0x804;
             state = 3;

@@ -22,10 +22,10 @@ typedef struct {
 } T;
 
 extern s32 func_0040A210(void *, s32, s32 *, s32, s32, s32, s32, s32);
-extern s32 func_0040A2A0(void *, s32, s32 *, s32, s32, s32);
+extern s32 func_0040A2A0__pal(void *, s32, s32 *, s32, s32, s32);
 extern void *func_00403330(void *, void *, u32);
 
-s32 func_00413F80(T *p, void *buf, u32 *len, u32 max, s32 a4, s32 a5) {
+s32 func_00413F80__pal(T *p, void *buf, u32 *len, u32 max, s32 a4, s32 a5) {
     S hdr;
     s32 n;
     s32 m;
@@ -37,7 +37,7 @@ s32 func_00413F80(T *p, void *buf, u32 *len, u32 max, s32 a4, s32 a5) {
         return r;
     }
     func_00403330((void *)p->f30, buf, n);
-    r = func_0040A2A0(p, 0, &m, 0, 0, a5);
+    r = func_0040A2A0__pal(p, 0, &m, 0, 0, a5);
     if (r != 0) {
         return r;
     }

@@ -7,7 +7,7 @@ extern u8 D_0022B310[];
 extern u8 D_00234010[];
 
 /* PAL: from rac3-decomp's func_00382A80 */
-void func_0043A9D0(s32 arg0) {
+void func_0043A9D0__pal(s32 arg0) {
     s32 temp_s1;
     void *temp_s0;
     void *temp_s2;

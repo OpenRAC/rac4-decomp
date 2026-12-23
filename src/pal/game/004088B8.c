@@ -4,7 +4,7 @@
 
 extern u8 D_003CD188[];
 
-s32 func_004088B8(void ***list, void ***arr, void *key, s32 *out) {
+s32 func_004088B8__pal(void ***list, void ***arr, void *key, s32 *out) {
     s32 i;
     s32 found;
     void *t;

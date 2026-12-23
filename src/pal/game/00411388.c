@@ -9,10 +9,10 @@ typedef struct {
 
 extern void func_00410468(s32 *);
 extern void func_00410478(Big *);
-extern s32 func_004105C0(s32, Big *);
+extern s32 func_004105C0__pal(s32, Big *);
 extern s32 func_0040EAE0(Big *, Big *);
 extern s32 func_0040EA70(Big *, Big *);
-extern s32 func_00412D68(Big *, s32 *);
+extern s32 func_00412D68__pal(Big *, s32 *);
 extern s32 func_00412A38(s32, Big *);
 extern s32 func_00412BB0(s32, Big *);
 extern s32 func_00412620(Big *, Big *);
@@ -38,7 +38,7 @@ s32 func_00411388__pal(Big *a, Big *b, Big *r)
             err = func_0040EA70(a, r);
             break;
         }
-        if ((err = func_00412D68(b, &shift)) != 0)
+        if ((err = func_00412D68__pal(b, &shift)) != 0)
             break;
         if (shift == 64) {
             err = 0x107;
@@ -61,9 +61,9 @@ s32 func_00411388__pal(Big *a, Big *b, Big *r)
             if ((err = func_00412620(b, r)) != 0)
                 break;
         }
-        if ((err = func_004105C0(na, &t1)) != 0)
+        if ((err = func_004105C0__pal(na, &t1)) != 0)
             break;
-        if ((err = func_004105C0(2, &t0)) != 0)
+        if ((err = func_004105C0__pal(2, &t0)) != 0)
             break;
         for (i = na - nb - 1; i >= 0; i--) {
             if (func_0040EAE0(r, b) >= 0) {

@@ -4,7 +4,7 @@
 
 extern u32 D_003CBEB0[8][64];
 
-void func_003FEF38(void *ks, void *out, void *in) {
+void func_003FEF38__pal(void *ks, void *out, void *in) {
     u32 l, r, t, u;
     s32 i;
     u32 *s;

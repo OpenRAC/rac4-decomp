@@ -2,7 +2,7 @@
 #include "common.h"
 
 typedef struct { s32 f0, f4; u64 *f8; } Big;
-s32 func_004105C0(s32, Big *);
+s32 func_004105C0__pal(s32, Big *);
 s32 func_00412D00(s32, Big *);
 extern void func_00403330(void *, const void *, u32);
 
@@ -22,7 +22,7 @@ s32 func_0040EDE8__pal(Big *a, Big *b, Big *r) {
         return 0x109;
     }
     if (r->f0 < n) {
-        ret = func_004105C0(n + 1, r);
+        ret = func_004105C0__pal(n + 1, r);
         if (ret != 0) {
             return ret;
         }

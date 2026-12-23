@@ -3,13 +3,13 @@
 #include "common.h"
 
 typedef struct { u8 pad[0x10]; char *name; } S;
-extern void func_0040B300(char **);
+extern void func_0040B300__pal(char **);
 extern s32 func_00403468(char *);
 extern char *func_004033D0(char *, s32);
 extern char *func_00403358(char *, char *, s32);
 extern char *func_00403330(char *, char *, s32);
 
-s32 func_0040B130(s32 ret, S *obj, char *name0, u32 n, char **out) {
+s32 func_0040B130__pal(s32 ret, S *obj, char *name0, u32 n, char **out) {
     char *buf;
     char *p;
     s32 digits;
@@ -28,7 +28,7 @@ s32 func_0040B130(s32 ret, S *obj, char *name0, u32 n, char **out) {
             }
         }
         if (digits != 0) {
-            func_0040B300(&name);
+            func_0040B300__pal(&name);
         }
         len1 = 0;
         if (name != 0) {

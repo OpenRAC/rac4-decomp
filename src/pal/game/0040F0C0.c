@@ -7,7 +7,7 @@ typedef struct {
     u64 *f8;
 } Number;
 
-s32 func_0040F0C0(Number *number)
+s32 func_0040F0C0__pal(Number *number)
 {
     s32 top;
     s32 bits;

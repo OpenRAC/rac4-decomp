@@ -31,7 +31,7 @@ extern u8 D_001FB5B8[];
 extern u8 D_002055B8[];
 extern u8 D_003D8130[];
 extern u8 D_003D8310[];
-extern s32 func_00138290(void *);
+extern s32 func_00138290__pal(void *);
 extern void func_00155A98(void *);
 extern s32 func_00466458(s32 mode, s32 a, s32 b, s32 c);
 extern s32 func_0045D358(void);
@@ -49,7 +49,7 @@ s32 func_00469B80(s32 force) {
     u8 *mc;
     s32 lvl;
 
-    func_00138290(&D_0021DAC0);
+    func_00138290__pal(&D_0021DAC0);
     func_00155A98(&D_0021DAC0);
     mc = card();
     if (*(s32 *)(mc + 0x1B0) == -1 || *(s16 *)(mc + *(s32 *)(mc + 0x1B0) * 0xD4 + 0x18) < 0) {

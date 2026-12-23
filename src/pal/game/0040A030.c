@@ -14,11 +14,11 @@ typedef struct {
 
 extern char D_003CD390[];
 extern void *func_004033B0(s32);
-extern void func_004076C8(Channel *, s32);
+extern void func_004076C8__pal(Channel *, s32);
 extern void func_00403210(void *);
-extern s32 func_0040A2E8();
+extern s32 func_0040A2E8__pal();
 
-Channel *func_0040A030(Channel *channel, s32 arg1, s32 arg2, s32 arg3)
+Channel *func_0040A030__pal(Channel *channel, s32 arg1, s32 arg2, s32 arg3)
 {
     if (channel == NULL) {
         channel = func_004033B0(0x30);
@@ -26,9 +26,9 @@ Channel *func_0040A030(Channel *channel, s32 arg1, s32 arg2, s32 arg3)
             return NULL;
         }
     }
-    func_004076C8(channel, arg1);
+    func_004076C8__pal(channel, arg1);
     func_00403210(channel->f20);
-    channel->f1C = func_0040A2E8;
+    channel->f1C = func_0040A2E8__pal;
     channel->fC = D_003CD390;
     channel->f14 = arg2;
     channel->f18 = arg3;

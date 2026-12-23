@@ -5,7 +5,7 @@
 extern s32 func_00405D38(s32);
 extern s32 (*D_003CCF28[])(s32, s32, s32, s32, s32);
 
-s32 func_00405DA0(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
+s32 func_00405DA0__pal(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5)
 {
     s32 v;
     s32 n;

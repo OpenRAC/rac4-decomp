@@ -9,7 +9,7 @@ typedef struct {
 
 extern void func_00410468(s32 *);
 extern void func_00410478(LargeInteger *);
-extern s32 func_004105C0(s32, LargeInteger *);
+extern s32 func_004105C0__pal(s32, LargeInteger *);
 extern s32 func_0040EA70(LargeInteger *, LargeInteger *);
 extern s32 func_0040EAE0(LargeInteger *, LargeInteger *);
 extern s32 func_0040EB70__pal(LargeInteger *, LargeInteger *, LargeInteger *);
@@ -52,12 +52,12 @@ s32 func_00411D30__pal(LargeInteger *a, LargeInteger *b, LargeInteger *x, LargeI
             if (status) break;
             ordered = 0;
         }
-        status = func_004105C0(1, &prev);
+        status = func_004105C0__pal(1, &prev);
         if (status) break;
         prev.length = 1;
         prev.limbs[0] = 1;
         if (x->capacity < 1) {
-            status = func_004105C0(1, x);
+            status = func_004105C0__pal(1, x);
             if (status) break;
         }
         x->length = 1;
@@ -70,7 +70,7 @@ s32 func_00411D30__pal(LargeInteger *a, LargeInteger *b, LargeInteger *x, LargeI
             status = func_0040EA70(large, gcd);
             if (status) break;
             if (y->capacity < 1) {
-                status = func_004105C0(1, y);
+                status = func_004105C0__pal(1, y);
                 if (status) break;
             }
             y->length = 1;

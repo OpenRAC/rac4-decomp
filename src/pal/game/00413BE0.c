@@ -12,7 +12,7 @@ struct Object {
     Methods *fC;
 };
 
-void func_00413BE0(Object *object)
+void func_00413BE0__pal(Object *object)
 {
     object->fC->f0(object);
 }

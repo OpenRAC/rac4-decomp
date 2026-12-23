@@ -21,7 +21,7 @@ extern s32 func_0012A718(void *client, s32 command, u32 mode,
                          void *receive, s32 receiveSize,
                          void (*complete)(void *), void *argument);
 
-s32 func_00138290(void *output)
+s32 func_00138290__pal(void *output)
 {
     s32 result;
 

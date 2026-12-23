@@ -16,7 +16,7 @@ typedef struct {
     s16 zone;
 } S;
 
-s32 func_0040C4C8(u8 *out, s32 *outLen, S *in)
+s32 func_0040C4C8__pal(u8 *out, s32 *outLen, S *in)
 {
     s32 status;
     s32 len;

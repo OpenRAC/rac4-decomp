@@ -5,7 +5,7 @@ extern f32 func_00454370(f32 to, f32 from);
 extern f32 func_00454328(f32 angle, f32 delta);
 
 /* Move toward the target angle without overshooting. */
-f32 func_00415788(f32 current, f32 target, f32 step)
+f32 func_00415788__pal(f32 current, f32 target, f32 step)
 {
     f32 difference = func_00454370(target, current);
     f32 amount;

@@ -14,9 +14,9 @@ typedef struct {
 } Object;
 
 extern s32 func_0040A128(Object *);
-extern s32 func_00414088(Object *, s32);
+extern s32 func_00414088__pal(Object *, s32);
 
-s32 func_00413C98(Object *object)
+s32 func_00413C98__pal(Object *object)
 {
     s32 result;
 
@@ -28,5 +28,5 @@ s32 func_00413C98(Object *object)
     if (object->f4->f4 != 0) {
         object->f40[0] = object->f4->f4;
     }
-    return func_00414088(object, 1);
+    return func_00414088__pal(object, 1);
 }

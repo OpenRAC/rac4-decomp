@@ -27,10 +27,10 @@ struct Connection {
     char f34[8];
 };
 
-void func_00407B00(Connection *connection);
+void func_00407B00__pal(Connection *connection);
 
-void func_004076C8(s32 *out, s32 value)
+void func_004076C8__pal(s32 *out, s32 value)
 {
     out[1] = value;
-    out[0] = (s32)func_00407B00;
+    out[0] = (s32)func_00407B00__pal;
 }

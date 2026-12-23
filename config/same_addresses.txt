@@ -66,3 +66,32 @@ src/net/01EE74F0.c
 
 # NTSC-U 01ED6218 uses D_00169CD0, which has the same address on both discs. The full-build relocation audit resolves it with 0 mismatches.
 src/net/01ED6218.c
+
+# NTSC-U versions of matched PAL functions, audited with audit_relocs.py on 2026-12-22: 234 relocations, 0 mismatches, 0 unresolved.
+src/game/003FB200.c
+src/game/003FEC70.c
+src/game/003FEF38.c
+src/game/00405DA0.c
+src/game/004066E8.c
+src/game/00407C68.c
+src/game/00407CE8.c
+src/game/00407E10.c
+src/game/00407F50.c
+src/game/004080A0.c
+src/game/00408740.c
+src/game/004088B8.c
+src/game/00408B30.c
+src/game/00408D28.c
+src/game/00408DA8.c
+src/game/0040A030.c
+src/game/0040A3F8.c
+src/game/0040B688.c
+src/game/0040BB20.c
+src/game/0040BC48.c
+src/game/0040BEB0.c
+src/game/0040C7D8.c
+src/game/0040D138.c
+src/game/0040DF20.c
+src/game/004132F8.c
+src/game/004135F0.c
+src/game/00413C08.c

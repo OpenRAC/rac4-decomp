@@ -26,7 +26,7 @@ extern void func_00129D90(s32);
 extern s32 func_0012A538(void *, s32, s32);
 extern void func_001294F0(char *, ...);
 
-s32 func_00139EC8(void)
+s32 func_00139EC8__pal(void)
 {
     s32 retry = 0;
     s32 delay;

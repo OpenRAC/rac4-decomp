@@ -4,7 +4,7 @@
 
 extern s32 func_00405CF8(s32, s32, s32);
 
-s32 func_00409B10(s32 p, s32 end, s32 base, s32 a3, s32 a4) {
+s32 func_00409B10__pal(s32 p, s32 end, s32 base, s32 a3, s32 a4) {
     s32 v;
 
     for (; p < end; p += 4) {

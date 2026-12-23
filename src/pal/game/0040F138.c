@@ -8,7 +8,7 @@ typedef struct {
     u64 *words;
 } Number;
 
-extern s32 func_004105C0(s32, Number *);
+extern s32 func_004105C0__pal(s32, Number *);
 
 /* Read big-endian bytes into the number's low-to-high limb array. */
 s32 func_0040F138__pal(const u8 *bytes, s32 length, Number *number)
@@ -28,7 +28,7 @@ s32 func_0040F138__pal(const u8 *bytes, s32 length, Number *number)
     count = index != 0 ? index : 1;
     full_words = length / sizeof(u64);
     if (number->capacity < count) {
-        s32 error = func_004105C0(count + 1, number);
+        s32 error = func_004105C0__pal(count + 1, number);
         if (error != 0) {
             return error;
         }

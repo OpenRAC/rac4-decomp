@@ -10,7 +10,7 @@ typedef struct {
 
 extern unsigned long __muldi3(unsigned long, unsigned long);
 
-void func_00412DD8(unsigned long x, void *a, s32 aoff, s32 n, void *r, s32 roff) {
+void func_00412DD8__pal(unsigned long x, void *a, s32 aoff, s32 n, void *r, s32 roff) {
     unsigned long *ap;
     unsigned long *rp;
     unsigned long carry;

@@ -14,13 +14,13 @@ typedef struct {
     s32 context;
 } MenuDispatcher;
 
-extern s32 func_00408260(s32 status);
+extern s32 func_00408260__pal(s32 status);
 
 s32 func_L00_005489E8(MenuDispatcher *self, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
 {
     s32 status = self->methods->call(self->context, arg1, arg2, arg3, arg5);
 
     if (status != 0)
-        return func_00408260(status);
+        return func_00408260__pal(status);
     return status;
 }

@@ -54,7 +54,7 @@ extern ClassEntry *D_00221210__pal;
 extern u8 D_00234010[];
 extern void func_00453FE8(void *, void *, s32);
 extern void func_0043A988(void *arg0);
-extern void func_0043A9D0(s32 arg0);
+extern void func_0043A9D0__pal(s32 arg0);
 extern void func_004F8708(s32 arg0);
 
 static inline void set_speed(Slot *slot, s32 idx, Obj *obj)
@@ -137,7 +137,7 @@ void func_0043AFC8(Obj *obj, s32 arg1)
     slot->f464 = 0;
     cur = obj;
     func_0043A988(cur);
-    func_0043A9D0(idx);
+    func_0043A9D0__pal(idx);
     slot->f0 = cur->f30;
     vec_unpack(cur->f64, cur->f30);
     func_004F8708(idx);

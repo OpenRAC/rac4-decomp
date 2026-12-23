@@ -5,7 +5,7 @@ typedef struct { s32 cap; s32 n; u64 *d; } S;
 
 extern void func_00403308(void *, s32, s32);
 extern void *func_004033B0(s32);
-extern s32 func_0040F0C0(S *);
+extern s32 func_0040F0C0__pal(S *);
 extern s32 func_004102F8(s32);
 extern s32 func_00410338(S *, s32, s32, s32 *, s32 *);
 
@@ -27,7 +27,7 @@ s32 func_004101A0(S *a, s32 *width, s32 **table, s32 *count, s32 *maxOut)
             r = 0x104;
             break;
         }
-        bits = func_0040F0C0(a);
+        bits = func_0040F0C0__pal(a);
         w = func_004102F8(bits);
         *width = w;
         *count = (bits + w - 2) / w * 2 + 2;

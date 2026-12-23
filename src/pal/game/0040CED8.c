@@ -9,7 +9,7 @@ typedef struct Out {
     s32 fC;
 } Out;
 
-s32 func_0040CED8(Out *out, u8 *str, u32 len, u32 *pos, u32 mode) {
+s32 func_0040CED8__pal(Out *out, u8 *str, u32 len, u32 *pos, u32 mode) {
     u32 i;
     u32 start;
     u32 val;

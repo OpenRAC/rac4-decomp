@@ -8,12 +8,12 @@ typedef struct Big {
     unsigned long *words;
 } Big;
 
-extern s32 func_004105C0(s32, Big *);
+extern s32 func_004105C0__pal(s32, Big *);
 extern s32 func_0040EA70(Big *, Big *);
-extern s32 func_00412878(s32, Big *);
+extern s32 func_00412878__pal(s32, Big *);
 extern void func_00410478(Big *);
 
-s32 func_00410830(Big *a, Big *b, Big *out) {
+s32 func_00410830__pal(Big *a, Big *b, Big *out) {
     Big tmp;
     Big *t;
     s32 n = b->count;
@@ -41,11 +41,11 @@ s32 func_00410830(Big *a, Big *b, Big *out) {
     t = &tmp;
     m += 1;
     func_00410468((s32 *)t);
-    ret = func_004105C0(m, t);
+    ret = func_004105C0__pal(m, t);
     if (ret == 0) {
         ret = func_0040EA70(a, t);
         if (ret == 0) {
-            ret = func_00412878(n, t);
+            ret = func_00412878__pal(n, t);
             if (ret == 0) {
                 ret = func_00411388(t, b, out);
             }

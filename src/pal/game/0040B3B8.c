@@ -1,7 +1,7 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 
-s32 func_0040B3B8(s32 code)
+s32 func_0040B3B8__pal(s32 code)
 {
     switch (code) {
     case 0x800:

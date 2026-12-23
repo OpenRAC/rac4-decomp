@@ -8,7 +8,7 @@ static inline u32 rotateRight13(u32 value)
     return (((s32)value >> 13) & 0x0007FFFF) | ((value << 19) & 0xFFF80000);
 }
 
-s32 func_00409540(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
+s32 func_00409540__pal(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
 {
     for (; address < end; address += 4) {
         if (func_00405CF8(address - base, count, excluded) > 0) {
@@ -34,7 +34,7 @@ static inline u32 restoreWord(u32 value)
     return middle | outer;
 }
 
-s32 func_00409618(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
+s32 func_00409618__pal(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
 {
     for (; address < end; address += 4) {
         if (func_00405CF8(address - base, count, excluded) > 0) {
@@ -45,7 +45,7 @@ s32 func_00409618(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
     return 0;
 }
 
-s32 func_00409728(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
+s32 func_00409728__pal(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
 {
     for (; address < end; address += 4) {
         if (func_00405CF8(address - base, count, excluded) > 0) {
@@ -56,7 +56,7 @@ s32 func_00409728(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
     return 0;
 }
 
-s32 func_00409850(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
+s32 func_00409850__pal(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
 {
     for (; address < end; address += 4) {
         if (func_00405CF8(address - base, count, excluded) > 0) {
@@ -66,7 +66,7 @@ s32 func_00409850(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
     return 0;
 }
 
-s32 func_004098F0(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
+s32 func_004098F0__pal(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
 {
     for (; address < end; address += 4) {
         if (func_00405CF8(address - base, count, excluded) > 0) {
@@ -76,7 +76,7 @@ s32 func_004098F0(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
     return 0;
 }
 
-s32 func_00409990(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
+s32 func_00409990__pal(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
 {
     for (; address < end; address += 4) {
         if (func_00405CF8(address - base, count, excluded) > 0) {
@@ -87,7 +87,7 @@ s32 func_00409990(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
     return 0;
 }
 
-s32 func_00409A50(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
+s32 func_00409A50__pal(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
 {
     for (; address < end; address += 4) {
         if (func_00405CF8(address - base, count, excluded) > 0) {

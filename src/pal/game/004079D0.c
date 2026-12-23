@@ -35,11 +35,11 @@ typedef struct {
 } Channel;
 
 extern s32 func_003FE5B0(Channel *, void (*)(Connection *));
-void func_00407B00(Connection *connection);
+void func_00407B00__pal(Connection *connection);
 
-s32 func_004079D0(Channel *channel, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
+s32 func_004079D0__pal(Channel *channel, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
 {
-    s32 result = func_003FE5B0(channel, func_00407B00);
+    s32 result = func_003FE5B0(channel, func_00407B00__pal);
     if (result == 0) {
         result = channel->f28->fC->f18(channel->f28, arg1, arg2, arg3, arg4, arg5);
     }

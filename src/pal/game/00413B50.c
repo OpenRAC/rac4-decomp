@@ -19,16 +19,16 @@ typedef struct {
 } Channel;
 
 extern s32 func_003FE5B0(Channel *, void (*)(Connection *));
-extern void func_00413BE0(Connection *);
+extern void func_00413BE0__pal(Connection *);
 
-s32 func_00413B50(Channel *channel, s32 arg1, s32 arg2, s32 arg3)
+s32 func_00413B50__pal(Channel *channel, s32 arg1, s32 arg2, s32 arg3)
 {
     s32 result;
 
     if (channel == NULL) {
         return 0x21B;
     }
-    result = func_003FE5B0(channel, func_00413BE0);
+    result = func_003FE5B0(channel, func_00413BE0__pal);
     if (result != 0) {
         return result == 0x202 ? 0x21A : result;
     }

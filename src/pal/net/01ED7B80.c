@@ -33,7 +33,7 @@ extern void *func_0011A370(void *, void *, s32);
 extern s32 func_0011AB04(char *);
 extern char *func_0011AFC8(char *, char *, s32);
 
-void func_01ED7B80(Type1 *arg0, char *arg1, char *arg2, s32 arg3, s32 arg4) {
+void func_01ED7B80__pal(Type1 *arg0, char *arg1, char *arg2, s32 arg3, s32 arg4) {
     Type2 info;
 
     func_0011A518(arg0, 0, 0x11C);

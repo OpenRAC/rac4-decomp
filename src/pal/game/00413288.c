@@ -13,9 +13,9 @@ typedef struct {
     s32 *f1C, *f20, *f24;
 } S;
 
-extern s32 func_004132F8(void *, S *);
+extern s32 func_004132F8__pal(void *, S *);
 
-void func_00413288(void *a, P *p) {
+void func_00413288__pal(void *a, P *p) {
     S t;
     s32 *pa = p->a;
     s32 *pb = p->b;
@@ -30,5 +30,5 @@ void func_00413288(void *a, P *p) {
     t.f1C = pa;
     t.f20 = pb;
     t.f24 = pc;
-    func_004132F8(a, &t);
+    func_004132F8__pal(a, &t);
 }

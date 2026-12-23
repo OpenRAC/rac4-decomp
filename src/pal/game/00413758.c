@@ -4,7 +4,7 @@
 extern void *func_004033B0(s32);
 extern void func_00403308(void *, s32, s32);
 
-s32 func_00413758(void **out)
+s32 func_00413758__pal(void **out)
 {
     void *table = func_004033B0(0xC);
 

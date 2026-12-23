@@ -13,7 +13,7 @@ extern s32 func_01EAA098(s32 *arg0);
 extern s32 func_01EAA060(void *object);
 
 /* Drops one hold on the slot if owned by the current id; frees it at zero. */
-s32 func_01EA9ED8(Type1 *arg0, s32 *arg1) {
+s32 func_01EA9ED8__pal(Type1 *arg0, s32 *arg1) {
     s32 id;
     s32 ret;
 

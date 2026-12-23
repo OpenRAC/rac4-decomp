@@ -11,7 +11,7 @@ typedef struct {
 
 extern void func_00403330(void *, void *, u32);
 
-s32 func_00413D58(Buffer *buffer, s32 arg1, s32 *written, s32 arg3, void *source, u32 length)
+s32 func_00413D58__pal(Buffer *buffer, s32 arg1, s32 *written, s32 arg3, void *source, u32 length)
 {
     *written = 0;
     if (buffer->f38 + length > buffer->f3C) {

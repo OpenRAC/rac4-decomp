@@ -36,14 +36,14 @@ typedef struct {
 
 extern s32 func_003FE588(Channel *, void (*)(Connection *));
 extern s32 func_00408998(Channel *, s32, s32, s32, s32);
-void func_00407B00(Connection *connection);
+void func_00407B00__pal(Connection *connection);
 
-s32 func_004076E0(Channel *channel, s32 arg1, s32 arg2, s32 arg3)
+s32 func_004076E0__pal(Channel *channel, s32 arg1, s32 arg2, s32 arg3)
 {
     s32 result;
     s32 *record;
 
-    result = func_003FE588(channel, func_00407B00);
+    result = func_003FE588(channel, func_00407B00__pal);
     if (result != 0) {
         return result;
     }

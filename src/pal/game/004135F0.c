@@ -7,7 +7,7 @@ extern u8 D_003CD440[];
 extern s32 func_00408490(s32, S **, u8 *);
 extern s32 func_003FE8B0(s32, s32 **, s32);
 
-s32 func_004135F0(s32 **arg0, s32 arg1) {
+s32 func_004135F0__pal(s32 **arg0, s32 arg1) {
     S *src;
     s32 res;
     s32 *dst;

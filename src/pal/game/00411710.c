@@ -6,7 +6,7 @@ extern void func_00410468(s32 *);
 extern s32 func_00412BB0();
 extern void func_00410478(void *);
 extern s32 func_0040EA70(void *, void *);
-extern s32 func_004105C0(s32, void *);
+extern s32 func_004105C0__pal(s32, void *);
 
 typedef struct {
     s32 f0;
@@ -53,12 +53,12 @@ test:
     m = a->f4;
     if (n < m) goto body;
     if (r->f0 <= 0) {
-        if ((ret = func_004105C0(2, r)) != 0) goto end;
+        if ((ret = func_004105C0__pal(2, r)) != 0) goto end;
     }
     r->f8[0] = 0;
     r->f4 = 1;
     if (q->f0 <= 0) {
-        if ((ret = func_004105C0(2, q)) != 0) goto end;
+        if ((ret = func_004105C0__pal(2, q)) != 0) goto end;
     }
     q->f8[0] = 0;
     q->f4 = 1;

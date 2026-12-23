@@ -9,7 +9,7 @@ typedef struct {
 
 extern s32 func_0040FC30(void *, s32, Item *, Item *, s32, s32, s32);
 
-s32 func_0040FB98(void *object, Item *a, Item *b, Item *c, Item *d, s32 arg5, s32 arg6, s32 arg7)
+s32 func_0040FB98__pal(void *object, Item *a, Item *b, Item *c, Item *d, s32 arg5, s32 arg6, s32 arg7)
 {
     Item first[2];
     Item second[2];
