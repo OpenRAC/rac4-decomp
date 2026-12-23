@@ -9,7 +9,7 @@ extern u8 *func_L00_0050D068(u8 *, u8 *);
 extern void func_L00_0050D0A8(void *, void **, u8 *, u8 *, s32 *, u8 *, void *);
 
 /* Builds two 8-byte keys XORed with D_0049E690 and hands them, a table pair and a length of 8 to func_L00_0050D0A8. */
-void func_L00_0050D1F8(void *arg0, void *arg1)
+void func_L00_0050D1F8__pal(void *arg0, void *arg1)
 {
     void *tables[3] = {D_004A1EC8, D_004A1F58, 0};
     u8 key1[8] = {0x14, 0x90, 0x05, 0xDF, 0x74, 0x18, 0xE5, 0x06};

@@ -27,7 +27,7 @@ static inline void wipe(u8 *dst, s32 n)
 
 /* Copies three 8-byte inputs into a stack buffer, XORs two 8-byte keys with D_003CA128, calls func_003F6A40 with
  * the buffer, a table pair and {d, 8}, then zeroes the buffer and returns the worker's result. */
-s32 func_003F6F00(u8 *a, u8 *b, u8 *c, s32 d, Request **out)
+s32 func_003F6F00__pal(u8 *a, u8 *b, u8 *c, s32 d, Request **out)
 {
     MenuTransferTables tables = {{&D_003CBD20, &D_003CBDB0, 0}};
     u8 buf[24];

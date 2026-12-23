@@ -5,7 +5,7 @@
 
 extern s32 func_003FF360(Node *, void *, s32 *, s32, const void *, s32, Node *, s32);
 
-s32 func_003F6978(Request *request, void *input, u32 position, u32 count)
+s32 func_003F6978__pal(Request *request, void *input, u32 position, u32 count)
 {
     s32 transferred;
     s32 status;

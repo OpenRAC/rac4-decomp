@@ -1,0 +1,139 @@
+/* Not matching yet: BYTES 15/992 (4 words differ) (tools/try_func.py func_L41_00413148 --diff). Not part of the build. */
+/* cflags: -mvu0-use-vf0-vf2 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q position;
+    u8 pad20[0x34 - 0x20];
+    u16 flags;
+    u8 pad36[0x67 - 0x36];
+    u8 hidden;
+    u8 pad68[0x98 - 0x68];
+    s32 shown;
+    u8 pad9C[0xBC - 0x9C];
+    s16 type;
+} Moby;
+
+typedef unsigned int u128 __attribute__((mode(TI)));
+
+typedef struct {
+    s32 value;
+} Counter;
+
+typedef struct {
+    vu0_q vector;
+} Direction;
+
+s32 D_00221318 = 0;
+Counter D_0022131C = {0};
+extern s32 D_0021DDB8;
+extern s32 D_00222790;
+extern s32 D_00223608;
+extern s32 D_0022360C;
+extern s32 func_004E1F90(s32, s32, void *);
+extern s32 func_004E2338(s16, const vu0_q *);
+extern void *func_L01_005C2388(vu0_q *, s32, s32, f32, f32, f32, f32, f32);
+extern void func_L01_00594B18(void *, s32, s32);
+extern void func_0047B320(Moby *, s32, u128, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
+extern void func_00473A88(void *, s32, s32);
+
+/* Plays a pickup's collect effects: a sound and rings, and debris pieces that thin out when many pickups were taken recently; then hides it. */
+void func_L41_00413148(Moby *moby, s32 unused, Moby *source) {
+    vu0_q offset;
+    vu0_q position;
+    Direction direction;
+    s32 i;
+    s32 amount;
+    s32 debris;
+    s32 elapsed;
+    s32 sound;
+
+    if (abs_asm(D_0021DDB8 - D_00223608) >= 2) {
+        sound = func_004E1F90(0, 0, moby);
+        offset = vu0_pack(vu0_xy_zero(), vu0_zw_const(0x3F000000));
+        func_004E2338(sound, &offset);
+        D_00223608 = D_0021DDB8;
+    }
+    if (abs_asm(D_0021DDB8 - D_0022360C) >= 2) {
+        D_0022360C = D_0021DDB8;
+    }
+    position = moby->position;
+    position = vu0_add_z(position, vu0_scalar(0x3E99999A));
+    func_L01_005C2388(&position, 1, 0x40808080, 0.3f, 1.01f, 1.075f, 0.05f, 50000.0f);
+    for (i = 0; i < 5; i++) {
+        func_L01_005C2388(&position, 1, 0x40808080, 0.3f, 1.01f, 1.07f, 0.05f, 50000.0f);
+    }
+    if (source != 0) {
+        direction = (Direction){source->position};
+    } else {
+        direction = (Direction){vu0_pack(vu0_xy_zero(), vu0_zw_const(0x3F800000))};
+    }
+    elapsed = abs_asm(D_0021DDB8 - D_00221318);
+    if (elapsed >= 0xF1) {
+        D_00221318 = D_0021DDB8;
+        D_0022131C.value = 0;
+    } else if (D_0021DDB8 != D_00221318) {
+        func_L01_00594B18(&D_0022131C.value, 0, elapsed >> 2);
+        D_00221318 = D_0021DDB8;
+    }
+    if (D_00222790 >= 0xFB && D_0022131C.value < 5) {
+        amount = 4;
+    } else if (D_00222790 >= 0xC9 && D_0022131C.value < 10) {
+        amount = 3;
+    } else if (D_00222790 >= 0x97 && D_0022131C.value < 15) {
+        amount = 2;
+    } else if (D_00222790 < 0x65) {
+        amount = 0;
+    } else {
+        amount = D_0022131C.value < 20;
+    }
+    if (amount != 0) {
+        debris = 0;
+        D_0022131C.value = D_0022131C.value + amount;
+        switch (moby->type) {
+        case 0x1FF:
+        case 0x1ABA:
+        case 0x1ABB:
+        case 0x1ABC:
+        case 0x1ABD:
+        case 0x1ABE:
+        case 0x1ABF:
+        case 0x1AC0:
+        case 0x1AC1:
+        case 0x1AF2:
+        case 0x1B09:
+        case 0x1B0A:
+        case 0x1B0B:
+        case 0x1B4B:
+            switch (amount) {
+            case 1:
+                debris = 1;
+                break;
+            case 2:
+                debris = 5;
+                break;
+            case 3:
+            default:
+                debris = 0x25;
+                break;
+            }
+            break;
+        case 0x1F5:
+        case 0x200:
+            debris = (1 << (amount - 1)) - 1;
+            if (!(debris < 0x10)) {
+                debris = 0xF;
+            }
+            break;
+        }
+        if (debris != 0) {
+            func_0047B320(moby, debris, 0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3, 0, 0);
+        }
+    }
+    moby->flags |= 1;
+    func_00473A88(moby, 3, -1);
+    moby->shown = 0;
+    moby->hidden = 0xF;
+}

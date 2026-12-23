@@ -5,7 +5,7 @@
 
 extern s32 func_00408458(PalRecordObject *, const MenuTransferDescriptor *, const void *);
 
-s32 func_003FF7F0(PalRecordObject *object, MenuTransferInit initialize, const void *argument)
+s32 func_003FF7F0__pal(PalRecordObject *object, MenuTransferInit initialize, const void *argument)
 {
     const MenuTransferDescriptor *descriptor;
     s32 status = func_003FF868(object);

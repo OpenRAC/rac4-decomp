@@ -59,7 +59,7 @@ struct Group {
     s32 announced;
 };
 
-extern s32 func_01EA4810(s32 *table, u32 index, s32 *out);
+extern s32 func_01EA4810__pal(s32 *table, u32 index, s32 *out);
 extern void *func_0011A518(void *, s32, u32);
 
 typedef struct {
@@ -95,7 +95,7 @@ void func_01EA23A8__pal(u8 *context, s32 state, s32 peer, s32 slot, s32 reason)
     if (state) {
         if (group && peer < group->limit) {
             entry = NULL;
-            func_01EA4810((s32 *)group, peer, (s32 *)&entry);
+            func_01EA4810__pal((s32 *)group, peer, (s32 *)&entry);
             value = 0;
             if (!entry)
                 return;

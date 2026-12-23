@@ -483,5 +483,35 @@ class UsInfoTests(unittest.TestCase):
         self.assertNotIn("helper", info)
 
 
+JR_RA, NOP, POP, FILL = 0x03E00008, 0, 0x27BD0010, 0xCDCDCDCD
+MOVE, JAL, BNEZ_3 = 0x0080102D, 0x0C000010, 0x14400003
+
+
+def code(*words):
+    return struct.pack("<%dI" % len(words), *words)
+
+
+class Recut(unittest.TestCase):
+    """The entries whose end the C proves (match_map.recut())."""
+
+    def test_removed_functions_leave_no_code(self):
+        self.assertTrue(match_map.recut(code(MOVE, JR_RA, POP), code(MOVE, JR_RA, POP, NOP, POP, NOP, POP, FILL)))
+
+    def test_code_after_the_return_is_not_a_leftover(self):
+        for rest in ((MOVE, JR_RA, NOP), (JAL, NOP), (BNEZ_3, NOP)):
+            self.assertFalse(match_map.recut(code(MOVE, JR_RA, POP), code(MOVE, JR_RA, POP, *rest)))
+
+    def test_code_that_falls_through_proves_nothing(self):
+        self.assertFalse(match_map.recut(code(MOVE, MOVE, MOVE), code(MOVE, MOVE, MOVE, POP)))
+
+    def test_a_branch_past_the_end_belongs_to_the_function(self):
+        c = code(BNEZ_3, NOP, JR_RA, NOP, JR_RA, MOVE)
+        self.assertTrue(match_map.recut(c, c[:16]))
+
+    def test_two_functions_in_a_row_stay_two(self):
+        c = code(MOVE, NOP, JR_RA, NOP, JR_RA, MOVE)
+        self.assertFalse(match_map.recut(c, c[:16]))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

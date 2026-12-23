@@ -60,7 +60,9 @@ assembler (`@eeas`, see that page), as retail's was. So:
   Inline assembly is allowed in three cases only, following rac3-decomp:
   - **the vector-library helpers in [`include/vu0.h`](include/vu0.h)**
     (`qzero`, `qzero_f4`, `vec_x`, `vec_y`, `vec_z`, `pextlw_asm`,
-    `pcpyld_asm`, `plzcw_asm`, `abs_asm`, and for PAL `vec_w`,
+    `pcpyld_asm`, `plzcw_asm`, `abs_asm`, `dist2_asm`, `vu0_word`,
+    `vu0_move_x`, `vu0_float_x`, `vu0_const_x`, `vu0_load_x`, `vu0_w_bits`,
+    and for PAL `vec_w`,
     `vu0_length_x`, `vu0_xy_zero`, `vu0_zw_const`, `vu0_pair_const`,
     `fabs_asm`, `trunc_float_asm`). These are small
     macros/inlines for instructions that retail proves were asm in the original: the compiler

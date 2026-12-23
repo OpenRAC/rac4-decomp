@@ -23,7 +23,7 @@ extern s32 func_003FE980__pal(void *, void **, s32);
 extern void func_00403440(void *);
 
 /* Reserve a record, fill it from a pair of entries, and free temporary storage. */
-s32 func_00408C10(void **out, void *owner)
+s32 func_00408C10__pal(void **out, void *owner)
 {
     Record tmp;
     Pair pair;

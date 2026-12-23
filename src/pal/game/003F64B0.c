@@ -12,16 +12,16 @@ s32 func_003FD588(s32, s32 (*)(s32 *), Args *);
 s32 func_003FF2D0(s32, s32, void *, s32);
 s32 func_003FF720(s32 *);
 void func_003FF788(s32 *);
-s32 func_003FF7F0(s32, s32, s32);
+s32 func_003FF7F0__pal(s32, s32, s32);
 
-s32 func_003F64B0(s32 a0, void *a1, u8 *a2, s32 a3, s32 *t0, s32 t1, s32 *t2) {
+s32 func_003F64B0__pal(s32 a0, void *a1, u8 *a2, s32 a3, s32 *t0, s32 t1, s32 *t2) {
     K8 k = D_003CF358;
     s32 h = 0;
     s32 s = 0;
     s32 r;
     Args A;
     while ((r = func_003FF720(&h)) == 0
-           && (r = func_003FF7F0(h, t1, a0)) == 0
+           && (r = func_003FF7F0__pal(h, t1, a0)) == 0
            && (r = func_003FD478(&s)) == 0) {
         A.p = a2;
         A.q = a3;

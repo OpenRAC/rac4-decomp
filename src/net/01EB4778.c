@@ -1,0 +1,99 @@
+/* cflags: @ee296 -O2 -G0 */
+#include "common.h"
+
+typedef struct {
+    u32 words[16];
+} Block64;
+typedef struct {
+    u8 pad0[0x18];
+    s32 state;
+    s32 key;
+} KeyEntry;
+typedef struct {
+    u8 pad0[0x18];
+    s32 first;
+    s32 second;
+    s32 third;
+    u8 pad24[4];
+    s32 state;
+    s32 key;
+} KeyNode;
+extern void func_01EAE360(s32 arg0, s32 arg1, s32 arg2);
+extern void func_01EAE4F0(s32, u8 *, u32);
+extern u32 func_01EAE798(s32, s32, u8 *, u8 *, u32);
+extern s32 func_01EB2EE0(s32 arg0);
+extern void func_01EB30C8(u8 *, u32, u32 *, s32);
+extern void func_01EB4990(u8 *, s32);
+extern void func_01EB4A28(Block64 *, Block64 *);
+
+/* Decrypt size bytes of a packet in place with the key that its header names, and check the
+ * digest in the header. Return 0, -1 without a node or a key, or -2 on a wrong digest. */
+s32 func_01EB4778(KeyNode *node, KeyEntry *entry, u32 header, u8 *data, u32 size) {
+    Block64 first;
+    Block64 second;
+    Block64 key;
+    Block64 unused;
+    u32 hash;
+    u32 cipher;
+    s32 status = 0;
+
+    hash = 0;
+    if (!node) {
+        return -1;
+    }
+    switch (header & 0xE0000000) {
+    case 0xE0000000:
+        func_01EAE798(node->second, node->third, data, data, size);
+        break;
+    case 0x80000000:
+        func_01EB4A28(&first, &second);
+        func_01EAE798((s32)&first, (s32)&second, data, data, size);
+        break;
+    case 0x60000000:
+        if (!entry || func_01EB2EE0(entry->key)) {
+            status = -1;
+            break;
+        }
+        func_01EAE360(entry->state, entry->key, header);
+        func_01EAE4F0(entry->state, data, size);
+        break;
+    case 0x20000000:
+        if (func_01EB2EE0(node->key)) {
+            status = -1;
+            break;
+        }
+        func_01EAE360(node->state, node->key, header);
+        func_01EAE4F0(node->state, data, size);
+        break;
+    case 0x40000000:
+        status = -1;
+        break;
+    case 0:
+        break;
+    default:
+        status = -1;
+        break;
+    }
+    if (size && !status) {
+        func_01EB30C8(data, size, &hash, 4);
+        hash = (hash & 0x1FFFFFFF) | (header & 0xE0000000);
+        if (header != hash) {
+            cipher = header & 0xE0000000;
+            if (cipher == 0xE0000000) {
+                /* Never taken: only 0xE0000000 gets here. It still sets the size of the stack. */
+                if (cipher == 0x80000000) {
+                    func_01EB4A28(&key, &unused);
+                    func_01EB4990(data, (s32)&key);
+                } else {
+                    func_01EB4990(data, node->second);
+                }
+                func_01EB30C8(data, size, &hash, 4);
+                hash = (hash & 0x1FFFFFFF) | (header & 0xE0000000);
+            }
+        }
+        if (header != hash) {
+            status = -2;
+        }
+    }
+    return status;
+}

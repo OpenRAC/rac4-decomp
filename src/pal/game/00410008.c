@@ -15,7 +15,7 @@ extern void func_00410468(s32 *);
 extern void func_00410478(LargeInteger *);
 extern s32 func_00410ED0(LargeInteger *, LargeInteger *, LargeInteger *);
 extern s32 func_00410FF0(LargeInteger *, LargeInteger *, LargeInteger *, LargeInteger *);
-extern s32 func_00413B10(s32);
+extern s32 func_00413B10__pal(s32);
 
 s32 func_00410090__pal(LargeInteger *, LargeInteger *, LargeInteger *, s32);
 
@@ -50,7 +50,7 @@ s32 func_00410090__pal(LargeInteger *base, LargeInteger *modulus, LargeInteger *
         if (status != 0) {
             break;
         }
-        status = func_00413B10(context);
+        status = func_00413B10__pal(context);
         if (status != 0) {
             break;
         }

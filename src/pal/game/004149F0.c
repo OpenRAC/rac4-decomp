@@ -6,7 +6,7 @@ extern void func_00470FD0(void *object);
 extern void func_00477558(void *object);
 
 /* Creates a class027F object and copies its descriptor into private state. */
-char *func_004149F0(const char *descriptor, const Quadword *position, u32 value, const Quadword *optional)
+char *func_004149F0__pal(const char *descriptor, const Quadword *position, u32 value, const Quadword *optional)
 {
     char *object = func_0046C1F0(0x27F, 0x80);
     if (object != 0) {

@@ -95,3 +95,15 @@ src/game/0040DF20.c
 src/game/004132F8.c
 src/game/004135F0.c
 src/game/00413C08.c
+
+# NTSC-U versions of matched PAL functions, audited with audit_relocs.py on a full build on 2026-12-23: 0 mismatches, 0 unresolved.
+src/game/003F6600.c
+src/game/003F66F0.c
+src/game/003F67E0.c
+src/game/003F6C80.c
+src/game/003F6D70.c
+src/game/003F9398.c
+src/game/003F97C0.c
+src/game/00408678.c
+src/game/00408C10.c
+src/game/00408EF0.c

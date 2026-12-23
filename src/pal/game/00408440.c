@@ -8,10 +8,10 @@ typedef struct {
     void (*f8)(struct RecordStorage *);
 } Methods;
 
-extern void func_004094E0(struct RecordStorage *);
+extern void func_004094E0__pal(struct RecordStorage *);
 
 s32 func_00408440__pal(Methods *methods)
 {
-    methods->f8 = func_004094E0;
+    methods->f8 = func_004094E0__pal;
     return 0;
 }

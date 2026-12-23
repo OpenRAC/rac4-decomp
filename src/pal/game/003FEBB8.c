@@ -14,7 +14,7 @@ typedef struct {
 } Type1;
 
 // Returns the first entry of the table whose key (word 0) equals key, or 0 (also for key 0).
-s32 *func_003FEBB8(s32 owner, s32 key) {
+s32 *func_003FEBB8__pal(s32 owner, s32 key) {
     Type1 *o = (Type1 *)owner;
     s32 n;
     s32 t;

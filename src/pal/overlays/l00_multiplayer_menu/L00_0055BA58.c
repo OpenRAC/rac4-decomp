@@ -8,7 +8,7 @@ typedef struct {
 } Type1;
 
 extern Type1 D_004A8260[];
-extern s32 func_003F7290(void *a0, void *a1, u8 *a2, void *a3, s32 t0);
+extern s32 func_003F7290__pal(void *a0, void *a1, u8 *a2, void *a3, s32 t0);
 
 /* Overwrite the 200-byte record buffer with random bytes. */
 static inline void scrub_record(u8 *buffer)
@@ -30,7 +30,7 @@ s32 func_L00_0055BA58(s32 index, u8 *output, u32 *size)
     u8 *payload;
 
     slot = &D_004A8260[index];
-    if (func_003F7290(slot->f10, slot, buffer, slot->f8, 0x17) < 0) {
+    if (func_003F7290__pal(slot->f10, slot, buffer, slot->f8, 0x17) < 0) {
         return -1;
     }
     length = (buffer[4] << 24) | (buffer[5] << 16) | (buffer[6] << 8) | buffer[7];

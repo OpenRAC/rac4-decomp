@@ -7,7 +7,7 @@ typedef struct { u8 pad0[0x10]; s32 *data; } Inner;
 typedef struct { u8 pad0[0x10]; Inner *inner; } Ctx;
 extern u8 D_003CD188[];
 
-s32 func_00408678(Ctx *ctx, s32 n, Item **items, void *type) {
+s32 func_00408678__pal(Ctx *ctx, s32 n, Item **items, void *type) {
     s32 *dst;
     s32 *src;
     Item *p;

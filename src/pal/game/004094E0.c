@@ -17,7 +17,7 @@ typedef struct RecordStorage {
 extern void func_00410478(BufferRecord *record);
 extern void func_00403308(void *buffer, s32 fill, u32 length);
 
-void func_004094E0(RecordStorage *storage)
+void func_004094E0__pal(RecordStorage *storage)
 {
     func_00410478(&storage->records[0]);
     func_00410478(&storage->records[1]);

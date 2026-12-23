@@ -13,7 +13,7 @@ typedef struct {
     Entry *f8;
 } Table;
 
-Entry *func_00413AB8(Table *table, s32 key)
+Entry *func_00413AB8__pal(Table *table, s32 key)
 {
     u32 count;
     Entry *entry;

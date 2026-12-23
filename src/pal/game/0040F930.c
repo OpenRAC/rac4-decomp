@@ -3,9 +3,9 @@
 #include "common.h"
 
 typedef struct { s32 cap; s32 n; long *d; } S_00510EF0;
-extern s32 func_00413B10(void *);
+extern s32 func_00413B10__pal(void *);
 extern s32 func_00410AF8(void *, void *, void *, void *);
-extern s32 func_00410CF8(void *, void *, void *, void *, void *);
+extern s32 func_00410CF8__pal(void *, void *, void *, void *, void *);
 extern s32 func_00410998__pal(void *, void *, void *, void *);
 typedef struct { s32 cap; s32 n; long *d; } S_00511DB0;
 extern s32 func_0040EA70(S_00510EF0 *, S_00510EF0 *);
@@ -19,7 +19,7 @@ s32 func_0040F930__pal(void *arg0, s32 count, s32 *tbl, s32 n, void *arg4, void 
     s32 flag;
 
     do {
-        ret = func_00413B10(arg8);
+        ret = func_00413B10__pal(arg8);
         if (ret != 0) break;
         ret = func_0040EA70((S_00510EF0 *)buf, tmp);
         if (ret != 0) break;
@@ -27,7 +27,7 @@ s32 func_0040F930__pal(void *arg0, s32 count, s32 *tbl, s32 n, void *arg4, void 
         b = tbl[1];
         flag = 0;
         for (i = 2;;) {
-            ret = func_00413B10(arg8);
+            ret = func_00413B10__pal(arg8);
             if (ret != 0) goto out;
             if (flag == 1) {
                 ret = func_00410AF8(out, arg6, arg4, tmp);
@@ -50,11 +50,11 @@ s32 func_0040F930__pal(void *arg0, s32 count, s32 *tbl, s32 n, void *arg4, void 
             if (b != 0) {
                 b = (b - 1) >> 1;
                 if (flag == 0) {
-                    ret = func_00410CF8(&buf[b], tmp, arg6, arg4, out);
+                    ret = func_00410CF8__pal(&buf[b], tmp, arg6, arg4, out);
                     if (ret != 0) goto out;
                     flag = 1;
                 } else {
-                    ret = func_00410CF8(&buf[b], out, arg6, arg4, tmp);
+                    ret = func_00410CF8__pal(&buf[b], out, arg6, arg4, tmp);
                     if (ret != 0) goto out;
                     flag = 0;
                 }

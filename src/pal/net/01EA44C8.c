@@ -136,7 +136,7 @@ s32 func_01EA46B0__pal(u32 slot, DmeConnection **out) {
     return 0;
 }
 
-s32 func_01EA4810(DmeConnection *connection, s32 client, DmeClient **out) {
+s32 func_01EA4810__pal(DmeConnection *connection, s32 client, DmeClient **out) {
     if (!out) {
         return 23;
     }

@@ -20,7 +20,7 @@ typedef struct {
 extern Buffer D_003CD218;
 extern Buffer D_003CD220;
 extern char D_003CD1B0[];
-extern s32 func_00408EF0(Buffer *, Buffer *, Pair *, s32);
+extern s32 func_00408EF0__pal(Buffer *, Buffer *, Pair *, s32);
 extern s32 func_00409060__pal(Buffer *, Buffer *);
 extern void func_00403308(void *, s32, s32);
 extern s32 func_0040D0B8__pal(char *, s32, s32, s32, s32, Output *);
@@ -36,7 +36,7 @@ s32 func_00408B30__pal(void *object, s32 arg1)
     Output output;
     s32 result;
 
-    result = func_00408EF0(&name, &value, &pair, arg1);
+    result = func_00408EF0__pal(&name, &value, &pair, arg1);
     if (result != 0) {
         return result;
     }

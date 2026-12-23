@@ -28,7 +28,7 @@ static __inline__ void clear(u8 *p, s32 n) {
 
 u8 *func_003F6470(u8 *arg0, u8 *arg1);
 
-s32 func_003F6D70(u8 *arg0, u8 *arg1, u8 *arg2, s32 *arg3) {
+s32 func_003F6D70__pal(u8 *arg0, u8 *arg1, u8 *arg2, s32 *arg3) {
     S12 a;
     u8 buf[24];
     u8 b[8];

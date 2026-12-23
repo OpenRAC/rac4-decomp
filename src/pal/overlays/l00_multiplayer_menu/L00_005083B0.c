@@ -3,7 +3,7 @@
 
 s32 func_L00_00508270(s32 *arg0);
 
-s32 func_L00_00508388(s32 *);                       /* extern */
+s32 func_L00_00508388__pal(s32 *);                       /* extern */
 
 s32 func_L00_005083B0(s32 arg0, s32 *arg1) {
     s32 temp_v0;
@@ -13,7 +13,7 @@ s32 func_L00_005083B0(s32 arg0, s32 *arg1) {
     if (arg1 == NULL) {
         return 0;
     }
-    temp_v0 = func_L00_00508388(arg1);
+    temp_v0 = func_L00_00508388__pal(arg1);
     switch (temp_v0) {                              /* switch 1; irregular */
     case 0x6:                                       /* switch 1 */
         var_s0 = 0x31;

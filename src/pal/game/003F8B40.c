@@ -4,7 +4,7 @@
 
 extern s32 func_003FF588(void *, void *, void *, void *, void *, void *, void *, void *);
 
-s32 func_003F8B40(s32 a0, s32 a1, s32 a2, s32 n) {
+s32 func_003F8B40__pal(s32 a0, s32 a1, s32 a2, s32 n) {
     s32 out;
     s32 bits;
     s32 r;

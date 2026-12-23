@@ -3,14 +3,14 @@
 
 #include "pal/menu_transfer.h"
 
-extern s32 func_003F6C80(const void *, s32, Request **);
+extern s32 func_003F6C80__pal(const void *, s32, Request **);
 
-s32 func_003F7290(void *buffer, const void *argument, u32 position, s32 mode, u32 count)
+s32 func_003F7290__pal(void *buffer, const void *argument, u32 position, s32 mode, u32 count)
 {
     Request *request;
 
-    if (func_003F6C80(argument, mode, &request) != 0 ||
-        func_003F7090(request, buffer, position, count) != 0) {
+    if (func_003F6C80__pal(argument, mode, &request) != 0 ||
+        func_003F7090__pal(request, buffer, position, count) != 0) {
         return -1;
     }
     return func_003F7118(request) == 0 ? 0 : -1;

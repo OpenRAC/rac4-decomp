@@ -1,0 +1,10 @@
+/* cflags: @ee296 -O2 -G0 */
+#include "common.h"
+
+s32 func_L00_0050DBC8(s32, s32, s32, s32, s32, s32, s32);
+
+/* Encrypt blocks from input to output with iv, reusing the first key
+ * part as the third. Return zero or -1. */
+s32 func_L00_0050DCF8(s32 input, s32 first, s32 second, s32 output, s32 iv, s32 blocks) {
+    return func_L00_0050DBC8(input, first, second, first, output, iv, blocks);
+}

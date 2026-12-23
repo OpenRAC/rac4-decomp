@@ -1,0 +1,26 @@
+/* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
+#include "common.h"
+
+extern s32 func_L00_005184C8(void *);
+typedef struct {
+    s32 pad0[2];
+    s32 key_len;
+    s32 iv_len;
+} CipherMethod;
+typedef struct {
+    CipherMethod *method;
+    s32 pad4[31];
+    s32 key_override;
+} CipherContext;
+
+/* Allocate cipher state for operation, set a 24-byte key and an 8-byte
+ * IV and return setup status. */
+s32 func_L00_00518470(void *operation) {
+    s32 status = func_L00_005184C8(operation);
+    if (status == 0) {
+        (*(CipherContext **)((char *)operation + 0x1C))->method->key_len = 0x18;
+        (*(CipherContext **)((char *)operation + 0x1C))->key_override = 0x18;
+        (*(CipherContext **)((char *)operation + 0x1C))->method->iv_len = 8;
+    }
+    return status;
+}

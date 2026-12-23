@@ -33,11 +33,11 @@ s32 func_003FD588(s32 object, s32 (*callback)(s32 *), s32 argument);
 s32 func_003FF4F8(Request *request, PalRecordObject *other, const void *descriptor, s32 flags);
 s32 func_003FF720(PalRecordObject **object);
 void func_003FF788(PalRecordObject **object);
-s32 func_003FF7F0(PalRecordObject *object, MenuTransferInit initialize, const void *argument);
+s32 func_003FF7F0__pal(PalRecordObject *object, MenuTransferInit initialize, const void *argument);
 s32 func_003FF868(PalRecordObject *object);
 s32 func_00408998(void *object, void *kind, s32 a, s32 b, const MenuTransferTableEntry *const *list);
 
-s32 func_003F7090(Request *request, void *buffer, u32 position, u32 count);
+s32 func_003F7090__pal(Request *request, void *buffer, u32 position, u32 count);
 s32 func_003F7118(Request *request);
 
 s32 func_L00_0050D6F8(Request *request, void *buffer, u32 position, u32 count);

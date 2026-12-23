@@ -14,7 +14,7 @@ extern s32 D_001660A0;
 extern void func_00136E10(s32 *);
 
 /* Copy both ends of a read through the uncached and cached aliases. */
-void func_00136EB8(void *argument)
+void func_00136EB8__pal(void *argument)
 {
     Edges *edges = (Edges *)((u32)argument | 0x20000000);
     s32 i;

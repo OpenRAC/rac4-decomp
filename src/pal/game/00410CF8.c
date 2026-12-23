@@ -16,7 +16,7 @@ extern s32 func_0040EAE0(Big *, Big *);
 extern s32 func_00412620(Big *, Big *);
 
 /* Multiply two limb arrays with a reduction step for each word of the modulus. */
-s32 func_00410CF8(Big *a, Big *b, Big *modulus, u64 factor, Big *result)
+s32 func_00410CF8__pal(Big *a, Big *b, Big *modulus, u64 factor, Big *result)
 {
     s32 n = modulus->count;
     s32 twice = 2 * n;

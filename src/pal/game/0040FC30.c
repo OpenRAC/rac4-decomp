@@ -10,7 +10,7 @@ extern s32 func_0040EDE8__pal(ResidentBigInt *, ResidentBigInt *, ResidentBigInt
 extern s32 func_00410ED0(ResidentBigInt *, ResidentBigInt *, ResidentBigInt *);
 extern s32 func_00412478(ResidentBigInt *, ResidentBigInt *);
 extern s32 func_00412760(s32, s32, s32, s32, s32, s32 *);
-extern s32 func_00413B10(s32);
+extern s32 func_00413B10__pal(s32);
 extern void func_00403440(void *);
 
 /* Swaps x[0]/x[1] and y[0]/y[1], builds a table of n numbers (tab[0] = first, the others allocated)
@@ -29,7 +29,7 @@ s32 func_0040FC30__pal(ResidentBigInt *m, s32 n, ResidentBigInt *x, ResidentBigI
     func_0040EA30__pal(x, &x[1]);
     func_0040EA30__pal(y, &y[1]);
     do {
-        r = func_00413B10(q);
+        r = func_00413B10__pal(q);
         if (r != 0) {
             break;
         }

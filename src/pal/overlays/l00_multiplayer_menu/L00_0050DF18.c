@@ -8,20 +8,20 @@ typedef s32 (*PrepareRequestFromFields)(const void *field0, const void *field8,
 typedef s32 (*TransferRequest)(Request *request, void *buffer, u32 position, u32 count);
 typedef s32 (*FinishRequest)(Request *request);
 
-extern s32 func_L00_0050D1F8(u32 source, Request **request);
+extern s32 func_L00_0050D1F8__pal(u32 source, Request **request);
 extern s32 func_L00_0050D2E8(u32 source, u32 options, Request **request);
 extern s32 func_L00_0050D780(Request *request);
 
-extern s32 func_L00_0050D930(u32 source, Request **request);
+extern s32 func_L00_0050D930__pal(u32 source, Request **request);
 extern s32 func_L00_0050DA20(u32 source, u32 options, Request **request);
 extern s32 func_L00_0050DEB8(Request *request);
 
-extern s32 func_L00_0055A770(u32 source, Request **request);
+extern s32 func_L00_0055A770__pal(u32 source, Request **request);
 extern s32 func_L00_0055ACF8(Request *request);
 
 extern s32 func_L00_0055A2D0(u32 source, u32 options, Request **request);
-extern s32 func_003F6978(Request *request, void *buffer, u32 position, u32 count);
-extern s32 func_003F69F0(Request *request);
+extern s32 func_003F6978__pal(Request *request, void *buffer, u32 position, u32 count);
+extern s32 func_003F69F0__pal(Request *request);
 
 extern s32 func_L00_0050D568(const void *field0, const void *field8,
                              const void *field10, u32 options, Request **request);
@@ -89,19 +89,19 @@ s32 func_L00_0050E2B8(void *buffer, const void *field0, const void *field8, cons
 
 s32 func_L00_0050DF18(void *buffer, u32 source, u32 position, u32 count)
 {
-    return run_transfer(buffer, source, position, count, func_L00_0050D1F8,
+    return run_transfer(buffer, source, position, count, func_L00_0050D1F8__pal,
                         func_L00_0050D6F8, func_L00_0050D780);
 }
 
 s32 func_L00_0050DFA0(void *buffer, u32 source, u32 position, u32 count)
 {
-    return run_transfer(buffer, source, position, count, func_L00_0050D930,
+    return run_transfer(buffer, source, position, count, func_L00_0050D930__pal,
                         func_L00_0050DE30, func_L00_0050DEB8);
 }
 
 s32 func_L00_0055AD60(void *buffer, u32 source, u32 position, u32 count)
 {
-    return run_transfer(buffer, source, position, count, func_L00_0055A770,
+    return run_transfer(buffer, source, position, count, func_L00_0055A770__pal,
                         func_L00_0055AC70, func_L00_0055ACF8);
 }
 
@@ -120,7 +120,7 @@ s32 func_L00_0050E230(void *buffer, u32 source, u32 position, u32 options, u32 c
 s32 func_L00_0055ADE8(void *buffer, u32 source, u32 position, u32 options, u32 count)
 {
     return run_transfer_with_options(buffer, source, position, options, count,
-                                     func_L00_0055A2D0, func_003F6978, func_003F69F0);
+                                     func_L00_0055A2D0, func_003F6978__pal, func_003F69F0__pal);
 }
 
 s32 func_L00_0050E1F8(void *buffer, const void *field0, const void *field8, u32 position, u32 options, u32 count)

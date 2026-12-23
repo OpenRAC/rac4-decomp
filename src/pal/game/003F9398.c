@@ -7,7 +7,7 @@ typedef s32 (*Action)(u32, u32, u32, s32, const void *);
 extern Action D_003CB970[];
 extern s32 func_00405D38(u32);
 
-s32 func_003F9398(u32 source, u32 destination, u32 offset, u32 mode, s32 count, const void *payload)
+s32 func_003F9398__pal(u32 source, u32 destination, u32 offset, u32 mode, s32 count, const void *payload)
 {
     s32 i;
     s32 actions = func_00405D38(mode);

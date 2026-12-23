@@ -25,8 +25,9 @@ every source function is looked up in that disc's programs (tools/levels.py dump
     nearest the address the unique finds around it predict is kept;
   - a US catalogue name the old lists do not have (phase 2's C: src/core/, src/net/,
     src/game/ ADDR.c, src/frontbin/FB_ADDR.c, src/overlays/.../LNN_ADDR.c) is, on the US disc,
-    compared at its catalogue place (`match` or `nomatch`); on PAL it is looked up by its code
-    like the rest, in the section its US place says;
+    compared at its catalogue place (`match` or `nomatch`; an entry that ends in the wrong
+    place takes the C's end as proven, recut()); on PAL it is looked up by its code like the
+    rest, in the section its US place says;
   - where it is not found it is `differs`: the C builds to the other version's bytes only (on
     PAL: a 50 Hz constant against 60 Hz, a field moved, the code changed). Its C stays in src/.
   - C in src/pal/ is written against PAL under its PAL catalogue name (tools/check_func.py
@@ -520,6 +521,30 @@ def native_place(name, table, at=None):
     return catalogue, None
 
 
+def _transfers(x):
+    """Whether instruction word X is a jump, a call or a branch."""
+    op = x >> 26
+    return (op in (1, 2, 3, 4, 5, 6, 7, 20, 21, 22, 23) or (op == 0 and x & 0x3F in (8, 9))
+            or (op in (16, 17, 18) and x >> 21 & 31 == 8))
+
+
+def recut(code, disc):
+    """Whether CODE, equal to the disc's bytes from an entry's start, proves that the entry DISC
+    ends in the wrong place.
+
+    Too long: the words left after CODE hold no jump, call or branch. A function cannot end
+    without one, so they are what the linker left of a removed function (often only the stack
+    restores of its returns, between zero words), and nothing falls into them: CODE ends in a
+    return or a jump. Too short: a branch of CODE inside the entry goes to its end or past it."""
+    words = struct.unpack("<%dI" % (len(code) // 4), code)
+    if len(code) < len(disc):
+        rest = struct.unpack("<%dI" % ((len(disc) - len(code)) // 4), disc[len(code):])
+        return len(words) > 1 and _jump(code[-8:-4]) and not any(_transfers(x) for x in rest)
+    end = len(disc) // 4
+    return any(_transfers(x) and x >> 26 not in (0, 2, 3) and i < end <= i + 1 + (x & 0xFFFF) < len(words)
+               for i, x in enumerate(words) if not x & 0x8000)
+
+
 def native_row(name, source, built, table, shared=(), at=None):
     """Compare C named by this disc's catalogue, or inventory PAL C on US."""
     import levels
@@ -533,6 +558,11 @@ def native_row(name, source, built, table, shared=(), at=None):
     code, masks = built[name]
     disc = check_func.disc_bytes(place[:4])
     want = check_func.without_trailing_fill(disc, len(code))
+    if len(code) != len(want) and len(disc) == place[3]:
+        start = check_func.disc_bytes((*place[:3], len(code)))
+        if (len(start) == len(code) and retail.fields(code, masks, 0) == retail.fields(start, masks, 0)
+                and recut(code, disc)):
+            want = start                    # the entry is cut wrong: the C proves its end
     ok = (len(disc) == place[3] and len(code) == len(want)
           and retail.fields(code, masks, 0) == retail.fields(want, masks, 0))
     places = [(*place[:3], len(code)) if ok else place[:4]]

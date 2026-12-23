@@ -14,7 +14,7 @@ typedef struct {
 
 extern RelocationDirectory D_00409BE4;
 
-void func_00404BE8(u32 id, s32 *origin, s32 *count, const void **payload)
+void func_00404BE8__pal(u32 id, s32 *origin, s32 *count, const void **payload)
 {
     const RelocationDirectory *directory;
     u32 minimum = 0;

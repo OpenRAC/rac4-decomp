@@ -1,7 +1,7 @@
 /* cflags: -Wuninitialized */
 #include "common.h"
 
-s32 func_00413B10(void *arg0) {
+s32 func_00413B10__pal(void *arg0) {
     s32 (*var_2)(s32);
     s32 var_4;
     void *var_3;

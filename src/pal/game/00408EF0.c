@@ -28,7 +28,7 @@ extern void func_00403308(void *, s32, s32);
 extern s32 func_0040D0B8__pal(s32, s32, s32, s32, s32 *, s32);
 extern s32 func_0040B410__pal(s32);
 
-s32 func_00408EF0(Buffer *name, Buffer *value, Pair *pair, s32 arg3)
+s32 func_00408EF0__pal(Buffer *name, Buffer *value, Pair *pair, s32 arg3)
 {
     Record record;
     Output output;

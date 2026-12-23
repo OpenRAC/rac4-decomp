@@ -9,13 +9,13 @@ typedef struct Save {
 extern u32 func_00468B78(u8 *arg0, s32 arg1);
 /* The menu and frontend use the save service wrappers. Outside level 00,
  * the level images bind these calls to four consecutive BSS slots. */
-extern s32 func_003F1000(void);
+extern s32 func_003F1000__pal(void);
 extern s32 func_003F1038(s32, u8 *, u32 *);
 extern s32 func_003F1978(s32, u32, u8 *);
 extern s32 func_003F1020__pal(void);
 
 /* Checks the checksum of the block at arg0, then hands its data to the
- * func_003F1000/func_003F1038/func_003F1978/func_003F1020__pal sequence; *arg2 gets
+ * func_003F1000__pal/func_003F1038/func_003F1978/func_003F1020__pal sequence; *arg2 gets
  * each step's result. On failure the arg1 bytes of the block are cleared and
  * an error code (1, 4, 5, 6, 7) is returned; 9 on a bad checksum. */
 s32 func_00469D70(Save *arg0, u32 arg1, s32 *arg2)
@@ -31,7 +31,7 @@ s32 func_00469D70(Save *arg0, u32 arg1, s32 *arg2)
         *arg2 = 0;
         return 9;
     }
-    *arg2 = func_003F1000();
+    *arg2 = func_003F1000__pal();
     if (*arg2 == 0) {
         u32 err = 0x80000000;
 

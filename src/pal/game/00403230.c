@@ -10,7 +10,7 @@ typedef struct {
 extern void func_00403308(void *, s32, u32);
 extern void func_00403440(void *);
 
-void func_00403230(PalMethodBuffer *object)
+void func_00403230__pal(PalMethodBuffer *object)
 {
     if (object->release != NULL) {
         object->release(object->data);

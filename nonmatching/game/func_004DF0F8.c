@@ -1,64 +1,75 @@
-/* Not matching yet: BYTES 67/448 (tools/try_func.py func_004DF0F8 --diff). Not part of the build. */
-/* Note: this draft reads the scratchpad through a hardcoded address cast, which landing forbids; a landable version needs another shape. */
-#include "common.h"
+/* Not matching yet: BYTES 34/448 (12 words differ) (tools/try_func.py func_004DF0F8 --diff). Not part of the build. */
+typedef struct {
+    u8 pad0[0x10];
+    u8 *base;
+    s16 count;
+    s16 texture;
+    s16 points;
+    s16 colors;
+    s16 faces;
+    s16 pad1E;
+} Strip;
+typedef struct {
+    s16 count;
+    u16 flags;
+    u8 pad4[0xC];
+    Strip strips[1];
+} Shell;
 
-void func_004DF848(void);
-s32 func_004DF8F0(s32, s32, s32, s32);
-s32 func_004DFAE8(s32, s32, s32, s32, s32);
-void func_004DFDD8(void *, s32, s32);
-void func_004FE4A0(void);
-void func_004FE4D8(void);
-extern s32 D_00171750[];
-extern s32 D_001717C0[];
+extern u32 *D_00221E20;
 extern s32 D_002209B8;
-extern s32 D_00221E20;
+extern u8 D_00171750[];
+extern u8 D_001717C0[];
+extern void func_004FE4A0(void);
+extern void func_004FE4D8(void);
+extern void func_004DFDD8(Strip *, s32, u8 *);
+extern void func_004DF848(void);
+extern s32 func_004DF8F0(u8 *, u8 *, s32);
+extern s32 func_004DFAE8(s32, u8 *, u8 *, u8 *, s32);
 
-void func_004DF0F8(s16 *arg0) {
-    u8 *flags;
-    u8 *ent;
+/* Draws a textured sky shell: culls its strips into the scratchpad, then sends every one that is left, and marks the frame when a shell with flag 2 drew anything. */
+void func_004DF0F8(Shell *shell) {
+    Strip *strips;
+    Strip *strip;
+    u8 *hidden;
+    s32 i;
     s32 alt;
     s32 drawn;
-    s32 prev;
-    s32 i;
-    s32 base;
-    s32 a;
-    s32 b;
+    s32 last;
 
-    if (arg0[0] == 0) {
-        return;
-    }
-    ent = (u8 *)arg0 + 0x10;
-    func_004FE4A0();
-    func_004DFDD8(ent, arg0[0], 0x70003F00);
-    func_004DF848();
-    flags = (u8 *)0x70003F00;
-    alt = (*(u16 *)((u8 *)arg0 + 2) >> 1) & 1;
-    *(s32 *)D_00221E20 = 0x30000007;
-    drawn = 0;
-    *(s32 *)(D_00221E20 + 8) = 0;
-    *(s32 *)(D_00221E20 + 0xC) = 0x50000007;
-    if (alt) {
-        *(s32 *)(D_00221E20 + 4) = (s32)D_001717C0;
-    } else {
-        *(s32 *)(D_00221E20 + 4) = (s32)D_00171750;
-    }
-    D_00221E20 += 0x10;
-    prev = -1;
-    for (i = 0; i < arg0[0]; i++) {
-        if (*flags == 0) {
-            base = *(s32 *)(ent + 0x10);
-            b = base + *(s16 *)(ent + 0x1A);
-            a = base + *(s16 *)(ent + 0x1C);
-            if (func_004DF8F0(base + *(s16 *)(ent + 0x18), 0x70000000, *(s16 *)(ent + 0x14), *(s16 *)(ent + 0x1A)) == 0) {
-                drawn = 1;
-                prev = func_004DFAE8(*(s16 *)(ent + 0x16), a, b, 0x70000000, prev);
+    if (*(s16 *)shell != 0) {
+        strips = shell->strips;
+        func_004FE4A0();
+        func_004DFDD8(strips, *(s16 *)shell, (u8 *)0x70003F00);
+        func_004DF848();
+        hidden = (u8 *)0x70003F00;
+        alt = (shell->flags >> 1) & 1;
+        D_00221E20[0] = 0x30000007;
+        drawn = 0;
+        D_00221E20[2] = 0;
+        D_00221E20[3] = 0x50000007;
+        if (alt) {
+            D_00221E20[1] = (u32)D_001717C0;
+        } else {
+            D_00221E20[1] = (u32)D_00171750;
+        }
+        last = -1;
+        D_00221E20 += 4;
+        for (i = 0, strip = strips; i < *(s16 *)shell; i++, strip++, hidden++) {
+            if (*hidden == 0) {
+                u8 *base = strip->base;
+                u8 *faces = base + strip->faces;
+                u8 *points = base + strip->points;
+                u8 *colors = base + strip->colors;
+                if (func_004DF8F0(points, (u8 *)0x70000000, strip->count) == 0) {
+                    drawn = 1;
+                    last = func_004DFAE8(strip->texture, faces, colors, (u8 *)0x70000000, last);
+                }
             }
         }
-        ent += 0x20;
-        flags++;
-    }
-    func_004FE4D8();
-    if (alt && drawn) {
-        D_002209B8 |= 4;
+        func_004FE4D8();
+        if (alt && drawn) {
+            D_002209B8 |= 4;
+        }
     }
 }

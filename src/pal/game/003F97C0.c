@@ -1,6 +1,6 @@
 /* cflags: @ee296 @eeas -O2 -G0 -fno-strict-aliasing */
 /* C adapted from OpenRAC/rac3-decomp func_L39_004B59D8 and func_L39_004B5BE8.
- * func_003F99D0 only matches when func_003F97C0 is compiled in the same file. */
+ * func_003F99D0__pal only matches when func_003F97C0__pal is compiled in the same file. */
 #include "common.h"
 
 extern u32 D_00356190[];
@@ -30,7 +30,7 @@ extern void func_003FA5F0(S *);
 
 u32 func_003F9748(u32 arg0);
 
-u32 func_003F97C0(u32 size)
+u32 func_003F97C0__pal(u32 size)
 {
     S *node;
     S *found;
@@ -108,7 +108,7 @@ static inline s32 grow(s32 shift)
     s32 i;
     s32 cnt;
 
-    page = func_003F97C0(D_0035618C);
+    page = func_003F97C0__pal(D_0035618C);
     if (page == 0) {
         return 0;
     }
@@ -150,7 +150,7 @@ static inline s32 grow(s32 shift)
     return 1;
 }
 
-void *func_003F99D0(u32 size)
+void *func_003F99D0__pal(u32 size)
 {
     P *p;
     u32 *w;

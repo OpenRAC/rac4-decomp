@@ -1,13 +1,13 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 
-extern s32 *func_003FEBB8(s32, s32);
+extern s32 *func_003FEBB8__pal(s32, s32);
 extern s32 func_004033D0(s32, s32);
 extern s32 func_003FE980__pal(s32, s32 *, s32);
 
 // Resizes the block held in *slot to size bytes and updates its bookkeeping record.
 s32 func_003FEB00(s32 owner, s32 *slot, s32 size) {
-    s32 *rec = func_003FEBB8(owner, *slot);
+    s32 *rec = func_003FEBB8__pal(owner, *slot);
     s32 block = func_004033D0(*slot, size);
 
     *slot = block;

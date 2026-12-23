@@ -792,4 +792,157 @@ static __inline__ f32 trunc_float_asm(f32 x) {
     return r;
 }
 
+/*
+ * dist2_asm(a, b): the voice codec's squared distance of two 2D points, through the FPU's
+ * accumulator. No compiler here emits mula.s or the three-operand madd.s. SCUS_974.65 has
+ * mula.s $f0, $f0 twice in all its code, both in these eight instructions with these registers:
+ * func_00149C70 and func_00149E60. Volatile, as retail keeps the block whole at the top of the
+ * loop and the stores to a point stay before it. rac3-decomp has the same helper.
+ */
+static __inline__ f32 dist2_asm(const f32 *a, const f32 *b) {
+    f32 d;
+    __asm__ __volatile__(
+        "lwc1 $f1, 0(%1)\n\t"
+        "lwc1 $f0, 0(%2)\n\t"
+        "lwc1 $f2, 4(%1)\n\t"
+        "sub.s $f0, $f1, $f0\n\t"
+        "lwc1 $f1, 4(%2)\n\t"
+        "mula.s $f0, $f0\n\t"
+        "sub.s $f0, $f2, $f1\n\t"
+        "madd.s %0, $f0, $f0"
+        : "=f"(d) : "r"(a), "r"(b) : "$f0", "$f1", "$f2");
+    return d;
+}
+
+/*
+ * vu0_word(f): a float's word through an mfc1 of its own.
+ * vu0_move_x(f): the quadword whose x lane is a float, `mfc1 r, f` and
+ * `qmtc2 r, vf` as two asms. Retail has over 500 direct mfc1 / qmtc2 pairs,
+ * often with other instructions between the two (the resize helper below:
+ * 688 sites with mfc1, lqc2, vmove, qmtc2 and 625 with mfc1, lqc2, qmtc2,
+ * vmove). SN cc1's own mfc1, which vu0_bits makes, has a latency of two
+ * cycles, so the scheduler puts it one slot late; an asm has a latency of
+ * one. Tested 2026-12-22 on func_L00_0061AE38: vu0_from_float, vu0_bits
+ * with qmtc2 and a plain float "r" operand leave 2 to 5 words different, a
+ * union goes through the stack (swc1, lqc2). One asm holding both
+ * instructions cannot give retail's split pairs.
+ * vu0_move_x: func_L00_0061AE38, and vu0_resize below. vu0_word:
+ * func_L00_0060EEB0.
+ */
+static __inline__ s32 vu0_word(f32 value) {
+    s32 bits;
+    __asm__("mfc1 %0, %1" : "=r"(bits) : "f"(value));
+    return bits;
+}
+
+static __inline__ vu0_q vu0_move_x(f32 value) {
+    vu0_q x;
+    s32 bits;
+    __asm__("mfc1 %0, %1" : "=r"(bits) : "f"(value));
+    __asm__("qmtc2 %1, %0" : "=j"(x) : "r"(bits));
+    return x;
+}
+
+/*
+ * vu0_float_x(f): the same quadword through a second general register,
+ * `mfc1 a, f; daddu b, a, $zero; qmtc2 b, vf`. Retail has the three
+ * adjacent 919 times. SN cc1 drops the copy: tested on
+ * func_L07_0053F810, vu0_from_float and vu0_scalar(vu0_bits(f)) leave 13
+ * words different, vu0_move_x and vu0_scalar(vu0_word(f)) are one word
+ * short and an unsigned word two words long. The operand is the float
+ * itself, so that the reload makes the mfc1: with vu0_bits(f), a union or
+ * an mfc1 asm, func_004236D0 keeps 4 words different (mfc1 in a0, not v1),
+ * with vu0_scale_f more than 8.
+ * func_L07_0053F810, func_004236D0.
+ */
+static __inline__ vu0_q vu0_float_x(f32 value) {
+    vu0_q x;
+    __asm__("move %0, %1" : "=r"(x) : "r"(value));
+    return x;
+}
+
+/*
+ * vu0_const_x(word): the quadword whose x lane is a constant float, from
+ * its IEEE word (`lui; ori` or `lui` into the register that qmtc2 reads).
+ * vu0_scalar(word) makes a 64-bit constant and widens it, so the register
+ * and the order differ (tested 2026-12-22: 2 words in func_L00_0060BE08, 3
+ * in func_L00_0060A498, 7 in func_L01_005C8910); a union spills to the
+ * stack and a cast load reads the constant pool. A macro, because the word
+ * must stay an immediate.
+ * func_L00_0060A498, func_L00_0060BE08, func_L00_00610708,
+ * func_L01_005C8910.
+ */
+#define vu0_const_x(word)                                 \
+    __extension__({                                       \
+        vu0_q x_;                                         \
+        __asm__("li %0, %1" : "=r"(x_) : "i"(word));      \
+        x_;                                               \
+    })
+
+/*
+ * vu0_load_x(field): the quadword whose x lane is a float in memory, `lw`
+ * straight into the register that qmtc2 reads. With vu0_scalar(field) the
+ * load is a 32-bit pseudo that is widened after it: tested 2026-12-22, 4
+ * words differ in func_L00_0060B208 (vf1 and vf2 change places) and 8 in
+ * func_L00_00616158. A macro, so that the operand is the field itself.
+ * func_L00_0060B208, func_L00_00616158.
+ */
+#define vu0_load_x(value)                                 \
+    __extension__({                                       \
+        vu0_q x_;                                         \
+        __asm__("lw %0, %1" : "=r"(x_) : "m"(value));     \
+        x_;                                               \
+    })
+
+/*
+ * vu0_w_bits(word): (0, 0, 0, W) from W's constant IEEE word, `lui r;
+ * (ori r;) dsll32 r2, r, 0` and the pcpyld of vu0_upper. vu0_w_const takes
+ * only a word whose low half is zero and shifts in one register; a plain
+ * (u64)word << 32 folds to a one-register DLI. Retail loads the word in
+ * one register and shifts it into another: 145 sites with lui 0x3F80, 79
+ * with li 0, more than 55 with lui and ori.
+ * func_00492248, func_L00_00614718, func_L01_005C3278, func_L41_00415C00.
+ */
+#define vu0_w_bits(word)                                  \
+    __extension__({                                       \
+        u64 zw_;                                          \
+        s32 bits_;                                        \
+        __asm__("li %1, %2\n\tdsll32 %0, %1, 0"           \
+                : "=r"(zw_), "=r"(bits_) : "i"(word));    \
+        vu0_upper(zw_);                                   \
+    })
+
+/*
+ * vu0_resize(v, length): v scaled to a length; a zero vector stays zero.
+ * The game's library helper, inlined in thousands of places (5,267
+ * functions of the image have its vrsqrt). saved[2] is the helper's own
+ * stack: retail reserves 0x20 bytes at every site, stores the squared
+ * length in the first quadword from the branch's delay slot and never
+ * touches the second. The second quadword here also carries the
+ * accumulator from vadday to vmaddz: GCC knows nothing of ACC, and
+ * without that operand it drops or moves the vadday.
+ * func_L00_0060D348, func_L00_006125F8, func_L00_006162D8.
+ */
+static __inline__ vu0_q vu0_resize(vu0_q v, f32 length) {
+    vu0_q out, r, product, weight, sum, scale;
+    vu0_q saved[2];
+    s32 bits;
+
+    weight = vu0_ones();
+    scale = vu0_move_x(length);
+    r = vu0_copy(v);
+    product = vu0_square(v);
+    __asm__("vadday.x ACC, %1, %1y" : "=m"(saved[1]) : "j"(product));
+    __asm__("vmaddz.x %0, %1, %2z" : "=j"(sum) : "j"(weight), "j"(product), "m"(saved[1]));
+    __asm__("vrsqrt Q, %1x, %2x\n\tqmfc2.ni %0, %2" : "=r"(bits) : "j"(scale), "j"(sum));
+    saved[0] = sum;
+    if (bits) {
+        __asm__("vwaitq");
+        __asm__("vmulq.xyz %0, %0, Q" : "=j"(out) : "0"(r));
+    } else {
+        __asm__("vsub.xyz %0, $vf0, $vf0" : "=j"(out) : "0"(v));
+    }
+    return out;
+}
+
 #endif /* VU0_H */

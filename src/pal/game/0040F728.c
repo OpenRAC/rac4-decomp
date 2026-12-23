@@ -9,8 +9,8 @@ extern void *func_004033B0(s32);
 extern void func_00403440(void *);
 extern s32 func_00410830__pal(void *, void *, void *);
 extern s32 func_00410AF8(void *, void *, void *, void *);
-extern s32 func_00413B10(void *);
-extern s32 func_00410CF8(void *, void *, void *, void *, void *);
+extern s32 func_00413B10__pal(void *);
+extern s32 func_00410CF8__pal(void *, void *, void *, void *, void *);
 extern s32 func_0040F930__pal(void *, s32, s32 *, s32, void *, void *, void *, void *, void *);
 
 s32 func_0040F728__pal(void *arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4, void *arg5, void *arg6, void *arg7, void *arg8) {
@@ -37,10 +37,10 @@ s32 func_0040F728__pal(void *arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4, void
         if (arg4 != 1) {
             ret = func_00410AF8(buf, arg5, arg6, &tmp);
             if (ret != 0) break;
-            ret = func_00413B10(arg8);
+            ret = func_00413B10__pal(arg8);
             if (ret != 0) break;
             for (i = 1; i < count && 2 * i + 1 <= arg4; i++) {
-                ret = func_00410CF8(&buf[i - 1], &tmp, arg5, arg6, &buf[i]);
+                ret = func_00410CF8__pal(&buf[i - 1], &tmp, arg5, arg6, &buf[i]);
                 if (ret != 0) break;
             }
             if (ret != 0) break;
