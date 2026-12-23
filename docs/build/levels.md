@@ -137,7 +137,10 @@ split()`, `code_size()`, `tools/overlay_remnants.py` there), ported from rac3-uy
 - **proven**: where C in `src/` builds to the disc's bytes (`config/<version>/map.tsv`), the
   function starts and ends where the C does;
 - **size**: without the zero words after it, but with its last jump's delay slot; an entry of
-  only zero words or `0xCDCDCDCD` fill is padding, not a function;
+  only zero words or `0xCDCDCDCD` fill is padding, not a function, and fill in front of a function
+  is no part of it;
+- **encrypted code** (the DNAS library's blocks, [`dnas.md`](dnas.md)) is read decrypted, and the
+  blocks' filler, records and text and the library's key tables as zeros: they are data;
 - **linker remnants**: an 8-aligned entry of words that are not jumps or branches, after finished
   code, that nothing branches to or points at. They count as functions (finished original bytes).
 

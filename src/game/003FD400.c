@@ -1,0 +1,23 @@
+/* cflags: @ee296 @eeas -O2 -G0 */
+/* Ported from rac3-decomp's func_L39_004F4DE0 (src/levels/39_multiplayer_menu/L39_004F4C98.c, GPL-3.0), the same code in both games. */
+#include "common.h"
+
+extern s32 func_003FE8B0(void *, void *, s32);
+extern s32 func_003FE6F0(void *, void *, void *);
+
+/* Creates an 8-byte parameter from a number that must be exactly 0x14 (20), otherwise 0x21D is returned.
+ * Parameters: key, ctx (pool context), value (pointer). Returns 0 or an error code. */
+s32 func_003FD400(void *key, void *ctx, s32 *value) {
+    s32 *buf;
+    s32 length = *value;
+    s32 err;
+    if (length != 0x14) {
+        return 0x21D;
+    }
+    err = func_003FE8B0(ctx, &buf, 8);
+    if (err != 0) {
+        return err;
+    }
+    *buf = length;
+    return func_003FE6F0(ctx, key, buf);
+}

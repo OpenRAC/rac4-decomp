@@ -104,6 +104,14 @@ src/game/003F6C80.c
 src/game/003F6D70.c
 src/game/003F9398.c
 src/game/003F97C0.c
+src/game/003FCEC0.c
+src/game/003FF8A0.c
+src/game/003FF8B8.c
+src/game/003FF918.c
+src/game/003FF980.c
+src/game/003FF9E0.c
+src/game/003FFA58.c
+src/game/003FFAC0.c
 src/game/00408678.c
 src/game/00408C10.c
 src/game/00408EF0.c

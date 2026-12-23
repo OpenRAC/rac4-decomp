@@ -6,7 +6,7 @@ typedef struct {
     u32 length;
 } PalOwnedRecordBuffer;
 
-s32 func_003FE278(PalOwnedRecordBuffer *buffer)
+s32 func_003FE278__pal(PalOwnedRecordBuffer *buffer)
 {
     if (buffer == NULL) {
         return 0;

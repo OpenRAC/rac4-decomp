@@ -5,7 +5,7 @@
 typedef struct S { void *pad0; u32 *iv; u32 *buf; u32 bs; } S;
 typedef struct S2 { void *pad0; void *pad4; void (*enc)(void *, u32 *, u32 *); void (*dec)(void *, u32 *, u32 *); } S2;
 
-s32 func_003FD940(S *ctx, S2 *ci, void *key, u8 *out, u32 *outlen, u8 *in, u32 inlen) {
+s32 func_003FD940__pal(S *ctx, S2 *ci, void *key, u8 *out, u32 *outlen, u8 *in, u32 inlen) {
     u32 bs = ctx->bs;
     u32 *buf = ctx->buf;
     u32 nw = bs / 4;

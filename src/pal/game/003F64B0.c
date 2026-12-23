@@ -6,7 +6,7 @@ typedef struct { u8 *p; s32 z0; s32 q; s32 *n; u8 *r; s32 z1; } Args;
 extern u8 D_003CA128[];
 extern K8 D_003CF358;
 u8 *func_003F6470(u8 *, u8 *);
-s32 func_003FCEC0(s32 *);
+s32 func_003FCEC0__pal(s32 *);
 s32 func_003FD478(s32 *);
 s32 func_003FD588(s32, s32 (*)(s32 *), Args *);
 s32 func_003FF2D0(s32, s32, void *, s32);
@@ -29,7 +29,7 @@ s32 func_003F64B0__pal(s32 a0, void *a1, u8 *a2, s32 a3, s32 *t0, s32 t1, s32 *t
         A.z0 = 0;
         A.r = func_003F6470(D_003CA128, k.b);
         A.z1 = 0;
-        r = func_003FD588(s, func_003FCEC0, &A);
+        r = func_003FD588(s, func_003FCEC0__pal, &A);
         if (r == 0) {
             r = func_003FF2D0(s, h, a1, 0);
         }

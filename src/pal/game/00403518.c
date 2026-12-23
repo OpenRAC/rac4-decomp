@@ -1,7 +1,7 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 
-s32 func_00403518(const s8 *left, const s8 *right)
+s32 func_00403518__pal(const s8 *left, const s8 *right)
 {
     while (*left != 0 && *left == *right) {
         ++left;

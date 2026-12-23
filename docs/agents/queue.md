@@ -52,7 +52,9 @@ Run everything from the repository root.
   it never sets, or branches outside itself, is a fragment: stop at once.
 - The one allowed asm for you: the helpers in `include/vu0.h`, by name,
   after `#include "vu0.h"` (see "Vector helpers" below). Never write
-  `__asm__` yourself: the landing gate refuses it. VU0 code (`lqc2`,
+  `__asm__` yourself: the landing gate refuses it. A function of the DNAS
+  library whose code is encrypted on the disc (`docs/build/dnas.md`) is written
+  with the macros of `include/dnas.h`, by name too. VU0 code (`lqc2`,
   `vadd`, ...) is a wall for you even though it is allowed in the project.
 - The build is fixed: no step may change what the compiler emitted, and
   flags apply only to whole files (GCC 2.95 has no per-function options).

@@ -4,7 +4,7 @@
 extern const MenuTransferTableEntry D_003CBD20;
 extern const MenuTransferTableEntry D_003CBDB0;
 extern u8 D_003CA128[];
-s32 func_003FF8A0(const MenuTransferDescriptor **);
+s32 func_003FF8A0__pal(const MenuTransferDescriptor **);
 
 static inline void copy8(u8 *dst, u8 *src)
 {
@@ -41,7 +41,7 @@ s32 func_003F6F00__pal(u8 *a, u8 *b, u8 *c, s32 d, Request **out)
     copy8(buf + 16, c);
     info[0] = d;
     info[1] = 8;
-    r = func_003F6A40(buf, tables.entries, func_003F6470(D_003CA128, key1), (s32)func_003F6470(D_003CA128, key2), info, func_003FF8A0, out);
+    r = func_003F6A40(buf, tables.entries, func_003F6470(D_003CA128, key1), (s32)func_003F6470(D_003CA128, key2), info, func_003FF8A0__pal, out);
     wipe(buf, 24);
     return r;
 }

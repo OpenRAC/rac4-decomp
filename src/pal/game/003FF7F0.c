@@ -8,7 +8,7 @@ extern s32 func_00408458(PalRecordObject *, const MenuTransferDescriptor *, cons
 s32 func_003FF7F0__pal(PalRecordObject *object, MenuTransferInit initialize, const void *argument)
 {
     const MenuTransferDescriptor *descriptor;
-    s32 status = func_003FF868(object);
+    s32 status = func_003FF868__pal(object);
 
     if (status != 0) {
         return status;

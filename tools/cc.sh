@@ -43,6 +43,16 @@ mkdir -p build/tmp
 export TMPDIR="$(cygpath -w "$PWD/build/tmp" 2>/dev/null || echo "$PWD/build/tmp")"
 # Include the output path so parallel candidate builds do not share temp files.
 tmp=build/tmp/$(echo "${out%.o}" | tr '/' '_')
+# Every profile ends here: an object with encrypted blocks of the DNAS library (include/dnas.h) is
+# kept only when each block is whole and has its line on both discs (docs/build/dnas.md).
+check_dnas() {
+    local status=$?
+    if [ "$status" -eq 0 ] && grep -q dnas_blk_ "$tmp.s" 2>/dev/null; then
+        "$PY" tools/dnas.py check "$out" || { status=1; rm -f "$out"; }
+    fi
+    exit "$status"
+}
+trap check_dnas EXIT
 
 # Keep argv as an array: remove only the marker token, retaining every other
 # flag exactly as supplied (including values containing spaces).

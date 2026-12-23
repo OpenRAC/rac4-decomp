@@ -43,7 +43,7 @@ typedef struct ChainContext {
 extern const char D_L00_004AFC88[];
 
 extern s32 func_L00_004F84C8(s32 lib, s32 func, s32 reason, s32 file, s32 line);
-extern void *func_L00_00508528(void *);
+extern void *func_L00_00508528__pal(void *);
 extern s32 func_L00_005081E0(CertStack *, s32);
 extern s32 func_L00_004FAFF0(s32 *handle, s32 value, s32 group, const char *file, s32 line);
 extern CertStack *func_L00_00508490(CertStack *);
@@ -91,7 +91,7 @@ s32 func_L00_0052E6A0(ChainContext *ctx, s32 arg)
         report = func_L00_0052E698;
     }
     if (ctx->chain == 0) {
-        if ((ctx->chain = func_L00_00508528(0)) == 0 || !func_L00_005081E0(ctx->chain, (s32)ctx->cert)) {
+        if ((ctx->chain = func_L00_00508528__pal(0)) == 0 || !func_L00_005081E0(ctx->chain, (s32)ctx->cert)) {
             func_L00_004F84C8(0xB, 0xEC, 0x21, 0, 0);
             goto end;
         }

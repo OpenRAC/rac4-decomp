@@ -114,7 +114,7 @@ def without_trailing_fill(want, size):
     return want
 
 
-def verdict(code, masks, start, want, show):
+def verdict(code, masks, start, want, show, name=None):
     import retail
     import try_func
     want = without_trailing_fill(want, len(code))
@@ -126,7 +126,8 @@ def verdict(code, masks, start, want, show):
     diff = sum(((a >> s) & 0xFF) != ((b >> s) & 0xFF) for a, b in zip(ours, theirs) for s in (0, 8, 16, 24))
     words = sum(1 for a, b in zip(ours, theirs) if a != b)
     if show:
-        print(try_func.diff_lines(code, want, masks, start))
+        print(try_func.listing(name, code, want, masks, start, levels.V) if name
+              else try_func.diff_lines(code, want, masks, start))
     return "BYTES %d/%d (%d words differ)" % (diff, len(want), words)
 
 
@@ -155,7 +156,7 @@ def check(name, cands, show):
             v = "COMPILE failed (see %s)" % os.path.relpath(work / "log.txt", ROOT)
             bad = True
         else:
-            v = verdict(*found, want, show)
+            v = verdict(*found, want, show, name)
             bad |= v != "MATCH"
         print("%s%s: %s" % (label, name, v))
     return 1 if bad else 0

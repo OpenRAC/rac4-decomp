@@ -14,7 +14,7 @@ typedef struct {
 } Ecb;
 
 /* Electronic codebook: each block of the input goes through the cipher on its own. */
-s32 func_003FDEF0(Ecb *ecb, Cipher *cipher, void *key, u8 *output, s32 *written, u8 *input, u32 length)
+s32 func_003FDEF0__pal(Ecb *ecb, Cipher *cipher, void *key, u8 *output, s32 *written, u8 *input, u32 length)
 {
     u32 size = ecb->size;
     u32 *block = ecb->block;

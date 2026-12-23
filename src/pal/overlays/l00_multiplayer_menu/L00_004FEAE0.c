@@ -16,7 +16,7 @@ typedef struct {
     MenuEntryArray *certificates;
 } MenuConnectionControl;
 
-extern MenuEntryArray *func_L00_00508528(s32 initialCount);
+extern MenuEntryArray *func_L00_00508528__pal(s32 initialCount);
 extern s32 func_L00_005086E0(MenuEntryArray *array, void *entry);
 extern void func_L00_004F7FC0(void *entry);
 extern void func_L00_00508810(MenuEntryArray *array, MenuEntryRelease release);
@@ -44,7 +44,7 @@ s32 func_L00_004FEAE0(MenuConnectionControl *connection, s32 command, s32 unused
         break;
     case 17:
         if (connection->certificates == NULL &&
-            (connection->certificates = func_L00_00508528(0)) == NULL) {
+            (connection->certificates = func_L00_00508528__pal(0)) == NULL) {
             return 0;
         }
         if (func_L00_005086E0(connection->certificates, entry) > 0) {

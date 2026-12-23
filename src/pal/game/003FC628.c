@@ -3,7 +3,7 @@
 
 s32 func_00406640(s32 a0, s32 a1, s32 a2);
 
-s32 func_003FC628(s32 p, s32 end, s32 base, s32 a3, s32 a4) {
+s32 func_003FC628__pal(s32 p, s32 end, s32 base, s32 a3, s32 a4) {
     for (; p < end; p += 4) {
         if (func_00406640(p - base, a3, a4) > 0) {
             s32 v = *(s32 *)p;

@@ -2,7 +2,7 @@
 
 extern char D_004A2FA8[];
 
-s32 func_003FF868(s32 arg0)
+s32 func_003FF868__pal(s32 arg0)
 {
     s32 result = 0;
 

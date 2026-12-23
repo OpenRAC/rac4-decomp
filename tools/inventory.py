@@ -21,6 +21,10 @@ Function starts (split()):
   - a frame opener right after a zero word (a function the alignment padding precedes);
   - a pointer in the program's data that points just after finished code; the lvl.* tables'.
 
+Read decrypted: the DNAS library's encrypted blocks (docs/build/dnas.md) as the instructions they
+hold, and their filler, records and data, and the library's key tables, as zeros. As stored, their
+words look like calls, returns and branches. A key table is data, so it is no function here.
+
 Joined (rac1-decomp's joined.tsv rule, from the bytes): a conditional branch never leaves its
 function, so a start that one crosses is not a start, unless a call or a dispatch table
 reaches it.
@@ -144,8 +148,10 @@ def branch_target(x, addr):
 
 class Section:
     def __init__(self, program, name, base, data, others=()):
+        import dnas_blocks
         self.program, self.name, self.base = program, name, base
-        self.w = words(data)
+        self.w = words(data)            # as stored
+        self.code = dnas_blocks.instructions(base, self.w)
         self.others = others            # every other loaded section's words (pointers in data)
         self.vtable = set()             # function pointers of the lvl.* dispatch tables
         self.entry = None               # the program's entry point, when it is in this section
@@ -154,7 +160,7 @@ class Section:
         """[(address, size, kind)] kind: "function" or "remnant"; padding left out. EXTRA:
         addresses that start a function whatever else holds. PROVEN: {start: end} of functions
         whose extent a byte-identical build of their C proves: no start inside one."""
-        w, base = self.w, self.base
+        w, base = self.code, self.base
         proven = proven or {}
         extra = set(extra) | set(proven) | ({self.entry} if self.entry else set())
         # a function pointer in the program's data (outside the dispatch tables) that points just
@@ -220,6 +226,8 @@ class Section:
             ws = w[a:a + n]
             if all(x in (0, FILL) for x in ws):
                 continue
+            while ws[0] == FILL:        # the assembler's fill before a function is no part of it
+                a, ws = a + 1, ws[1:]
             out.append([base + 4 * a, ws])
         result = []
         ends = set(proven.values())
@@ -266,7 +274,7 @@ class Section:
         branch before it to after it, or after it back to before it) is not a function start,
         unless a jal reaches it or a dispatch table points at it. Such a piece is an early
         return, a trap block or a loop after a return of the function before it."""
-        w, base = self.w, self.base
+        w, base = self.code, self.base
         n = len(w)
         jal = set()
         cover = [0] * (n + 2)
@@ -314,7 +322,7 @@ class Section:
         if k == 0:
             return True
         j = k - 1
-        while j >= 0 and self.w[j] in (0, FILL):
+        while j >= 0 and self.code[j] in (0, FILL):
             j -= 1
         # back over earlier remnants
         rem = [(a, a + n) for a, n, kind in before if kind == "remnant"]
@@ -324,12 +332,12 @@ class Section:
             if r is None:
                 break
             j = (r[0] - self.base) // 4 - 1
-            while j >= 0 and self.w[j] in (0, FILL):
+            while j >= 0 and self.code[j] in (0, FILL):
                 j -= 1
         if j < 1:
             return j < 0
         # a return or jump whose delay slot is the word after it, or was a nop (skipped above)
-        last, prev = self.w[j], self.w[j - 1]
+        last, prev = self.code[j], self.code[j - 1]
         return prev == JR_RA or prev >> 26 == 2 or last == JR_RA or last >> 26 == 2
 
 
@@ -462,7 +470,7 @@ def core_inventory():
         sections = program_sections(prog, levels.program_path(prog), names)
         calls = {branch_target(x, s.base + 4 * i) for s in sections
                  if prog == "main" and s.name == ".text"
-                 for i, x in enumerate(s.w) if x >> 26 == 3}
+                 for i, x in enumerate(s.code) if x >> 26 == 3}
         for s in sections:
             external = calls if s.name == "core.text" else ()
             for addr, size, kind in s.entries(proven=proven.get(s.name), external_calls=external):

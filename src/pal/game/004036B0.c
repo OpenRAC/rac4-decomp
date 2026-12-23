@@ -9,7 +9,7 @@ static inline u32 rotateLeft13(u32 value)
 }
 
 /* Transform each word whose byte offset is not excluded. */
-s32 func_004036B0(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
+s32 func_004036B0__pal(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
 {
     for (; address < end; address += 4) {
         if (func_00405CF8(address - base, count, excluded) > 0) {
@@ -45,7 +45,7 @@ s32 func_00403770(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
     return 0;
 }
 
-s32 func_00403870(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
+s32 func_00403870__pal(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
 {
     for (; address < end; address += 4) {
         if (func_00405CF8(address - base, count, excluded) > 0) {
@@ -67,7 +67,7 @@ s32 func_00403988(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
     return 0;
 }
 
-s32 func_00403A28(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
+s32 func_00403A28__pal(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
 {
     for (; address < end; address += 4) {
         if (func_00405CF8(address - base, count, excluded) > 0) {

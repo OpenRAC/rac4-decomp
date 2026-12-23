@@ -15,7 +15,7 @@ typedef struct {
 } Key;
 
 typedef s32 (*Setup)(Context *, const Key *, s32);
-extern s32 func_003FE4E8(Context *, u32 *, const u32 *);
+extern s32 func_003FE4E8__pal(Context *, u32 *, const u32 *);
 extern s32 func_004004D0(Context *, u32 *, const u32 *);
 extern s32 func_00400D40(Context *, const Key *, s32);
 extern s32 func_00400F78(Context *, const Key *, s32);
@@ -31,7 +31,7 @@ s32 func_003FE410(Context *ctx, const Key *key, const s32 *rounds)
 
     ctx->rounds = count;
     if (count == 20) {
-        ctx->encrypt = func_003FE4E8;
+        ctx->encrypt = func_003FE4E8__pal;
         ctx->decrypt = func_004004D0;
     } else {
         return 9;

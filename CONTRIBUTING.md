@@ -47,7 +47,10 @@ library code (`@ee29`, `@ee296` files) may instead be assembled with Sony's own
 assembler (`@eeas`, see that page), as retail's was. So:
 
 - never add a step that changes the compiler's output to make a function
-  match; a function that only matches that way is not matched;
+  match; a function that only matches that way is not matched. The one step of that kind is
+  Sony's own: its tool encrypted 183 blocks of the DNAS library in the compiled objects before they
+  were linked, and `tools/dnas.py` does the same
+  ([`docs/build/dnas.md`](docs/build/dnas.md)), only to blocks the C marks with `include/dnas.h`;
 - options apply to whole source files (a `/* cflags: ... */` first line), never
   to one function: GCC 2.95 takes them per translation unit;
 - if one function's nops differ from retail, refine the rule in
@@ -57,7 +60,7 @@ assembler (`@eeas`, see that page), as retail's was. So:
   global or an address, and no hardcoded addresses (a number cast to a
   pointer, hardware registers included). A function that only matches with
   one of them stays in `nonmatching/` ([`docs/agents/levers.md`](docs/agents/levers.md)).
-  Inline assembly is allowed in three cases only, following rac3-decomp:
+  Inline assembly is allowed in four cases only, following rac3-decomp:
   - **the vector-library helpers in [`include/vu0.h`](include/vu0.h)**
     (`qzero`, `qzero_f4`, `vec_x`, `vec_y`, `vec_z`, `pextlw_asm`,
     `pcpyld_asm`, `plzcw_asm`, `abs_asm`, `dist2_asm`, `vu0_word`,
@@ -79,7 +82,17 @@ assembler (`@eeas`, see that page), as retail's was. So:
     original is written with `ASM_FUNC` ([`include/asm_func.h`](include/asm_func.h)),
     its instructions as retail has them. Only with retail evidence that it
     was not compiled (instructions SN GCC never emits, no compiler prologue,
-    a hand-written twin in rac3-decomp) and a note saying so above it.
+    a hand-written twin in rac3-decomp) and a note saying so above it;
+  - **the DNAS library's stubs in [`include/dnas.h`](include/dnas.h)**: `DNAS_BEGIN`, `DNAS_END` and
+    `DNAS_END_ONCE` around the blocks of Sony's DNAS client library that the discs store
+    encrypted ([`docs/build/dnas.md`](docs/build/dnas.md)). The stub's test, loads and call are C; only its two
+    address loads and the `b`, filler words and record between the stub and the block are asm. Use
+    them only where the disc has the stub, with the function's own name and the block's number.
+    `DNAS_STRING("text")` and `DNAS_BYTES(var, bytes...)` are the text and the binary tables stored
+    inside such a block: only between a block's `DNAS_BEGIN` and its end, only where the
+    decrypted block has that sequence, with one string literal (no `%`) or with byte constants.
+    The macros are written in that one header and never copied into a source file, and the random words
+    of a block are never written in C: the build takes them from the disc's table.
 
   `do { ... } while (0)` around statements is allowed, as in rac3-decomp: it
   is plain C, and it raises the reference weight of the values used inside it
@@ -129,7 +142,10 @@ to check a match against. Every name in `src/` is your own work
   `Co-Authored-By:` for anyone (or any tool) who helped, and nothing else
   tool-specific: no session links.
 - Never commit retail data: `asm/`, `assets/`, `baserom/`, `build/`, `venv/`,
-  `toolchain/` and `private/` are ignored by git.
+  `toolchain/` and `private/` are ignored by git. There is one exception: the two tables
+  `config/us/dnas_blocks.tsv` and `config/pal/dnas_blocks.tsv`, fifteen words per encrypted DNAS block
+  that Sony's tool drew at random and no source can produce
+  ([`docs/build/dnas.md`](docs/build/dnas.md)). Never a block's decrypted or encrypted code, nor a key table.
 - CI (Crow, `.crow/`) runs `tools/check_repository.py` and checks both reports (`progress/report.json` for SCUS_974.65,
   `progress/pal/report.json` for SCES_532.85) and puts them on the `progress` branch for
   [ByteMatch](https://bytematch.dev/OpenRAC/rac4-decomp).

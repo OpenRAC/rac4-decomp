@@ -13,7 +13,7 @@ extern void *func_L00_004FB1D8(s32 size);
 extern void func_L00_004FB228(void *memory);
 
 /* Allocate an empty list with room for 40 entries. */
-EntryList *func_L00_00508528(s32 arg0) {
+EntryList *func_L00_00508528__pal(s32 arg0) {
     EntryList *list = func_L00_004FB1D8(sizeof(EntryList));
     s32 i;
 

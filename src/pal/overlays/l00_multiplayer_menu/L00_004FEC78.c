@@ -46,7 +46,7 @@ extern s32 func_L00_00507D70(s32 *);
 extern s32 func_L00_005263A8(s32 *);
 extern s32 func_L00_005190D8(s32 *);
 extern s32 func_L00_004FE6F0(s32 *, s32);
-extern MenuEntryArray *func_L00_00508528(s32);
+extern MenuEntryArray *func_L00_00508528__pal(s32);
 
 s64 func_L00_004FECF0(PalMenuCertificateContext *context, s32 command, s64 value, void *argument)
 {
@@ -128,7 +128,7 @@ s64 func_L00_004FECF0(PalMenuCertificateContext *context, s32 command, s64 value
         break;
     case 12:
         if (context->extraCertificates == NULL) {
-            context->extraCertificates = func_L00_00508528(0);
+            context->extraCertificates = func_L00_00508528__pal(0);
             if (context->extraCertificates == NULL) {
                 return 0;
             }

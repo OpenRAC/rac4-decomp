@@ -16,7 +16,7 @@ typedef struct {
 extern void *func_004033B0(u32 length);
 extern void func_00403330(void *destination, const void *source, u32 length);
 
-s32 func_003FD670(PalRecordBuffers *buffers, s32 option, const PalRecordBytes *bytes)
+s32 func_003FD670__pal(PalRecordBuffers *buffers, s32 option, const PalRecordBytes *bytes)
 {
     u32 length = bytes->length;
 

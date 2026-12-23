@@ -2,7 +2,7 @@
 #include "common.h"
 
 /* Report the size of this kind of record. */
-s32 func_003FDDE8(void *object, s32 *size)
+s32 func_003FDDE8__pal(void *object, s32 *size)
 {
     *size = 8;
     return 0;

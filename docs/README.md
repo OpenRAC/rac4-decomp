@@ -9,6 +9,7 @@ Every doc of this repository, by folder. New here? Follow the README's
 |---|---|
 | [toolchain.md](build/toolchain.md) | Compiler, flags, assembler passes, libraries and the container |
 | [levels.md](build/levels.md) | Both discs' programs, their build, and how the functions are counted |
+| [dnas.md](build/dnas.md) | The DNAS library's encrypted blocks: the tables of random words, the build step, matching such a function |
 | [overlays.md](build/overlays.md) | The 47 US level overlays the existing C was matched against |
 | [packed-executable.md](build/packed-executable.md) | How the retail executable is packed and taken apart |
 | [progress.md](build/progress.md) | Progress badges by part of the game and by level |

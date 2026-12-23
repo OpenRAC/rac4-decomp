@@ -66,7 +66,8 @@ contributor and every agent follows these rules:
 
 `python3 tools/check_repository.py` must pass before every push; CI runs it on each pull request.
 It needs no disc. It rejects retail data, stray files, register pins, empty asm barriers, map rows
-without a source, and US files that copy their PAL twin's data addresses.
+without a source, DNAS macros used outside their rules, and US files that copy their PAL twin's data
+addresses.
 
 - **Counts never go up.** `config/ratchets.json` holds the old rule breaks that are left. Fix the
   new one instead of raising a count. When a count drops, run the tool with `--update`.
@@ -88,8 +89,23 @@ without a source, and US files that copy their PAL twin's data addresses.
 - Follow the sourcing and build-fidelity rules in `CONTRIBUTING.md`. Never use
   Sony SDK source, samples or headers, or leaked material. Do not change the
   compiler output with per-function tricks.
-- Do not commit game data, disassembly, build output or proprietary tools.
-  Follow the report-generation procedure in `docs/contributing/workflow.md`.
+- Do not commit game data, disassembly, build output or proprietary tools. The one
+  exception is the random words of the encrypted DNAS blocks (below). Follow the
+  report-generation procedure in `docs/contributing/workflow.md`.
+
+### The DNAS library
+
+127 functions of Sony's DNAS client library hold code that the discs store encrypted. They are matched as
+C, with the macros of `include/dnas.h` around each block (`docs/build/dnas.md`):
+
+- read such a function with `tools/dnas_blocks.py --show FUNC`, which decrypts its blocks; in `asm/` they
+  decode as nonsense;
+- `DNAS_BEGIN`, `DNAS_END` and `DNAS_END_ONCE` are allowed only around those blocks, `DNAS_STRING` and
+  `DNAS_BYTES` only inside one, and nothing of the header is copied into a source file. This is the
+  fourth and last kind of inline assembly allowed (`CONTRIBUTING.md`, "Build fidelity");
+- `config/us/dnas_blocks.tsv` and `config/pal/dnas_blocks.tsv` hold the random words of the blocks. They are the
+  only retail data in this repository. Never commit a block's decrypted or encrypted code, or a key
+  table.
 
 For wave workers, the packet protocol in `docs/agents/queue.md` is the complete
 function-level instruction set. Do not work on a function outside the assigned

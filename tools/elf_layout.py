@@ -3,9 +3,15 @@
 Function offsets are relative to their owning section. Distinct executable
 sections can each contain a function at offset zero; neither code nor
 relocations may be borrowed from another section with the same offset.
+
+The DNAS library's encrypted blocks are read as one disc has them: an object keeps them as the
+compiler made them, because it is compared with both discs, and functions() takes the build step
+of tools/dnas.py with the random words of the disc the code is compared with.
 """
 from dataclasses import dataclass
 from typing import Any
+
+import dnas
 
 
 @dataclass(frozen=True)
@@ -82,12 +88,13 @@ def function_layout(elf, symbol) -> FunctionLayout | None:
     return _function_layout(elf, symbol, {})
 
 
-def functions(elf):
-    """Yield all defined functions, sharing each owning section's byte read."""
+def functions(elf, version=None):
+    """Yield all defined functions, sharing each owning section's byte read. Their encrypted
+    blocks are those of the disc VERSION (us or pal; default: the selected one, tools/levels.py)."""
     symbols = elf.get_section_by_name(".symtab")
     if symbols is None:
         return
-    data_cache = {}
+    data_cache = dnas.protected(elf, version)
     for symbol in symbols.iter_symbols():
         function = _function_layout(elf, symbol, data_cache)
         if function is not None:

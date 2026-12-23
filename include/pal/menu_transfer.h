@@ -34,7 +34,7 @@ s32 func_003FF4F8(Request *request, PalRecordObject *other, const void *descript
 s32 func_003FF720(PalRecordObject **object);
 void func_003FF788(PalRecordObject **object);
 s32 func_003FF7F0__pal(PalRecordObject *object, MenuTransferInit initialize, const void *argument);
-s32 func_003FF868(PalRecordObject *object);
+s32 func_003FF868__pal(PalRecordObject *object);
 s32 func_00408998(void *object, void *kind, s32 a, s32 b, const MenuTransferTableEntry *const *list);
 
 s32 func_003F7090__pal(Request *request, void *buffer, u32 position, u32 count);

@@ -164,7 +164,7 @@ def padded_copies(sec, data, entries, extra, proven, resident):
         return entries
     # Never choose between duplicate occurrences, or split off a called entry.
     used = {key(data[a - sec.base:a - sec.base + n], a) for a, n, _ in entries}
-    targets = {inv.branch_target(w, sec.base + 4 * i) for i, w in enumerate(sec.w)}
+    targets = {inv.branch_target(w, sec.base + 4 * i) for i, w in enumerate(sec.code)}
     cuts = set()
     for k, locations in possible.items():
         if k not in used and len(locations) == 1:
@@ -178,18 +178,19 @@ def skipped_call_targets(sec, entries):
     """Targets reached only by apparent calls in words skipped by a forward b.
 
     Stop at any possible entry into the skipped words. A real call or branch
-    to the same target anywhere else takes precedence.
+    to the same target anywhere else takes precedence. The DNAS library's blocks are read
+    decrypted (tools/inventory.py).
     """
-    lo, hi = sec.base, sec.base + 4 * len(sec.w)
+    lo, hi = sec.base, sec.base + 4 * len(sec.code)
     starts = {a for a, _, _ in entries} | sec.vtable
     starts.update(x for words in sec.others for x in words if lo <= x < hi)
-    starts.update(x for x in sec.w if lo <= x < hi)
-    targets = {lo + 4 * i: t for i, w in enumerate(sec.w)
+    starts.update(x for x in sec.code if lo <= x < hi)
+    targets = {lo + 4 * i: t for i, w in enumerate(sec.code)
                if (t := inv.branch_target(w, lo + 4 * i)) is not None}
     starts.update(targets.values())
     skipped, live = set(), set()
     after_slot = until = lo
-    for i, w in enumerate(sec.w):
+    for i, w in enumerate(sec.code):
         pc = lo + 4 * i
         if pc in starts:
             until = pc
@@ -200,7 +201,7 @@ def skipped_call_targets(sec, entries):
         else:
             live.add(targets[pc])
         if (pc >= until and w >> 16 == 0x1000 and pc + 8 < targets[pc] < hi
-                and (not i or not inv.has_delay_slot(sec.w[i - 1])) and pc + 4 not in starts):
+                and (not i or not inv.has_delay_slot(sec.code[i - 1])) and pc + 4 not in starts):
             after_slot, until = pc + 8, targets[pc]
     return skipped - live
 

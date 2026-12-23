@@ -6,7 +6,7 @@ extern s32 func_00408490(s32, Type1 **, const char *);
 extern char D_003CCEE0[];
 
 /* Reads an 8-byte record and checks its size. */
-s32 func_003FF9E0(s32 *arg0, s32 arg1) {
+s32 func_003FF9E0__pal(s32 *arg0, s32 arg1) {
     Type1 *record;
     s32 result = func_00408490(arg1, &record, D_003CCEE0);
     if (result != 0) {

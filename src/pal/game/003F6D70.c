@@ -7,7 +7,7 @@ extern S12 D_003CF428;
 extern u8 D_003CF438[];
 extern u8 D_003CF440[];
 extern s32 D_003CA128[];
-extern s32 func_003FF8A0(void **);
+extern s32 func_003FF8A0__pal(void **);
 extern s32 func_003F6A40(s32, void *, s32, s32, s32 *, void *, s32 *);
 
 static __inline__ void copy(u8 *dst, u8 *src, s32 n) {
@@ -47,7 +47,7 @@ s32 func_003F6D70__pal(u8 *arg0, u8 *arg1, u8 *arg2, s32 *arg3) {
     n = 8;
     r1 = (s32)func_003F6470((u8 *)D_003CA128, b);
     r2 = (s32)func_003F6470((u8 *)D_003CA128, c);
-    ret = func_003F6A40((s32)buf, &a, r1, r2, &n, func_003FF8A0, arg3);
+    ret = func_003F6A40((s32)buf, &a, r1, r2, &n, func_003FF8A0__pal, arg3);
     clear(buf, 24);
     return ret;
 }

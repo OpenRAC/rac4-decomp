@@ -43,6 +43,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import dnas  # noqa: E402
 import layout  # noqa: E402
 import retail  # noqa: E402
 import elf_layout  # noqa: E402
@@ -144,8 +145,20 @@ def compare(name: str, found: tuple, show: bool) -> str:
                    for a, b in zip(ours, theirs) for s in (0, 8, 16, 24))
         verdict = "EXACT" if diff == 0 else f"BYTES {diff}/{len(want)}"
     if show and not verdict.startswith("EXACT"):
-        print(diff_lines(code, want, masks, start))
+        print(listing(name, code, want, masks, start, "us"))
     return verdict
+
+
+def listing(name: str, code: bytes, want: bytes, masks: dict, start: int, version: str) -> str:
+    """What --diff prints. The DNAS library's encrypted blocks (docs/build/dnas.md) are decrypted
+    on both sides, and blocks that are not where the disc VERSION has them are named first."""
+    relocated = {(offset - start) // 4 for offset in masks if start <= offset < start + len(code)}
+    notes = ["    note: " + n for n in dnas.layout_notes(name, code, version)]
+    code, plain = dnas.readable(code, relocated), dnas.readable(want, relocated)
+    if plain != want:       # the disc's own list of relocated words, right for any size of ours
+        import dnas_blocks
+        plain = dnas_blocks.plain_bytes(name, version)[:len(want)]
+    return "\n".join(notes + [diff_lines(code, plain, masks, start)])
 
 
 def diff_lines(code: bytes, want: bytes, masks: dict, start: int, limit: int = 60) -> str:

@@ -11,7 +11,7 @@ typedef struct {
 extern void func_00403330(s32 destination, s32 source, s32 size);
 
 /* Copies the data described by an entry and returns status zero. */
-s32 func_003FDB60(const CopyRecord *record)
+s32 func_003FDB60__pal(const CopyRecord *record)
 {
     func_00403330(record->destination, record->source, record->size);
     return 0;

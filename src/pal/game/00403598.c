@@ -2,7 +2,7 @@
 #include "common.h"
 
 /* Copy bytes forward and return the initial destination. */
-u8 *func_00403598(u8 *destination, const u8 *source, u32 count)
+u8 *func_00403598__pal(u8 *destination, const u8 *source, u32 count)
 {
     u8 *result = destination;
     u32 remaining = count - 1;

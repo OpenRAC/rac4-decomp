@@ -9,7 +9,7 @@ typedef struct BufferRecord {
 extern s32 func_004033B0(s32 size);
 
 /* Allocate and record a byte-counted buffer. */
-s32 func_003FDEA0(BufferRecord *record, s32 unused, const u8 *input)
+s32 func_003FDEA0__pal(BufferRecord *record, s32 unused, const u8 *input)
 {
     u8 size = *input;
     s32 buffer = func_004033B0(size);

@@ -5,7 +5,7 @@
 extern s32 func_00403498(const char *, const char *);
 typedef struct E { char *name; } E;
 
-s32 func_003FFB80(E **out, E **list, const u8 *name) {
+s32 func_003FFB80__pal(E **out, E **list, const u8 *name) {
     char buf[48];
     s32 i;
 

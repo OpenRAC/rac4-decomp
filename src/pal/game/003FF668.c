@@ -4,7 +4,7 @@
 
 typedef struct S { u8 pad[0x30]; s32 *a; struct S *b; } S;
 s32 func_003FD5F8(S *);
-s32 func_003FD630(void *);
+s32 func_003FD630__pal(void *);
 s32 func_00407A68__pal(void *, void *, void *, void *, void *, void *);
 
 s32 func_003FF668__pal(void *a0, void *a1, void *a2, void *a3, void *a4, void *a5) {
@@ -14,7 +14,7 @@ s32 func_003FF668__pal(void *a0, void *a1, void *a2, void *a3, void *a4, void *a
     if (r != 0) {
         return r;
     }
-    r = func_003FD630(a4);
+    r = func_003FD630__pal(a4);
     if (r != 0) {
         return r;
     }

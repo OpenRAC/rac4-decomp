@@ -2,7 +2,7 @@
 /* RAC3 reference: OpenRAC/rac3-decomp func_L39_004F77B0. */
 #include "common.h"
 
-s32 func_004035D0(const u8 *left, const u8 *right, u32 count)
+s32 func_004035D0__pal(const u8 *left, const u8 *right, u32 count)
 {
     while (count-- != 0) {
         if (*left != *right) {

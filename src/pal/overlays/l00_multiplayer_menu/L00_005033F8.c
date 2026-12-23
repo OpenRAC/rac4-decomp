@@ -23,7 +23,7 @@ typedef struct {
 
 extern s64 func_L00_00527340(PalMenuConnection *, s32, s32, s32, u64, s32 *);
 extern s32 func_L00_004F84C8(s32, s32, s32, s32, s32);
-extern MenuEntryArray *func_L00_00508528(s32);
+extern MenuEntryArray *func_L00_00508528__pal(s32);
 extern void *func_L00_004F7A78(void *, u8 **, u64);
 extern s32 func_L00_004FF3D8(PalMenuConnection *, MenuEntryArray *);
 extern s32 func_L00_00527B40(s64);
@@ -67,7 +67,7 @@ s32 func_L00_005033F8(PalMenuConnection *s)
         goto alert;
     }
     p = s->pendingBuffer->data;
-    entries = func_L00_00508528(0);
+    entries = func_L00_00508528__pal(0);
     if (!entries) {
         func_L00_004F84C8(20, 144, 0x21, 0, 0);
         goto cleanup;

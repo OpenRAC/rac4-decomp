@@ -22,7 +22,7 @@ s32 func_L00_00518810(MenuCallbackContext *context, s32 first, s32 second, s32 s
     return func_L00_0051EC00(context->dispatch, selector, out, 0xFFFFFFFFU, first, second, 0);
 }
 
-s32 func_L00_00518930(MenuCallbackContext *context, s32 first, s32 second, s32 selector, s32 *out)
+s32 func_L00_00518930__pal(MenuCallbackContext *context, s32 first, s32 second, s32 selector, s32 *out)
 {
     return func_L00_0051F1F0(context->dispatch, selector, out, 0xFFFFFFFFU, first, second, 0);
 }

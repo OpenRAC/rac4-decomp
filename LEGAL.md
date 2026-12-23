@@ -19,6 +19,9 @@ that, when compiled, reassembles to the original retail executable.
 - Build scripts and config that describe how to rebuild the original layout
   from a baserom the user supplies.
 - Names, addresses, sizes and percentages (`progress/report.json`).
+- Two tables of random words (`config/us/dnas_blocks.tsv`, `config/pal/dnas_blocks.tsv`): the
+  fifteen numbers per encrypted block of the DNAS library that no source can produce
+  (`docs/build/dnas.md`). No code of a block is in them, decrypted or encrypted.
 
 ## Contributors must supply themselves
 

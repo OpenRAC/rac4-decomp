@@ -17,9 +17,10 @@ yours here. The compiler and its flags are in [`toolchain.md`](../build/toolchai
   that rename a global or an address, and hardcoded addresses
   (`*(u32 *)0x1000F520`, `((void (*)(void))0x00123450)()`). A function that
   only matches with one of them is not matched: it stays in `nonmatching/`
-  ([`nonmatching.md`](../contributing/nonmatching.md)). The two exceptions,
-  as in rac3-decomp, are the helpers in `include/vu0.h` and VU0 code
-  ([CONTRIBUTING.md](../../CONTRIBUTING.md#build-fidelity), and below).
+  ([`nonmatching.md`](../contributing/nonmatching.md)). The exceptions, as in
+  rac3-decomp, are the helpers in `include/vu0.h`, VU0 code and the DNAS
+  library's stubs in `include/dnas.h` ([`dnas.md`](../build/dnas.md);
+  [CONTRIBUTING.md](../../CONTRIBUTING.md#build-fidelity), and below).
 - **Globals read with `lui`/`lw`** (not through `$gp`): declare them without a
   size so the compiler keeps them out of small data, and index them where
   they are used:

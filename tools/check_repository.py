@@ -10,6 +10,10 @@ Errors, always:
 - a file at the top level, or of a type in src/, include/ or nonmatching/, that does not belong there;
 - a register pin or an empty asm barrier in src/ or include/ (CONTRIBUTING.md, "Build fidelity");
 - a map row whose source file does not exist;
+- the DNAS library's macros (include/dnas.h, docs/build/dnas.md) anywhere but around that library's
+  encrypted blocks: each DNAS_BEGIN with its DNAS_END, named after a function of the same file, the
+  blocks numbered as the version's table config/<version>/dnas_blocks.tsv has them, DNAS_STRING and
+  DNAS_BYTES only inside a block, and nothing of the header copied into another file;
 - a US file that names exactly the data addresses of its PAL twin. Most data moved between the
   versions and the byte check masks addresses, so this is how a PAL copy passes as a US match.
   Where tools/audit_relocs.py proves that the addresses are right on the US disc, list the file in
@@ -57,6 +61,13 @@ COUNTED = {
     "address_aliases": re.compile(r"^[ \t]*#[ \t]*define[ \t]+(?:D|func)_(?:L\d\d_)?[0-9A-F]{6,8}", re.M),
     "hardcoded_addresses": re.compile(r"\*\s*\)\s*\(?\s*0x[0-9A-Fa-f]{5,8}\b"),
 }
+DNAS_HEADER = "include/dnas.h"
+DNAS_TABLES = {"us": "config/us/dnas_blocks.tsv", "pal": "config/pal/dnas_blocks.tsv"}
+DNAS_USE = re.compile(r"\bDNAS_(BEGIN|END_ONCE|END|STRING|BYTES)\b\s*(\((?:[^()\"]|\"(?:\\.|[^\"\\])*\")*\))?")
+DNAS_COPY = re.compile(r"#\s*define\s+DNAS_|\bdnas_(?:rec2?|blk|end|aft)_")
+DNAS_TEXT = re.compile(r'\(\s*"((?:\\.|[^"\\])*)"\s*\)')
+DNAS_DATA = re.compile(r"\(\s*[A-Za-z_]\w*((?:\s*,\s*(?:0[xX][0-9A-Fa-f]{1,2}|\d{1,3}))+)\s*\)")
+COMMENT_OR_TEXT = re.compile(COMMENT.pattern + r'|"(?:\\.|[^"\\\n])*"', re.S)
 PRIVATE_PATH = re.compile(r"\b[A-Za-z]:[\\/]+Users[\\/]+\w+|/home/\w+/|/Users/\w+/")
 
 
@@ -131,13 +142,63 @@ def unlisted(rows, listed):
                    if listed.get((program, address)) != size})
 
 
+def dnas_table(text):
+    """{function: number of blocks} of a dnas_blocks.tsv."""
+    return Counter(line.split("\t")[0] for line in text.splitlines() if line and not line.startswith("#"))
+
+
+def dnas_problems(rel, text, blocks):
+    """What is wrong with the DNAS macros of one source file (AGENTS.md, "The DNAS library").
+    `blocks`: dnas_table() of the disc the file's names are of."""
+    text = COMMENT_OR_TEXT.sub(lambda m: m[0] if m[0][0] == '"' else " ", text)
+    out, seen, inside = [], {}, None
+    if DNAS_COPY.search(text):
+        out.append(f"the macros of {DNAS_HEADER} are written only there")
+    for use in DNAS_USE.finditer(text):
+        kind, args = use[1], use[2] or ""
+        if kind in ("STRING", "BYTES"):
+            if inside is None:
+                out.append(f"DNAS_{kind} outside a block")
+            literal, data = DNAS_TEXT.fullmatch(args), DNAS_DATA.fullmatch(args)
+            if kind == "STRING" and (not literal or "%" in literal[1]):
+                out.append("DNAS_STRING takes one string literal without a %")
+            if kind == "BYTES" and (not data or any(int(v, 0) > 0xFF for v in data[1].split(",")[1:])):
+                out.append("DNAS_BYTES takes a variable and byte constants (0 to 0xFF)")
+            continue
+        block = [a.strip() for a in args.strip("()").split(",")]
+        if len(block) != (2 if kind == "END_ONCE" else 3) or not block[1].isdigit():
+            driver = "" if kind == "END_ONCE" else ", the driver"
+            out.append(f"DNAS_{kind} takes the function, the block's number{driver}")
+            inside = None
+            continue
+        if kind == "BEGIN":
+            if inside:
+                out.append(f"block {inside[1]} of {inside[0]} has no DNAS_END")
+            inside = block
+            seen.setdefault(block[0], []).append(int(block[1]))
+        elif inside is None or block != inside[:len(block)]:
+            out.append(f"DNAS_{kind}({', '.join(block)}) does not end the block before it")
+            inside = None
+        else:
+            inside = None
+    if inside:
+        out.append(f"block {inside[1]} of {inside[0]} has no DNAS_END")
+    for function, numbers in seen.items():
+        if not re.search(rf"\b{function}\s*\([^;{{}}]*\)\s*\{{", text):
+            out.append(f"DNAS_BEGIN names {function}, which the file does not define")
+        n = blocks.get(function.removesuffix("__pal"), 0)
+        if sorted(numbers) != list(range(n)):
+            out.append(f"{function} has the blocks {sorted(numbers)}, and the disc has {n} (dnas_blocks.tsv)")
+    return [f"{rel}: {why}" for why in out]
+
+
 def reviewed(text):
     return {line.split("#")[0].strip() for line in text.splitlines()} - {""}
 
 
 def check(root):
     """(errors, counts) of the checkout at root."""
-    errors, counts, code, texts = [], Counter(dict.fromkeys(COUNTED, 0)), {}, {}
+    errors, counts, code, texts, dnas = [], Counter(dict.fromkeys(COUNTED, 0)), {}, {}, {}
     files = tracked(root)
     counts["private_paths"] = 0
     for rel in files:
@@ -151,9 +212,15 @@ def check(root):
         counts["private_paths"] += len(PRIVATE_PATH.findall(text))
         if rel.startswith(("src/", "include/")):
             code[rel] = COMMENT.sub(" ", text)
+            if ("DNAS_" in text or "dnas_" in text) and rel != DNAS_HEADER:
+                dnas[rel] = text
             errors += [f"{rel}: {name}" for name, rx in STEERING.items() if rx.search(code[rel])]
             for name, rx in COUNTED.items():
                 counts[name] += len(rx.findall(code[rel]))
+
+    blocks = {version: dnas_table(texts.get(table, "")) for version, table in DNAS_TABLES.items()}
+    for rel, text in dnas.items():
+        errors += dnas_problems(rel, text, blocks["pal" if rel.startswith("src/pal/") else "us"])
 
     present, maps, stale = set(files), {}, {}
     for version in ("us", "pal"):

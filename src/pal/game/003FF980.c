@@ -7,7 +7,7 @@ extern void func_003FE6F0(s32, const char *, s32);
 extern char D_003CCED0[];
 
 /* Checks and stores an 8-byte record. */
-void func_003FF980(s32 arg0, s32 arg1) {
+void func_003FF980__pal(s32 arg0, s32 arg1) {
     s32 slot;
     if (func_003FE928(arg0, &slot, arg1, 8) == 0 &&
         func_00408528(arg0, slot, 8) == 0) {

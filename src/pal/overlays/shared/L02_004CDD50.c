@@ -32,7 +32,7 @@ extern u8 *D_002228AC;
 void *D_00222290 = 0;
 
 s32 func_L02_004CF0E8(Obj *o);
-void func_L00_006F9238(Obj *o);
+void func_L00_006D7268(Obj *o);
 void func_00474368(Obj *, s32, s32);
 
 void func_L02_004CDD50(Obj *arg0) {
@@ -68,6 +68,6 @@ void func_L02_004CDD50(Obj *arg0) {
         }
     }
     s->f89 = 0;
-    func_L00_006F9238(arg0);
+    func_L00_006D7268(arg0);
     func_00474368(arg0, 1, -1);
 }

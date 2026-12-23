@@ -13,7 +13,7 @@ typedef struct {
     u32 size;
 } Ecb;
 
-s32 func_003FE098(Ecb *ecb, Cipher *cipher, void *key, u8 *output, s32 *written, u8 *input, u32 length)
+s32 func_003FE098__pal(Ecb *ecb, Cipher *cipher, void *key, u8 *output, s32 *written, u8 *input, u32 length)
 {
     u32 size = ecb->size;
     u32 *block = ecb->block;

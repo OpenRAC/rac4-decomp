@@ -3,7 +3,7 @@
 #include "menu_entry_array.h"
 
 extern void func_L00_004F89C8(s32, s32, s32, const char *, s32);
-extern MenuEntryArray *func_L00_00508528(s32);
+extern MenuEntryArray *func_L00_00508528__pal(s32);
 extern void func_L00_00508240(void *);
 extern void func_L00_00508838(MenuEntryArray *);
 
@@ -18,7 +18,7 @@ MenuEntryArray *func_L00_00500570(PalMenuConnection *connection, u8 *buffer, s32
         return NULL;
     }
     if (out == NULL || *out == NULL) {
-        array = func_L00_00508528(0);
+        array = func_L00_00508528__pal(0);
     } else {
         array = *out;
         func_L00_00508240(array);

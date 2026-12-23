@@ -1,0 +1,53 @@
+/* cflags: @ee296 @eeas -O2 -G0 */
+/* Ported from rac3-decomp's func_L39_004CFA00 (src/levels/39_multiplayer_menu/L39_004CCE58.c, GPL-3.0), the same code in both games. */
+#include "common.h"
+#include "dnas.h"
+
+/* the library's driver: driver(block, k1, k2, k3) (include/dnas.h) */
+extern void func_00404B10(s32, s32, s32, u32);
+
+extern s32 func_003F4DA0(u8 *);
+extern void func_00129D90(s32);
+extern s32 func_0012C1B8(void);
+extern s32 func_0012C240(s32);
+extern void func_00126E20(s32);
+extern s32 func_00126F60(s32 *, s32);
+extern s32 func_00126F40(s32);
+extern s32 func_0012CBC0(s32, s32, s32);
+extern s32 func_0012C3A8(s32);
+
+/* Transfer size bytes of the validated image to IOP memory. Return the module
+ * load result or -1. */
+s32 func_003F4F10(u8 *image, s32 size) {
+    s32 transfer[4];
+    s32 address = 0;
+    s32 ret = -1;
+    s32 dma_id;
+
+    DNAS_BEGIN(func_003F4F10, 0, func_00404B10);
+    func_00129D90(0);
+    if (func_0012C1B8() >= 0 && func_003F4DA0(image) >= 0) {
+        address = func_0012C240(size);
+        if (address != 0) {
+            transfer[0] = (s32)image;
+            transfer[2] = size;
+            transfer[1] = address;
+            transfer[3] = 0;
+            func_00126E20(0);
+            dma_id = func_00126F60(transfer, 1);
+            if (dma_id != 0) {
+                while ((dma_id = func_00126F40(dma_id)) >= 0) {
+                }
+                ret = -1;
+                if (func_0012CBC0(address, 0, 0) >= 0) {
+                    ret = func_0012C3A8(address) < 0 ? -1 : 0;
+                }
+            }
+        }
+    }
+    if (address != 0) {
+        func_0012C3A8(address);
+    }
+    DNAS_END(func_003F4F10, 0, func_00404B10);
+    return ret;
+}

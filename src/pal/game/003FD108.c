@@ -21,7 +21,7 @@ typedef struct {
 extern s32 func_003FE788__pal(Channel *, Info **, s32);
 extern s32 func_004066E8__pal(s32, void *, s32, s32, s32, s32, s32, s32);
 
-s32 func_003FD108(s32 method, Channel *channel)
+s32 func_003FD108__pal(s32 method, Channel *channel)
 {
     Info *found;
 

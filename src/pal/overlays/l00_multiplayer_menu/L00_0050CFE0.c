@@ -37,7 +37,7 @@ s32 func_L00_0050CFE0(void)
     return 0;
 }
 
-s32 func_L00_00559DD0(void)
+s32 func_L00_00559DD0__pal(void)
 {
     u8 output[8];
 

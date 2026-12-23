@@ -93,6 +93,47 @@ class CheckRepository(unittest.TestCase):
         self.assert_error("empty asm barrier", {"src/game/00400000.c": code + '__asm__ volatile("");\n'})
         self.assertEqual(self.run_check(files={"src/game/00400000.c": code + '/* __asm__("") */\n'})[0], [])
 
+    def test_dnas_blocks(self):
+        table = "# head\nfunc_00400000\t0\t0x10\t0x8\nfunc_00400000\t1\t0x40\t0x8\n"
+        good = """/* DNAS_BEGIN(func_X, 7, d) in a comment */
+extern void func_00400800(int, int, int, unsigned int);
+void func_00400000(void) {
+    char *t;
+    DNAS_BEGIN(func_00400000, 0, func_00400800);
+    g(DNAS_STRING("GET http://x (1)\\r\\n"));
+    DNAS_END_ONCE(func_00400000, 0);
+    DNAS_BEGIN(func_00400000, 1, func_00400800);
+    DNAS_BYTES(t, 0x30, 255,
+        0x4C);
+    DNAS_END(func_00400000, 1, func_00400800);
+}
+"""
+        source = "src/game/00400000.c"
+
+        def files(text, rel=source, tables=("us", "pal")):
+            return {rel: text, **{f"config/{v}/dnas_blocks.tsv": table for v in tables}}
+        self.assertEqual(self.run_check(files=files(good))[0], [])
+        self.assertEqual(self.run_check(files=files(good.replace("func_00400000", "func_00400000__pal"),
+                                                    "src/pal/game/00400100.c"))[0], [])
+        end = "    DNAS_END(func_00400000, 1, func_00400800);\n"
+        for old, new, part in (
+                (end, "", "block 1 of func_00400000 has no DNAS_END"),
+                ("DNAS_END_ONCE(func_00400000, 0)", "DNAS_END(func_00400000, 0, func_00400900)", "does not end the block"),
+                ("DNAS_END_ONCE(func_00400000, 0)", "DNAS_END_ONCE(func_00400000)", "DNAS_END_ONCE takes"),
+                (end, end + '    g(DNAS_STRING("late"));\n', "DNAS_STRING outside a block"),
+                ('"GET http://x (1)\\r\\n"', '"GET " "x"', "one string literal"),
+                ('"GET http://x (1)\\r\\n"', '"%d"', "without a %"),
+                ("0x4C)", "0x4C + 1)", "byte constants"),
+                (" 255,", " 256,", "byte constants"),
+                ("void func_00400000(void) {", "void func_00400010(void) {", "does not define"),
+                ("void func_00400000", '#define DNAS_X 1\nvoid func_00400000', "written only there"),
+                ("    char *t;\n", '    char *t = "dnas_blk_func_00400000_0";\n', "written only there")):
+            with self.subTest(part=part, new=new):
+                self.assertIn(old, good)
+                self.assert_error(part, files(good.replace(old, new)))
+        self.assert_error("the disc has 0", files(good, tables=("pal",)))
+        self.assert_error("the disc has 2", files(good[:good.index("    DNAS_BEGIN(func_00400000, 1")] + "}\n"))
+
     def test_ratchet(self):
         _, counts = self.run_check(files={"src/game/00400000.c": "volatile int D_00200000;\n"})
         self.assertEqual(counts["volatile"], 1)

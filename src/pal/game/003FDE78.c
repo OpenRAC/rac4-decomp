@@ -2,7 +2,7 @@
 #include "common.h"
 
 /* Report that this operation is not supported. */
-s32 func_003FDE78(void)
+s32 func_003FDE78__pal(void)
 {
     return 9;
 }

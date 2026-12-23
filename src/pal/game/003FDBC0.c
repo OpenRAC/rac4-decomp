@@ -11,7 +11,7 @@ typedef struct {
 extern void func_00403440(void *buffer);
 extern void func_00403308(void *buffer, s32 fill, u32 length);
 
-s32 func_003FDBC0(PalRecordBuffers *buffers)
+s32 func_003FDBC0__pal(PalRecordBuffers *buffers)
 {
     if (buffers == NULL) {
         return 0;

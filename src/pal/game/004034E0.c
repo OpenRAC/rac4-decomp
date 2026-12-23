@@ -2,7 +2,7 @@
 #include "common.h"
 
 /* Count the bytes before the string terminator. */
-s32 func_004034E0(s32 address, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7)
+s32 func_004034E0__pal(s32 address, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7)
 {
     s32 start = address;
 

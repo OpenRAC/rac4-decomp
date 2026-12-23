@@ -1,7 +1,7 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
 
-s32 func_003FE2C8(void)
+s32 func_003FE2C8__pal(void)
 {
     return 9;
 }
@@ -28,7 +28,7 @@ s32 func_003FE3B0(Context *ctx, u32 *out, const u32 *in)
     return ctx->encrypt(ctx, out, in);
 }
 
-s32 func_003FE3D0(void)
+s32 func_003FE3D0__pal(void)
 {
     return 9;
 }
@@ -53,7 +53,7 @@ s32 func_003FE4C8(Context *ctx, u32 *out, const u32 *in)
     return ctx->decrypt(ctx, out, in);
 }
 
-s32 func_003FE4E8(Context *ctx, u32 *out, const u32 *in)
+s32 func_003FE4E8__pal(Context *ctx, u32 *out, const u32 *in)
 {
     return 9;
 }

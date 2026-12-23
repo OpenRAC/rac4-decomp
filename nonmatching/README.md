@@ -34,6 +34,7 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_00751980`](l00_multiplayer_menu/func_L00_00751980.c) | l00_multiplayer_menu | 424 | BYTES 4/420 |
 | [`func_L00_0076F770`](l00_multiplayer_menu/func_L00_0076F770.c) | l00_multiplayer_menu | 208 | BYTES 2/204 |
 | [`func_004BA620`](game/func_004BA620.c) | game | 184 | BYTES 2/184 |
+| [`func_003F1038`](game/func_003F1038.c) | game | 2368 | BYTES 30/2368 (9 words differ) |
 | [`func_004A68D8`](game/func_004A68D8.c) | game | 464 | BYTES 6/464 |
 | [`func_L00_00715B30`](l00_multiplayer_menu/func_L00_00715B30.c) | l00_multiplayer_menu | 1160 | BYTES 15/1160 |
 | [`func_L00_0068AC58`](shared/func_L00_0068AC58.c) | shared | 688 | BYTES 9/684 |

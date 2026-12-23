@@ -22,6 +22,6 @@ static inline s32 apply_transforms(s32 inverse, u32 *start, u32 *end, u32 *base,
     return 0;
 }
 
-s32 func_003FC740(u32 *start, u32 *end, u32 *base, s32 operations, s32 limit, const u32 *entries) {
+s32 func_003FC740__pal(u32 *start, u32 *end, u32 *base, s32 operations, s32 limit, const u32 *entries) {
     return apply_transforms(1, start, end, base, operations, limit, entries);
 }

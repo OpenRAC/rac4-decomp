@@ -6,7 +6,7 @@ typedef struct {
     s32 fC;
 } Holder;
 
-s32 func_003FDB90(Holder *object, s32 *output)
+s32 func_003FDB90__pal(Holder *object, s32 *output)
 {
     s32 value = object->fC;
     *output = value;

@@ -1,7 +1,7 @@
 /* cflags: @ee296 -O2 -G0 -fno-strict-aliasing */
 #include "common.h"
 
-void *func_00403610(void *destination, const void *source, u32 count)
+void *func_00403610__pal(void *destination, const void *source, u32 count)
 {
     u8 *out = destination;
     const u8 *in = source;

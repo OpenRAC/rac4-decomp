@@ -5,7 +5,7 @@
 extern void func_L00_004F89C8(s32, s32, s32, s32, s32);
 extern long func_L00_00527840(void *, s32, s32, s32, long, s32 *);
 extern void func_L00_00506250(void *, s32, s32);
-extern void *func_L00_00508528(s32);
+extern void *func_L00_00508528__pal(s32);
 extern s32 func_L00_005086E0(void *, void *);
 extern void func_L00_00508810(void *, void (*)(void *));
 
@@ -93,7 +93,7 @@ s32 func_L00_00503FD0(MenuCertificateRequestConnection *s) {
 
     p = s->init_buf->data;
 
-    if ((ca_sk = func_L00_00508528((s32)func_L00_00504368)) == 0) {
+    if ((ca_sk = func_L00_00508528__pal((s32)func_L00_00504368)) == 0) {
         func_L00_004F89C8(20, 135, 33, 0, 0);
         goto err;
     }

@@ -3,7 +3,7 @@
 
 s32 func_003FF280__pal();
 
-s32 func_003FDDC0(void) {
+s32 func_003FDDC0__pal(void) {
     func_003FF280__pal();
     return 0;
 }

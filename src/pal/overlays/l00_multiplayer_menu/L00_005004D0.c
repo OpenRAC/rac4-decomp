@@ -81,7 +81,7 @@ extern s32 func_L00_00528A68(void);
 extern void func_L00_005068D0(PalMenuConnectionMethods *owner, MenuEntryArray **left, MenuEntryArray **right, const char *ciphers);
 extern void *func_L00_0051AE70(const char *name);
 extern s32 func_L00_00501230(s32 flag);
-extern MenuEntryArray *func_L00_00508528(s32 mode);
+extern MenuEntryArray *func_L00_00508528__pal(s32 mode);
 extern const char D_L00_004ACB00[];
 extern const char D_L00_004ACB30[];
 extern const char D_L00_004ACB40[];
@@ -180,7 +180,7 @@ PalMenuPacketContext *func_L00_005006D8(PalMenuConnectionMethods *owner)
         packet->f10C = NULL;
     }
 
-    packet->fE0 = func_L00_00508528(0);
+    packet->fE0 = func_L00_00508528__pal(0);
     if (packet->fE0 == NULL) {
         goto fail;
     }

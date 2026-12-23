@@ -22,7 +22,7 @@ static inline void request_close(u8 *state)
     func_00126BC0(*(s32 *)(state + 0x106C8));
 }
 
-s32 func_L00_004F0110(void)
+s32 func_L00_004F0110__pal(void)
 {
     ThreadInfo info;
     s32 status;

@@ -83,7 +83,7 @@ def main() -> int:
     for path in sorted(objs + glob.glob(str(ROOT / "build" / "libgcc" / "*.o")) + glob.glob(str(ROOT / "build" / "libm" / "*.o"))):
         with open(path, "rb") as source:
             elf = ELFFile(source)
-            for function in elf_layout.functions(elf):
+            for function in elf_layout.functions(elf, "us"):
                 s = function.symbol
                 name = alias.get((Path(path).stem, s.name))
                 if name is None:

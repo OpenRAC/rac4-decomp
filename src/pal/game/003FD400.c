@@ -4,7 +4,7 @@
 extern s32 func_003FE8B0(s32, s32 *, s32);
 extern s32 func_003FE6F0(s32, s32, s32);
 
-s32 func_003FD400(s32 method, s32 object, const s32 *type)
+s32 func_003FD400__pal(s32 method, s32 object, const s32 *type)
 {
     s32 buffer;
     s32 value = *type;

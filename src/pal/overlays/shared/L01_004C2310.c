@@ -5,7 +5,7 @@ typedef int u128 __attribute__((mode(TI)));
 extern u8 D_0039EF08[];
 
 extern s32 func_00472E40(s32);
-extern void func_L00_00714B78(u8 *);
+extern void func_L00_00714A60(u8 *);
 extern void func_00484A60(u8 *);
 extern void func_00489328(u8 *, f32, f32, f32, f32);
 extern void func_00489398(u8 *, f32, f32, f32, f32, f32, f32, f32);
@@ -35,7 +35,7 @@ s32 func_L01_004C2310(u8 *moby) {
     if (func_00472E40(2)) {
         *(u16 *)(moby + 0x34) |= 0x8000;
     }
-    func_L00_00714B78(moby);
+    func_L00_00714A60(moby);
     func_00484A60(moby);
     func_00489328(moby, 1.0f, 0.4f, 1.0f, 2.0f);
     func_00489398(moby, 0.006f, 0.006f, 0.040000003f, 0.14000002f, 0.0f, 0.0f, 0.0f);
