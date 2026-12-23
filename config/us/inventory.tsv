@@ -1859,7 +1859,7 @@ main	.text	00404CA0	216	function
 main	.text	00404D78	160	function
 main	.text	00404E18	160	function
 main	.text	00404EB8	172	function
-main	.text	00404F64	180	function
+main	.text	00404F68	172	function
 main	.text	00405018	212	function
 main	.text	004050F0	188	function
 main	.text	004051B0	256	function
@@ -9246,7 +9246,7 @@ frontbin	.text	00404A20	216	function
 frontbin	.text	00404AF8	160	function
 frontbin	.text	00404B98	160	function
 frontbin	.text	00404C38	172	function
-frontbin	.text	00404CE4	180	function
+frontbin	.text	00404CE8	172	function
 frontbin	.text	00404D98	212	function
 frontbin	.text	00404E70	188	function
 frontbin	.text	00404F30	256	function
