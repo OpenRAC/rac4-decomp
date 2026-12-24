@@ -22,7 +22,7 @@ extern s32 D_00167FE0;
 extern Handler *D_00167FB0;
 
 /* Clears bit 0 of the object's flags and posts a message with the code, or passes the code to the handler table. */
-void func_01EA51A0(u16 code, Obj *o) {
+void func_01EA51A0__pal(u16 code, Obj *o) {
     Msg m;
     if (o == 0) {
         return;

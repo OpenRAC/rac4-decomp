@@ -29,7 +29,7 @@ s32 func_01EAB700__pal(void) {
     return func_01EAB228(&D_001B2478.tick) == 0 ? 0 : 0x640;
 }
 
-s32 func_01EAB878(Time *out) {
+s32 func_01EAB878__pal(Time *out) {
     Time t;
     u32 now;
     if (!out)

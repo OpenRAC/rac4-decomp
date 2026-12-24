@@ -48,7 +48,7 @@ s32 func_01EEC4E8(Obj *, char *, s32, f32);
 void func_01F0C090(char *, s32);
 
 /* Checks the owner object and the tag, then hands the tag's text, colours and box to the owner's draw method. */
-void func_01F0BDDC(Self *arg0) {
+void func_01F0BDDC__pal(Self *arg0) {
     Obj *obj;
     s32 colour;
     s32 len;

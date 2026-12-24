@@ -20,7 +20,7 @@ extern u8 *D_0016E490[];
 extern s32 D_0016E6DC;
 
 // Asserts the node type name, walks two child keys (asserting and returning when one is missing), then compares the child's name with the two strings of D_0016E490; on a hit sets arg0->f4 = 1 and stores the index in D_0016E6DC.
-void func_01F077F8(Type1 *arg0, s32 arg1) {
+void func_01F077F8__pal(Type1 *arg0, s32 arg1) {
     s32 p;
     s32 name;
     s32 i;

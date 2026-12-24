@@ -9,7 +9,7 @@ extern s32 func_01E9D188();
 extern void func_01EB4D28(u8 *p, u32 x);
 
 /* Poll through the net layer: sets *out when the helper reports something ready. */
-s32 func_01EB56A0(s32 a0, s32 *out, Type1 a2, s32 a3)
+s32 func_01EB56A0__pal(s32 a0, s32 *out, Type1 a2, s32 a3)
 {
     u8 buf[16];
     s32 state;

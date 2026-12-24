@@ -1,0 +1,93 @@
+/* cflags: @divpad */
+#include "common.h"
+
+typedef int Quad __attribute__((mode(TI)));
+
+typedef struct Observer {
+    u8 pad0[0xC];
+    f32 scale;
+} Observer;
+
+typedef struct Actor {
+    u8 pad0[0x10];
+    Quad position;
+    u8 state;
+    u8 pad21[0x9D];
+    u8 flags;
+    u8 padBF[0x31];
+    u8 effect[0x10];
+} Actor;
+
+typedef struct State {
+    u8 pad0[0x30];
+    Observer *observer;
+    u8 pad34[4];
+    s16 range;
+    s16 duration;
+    s16 value;
+    u8 kind;
+} State;
+
+extern u8 D_00221288;
+extern u8 D_002210A0;
+extern u8 D_00222460[];
+
+extern s32 func_00472818(Observer *observer);
+extern void func_00473A88(Actor *actor, s32 state, s32 animation);
+extern s32 func_00451230(void *table, Observer *observer, Quad *position, State *state, u8 kind, s16 range, s32 mode);
+extern void func_00476D60(void *list, void *effect);
+extern void func_00421AB8(Actor *actor, State *state, f32 progress, f32 scale);
+extern s32 func_00453508(s16 *time);
+
+static __inline__ s32 first_update(Actor *actor)
+{
+    if ((actor->flags ^ 1) & 1) {
+        actor->flags |= 1;
+        return 1;
+    }
+    return 0;
+}
+
+void func_00422130(Actor *actor, State *state, s16 duration, s32 finished, s32 animate)
+{
+    f32 progress;
+    f32 scale;
+
+    if (func_00472818(state->observer) != 0) {
+        state->observer = NULL;
+        if (actor->state != finished) {
+            func_00473A88(actor, finished, -1);
+        }
+        return;
+    }
+    if (duration < 0) {
+        if (func_00451230(&D_00221288, state->observer, &actor->position, state, state->kind, state->range, 1) == 0) {
+            func_00473A88(actor, finished, -1);
+        }
+        if (D_002210A0) {
+            func_00476D60(D_00222460, actor->effect);
+        }
+        return;
+    }
+    if (first_update(actor)) {
+        if (state->duration <= 0) {
+            state->duration = duration;
+            state->value = 0;
+        }
+    }
+    if (func_00451230(&D_00221288, state->observer, &actor->position, state, state->kind, state->range, 1) == 0) {
+        func_00473A88(actor, finished, -1);
+        return;
+    }
+    if (D_002210A0) {
+        func_00476D60(D_00222460, actor->effect);
+    }
+    progress = 1.0f - (f32)state->duration / (f32)duration;
+    scale = state->observer->scale * (1.0f / 2048.0f);
+    if (animate != 0) {
+        func_00421AB8(actor, state, progress, scale);
+    }
+    if (func_00453508(&state->duration) != 0) {
+        func_00473A88(actor, finished, -1);
+    }
+}

@@ -15,7 +15,7 @@ typedef struct { u32 command; u32 handle; u32 size; u32 flag; u8 pad10[0x20]; } 
 extern void *func_0011A518(void *, s32, u32);
 extern s32 func_01E9D828(void *, u32, void *);
 
-s32 func_01E9CE80(void *arg0, void *arg1, void *context, const void *data, u32 size, s32 *status, AddressRecord *address, u32 port, s32 unused) {
+s32 func_01E9CE80__pal(void *arg0, void *arg1, void *context, const void *data, u32 size, s32 *status, AddressRecord *address, u32 port, s32 unused) {
     SendContext *ctx = context;
     SendRequest req;
     u8 message[0x36];

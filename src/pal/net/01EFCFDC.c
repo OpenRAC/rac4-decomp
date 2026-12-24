@@ -9,7 +9,7 @@ extern void func_0011A5D0(u8 *, u8 *);
 extern char D_0019D7D0[];
 
 // Inserts n bytes of src into the string dst (capacity cap) at position pos; appends src when pos is at the end; returns pos + n.
-s32 func_01EFCFDC(u8 *dst, s32 cap, u8 *src, s32 n, s32 pos) {
+s32 func_01EFCFDC__pal(u8 *dst, s32 cap, u8 *src, s32 n, s32 pos) {
     u8 *at = dst + pos;
     s32 len = func_0011AB04(dst);
 

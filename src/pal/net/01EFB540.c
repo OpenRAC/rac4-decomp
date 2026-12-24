@@ -11,7 +11,7 @@ extern void func_01F0C090(char *arg0, s32 arg1);
 extern char D_0019D2C0[];
 
 /* Steps the end index back until the measured chunk fits under the limit; returns that index. */
-s32 func_01EFB540(Type1 *o, u8 *s, s32 start, s32 end, f32 limit) {
+s32 func_01EFB540__pal(Type1 *o, u8 *s, s32 start, s32 end, f32 limit) {
     while (limit < func_01EFB224((u8 *)o, *o->f80, s, start, end)) {
         end--;
         if (end < start) {

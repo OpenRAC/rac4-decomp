@@ -39,7 +39,7 @@ extern s32 *D_00167EFC;
 extern Handler *D_00167FB0;
 
 /* Mode 0: in state 2, runs the two filter callbacks and on success counts the event and calls func_01EA0828, then offers the code to the handler table; modes 1-2: in state 2, offers it to the handler table and calls func_01EA13B8. */
-void func_01EA5370(u16 code, u32 mode, Obj *o)
+void func_01EA5370__pal(u16 code, u32 mode, Obj *o)
 {
     s32 value;
 
