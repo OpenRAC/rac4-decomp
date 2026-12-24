@@ -17,7 +17,7 @@ void func_L01_00495398(u8 *moby, s32 joint) {
 
     func_004E1F90(0x11, 0, moby);
     func_0046C880(moby, joint, m);
-    dir = vu0_resize_at(&m[1], 0.5f);
+    dir = vu0_resize_own_ones(&m[1], 0.5f);
     {
         vu0_q pos = func_L01_004954B8(moby);
         f32 z = func_00473FE8(pos, 0, 0, 0.5f, 32.0f);

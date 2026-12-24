@@ -32,7 +32,7 @@ extern s32 D_0021DA18;
 extern void *func_0011A370(void *, const void *, u32);
 extern s32 func_01ED5DD0(s32, s32, s32, void *);
 
-s32 func_01EDD190(void *connection, s32 index, s32 client, void *data) {
+s32 func_01EDD190__pal(void *connection, s32 index, s32 client, void *data) {
     VoiceReply *reply = data;
     VoiceMessage message;
     s32 length;

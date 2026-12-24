@@ -1,0 +1,51 @@
+#include "common.h"
+#include "asm_func.h"
+
+/* MPEG motion compensation, luma, whole pixels, averaged with what the destination holds (B pictures).
+ * $4 = arguments: destination, byte shift of the source, rows of the first and of the second field, line step and
+ * two source pointers (the left and the right quadword).
+ * Hand-written: it counts rows with trapping addi, which SN GCC never emits, and is built from qfsrv, mtsab and the
+ * packed instructions, with no frame.
+ * rac3's func_001334C0 (boot_elf/core/mpeg/mpeg_mc_chroma_copy.c) is the same routine and is assembly there. */
+ASM_FUNC(func_0013FA00,
+    "    lw $14, 0x0($4)\n"
+    "    lw $5, 0x14($4)\n"
+    "    lw $6, 0x18($4)\n"
+    "    lw $9, 0x10($4)\n"
+    "    lw $13, 0x4($4)\n"
+    "    lw $7, 0x8($4)\n"
+    "    sll $8, $9, 1\n"
+    "    addiu $11, $0, -0x1\n"
+    "    mtsab $13, 0x0\n"
+    ".L0013FA00_next_row:\n"
+    "    lq $10, 0x0($5)\n"
+    "    lq $15, 0x0($6)\n"
+    "    qfsrv $2, $15, $10\n"
+    "    pextlb $10, $0, $2\n"
+    "    pextub $15, $0, $2\n"
+    "    lq $2, 0x0($14)\n"
+    "    lq $3, 0x10($14)\n"
+    "    paddh $2, $2, $10\n"
+    "    paddh $3, $3, $15\n"
+    "    pnor $25, $0, $0\n"
+    "    psrlh $25, $25, 15\n"
+    "    paddh $10, $2, $25\n"
+    "    psrlh $2, $10, 1\n"
+    "    paddh $10, $3, $25\n"
+    "    psrlh $3, $10, 1\n"
+    "    sq $2, 0x0($14)\n"
+    "    sq $3, 0x10($14)\n"
+    "    addi $7, $7, -0x1\n"
+    "    addu $5, $5, $9\n"
+    "    addu $14, $14, $8\n"
+    "    bgtz $7, .L0013FA00_next_row\n"
+    "    addu $6, $6, $9\n"
+    "    addiu $5, $5, 0x80\n"
+    "    addiu $6, $6, 0x80\n"
+    "    lw $7, 0xC($4)\n"
+    "    and $12, $11, $7\n"
+    "    bne $12, $0, .L0013FA00_next_row\n"
+    "    daddu $11, $0, $0\n"
+    "    jr $31\n"
+    "    nop\n"
+);

@@ -26,7 +26,6 @@ extern void func_004EDD90(vu0_q *, vu0_q *, s32);
 void func_L00_006195F0(Ray *p) {
     vu0_q old, head, trail, velocity;
     s32 alpha;
-    f32 length;
 
     if (func_00453508(&p->life)) {
         func_00490AC8(p);

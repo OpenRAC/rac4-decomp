@@ -9,7 +9,7 @@ typedef struct {
 u8 D_00220B38[6] = {
     2, 3, 2, 1, 1, 1};
 extern void func_00503540(const void *input, u32 *kind, u32 *count);
-const u8 *func_004FFEE0(Resource *resource, const u8 *input)
+const u8 *func_004FFEE0__pal(Resource *resource, const u8 *input)
 {
     u32 kind = 0xFFFF;
     u32 count = 0;

@@ -123,7 +123,6 @@ void func_L01_00488CD0(Moby *moby) {
         if (part != 0) {
             vu0_q point, way;
             f32 length;
-            vu0_q thin;
 
             part->position = p[0];
             point = p[0];

@@ -31,7 +31,7 @@ typedef struct {
 } Seat;
 
 extern vu0_q D_002220A0[];
-vu0_q *D_002220B0 = D_002220A0;
+extern vu0_q *D_002220B0;
 
 /* Puts the rider at the seat point of the object and gives it and its moby the turn of the object. */
 void func_L02_004C4C00(Moby *moby) {

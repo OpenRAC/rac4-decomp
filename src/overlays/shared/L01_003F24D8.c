@@ -1,0 +1,110 @@
+/* cflags: @divpad -mvu0-use-vf0-vf7 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    vu0_q f0;
+    u8 pad10[0x3B - 0x10];
+    u8 f3B;
+    u8 pad3C[0x9C - 0x3C];
+    u32 f9C;
+} Vars;
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q position;
+    u8 pad20[3];
+    u8 f23;
+    u8 pad24[0xAC - 0x24];
+    Vars *vars;
+} Moby;
+
+extern void func_0044D2B8(void *, s32, s32, s32);
+extern void func_0044D538(void *, s32);
+extern void func_00453718(void *, const void *, u32);
+extern void func_0044DAB0(void *, s32);
+extern vu0_q *D_00222B10;
+extern struct {
+    u32 *colors;
+    void *texcoords;
+} D_00222B14;
+extern u8 D_003AC8C0[];
+extern vu0_q D_002301C0;
+
+/* An entry of a table of 0x20 byte entries. */
+static __inline__ const u8 *entry(const u8 *table, s32 index) {
+    return table + index * 0x20;
+}
+
+/* Copies a vector. */
+static __inline__ void set_vec(vu0_q *out, const vu0_q *v) {
+    *out = *v;
+}
+
+/* A vector in memory times a factor. */
+static __inline__ vu0_q scaled(const vu0_q *v, vu0_q factor) {
+    vu0_q r = *v;
+    __asm__("vmulx.xyz %0, %0, %1x" : "+j"(r) : "j"(factor));
+    return r;
+}
+
+/* Draws a flat streak between two points that faces the camera. */
+static __inline__ void draw_streak(vu0_q from, vu0_q to, s32 color, s32 texture, f32 width) {
+    vu0_q saved[2];
+
+    if (color >> 24 == 0) {
+        return;
+    }
+    D_00222B14.colors[0] = color;
+    D_00222B14.colors[1] = color;
+    D_00222B14.colors[2] = color;
+    D_00222B14.colors[3] = color;
+    func_0044D538(&D_00222B10, texture);
+    func_0044D2B8(&D_00222B10, 2, 1, 1);
+    func_00453718(D_00222B14.texcoords, entry(D_003AC8C0, 3), 0x20);
+    {
+        vu0_q *from_ = &from, *to_ = &to;
+        f32 height = 0.0f;
+        vu0_q eye = vu0_sub_xyz(D_002301C0, from);
+        vu0_q along = vu0_sub_xyz(to, from);
+        vu0_q lift, side, near_side, far_side, t;
+
+        t = vu0_cross_xyz(along, eye, along);
+        t = vu0_resize_in(t, width, saved);
+        side = t;
+        set_vec(&t, &eye);
+        lift = vu0_resize_copy_in(t, -height, saved);
+        t = side;
+        t = vu0_add_xyz(t, lift);
+        near_side = t;
+        far_side = vu0_sub_xyz(lift, side);
+        D_00222B10[0] = vu0_add_xyz(*from_, near_side);
+        D_00222B10[1] = vu0_add_xyz(*from_, far_side);
+        D_00222B10[2] = vu0_add_xyz(*to_, near_side);
+        D_00222B10[3] = vu0_add_xyz(*to_, far_side);
+        func_0044DAB0(&D_00222B10, 1);
+    }
+}
+
+/* Sets both ends of a line. */
+static __inline__ void set_ends(vu0_q *from, vu0_q *to, const vu0_q *start, const vu0_q *end) {
+    *from = *start;
+    *to = *end;
+}
+
+/* Draws the streak behind a shot: white, orange, or in the shot's own colour. */
+void func_L01_003F24D8(Moby *moby, f32 width, f32 length) {
+    Vars *vars = moby->vars;
+    vu0_q from, to, start, end;
+
+    start = vu0_add_xyz(moby->position, scaled(&vars->f0, vu0_lit_x(0.7f)));
+    end = vu0_sub_xyz(start, scaled(&vars->f0, vu0_float_x(length)));
+    set_ends(&from, &to, &start, &end);
+    if (vars->f3B == 0) {
+        draw_streak(from, to, 0x7FFFFFFF, 0x3F, width);
+    } else if (vars->f9C == 0) {
+        draw_streak(from, to, (moby->f23 << 24) | 0xFFB040, 0x3F, width);
+    } else {
+        draw_streak(from, to, (moby->f23 << 24) | (vars->f9C & 0xFFFFFF), 0x3F, width);
+    }
+}

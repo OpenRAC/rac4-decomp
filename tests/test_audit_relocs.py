@@ -185,14 +185,14 @@ class RelocationTests(unittest.TestCase):
 
     def test_unmatched_library_callee_does_not_become_a_counted_match(self):
         _, _, _, aliases, symbols = audit.load_tables()
-        function, obj = object_bytes(struct.pack('<II', 0x0C000000, 0), '__udivdi3')
-        retail = struct.pack('<II', 0x0C000000 | (0x12FEB0 >> 2), 0)
+        function, obj = object_bytes(struct.pack('<II', 0x0C000000, 0), 'fptoui')
+        retail = struct.pack('<II', 0x0C000000 | (0x131850 >> 2), 0)
         c = checker([(0x110000, 8, '.text', retail)], True)
         c.lib_syms = symbols
         self.check(c, function, obj)
         self.assertEqual(c.unresolved, [])
         self.assertEqual(c.mismatches, [])
-        self.assertNotIn('__udivdi3', {symbol for _, symbol in aliases})
+        self.assertNotIn('fptoui', {symbol for _, symbol in aliases})
 
 
 if __name__ == '__main__':

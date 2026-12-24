@@ -1,0 +1,54 @@
+/* cflags: -mvu0-use-vf0-vf2 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q f10;
+} Camera;
+
+extern Camera *func_0046D820(s32);
+extern u8 D_00171DEB[];
+extern s32 D_0021EDD4;
+extern s32 D_0021EDD8;
+
+/* Moves a view's offset to (across, up), its y left as it is. */
+static __inline__ void place(vu0_q *offset, vu0_q across, vu0_q up) {
+    *offset = vu0_set_x(*offset, across);
+    *offset = vu0_set_z(*offset, up);
+}
+
+/* Puts the view of the first player, and of the second in a split screen, at the offset for screen $4. */
+void func_004DB1D8(s32 screen) {
+    Camera *camera = func_0046D820(0);
+    f32 x = -2.2f;
+    f32 far_x = -2.0f;
+    f32 z = -0.6f;
+
+    if (D_00171DEB[0] != 0) {
+        x = -3.0f;
+        far_x = -2.6f;
+        z = -0.65f;
+    }
+    if (screen == 12) {
+        vu0_q across = vu0_float_x(x);
+        vu0_q up = vu0_const_x(0xBF333333);
+
+        place(&camera->f10, across, up);
+        if (D_0021EDD4 == 0 && D_0021EDD8 == 1) {
+            Camera *second = func_0046D820(1);
+
+            place(&second->f10, across, up);
+        }
+    } else {
+        vu0_q across = vu0_float_x(far_x);
+        vu0_q up = vu0_float_x(z);
+
+        place(&camera->f10, across, up);
+        if (D_0021EDD4 == 0 && D_0021EDD8 == 1) {
+            Camera *second = func_0046D820(1);
+
+            place(&second->f10, across, up);
+        }
+    }
+}

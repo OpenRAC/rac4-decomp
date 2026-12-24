@@ -22,7 +22,7 @@ Ent *func_01EC9A08__pal(u32 index) {
     return func_01EC9A28(index);
 }
 
-void func_01ECC2E8(s32 id, u32 index) {
+void func_01ECC2E8__pal(s32 id, u32 index) {
     Req_40 q;
     Res_30 res;
     s32 group;

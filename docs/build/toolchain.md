@@ -329,19 +329,18 @@ that retail schedules before a save where the compiler puts it after.
 The GCC runtime library is linked in at `0x12EE30` to `0x131958`. Those functions
 were not written for the game: they are GCC's own sources built by Sony's
 toolchain, so they are rebuilt from GCC's sources (`src/libgcc/README.md`),
-the same way as in rac1-decomp: Sony's 2.9-ee driver, `-O2 -G2`, one object per
-module, soft-float as two whole-file objects. `tools/build_libgcc.sh` builds,
-`tools/map_libgcc.py` pairs each compiled function with its retail address
-(`config/libgcc.tsv`). 24 of the 36 functions match. `__moddi3` and
-`__umoddi3` come out at the right size with 7 and 2 words different (retail's
-stack frame is larger), `__udivdi3` is 12 bytes short. Sony's prebuilt
-`libgcc.a` matches retail for all three, so retail linked that archive;
-the archive is a reference only and not a substitute.
+the same way as in rac1-decomp: one object per module, soft-float as two
+whole-file objects, `-O2 -G2`. The compiler is the isolated
+`2.9-ee-991111-01` above (`@ee29-01`); with `2.9-ee-991111` the three 64-bit
+divisions `__moddi3`, `__udivdi3` and `__umoddi3` differ from retail.
+`tools/build_libgcc.sh` builds, `tools/map_libgcc.py` pairs each compiled
+function with its retail address (`config/libgcc.tsv`). 27 of the 36 entries in
+the range match; the rest is padding and code that is not libgcc's.
 
 ## libm
 
 The math library (`__ieee754_*`, `sqrtf`, `floorf` ...) is newlib's libm
-(fdlibm), built by Sony's 2.9-ee driver with `-O2 -G2`, the same as libgcc.
+(fdlibm), built by Sony's 2.9-ee driver with `-O2 -G2`.
 `tools/map_archive.py` pairs the functions of the library archive in the
 toolchain mirror with retail (`config/libm.tsv`: 40 functions, 20,220 bytes);
 `tools/build_libm.sh` builds newlib's sources (snapshot 2000-02-17,

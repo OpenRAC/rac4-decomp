@@ -1,0 +1,275 @@
+/* cflags: @divpad -ffast-math -mvu0-use-vf0-vf2 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad00[0x10];
+    u8 f10;
+} Sequence;
+
+typedef struct {
+    f32 angle;
+} Vars;
+
+typedef struct {
+    u8 pad00[0x10];
+    vu0_q position;
+    u8 state;
+    u8 pad21[0x30 - 0x21];
+    u8 f30;
+    u8 f31;
+    u8 pad32[2];
+    u16 flags;
+    u8 pad36[0x40 - 0x36];
+    Sequence *f40;
+    f32 f44;
+    f32 f48;
+    u8 pad4C[0x54 - 0x4C];
+    u8 anim;
+    u8 f55;
+    u8 pad56[0x60 - 0x56];
+    s32 color;
+    u8 pad64[0x6A - 0x64];
+    u16 f6A;
+    u8 pad6C[0x70 - 0x6C];
+    f32 f70;
+    u16 f74;
+    u8 pad76[0xAC - 0x76];
+    Vars *vars;
+} Moby;
+
+typedef struct Player Player;
+
+typedef struct {
+    u8 pad00[0x4C];
+    s32 (*f4C)(Player *);
+} PlayerMethods;
+
+typedef struct {
+    u8 pad000[0x1A4];
+    s32 buttons;
+} Pad;
+
+struct Player {
+    u8 pad00[0x14];
+    PlayerMethods *methods;
+    u8 pad18[0xA0 - 0x18];
+    vu0_q position;
+    u8 padB0[0x2EC - 0xB0];
+    Moby *f2EC;
+    u8 pad2F0[0x25CC - 0x2F0];
+    s32 f25CC;
+    u8 pad25D0[0x2E20 - 0x25D0];
+    f32 f2E20;
+    u8 pad2E24[0x2F00 - 0x2E24];
+    Pad *pad;
+    u8 pad2F04[0x2F50 - 0x2F04];
+    s32 f2F50;
+};
+
+typedef struct {
+    s32 f00;
+    u8 pad04[0x18];
+} Slot;
+
+extern s32 func_L00_005A00F8(void);
+extern void func_L00_0061E888(Moby *, s32, s32);
+extern void func_00473868(Moby *, s32, s32, f32);
+extern void func_00473A88(Moby *, s32, s32);
+extern f32 func_00453B10(f32, f32);
+extern f32 func_00453940(f32);
+extern s32 func_00453C68(s32, s32, f32);
+extern s32 func_0053F550(Player *);
+extern s32 func_0045CB50(void);
+extern void func_0045D950(s32, s32, s32);
+extern s32 func_0047B7F8(s32, s32, s32);
+extern void func_L01_00514888(Moby *, s32, Player *);
+
+extern s32 D_0021DDB4;
+extern s32 D_0021DDB8;
+extern s32 D_0021DE10;
+extern s32 D_0021E814;
+extern Player *D_003660F8[];
+extern Slot D_003B6F78[];
+s32 D_002227A8[2] = {0x80606060, 0x80C0C0C0};
+f32 D_002227B0 = 180.0f;
+
+/* The square of the distance from b to a on the ground plane. */
+static __inline__ f32 distance_squared(vu0_q a, vu0_q b) {
+    vu0_q sum[1];
+
+    sum[0] = vu0_sum_xy(vu0_square(vu0_sub_xyz(a, b)));
+    return vu0_read_x(sum[0]);
+}
+
+/* Whether the player is on the platform: within 8 of its middle and at its height. */
+static __inline__ s32 within(Moby *moby, Player *player) {
+    s32 on = 0;
+
+    if (distance_squared(moby->position, player->position) < 64.0f &&
+        fabs_asm(vec_z(moby->position) - vu0_lane_z(player->position)) < 2.0f)
+        on = 1;
+    return on;
+}
+
+/* Whether the player is on the platform: within 8 of its middle and at its height, as a byte. */
+static __inline__ s8 is_on(Moby *moby, Player *player) {
+    return within(moby, player);
+}
+
+/* Whether the player stands close to the platform and can use it. */
+static __inline__ s32 is_near(Moby *moby, Player *player) {
+    u8 close = 0;
+
+    if (distance_squared(moby->position, player->position) < 16.0f && player->f25CC != 0x31)
+        close = D_0021DDB8 - player->f2F50 >= 21;
+    return close;
+}
+
+/* Keeps a value between two others. */
+static __inline__ f32 clamp(f32 v, f32 low, f32 high) {
+    v = v > high ? high : v;
+    return v < low ? low : v;
+}
+
+/* Starts an animation unless it is the one that plays. */
+static __inline__ void set_anim(Moby *moby, u8 anim, s32 blend) {
+    if (moby->anim != anim)
+        func_00473868(moby, anim, blend, 0.0f);
+}
+
+/* Turns the angle by speed and gives the platform a colour that swings with it. */
+static __inline__ void pulse(Moby *moby, Vars *vars, f32 speed) {
+    f32 wave;
+
+    speed *= 0.017453292f;
+    vars->angle = func_00453B10(vars->angle, speed * 0.016666668f);
+    wave = func_00453940(vars->angle);
+    wave *= wave;
+    moby->color = func_00453C68(D_002227A8[0], D_002227A8[1], wave * wave);
+}
+
+/* Updates a platform that starts something once all the players stand on it: its animation, colour, prompt and pulse. */
+void func_L01_00514048(Moby *moby) {
+    Vars *vars = moby->vars;
+    s32 active;
+    s32 all;
+    s32 i;
+    Player *player;
+
+    if (func_L00_005A00F8() != 0 || D_0021DDB4 == 2 || D_0021E814 == 2)
+        return;
+    active = 0;
+    func_L00_0061E888(moby, 14, -1);
+    switch (moby->state) {
+    case 0:
+        moby->f30 = 0xFF;
+        moby->f70 = 0.105640002f;
+        vars->angle = 0.0f;
+        moby->flags |= 0x800;
+        set_anim(moby, 0, 0);
+        func_00473A88(moby, 1, -1);
+        break;
+    case 1: {
+        Player *target;
+        s32 j;
+
+        if (moby->anim == 1 || moby->anim == 2) {
+            set_anim(moby, 3, 4);
+            moby->f55 |= 0x10;
+        } else if (moby->anim == 3 && (moby->f55 & 2)) {
+            set_anim(moby, 0, 0);
+        }
+        if ((D_0021DDB8 & 3) == (((s32)moby >> 8) & 3)) {
+            for (j = 0, target = D_003660F8[0]; j < 10; j++, target = D_003660F8[j]) {
+                if (target != 0 && (u8)within(moby, target))
+                    func_00473A88(moby, 2, -1);
+            }
+        }
+        if (moby->f31 != 0)
+            pulse(moby, vars, D_002227B0);
+        break;
+    }
+    case 2: {
+        s32 phase;
+        s32 any = 0;
+        s32 pulsed = 0;
+        s32 held = 0;
+
+        all = 1;
+        for (i = 0, player = D_003660F8[0]; i < 10; i++, player = D_003660F8[i]) {
+            if (player == 0)
+                continue;
+            if (player->f2E20 <= 0.0f || player->f25CC == 0x39 || player->f25CC == 0x68 || player->f25CC == 0x6A ||
+                player->f25CC == 0x76 || player->f25CC == 0x7A || player->f25CC == 0x7B || player->f25CC == 0x7E ||
+                player->f25CC == 0x7F || player->f25CC == 0x94 || player->f25CC == 0x99 || func_0053F550(player)) {
+                all = 0;
+            } else {
+                if (player->f2EC == moby)
+                    held = 1;
+                if (is_on(moby, player))
+                    any = 1;
+            }
+        }
+        if (func_0045CB50()) {
+            if (D_0021DE10 != 1)
+                func_0045D950(0x297C, 0x2F3, 2);
+            func_0045D950(0x2970, 0x2E7, 2);
+        }
+        if (held) {
+            if (moby->anim == 3 && (moby->f55 & 2)) {
+                set_anim(moby, 0, 0);
+            } else if (moby->anim == 1 || (moby->anim == 2 && (moby->f55 & 2))) {
+                set_anim(moby, 3, 4);
+                moby->f55 |= 0x10;
+            } else if (moby->anim == 2) {
+                active = 1;
+            }
+        } else if (moby->anim == 0 || moby->anim == 3) {
+            set_anim(moby, 1, 4);
+            moby->f55 |= 0x10;
+        } else if (moby->anim == 1 && (moby->f55 & 2)) {
+            set_anim(moby, 2, 0);
+        }
+        phase = (moby->f6A - 1) % 240 / 40 + 1;
+        if (phase >= 5)
+            phase = 8 - phase;
+        moby->f74 = 1 << phase;
+        if (all && any) {
+            for (i = 0, player = D_003660F8[0]; i < 10; i++, player = D_003660F8[i]) {
+                if (player == 0)
+                    continue;
+                if ((u8)is_near(moby, player)) {
+                    func_0047B7F8(player->methods->f4C(player), 1, 0x856);
+                    if (D_003B6F78[player->methods->f4C(player)].f00 == 1 && (player->pad->buttons & 0x10)) {
+                        func_L01_00514888(moby, i, player);
+                        func_00473A88(moby, 1, -1);
+                    }
+                    if (moby->f31 != 0) {
+                        moby->color = D_002227A8[1];
+                        pulsed = 1;
+                    }
+                } else if (moby->f31 != 0 && !pulsed) {
+                    pulsed = 1;
+                    pulse(moby, vars, D_002227B0 * 1.5f);
+                }
+            }
+        }
+        if (!any && moby->anim == 2 && (moby->f55 & 2))
+            func_00473A88(moby, 1, -1);
+        break;
+    }
+    }
+    if (active) {
+        f32 half = (moby->f40->f10 >> 1) - 3;
+
+        if (moby->f44 < half)
+            moby->f48 -= 0.8f;
+        else
+            moby->f48 += 0.8f;
+        moby->f48 = clamp(moby->f48, -20.0f, 20.0f);
+    } else {
+        moby->f48 = 1.0f;
+    }
+    moby->f6A++;
+}

@@ -25,7 +25,7 @@ extern s32 D_0021DEF4;
 extern s32 D_0021DB28;
 extern s32 D_0021DB2C;
 
-void func_00157B30(char *str) {
+void func_00157B30__pal(char *str) {
     Cfg cfg;
     u8 *s = (u8 *)str;
     u8 *d = cfg.b;

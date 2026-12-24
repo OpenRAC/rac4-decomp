@@ -36,7 +36,7 @@ extern s32 D_001647A8[];
 
 void func_0012B020(void *data, Cb *cb);
 
-s32 func_0012B068(void) {
+s32 func_0012B068__pal(void) {
     extern void func_00129D90(s32);
     extern s32 func_0012D420(void);
     extern s32 func_0012D470(void);

@@ -14,7 +14,6 @@ s32 func_01EBA5D0(u8 *arg0, s32 arg1, Pk4 *arg2) {
     u8 **slot;
     s32 i;
     s32 count;
-    u8 *record;
     u8 *entry;
     u16 r;
 

@@ -1,0 +1,200 @@
+/* cflags: @divpad -mvu0-use-vf0-vf6 */
+#include "common.h"
+#include "vu0.h"
+#include "vu0_fixed.h"
+
+typedef struct {
+    u8 pad00[0x40];
+    vu0_q velocity;
+    u8 pad50[0x10];
+    f32 fall;
+    s32 f64;
+    u8 pad68[0x76 - 0x68];
+    s16 f76;
+} ItemVars;
+
+typedef struct {
+    u8 pad00[0x20];
+    u8 state;
+    u8 pad21[0x34 - 0x21];
+    u16 flags;
+    u8 pad36[0x6A - 0x36];
+    s16 f6A;
+    u8 pad6C[0xAC - 0x6C];
+    ItemVars *vars;
+    u8 padB0[0xC0 - 0xB0];
+    vu0_q basis[3];
+    f32 angle[4];
+} Moby;
+
+typedef struct {
+    u8 pad0000[0x1C4];
+    f32 f1C4;
+    u8 pad01C8[0x218 - 0x1C8];
+    f32 f218;
+    u8 pad021C[4];
+    f32 f220;
+    u8 f224;
+    u8 pad0225[0x370 - 0x225];
+    s32 f370;
+    u8 pad0374[0x1854 - 0x374];
+    f32 yaw;
+    f32 pitch;
+    u8 pad185C[0x1AE0 - 0x185C];
+    s32 f1AE0;
+    u8 pad1AE4[0x2180 - 0x1AE4];
+    u8 trail[0x170];
+    Moby *item;
+    u8 pad22F4[0x230A - 0x22F4];
+    u8 thrown;
+    u8 pad230B[0x25C4 - 0x230B];
+    f32 f25C4;
+    u8 pad25C8[4];
+    s32 f25CC;
+    u8 pad25D0[0x2CE0 - 0x25D0];
+    f32 angle[4];
+    u8 pad2CF0[0x2E50 - 0x2CF0];
+    s16 f2E50;
+    u8 pad2E52[0x2ECE - 0x2E52];
+    u8 f2ECE;
+    u8 pad2ECF[0x2EE8 - 0x2ECF];
+    s32 f2EE8;
+    u8 pad2EEC[4];
+    Moby *body;
+} Hero;
+
+typedef struct {
+    s32 value;
+} Setting;
+
+typedef struct {
+    f32 value;
+} Rate;
+
+extern f32 func_00453B10(f32, f32);
+extern void func_00473868(Moby *, s32, s32, f32);
+extern void func_00476D60(vu0_q *, f32 *);
+extern void func_004790C0(Moby *, u8 *);
+extern void func_004790E8(u8 *, s32, s32, f32);
+extern vu0_q func_004FE850(void *, f32, f32, f32);
+extern s32 func_0051ADF0(Hero *, Moby *);
+extern void func_00522BF8(Hero *, s32);
+extern void func_00524440(Hero *, vu0_q *, vu0_q *, f32);
+extern Rate D_0021DDF4;
+Setting D_00220CAC = { 7 };
+Setting D_00220CB0 = { 3 };
+extern s32 D_00222010[2];
+
+static __inline__ vu0_q make_row(f32 x, f32 y, f32 z) {
+    return vu0_join(vu0_quad_floats(x, y), vu0_z_and_zero(z));
+}
+
+static __inline__ void euler_basis(vu0_q *m, const f32 *angle) {
+    f32 sc[2];
+    s32 vf15;
+    f32 sx, cx, sy, cy, sz, cz, sxsy, cxsy;
+    vu0_q lanes;
+
+    lanes = vu0_call_c60(angle[0], vf15);
+    sc[0] = vec_x(lanes);
+    sc[1] = vec_x(__builtin_prot3w(lanes));
+    sx = sc[0];
+    cx = sc[1];
+    lanes = vu0_call_c60(angle[1], vf15);
+    sc[0] = vec_x(lanes);
+    sc[1] = vec_x(__builtin_prot3w(lanes));
+    sy = sc[0];
+    cy = sc[1];
+    lanes = vu0_call_c60(angle[2], vf15);
+    sc[0] = vec_x(lanes);
+    sc[1] = vec_x(__builtin_prot3w(lanes));
+    sz = sc[0];
+    cz = sc[1];
+    sxsy = sx * sy;
+    cxsy = cx * sy;
+    m[0] = make_row(cy * cz, cy * sz, -sy);
+    m[1] = make_row(cz * sxsy - cx * sz, cx * cz + sxsy * sz, cy * sx);
+    m[2] = make_row(cxsy * cz + sx * sz, -cz * sx + cxsy * sz, cx * cy);
+}
+
+static __inline__ void multiply(vu0_q *out, const vu0_q *m, const vu0_q *a) {
+    vu0_q x = m[0], y = m[1], z = m[2];
+    vu0_q p = a[0], q = a[1], r = a[2];
+    s32 acc;
+
+    out[0] = vu0_turn_row(x, p, q, r, acc);
+    out[1] = vu0_turn_row(y, p, q, r, acc);
+    out[2] = vu0_turn_row(z, p, q, r, acc);
+}
+
+/* Throws the item in the hand: along the aim of the camera or straight ahead of the hero, turned the same way, with its
+ * trail started when the hero is close to the ground. */
+void func_00520B18(Hero *hero) {
+    s32 aimed;
+    Moby *item;
+    ItemVars *vars;
+    vu0_q *velocity;
+
+    if (hero->thrown != 0) {
+        return;
+    }
+    hero->f2E50 = 0;
+    if (hero->f2EE8 != 0) {
+        func_00522BF8(hero, 0);
+    }
+    if (hero->f1AE0 == 2) {
+        aimed = 1;
+    } else {
+        aimed = 0;
+    }
+    if (hero->f25CC == 1 || hero->f25CC == 0x1D || hero->f2ECE != 0) {
+        aimed = hero->f370 >= 21;
+    }
+    if (aimed) {
+        hero->yaw = func_00453B10(hero->angle[2], D_00220CAC.value * 0.017453292f);
+        hero->pitch = func_00453B10(-hero->angle[1], D_00220CB0.value * 0.017453292f);
+    }
+    item = hero->item;
+    if (func_0051ADF0(hero, item) != 0) {
+        f32 angle[4];
+        vu0_q spin[3];
+
+        hero->thrown = 1;
+        item->state = 10;
+        item->f6A = 0;
+        vars = item->vars;
+        if (hero->f218 < 1.2f && hero->f220 > 0.6632251f && hero->f224 == 0) {
+            vars->f76 = 1;
+        }
+        velocity = &vars->velocity;
+        qzero_r(velocity);
+        if (!aimed) {
+            func_00524440(hero, velocity, velocity, 1.0f);
+        } else {
+            *velocity = func_004FE850(D_00222010, 1.0f, hero->yaw, hero->pitch);
+        }
+        qzero_r(angle);
+        euler_basis(spin, angle);
+        if (aimed) {
+            vu0_q aim[3];
+
+            angle[0] = hero->angle[0];
+            angle[1] = hero->angle[1];
+            angle[2] = hero->angle[2];
+            euler_basis(aim, angle);
+            multiply(spin, spin, aim);
+        } else {
+            multiply(spin, spin, hero->body->basis);
+        }
+        func_00476D60(spin, item->angle);
+        item->flags &= 0xFEFF;
+        vars->fall = D_0021DDF4.value * 23.0f * hero->f25C4;
+        vars->f64 = 0;
+        if (hero->f1C4 < D_0021DDF4.value * 20.0f * hero->f25C4) {
+            func_004790C0(item, hero->trail);
+            func_004790E8(hero->trail, 0x30, 3, 0.0f);
+            func_004790E8(hero->trail, 0x17, 5, 0.0f);
+        }
+        func_00473868(item, 6, 5, 0.0f);
+    }
+}

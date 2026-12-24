@@ -7,10 +7,11 @@ GCC's sources rather than decompiled. Built the same way as in
 [rac1-decomp](https://github.com/OpenRAC/rac1-decomp), whose notes and
 modified-in-place files these are taken from.
 
-- Compiler: **Sony's `2.9-ee-991111`** (`ee-gcc.exe`) through its **driver**
-  (`-O2 -G2 -S`, never `cc1` directly: the driver passes the target
-  predefines that `longlong.h` selects its MIPS primitives from), then
-  assembled by the SN driver. `tools/build_libgcc.sh`.
+- Compiler: **Sony's `2.9-ee-991111-01`** (`@ee29-01` in `tools/cc.sh`, see
+  `docs/build/toolchain.md`) through its **driver** (`-O2 -G2 -S`, never `cc1`
+  directly: the driver passes the target predefines that `longlong.h` selects
+  its MIPS primitives from), then assembled by the SN driver.
+  `tools/build_libgcc.sh`.
 - One object per `L_*` module, plus two whole-file soft-float objects
   (`dp-bit.o`, and `fp-bit.o` with `-DFLOAT`) built with
   `-DFLOAT_BIT_ORDER_MISMATCH -DNO_DENORMALS -DUS_SOFTWARE_GOFAST`.
@@ -19,21 +20,20 @@ modified-in-place files these are taken from.
   linker dead-stripped what the game never calls, so functions are compared
   one by one, not as whole objects.
 
-Sony's prebuilt `libgcc.a` (in every `sn-prodg-24` and `sn-prodg-3.01` EE
-compiler directory except 2.96-ee, which differs) matches retail for
-`__moddi3`, `__udivdi3` and `__umoddi3` too, byte for byte (410, 372 and 336
-of 410, 372 and 336 words). So retail linked that archive, and these three
-objects came from a source revision or compile setup we have not reproduced
-(`-g` changes nothing, nor does any compiler version selectable through the
-`-V` option of the drivers present). The archive is a reference, never a
-substitute: they stay unmatched until the C reproduces them.
+The compiler's revision matters: `2.9-ee-991111`, without the `-01`, gives the
+same code for all the other functions but not for the 64-bit divisions.
+`__moddi3` and `__umoddi3` come out 7 and 2 words different, `__udivdi3` 12
+bytes shorter. With `2.9-ee-991111-01` the unchanged sources give the retail
+code of all of them. `-G0` and `-G2` make no difference.
 
-Status: 24 of the 36 functions in the range match. `__moddi3`, `__udivdi3`
-and `__umoddi3` do not yet: `__moddi3` and `__umoddi3` come out at the right
-size with 7 and 2 words different (retail's stack frame is bigger), and
-`__udivdi3` is 12 bytes shorter. rac1-decomp has the same residual. No
-compiler flag tried (-O1..-O3, -G0, several `-f` options, four compilers)
-changes it.
+Sony's prebuilt `libgcc.a` (in every `sn-prodg-24` and `sn-prodg-3.01` EE
+compiler directory except 2.96-ee, which differs) has the same code for the
+three divisions as retail. The archive is a reference, never a substitute.
+
+Status: 27 of the 36 entries of the function list in the range are rebuilt
+here, among them every 64-bit integer routine. The other nine are not from
+these two source files (padding between objects, two empty functions, the start
+code after the library), or are listed together with such padding.
 
 ## Sources (GPL v2 with the libgcc linking exception, see each file's header)
 

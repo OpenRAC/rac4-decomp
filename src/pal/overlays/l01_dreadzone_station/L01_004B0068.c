@@ -10,7 +10,7 @@ extern s32 D_0021DE40;
 // of the 10 players of D_003660F8, and returns 0 as soon as a player's current value is below its
 // highest, otherwise 1. func_L01_004B00E8 is the same with the results swapped. Built with
 // -ffast-math for retail's max.s.
-s32 func_L01_004B0068(u8 *moby) {
+s32 func_L01_004B0068__pal(u8 *moby) {
     u8 *vars = *(u8 **)(moby + 0xAC);
     f32 *best;
     u8 *p;

@@ -1,0 +1,67 @@
+/* cflags: @divpad -ffast-math -mvu0-use-vf0-vf2 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q position;
+    u8 state;
+    u8 pad21[0x11];
+    s16 range;
+} Moby;
+
+typedef struct {
+    vu0_q position;
+    u8 pad10[0x460];
+} Camera;
+
+extern s32 D_0021DD9C;
+extern s32 D_0021E694;
+extern u8 D_00222518[4];
+extern Camera D_0022CDC0[];
+extern void func_004493E8(void *, void (*)(void *), void *);
+extern void func_L41_003BBA70(Moby *, vu0_q *, s32);
+extern s32 func_L41_003BBBE8(vu0_q *, f32);
+extern void func_L41_003BC010(Moby *, vu0_q *, s32, s32);
+extern void func_L41_003BC1F0(Moby *, vu0_q *, s32);
+extern void D_L41_003BCD00(void *);
+
+/* The distance between two points, level. */
+static __inline__ f32 distance(vu0_q a, vu0_q b) {
+    vu0_q saved[2];
+
+    return vu0_read_x(vu0_sqrt(vu0_sum_xy(vu0_square(vu0_sub_xyz(a, b))), saved));
+}
+
+/* One number over another. */
+static __inline__ f32 ratio(f32 a, f32 b) {
+    return a / b;
+}
+
+/* Makes the eight sparks of a ring while a view is near enough, with longer lives close to the camera. */
+s32 func_L41_003BB8D8(Moby *moby, u8 *rider) {
+    vu0_q place;
+    vu0_q *center = &moby->position;
+    s32 i, life;
+    f32 part;
+
+    if (rider != 0) {
+        center = (vu0_q *)(rider + 0xA0);
+    }
+    if (func_L41_003BBBE8(center, D_0021E694 == 1 ? moby->range : 48.0f) == 0) {
+        return 0;
+    }
+    if (moby->state != 3) {
+        func_004493E8(D_00222518, D_L41_003BCD00, moby);
+    }
+    part = 1.0f - ratio(distance(moby->position, D_0022CDC0[D_0021DD9C].position) - 10.0f, 10.0f);
+    part = part < 1.0f ? part : 1.0f;
+    part = part > 0.0f ? part : 0.0f;
+    life = part * 20.0f + 5.0f;
+    for (i = 0; i < 8; i++) {
+        func_L41_003BBA70(moby, &place, i);
+        func_L41_003BC010(moby, &place, life, i);
+        func_L41_003BC1F0(moby, &place, i);
+    }
+    return 0;
+}

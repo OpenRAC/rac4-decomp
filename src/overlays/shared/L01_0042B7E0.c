@@ -26,11 +26,9 @@ void func_L01_0042B7E0(Obj *object) {
     vu0_q pos;
     vu0_q tmp[1];
     vu0_q off;
-    vu0_q len;
     f32 r;
     f32 d;
     s32 near;
-    vu0_q scaled;
     vu0_q factor;
 
     if (object->b20 == 0) {

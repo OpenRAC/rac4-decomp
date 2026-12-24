@@ -1,0 +1,105 @@
+/* cflags: -mvu0-use-vf0-vf7 @divpad */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q position;
+    u8 pad20[0xF8 - 0x20];
+    f32 yaw;
+} Moby;
+
+extern vu0_q *D_00223730;
+extern vu0_q *D_00223734;
+extern vu0_q D_0022CE00[];
+extern vu0_q D_00399AD0[];
+extern vu0_q D_00399B50[];
+extern vu0_q D_00399CD0[];
+extern vu0_q D_00399E50[];
+extern u8 D_00222590[4];
+
+extern f32 func_00453B10(f32, f32);
+extern vu0_q func_00477B90(f32);
+extern void func_0044D2B8(void *, s32, s32, s32);
+extern void func_0044D538(void *, s32);
+extern void func_0044D9E8(void *, s32, const void *, const void *, const void *, s32, s32);
+
+static __inline__ vu0_q flat_direction(vu0_q v, f32 angle, f32 speed) {
+    f32 pair[2];
+    s32 vf15;
+    vu0_q lanes = vu0_call_c60(angle, vf15);
+
+    pair[0] = vec_x(lanes);
+    pair[1] = vec_x(__builtin_prot3w(lanes));
+    return vu0_set_xyz(v, vu0_join(vu0_quad_floats(pair[1] * speed, pair[0] * speed), vu0_pair_const(0, 0)));
+}
+
+static __inline__ void place_point(vu0_q *point, s32 i, s32 last, const vu0_q *to, const vu0_q *step) {
+    if (i == last) {
+        *point = *to;
+    } else {
+        *point = vu0_add_xyz(point[-1], *step);
+    }
+}
+
+static __inline__ void corner_at(vu0_q *v, vu0_q centre, f32 angle, f32 radius) {
+    *v = flat_direction(*v, angle, radius);
+    *v = vu0_add_xyz(centre, *v);
+}
+
+static __inline__ vu0_q side_of(vu0_q toward, vu0_q along) {
+    return vu0_cross_xyz(along, toward, along);
+}
+
+/* Draws a ring of six jagged arcs of light round a moby, each a line of count points with random bends between two corners,
+ * as a thin and a wide ribbon that face the camera. The corners are read before they are set, as on the disc: only their w is
+ * left. */
+void func_L02_0047EB30(Moby *moby, s32 count, f32 radius, f32 turn) {
+    vu0_q centre, from, step;
+    vu0_q to;
+    s32 total = 0;
+    s32 side;
+    f32 angle, part;
+
+    centre = moby->position;
+    centre = vu0_add_z(centre, vu0_const_x(0x3EE66666));
+    angle = func_00453B10(moby->yaw, turn);
+    part = 1.0f / (count - 1);
+    from = flat_direction(from, angle, radius);
+    from = vu0_add_xyz(centre, from);
+    for (side = 0; side < 6; side++) {
+        s32 i, j, k;
+        vu0_q *points = D_00399AD0;
+
+        corner_at(&to, centre, angle = func_00453B10(angle, 1.0471976f), radius);
+        step = vu0_scale_xyz(vu0_sub_xyz(to, from), vu0_float_x(part));
+        points[0] = from;
+        for (i = 1; i < count; i++) {
+            place_point(&D_00399AD0[i], i, count - 1, &to, &step);
+        }
+        for (j = 1; j < count - 1; j++) {
+            vu0_q bend = func_00477B90(0.11f);
+
+            D_00399AD0[j] = vu0_add_xyz(D_00399AD0[j], bend);
+        }
+        for (k = 0; k < count; k++) {
+            if (k != 0 || total == 0) {
+                vu0_q across = side_of(vu0_sub_xyz(D_0022CE00[0], D_00399AD0[k]), step);
+
+                across = vu0_resize_at(&across, 0.02f);
+                D_00223730[total] = vu0_add_xyz(D_00399AD0[k], across);
+                D_00223730[total + 1] = vu0_sub_xyz(D_00399AD0[k], across);
+                across = vu0_scale_lit(across, 8.0f);
+                D_00223734[total] = vu0_add_xyz(D_00399AD0[k], across);
+                D_00223734[total + 1] = vu0_sub_xyz(D_00399AD0[k], across);
+                total += 2;
+            }
+        }
+        from = to;
+    }
+    func_0044D2B8(D_00222590, 0, 1, 1);
+    func_0044D538(D_00222590, 0x2B);
+    func_0044D9E8(D_00222590, total, D_00223730, D_00399B50, D_00399E50, 1, 1);
+    func_0044D538(D_00222590, 0x2B);
+    func_0044D9E8(D_00222590, total, D_00223734, D_00399CD0, D_00399E50, 1, 1);
+}

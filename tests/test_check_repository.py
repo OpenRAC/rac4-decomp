@@ -93,6 +93,13 @@ class CheckRepository(unittest.TestCase):
         self.assert_error("empty asm barrier", {"src/game/00400000.c": code + '__asm__ volatile("");\n'})
         self.assertEqual(self.run_check(files={"src/game/00400000.c": code + '/* __asm__("") */\n'})[0], [])
 
+    def test_constant_registers(self):
+        fixed = 'register vu0_q zero __asm__("$0");\nregister vu0_q vu0_vf0 __asm__("vf0");\n'
+        self.assertEqual(self.run_check(files={"include/vu0_fixed.h": fixed})[0], [])
+        self.assert_error("register pin", {"include/vu0_fixed.h": 'register vu0_q v __asm__("$8");\n'})
+        self.assert_error("register pin", {"include/vu0.h": fixed})
+        self.assert_error("register pin", {"src/game/00400000.c": GOOD["src/game/00400000.c"] + fixed})
+
     def test_dnas_blocks(self):
         table = "# head\nfunc_00400000\t0\t0x10\t0x8\nfunc_00400000\t1\t0x40\t0x8\n"
         good = """/* DNAS_BEGIN(func_X, 7, d) in a comment */

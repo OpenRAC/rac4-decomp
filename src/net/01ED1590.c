@@ -1,0 +1,29 @@
+/* cflags: @ee296 -O2 -G0 */
+#include "common.h"
+
+typedef struct { s32 v[2]; } __attribute__((packed)) Bytes8;
+typedef struct { Bytes8 f0; Bytes8 f8; s32 f10; s32 f14; } Request;
+typedef struct { char pad0[8]; Bytes8 f8; Bytes8 f10; s32 f18; s32 f1C; } Packet;
+typedef struct { char pad0[0x30]; s32 (*f30)(void *, Request *); } Api;
+typedef struct { char pad0[0x474]; void *f474; } Session;
+
+extern s32 D_00167F3C[];
+extern s32 func_01EA42D8(s32);
+
+/* Hands the fields of a received packet to the network interface and reports the result; returns the packet's size, or -1 without a session. */
+s32 func_01ED1590(Session *session, s32 arg1, u32 size, Packet *packet) {
+    Request request;
+
+    if (session == NULL) {
+        return -1;
+    }
+    if (size >= 0x100) {
+        return -1;
+    }
+    request.f0 = packet->f8;
+    request.f8 = packet->f10;
+    request.f10 = packet->f18;
+    request.f14 = packet->f1C;
+    func_01EA42D8(((Api *)D_00167F3C[0])->f30(session->f474, &request));
+    return 0x24;
+}

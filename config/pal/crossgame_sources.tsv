@@ -122,6 +122,7 @@ func_004545C0	OpenRAC/rac3-decomp	342444f1dc71e272efec4dc2235375a45777a2f0	src/f
 func_00454E18	OpenRAC/rac3-decomp	cd0e7c20fd8a93116566ba2e024fa2f3536bd30c	src/frontbin/38DED0.c	func_0038E3C8	2a8ef2d0f64df86f
 func_00457E60	OpenRAC/OpenRAC	73f725bf54bb1bf6d8b9bb5b1511ed00d551fbde	games/rac3/ntsc/src/frontbin/3896E8.c	func_0038C840	-
 func_0045F078	OpenRAC/rac1-decomp	1d8228cc0c81da7bc2bdc3e77479ee050e0ef434	src/game/ui/hud.c	LinkHudBank / func_001FF7F0	fc206bca7a66afcf
+func_0045F1E0	OpenRAC/rac1-decomp	07bc47d0812aee2e33b0d4f47eb1e77091a284cd	src/game/ui/hud.c	Hud_SendResidentBank / func_001FF958	19cf55249256de0f
 func_00462E48	OpenRAC/rac3-decomp	4beeb62b14ecb4cd8d2302bb7d1aa446a3c1c68b	src/boot_elf/text/399538.c	func_00399538	1e30aacbae57d289
 func_004635A8	OpenRAC/rac3-decomp	cd0e7c20fd8a93116566ba2e024fa2f3536bd30c	src/frontbin/397D48.c	func_00399810	c6bc1c172c6ef5f9
 func_004694C8	OpenRAC/rac3-decomp	cd0e7c20fd8a93116566ba2e024fa2f3536bd30c	src/frontbin/39A6E0.c	func_0039E788	1422f64c88b54fb5
@@ -156,6 +157,7 @@ func_00476D30	OpenRAC/rac3-decomp	cd0e7c20fd8a93116566ba2e024fa2f3536bd30c	src/l
 func_00476DF8	OpenRAC/rac3-decomp	cd0e7c20fd8a93116566ba2e024fa2f3536bd30c	src/levels/shared/L01_00448CC0.c	func_L01_00448D88	93fffc2b6bf7c67d
 func_00477FA8	OpenRAC/rac3-decomp	342444f1dc71e272efec4dc2235375a45777a2f0	src/levels/shared/L01_0044ABD0.c	func_L01_0044AE78	936dfde7e1228cc5
 func_00479E28	OpenRAC/rac2-decomp	99f35ac2c084fc59cdf3d631f8f960a825e7a49c	src/levels/shared/L00_00316F60.c	func_L00_00322EC8	4d90c88019d280c9
+func_00490418	OpenRAC/rac3-decomp	5bb12e19fabe6e56c577085ee8e6b112296eb73f	src/mp_core/input/init_controllers.c	mp_init_controllers / func_0028DF38	6c6bf08aebb05f78
 func_004915B0	OpenRAC/rac3-decomp	342444f1dc71e272efec4dc2235375a45777a2f0	src/frontbin/3CD108.c	func_003CD250	044edcd0e43ef4b1
 func_004916B0	OpenRAC/rac3-decomp	342444f1dc71e272efec4dc2235375a45777a2f0	src/frontbin/3CD108.c	func_003CD350	183cdd0d6c46d505
 func_004D4058	OpenRAC/rac3-decomp	cd0e7c20fd8a93116566ba2e024fa2f3536bd30c	src/levels/shared/L01_0047DBB0.c	func_L01_0047DE68	cee158fb529be4d7

@@ -52,7 +52,6 @@ void func_0042A228(void) {
     f32 *fade;
     DeathColorPair *colors;
     vu0_q bounds;
-    vu0_q w;
     u8 **linked_moby;
 
     for (i = 0; i < D_002210C8; i++) {

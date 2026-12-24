@@ -150,9 +150,16 @@ static __inline__ void turn_axes(vu0_q *basis, const vu0_q *turn) {
     basis[2] = vu0_spin_acc(basis[2], vu0_scale(*turn, vu0_root2_x()), acc);
 }
 
+/* The cross product a x b in xyz, written over old. */
+static __inline__ vu0_q cross_over(vu0_q old, vu0_q a, vu0_q b) {
+    s32 acc;
+
+    return vu0_cross_acc(old, a, b, acc);
+}
+
 /* The unit vector at right angles to a and b. */
 static __inline__ vu0_q side_of(const vu0_q *a, vu0_q b) {
-    return unit_of(vu0_cross_xyz(*a, b, *a));
+    return unit_of(cross_over(*a, b, *a));
 }
 
 /* The dot product of a and b. */

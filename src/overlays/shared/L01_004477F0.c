@@ -1,0 +1,159 @@
+/* cflags: -mvu0-use-vf0-vf3 */
+#include "common.h"
+#include "vu0.h"
+#include "vu0_fixed.h"
+
+typedef struct Moby Moby;
+typedef struct Guber Guber;
+
+typedef struct {
+    u8 on;
+} Flag;
+
+typedef struct {
+    u8 pad0[0x1C];
+    s32 (*isFriend)(Guber *, s32);
+} GuberOps;
+
+struct Guber {
+    u32 id;
+    u8 pad4[0x10];
+    GuberOps *ops;
+    u8 pad18[0x2F14 - 0x18];
+    s32 team;
+};
+
+struct Moby {
+    u8 pad0[0x10];
+    vu0_q pos;
+    u8 pad20[0x98];
+    Moby *parent;
+    s16 cls;
+    u8 padBE[2];
+    vu0_q basis[3];
+};
+
+typedef struct {
+    u8 pad0[0x18];
+    u8 kind;
+    u8 count;
+    u16 cls;
+    u8 pad1C[0x14];
+} Damage;
+
+extern Moby *D_00247800[];
+extern u32 D_00220620;
+extern u32 D_00220628;
+
+extern void func_004742B0(Damage *, Moby *, s32, vu0_q, f32);
+extern s32 func_L00_005A7230(vu0_q *, s32, Moby *, vu0_q *, f32);
+extern Guber *func_005112C8(Moby *);
+extern void func_00474488(Moby *, Damage *);
+
+static __inline__ Moby *root_of(Moby *m) {
+    Moby *p1, *p2, *p3, *p4, *p5, *p6, *p7, *p8;
+
+    return ((p1 = m->parent) != NULL) ?
+           (((p2 = p1->parent) != NULL) ?
+            (((p3 = p2->parent) != NULL) ?
+             (((p4 = p3->parent) != NULL) ?
+              (((p5 = p4->parent) != NULL) ?
+               (((p6 = p5->parent) != NULL) ?
+                (((p7 = p6->parent) != NULL) ?
+                 (((p8 = p7->parent) == NULL) ? p7 : p8)
+                : p6)
+               : p5)
+              : p4)
+             : p3)
+            : p2)
+           : p1)
+          : m;
+}
+
+static __inline__ Guber *player_of(Moby *moby) {
+    Guber *object = func_005112C8(moby);
+    Guber *player = 0;
+
+    if (object != 0) {
+        player = ((object->id & D_00220628) >> D_00220620) == 0 ? object : 0;
+    }
+    return player;
+}
+
+static __inline__ Flag can_be_hit(const Moby *moby) {
+    Flag result;
+
+    result.on = 0;
+    if (moby != 0 && moby->cls != 0x20E3 && moby->cls != 0x20AB) {
+        result.on = moby->cls != 0x268B;
+    }
+    return result;
+}
+
+static __inline__ Flag is_crate(const Moby *moby) {
+    Flag result;
+
+    result.on = moby != 0 && moby->cls == 0x205C;
+    return result;
+}
+
+static __inline__ f32 dot(vu0_q a, vu0_q b) {
+    vu0_q saved[1];
+
+    saved[0] = vu0_sum_slot_xyz(vu0_mul(a, b), vu0_ones(), saved);
+    return vu0_read_x(saved[0]);
+}
+
+static __inline__ f32 height_over(vu0_q offset, const vu0_q *basis) {
+    return dot(offset, basis[2]);
+}
+
+/* Damages the mobys around a point that lie in the plane of the attacker, and returns how many were hit. */
+s32 func_L01_004477F0(Moby *self, vu0_q center, s16 *wait, f32 radius, f32 amount) {
+    Damage damage;
+    s32 hits = 0;
+    s32 i;
+    s32 count;
+
+    func_004742B0(&damage, self, 0x8801, vu0_zero_r(), amount);
+    damage.kind = 9;
+    damage.count = 1;
+    damage.cls = self->cls;
+    count = func_L00_005A7230(&center, 0x1001, self, 0, radius);
+    for (i = 0; i < count && i < 5; i++) {
+        Moby *moby = D_00247800[i];
+        Moby *root;
+        Guber *owner;
+        Guber *player;
+
+        if (!can_be_hit(moby).on) {
+            continue;
+        }
+        if (*wait != 0) {
+            if (is_crate(moby).on) {
+                continue;
+            }
+        } else if (is_crate(moby).on) {
+            *wait = 60;
+        }
+        root = root_of(self);
+        owner = player_of(root);
+        player = player_of(moby);
+        if (!can_be_hit(moby).on || moby == root) {
+            continue;
+        }
+        if (player != 0 && (owner == 0 || owner->ops->isFriend(owner, player->team))) {
+            continue;
+        }
+        if (moby->cls != 0x2038 && moby->cls != 0x2722) {
+            f32 height = height_over(vu0_sub_xyz(moby->pos, center), self->basis);
+
+            if (height > 0.5f || height < -0.3f) {
+                continue;
+            }
+        }
+        func_00474488(D_00247800[i], &damage);
+        hits++;
+    }
+    return hits;
+}

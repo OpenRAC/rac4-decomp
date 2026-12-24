@@ -1,0 +1,121 @@
+/* cflags: -G16 -mvu0-use-vf0-vf6 */
+#include "common.h"
+#include "vu0.h"
+
+/* The quad that is being drawn: its corners, colours and texture coordinates. */
+typedef struct {
+    vu0_q *points;
+    s32 *colors;
+    f32 *coords;
+} DrawContext;
+
+/* Where the camera is and its three axes. */
+typedef struct {
+    vu0_q position;
+    u8 pad10[0x10];
+    vu0_q axes[3];
+} View;
+
+extern u8 D_00221E98;
+extern s32 D_002209B8;
+extern s32 D_0021DDB8;
+extern DrawContext D_00221270;
+extern View D_00229BC0[];
+extern u8 D_003D0030[];
+
+extern void func_0044D2B8(void *, s32, s32, s32);
+extern void func_0044D538(void *, s32);
+extern void func_0044DAB0(void *, s32);
+extern void func_00453718(void *, const void *, u32);
+extern s32 func_00453C68(s32, s32, f32);
+extern f32 func_004725D8(f32, f32);
+
+/* Entry i of a table of texture coordinates. */
+static __inline__ const u8 *entry(const u8 *table, s32 i) {
+    return table + i * 0x20;
+}
+
+/* A quad in front of the camera, at a distance; size is half its width and height. */
+static __inline__ void place_quad(vu0_q away, vu0_q size) {
+    const vu0_q *axes = D_00229BC0[0].axes;
+    vu0_q center, corner;
+    center = vu0_add_xyz(D_00229BC0[0].position, vu0_scale_xyz(axes[0], away));
+    corner = center;
+    corner = vu0_add_xyz(corner, vu0_scale_xyz(axes[1], size));
+    corner = vu0_sub_xyz(corner, vu0_scale_xyz(axes[2], size));
+    D_00221270.points[0] = corner;
+    corner = center;
+    corner = vu0_add_xyz(corner, vu0_scale_xyz(axes[1], size));
+    corner = vu0_add_xyz(corner, vu0_scale_xyz(axes[2], size));
+    D_00221270.points[1] = corner;
+    corner = center;
+    corner = vu0_sub_xyz(corner, vu0_scale_xyz(axes[1], size));
+    corner = vu0_sub_xyz(corner, vu0_scale_xyz(axes[2], size));
+    D_00221270.points[2] = corner;
+    corner = center;
+    corner = vu0_sub_xyz(corner, vu0_scale_xyz(axes[1], size));
+    corner = vu0_add_xyz(corner, vu0_scale_xyz(axes[2], size));
+    D_00221270.points[3] = corner;
+}
+
+/* One colour for all four corners. */
+static __inline__ void set_colors(s32 color) {
+    D_00221270.colors[0] = color;
+    D_00221270.colors[1] = color;
+    D_00221270.colors[2] = color;
+    D_00221270.colors[3] = color;
+}
+
+/* The texture coordinates of the whole texture. */
+static __inline__ void set_coords(void) {
+    func_00453718(D_00221270.coords, entry(D_003D0030, 3), 0x20);
+}
+
+/* Draws the quad with a texture and a blend mode. */
+static __inline__ void draw_quad(s32 texture, s32 blend) {
+    func_0044D538(&D_00221270, texture);
+    func_0044D2B8(&D_00221270, blend, 1, 1);
+    func_0044DAB0(&D_00221270, 1);
+}
+
+/* Draws the quads that cover the whole screen: a dark one, a noise that slides over it and flickers, and fine lines. */
+void func_004EC3F0(void) {
+    vu0_q near = vu0_const_x(0x3F000000);
+    vu0_q size = vu0_const_x(0x3F800000);
+
+    if (D_00221E98) {
+        place_quad(near, size);
+        set_coords();
+        set_colors(0);
+        draw_quad(0x16, 1);
+    }
+    place_quad(vu0_const_x(0x41200000), vu0_const_x(0x40E00000));
+    set_coords();
+    set_colors(0x80000000);
+    draw_quad(0x16, 4);
+    D_002209B8 |= 1;
+    place_quad(near, size);
+    set_coords();
+    D_00221270.coords[0] = D_00221270.coords[0] * 0.5f + (f32)(D_0021DDB8 % 500) / 500.0f;
+    D_00221270.coords[2] = D_00221270.coords[2] * 0.5f + (f32)(D_0021DDB8 % 500) / 500.0f;
+    D_00221270.coords[4] = D_00221270.coords[4] * 0.5f + (f32)(D_0021DDB8 % 500) / 500.0f;
+    D_00221270.coords[6] = D_00221270.coords[6] * 0.5f + (f32)(D_0021DDB8 % 500) / 500.0f;
+    D_00221270.coords[1] *= 0.5f;
+    D_00221270.coords[3] *= 0.5f;
+    D_00221270.coords[5] *= 0.5f;
+    D_00221270.coords[7] *= 0.5f;
+    set_colors(func_00453C68(0x25103940, 0, func_004725D8(0.3f, 0.4f)));
+    draw_quad(0x1F, 9);
+    set_coords();
+    set_coords();
+    D_00221270.coords[0] *= 40.0f;
+    D_00221270.coords[2] *= 40.0f;
+    D_00221270.coords[4] *= 40.0f;
+    D_00221270.coords[6] *= 40.0f;
+    D_00221270.coords[1] *= 40.0f;
+    D_00221270.coords[3] *= 40.0f;
+    D_00221270.coords[5] *= 40.0f;
+    D_00221270.coords[7] *= 40.0f;
+    set_colors(0x40000000);
+    draw_quad(0x1C, 5);
+}

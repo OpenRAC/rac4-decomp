@@ -457,7 +457,9 @@ def move_sites(lines, start, end, small=None):
         if pending and reads_fpr(mnemonic, operands, pending) and not macro_access(small, operands):
             sites.append(j)
         pending = None
-        if reorder and mnemonic in ("mtc1", "li.s"):
+        # `li.s $2,1.0` puts the bits into a general register: a lui, no move to the FPU
+        # (func_L05_004D0B70 passes 1.0 to its vector code that way).
+        if reorder and (mnemonic == "mtc1" or mnemonic == "li.s" and re.match(r"\$f\d", operands)):
             pending = operands.split(",")[1 if mnemonic == "mtc1" else 0].strip()
     return sites
 
@@ -477,6 +479,9 @@ def main() -> None:
     loops = fps = moves = divs = 0
     hand_written = noreorder_ranges()
     noreorder = noreorder_entries(lines)
+    # Hand-written routines branch into each other: a later one may close its loop on a label
+    # of an earlier one in the file (func_L00_00672068), which compiled code never does.
+    earlier_labels = set()
     i = 0
     while i < len(lines):
         m = re.match(r"^\s*\.ent\s+(\S+)", lines[i])
@@ -489,7 +494,7 @@ def main() -> None:
         # own macro branches (the div-by-zero trap guard) all jump forward,
         # so pairing the backward ones keeps source and object one to one.
         # bc1 branches are never macro-generated, so all of them pair.
-        seen, src_back, src_bc1 = set(), [], []
+        seen, src_back, src_bc1 = set(earlier_labels) if i in noreorder else set(), [], []
         for j in range(i, end):
             lm = re.match(r"^\s*(\$L\w+|\.L\w+):", lines[j])
             if lm:
@@ -500,6 +505,8 @@ def main() -> None:
             if bm and is_local_branch(bm.group(1), bm.group(2)) \
                     and bm.group(2).split(",")[-1].strip() in seen:
                 src_back.append(j)
+        if i in noreorder:
+            earlier_labels |= seen
         function = funcs[name]
         text, start, size = function.section_data, function.start, function.size
         obj_back, obj_fp, obj_moves = scan(start, size, text)
@@ -541,17 +548,18 @@ def main() -> None:
             if need > 0:
                 inserts[j] = inserts.get(j, 0) + need
                 divs += 1
-        unpadded_targets = set()
+        unpadded = False
         for (target, branch), j in zip(obj_back, src_back):
             span = (branch - target) // 4 + 1 + sum(1 for a in fp_nops if target <= a <= branch)
             gnu = gnu_padding(text, start, branch, lines, j)
             need = max(0, MIN_SPAN - (span - gnu))
-            # GNU as can transfer its padding to the next back edge to the
-            # same label after the first one becomes a .word (PAL 00470C78).
-            # Keep all such edges explicit in fully noreorder assembly.
-            if gnu > need or (i in noreorder and target in unpadded_targets):
+            # Once one back edge is a .word, GNU as no longer sees a branch
+            # there and moves its padding to the next back edge: to the same
+            # label (PAL 00470C78) or to another (func_00441088's loops).
+            # Keep all the later ones explicit in fully noreorder assembly.
+            if gnu > need or (i in noreorder and unpadded):
                 as_words.add(j)
-                unpadded_targets.add(target)
+                unpadded = True
                 if need:
                     inserts[j] = inserts.get(j, 0) + need
                     loops += 1
@@ -587,7 +595,11 @@ def main() -> None:
         if stripped.startswith(".set"):
             reorder = reorder_mode(stripped, reorder, modes)
         if j in as_words:
-            word = branch_as_word(line) if not reorder else None
+            word = branch_as_word(line)
+            if word is not None and reorder:
+                # In reorder mode the assembler fills the slot itself, so the
+                # empty slot is written out (func_004E3038's five loops).
+                word = f"\t.set\tnoreorder\n{word}\tnop\n\t.set\treorder\n"
             if word is None:
                 sys.exit(f"ps2eeas_nops: {src_path}:{j + 1}: GNU as pads this branch more "
                          f"than ps2eeas did, and it cannot be written as a .word here: {stripped}")

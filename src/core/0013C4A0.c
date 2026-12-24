@@ -1,0 +1,40 @@
+#include "common.h"
+#include "asm_func.h"
+
+/* Cosine and sine of the angle in $vf6 (from -pi/2 to pi/2), by the power series at D_00167C70. $7 = 0 if the
+ * cosine is positive, else it is negated. Returns ($vf4.x, $vf4.y) = (cosine, sine), with 0 in $vf5.
+ * Hand-written: its angle arrives in $vf6 and its result leaves in $vf4, where no compiled function passes
+ * anything, and it works in $8 though $2 is free. rac3's func_0012FF68 is the same routine and is assembly there. */
+ASM_FUNC(func_0013C4A0,
+    "    lui $8, %hi(D_00167C70)\n"
+    "    addiu $8, $8, %lo(D_00167C70)\n"
+    "    lqc2 $vf5, 0x0($8)\n"
+    "    vmr32.w $vf6, $vf6\n"
+    "    vaddx.x $vf4, $vf0, $vf6x\n"
+    "    vmul.x $vf6, $vf6, $vf6\n"
+    "    vmulx.yzw $vf4, $vf4, $vf0x\n"
+    "    vmulw.xyzw $vf8, $vf5, $vf6w\n"
+    "    vsub.xyzw $vf5, $vf0, $vf0\n"
+    "    vmulx.xyzw $vf8, $vf8, $vf6x\n"
+    "    vmulx.xyz $vf8, $vf8, $vf6x\n"
+    "    vaddw.x $vf4, $vf4, $vf8w\n"
+    "    vmulx.xy $vf8, $vf8, $vf6x\n"
+    "    vaddz.x $vf4, $vf4, $vf8z\n"
+    "    vmulx.x $vf8, $vf8, $vf6x\n"
+    "    vaddy.x $vf4, $vf4, $vf8y\n"
+    "    vaddx.x $vf4, $vf4, $vf8x\n"
+    "    vaddx.xy $vf4, $vf5, $vf4x\n"
+    "    vmul.x $vf7, $vf4, $vf4\n"
+    "    vsubx.w $vf7, $vf0, $vf7x\n"
+    "    vsqrt Q, $vf7w\n"
+    "    vwaitq\n"
+    "    bne $7, $0, .L0013C4A0_negative\n"
+    "    vaddq.x $vf7, $vf0, Q\n"
+    "    beq $0, $0, .L0013C4A0_done\n"
+    "    vaddx.x $vf4, $vf5, $vf7x\n"
+    ".L0013C4A0_negative:\n"
+    "    vsubx.x $vf4, $vf5, $vf7x\n"
+    ".L0013C4A0_done:\n"
+    "    jr $31\n"
+    "    nop\n"
+);

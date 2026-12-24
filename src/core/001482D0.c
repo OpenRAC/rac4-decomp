@@ -1,0 +1,38 @@
+#include "common.h"
+#include "asm_func.h"
+
+/* Copy $6 bytes of the vector unit's data memory, from its address $5 (0x11004000 and up), to $4.
+ * Hand-written: it adds with trapping add, sub and addi, which SN GCC never emits, reads the unit's memory with vlqi,
+ * and keeps one pointer for each of the four stores of a round. */
+ASM_FUNC(func_001482D0,
+    "    lui $8, 0x110\n"
+    "    sra $5, $5, 4\n"
+    "    ori $8, $8, 0x400\n"
+    "    add $6, $4, $6\n"
+    "    sub $5, $5, $8\n"
+    "    addi $4, $4, -0x40\n"
+    "    ctc2.ni $5, $vi1\n"
+    "    addi $8, $4, 0x10\n"
+    "    addi $9, $4, 0x20\n"
+    "    addi $10, $4, 0x30\n"
+    ".L001482D0_next_four:\n"
+    "    vlqi.xyzw $vf1, ($vi1++)\n"
+    "    addi $4, $4, 0x40\n"
+    "    vlqi.xyzw $vf2, ($vi1++)\n"
+    "    addi $8, $8, 0x40\n"
+    "    vlqi.xyzw $vf3, ($vi1++)\n"
+    "    addi $9, $9, 0x40\n"
+    "    vlqi.xyzw $vf4, ($vi1++)\n"
+    "    addi $10, $10, 0x40\n"
+    "    beq $4, $6, .L001482D0_done\n"
+    "    sqc2 $vf1, 0x0($4)\n"
+    "    beq $8, $6, .L001482D0_done\n"
+    "    sqc2 $vf2, 0x0($8)\n"
+    "    beq $9, $6, .L001482D0_done\n"
+    "    sqc2 $vf3, 0x0($9)\n"
+    "    bne $10, $6, .L001482D0_next_four\n"
+    "    sqc2 $vf4, 0x0($10)\n"
+    ".L001482D0_done:\n"
+    "    jr $31\n"
+    "    nop\n"
+);

@@ -1,0 +1,333 @@
+/* cflags: @divpad -mvu0-use-vf0-vf2 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    f32 x, y, z, w;
+} __attribute__((aligned(16))) Vec;
+
+typedef struct {
+    u8 pad0[0x10];
+    s32 f10;
+    u8 pad14[0x30];
+    u16 f44;
+} Class;
+
+typedef struct {
+    u8 pad0[0x280];
+    f32 health;         /* 0x280 */
+    s32 max;            /* 0x284 */
+    u8 pad288[0x1F0];
+    u8 f478;            /* 0x478 */
+    u8 pad479[0x29];
+    u8 f4A2;            /* 0x4A2 */
+    u8 pad4A3[0x99];
+    s32 f53C;           /* 0x53C */
+    u8 pad540[9];
+    u8 variant;         /* 0x549 */
+    u8 f54A;
+    u8 f54B;
+    u8 pad54C[0xC];
+    s32 stage;          /* 0x558 */
+    s32 broke;          /* 0x55C */
+    u8 pad560[0xC];
+    s32 timer;          /* 0x56C */
+    s32 f570;           /* 0x570 */
+} Vars;
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q pos;          /* 0x10 */
+    u8 state;           /* 0x20 */
+    u8 pad21[3];
+    Class *cls;         /* 0x24 */
+    u8 pad28[0xC];
+    u16 flags;          /* 0x34 */
+    u8 pad36[0x1E];
+    u8 anim;            /* 0x54 */
+    u8 pad55[0x12];
+    u8 f67;             /* 0x67 */
+    u8 pad68;
+    u8 f69;             /* 0x69 */
+    u8 pad6A[0xA];
+    u16 mask;           /* 0x74 */
+    u8 pad76[0x22];
+    s32 f98;            /* 0x98 */
+    u8 pad9C[0x10];
+    Vars *vars;         /* 0xAC */
+    u8 padB0[0xC];
+    s16 id;             /* 0xBC */
+    u8 padBE[0x32];
+    Vec rot;            /* 0xF0 */
+} Moby;
+
+typedef struct {
+    u8 pad0[0x2E20];
+    f32 health;
+} Hud;
+
+typedef struct {
+    u8 pad0[0xA8];
+    void *update;
+} Piece;
+
+typedef struct {
+    u8 pad0[0x158];
+    f32 yaw;
+} Cam;
+
+typedef struct {
+    u8 pad0[0x144];
+    Moby *moby;
+    s32 f148;
+    u8 pad14C[0x324];
+} Slot;
+
+extern s64 func_L05_004DB948(void *);
+extern s32 func_L01_004B3C90(void *);
+extern void func_L01_004E35D0(void *);
+extern void func_L01_004E38D0(void *);
+extern s32 func_L01_005AE158(void *);
+extern void func_004771B0(void *, s32);
+extern void func_004E1F90(s32, s32, void *);
+extern f32 func_004756D0(f32, f32, f32);
+extern f32 func_00472630(f32, f32);
+extern f32 func_00453B10(f32, f32);
+extern f32 func_004725D8(f32, f32);
+extern Piece *func_0043DAF0(void *, s32, s32, s32, vu0_q, void *, vu0_q, f32, f32, s32, s32, s32, s32, s32);
+extern void func_L00_0061E8A8(f32);
+extern void func_L00_005EBBE8(void *, s32, s32);
+extern s32 func_004534D0(void *);
+extern s32 func_00472560(s32);
+extern void func_0045D7B0(s16, s16, s16, s32, f32, f32, f32, f32);
+extern void func_004E1A58(void *, s32);
+extern void func_00473868(void *, s32, f32, s32);
+extern void func_00473A88(void *, s32, s32);
+extern void func_L01_005A1B38(void *);
+extern void func_L00_005F15B8(void *);
+
+extern Hud *D_00363038[];
+extern s32 D_0021E694;
+extern s32 D_0021E698;
+extern f32 D_003A6F00[];
+extern f32 D_003A6F18[];
+extern Cam D_0022CFC0;
+extern s32 D_00171C20[];
+extern s32 *D_0021DDA4;
+extern Slot D_0022D1C0[];
+extern void func_003C1D28(void);
+
+/* The level vector of a length at an angle. */
+static __inline__ vu0_q at_angle(f32 angle, f32 length) {
+    f32 pair[4];
+    s32 vf15;
+    vu0_q lanes = vu0_call_c60(angle, vf15);
+
+    pair[0] = vec_x(lanes);
+    pair[1] = vec_x(__builtin_prot3w(lanes));
+    return vu0_join(vu0_quad_floats(pair[1] * length, pair[0] * length), vu0_pair_const_q(0, 0));
+}
+
+static __inline__ void set_level(vu0_q *v, f32 angle, f32 length) {
+    *v = vu0_set_xyz(*v, at_angle(angle, length));
+}
+
+/* A random angle from a range in degrees. */
+#define random_angle(low, high)                                          \
+    __extension__({                                                      \
+        f32 low_ = (low), high_ = (high);                                \
+        func_00472630(low_, high_) * 0.017453292f;                       \
+    })
+
+/* A random speed per frame from a range per second. */
+#define random_speed(low, high)                                          \
+    __extension__({                                                      \
+        f32 low_ = (low), high_ = (high);                                \
+        func_004725D8(low_, high_) * 0.016666668f;                       \
+    })
+
+static __inline__ Piece *spawn(Moby *moby, s32 id, s32 part, vu0_q pos, vu0_q rot, vu0_q vel, f32 size, f32 time) {
+    vu0_q dir[1];
+
+    dir[0] = rot;
+    return func_0043DAF0(moby, 1, id, part, pos, dir, vel, size, time, 0xFF, 0x3C, 0, 0x80, 0);
+}
+
+/* Throws one part of the model off to a side of the camera, as a piece of its own. */
+#define throw_piece(moby, part)                                          \
+    {                                                                    \
+        vu0_q vel;                                                       \
+        f32 angle, speed;                                                \
+        f32 size, time;                                                  \
+        Piece *piece;                                                    \
+                                                                         \
+        angle = func_00453B10(random_angle(90.0f, 120.0f), D_0022CFC0.yaw); \
+        speed = random_speed(2.0f, 4.0f);                                \
+        set_level(&vel, angle, speed);                               \
+        speed = random_speed(5.0f, 8.0f);                                \
+        size = 90.0f;                                                    \
+        time = 15.0f;                                                    \
+        piece = spawn(moby, (moby)->id, part, (moby)->pos, *(vu0_q *)&(moby)->rot, \
+                      vu0_set_z(vel, vu0_float_x(speed)), size, time);   \
+        if (piece != 0)                                                  \
+            piece->update = func_003C1D28;                               \
+    }
+
+static __inline__ void show(Moby *moby) {
+    moby->flags &= 0xFFBE;
+    moby->flags |= moby->cls->f44 & 0x1000;
+    moby->f98 = moby->cls->f10;
+}
+
+static __inline__ void show_still(Moby *moby) {
+    moby->flags &= 0xFFBE;
+    moby->flags |= moby->cls->f44 & 0x1000;
+    moby->f98 = 0;
+}
+
+static __inline__ void hide(Moby *moby) {
+    moby->f98 = 0;
+    moby->flags = (moby->flags | 0x41) & 0xEFFF;
+    func_004E1A58(moby, 1);
+}
+
+static __inline__ s64 is_on(s32 mask) {
+    return (D_00171C20[0] & mask) != 0;
+}
+
+/* Updates a breakable enemy: throws pieces off when its health runs low, drives its sounds and handles its death. vel in
+ * throw_piece is read before it is set, as on the disc: only its w is left. */
+s32 func_L05_004DA3E0(Moby *moby) {
+    Vars *vars = moby->vars;
+
+    if (func_L05_004DB948(moby) != 0) {
+        if (vars->f478 != 0 && func_L01_004B3C90(moby) != 0) func_L01_004E35D0(moby);
+        return 0;
+    }
+    {
+        s32 old;
+        s32 active;
+        f32 frac;
+        f32 scale;
+        f32 rest;
+
+        if (vars->variant >= 2 && vars->f53C == -1) moby->f67 = 1;
+        func_L01_004E38D0(moby);
+        active = 1;
+        old = (s32)vars->health;
+        if (D_00363038[0]->health <= 0.0f) {
+            if (D_0021E694 != 0 || (D_0021E698 == 1 && D_00363038[1]->health <= 0.0f))
+                active = 0;
+            else if (D_0021E694 != 0 || D_0021E698 != 1)
+                active = 0;
+        }
+        if (active) func_L01_005AE158(moby);
+        func_004771B0(moby, 0);
+        if (vars->health < (f32)old && moby->state != 3) func_004E1F90(0xD, 0, moby);
+        frac = vars->health / (f32)vars->max;
+        scale = func_004756D0(D_003A6F18[vars->variant], D_003A6F00[vars->variant], frac);
+        if (vars->broke == 0 && frac < 0.1f) {
+            switch (vars->stage) {
+            case 0:
+                throw_piece(moby, 0xE);
+                moby->mask &= 0xBFFF;
+                break;
+            case 1:
+                throw_piece(moby, 0xC);
+                moby->mask &= 0xEFFF;
+                throw_piece(moby, 0xD);
+                moby->mask &= 0xDFFF;
+                break;
+            case 2:
+                throw_piece(moby, 6);
+                moby->mask &= 0xFFBF;
+                throw_piece(moby, 7);
+                moby->mask &= 0xFF7F;
+                break;
+            case 3:
+                throw_piece(moby, 0xA);
+                moby->mask &= 0xFBFF;
+                break;
+            case 4:
+                throw_piece(moby, 8);
+                moby->mask &= 0xFEFF;
+                throw_piece(moby, 9);
+                moby->mask &= 0xFDFF;
+                break;
+            case 5:
+                throw_piece(moby, 0xB);
+                moby->mask &= 0xF7FF;
+                break;
+            }
+            vars->broke = 1;
+        }
+        if (moby->f69 != 0) {
+            func_L00_0061E8A8(scale);
+            func_L00_005EBBE8(moby, 0x11, -1);
+        }
+        rest = vars->health / (f32)vars->max;
+        if (rest > 0.25f && moby->state != 3) {
+            if (moby->f69 != 0 && vars->f570 == 0 && vars->health > 0.0f && moby->f69 == 1 &&
+                func_004534D0(&vars->timer)) {
+                vars->timer = 0xA8C;
+                switch (func_00472560(5)) {
+                case 0:
+                    func_0045D7B0(0x2AF1, 0x445, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
+                    break;
+                case 1:
+                    func_0045D7B0(0x2AF2, 0x446, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
+                    break;
+                case 2:
+                    func_0045D7B0(0x2AF8, 0x44C, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
+                    break;
+                case 3:
+                    func_0045D7B0(0x2AFC, 0x450, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
+                    break;
+                case 4:
+                    func_0045D7B0(0x2AFE, 0x452, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
+                    break;
+                }
+            }
+        }
+        if (vars->variant == 0) {
+            if (moby->f69 != 2) {
+                s64 on = is_on(0x20000000);
+                if (!on)
+                    hide(moby);
+                else if ((u8)on && vars->f54A == 0)
+                    show_still(moby);
+                else if (vars->f54A != 0)
+                    show(moby);
+            }
+        } else if (moby->f69 != 2) {
+            if (vars->f54B != 0 && vars->f54A == 0)
+                hide(moby);
+            else
+                show(moby);
+        }
+        if (vars->health <= 0.0f && moby->state != 3) {
+            if (moby->anim != 0xD) func_00473868(moby, 0xD, 0.0f, 0xA);
+            func_00473A88(moby, 0x11, -1);
+            if (vars->f53C != -1) {
+                if (moby->anim != 0x18) func_00473868(moby, 0x18, 0.0f, 6);
+                func_00473A88(moby, 3, -1);
+                func_004E1F90(7, 0, moby);
+            }
+        }
+        if (vars->f54B == 0 || vars->f54A != 0) func_L00_005EBBE8(moby, 5, -1);
+        func_L01_005A1B38(moby);
+        func_L00_005F15B8(moby);
+        if (moby->state >= 3) {
+            s32 i;
+            for (i = 0; i < *D_0021DDA4; i++) {
+                Slot *slot = &D_0022D1C0[i];
+                if (slot->moby == 0) {
+                    slot->moby = moby;
+                    slot->f148 = 0;
+                }
+            }
+        }
+        vars->f4A2 = 0;
+    }
+    return 0;
+}

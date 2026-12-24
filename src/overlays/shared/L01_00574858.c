@@ -36,7 +36,7 @@ s32 func_L01_00574858(vu0_q *pos, s32 color, f32 radius, f32 intensity)
     slot = &D_002677C0[i];
     {
         f32 r, g, b;
-        vu0_q sphere, w;
+        vu0_q sphere;
         vu0_q hi, lo;
         sphere = vu0_set_w(*pos, vu0_w_float(radius));
         r = (f32)(color & 0xFF) / 128.0f;

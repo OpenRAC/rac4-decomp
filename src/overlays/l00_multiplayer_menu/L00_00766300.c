@@ -43,7 +43,6 @@ static __inline__ s32 entry_at(List *list, s32 j) {
 void func_L00_00766300(Object *object) {
     s32 i;
     s32 j;
-    u8 *list;
 
     object->f4 = -1;
     object->f8 = 0;

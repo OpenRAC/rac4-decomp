@@ -30,7 +30,7 @@ extern void func_001476A0(void *);
 
 /* If D_0016F880 is 0: ORs the qword count of D_00118250..D_00119200 into D_0016F7E0 and D_0016F810, stores their
    fields, calls func_00126E20(0), sets D_0016F880; then passes D_0016F810 (arg0 != 0) or D_0016F7E0 to func_001476A0. */
-void func_00147738(s32 arg0) {
+void func_00147738__pal(s32 arg0) {
     if (D_0016F880 == 0) {
         D_0016F7E0.f0 |= D_00119200 - D_00118250;
         D_0016F7E0.f4 = D_00118250;

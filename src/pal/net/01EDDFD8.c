@@ -108,7 +108,7 @@ extern s32 func_01EDD0E0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern s32 func_01EDD118(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern s32 func_01EDD150(s32 a0, s32 a1, s32 a2, s32 a3);
 extern s32 func_01EDD188(void);
-extern s32 func_01EDD190(s32 arg0, s32 arg1, s32 arg2, void *arg3);
+extern s32 func_01EDD190__pal(s32 arg0, s32 arg1, s32 arg2, void *arg3);
 extern s32 func_01EDD268(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern s32 func_01EDD2A0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern s32 func_01EDD2D8(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -221,7 +221,7 @@ s32 func_01EDDFD8__pal(void) {
     func_01EAA7B8(0xA4, 1, func_01EDCE08);
     func_01EAA7B8(0xA6, 1, func_01EDD150);
     func_01EAA7B8(0xA8, 1, func_01EDD188);
-    func_01EAA7B8(0xA9, 1, func_01EDD190);
+    func_01EAA7B8(0xA9, 1, func_01EDD190__pal);
     func_01EAA7B8(0xAB, 1, func_01EDD268);
     func_01EAA7B8(0xAD, 1, func_01EDD2A0);
     func_01EAA7B8(0xAF, 1, func_01EDD2D8);

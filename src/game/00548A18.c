@@ -1,0 +1,67 @@
+/* cflags: -fno-thread-jumps */
+#include "common.h"
+
+typedef struct Msg {
+    u8 who;
+    u8 sub;
+    u8 type;
+    u8 flags;
+    s32 time;
+    u8 pad8[0x18];
+    struct Msg *next;
+    u8 pad24[4];
+    u8 x28;
+    u8 pad29[0x27];
+} Msg;
+
+typedef struct MsgList {
+    u8 pad0[0x20];
+    u8 count;
+    u8 pad21[0xB];
+    Msg *head;
+} MsgList;
+
+extern s32 D_00172378[];
+
+s32 func_00548A10(s32, s32, Msg *);
+void func_00453718(void *, void *, s32);
+
+/* Looks for the first queued message of the given type (with flag set, only one whose flags have
+   bit 2 or 3), leaving it on the list. It must be due, pass func_00548A10 and come from the given
+   sender; it is copied to out. Returns its flags, or 0. */
+s32 func_00548A18(MsgList *l, u8 type, s32 flag, s32 x, s32 y, s32 who, u8 *out) {
+    Msg *e;
+    s32 ok;
+
+    if (l->head == 0) {
+        goto fail;
+    }
+    for (e = l->head; e != 0; e = e->next) {
+        if (e->type == type) {
+            if (flag == 0 || (e->flags & 0xC) != 0) {
+                break;
+            }
+        }
+    }
+    if (e == 0) {
+        goto fail;
+    }
+    ok = e->time <= D_00172378[0];
+    if (ok == 0) {
+        goto fail;
+    }
+    if (func_00548A10(x, y, e) != 0) {
+        goto fail;
+    }
+    if (who == e->who) {
+        goto found;
+    }
+fail:
+    return 0;
+found:
+    if (out != 0) {
+        func_00453718(out, e, 0x50);
+        out[2] = type;
+    }
+    return e->flags;
+}

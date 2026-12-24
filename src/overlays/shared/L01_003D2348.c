@@ -1,0 +1,86 @@
+/* cflags: -mvu0-use-vf0-vf3 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct Vars {
+    char _p0[0x28];
+    void *f28;
+    char _p2C[0x24];
+    s32 f50;
+    f32 f54;
+    s32 f58;
+} Vars;
+typedef struct Moby {
+    char _p0[0x10];
+    vu0_q f10;
+    u8 f20;
+    char _p21[0xF];
+    u8 f30;
+    char _p31;
+    s16 f32;
+    u16 f34;
+    u16 f36;
+    char _p38[0x74];
+    Vars *fAC;
+} Moby;
+typedef struct Squad {
+    char _p0[0x1D0];
+    Moby *f1D0[4];
+} Squad;
+typedef struct Hero {
+    char _p0[0x2C8];
+    f32 f2C8;
+} Hero;
+
+extern vu0_q D_00230280[];
+extern Hero *D_003660F8[];
+extern Squad *func_0047D4E8(void);
+
+static __inline__ s32 less(f32 a, f32 b) {
+    s32 r = a < b;
+    return r;
+}
+
+static __inline__ f32 flat_distance_squared(vu0_q a, vu0_q b) {
+    vu0_q delta = vu0_sub_xyz(a, b);
+    vu0_q sum[1];
+    sum[0] = vu0_sum_xy(vu0_mul(delta, delta));
+    return vu0_read_x(sum[0]);
+}
+
+// Updates the marker of a squad: shows it the first time, then keeps it at the way point, at the height of the nearest member or just above the hero when there is none.
+void func_L01_003D2348(Moby *moby) {
+    Vars *vars = moby->fAC;
+
+    if (moby->f20 == 0) {
+        moby->f30 = 0xFF;
+        moby->f34 |= 0x20;
+        moby->f32 = 0;
+        vars->f54 = 16.0f;
+        vars->f58 = 0x28;
+        vars->f28 = &vars->f50;
+        moby->f20 = 1;
+        moby->f36 |= 0x10;
+    } else {
+        Moby *closest = 0;
+        s32 i;
+
+        moby->f10 = D_00230280[0];
+        for (i = 0; i < 4; i++) {
+            Moby *member = func_0047D4E8()->f1D0[i];
+
+            if (member != 0) {
+                if (closest == 0) {
+                    closest = member;
+                } else if (less(flat_distance_squared(moby->f10, member->f10), flat_distance_squared(moby->f10, closest->f10))) {
+                    closest = member;
+                }
+            }
+        }
+        if (closest != 0) {
+            moby->f10 = vu0_set_z(moby->f10, vu0_float_x(vu0_lane_z(closest->f10)));
+        } else {
+            moby->f10 = vu0_set_z(moby->f10, vu0_float_x(D_003660F8[0]->f2C8 + 1.0f));
+        }
+    }
+}

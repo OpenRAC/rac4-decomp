@@ -189,6 +189,45 @@ func_00300000:
         self.assertEqual(transformed.count(".Lagain - . - 4"), 2)
         self.assertIn("0x10850000", transformed)
 
+    def test_loop_on_another_label_cannot_inherit_gnu_padding(self):
+        # func_00441088: once the first loop is a .word, GNU as would pad the next one, which
+        # closes on another label.
+        source = (".set noreorder\n.ent func_00300000\nfunc_00300000:\n.Lfirst:\n"
+                  "addi $2,$2,1\naddi $3,$3,1\naddi $4,$4,1\naddi $5,$5,1\n"
+                  "bne $2,$3,.Lfirst\nnop\n.Lsecond:\naddi $6,$6,1\naddi $7,$7,1\n"
+                  "addi $8,$8,1\naddi $9,$9,1\nbeq $4,$5,.Lsecond\nnop\n"
+                  "jr $31\nnop\n.end func_00300000\n.set reorder\n")
+        code = words(0x20420001, 0x20630001, 0x20840001, 0x20A50001, 0, 0x1443FFFA, 0,
+                     0x20C60001, 0x20E70001, 0x21080001, 0x21290001, 0x1085FFFB, 0,
+                     0x03E00008, 0)
+        transformed, log = self.transform(
+            source, [(".text.func_00300000", code)],
+            [("func_00300000", ".text.func_00300000", 0, len(code))])
+        self.assertIn("unpadded 2 branch(es)", log)
+        self.assertIn("0x14430000 | (((.Lfirst - . - 4)", transformed)
+        self.assertIn("0x10850000 | (((.Lsecond - . - 4)", transformed)
+
+    def test_hand_written_loop_may_close_on_the_function_before(self):
+        # func_L00_00672068 branches back into func_L00_00671770, in the same file.
+        source = (".set noreorder\n.ent func_00300000\nfunc_00300000:\n.Lshared:\n"
+                  "addi $2,$2,1\naddi $3,$3,1\naddi $4,$4,1\njr $31\nnop\n"
+                  ".end func_00300000\n.ent func_00300014\nfunc_00300014:\n"
+                  "bne $2,$3,.Lshared\nnop\njr $31\nnop\n.end func_00300014\n.set reorder\n")
+        code = words(0x20420001, 0x20630001, 0x20840001, 0x03E00008, 0,
+                     0x1443FFFA, 0, 0x03E00008, 0)
+        symbols = [("func_00300000", ".text", 0, 20), ("func_00300014", ".text", 20, 16)]
+        transformed, log = self.transform(source, [(".text", code)], symbols)
+        self.assertEqual(transformed, source)
+        self.assertIn("unpadded 0 branch(es)", log)
+        # Compiled functions never share labels: the same pair in reorder mode is refused.
+        with self.assertRaises(SystemExit):
+            self.transform(source.replace(".set noreorder\n", ""), [(".text", code)], symbols)
+
+    def test_float_constant_in_a_general_register_is_no_fpu_move(self):
+        # `li.s $2,1.0` is a lui: its reader needs no hazard nop (func_L05_004D0B70).
+        lines = ["li.s $2,1.0", "pextlw $3,$2,$8", "li.s $f2,1.0", "add.s $f0,$f2,$f4"]
+        self.assertEqual(nops.move_sites(lines, 0, len(lines)), [3])
+
     def test_file_noreorder_covers_whole_assembly_function(self):
         source = (".set noreorder\n.globl func_00300000\n.ent func_00300000\n"
                   "func_00300000:\nmtc1 $4,$f0\nadd.s $f2,$f0,$f4\n"

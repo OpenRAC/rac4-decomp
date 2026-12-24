@@ -1,0 +1,41 @@
+/* cflags: -mvu0-use-vf0-vf2 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q position;
+} Moby;
+
+typedef struct {
+    u8 pad0[0x98];
+    f32 radius;
+} Shape;
+
+extern Shape *func_004765F0(Moby *);
+extern f32 func_004539F0(f32, f32);
+extern f32 func_00453B10(f32, f32);
+extern s32 func_L00_0061E448(Moby *, vu0_q, f32, f32);
+
+/* Tries a point on the circle round the moby, turned by an angle from where the target stands. */
+s32 func_L01_005AB0C0(Moby *moby, vu0_q target, f32 turn, f32 margin) {
+    Shape *shape = func_004765F0(moby);
+    f32 pair[2];
+    f32 reach;
+    vu0_q away;
+    vu0_q place;
+    s32 vf15;
+    s32 result;
+
+    if (shape != 0) {
+        reach = shape->radius * 2.0f + margin;
+        away = vu0_sub_xyz(target, moby->position);
+        vu0_sin_cos(func_00453B10(turn, func_004539F0(vec_x(away), vec_y(away))), pair, vf15);
+        place = vu0_set_xyz(away, vu0_pack(vu0_pair_floats(pair[1] * reach, pair[0] * reach), vu0_pair_const(0, 0)));
+        place = vu0_add_xyz(place, moby->position);
+        result = func_L00_0061E448(moby, place, margin, func_004539F0(vec_x(place) - vec_x(moby->position), vec_y(place) - vec_y(moby->position)));
+    } else {
+        result = 0;
+    }
+    return result;
+}

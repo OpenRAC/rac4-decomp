@@ -209,12 +209,19 @@ static inline vu0_q clearZW(vu0_q v) {
     return vu0_set_zw(v, vu0_pack(vu0_pair_const(0, 0), vu0_pair_const(0, 0)));
 }
 
+/* The cross product a x b in xyz, written over old. */
+static __inline__ vu0_q cross_over(vu0_q old, vu0_q a, vu0_q b) {
+    s32 acc;
+
+    return vu0_cross_acc(old, a, b, acc);
+}
+
 /* The cross product of two vectors in memory. */
 static inline void crossAt(vu0_q *out, const vu0_q *a, const vu0_q *b) {
     vu0_q x = *a;
     vu0_q y = *b;
 
-    *out = vu0_cross_xyz(y, x, y);
+    *out = cross_over(y, x, y);
 }
 
 /* The horizontal direction at a right angle to the vector. */
@@ -226,7 +233,7 @@ static inline vu0_q sideways(Vars *vars) {
     up[0] = vu0_rotated_axis();
     node = (vu0_q *)(vars->f612 * 16 + (s32)vars->route);
     along = vu0_sub_xyz(node[2], node[1]);
-    return vu0_cross_xyz(along, up[0], along);
+    return cross_over(along, up[0], along);
 }
 
 static inline f32 lengthSquaredXY(vu0_q v) {
@@ -690,7 +697,6 @@ void func_L01_00457260(Moby *moby) {
         vu0_q *matrix = (vu0_q *)(D_00222DA0 + (vars->f600 << 7));
 
         if (enterState(moby)) {
-            vu0_q offset;
 
             func_00480FB8(moby, 4, 0, 0, 0, 0, 0.0f);
             if (vars->f61C == 0) {

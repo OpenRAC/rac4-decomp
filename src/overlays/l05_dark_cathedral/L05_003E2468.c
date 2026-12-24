@@ -1,0 +1,119 @@
+/* cflags: @divpad -mvu0-use-vf0-vf4 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    s32 f00;
+    f32 f04;
+} Vars;
+
+typedef struct {
+    u8 pad00[0x10];
+    vu0_q position;
+    u8 pad20[0xAC - 0x20];
+    Vars *vars;
+    u8 padB0[0x10];
+    vu0_q basis[3];
+} Moby;
+
+extern vu0_q *D_00222910;
+extern struct {
+    s32 *colors;
+    void *texcoords;
+} D_00222914;
+extern s32 D_00222928;
+extern vu0_q D_003A7710[4];
+extern u8 D_003A7750[];
+extern void func_0044D2B8(void *, s32, s32, s32);
+extern void func_0044D538(void *, s32);
+extern void func_0044DAB0(void *, s32);
+extern void func_00453718(void *, const void *, u32);
+extern void func_L01_00555028(void *, const vu0_q *, s32, s32, f32, f32, s32, f32, s32, s32);
+
+static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
+    return pcpyld_asm(zw, xy);
+}
+
+/* A place at the height of the glow. */
+static __inline__ vu0_q on_wall(vu0_q xy) {
+    return join(xy, vu0_z_const(0x44269000));
+}
+
+/* Three axes with the first along a direction; the second is square to it and to another one. */
+static __inline__ void axes_from(vu0_q *axes, vu0_q front, vu0_q up) {
+    s32 acc;
+
+    axes[0] = front;
+    axes[1] = vu0_cross_acc(front, up, front, acc);
+    axes[2] = vu0_cross_acc(axes[1], front, axes[1], acc);
+}
+
+/* Entry i of a table of texture coordinates. */
+static __inline__ const u8 *entry(const u8 *table, s32 i) {
+    return table + i * 0x20;
+}
+
+/* Puts the four corners of a flat quad that faces a direction; zero is a quadword of zeros. */
+static __inline__ void place_sheet(const vu0_q *place, vu0_q front, vu0_q zero) {
+    vu0_q up[1];
+    vu0_q matrix[4];
+    vu0_q scale, side;
+    vu0_q *out;
+    s32 i;
+
+    up[0] = vu0_rotated_axis();
+    if (fabs_asm(vec_z(front)) < 0.9f) {
+        axes_from(matrix, front, up[0]);
+    } else {
+        axes_from(matrix, front, join(vu0_xy_const(0xBF800000, 0), zero));
+    }
+    side = matrix[1];
+    scale = vu0_const_x(0x40200000);
+    matrix[1] = vu0_scale_xyz(side, scale);
+    matrix[2] = vu0_scale_xyz(matrix[2], scale);
+    matrix[3] = vu0_set_w(*place, vu0_w_const(0x3F80));
+    for (i = 0; i < 4; i++) {
+        out = D_00222910;
+        up[0] = vu0_turn4(D_003A7710[i], matrix);
+        out[i] = up[0];
+    }
+}
+
+/* Copies three axes. */
+static __inline__ void set_rows(vu0_q *out, const vu0_q *in) {
+    out[0] = in[0];
+    out[1] = in[1];
+    out[2] = in[2];
+}
+
+/* Draws an object's rings and, once it is charged, the glow on the wall beside it. */
+void func_L05_003E2468(Moby *moby) {
+    vu0_q rows[4];
+    vu0_q place;
+    vu0_q xy, zero, k;
+
+    func_0044D2B8(&D_00222910, 1, 1, 1);
+    func_0044D538(&D_00222910, 0x16);
+    set_rows(rows, moby->basis);
+    rows[3] = moby->position;
+    k = vu0_const_x(0x3FCCCCCD);
+    rows[0] = vu0_scale_xyz(rows[0], k);
+    rows[1] = vu0_scale_xyz(rows[1], k);
+    rows[2] = vu0_scale_xyz(rows[2], vu0_const_x(0x43160000));
+    func_L01_00555028(&D_00222928, rows, 0x70404040, 0, 0.0f, 0.0f, 0x10, 1.0f, 0, 1);
+    if (moby->vars->f04 >= 1.0f) {
+        place = vec_x(moby->position) < 475.0f
+                    ? on_wall(vu0_xy_const(0x43EEDC29, 0x440C0000))
+                    : on_wall(vu0_xy_const(0x4404AF5C, 0x440BF852));
+        xy = vu0_xy_const(0, 0x3F800000);
+        zero = vu0_z_const(0);
+        place_sheet(&place, join(xy, zero), zero);
+        func_0044D538(&D_00222910, 0x2C);
+        D_00222914.colors[0] = 0xFF808080;
+        D_00222914.colors[1] = 0xFF808080;
+        D_00222914.colors[2] = 0xFF808080;
+        D_00222914.colors[3] = 0xFF808080;
+        func_00453718(D_00222914.texcoords, entry(D_003A7750, 3), 0x20);
+        func_0044DAB0(&D_00222910, 1);
+    }
+}

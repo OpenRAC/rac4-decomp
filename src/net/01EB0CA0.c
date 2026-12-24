@@ -1,0 +1,40 @@
+#include "common.h"
+#include "asm_func.h"
+
+/* Copy $6 bytes from $5 to $4 with the four bytes of each word in reverse order, eight at a time; it may stop
+ * after the first four.
+ * Hand-written: SN GCC has no form for prevh, uses $8 only when $2 to $7 are taken, and would fill the empty delay
+ * slots. */
+ASM_FUNC(func_01EB0CA0,
+    ".L01EB0CA0_next_eight:\n"
+    "    ld $8, 0x0($5)\n"
+    "    addiu $5, $5, 0x8\n"
+    "    pextlb $8, $0, $8\n"
+    "    prevh $8, $8\n"
+    "    ppacb $8, $8, $8\n"
+    "    addiu $6, $6, -0x4\n"
+    "    sb $8, 0x0($4)\n"
+    "    dsrl $8, $8, 8\n"
+    "    sb $8, 0x1($4)\n"
+    "    dsrl $8, $8, 8\n"
+    "    sb $8, 0x2($4)\n"
+    "    dsrl $8, $8, 8\n"
+    "    sb $8, 0x3($4)\n"
+    "    dsrl $8, $8, 8\n"
+    "    blez $6, .L01EB0CA0_done\n"
+    "    nop\n"
+    "    sb $8, 0x4($4)\n"
+    "    dsrl $8, $8, 8\n"
+    "    sb $8, 0x5($4)\n"
+    "    dsrl $8, $8, 8\n"
+    "    sb $8, 0x6($4)\n"
+    "    dsrl $8, $8, 8\n"
+    "    sb $8, 0x7($4)\n"
+    "    addiu $6, $6, -0x4\n"
+    "    addiu $4, $4, 0x8\n"
+    "    bgtz $6, .L01EB0CA0_next_eight\n"
+    "    nop\n"
+    ".L01EB0CA0_done:\n"
+    "    jr $31\n"
+    "    nop\n"
+);

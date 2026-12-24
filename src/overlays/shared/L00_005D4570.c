@@ -260,7 +260,6 @@ char *func_L00_005D4570(char *data, s32 unused, char *heap) {
             s32 draw;
             s32 occl;
             f32 scale;
-            f32 a;
 
             tie->b1D = func_L00_00670610(*(s16 *)s);
             if (tie->b1D != last) {

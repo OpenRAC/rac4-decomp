@@ -1,0 +1,65 @@
+/* cflags: @divpad -ffast-math -mvu0-use-vf0-vf5 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad00[0x20];
+    vu0_q way;
+    u8 pad30[0x10];
+    vu0_q goal;
+    u8 pad50[4];
+    s32 f54;
+    u8 pad58[8];
+    f32 f60;
+} Vars;
+
+typedef struct {
+    u8 pad00[0x10];
+    vu0_q position;
+    u8 pad20[0xAC - 0x20];
+    Vars *vars;
+} Moby;
+
+typedef struct {
+    u8 pad00[0x1C];
+    s32 surface;
+    vu0_q point;
+} Hit;
+
+extern Hit D_0023EE40;
+extern void func_00473A88(Moby *, s32, s32);
+extern s32 func_00441088(vu0_q *, vu0_q *, s32, Moby *, s32);
+extern f32 func_00474E20(vu0_q, vu0_q, f32 *, f32, f32);
+
+/* z raised to at least x of another vector. */
+static __inline__ vu0_q max_z(vu0_q v, vu0_q x) {
+    __asm__("vmaxx.z %0, %0, %1x" : "+j"(v) : "j"(x));
+    return v;
+}
+
+/* Starts a leap to a goal, which is lifted to the ground there, and sets the way with its climb held within a half. */
+void func_L15_004CC478(Moby *moby, vu0_q *goal, s32 target, f32 speed) {
+    Vars *vars = moby->vars;
+    vu0_q from, to, way;
+    f32 climb, limit;
+
+    func_00473A88(moby, 3, -1);
+    from = *goal;
+    to = *goal;
+    from = vu0_add_z(from, vu0_const_x(0x40800000));
+    to = vu0_sub_z(to, vu0_const_x(0x41000000));
+    if (func_00441088(&from, &to, 0, moby, 0) && D_0023EE40.surface >= 0) {
+        *goal = max_z(*goal, vu0_float_x(vu0_lane_z(D_0023EE40.point)));
+    }
+    vars->goal = *goal;
+    vars->f54 = target;
+    vars->goal = vu0_add_z(vars->goal, vu0_const_x(0x3D4CCCCD));
+    way = vu0_sub_xyz(*goal, moby->position);
+    vars->way = vu0_resize_copy(way, 0.6666667f);
+    climb = func_00474E20(moby->position, *goal, 0, 0.6666667f, -0.004166667f);
+    limit = 0.5f;
+    climb = limit < climb ? limit : climb;
+    climb = -limit > climb ? -limit : climb;
+    vars->f60 = speed;
+    vars->way = vu0_set_z(vars->way, vu0_float_x(climb));
+}

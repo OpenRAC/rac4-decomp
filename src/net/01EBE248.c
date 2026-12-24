@@ -1,0 +1,154 @@
+/* cflags: @ee296 -O2 -G0 */
+#include "common.h"
+#include "net_word_pair.h"
+#include "net_configured_address.h"
+
+typedef enum { MODE_OFF, MODE_REPORT } Mode;
+
+typedef struct {
+    NetAddressWords address;
+    s32 value;
+    s32 context;
+    u16 token;
+    u32 firstCount, secondCount;
+    void *first, *second, *third;
+} Request;
+
+typedef struct {
+    s32 state;
+    u8 pad04[4];
+    NetAddressWords address;
+    s32 value;
+    char first[16], second[16];
+    u32 start[2], end[2];
+    u8 pad44[8];
+    s32 f4C, f50, f54, delay;
+    u16 token, flags;
+    u32 id;
+    u16 sequence, f66, f68;
+    u8 pad6A[6];
+    void *context;
+    u32 index;
+    u8 pad78[4];
+    u8 *f7C, *f80;
+    s32 *storage;
+    u8 *f88;
+    u8 pad8C[4];
+} PoolEntry;
+
+typedef struct {
+    s32 reserved; Mode mode;
+    u8 pad08[0xC];
+    s32 pool[20];
+    u32 firstCount, secondCount;
+} EntryPool;
+
+typedef struct {
+    u8 pad00[0x2C];
+    void (*set)(s32, u32, u8 *);
+    u8 pad30[0x24];
+    void (*get)(u8 *);
+} Methods;
+
+extern Methods *D_001681A0;
+extern void func_01EA8B78(void *);
+extern s32 func_01EA8BD0(NetAddressWords, NetAddressWords);
+extern s32 func_01EBE0F0(EntryPool *, NetAddressWords *, s32 *);
+extern s32 func_01EBE188(EntryPool *, NetAddressWords *, s32 *);
+extern PoolEntry *func_01EBF9D0(EntryPool *);
+extern s32 func_01EB6168(char *, s32 *, u32);
+extern s32 func_01EA9550(s32 *, s64);
+extern u32 func_01EBD758(u32);
+extern s32 func_01EAB270(void *);
+extern s32 func_01EC0DB8(void *, void *);
+extern void func_01EBF968(u8 *, u8 *);
+
+/* Opens a connection of the pool to the address of the request and hands it back in *out; a request for one of the
+ * pool's own two addresses is refused. */
+s32 func_01EBE248(EntryPool *pool, Request *request, PoolEntry **out) {
+    NetAddressWords address;
+    u8 info[0x40];
+    s32 value;
+    PoolEntry *entry;
+    s32 *slots;
+    s32 result;
+    s32 **storage;
+    s32 *block;
+
+    if (out == NULL) {
+        return 2;
+    }
+    *out = NULL;
+    if (pool == NULL) {
+        return 0xD2F2;
+    }
+    if (request->first == NULL) {
+        return 2;
+    }
+    if (request->second == NULL) {
+        return 2;
+    }
+    func_01EA8B78(&address);
+    value = 0;
+    func_01EBE0F0(pool, &address, &value);
+    if (request->value == value && func_01EA8BD0(address, request->address)) {
+        return 0xD305;
+    }
+    func_01EA8B78(&address);
+    value = 0;
+    func_01EBE188(pool, &address, &value);
+    if (request->value == value && func_01EA8BD0(address, request->address)) {
+        return 0xD305;
+    }
+    entry = func_01EBF9D0(pool);
+    if (entry == NULL) {
+        return 0xD2F7;
+    }
+    *out = entry;
+    if (request->firstCount == 0) {
+        request->firstCount = pool->firstCount;
+    }
+    if (request->secondCount == 0) {
+        request->secondCount = pool->secondCount;
+    }
+    slots = pool->pool;
+    if (func_01EB6168(entry->first, slots, request->firstCount) ||
+        func_01EB6168(entry->second, slots, request->secondCount)) {
+        entry->state = 7;
+        return 0xD2F7;
+    }
+    storage = &entry->storage;
+    result = func_01EA9550((s32 *)storage, 0x402);
+    block = *storage;
+    if (block == NULL || result) {
+        entry->state = 7;
+        return 0xD2F7;
+    }
+    *(u16 *)block = 0;
+    entry->state = 10;
+    entry->sequence = func_01EBD758(0xFFFF);
+    entry->flags = func_01EBD758(0x3FF);
+    entry->value = request->value;
+    entry->f80 = request->first;
+    entry->f7C = request->second;
+    entry->f88 = request->third;
+    entry->address = request->address;
+    entry->token = request->token;
+    func_01EAB270(entry->start);
+    func_01EAB270(entry->end);
+    entry->delay = 500;
+    entry->f54 = 0xFFFE;
+    entry->f4C = 0;
+    entry->f50 = 0;
+    entry->context = (void *)request->context;
+    if (pool->mode == MODE_REPORT) {
+        D_001681A0->get(info);
+        D_001681A0->set(-1, entry->index, info);
+    }
+    if (func_01EC0DB8(pool, entry)) {
+        entry->state = 7;
+        return 0xD2F7;
+    }
+    func_01EBF968((u8 *)pool, (u8 *)entry);
+    return 0;
+}

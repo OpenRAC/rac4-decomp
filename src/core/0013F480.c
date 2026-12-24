@@ -1,0 +1,50 @@
+#include "common.h"
+#include "asm_func.h"
+
+/* MPEG motion compensation, both chroma blocks, whole pixels: 8 bytes a row, widened to halfwords.
+ * $4 = arguments: destination, byte shift of the source, rows of the first and of the second field, line step and
+ * two source pointers (the left and the right quadword).
+ * Hand-written: it counts rows with trapping addi, which SN GCC never emits, and is built from qfsrv, mtsab and the
+ * packed instructions, with no frame.
+ * rac3's func_00132F40 (boot_elf/core/mpeg/mpeg_mc_chroma_copy.c) is the same routine and is assembly there. */
+ASM_FUNC(func_0013F480,
+    "    lw $5, 0x0($4)\n"
+    "    lw $6, 0x14($4)\n"
+    "    lw $7, 0x18($4)\n"
+    "    lw $13, 0x10($4)\n"
+    "    lw $12, 0x4($4)\n"
+    "    sll $11, $13, 1\n"
+    "    mtsab $12, 0x0\n"
+    "    addiu $24, $0, -0x1\n"
+    ".L0013F480_next_block:\n"
+    "    lw $15, 0x8($4)\n"
+    "    addiu $25, $0, -0x1\n"
+    ".L0013F480_next_row:\n"
+    "    ld $8, 0x0($6)\n"
+    "    ld $9, 0x0($7)\n"
+    "    pcpyld $8, $9, $8\n"
+    "    qfsrv $9, $8, $8\n"
+    "    pextlb $8, $0, $9\n"
+    "    sq $8, 0x0($5)\n"
+    "    addi $15, $15, -0x1\n"
+    "    addu $6, $6, $13\n"
+    "    addu $5, $5, $11\n"
+    "    bgtz $15, .L0013F480_next_row\n"
+    "    addu $7, $7, $13\n"
+    "    addiu $6, $6, 0x140\n"
+    "    addiu $7, $7, 0x140\n"
+    "    lw $15, 0xC($4)\n"
+    "    and $10, $25, $15\n"
+    "    bne $10, $0, .L0013F480_next_row\n"
+    "    daddu $25, $0, $0\n"
+    "    lw $5, 0x0($4)\n"
+    "    lw $6, 0x14($4)\n"
+    "    lw $7, 0x18($4)\n"
+    "    addiu $5, $5, 0x80\n"
+    "    addiu $6, $6, 0x40\n"
+    "    addiu $7, $7, 0x40\n"
+    "    bne $24, $0, .L0013F480_next_block\n"
+    "    daddu $24, $0, $0\n"
+    "    jr $31\n"
+    "    nop\n"
+);

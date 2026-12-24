@@ -1,0 +1,77 @@
+/* cflags: @divpad -mvu0-use-vf0-vf7 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad0[0xAC];
+    vu0_q *frame;
+} Moby;
+
+extern f32 func_004725D8(f32, f32);
+extern void func_0044D2B8(void *, s32, s32, s32);
+extern void func_0044D538(void *, s32);
+extern void func_00453718(void *, const void *, u32);
+extern void func_0044DAB0(void *, s32);
+extern vu0_q *D_00222B10;
+extern struct {
+    u32 *colors;
+    void *texcoords;
+} D_00222B14;
+extern u8 D_003AC8C0[];
+extern vu0_q D_002301C0;
+
+/* An entry of a table of 0x20 byte entries. */
+static __inline__ const u8 *entry(const u8 *table, s32 index) {
+    return table + index * 0x20;
+}
+
+static __inline__ void set_vec(vu0_q *out, const vu0_q *v) {
+    *out = *v;
+}
+
+/* Draws a short beam of random length and width from a position along the first axis of an object's frame. */
+void func_L01_00471320(Moby *moby, vu0_q position) {
+    vu0_q saved[2];
+    struct {
+        vu0_q from;
+        vu0_q to;
+    } line;
+    u32 near_color = 0xB0903010;
+    u32 far_color = 0x903010;
+    f32 width;
+
+    {
+        vu0_q front = moby->frame[0];
+        line.from = position;
+        line.to = vu0_add_xyz(position, vu0_scale_xyz(front, vu0_float_x(func_004725D8(1.5f, 4.0f))));
+    }
+    width = func_004725D8(0.3f, 0.4f);
+    {
+        vu0_q *from_ = &line.from, *to_ = &line.to;
+        f32 height = 0.0f;
+        vu0_q eye = vu0_sub_xyz(D_002301C0, line.from);
+        vu0_q along = vu0_sub_xyz(line.to, line.from);
+        vu0_q t, lift, side, near_side, far_side;
+
+        t = vu0_cross_xyz(along, eye, along);
+        t = vu0_resize_in(t, width, saved);
+        side = t;
+        set_vec(&t, &eye);
+        lift = vu0_resize_copy_in(t, -height, saved);
+        far_side = vu0_sub_xyz(lift, side);
+        t = side;
+        near_side = vu0_add_xyz(t, lift);
+        D_00222B10[0] = vu0_add_xyz(*from_, near_side);
+        D_00222B10[1] = vu0_add_xyz(*from_, far_side);
+        D_00222B10[2] = vu0_add_xyz(*to_, near_side);
+        D_00222B10[3] = vu0_add_xyz(*to_, far_side);
+    }
+    func_00453718(D_00222B14.texcoords, entry(D_003AC8C0, 3), 0x20);
+    D_00222B14.colors[0] = near_color;
+    D_00222B14.colors[1] = near_color;
+    D_00222B14.colors[2] = far_color;
+    D_00222B14.colors[3] = far_color;
+    func_0044D538(&D_00222B10, 0x11);
+    func_0044D2B8(&D_00222B10, 0, 1, 1);
+    func_0044DAB0(&D_00222B10, 1);
+}

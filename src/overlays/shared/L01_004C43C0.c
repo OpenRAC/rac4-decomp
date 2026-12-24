@@ -36,8 +36,6 @@ extern void func_00473A88(Moby *, s32, s32);
 /* Bursts in an effect a little above the object, releases what it holds and switches it to state 3. */
 s32 func_L01_004C43C0(Moby *moby) {
     Vars *vars = moby->vars;
-    PalEffectQuad quad;
-    vu0_q position;
 
     func_004729D8(moby);
     

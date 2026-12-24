@@ -1,0 +1,89 @@
+/* cflags: -mvu0-use-vf0-vf2 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad0[0x20];
+    f32 f20;
+    u8 pad24[8];
+    f32 f2C;
+    u8 pad30[0xB];
+    u8 f3B;
+    u8 pad3C[4];
+    f32 f40;
+    f32 f44;
+    f32 f48;
+    u8 pad4C[0x44];
+    s32 f90;
+    u8 pad94[8];
+    u32 f9C;
+} Vars;
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q position;
+    u8 f20;
+    u8 pad21[2];
+    u8 f23;
+    u8 pad24[0x88];
+    Vars *vars;
+} Moby;
+
+extern s32 *D_0021DDA4;
+extern s32 func_0047BDC0(vu0_q, f32, f32 *);
+extern f32 func_00453B10(f32, f32);
+extern void func_00452E98(const f32 *, s32, u32, s32, f32, f32, f32);
+extern void func_L01_003F24D8(Moby *, f32, f32);
+extern void func_L01_003F1D48(Moby *, f32);
+
+/* Whether the shot's flag byte is clear. */
+static __inline__ s32 at_rest(Vars *vars) {
+    u8 clear = !vars->f3B;
+    return clear;
+}
+
+/* Nonzero when a single view sees the shot and its flag byte is clear. */
+static __inline__ s64 in_view(Moby *moby, Vars *vars) {
+    s64 seen = 0;
+
+    if (*D_0021DDA4 == 1 && func_0047BDC0(vu0_set_w(moby->position, vu0_w_bits(0x3F000000)), 12.0f, 0) != -1) {
+        seen = at_rest(vars);
+    }
+    return seen;
+}
+
+/* Draws the glow of a flying shot: several billboards spun by a phase, fewer when it is not in view, and starts the
+   flare when the shot has lived long enough. Does nothing for a removed moby. */
+void func_L01_003F2A58(Moby *moby) {
+    Vars *vars;
+
+    if (moby == 0 || moby->f20 == 0xFE || moby->f20 == 0xFD) {
+        return;
+    }
+    vars = moby->vars;
+    if (in_view(moby, vars) & 0xFF) {
+        func_00452E98((const f32 *)&moby->position, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, func_00453B10(-vars->f20 * 1.5f, 0.0f));
+        func_00452E98((const f32 *)&moby->position, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, vars->f20 * 0.5f);
+        func_00452E98((const f32 *)&moby->position, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, func_00453B10(vars->f20 * 2.5f, 0.0f));
+        func_00452E98((const f32 *)&moby->position, 0x31, 0x10007FFF, 1, 0.5f, 0.08f, vars->f20 * 0.5f);
+        func_00452E98((const f32 *)&moby->position, 0x31, 0x10007FFF, 1, 0.5f, 0.08f, vars->f20 * -0.5f);
+        func_00452E98((const f32 *)&moby->position, 0x2F, 0x507F7F7F, 1, 0.2f, 0.08f, vars->f48);
+    } else if (!vars->f3B) {
+        func_00452E98((const f32 *)&moby->position, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, func_00453B10(-vars->f20 * 1.5f, 0.0f));
+        func_00452E98((const f32 *)&moby->position, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, vars->f20 * 0.5f);
+    } else if (vars->f9C == 0) {
+        u32 color = (moby->f23 >> 1) << 24 | 0xCF8030;
+        func_00452E98((const f32 *)&moby->position, 0x31, color, 1, 0.75f, 0.08f, func_00453B10(-vars->f20 * 1.5f, 0.0f));
+        func_00452E98((const f32 *)&moby->position, 0x31, color, 1, 0.75f, 0.08f, vars->f20 * 0.5f);
+    } else {
+        u32 color = (moby->f23 >> 1) << 24 | (vars->f9C & 0xFFFFFF);
+        func_00452E98((const f32 *)&moby->position, 0x31, color, 1, 0.75f, 0.08f, func_00453B10(-vars->f20 * 1.5f, 0.0f));
+        func_00452E98((const f32 *)&moby->position, 0x31, color, 1, 0.75f, 0.08f, vars->f20 * 0.5f);
+    }
+    if (vars->f2C > 2.0f) {
+        func_L01_003F24D8(moby, vars->f40, vars->f44);
+        if (vars->f90 == 0) {
+            func_L01_003F1D48(moby, vars->f40);
+        }
+    }
+}

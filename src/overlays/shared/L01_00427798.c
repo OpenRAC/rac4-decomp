@@ -1,0 +1,155 @@
+/* cflags: -mvu0-use-vf0-vf5 @divpad */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad0[0x20];
+    s32 glow[4];
+} Vars;
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q position;
+    u8 state;
+    u8 pad21[0x10];
+    u8 visible;
+    u8 pad32[2];
+    u16 flags;
+    u8 pad36[0x34];
+    u16 timer;
+    u8 pad6C[0x40];
+    Vars *vars;
+    u8 padB0[0xE];
+    u8 entered;
+    u8 padBF;
+    vu0_q basis[3];
+    f32 rotation[4];
+} Moby;
+
+typedef struct {
+    u8 pad0[0xA0];
+    vu0_q position;
+} Player;
+
+extern s32 *D_0021DDA4;
+extern s32 D_00222A9C[2];
+f32 D_002211C4 = 4.0f;
+
+extern void func_L01_006B3D48(Moby *, s32, s32);
+extern void func_00473A88(Moby *, s32, s32);
+extern f32 func_00453B10(f32, f32);
+extern void func_00476D60(vu0_q *, f32 *);
+extern void func_L01_00427D20(Moby *);
+extern void func_L01_00427EF0(Moby *);
+extern void func_L01_00427F68(void *);
+extern Player *func_00510BE8(s32);
+extern s32 func_L01_00427008(Player *, Moby *, s32);
+extern s32 func_L01_00426E98(Player *, Moby *);
+extern void func_004493E8(void *, void (*)(void *), void *);
+
+/* Whether this is the first update in the state. */
+static __inline__ s32 first_frame(Moby *moby)
+{
+    if ((moby->entered ^ 1) & 1) {
+        moby->entered |= 1;
+        return 1;
+    }
+    return 0;
+}
+
+/* Turns the first two rows of the basis around the third; half is half the angle. */
+static __inline__ void turn_basis(const vu0_q *m, Moby *moby, f32 half)
+{
+    s32 vf15;
+    vu0_q lanes = vu0_c60_apart(half, vf15);
+    vu0_q quat = vu0_sub_y_w(vu0_scale_xyz(m[2], lanes), vu0_clear(), lanes);
+
+    moby->basis[0] = vu0_spin(moby->basis[0], vu0_scale(quat, vu0_root2_x()));
+    moby->basis[1] = vu0_spin(m[1], vu0_scale(quat, vu0_root2_x()));
+}
+
+/* Turns the pickup a little further around its own axis. */
+static __inline__ void turn_pickup(Moby *moby)
+{
+    if (moby->rotation[0] == 0.0f && moby->rotation[1] == 0.0f) {
+        moby->rotation[2] = func_00453B10(moby->rotation[2], 0.07853982f);
+    } else {
+        turn_basis(moby->basis, moby, -0.03926991f);
+        func_00476D60(moby->basis, moby->rotation);
+    }
+}
+
+/* Whether a player is within the pickup's reach. */
+static __inline__ s32 in_reach(Player *player, Moby *moby)
+{
+    vu0_q saved[1];
+    vu0_q offset = vu0_sub_xyz(player->position, moby->position);
+
+    offset = vu0_mul(offset, offset);
+    saved[0] = vu0_sum_lo_xyz(offset, vu0_ones());
+    return vu0_read_x(saved[0]) < D_002211C4;
+}
+
+/* Update function of a respawning pickup: it rises off its base, turns in
+ * place while it waits, and is gone for a while after a player took it. */
+void func_L01_00427798(Moby *moby)
+{
+    Vars *vars = moby->vars;
+    s32 i;
+    s32 k;
+    vu0_q rise;
+
+    switch (moby->state) {
+    case 0:
+        rise = vu0_resize_at(&moby->basis[2], 0.75f);
+        moby->position = vu0_add_xyz(moby->position, rise);
+        func_L01_006B3D48(moby, -1, 1);
+        for (k = 3; k >= 0; k--) {
+            vars->glow[k] = 0;
+        }
+        func_00473A88(moby, 1, -1);
+        break;
+    case 1:
+        if (first_frame(moby)) {
+            moby->flags &= ~0x41;
+        }
+        turn_pickup(moby);
+        if (moby->visible != 0) {
+            func_L01_00427D20(moby);
+        }
+        for (i = 0; i < *D_0021DDA4; i++) {
+            Player *player = func_00510BE8(i);
+
+            if (player != 0 && (u8)in_reach(player, moby)) {
+                if (func_L01_00427008(player, moby, 1)) {
+                    moby->flags |= 0x41;
+                    func_00473A88(moby, 2, -1);
+                    break;
+                }
+                if (func_L01_00426E98(player, moby)) {
+                    func_00473A88(moby, 2, -1);
+                    break;
+                }
+            }
+        }
+        break;
+    case 2:
+        moby->timer++;
+        if (moby->visible != 0) {
+            func_L01_00427D20(moby);
+            turn_pickup(moby);
+        }
+        if (moby->timer > 90) {
+            moby->flags &= ~0x41;
+            func_00473A88(moby, 1, -1);
+        }
+        break;
+    case 3:
+        func_004493E8(D_00222A9C, func_L01_00427F68, moby);
+        moby->flags |= 0x41;
+        break;
+    }
+    if (moby->visible == 0) {
+        func_L01_00427EF0(moby);
+    }
+}

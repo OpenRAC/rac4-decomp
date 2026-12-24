@@ -118,3 +118,6 @@ src/game/00408EF0.c
 src/game/003FFA40.c
 src/game/003FFB10.c
 src/net/01ED0BE0.c
+src/net/01EA0368.c
+src/net/01ECE8F8.c
+src/net/01EE73DC.c

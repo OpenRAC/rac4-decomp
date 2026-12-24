@@ -60,7 +60,6 @@ extern f32 func_004758E8(f32 *, f32 *, f32, f32, f32, f32);
 static __inline__ s32 farFrom(Hero *p) {
     vu0_q saved[2];
     vu0_q v, sum, root;
-    f32 limit;
     s32 r;
     { vu0_q o = p->position; v = vu0_sub_xyz(p->field1E0, o); }
 

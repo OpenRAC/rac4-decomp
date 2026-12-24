@@ -77,7 +77,7 @@ void func_L00_0068FB38(void)
     emitRectangle(&D_0021DF9C, &D_0021DF94);
 }
 
-void func_L00_00695700(void)
+void func_L00_00695700__pal(void)
 {
     emitRectangle(&D_0021DF8C, &D_0021DF84);
 }

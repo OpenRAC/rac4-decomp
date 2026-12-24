@@ -1,0 +1,84 @@
+/* cflags: -mvu0-use-vf0-vf5 @divpad */
+#include "common.h"
+#include "vu0.h"
+
+struct Vars;
+
+typedef struct Class {
+    u8 pad00[0x24];
+    f32 scale;
+} Class;
+
+typedef struct Moby {
+    u8 pad00[0x24];
+    Class *cls;
+    u8 pad28[0x10];
+    s64 f38;
+    u8 pad40[0x30];
+    f32 f70;
+    u8 pad74[0x38];
+    struct Vars *vars;
+    u8 padB0[8];
+    struct Moby *owner;
+} Moby;
+
+typedef struct {
+    u8 pad0000[0x26E4];
+    s32 f26E4;
+    u8 pad26E8[0x808];
+    Moby *f2EF0;
+} Hero;
+
+typedef struct Vars {
+    vu0_q places[24];
+    vu0_q before[20];
+    u8 pad2C0[0x320 - 0x2C0];
+    f32 *length;
+    f32 *lengthBefore;
+    u8 joint;
+    u8 pad329[0x33C - 0x329];
+    Moby *end;
+    f32 size;
+    Hero *hero;
+    u8 pad348[0x374 - 0x348];
+    s32 f374;
+} Vars;
+
+extern f32 D_003A6850[];
+extern void func_0046C880(Moby *, s32, vu0_q *);
+extern void func_0046C978(Moby *, s32, vu0_q *);
+extern Moby *func_0046B930(s32, s32);
+extern void func_0047B9B8(void *, void *);
+extern s16 func_00547D58(s32, s32);
+extern void func_00549840(void *, s32, s32);
+
+/* The point a moved by b. */
+static __inline__ vu0_q moved(const vu0_q *a, const vu0_q *b) {
+    return vu0_add_xyz(*a, *b);
+}
+
+/* Sets up a chain: twenty links in a row from the hand of its owner, and the object at its end. */
+void func_L01_0044FE10(Moby *moby) {
+    Vars *vars = moby->vars;
+    vu0_q m[4];
+    vu0_q step;
+    vu0_q place;
+    s32 i;
+
+    func_0046C880(moby->owner, vars->joint, m);
+    func_0046C978(moby, 0, &place);
+    vars->before[0] = vars->places[0] = place;
+    step = vu0_resize_copy(m[0], D_003A6850[0]);
+    for (i = 1; i < 20; i++) {
+        vu0_q *at = &vars->places[i];
+        at[24] = at[0] = moved(&at[-1], &step);
+    }
+    vars->length = vars->lengthBefore = D_003A6850;
+    vars->end = func_0046B930(0x210B, 0);
+    func_0047B9B8(vars->end, moby);
+    vars->end->f38 = vars->hero->f2EF0->f38;
+    func_00549840(moby, 15, func_00547D58(vars->hero->f26E4, 15));
+    vars->end->f70 = vars->end->cls->scale * 2.75f;
+    vars->size = 2.75f;
+    vars->f374 = -1;
+}

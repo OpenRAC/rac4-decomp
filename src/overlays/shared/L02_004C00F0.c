@@ -46,7 +46,6 @@ extern void func_L02_004C0478(void);
 void func_L02_004C00F0(Moby *moby) {
     s32 i;
     Player *player;
-    Player **slot;
     vu0_q delta[1];
 
     if (((Master *)moby->fB8)->f20 == 0xFD) {

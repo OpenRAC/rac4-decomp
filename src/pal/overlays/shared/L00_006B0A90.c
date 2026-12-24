@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern s32 D_0021DE40;
-extern s32 func_005136E8(void);
+extern s32 func_00512610(void);
 extern f32 func_00454158(f32);
 extern s32 func_00453D20(s16 *);
 extern s16 func_00472E70(s32, s32);
@@ -40,7 +40,7 @@ void func_L00_006B0A90(u8 *p) {
     c2 = 0x88;
     c0 = 0x38;
     *(u16 *)(m + 0x34) |= 0x10;
-    if (func_005136E8()) {
+    if (func_00512610()) {
         c0 = c2;
     }
     period = 92;

@@ -1,0 +1,42 @@
+#include "common.h"
+
+extern s32 D_0021DE10;
+extern s32 D_0021EBD8;
+extern u8 *D_L01_00222D14;
+extern s32 D_L01_00222D2C;
+
+/* In game modes 1 and 21 of level type 8, finds the class 0x2120 object whose record id is arg0 and
+ * says whether it is active (record flag set and state below 14). */
+s64 func_L01_004563B8(s32 arg0) {
+    s32 value0;
+    u8 *ptr1;
+    u8 *ptr2;
+    s32 value3;
+    s64 active;
+
+    value0 = D_0021DE10;
+    if (value0 == 1) {
+        goto block7;
+    }
+    if (value0 != 21) {
+        goto block37;
+    }
+block7: ;
+    ptr1 = D_L01_00222D14;
+    if (D_0021EBD8 != 8) {
+        goto block37;
+    }
+    for (; (u32)ptr1 < (u32)D_L01_00222D2C; ptr1 += 0x100) {
+        if (*(s16 *)(ptr1 + 0xBC) != 0x2120) continue;
+        ptr2 = *(u8 **)(ptr1 + 0xAC);
+        if (*(s32 *)(ptr2) != arg0) continue;
+        active = 0;
+        if (*(s32 *)(ptr2 + 0x48)) {
+            value3 = ((u32)(*(u8 *)(ptr1 + 0x20)) < (u32)(14));
+            active = value3;
+        }
+        return active;
+    }
+block37: ;
+    return 0;
+}

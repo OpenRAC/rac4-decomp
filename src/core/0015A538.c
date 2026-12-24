@@ -1,0 +1,153 @@
+#include "common.h"
+
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+    s32 f10;
+    s32 f14;
+} Address;
+
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s32 f8;
+    Address address;
+    u8 pad24[0x80];
+    void (*fA4)(void);
+    s32 fA8;
+    s32 fAC;
+    s32 fB0;
+    void (*fB4)(void);
+    s32 fB8;
+    s32 fBC;
+    s32 fC0;
+    s32 fC4;
+    s32 fC8;
+    s32 fCC;
+    s32 fD0;
+    u8 fD4[0x88];
+    s32 f15C;
+    s32 f160;
+} OpenRequest;
+
+typedef struct {
+    s32 f0;
+    void (*f4)(void);
+    u8 pad8[0xC];
+    s32 f14;
+    s32 f18;
+    s32 f1C;
+    u8 pad20[0xC];
+    s32 f2C;
+    u8 f30[0x90];
+} ListenRequest;
+
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s32 f8;
+    s32 fC;
+} Reply;
+
+typedef struct {
+    s32 f0;
+    u8 pad4[4];
+    s32 f8;
+    u8 padC[0x24C];
+    s32 f258;
+    u8 pad25C[0x1425];
+    u8 f1681;
+} Connection;
+
+extern void func_0011A518(void *, s32, s32);
+extern void func_0015A028(void);
+extern void func_0015A050(void);
+extern void func_0015B298(void);
+extern void func_0015B2B8(void);
+extern void func_00162698(void *);
+extern s32 func_01E9E360(OpenRequest *, Reply *);
+extern s32 func_01E9E428(ListenRequest *, Reply *);
+extern s32 func_01E9E6B0(s32 *, s32);
+extern s32 func_01E9E798(void);
+extern s32 func_01EA2750(OpenRequest *);
+extern s32 func_01EA3348(ListenRequest *);
+
+extern Connection D_00172160;
+
+/* Opens the connection to the given address, or waits for one when there is none, and runs the network until it is up:
+ * returns 0 with the state 7, or 1 with the state 8 when it failed. */
+s32 func_0015A538(const Address *address) {
+    OpenRequest open;
+    ListenRequest listen;
+    Reply opened;
+    Reply listened;
+    s32 state;
+    s32 waits;
+    s32 error;
+
+    D_00172160.f1681 = 0;
+    if (D_00172160.f258 == 1) {
+        D_00172160.f8 = 0;
+        D_00172160.f0 = 7;
+        return 0;
+    }
+    if (D_00172160.f0 >= 10) {
+        return 0;
+    }
+    waits = address == NULL;
+    if (!waits) {
+        func_0011A518(&open, 0, sizeof(open));
+        func_01EA2750(&open);
+        open.address = *address;
+        open.f8 = 2;
+        open.fA4 = func_0015B298;
+        open.fAC = 0;
+        open.fB4 = func_0015B2B8;
+        open.f4 = 0x10;
+        open.fBC = 0;
+        open.fC4 = 0;
+        open.fC8 = 0;
+        open.f15C = 0x8000;
+        open.f160 = 0x8000;
+        func_00162698(open.fD4);
+    }
+    if (waits) {
+        func_0011A518(&listen, 0, sizeof(listen));
+        func_01EA3348(&listen);
+        listen.f2C = 0x10;
+        listen.f4 = func_0015B298;
+        listen.f14 = 0;
+        listen.f1C = 0;
+        func_00162698(listen.f30);
+        error = func_01E9E428(&listen, &listened);
+    } else {
+        error = func_01E9E360(&open, &opened);
+    }
+    if (error != 0) {
+        return 1;
+    }
+    D_00172160.f8 = waits ? listened.f8 : opened.f8;
+    func_0015A028();
+    state = 2;
+    D_00172160.f0 = 6;
+    do {
+        func_0015A050();
+        error = func_01E9E798();
+        if (error != 0 && error != 12) {
+            D_00172160.f0 = 8;
+            return 1;
+        }
+        if (func_01E9E6B0(&state, D_00172160.f8) != 0) {
+            D_00172160.f0 = 8;
+            return 1;
+        }
+    } while (state == 2);
+    if (state != 1) {
+        D_00172160.f0 = 8;
+        return 1;
+    }
+    D_00172160.f0 = 7;
+    return 0;
+}

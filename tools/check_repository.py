@@ -8,7 +8,8 @@ The repository's strict checks, as in rac1-decomp. They need no disc and no buil
 Errors, always:
 - retail or build data: disc and binary file types, NUL bytes, disassembly with instruction bytes;
 - a file at the top level, or of a type in src/, include/ or nonmatching/, that does not belong there;
-- a register pin or an empty asm barrier in src/ or include/ (CONTRIBUTING.md, "Build fidelity");
+- a register pin or an empty asm barrier in src/ or include/ (CONTRIBUTING.md, "Build fidelity"),
+  but for include/vu0_fixed.h, which names the two constant registers $0 and VF0 and no other;
 - a map row whose source file does not exist;
 - the DNAS library's macros (include/dnas.h, docs/build/dnas.md) anywhere but around that library's
   encrypted blocks: each DNAS_BEGIN with its DNAS_END, named after a function of the same file, the
@@ -57,6 +58,9 @@ STEERING = {
     "register pin": re.compile(r"\bregister\b[^;{}]*?\b(?:__asm__|__asm|asm)\b"),
     "empty asm barrier": re.compile(r"\b(?:__asm__|__asm|asm)\b\s*(?:__volatile__|volatile)?\s*\(\s*\"\s*\""),
 }
+# $0 and VF0 hold constants and are never allocated, so naming them pins no variable: only this header does.
+FIXED_HEADER = "include/vu0_fixed.h"
+FIXED = re.compile(r'\bregister vu0_q \w+ __asm__\("(?:\$0|vf0)"\);')
 # The one use of a literal address and of `volatile` that matched C may have, as in rac3-decomp: an EE
 # hardware register or the scratchpad, `*(volatile u32 *)0x1000F520` (CONTRIBUTING.md, "Build fidelity").
 # The scratchpad is ordinary memory, so a plain pointer to it is as good: `(u16 *)0x70003000`.
@@ -219,7 +223,8 @@ def check(root):
             code[rel] = COMMENT.sub(" ", text)
             if ("DNAS_" in text or "dnas_" in text) and rel != DNAS_HEADER:
                 dnas[rel] = text
-            errors += [f"{rel}: {name}" for name, rx in STEERING.items() if rx.search(code[rel])]
+            checked = FIXED.sub("", code[rel]) if rel == FIXED_HEADER else code[rel]
+            errors += [f"{rel}: {name}" for name, rx in STEERING.items() if rx.search(checked)]
             plain = HARDWARE.sub("(", code[rel])
             for name, rx in COUNTED.items():
                 counts[name] += len(rx.findall(plain))

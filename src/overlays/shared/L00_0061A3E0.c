@@ -28,7 +28,7 @@ extern void func_004EDD90(vu0_q *, vu0_q *, s32);
 void func_L00_0061A3E0(Particle *p) {
     Vars *vars = &p->vars;
     vu0_q step;
-    f32 life, size, ratio;
+    f32 life, size;
     s32 alpha;
 
     if (func_00453508(&p->life)) {

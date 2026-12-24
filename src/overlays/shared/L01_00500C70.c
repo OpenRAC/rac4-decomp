@@ -1,0 +1,101 @@
+/* cflags: @divpad -ffast-math -mvu0-use-vf0-vf3 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad0[0xF8];
+    f32 fF8;
+} Host;
+
+typedef struct {
+    u8 pad0[0x10];
+    Host *host;
+} Link;
+
+typedef struct {
+    u8 pad0[0x160];
+    vu0_q f160;
+    u8 pad170[0x1D8 - 0x170];
+    void *f1D8;
+    f32 f1DC;
+} Vars;
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q position;
+    u8 pad20[0xAC - 0x20];
+    Vars *vars;
+} Moby;
+
+extern Link *func_0047BBD8(void *);
+extern void func_L00_005F1778(void *, void *, s32);
+extern f32 func_004539F0(f32, f32);
+extern f32 func_00453B58(f32, f32);
+extern f32 func_00453B10(f32, f32);
+extern f32 func_004756D0(f32, f32, f32);
+extern vu0_q func_004FE028(vu0_q, f32);
+
+/* The length of a vector's x and y. */
+static __inline__ f32 length_xy(vu0_q v) {
+    vu0_q saved[2];
+    vu0_q root;
+    vu0_q sum;
+
+    sum = vu0_mul(v, v);
+    sum = vu0_sum_xy(sum);
+    root = vu0_sqrt(sum, saved);
+    return vu0_read_x(root);
+}
+
+/* A vector of a length at an angle, flat. */
+static __inline__ vu0_q flat(f32 angle, f32 length) {
+    f32 pair[2];
+    f32 s, c;
+    s32 vf15;
+
+    vu0_sin_cos(angle, pair, vf15);
+    s = length * pair[0];
+    c = length * pair[1];
+    return vu0_pack(vu0_pair_floats(c, s), vu0_pair_const(0, 0));
+}
+
+/* Steers round its host: a unit direction towards the next point of a circle of 12 units, turning to the side it drifts to. */
+void func_L01_00500C70(Moby *moby) {
+    vu0_q center;
+    Vars *vars = moby->vars;
+    Host *host;
+    vu0_q away;
+    vu0_q way;
+    f32 angle;
+    f32 goal;
+    f32 turn;
+    f32 radius;
+    f32 side;
+    s32 vf15;
+
+    host = func_0047BBD8(vars->f1D8)->host;
+    func_L00_005F1778(host, &center, 0);
+    away = vu0_to_quad(vu0_sub_xyz(moby->position, center));
+    angle = func_004539F0(vec_x(away), vec_y(away));
+    vars->f1DC += vec_x(vu0_call_c88(func_00453B58(angle, host->fF8) * 0.5f, vf15)) * 0.2f;
+    vars->f1DC = vars->f1DC < 1.0f ? vars->f1DC : 1.0f;
+    vars->f1DC = vars->f1DC > -1.0f ? vars->f1DC : -1.0f;
+    side = 1.0f;
+    if (vars->f1DC < 0.0f) {
+        side = -1.0f;
+    }
+    goal = func_00453B10(host->fF8, side * 0.6981317f);
+    turn = func_00453B58(goal, angle);
+    radius = 12.0f;
+    if (fabs_asm(turn) > 0.08726646f) {
+        radius = func_004756D0(length_xy(away), 12.0f, 0.08726646f / fabs_asm(turn));
+        turn = turn < 0.08726646f ? turn : 0.08726646f;
+        turn = turn > -0.08726646f ? turn : -0.08726646f;
+        goal = func_00453B10(angle, turn);
+    }
+    way = vu0_add_xyz(center, flat(goal, radius));
+    way = vu0_sub_xyz(way, moby->position);
+    vars->f160 = way;
+    vars->f160 = vu0_set_z(vars->f160, vu0_const_x(0));
+    vars->f160 = func_004FE028(vars->f160, 1.0f);
+}

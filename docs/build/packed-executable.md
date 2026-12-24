@@ -91,5 +91,4 @@ from `config/functions.tsv` and the audit result.
 1. A linked image and a link-time comparison (relocations included).
 2. The level overlays on the disc and their load addresses.
 3. The float `nop` pattern above, and the scheduling differences.
-4. `__moddi3`, `__udivdi3` and `__umoddi3` from source.
-5. Splitting `core.bss` and `.bss`.
+4. Splitting `core.bss` and `.bss`.

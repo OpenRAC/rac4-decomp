@@ -6,7 +6,7 @@
 extern s32 D_0021DE40;
 #include "pal/player_slots.h"
 
-// The opposite of func_L01_004B0068: 0 for the first 50 frames, 1 as soon as one of the 10
+// The opposite of func_L01_004B0068__pal: 0 for the first 50 frames, 1 as soon as one of the 10
 // players of D_003660F8 has +0x2E20 below its highest value kept in vars+0x6C, otherwise 0.
 // Built with -ffast-math for retail's max.s.
 s32 func_L01_004B00E8(u8 *moby) {

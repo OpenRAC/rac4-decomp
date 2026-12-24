@@ -67,7 +67,7 @@ assembler (`@eeas`, see that page), as retail's was. So:
   `extern` cannot give, and `volatile` describes that memory. The scratchpad
   is ordinary memory, so a plain pointer to it is right too,
   `(u16 *)0x70003000`;
-  Inline assembly is allowed in four cases only, following rac3-decomp:
+  Inline assembly is allowed in these cases only, following rac3-decomp:
   - **the vector-library helpers in [`include/vu0.h`](include/vu0.h)**
     (`qzero`, `qzero_f4`, `vec_x`, `vec_y`, `vec_z`, `pextlw_asm`,
     `pcpyld_asm`, `plzcw_asm`, `abs_asm`, `dist2_asm`, `vu0_word`,
@@ -80,6 +80,14 @@ assembler (`@eeas`, see that page), as retail's was. So:
     Each is defined once there with its evidence, and a file uses a helper
     at all of its sites or none. A new helper needs the same evidence
     (retail counts and a compiler test, written in the header);
+  - **the constant registers in [`include/vu0_fixed.h`](include/vu0_fixed.h)**
+    (`qzero_r`, `vu0_zero_r`, `vu0_unit_r`, `vu0_store_unit`): `$0` and `VF0`
+    cannot be written and are never allocated, so naming them pins no
+    variable. Only that header names them;
+  - **the ordering, interrupt and system register instructions in
+    [`include/cpu.h`](include/cpu.h)** (`CpuSync`, `CpuSyncP`, `CpuEnableInt`,
+    `CpuDisableInt`, `CpuGetStatus`, `CpuGetCount`), only where the disc has
+    the instruction;
   - **VU0 code**: the macro-mode/COP2 instructions the compiler cannot emit
     (`lqc2`, `sqc2`, `vadd*`, `vsub*`, `vmul*`, `vmadd*`, `vdiv`, `vsqrt`,
     `qmfc2`/`qmtc2`, `ctc2`/`cfc2`, `vcallms`, ...). Write them the way the
@@ -106,6 +114,10 @@ assembler (`@eeas`, see that page), as retail's was. So:
   in register allocation (rac3-decomp's Matching-Patterns, "`do { } while (0)`
   as a lever"). Use it only where plain C wording cannot give retail's
   allocation, and say so in the pull request.
+
+  A local vector may be read before it is set (`v = vu0_set_xyz(v, ...)` keeps a
+  `w` that nobody wrote) only where the disc reads the same unset register or
+  stack slot, with a comment above the function that names the variable.
 
   Never an asm block whose only job is to steer the compiler (an empty
   fence, a scheduling barrier, a register pin). Such a function is still not

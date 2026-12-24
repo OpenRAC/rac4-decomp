@@ -1,0 +1,60 @@
+#include "common.h"
+
+extern void func_00453658(void *, u32);
+extern u32 func_0011AB04(const char *);
+extern void func_0011AFC8(void *, const void *, u32);
+
+/* Copies a string into a buffer without its trailing blanks; one that is too long is cut between two characters and gets three dots. */
+void func_004CFAD8(u8 *text, u8 *out, u32 room) {
+    u32 length;
+    u32 limit = 0x30;
+    u32 i;
+    s32 last;
+    s32 cut = 0;
+
+    func_00453658(out, room);
+    length = func_0011AB04((char *)text);
+    if (limit < room) {
+        room = limit;
+    }
+    if (length < room) {
+        room = length;
+    } else {
+        cut = 1;
+        room -= 4;
+        i = 0;
+        while (i < room) {
+            if (text[i] & 0x80) {
+                if (i <= room - 2) {
+                    i += 2;
+                    continue;
+                }
+                break;
+            }
+            i++;
+        }
+        room = i;
+    }
+    last = room - 1;
+    for (;;) {
+        if (last != 0) {
+            if (text[last] == ' ' && !(text[last - 1] & 0x80)) {
+                last--;
+                continue;
+            }
+            break;
+        }
+        if (text[0] == ' ') {
+            last--;
+            continue;
+        }
+        break;
+    }
+    func_0011AFC8(out, text, last + 1);
+    if (cut) {
+        out[last + 1] = '.';
+        out[last + 2] = '.';
+        out[last + 3] = '.';
+        out[last + 4] = 0;
+    }
+}
