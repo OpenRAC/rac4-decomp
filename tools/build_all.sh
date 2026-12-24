@@ -96,4 +96,6 @@ echo 'build_all: auditing and refreshing both reports'
 "${py[@]}" tools/match_map.py --version pal --write --check
 "${py[@]}" tools/progress.py --version us --write --check
 "${py[@]}" tools/progress.py --version pal --write --check
+echo "build_all: checking the loader's calls and data addresses on both discs"
+"${py[@]}" tools/audit_loader_relocs.py
 printf 'build_all: game, libgcc, libm, and both progress reports complete\n'

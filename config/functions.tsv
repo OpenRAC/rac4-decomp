@@ -492,7 +492,8 @@ func_0012EC40	0x0012EC40	0x24	core_text
 func_0012EC68	0x0012EC68	0xC0	core_text
 func_0012ED28	0x0012ED28	0x54	core_text
 func_0012ED80	0x0012ED80	0xA8	core_text
-func_0012EE28	0x0012EE28	0xB8	core_text
+func_0012EE28	0x0012EE28	0x4	core_text
+func_0012EE30	0x0012EE30	0xB0	core_text
 func_0012EEE0	0x0012EEE0	0x20	core_text
 func_0012EF00	0x0012EF00	0x6EC	core_text
 func_0012F5EC	0x0012F5EC	0x4	core_text

@@ -98,7 +98,24 @@ class CheckRepository(unittest.TestCase):
         self.assertEqual(self.run_check(files={"include/vu0_fixed.h": fixed})[0], [])
         self.assert_error("register pin", {"include/vu0_fixed.h": 'register vu0_q v __asm__("$8");\n'})
         self.assert_error("register pin", {"include/vu0.h": fixed})
+        gp = 'static __inline__ void *CpuGp(void) { register void *gp __asm__("$28"); return gp; }\n'
+        self.assertEqual(self.run_check(files={"include/cpu.h": gp})[0], [])
+        self.assert_error("register pin", {"include/vu0.h": gp})
         self.assert_error("register pin", {"src/game/00400000.c": GOOD["src/game/00400000.c"] + fixed})
+
+    def test_fakematch(self):
+        pin = 'register int a __asm__("$4");\n'
+        source = "src/game/00400000.c"
+        code = GOOD[source] + "void func_00400000(void) {\n    /* FAKEMATCH: keeps a in\n     * its register. */\n    " + pin
+        table = cr.fakematch.HEADER + source + "\tfunc_00400000\tkeeps a in its register\n"
+        listed = {"config/fakematch.tsv": table}
+        self.assertEqual(self.run_check(files={source: code + "}\n", **listed})[0], [])
+        self.assert_error("disagrees", {source: code + "}\n"})
+        self.assert_error("disagrees", listed)
+        self.assert_error("register pin", {source: code + "    " + pin + "}\n", **listed})
+        self.assert_error("no reason", {
+            source: GOOD[source] + "/* FAKEMATCH: */\n",
+            "config/fakematch.tsv": cr.fakematch.HEADER + source + "\t-\t\n"})
 
     def test_dnas_blocks(self):
         table = "# head\nfunc_00400000\t0\t0x10\t0x8\nfunc_00400000\t1\t0x40\t0x8\n"
@@ -159,7 +176,13 @@ void func_00400000(void) {
         self.assertEqual(count("u16 *list = (u16 *)0x70004000;"), (0, 1))
         self.assertEqual(count("*(volatile u32 *)0x0021DDB8 = 1;"), (1, 1))
         self.assertEqual(count("*(volatile u32 *)0x70004000 = 1;"), (1, 1))
+        self.assertEqual(count("*(volatile u64 *)0x12001000 = 1;"), (0, 0))
+        self.assertEqual(count("f32 *real = (f32 *)0x11004000;"), (0, 0))
+        self.assertEqual(count("f32 *real = (f32 *)0x11014000;"), (0, 1))
         self.assertEqual(count("volatile s32 value;"), (1, 0))
+        self.assertEqual(count("volatile s32 id; /* volatile: the alarm interrupt handler */"), (0, 0))
+        self.assertEqual(count("/* volatile: the DMA interrupt */\nextern volatile s32 D_00200000;"), (0, 0))
+        self.assertEqual(count("/* volatile: the DMA interrupt */\nx = *(volatile s32 *)&D_00200000;"), (1, 0))
 
 
 if __name__ == "__main__":

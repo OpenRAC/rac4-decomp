@@ -9,7 +9,9 @@ Errors, always:
 - retail or build data: disc and binary file types, NUL bytes, disassembly with instruction bytes;
 - a file at the top level, or of a type in src/, include/ or nonmatching/, that does not belong there;
 - a register pin or an empty asm barrier in src/ or include/ (CONTRIBUTING.md, "Build fidelity"),
-  but for include/vu0_fixed.h, which names the two constant registers $0 and VF0 and no other;
+  but for include/vu0_fixed.h and include/vu0_zero.h, which name the two constant registers $0 and VF0, include/cpu.h,
+  which names $gp, and a site marked `/* FAKEMATCH: reason */` on its line or right above;
+- a FAKEMATCH comment without a reason, or that config/fakematch.tsv does not list (tools/fakematch.py);
 - a map row whose source file does not exist;
 - the DNAS library's macros (include/dnas.h, docs/build/dnas.md) anywhere but around that library's
   encrypted blocks: each DNAS_BEGIN with its DNAS_END, named after a function of the same file, the
@@ -22,7 +24,9 @@ Errors, always:
 
 Ratchets (config/ratchets.json): counts of what the rules forbid but older files still have. A
 count may go down, but never up. An EE hardware register or the scratchpad at its literal address,
-`*(volatile u32 *)0x1000F520`, is allowed and not counted. unlisted_us_places and unlisted_pal_places count the map's matches
+`*(volatile u32 *)0x1000F520`, is allowed and not counted; so is `volatile` in a declaration (not in
+a cast) whose line, or the comment right above it, says who else writes the memory:
+`/* volatile: the timer interrupt handler */`. unlisted_us_places and unlisted_pal_places count the map's matches
 that the function lists (inventory.tsv, functions.tsv) do not have with that size: the lists were not
 regenerated after a match moved a cut (docs/build/levels.md, "After matching new functions").
 
@@ -34,6 +38,9 @@ import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fakematch  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RATCHETS = "config/ratchets.json"
@@ -58,13 +65,19 @@ STEERING = {
     "register pin": re.compile(r"\bregister\b[^;{}]*?\b(?:__asm__|__asm|asm)\b"),
     "empty asm barrier": re.compile(r"\b(?:__asm__|__asm|asm)\b\s*(?:__volatile__|volatile)?\s*\(\s*\"\s*\""),
 }
-# $0 and VF0 hold constants and are never allocated, so naming them pins no variable: only this header does.
-FIXED_HEADER = "include/vu0_fixed.h"
-FIXED = re.compile(r'\bregister vu0_q \w+ __asm__\("(?:\$0|vf0)"\);')
-# The one use of a literal address and of `volatile` that matched C may have, as in rac3-decomp: an EE
-# hardware register or the scratchpad, `*(volatile u32 *)0x1000F520` (CONTRIBUTING.md, "Build fidelity").
+# Registers that are never allocated, so naming one pins no variable: $0 and VF0 hold constants, $gp is
+# fixed. Each only in its own header.
+FIXED = {
+    "include/vu0_fixed.h": re.compile(r'\bregister vu0_q \w+ __asm__\("(?:\$0|vf0)"\);'),
+    "include/vu0_zero.h": re.compile(r'\bregister vu0_q \w+ __asm__\("\$0"\);'),
+    "include/cpu.h": re.compile(r'\bregister void \*gp __asm__\("\$28"\);'),
+}
+# The one use of a literal address that matched C may have, as in rac3-decomp: an EE
+# hardware register (0x1000xxxx, and the GS's at 0x1200xxxx), the VUs' memory (0x1100xxxx) or the scratchpad, `*(volatile u32 *)0x1000F520`
+# (CONTRIBUTING.md, "Build fidelity").
 # The scratchpad is ordinary memory, so a plain pointer to it is as good: `(u16 *)0x70003000`.
-HARDWARE = re.compile(r"\(\s*(?:volatile\s+\w+(?:\s+\w+)?\s*\*\s*\)\s*0x1000[0-9A-Fa-f]{4}|(?:volatile\s+)?\w+(?:\s+\w+)?\s*\*\s*\)\s*0x7000[0-3][0-9A-Fa-f]{3})\b")
+HARDWARE = re.compile(r"\(\s*(?:volatile\s+\w+(?:\s+\w+)?\s*\*\s*\)\s*0x1[02]00[0-9A-Fa-f]{4}|(?:volatile\s+)?\w+(?:\s+\w+)?\s*\*\s*\)\s*0x1100[0-9A-Fa-f]{4}|(?:volatile\s+)?\w+(?:\s+\w+)?\s*\*\s*\)\s*0x7000[0-3][0-9A-Fa-f]{3})\b")
+VOLATILE_CAST = re.compile(r"\(\s*(?:const\s+)?volatile\b[^();]*\*\s*\)")
 COUNTED = {
     "volatile": re.compile(r"\bvolatile\b"),
     "address_aliases": re.compile(r"^[ \t]*#[ \t]*define[ \t]+(?:D|func)_(?:L\d\d_)?[0-9A-F]{6,8}", re.M),
@@ -84,6 +97,36 @@ def tracked(root):
     """Untracked files count too, so a check before `git add` agrees with CI."""
     out = subprocess.run(["git", "ls-files", "-coz", "--exclude-standard"], cwd=root, capture_output=True, check=True)
     return sorted({p for p in out.stdout.decode().split("\0") if p and (root / p).is_file()})
+
+
+def marked_lines(text, tag):
+    """The lines that a comment with this tag explains: its own and the one after it."""
+    lines = set()
+    for m in COMMENT.finditer(text):
+        if tag in m[0]:
+            first = text.count("\n", 0, m.start())
+            lines.update(range(first, first + m[0].count("\n") + 2))
+    return lines
+
+
+def steering(rel, text):
+    """The register pins and empty barriers of a source text that nothing allows."""
+    code, marked = COMMENT.sub(fakematch.blank, text), marked_lines(text, fakematch.TAG)
+    if rel in FIXED:
+        code = FIXED[rel].sub(fakematch.blank, code)
+    return [name for name, rx in STEERING.items()
+            if any(code.count("\n", 0, m.start()) not in marked for m in rx.finditer(code))]
+
+
+def counted(text):
+    """{name: count} of what the ratchets count in a source text."""
+    code, marked = COMMENT.sub(fakematch.blank, text), marked_lines(text, "volatile:")
+    code = HARDWARE.sub("(", code)
+    out = {name: len(rx.findall(code)) for name, rx in COUNTED.items()}
+    for number, line in enumerate(code.split("\n")):
+        if number in marked:
+            out["volatile"] -= len(COUNTED["volatile"].findall(VOLATILE_CAST.sub("", line)))
+    return out
 
 
 def misplaced(rel):
@@ -208,6 +251,7 @@ def reviewed(text):
 def check(root):
     """(errors, counts) of the checkout at root."""
     errors, counts, code, texts, dnas = [], Counter(dict.fromkeys(COUNTED, 0)), {}, {}, {}
+    fakes = []
     files = tracked(root)
     counts["private_paths"] = 0
     for rel in files:
@@ -223,12 +267,11 @@ def check(root):
             code[rel] = COMMENT.sub(" ", text)
             if ("DNAS_" in text or "dnas_" in text) and rel != DNAS_HEADER:
                 dnas[rel] = text
-            checked = FIXED.sub("", code[rel]) if rel == FIXED_HEADER else code[rel]
-            errors += [f"{rel}: {name}" for name, rx in STEERING.items() if rx.search(checked)]
-            plain = HARDWARE.sub("(", code[rel])
-            for name, rx in COUNTED.items():
-                counts[name] += len(rx.findall(plain))
+            errors += [f"{rel}: {name}" for name in steering(rel, text)]
+            counts.update(counted(text))
+            fakes += fakematch.rows_of(rel, text)
 
+    errors += fakematch.problems(fakes, texts.get(fakematch.TABLE, ""))
     blocks = {version: dnas_table(texts.get(table, "")) for version, table in DNAS_TABLES.items()}
     for rel, text in dnas.items():
         errors += dnas_problems(rel, text, blocks["pal" if rel.startswith("src/pal/") else "us"])

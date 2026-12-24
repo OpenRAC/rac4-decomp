@@ -195,16 +195,16 @@ DIV_OPS = ("div.s", "sqrt.s", "rsqrt.s", "vdiv", "vsqrt", "vrsqrt")
 DIV_GAP = 2     # ps2eeas wants this many instructions between a barrier and a DIV op
 
 
-def after_load_hazard(start, addr, text):
-    """True when the instruction at ADDR reads the FP register that the mtc1 or lwc1 before
-    it sets, with or without the assembler's hazard nop between them in this object."""
+def after_move_hazard(start, addr, text):
+    """True when the instruction at ADDR reads the FP register that the mtc1 before it sets,
+    with or without the assembler's hazard nop between them in this object. (An lwc1 has no
+    hazard nop in retail: rule 3.)"""
     before = addr - 4
     if before > start and text[before:before + 4] == b"\0\0\0\0":
         before -= 4
-    if before < start or opcode_name(text, before) not in ("mtc1", "lwc1"):
+    if before < start or opcode_name(text, before) != "mtc1":
         return False
-    name, operands = decode(text, before).disassemble().split(None, 1)
-    reg = operands.split(",")[1 if name == "mtc1" else 0].strip()
+    reg = decode(text, before).disassemble().split(",")[1].strip()
     reader = decode(text, addr).disassemble().split(None, 1)
     return len(reader) == 2 and reads_fpr(opcode_name(text, addr), reader[1], reg)
 
@@ -219,10 +219,12 @@ def div_padding(start, size, text, labels):
 
     ps2eeas counts the nops it has just inserted: retail has `nop nop div.s div.s` 20 times
     and `nop nop div.s nop div.s` never, so nops added before an earlier op between the
-    barrier and this one count as instructions. So does the hazard nop between an mtc1 or
-    lwc1 and its reader: a label on the reader stands on that nop in ps2eeas (rule 3), while
-    GNU as puts it behind. Retail has `mtc1; nop; X.s; div.s` with no nop before the div.s
-    11 times, with two 5 times (the div.s has a label of its own), with one never."""
+    barrier and this one count as instructions. So does the hazard nop between an mtc1 and
+    its reader: a label on the reader stands on that nop in ps2eeas (rule 3), while GNU as
+    puts it behind. Retail has `mtc1; nop; X.s; div.s` with no nop before the div.s 11 times,
+    with two 5 times (the div.s has a label of its own), with one never. An lwc1 has no such
+    nop, so its labelled reader is one instruction and the div.s gets one nop (func_0048B1C8
+    and its frontbin copy, the only two sites)."""
     out, added = [], {}
     for addr in range(start, start + size, 4):
         if opcode_name(text, addr) not in DIV_OPS:
@@ -237,7 +239,7 @@ def div_padding(start, size, text, labels):
             if here < start:
                 break
             if here in labels:
-                k = dist + (dist > 0 and after_load_hazard(start, here, text))
+                k = dist + (dist > 0 and after_move_hazard(start, here, text))
                 break
             branch = here - 8
             if branch >= start and decode(text, branch).isBranch():

@@ -19,7 +19,11 @@ Function starts (split()):
   - after a `j` and its delay slot, when what follows the zero words is a frame opener
     (`addiu $sp, $sp, -N`): a tail call that ends a function;
   - a frame opener right after a zero word (a function the alignment padding precedes);
-  - a pointer in the program's data that points just after finished code; the lvl.* tables'.
+  - a pointer in the program's data that points just after finished code; the lvl.* tables';
+  - after a `j` to another function, or a `b`, and its delay slot, code that no branch, jump or
+    pointer reaches: nothing falls into it either (unreached(); after a `b` a frame opener only,
+    since hand-written loops have filler there);
+  - never the delay slot of a `jr $ra`, unless a call or a proven C function starts there.
 
 Read decrypted: the DNAS library's encrypted blocks (docs/build/dnas.md) as the instructions they
 hold, and their filler, records and data, and the library's key tables, as zeros. As stored, their
@@ -46,6 +50,9 @@ function it stripped, its last word. An entry is a remnant when, in its program:
     its delay slot, a `j` and its delay slot, or the start of the section;
   - nothing reaches it: no branch or jump lands on one of its words, and no word of the
     program (code or data) holds one of their addresses.
+A stack restore (`addiu $sp, $sp, N`) opens no function, unless a call goes there, whatever seems to point at it: an entry
+that starts with some, or has one on its own between zero words, is cut there (after_restores(),
+stray_restores()): the restores are a remnant, the code after them is the function.
 Remnants are counted as functions, as rac1-decomp counts them (finished original bytes).
 """
 import argparse
@@ -67,6 +74,29 @@ def words(b):
 
 def is_frame_opener(x):
     return x >> 16 == 0x27BD and x & 0x8000
+
+
+def is_restore(x):
+    """addiu $sp, $sp, N: the end of a stack frame."""
+    return x >> 16 == 0x27BD and 0 < x & 0xFFFF < 0x8000
+
+
+STORES = (0x1F, *range(0x28, 0x2F), 0x39, 0x3E, 0x3F)       # sq, sb..swr, swc1, sqc2, sd
+
+
+def restores(ws):
+    """How many of the first words of WS are what removed functions left (0: none): a stack restore,
+    then more of them, stores on their own (`sw ..; nop`: a delay slot too) and padding."""
+    k = 0
+    if ws and is_restore(ws[0]):
+        while k < len(ws):
+            if is_restore(ws[k]) or ws[k] in (0, FILL):
+                k += 1
+            elif k % 2 == 0 and ws[k] >> 26 in STORES and k + 1 < len(ws) and ws[k + 1] == 0:
+                k += 2
+            else:
+                break
+    return k
 
 
 def split(w, base, extra=()):
@@ -115,6 +145,10 @@ def code_words(ws):
     k = len(ws)
     while k and ws[k - 1] == 0:
         k -= 1
+    if k and ws[k - 1] == FILL:         # linker fill behind a finished function
+        j = code_words_plain(ws)
+        if has_trailing_fill(ws, j):
+            return j
     if k < len(ws) and k and ends_in_jump(ws[k - 1]):
         return k + 1
     return k
@@ -179,7 +213,21 @@ class Section:
                     if k >= 1 and (w[k - 1] == JR_RA or w[k - 1] >> 26 == 2 or
                                    ((w[k] == JR_RA or w[k] >> 26 == 2) and k < (x - base) // 4 - 1)):
                         after.add(x)
-        raw = split(w, base, set(extra) | after | self.vtable)
+        reached = set()
+        for i, x in enumerate(w):
+            t = branch_target(x, base + 4 * i)
+            if t is not None:
+                reached.add(t)
+        pointed = {x for x in w if lo <= x < hi and not x & 3}
+        for ws in self.others:
+            pointed |= {x for x in ws if lo <= x < hi and not x & 3}
+        known = set(extra) | after | self.vtable
+        entry = {base + 4 * a for a, _ in split(w, base, known)}
+        called = set(external_calls) | {branch_target(x, base + 4 * i) for i, x in enumerate(w)
+                                        if x >> 26 == 3 or is_branch_link(x)}
+        behind = self.unreached(reached | pointed, entry) | self.stray_restores(reached)
+        raw = split(w, base, known | behind)
+        raw = self.with_delay_slots(raw, reached, proven)
         independent = extra | after | self.vtable
         # A proved function end can precede linker padding. Do not turn that
         # padding into an unaligned function containing the following remnant.
@@ -211,15 +259,6 @@ class Section:
                     merged.append((a, n))
             raw = merged
         self.protected = set(extra)
-        reached = set()
-        for i, x in enumerate(w):
-            t = branch_target(x, base + 4 * i)
-            if t is not None:
-                reached.add(t)
-        lo, hi = base, base + 4 * len(w)
-        pointed = {x for x in w if lo <= x < hi and not x & 3}
-        for ws in self.others:
-            pointed |= {x for x in ws if lo <= x < hi and not x & 3}
         raw = self.joined(raw, pointed)
         out = []
         for a, n in raw:
@@ -249,8 +288,59 @@ class Section:
             if self.is_remnant(addr, ws, result, reached, pointed):
                 kind = "remnant"
                 size = 4 * code_words_plain(ws)
+            lead = 0 if kind == "remnant" or addr in proven or addr in called else restores(ws)
+            if lead and not any(has_delay_slot(x) for x in ws):
+                kind, size = "remnant", 4 * code_words_plain(ws)
+            elif lead:                  # a function does not start by closing a stack frame
+                result.append((addr, 4 * code_words_plain(ws[:lead]), "remnant"))
+                addr, size = addr + 4 * lead, size - 4 * lead
             result.append((addr, size, kind))
         return result
+
+    def unreached(self, targets, entries):
+        """Addresses of the code behind a tail call (a `j` to one of ENTRIES or out of the section)
+        or a `b`, its delay slot and padding that nothing in TARGETS (branch targets and pointers)
+        leads to: the function before it is over."""
+        w, base, out = self.code, self.base, set()
+        for i, x in enumerate(w):
+            call = x >> 26 == 2
+            if not call and x >> 16 != 0x1000 or i and has_delay_slot(w[i - 1]):
+                continue
+            to = branch_target(x, base + 4 * i)
+            if call and base <= to < base + 4 * len(w) and to not in entries:
+                continue
+            k = i + 2
+            while k < len(w) and w[k] in (0, FILL):
+                k += 1
+            if (k < len(w) and (call or is_frame_opener(w[k]))
+                    and not any(base + 4 * q in targets for q in range(i + 2, k + 1))):
+                out.add(base + 4 * k)
+        return out
+
+    def stray_restores(self, reached):
+        """Addresses of stack restores on their own between zero words behind a call and its
+        delay slot, which no branch reaches: the call does not return (exit())."""
+        w, out = self.code, set()
+        for i in range(3, len(w) - 1):
+            if not is_restore(w[i]) or w[i - 1] or w[i + 1] or self.base + 4 * i in reached:
+                continue
+            k = i - 1
+            while k > 1 and w[k] == 0:
+                k -= 1
+            if w[k] >> 26 == 3 or w[k - 1] >> 26 == 3 and k < i - 1:
+                out.add(self.base + 4 * i)
+        return out
+
+    def with_delay_slots(self, raw, reached, proven):
+        """RAW without the starts that cut a `jr $ra` off from its delay slot."""
+        out = []
+        for a, n in raw:
+            addr = self.base + 4 * a
+            if out and self.code[a - 1] == JR_RA and addr not in reached and addr not in proven:
+                out[-1] = (out[-1][0], out[-1][1] + n)
+            else:
+                out.append((a, n))
+        return out
 
     @staticmethod
     def after_dead_restore(previous, ws):
@@ -355,12 +445,28 @@ def elf_sections(path):
 
 
 # the code sections counted, per program kind (.vutext is VU microcode)
-CORE = {"main": ["core.text", "net.text", ".text"], "frontbin": [".text"]}
+CORE = {"main": ["core.text", "net.text", ".text"], "frontbin": [".text"], "loader": [".text"]}
+
+
+def function_name(program, address):
+    """The catalogue name of the function at ADDRESS of the main image, frontbin or the loader. The
+    loader's addresses (0x800000..) are no other program's, so its names need no mark."""
+    return ("func_FB_%08X" if program == "frontbin" else "func_%08X") % address
+
+
+def without_image(secs, data):
+    """The loader's sections without the packed game image (tools/unpack_wad.py) at the end of its
+    .rodata: compressed bytes hold no pointers, but some look like one."""
+    import unpack_wad
+    at = unpack_wad.find_wad(data)
+    return [(name, a, b.partition(data[at:at + 0x40])[0]) for name, a, b in secs]
 
 
 def program_sections(program, path, code_names):
     secs = elf_sections(path)
     data = open(path, "rb").read()
+    if program == "loader":
+        secs = without_image(secs, data)
     entry = struct.unpack_from("<I", data, 0x18)[0]
     out = []
     for name, base, b in secs:
@@ -463,7 +569,7 @@ def proven_extents(program):
 
 
 def core_inventory():
-    """[(program, section, address, size, kind)] of main and frontbin."""
+    """[(program, section, address, size, kind)] of main, frontbin and the loader."""
     rows = []
     for prog, names in CORE.items():
         proven = proven_extents(prog)
@@ -489,8 +595,8 @@ def read_inventory(path=None):
     return out
 
 
-HEAD = """# Every function of the %s main image (core.text, net.text, the resident menu .text) and of
-# frontbin's .text, found from the binaries (tools/inventory.py --write): program, section,
+HEAD = """# Every function of the %s main image (core.text, net.text, the resident menu .text), of
+# frontbin's .text and of the loader's, found from the binaries (tools/inventory.py --write): program, section,
 # address, size in bytes (without the padding after it), kind (function or remnant).
 """
 
@@ -507,7 +613,7 @@ def main():
     for (p, s), rs in by.items():
         print("%s %s: %d functions (%d of them linker remnants), %d bytes of code"
               % (p, s, len(rs), sum(1 for r in rs if r[4] == "remnant"), sum(r[3] for r in rs)))
-    print("main and frontbin: %d functions, %d bytes" % (len(rows), sum(r[3] for r in rows)))
+    print("main, frontbin and the loader: %d functions, %d bytes" % (len(rows), sum(r[3] for r in rows)))
     if a.write:
         with open(levels.cfg("inventory.tsv"), "w", newline="\n") as f:
             f.write(HEAD % levels.version_id())

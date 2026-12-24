@@ -133,6 +133,7 @@ made functions match so far.
 bash tools/docker/run.sh bash tools/build.sh
 venv/bin/python tools/audit_matches.py
 venv/bin/python tools/audit_relocs.py
+venv/bin/python tools/audit_loader_relocs.py   # src/loader/, both discs
 ```
 
 `tools/audit_matches.py` compares each compiled function with the retail bytes

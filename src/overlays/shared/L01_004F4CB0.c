@@ -1,0 +1,194 @@
+/* cflags: @divpad -ffast-math -mvu0-use-vf0-vf5 */
+#include "common.h"
+#include "vu0.h"
+
+/* The parts of a moby read here: its place, the object it belongs to and its axes. */
+typedef struct Moby {
+    u8 pad00[0x10];
+    vu0_q position;
+    u8 pad20[0xB8 - 0x20];
+    void *owner;
+    u8 padBC[4];
+    vu0_q basis[3];
+} Moby;
+
+/* What a vehicle can be asked for. */
+typedef struct {
+    u8 pad00[0x40];
+    vu0_q *(*velocity)(void *);
+} VehicleOps;
+
+/* The vehicle's own data: how it stands and where its four feet are. */
+typedef struct {
+    f32 height;
+    u8 pad04[8];
+    f32 lift;
+    u8 pad10[0xF];
+    u8 fallFrames;
+    u8 pad20[0x14];
+    f32 fallSpeed;
+    u8 pad38[2];
+    u8 soundTimer;
+    u8 pad3B[0x11];
+    VehicleOps *ops;
+    u8 pad50[0x78];
+    s16 ground[4];
+    u8 padD0[0x110];
+    vu0_q offsets[4];
+    u8 pad220[0x50];
+    vu0_q feet[4];
+    u8 landed[4];
+    f32 depths[4];
+    u8 pad2C4[0x14];
+    f32 impact[4];
+} Vars;
+
+extern s32 func_00453568(void *);
+extern void func_00473A88(Moby *, s32, s32);
+extern f32 func_00473FE8(vu0_q, s32, s32, f32, f32);
+extern f32 func_004756D0(f32, f32, f32);
+extern s32 func_004E1F90(s32, s32, Moby *);
+extern vu0_q func_004FE080(vu0_q, f32);
+extern f32 func_L01_004F3028(vu0_q, s32 *, f32);
+extern s32 func_L01_004F3128(Vars *, s32, s32 *);
+extern void func_L01_004F32D0(Moby *, Vars *, vu0_q *);
+extern void func_L01_004F5B18(Moby *, Vars *, s32, s32);
+extern void func_L01_004F6448(Moby *, Vars *, s32);
+
+/* The smaller of two numbers. */
+static __inline__ f32 least(f32 a, f32 b) {
+    return b < a ? b : a;
+}
+
+/* A share of a whole. */
+static __inline__ f32 ratio(f32 a, f32 b) {
+    return a / b;
+}
+
+/* A vector laid flat. */
+static __inline__ vu0_q flat(vu0_q v) {
+    return vu0_set_z(v, vu0_const_x(0));
+}
+
+/* How far the body runs ahead of its feet: its velocity on the ground, scaled, two and a half units at most. */
+static __inline__ vu0_q lead_of(const vu0_q *v, f32 scale) {
+    return func_004FE080(vu0_scale_xyz(flat(*v), vu0_float_x(scale)), 2.5f);
+}
+
+static __inline__ s32 below(f32 a, f32 b) {
+    return a < b;
+}
+
+static __inline__ s32 above(f32 a, f32 b) {
+    return b < a;
+}
+
+static __inline__ s32 up_to(f32 a, f32 b) {
+    return a <= b;
+}
+
+/* Moves the four feet of a walking vehicle: each one hangs under the body and follows it, and lands where the ground is. */
+void func_L01_004F4CB0(Moby *moby, Vars *vars) {
+    vu0_q reach;
+    vu0_q drift;
+    vu0_q way;
+    vu0_q point;
+    vu0_q ones;
+    s32 landed;
+    vu0_q step;
+    vu0_q wanted;
+    s32 kind;
+    s32 i;
+    f32 share;
+    f32 rest;
+    f32 length;
+    f32 drop;
+    f32 high;
+    f32 ground;
+    vu0_q *velocity = vars->ops->velocity(moby->owner);
+
+    func_00453568(&vars->soundTimer);
+    if (vars->fallFrames < 3) {
+        vars->fallFrames++;
+        if (vars->fallFrames == 3) {
+            *velocity = vu0_max_z(*velocity, vu0_load_x(vars->fallSpeed));
+        } else {
+            *velocity = vu0_max_z(*velocity, vu0_float_x(vars->fallSpeed * ratio(vars->fallFrames, 3.0f)));
+        }
+    }
+    share = fabs_asm(vu0_lane_z(*velocity)) / vars->fallSpeed;
+    share = least(share, 1.0f);
+    rest = vars->height + vars->lift - 0.03f;
+    if (vu0_lane_z(*velocity) > 0.0f) {
+        share *= share;
+        length = func_004756D0(2.0f, 3.5f, share);
+        drop = func_004756D0(1.5f, rest, share);
+        drift = *velocity;
+        drift = lead_of(&drift, share * -5.0f);
+    } else {
+        ground = func_00473FE8(moby->position, 0, 0, 0.5f, 8.0f);
+        if (vu0_lane_z(moby->position) - ground < 1.5f) {
+            vars->fallFrames = 1;
+            func_00473A88(moby, 2, -1);
+        }
+        share *= 1.5f;
+        share = least(share, 1.0f);
+        share *= share;
+        length = func_004756D0(2.0f, 3.5f, share);
+        drop = func_004756D0(1.5f, rest, share);
+        drift = *velocity;
+        drift = lead_of(&drift, share * 7.0f);
+    }
+    ones = vu0_ones();
+    for (i = 0; i < 4; i++) {
+        way = flat(*(vars->offsets + i));
+        way = vu0_resize_word_by(&way, length, &ones);
+        way = vu0_set_z(way, vu0_load_x_spilled(-drop));
+        point = vu0_add_xyz(vu0_turn_point(way, moby->basis, moby->position), drift);
+        landed = vars->landed[i];
+        way = point;
+        if (landed != 0 && !(u8)above(vec_z(way), vu0_lane_z(*(vars->feet + i)))) {
+            continue;
+        }
+        if (vu0_lane_z(*velocity) < 0.0f) {
+            wanted = way;
+            func_L01_004F32D0(moby, vars, &wanted);
+            way = vu0_set_xy(way, wanted);
+        }
+        vars->landed[i] = 0;
+        if (func_L01_004F3128(vars, i, 0) == 0) {
+            vars->ground[i] = -1;
+        }
+        step = vu0_sub_xyz(way, *(vars->feet + i));
+        reach = func_004FE080(vu0_scale_lit(step, 0.5f), 0.75000006f);
+        high = fabs_asm(vec_z(step));
+        reach = vu0_add_z(reach, vu0_float_x(vu0_lane_z(*velocity)));
+        reach = vu0_max_z(reach, vu0_float_x(-high));
+        reach = vu0_min_z(reach, vu0_float_x(high));
+        *(vars->feet + i) = vu0_add_xyz(*(vars->feet + i), reach);
+        ground = func_L01_004F3028(*(vars->feet + i), &kind, drop + 1.5f);
+        vars->depths[i] = ground;
+        if ((u8)below(vec_z(*(vars->feet + i)), ground + 0.001f)) {
+            *(vars->feet + i) = vu0_set_z(*(vars->feet + i), vu0_float_x(ground));
+            if (vu0_lane_z(*velocity) < 0.0f) {
+                vars->landed[i] = 1;
+                vars->ground[i] = kind;
+                vars->impact[i] = -vu0_lane_z(*velocity);
+                func_L01_004F5B18(moby, vars, i, kind);
+                func_L01_004F5B18(moby, vars, i, kind);
+                if (vars->soundTimer == 0) {
+                    func_004E1F90(1, 0, moby);
+                    vars->soundTimer = 10;
+                }
+            }
+        } else if (kind == 14 && (u8)up_to(vec_z(*(vars->feet + i)), ground + 0.2f)) {
+            func_L01_004F6448(moby, vars, i);
+        } else if (func_L01_004F3128(vars, i, &kind)) {
+            vars->ground[i] = kind;
+            if (func_L01_004F3128(vars, i, 0) == 0) {
+                func_L01_004F5B18(moby, vars, i, kind);
+                func_L01_004F5B18(moby, vars, i, kind);
+            }
+        }
+    }
+}

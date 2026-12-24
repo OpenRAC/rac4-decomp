@@ -37,4 +37,30 @@ static __inline__ unsigned int CpuGetTagLo(void) {
     return tag;
 }
 
+/*
+ * $gp, as Sony's library code reads and switches it, the same helpers as in rac3-decomp. GCC has no C form for it:
+ * $gp is a fixed register.
+ * - CpuGetGp(): a copy of $gp in another register, `daddu rd, $gp, $0`.
+ * - CpuGp(): $gp itself, for a store of the register, `sw $gp, ...`: a $28 register variable, here only.
+ * - CpuSwapGp(p): $gp set to p and its old value returned, the two moves together.
+ * - CpuStoreGp(p): $gp stored at p where the code behind it loads its values from memory again.
+ * - CpuLoadGp(p), CpuSetGp(p): the switch around a callback whose $gp is in memory, and the way back.
+ * - CpuUseGp(p): $gp from memory and nothing kept, in an interrupt handler: the return from the interrupt restores it.
+ */
+static __inline__ void *CpuGetGp(void) { void *r; __asm__ __volatile__("move %0, $28" : "=r"(r)); return r; }
+static __inline__ void *CpuGp(void) { register void *gp __asm__("$28"); return gp; }
+static __inline__ void *CpuSwapGp(void *p) {
+    void *old;
+    __asm__ __volatile__("move %0, $28\n\tmove $28, %1" : "=&r"(old) : "r"(p) : "memory");
+    return old;
+}
+static __inline__ void CpuStoreGp(void **p) { __asm__ __volatile__("sw $28, %0" : "=m"(*p) : : "memory"); }
+static __inline__ void *CpuLoadGp(void **p) {
+    void *old;
+    __asm__ __volatile__("move %0, $28\n\tlw $28, %1" : "=&r"(old) : "m"(*p) : "memory");
+    return old;
+}
+static __inline__ void CpuUseGp(void **p) { __asm__ __volatile__("lw $28, %0" : : "m"(*p)); }
+static __inline__ void CpuSetGp(void *p) { __asm__ __volatile__("move $28, %0" : : "r"(p) : "memory"); }
+
 #endif /* CPU_H */

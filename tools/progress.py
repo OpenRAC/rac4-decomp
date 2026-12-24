@@ -26,16 +26,19 @@ Counted once, as rac1-decomp, rac2-decomp and rac3-uya-decomp-pal count them:
     identical copies of another are that level): one with the menu .text's code is the main
     image's function; the others are in "Shared level code" (two or more distinct level
     programs) or in their level's unit;
+  - the loader's functions (the disc's executable, which unpacks the main image) are the
+    inventory's too, with GCC's runtime routines that are linked into it a second time;
   - a function is matched (exact) when C in src/ builds to its bytes (map.tsv, `match`); its
     fuzzy match is 100 then, otherwise the closeness of its near miss in nonmatching/ (`near`),
     otherwise 0. Exact and fuzzy are computed apart.
 
 Units: one per source file of src/ that matches core code (the main image and frontbin); the
 core functions no C matches yet in units of 64 KB of their section ("main/core.text/0011xxxx");
+the loader's in the same way ("loader/kernel/putc", "loader/.text/0080xxxx"; category loader);
 one "Shared level code" unit (category common) and one unit per level program with its own
 functions ("Level 01: Dreadzone Station", categories levels and level_01). Categories: core
 (everything in the main image and frontbin), core_text, libgcc, libm, net_text, menu_text,
-frontbin; level_code, common, levels and level_NN. The same for both versions.
+frontbin; loader; level_code, common, levels and level_NN. The same for both versions.
 Crow CI (.crow/) checks both and puts them on the progress branch for ByteMatch.
 """
 import argparse
@@ -64,6 +67,7 @@ SECTION_CATS = {("main", "core.text"): "core_text", ("main", "net.text"): "net_t
 CAT_NAMES = [("core", "Main program"), ("core_text", "Engine core (core.text)"), ("libgcc", "libgcc"),
              ("libm", "libm"), ("net_text", "Network (net.text)"), ("menu_text", "Resident menus (.text)"),
              ("frontbin", "frontbin's own code")]
+LOADER = ("loader", "Loader")
 
 
 def measures(fns):
@@ -116,7 +120,7 @@ def state():
     at = {}
     for prog, rs in inv.items():
         for sec, a, n, kind in rs:
-            at[(prog, sec, a)] = ("func_FB_%08X" if prog == "frontbin" else "func_%08X") % a
+            at[(prog, sec, a)] = inventory.function_name(prog, a)
     for name, kind, size, fp, rem, places in cat:
         for lv, a in places:
             at[("level_%02d" % lv, ".text", a)] = name
@@ -159,12 +163,15 @@ def state():
     def fn(name, addr, size):
         d = name in done
         return {"name": name, "addr": addr, "size": size, "done": d, "fuzzy": 100.0 if d else fuzzy.get(name, 0.0)}
-    core = []
+    core, loader = [], []
     for prog, rs in inv.items():
         for sec, a, n, kind in rs:
             name = at[(prog, sec, a)]
             if name in pairs:
                 continue                           # counted as the main image's function
+            if prog == "loader":
+                loader.append(dict(fn(name, a, n), program=prog, section=sec, cat="loader"))
+                continue
             c = SECTION_CATS[(prog, sec)]
             if c == "core_text" and (gcc_range[0] <= a < gcc_range[1] or lib.get(name) == "libgcc"):
                 c = "libgcc"
@@ -179,7 +186,7 @@ def state():
             continue
         f = fn(name, places[0][1], size)
         (shared if kind == "shared" else own[places[0][0]]).append(f)
-    return core, files, shared, own
+    return core, loader, files, shared, own
 
 
 def level_title(n):
@@ -193,12 +200,13 @@ def level_title(n):
     return t
 
 
-def report():
-    core, files, shared, own = state()
+def program_units(functions, files, top, prefix=""):
+    """The units of a program's FUNCTIONS: one per source file (its name after PREFIX), then the functions
+    no C matches yet in blocks of 64 KB. TOP: the categories before the functions' own."""
     units = []
     by_file = collections.defaultdict(list)
     rest = collections.defaultdict(list)
-    for f in core:
+    for f in functions:
         src = files.get(f["name"])
         if src:
             by_file[src].append(f)
@@ -206,16 +214,23 @@ def report():
             rest[(f["program"], f["section"], f["addr"] // BLOCK * BLOCK)].append(f)
     for src, fns in sorted(by_file.items()):
         name = os.path.splitext(src[len("src/"):])[0]
-        units.append(make_unit(name, fns, src, ["core"] + sorted({f["cat"] for f in fns})))
+        name = name if name.startswith(prefix) else prefix + name
+        units.append(make_unit(name, fns, src, top + sorted({f["cat"] for f in fns})))
     for (prog, sec, blk), fns in sorted(rest.items()):
-        cats = ["core"] + sorted({f["cat"] for f in fns})
+        cats = top + sorted({f["cat"] for f in fns})
         units.append(make_unit("%s/%s/%04Xxxxx" % (prog, sec, blk >> 16), fns, "asm/%s/%s/%s" % (levels.V, prog, sec.lstrip(".").replace(".", "_")), cats))
-    core_units = list(units)
+    return units
+
+
+def report():
+    core, loader, files, shared, own = state()
+    core_units = program_units(core, files, ["core"])
+    loader_units = program_units(loader, files, [], "loader/")
     level_units = [make_unit("Shared level code", shared, "asm/%s (shared level code)" % levels.V, ["level_code", "common"])]
     for n in sorted(own):
         level_units.append(make_unit(level_title(n), own[n], "asm/%s/level_%02d/text" % (levels.V, n),
                                      ["level_code", "levels", "level_%02d" % n]))
-    units += level_units
+    units = core_units + loader_units + level_units
     cats = [{"id": "core", "name": "Main program", "measures": summed(core_units)}]
     for cid, cname in CAT_NAMES[1:]:
         # by each function's own section (a source file's unit can hold functions of two)
@@ -226,6 +241,7 @@ def report():
             m.update({"complete_code": "0", "complete_code_percent": 0.0, "total_units": len(us),
                       "complete_units": sum(1 for u in us if u["metadata"]["complete"])})
             cats.append({"id": cid, "name": cname, "measures": m})
+    cats.append({"id": LOADER[0], "name": LOADER[1], "measures": summed(loader_units)})
     has = lambda c: [x for x in level_units if c in x["metadata"]["progress_categories"]]
     cats.append({"id": "level_code", "name": "Level code", "measures": summed(level_units)})
     cats.append({"id": "common", "name": "Shared level code", "measures": summed(has("common"))})
@@ -249,6 +265,7 @@ def text_of(rep):
     for cid, label in CAT_NAMES:
         if cid in cat:
             out.append(line(("**%s**" if cid == "core" else "%s") % label, cat[cid]["measures"]))
+    out.append(line("**%s**" % LOADER[1], cat[LOADER[0]]["measures"]))
     out.append(line("**Shared level code**", cat["common"]["measures"]))
     out.append(line("**Level-specific code**", cat["levels"]["measures"]))
     for c in rep["categories"]:

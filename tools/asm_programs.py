@@ -14,6 +14,9 @@ of tools/levels.py dump and the committed function tables:
   asm/<version>/<program>/<section>.s              a data section: .word lines (.space for a .bss)
   build/<version>/<target>/<target>.ld             the linker script: every section at its address
 
+`loader`, the disc's executable that unpacks the main image, gets the .s files only: it is not
+a program in the disc's format, so tools/build_levels.py does not build it.
+
 A level whose program is a byte-identical copy of a lower one (config/<version>/levels.tsv) is
 built from that level's assembly; net.text, the same in every program, from the main image's.
 
@@ -70,7 +73,7 @@ PRELUDE = """.set noreorder
 def program_of(target):
     """The asm directory's program for a target: main, frontbin or level_NN of the level whose
     program it is (a copy's original)."""
-    if target in ("main", "frontbin"):
+    if target in ("main", "frontbin", "loader"):
         return target
     n = int(target.split("_")[1])
     row = next(r for r in levels.read_table() if r["number"] == n)
@@ -78,7 +81,7 @@ def program_of(target):
 
 
 def dump_path(program):
-    if program in ("main", "frontbin"):
+    if program in ("main", "frontbin", "loader"):
         return levels.program_path(program)
     return levels.elf_path(int(program.split("_")[1]))
 
@@ -86,11 +89,11 @@ def dump_path(program):
 def function_starts(program):
     """{section: {address: name}} of a program's code sections."""
     out = {}
-    if program in ("main", "frontbin"):
+    if program in ("main", "frontbin", "loader"):
         for prog, rows in inv.read_inventory().items():
             if prog == program:
                 for sec, a, n, kind in rows:
-                    out.setdefault(sec, {})[a] = ("func_FB_%08X" if program == "frontbin" else "func_%08X") % a
+                    out.setdefault(sec, {})[a] = inv.function_name(program, a)
         return out
     import level_catalogue as lc
     n = int(program.split("_")[1])
@@ -225,6 +228,8 @@ def write_program(program):
     for sec, m in starts.items():
         symbols.update(m)
     paths = {}
+    if program == "loader":             # its data is the packed game image, and it is not linked again
+        secs = [s for s in secs if s[0] == ".text"]
     for name, a, n, kind, b in secs:
         if name == "net.text" and program != "main":
             paths[name] = write_program_net()
@@ -326,9 +331,13 @@ def main():
         p = find_func(a.func)
         print(os.path.relpath(p, ROOT) if p else "%s: no .s (run tools/asm_programs.py first)" % a.func)
         return
-    names = a.targets or [t[0] for t in levels.targets()]
+    names = a.targets or [t[0] for t in levels.targets()] + ["loader"]
     done = {}
     for t in names:
+        if t == "loader":
+            write_program(t)
+            print("loader: asm/%s/loader" % levels.V, flush=True)
+            continue
         write_target(t, done)
         print("%s: asm/%s/%s, build/%s/%s/%s.ld" % (t, levels.V, program_of(t), levels.V, t, t), flush=True)
 

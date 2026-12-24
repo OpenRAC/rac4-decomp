@@ -1,0 +1,193 @@
+/* cflags: @divpad -mvu0-use-vf0-vf2 -ffast-math */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct Player {
+    u8 pad0[0x25CC];
+    s32 kind;
+    u8 pad25D0[0x9D];
+    u8 enabled;
+    u8 pad266E[0x8A2];
+    s32 value;
+    s32 selector;
+} Player;
+
+typedef struct Vars {
+    f32 position;
+    s32 slot;
+    u8 pad8[0x1C];
+    f32 turnSpeed;
+    f32 push;
+    f32 left;
+    s32 player;
+    u8 pad34[4];
+    f32 height;
+    f32 speed;
+    s16 sound;
+} Vars;
+
+typedef struct Moby {
+    u8 pad0[0x10];
+    vu0_q pos;
+    u8 state;
+    u8 pad21[0x10];
+    u8 f31;
+    u8 pad32[0x7A];
+    Vars *vars;
+    u8 padB0[0xE];
+    u8 flags;
+    u8 padBF[0x39];
+    f32 yaw;
+} Moby;
+
+typedef struct Slots {
+    u8 pad0[0x59E];
+    u8 group[10];
+} Slots;
+
+extern s32 D_0021DDB8;
+extern s32 D_0021E694;
+extern Player *D_00344C38[];
+extern Slots D_0036D600;
+
+extern f32 func_00453940(f32);
+extern f32 func_00453B10(f32, f32);
+extern f32 func_004756D0(f32, f32, f32);
+extern f32 func_00475F00(f32 *, f32, f32 *, f32, f32, f32, s32);
+extern f32 func_00477680(f32);
+extern void func_004E1AE8(s32);
+extern s32 func_004E2038(s32, s32, Moby *, s32);
+extern f32 func_L00_005662C8(f32);
+extern void func_L00_006A96C0(Moby *, s32);
+extern s32 func_L01_00626740(s32, Moby *);
+extern s32 func_L01_00665E20(void);
+extern void func_L41_00440B38(Moby *);
+extern f32 func_L41_00440C50(s32);
+extern void func_L41_00440D00(Moby *, s32, s32, f32);
+
+/* A number kept between 0 and 1. */
+static __inline__ f32 clamped(f32 x) {
+    x = x < 1.0f ? x : 1.0f;
+    return x > 0.0f ? x : 0.0f;
+}
+
+/* Starts one of the platform's sounds in place of the one that plays. */
+static __inline__ void change_sound(Moby *moby, Vars *vars, s32 kind) {
+    if (!func_L01_00626740(kind, moby)) {
+        if (vars->sound != -1) {
+            func_004E1AE8(vars->sound);
+        }
+        vars->sound = func_004E2038(kind, 4, moby, 0x253A);
+    }
+}
+
+/* Stops the sound of the platform. */
+static __inline__ void stop_sound(Vars *vars) {
+    if (vars->sound != -1) {
+        func_004E1AE8(vars->sound);
+    }
+    vars->sound = -1;
+}
+
+/* Moves the balance of the tower toward the side that holds it, turns and lifts the platform with it and picks its sound. */
+void func_L41_00441530(Moby *moby) {
+    Vars *vars = moby->vars;
+    Player *player;
+    s32 id;
+    f32 goal;
+    f32 step;
+    f32 part;
+    f32 side;
+    f32 turn;
+    f32 speed;
+    f32 height;
+    f32 sway;
+    f32 period = 20.0f;
+
+    if (D_0021E694 == 1 && moby->state == 0) {
+        moby->f31 = 1;
+        moby->flags &= 0xE7;
+        vars->sound = -1;
+        id = func_L01_00665E20();
+        if (id >= 0) {
+            func_L00_006A96C0(moby, id);
+        }
+        vars->slot = 10;
+        vars->player = -1;
+        vars->position = 0.0f;
+        vars->speed = 0.0f;
+        vars->left = 0.0f;
+        moby->state++;
+    }
+    if (vars->player >= 0) {
+        Player *other = D_00344C38[vars->player];
+
+        if (other != NULL) {
+            if (other->kind == 155) { /* FAKEMATCH: nothing reads what the arms set, so flow deletes them; the disc keeps only their compare, with no branch behind it. */
+                id = other->value;
+            } else if (other != (Player *)vars) { /* FAKEMATCH: always true, leaves no code: a read of other behind the load of its kind, else local-alloc gives both one register. */
+                id = other->selector;
+            }
+        }
+    }
+    player = vars->player >= 0 ? D_00344C38[vars->player] : NULL;
+    if (player != NULL && player->enabled && __builtin_fabsf(vars->push) >= 0.12f) {
+        func_L41_00440D00(moby, player->selector, player->value, vars->push);
+        vars->push = 0.0f;
+    }
+    goal = func_L41_00440C50(vars->slot);
+    if (vars->position != goal) {
+        f32 way = vars->position <= goal ? 1.0f : -1.0f;
+        f32 factor = vars->slot != 10 && D_0036D600.group[vars->slot] == 3 ? 0.5f : 1.0f;
+        f32 rate = 0.005f;
+
+        vars->position += way * rate * factor;
+
+        if (goal == 0.0f && __builtin_fabsf(vars->position) < factor * rate) {
+            vars->position = 0.0f;
+        }
+    }
+    step = vars->left * 0.01f;
+    if (step < __builtin_fabsf(vars->speed)) {
+        if (vars->speed > 0.0f) {
+            vars->speed -= step;
+            vars->position += step;
+        } else {
+            vars->speed += step;
+            vars->position -= step;
+        }
+    } else {
+        vars->position += vars->speed;
+        vars->speed = 0.0f;
+        vars->left = 0.0f;
+    }
+    if (vars->position > 1.0f) {
+        vars->position = 1.0f;
+    } else if (vars->position < -1.0f) {
+        vars->position = -1.0f;
+    }
+    part = __builtin_fabsf(vars->position);
+    if (part == 1.0f) {
+        change_sound(moby, vars, 2);
+    } else if (__builtin_fabsf(vars->turnSpeed) > 0.01f) {
+        change_sound(moby, vars, 0);
+    } else if (vars->position == 0.0f) {
+        stop_sound(vars);
+    } else {
+        change_sound(moby, vars, 1);
+    }
+    side = vars->position > 0.0f ? 1.0f : -1.0f;
+    turn = func_00453B10(moby->yaw, side * 50.265484f);
+    speed = func_004756D0(0.0f, 1440.0f, part) * 0.017453292f;
+    func_00475F00(&moby->yaw, turn, &vars->turnSpeed, 0.0069813174f, 0.0069813174f, speed * 0.016666668f, 2);
+    func_L41_00440B38(moby);
+    if (part > 0.25f) {
+        height = vars->height + func_L00_005662C8(clamped((part - 0.25f) * 2.0f));
+        moby->pos = vu0_set_z(moby->pos, vu0_float_x(height));
+    } else {
+        moby->pos = vu0_set_z(moby->pos, vu0_load_x(vars->height));
+    }
+    sway = func_L00_005662C8(part) * 0.9f + 0.1f;
+    height = func_00453940(func_00477680(D_0021DDB8 / period));
+    moby->pos = vu0_set_z(moby->pos, vu0_float_x(vec_z(moby->pos) + height * sway * 0.1f));
+}

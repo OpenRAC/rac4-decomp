@@ -1,0 +1,81 @@
+#ifndef VU0_AXIS_H
+#define VU0_AXIS_H
+
+#include "vu0.h"
+
+/* FAKEMATCH: the count of the axis branch goes to $vf21 by the compiler's own qmtc2: it stands in the delay slot of a jal
+ * (func_L04_003FED50, 0x3FEED0) and of a bne (func_L01_004E7320), where an asm never goes, and work of later statements
+ * stands in front of it. Only a variable of that register gives such a move; nothing reads it. */
+register vu0_q vu0_vf21 __asm__("vf21");
+
+/*
+ * vu0_turn_axis(axis, angle, vf15): the quaternion of a turn about x, y or z (axis 0, 1 or 2): the program at 0xC60 with half the
+ * angle in $vf15, a branch that adds the sine to the lane of the axis, the cosine into w. vf15 is an s32 of the caller.
+ * FAKEMATCH: no instruction names the scratch spare_. It holds the register that the disc skips: the count is in $a2 and $v1
+ * where $v0 is free (func_L02_004CA0E8).
+ */
+#define vu0_turn_axis(axis, angle, vf15)                                                                       \
+    __extension__({                                                                                            \
+        vu0_q turn_, word_, half_, spare_;                                                                     \
+        s32 axis_ = (axis);                                                                                    \
+        __asm__("vsub.xyzw %0, $vf0, $vf0" : "=j"(turn_));                                                     \
+        __asm__("mfc1 %0, %1" : "=r"(half_) : "f"((angle) * 0.5f));                                            \
+        __asm__("qmtc2.ni %1, $vf15" : "=h"(vf15) : "r"(half_) : "vf15");                                      \
+        __asm__("vcallms 0xC60\n\t.set noreorder\n\tbeq %4, $0, 1f\n\taddi %2, %4, -1\n\t"                     \
+                "beq %2, $0, 2f\n\tnop\n\tb 3f\n\tvaddx.z %0, %0, $vf15x\n"                                     \
+                "2:\tb 3f\n\tvaddx.y %0, %0, $vf15x\n"                                                         \
+                "1:\tvaddx.x %0, %0, $vf15x\n"                                                                 \
+                "3:\n\t.set reorder\n\tvsuby.w %0, %0, $vf15y"                                                 \
+                : "+j"(turn_), "=&r"(spare_), "=&r"(word_), "=h"(vf15) : "r"(axis_), "3"(vf15) : "vf15");      \
+        vu0_vf21 = word_;                                                                                      \
+        turn_;                                                                                                 \
+    })
+
+/* vu0_axis_quat_of(axis, angle): the same as an inline with a vf15 of its own. */
+static __inline__ vu0_q vu0_axis_quat_of(s32 axis, f32 angle) {
+    s32 vf15;
+
+    return vu0_turn_axis(axis, angle, vf15);
+}
+
+/*
+ * The same program where the angle stays in $vf15 over a loop (func_L01_004FD808, 660 bytes): vu0_axis_angle(regs, state, angle,
+ * spare) puts its word there, vu0_axis_held(turn, axis, regs, state, left) makes one quaternion in turn, a cleared vector, and
+ * hands out the branch's count, vu0_load_word_apart(p, spare) reads the word of the angle through an FP register.
+ * FAKEMATCH: regs is no memory of the original. It is the output of the first asm and an input of the second because $vf15 was a
+ * register variable of the original and each of its writes stays behind the stores in front of it; as two more such variables
+ * the loop is the same but the counter goes one place too early. The scratch outputs a and b, and spare, are named by no instruction:
+ * they hold registers that the disc skips. volatile: the asm must not leave the loop, since nothing tells GCC that it reads $vf15.
+ */
+typedef struct {
+    f32 vf15;
+    f32 vf21;
+} Vu0AxisRegs;
+
+#define vu0_axis_angle(regs, state, angle, spare) \
+    __asm__("qmtc2.ni %2, $vf15" : "=m"(regs), "=h"(state) : "r"(angle), "r"(spare) : "vf15")
+
+static __inline__ vu0_q vu0_axis_held(vu0_q turn, s32 axis, Vu0AxisRegs *regs, s32 state, s32 *left) {
+    s32 a, b;
+
+    __asm__ __volatile__("vcallms 0xC60\n\t.set noreorder\n\tbeq %4, $0, 1f\n\taddi %3, %4, -1\n\t"
+                         "beq %3, $0, 2f\n\tnop\n\tb 3f\n\tvaddx.z %0, %0, $vf15x\n"
+                         "2:\tb 3f\n\tvaddx.y %0, %0, $vf15x\n"
+                         "1:\tvaddx.x %0, %0, $vf15x\n"
+                         "3:\t.set reorder"
+                         : "+j"(turn), "=&r"(a), "=&r"(b), "=&r"(*left) : "r"(axis), "m"(*regs), "h"(state) : "vf15");
+    __asm__("vsuby.w %0, %0, $vf15y" : "+j"(turn) : "h"(state));
+    return turn;
+}
+
+#define vu0_axis_left(state, left) __asm__("qmtc2.ni %1, $vf21" : "=h"(state) : "r"(left) : "vf21")
+
+static __inline__ s32 vu0_load_word_apart(const f32 *p, s32 *spare) {
+    f32 x;
+    s32 word;
+
+    __asm__("lwc1 %0, %3\n\tmfc1 %1, %0" : "=&f"(x), "=r"(word), "=r"(*spare) : "m"(*p));
+    return word;
+}
+
+#endif /* VU0_AXIS_H */

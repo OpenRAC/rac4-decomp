@@ -1,0 +1,76 @@
+/* cflags: -mvu0-use-vf0-vf5 @divpad */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad0[0x20];
+    u8 f20;
+    u8 pad21[3];
+    void *f24;
+    u8 pad28[4];
+    u8 f2C;
+    u8 pad2D[4];
+    u8 f31;
+    u8 pad32[2];
+    s16 f34;
+    u8 pad36[0x3A];
+    f32 f70;
+} Moby;
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q velocity;
+    u8 pad20[4];
+    s32 flags;
+    u8 pad28;
+    u8 damage;
+} Hit;
+
+typedef struct {
+    u8 pad0[0x3C];
+    Moby *moby;
+} HitSlot;
+
+extern HitSlot D_0023ED80[];
+extern Hit *func_00474DD0(Moby *, s32, s32);
+extern f32 func_004725D8(f32, f32);
+extern s32 func_004E1F90(s32, s32, Moby *);
+extern vu0_q func_004FE080(vu0_q, f32);
+extern void func_0046C1D8(Moby *, s32 *, s32 *);
+extern void func_0046BDD0(Moby *);
+extern void func_0047B320(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
+extern void func_0047B6A8(Moby *, s32, vu0_q, s32, s32, f32, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32);
+extern void func_L00_005F08A0(Moby *);
+
+/* Breaks the object when it is hit: debris is thrown along the hit, and the object is taken away. */
+void func_L07_004016E8(Moby *moby) {
+    Hit *hit;
+    s32 first;
+    s32 second;
+
+    if (moby->f2C == 0xFF || (&D_0023ED80[0] + moby->f2C)->moby != moby) {
+        hit = 0;
+    } else {
+        hit = func_00474DD0(moby, 0x0FFFFFFF, 0);
+    }
+    if (hit != 0) {
+        f32 t;
+        f32 spread;
+        vu0_q direction;
+
+        t = (f32)hit->damage * 8.0f;
+        spread = t * 0.25f;
+        t = func_004725D8(t - spread, t + spread);
+        direction = func_004FE080(vu0_resize_copy(hit->velocity, t * 0.016666668f), 0.23333335f);
+        func_0046C1D8(moby, &first, &second);
+        if (hit->flags & 0x88000) {
+            func_0047B6A8(moby, first, direction, 1, 0x1E, moby->f70 * 4.0f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f,
+                          0xB4, 0, 0);
+        } else {
+            func_0047B320(moby, first, direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3, 0, 0);
+        }
+        func_L00_005F08A0(moby);
+        func_004E1F90(0, 0, moby);
+        func_0046BDD0(moby);
+    }
+}

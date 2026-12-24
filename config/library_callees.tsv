@@ -3,3 +3,7 @@
 # fptoui: the NTSC-U retail code equals the independently identified PAL routine
 # (config/pal/library_callees.tsv) after relocations (50 words).
 fptoui	0x00131850
+# memcpy and __nw: the callee of the disc at every place our C calls them by these names (func_00122AF8,
+# func_00123E28; func_0050EB00): func_0011A370 and func_0015DB80.
+memcpy	0x0011A370
+__nw	0x0015DB80

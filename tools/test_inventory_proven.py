@@ -16,10 +16,11 @@ class ProvenBoundaryTests(unittest.TestCase):
         self.assertEqual(scan(words), [(0x1000, 16, 'function'),
                                       (0x1010, 4, 'remnant'),
                                       (0x1018, 24, 'function')])
-        for rows in [scan(words, calls=()), scan(words, calls=(0x1010, 0x1018)),
-                     scan(words, pointers=(0x1010,)), scan(words, pointers=(0x1014,)),
-                     scan(words, end=0x100C)]:
-            self.assertNotIn((0x1010, 4, 'remnant'), rows)
+        # A restore opens no function, so a lone one is cut without the call too, whatever
+        # number in the data looks like its address; one that is called stays an entry.
+        for rows in [scan(words, calls=()), scan(words, pointers=(0x1010,)), scan(words, pointers=(0x1014,))]:
+            self.assertIn((0x1010, 4, 'remnant'), rows)
+        self.assertNotIn((0x1010, 4, 'remnant'), scan(words, calls=(0x1010, 0x1018)))
         for i, word in ((4, 0x27BD0030), (5, 0x24020002), (8, 0x27BDFFF0),
                         (6, 0x10000002), (11, 0x27BD0030)):
             changed = words.copy()

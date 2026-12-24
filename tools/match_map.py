@@ -12,7 +12,8 @@ every source function is looked up in that disc's programs (tools/levels.py dump
 
   - its compiled code (build/obj/, build/libgcc/, build/libm/: tools/build.sh,
     build_libgcc.sh, build_libm.sh, the file's own flags) is searched for in the section that
-    holds its kind of code (core.text for core, libgcc and libm; net.text; the resident menu
+    holds its kind of code (core.text for core, libgcc and libm; net.text; the loader's .text for
+    src/loader/ and the loader's own copy of libgcc, config/loader_libgcc.tsv; the resident menu
     .text, then frontbin's; for a level function the level programs, its own level's first),
     comparing words with only the fields its object relocates masked (retail.fields(), as
     tools/audit_matches.py does: constants and offsets must be equal);
@@ -177,6 +178,8 @@ def compiled(paths=None):
                 n, a, s, _ = l.rstrip("\n").split("\t")
                 sizes[int(a, 16)] = n
     alias = {}
+    import gen_progress_report as g
+    twins = {(obj, sym): name for obj, sym, name in g.loader_libgcc_functions()}
     for tsv in ("libgcc.tsv", "libm.tsv"):
         p = os.path.join(ROOT, "config", tsv)
         if os.path.exists(p):
@@ -194,15 +197,18 @@ def compiled(paths=None):
             elf = ELFFile(source)
             for function in elf_layout.functions(elf):
                 s = function.symbol
-                name = alias.get((os.path.splitext(os.path.basename(path))[0], s.name))
-                if name is None:
+                key = (os.path.splitext(os.path.basename(path))[0], s.name)
+                name, twin = alias.get(key), twins.get(key)
+                if name is None and twin is None:
                     if not NAME.fullmatch(pal_catalogue_name(s.name)):
                         continue
                     name = s.name
                 start, code = function.start, function.code
                 masks = retail.reloc_masks(elf, function.section_index)
                 m = {k - start: v for k, v in masks.items() if start <= k < start + len(code)}
-                out[name] = (code, m)
+                for n in (name, twin):     # libgcc: one object in the main image and the loader
+                    if n is not None:
+                        out[n] = (code, m)
     return out
 
 
@@ -220,6 +226,7 @@ class Disc:
             for name, (a, b) in levels.sections_of(levels.program_path(prog)).items():
                 if name in ("core.text", "net.text", ".text") and not (prog == "frontbin" and name == "net.text"):
                     self.sections[(prog, name)] = (a, b)
+        self.sections[("loader", ".text")] = levels.sections_of(levels.loader_path())[".text"]
         self.levels = inv.distinct_levels()
         for n in self.levels:
             a, b = levels.sections_of(levels.elf_path(n))[".text"]
@@ -229,7 +236,7 @@ class Disc:
         pairs = {v: k for k, v in lc.read_pairs().items()}
         for prog, rows in inv.read_inventory().items():
             for sec, a, n, kind in rows:
-                nm = ("func_FB_%08X" if prog == "frontbin" else "func_%08X") % a
+                nm = inv.function_name(prog, a)
                 self.names[(prog, sec, a)] = (nm, n)
         for name, kind, size, fp, rem, places in lc.read_catalogue():
             for lv, a in places:
@@ -277,6 +284,8 @@ def search_order(name, us_seg, disc):
     """[(program, section)] to look in for a US function, best first, in groups: the first
     group with a find wins."""
     m = NAME.match(name)
+    if us_seg == "loader":
+        return [[("loader", ".text")]]
     if us_seg == "frontbin":
         return [[("frontbin", ".text")], [("main", ".text")],
                 [("level_%02d" % n, ".text") for n in disc.levels]]
@@ -296,7 +305,8 @@ def search_order(name, us_seg, disc):
 
 
 SEGMENT_OF = {("main", "core.text"): "core_text", ("main", "net.text"): "net_text",
-              ("main", ".text"): "text", ("frontbin", ".text"): "frontbin"}
+              ("main", ".text"): "text", ("frontbin", ".text"): "frontbin",
+              ("loader", ".text"): "loader"}
 
 
 def us_info(names=()):
@@ -324,7 +334,7 @@ def name_info(name, catalogue):
     """(segment, US address) a US name gives by itself, or None. A recut can count C under
     another catalogue name (the level 00 copy of a menu function, or a shared function a lower
     level turns out to have too), so neither list has the name any more; it still says where
-    the function is on the US disc. A main image name takes the section whose catalogue
+    the function is on the US disc. A main image or loader name takes the section whose catalogue
     functions span its address."""
     m = NAME.match(name)
     if not m:
@@ -336,12 +346,12 @@ def name_info(name, catalogue):
         return ("frontbin", a)
     spans = {}
     for prog, sec, start, size, kind in catalogue.values():
-        if prog == "main":
-            lo, hi = spans.get(sec, (start, start + size))
-            spans[sec] = (min(lo, start), max(hi, start + size))
-    for sec, (lo, hi) in spans.items():
+        if prog in ("main", "loader"):
+            lo, hi = spans.get((prog, sec), (start, start + size))
+            spans[prog, sec] = (min(lo, start), max(hi, start + size))
+    for key, (lo, hi) in spans.items():
         if lo <= a < hi:
-            return (SEGMENT_OF[("main", sec)], a)
+            return (SEGMENT_OF[key], a)
     return None
 
 
@@ -440,10 +450,12 @@ def near_places(near, info, disc):
         idx[(retail.normalise(data[a - base:a - base + size]), size)].append(((prog, sec), a))
     out = {}
     for name, path in near.items():
-        try:
-            b = layout.retail_bytes(name)
-        except SystemExit:
-            b = us_bytes(name)               # a US catalogue name the old lists do not have
+        b = us_bytes(name)               # the catalogue's cut first: the old lists cut some in two
+        if b is None:
+            try:
+                b = layout.retail_bytes(name)
+            except SystemExit:
+                pass
         if b is None:
             out[name] = None              # no US function of that name: nothing to carry over
             continue

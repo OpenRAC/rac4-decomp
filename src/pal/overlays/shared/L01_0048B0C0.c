@@ -10,7 +10,7 @@ extern void func_0047BC58(u8 *, s32, u128, s32, s32, s32, s32, s32, f32, f32, f3
 extern void func_0046BDD0(void *);
 
 /* Calls func_00473A88 when byte +0x20 is 0; then, if the hit record in slot +0x2C of D_002424C0 points back at the moby and func_004756A8__pal accepts it, calls func_004E1F90, func_0047BC58 with fixed values and func_0046BDD0. */
-void func_L01_0048B0C0(u8 *moby) {
+void func_L01_0048B0C0__pal(u8 *moby) {
     u8 *hit;
 
     if (moby[0x20] == 0) {

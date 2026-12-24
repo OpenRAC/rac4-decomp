@@ -414,6 +414,28 @@ $L1:
         self.assertIn("\tmin.s $f0,$f0,$f1\n\tdiv.s $f0,$f0,$f1", transformed)
         self.assertIn("1 mtc1 use(s)", log)
 
+    def test_label_behind_an_lwc1_has_no_hazard_nop_to_count(self):
+        # `lwc1; $L1: sub.s; nop; div.s` (func_0048B1C8): no nop follows an lwc1, so the div.s is
+        # one instruction behind the label and gets one.
+        source = """\t.ent func_00800000
+func_00800000:
+\t.set reorder
+\tlwc1 $f0,8($4)
+$L1:
+\tsub.s $f0,$f1,$f0
+\tdiv.s $f0,$f0,$f2
+\t.set noreorder
+\tjr $ra
+\tnop
+\t.end func_00800000
+"""
+        code = words(0xC4800008, 0x46000801, 0x46020003, 0x03E00008, 0)
+        transformed, log = self.transform(
+            source, [(".text", code)],
+            [("func_00800000", ".text", 0, len(code)), ("$L1", ".text", 4, 0, 0)], ["--div"])
+        self.assertIn("\tsub.s $f0,$f1,$f0\n\t.set\tnoreorder\n\tnop\n\t.set\treorder\n\tdiv.s", transformed)
+        self.assertIn("1 DIV op(s)", log)
+
     def test_sqrt_after_a_label_is_padded(self):
         # rabbitizer's R5900 table decodes sqrt.s (0x46000104 here) as a bare `c1`.
         source = """\t.ent func_00600000

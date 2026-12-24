@@ -55,13 +55,22 @@ assembler (`@eeas`, see that page), as retail's was. So:
   to one function: GCC 2.95 takes them per translation unit;
 - if one function's nops differ from retail, refine the rule in
   `tools/ps2eeas_nops.py` with evidence from retail, not the C;
-- matched C is plain C: no `volatile`, no inline assembly for ordinary EE
+- matched C is plain C: no inline assembly for ordinary EE
   instructions, no register pins, no barriers, no `#define` that renames a
   global or an address, and no hardcoded addresses (a number cast to a
-  pointer). A function that only matches with one of them stays in
+  pointer). The exceptions below are rac3-decomp's; a function that only
+  matches with anything else stays in
   `nonmatching/` ([`docs/agents/levers.md`](docs/agents/levers.md)).
-  One exception, as in rac3-decomp: the EE's hardware registers
-  (`0x1000xxxx`) and the scratchpad (`0x70000000` to `0x70003FFF`) are read
+  The readable names of `include/names/` are no such aliases: a header there
+  names the functions and globals of a program once, as in rac3-decomp, and
+  the tools read it.
+  `volatile` stands only where it describes the memory: hardware registers
+  and memory that the IOP, DMA or an interrupt handler writes, on a named
+  declaration with a comment that says who writes it,
+  `/* volatile: the timer interrupt handler */`. It is never a cast on game
+  data and never a way to steer the compiler.
+  The EE's hardware registers
+  (`0x1000xxxx`, the GS's at `0x1200xxxx`), the VUs' memory (`0x1100xxxx`) and the scratchpad (`0x70000000` to `0x70003FFF`) are read
   and written at their literal address, `*(volatile u32 *)0x1000F520`.
   Retail builds these addresses as constants (`lui`, `ori`), which a named
   `extern` cannot give, and `volatile` describes that memory. The scratchpad
@@ -87,7 +96,9 @@ assembler (`@eeas`, see that page), as retail's was. So:
   - **the ordering, interrupt and system register instructions in
     [`include/cpu.h`](include/cpu.h)** (`CpuSync`, `CpuSyncP`, `CpuEnableInt`,
     `CpuDisableInt`, `CpuGetStatus`, `CpuGetCount`), only where the disc has
-    the instruction;
+    the instruction, and the helpers there that read and switch `$gp`
+    (`CpuGetGp`, `CpuGp`, `CpuSwapGp`, `CpuStoreGp`, `CpuLoadGp`,
+    `CpuSetGp`), in Sony's library code;
   - **VU0 code**: the macro-mode/COP2 instructions the compiler cannot emit
     (`lqc2`, `sqc2`, `vadd*`, `vsub*`, `vmul*`, `vmadd*`, `vdiv`, `vsqrt`,
     `qmfc2`/`qmtc2`, `ctc2`/`cfc2`, `vcallms`, ...). Write them the way the
@@ -119,9 +130,14 @@ assembler (`@eeas`, see that page), as retail's was. So:
   `w` that nobody wrote) only where the disc reads the same unset register or
   stack slot, with a comment above the function that names the variable.
 
-  Never an asm block whose only job is to steer the compiler (an empty
-  fence, a scheduling barrier, a register pin). Such a function is still not
-  matched.
+  Code that the authors cannot have written that way, but that nothing else
+  replaces, is marked `/* FAKEMATCH: what it does and why */` on its line or
+  right above, and listed in `config/fakematch.tsv`
+  (`python3 tools/fakematch.py --write`): a branch or store that leaves no
+  code, a no-op expression, a stand-in operand. Register pins and empty
+  `__asm__ volatile("")` barriers are the last resort, for a function that
+  every other form has failed on. Without the mark they are refused, and an
+  asm block for ordinary instructions is refused always.
 
 The check is not link-time yet: `tools/audit_matches.py` masks the fields the
 compiled object relocates (constants and offsets must equal retail), so a

@@ -17,6 +17,7 @@ per-function US build and audit (`tools/build.sh`, `tools/audit_matches.py` agai
 | Program | What it is | Code sections counted |
 | --- | --- | --- |
 | `main` | the game image the loader (`SCUS_974.65` / `SCES_532.85`) unpacks: 17 sections, entry `0x1574E8` | `core.text`, `net.text`, the resident menu `.text` |
+| `loader` | the disc's executable, which unpacks `main` ([packed-executable.md](packed-executable.md#the-loaders-code)); it is not built by `tools/build_levels.py` | its `.text` |
 | `frontbin` | the front end, loaded over the main image's menus | its `.text` (the menu `.text` linked a second time) |
 | `level_NN` | the 47 level programs: `.lit .bss .data lvl.vtbl lvl.camvtbl lvl.sndvtbl .text net.text` | `.text` |
 

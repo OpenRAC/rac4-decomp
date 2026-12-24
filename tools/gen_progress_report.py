@@ -32,7 +32,7 @@ import re
 import sys
 from collections import defaultdict
 from pathlib import Path
-from layout import FUNCTION_SYMBOL
+from layout import FUNCTION_SYMBOL, address_names
 
 ROOT = Path(__file__).resolve().parent.parent
 REPORT = ROOT / "build" / "legacy_report.json"
@@ -65,6 +65,8 @@ SEGMENT_CATEGORIES = {
 LIBGCC_RANGE = (0x12EE30, 0x131A00)
 LIBGCC_TSV = ROOT / "config" / "libgcc.tsv"
 LIBM_TSV = ROOT / "config" / "libm.tsv"
+# The same modules in the loader (tools/map_libgcc.py).
+LOADER_LIBGCC_TSV = ROOT / "config" / "loader_libgcc.tsv"
 OVERLAYS_TSV = ROOT / "config" / "overlays.tsv"
 OVERLAY_FUNCS_TSV = ROOT / "config" / "overlay_functions.tsv"
 
@@ -155,6 +157,17 @@ def libgcc_functions():
     return rows
 
 
+def loader_libgcc_functions():
+    """(object, symbol, function name) rows of config/loader_libgcc.tsv."""
+    rows = []
+    if LOADER_LIBGCC_TSV.exists():
+        for l in LOADER_LIBGCC_TSV.read_text().splitlines():
+            if l and not l.startswith("#"):
+                obj, sym, a, _ = l.split("\t")
+                rows.append((obj, sym, "func_%08X" % int(a, 16)))
+    return rows
+
+
 def libm_functions():
     """(member, symbol, function name) rows of config/libm.tsv."""
     by_addr = {f["addr"]: n for n, f in load_functions().items()}
@@ -173,12 +186,12 @@ def source_functions():
     for p in sorted((ROOT / "src").rglob("*.c")):
         if p.parent.name in ("libgcc", "libm"):
             continue
-        text = p.read_text(errors="ignore")
+        text = address_names(p.read_text(errors="ignore"))
         names = DEF_RE.findall(text) + ASM_DEF_RE.findall(text)
         if names:
             out[p.relative_to(ROOT).as_posix()] = names
     # libgcc: one unit per compiled module, built from GCC's own source
-    for obj, _, name in libgcc_functions():
+    for obj, _, name in libgcc_functions() + loader_libgcc_functions():
         src = "src/libgcc/fp-bit.c" if obj.endswith("-bit") else "src/libgcc/libgcc2.c"
         out.setdefault(src + ":" + obj, []).append(name)
     # libm: newlib's math sources, one unit per source file kept in src/libm

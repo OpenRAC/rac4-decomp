@@ -13,7 +13,7 @@ extern s32 func_01EA9850(u8 *, u16 *);
 extern s32 func_01EC51F8(u32);
 
 /* Forward the remaining span to the registered callback. */
-s32 func_01EC63C0(EventSession *session, s32 event, u8 *data, u32 size)
+s32 func_01EC63C0__pal(EventSession *session, s32 event, u8 *data, u32 size)
 {
     u16 id;
     u32 handle;

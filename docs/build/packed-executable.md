@@ -14,12 +14,33 @@ Arsenal and R&C1 decompilations, GCC and its libgcc sources).
 | | |
 |---|---|
 | ELF | 32-bit LE, `EXEC`, entry `0x800008`, one `LOAD` segment, no symbol table |
-| Loader | `.text`, 20 KB at `0x800000`: kernel startup, TLB setup, and an LZO1X-style decompressor at `0x800160` |
+| Loader | `.text`, 20 KB at `0x800000`: kernel startup, TLB setup, and an LZO1X-style decompressor at `0x800160` (below) |
 | Payload | a `WAD` blob at file offset `0x7080`, 1,662,911 bytes, in `.rodata` |
 
 The disc's ISO9660 filesystem holds only the loader, the IOP image and the DNAS
 and network GUI files; the rest of the image is read by sector number, outside
 the filesystem (see wrench's `docs/file_loading.md`).
+
+### The loader's code
+
+`src/loader/` has the loader's own code: 196 functions, 20,296 bytes, a program of its own in the
+function lists and the progress reports (`loader`, category "Loader"). It is rac3's `i5bootn.elf`: of the
+5,110 words of `.text` only 31 differ from rac3's NTSC-U disc, and US and PAL differ in 17, all halves of
+addresses. The code and the initialised data are at the same addresses on both discs; the
+zero-initialised data (`.sbss` at `0x99C080`, `.bss` at `0x99C100` on US) starts after the packed image and is
+`0x1000` further on PAL. One C file serves both discs, with the US address in it.
+
+| Part | Where | How it was built |
+|---|---|---|
+| start code, the unpacker, system calls, exception return | `startup/crt0.c`, `startup/fast_decompress.c`, `kernel/system_calls.c`, `kernel/exception_return.c` | hand-written (`ASM_FUNC`) |
+| loading the image, `main` | `startup/load_image.c` | the game's SN compiler at `-O0` |
+| `exit` | `startup/libc_exit.c` | Sony's 2.96 (`@ee296`) |
+| TLB set-up, serial port, `kprintf` | `kernel/` | Sony's 2.9 (`@ee29`, some with `@eeas`), `init_tlb.c` with the game's compiler |
+| 64-bit and soft-float arithmetic | `src/libgcc/` | the same objects as the main image's (`config/loader_libgcc.tsv`, `tools/map_libgcc.py`) |
+
+The readable names are rac3-decomp's, in `include/names/loader.h`; the object files and the tables have the
+address names (`func_00800158`). `tools/audit_loader_relocs.py` checks the calls and data addresses of the
+exact functions on both discs. What is left are six linker remnants.
 
 ### The packed image
 

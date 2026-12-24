@@ -173,9 +173,11 @@ def elf_path(number):
 
 
 def program_path(name):
-    """The dump of a program: 'main', 'frontbin', 'level_NN' or a level directory (NN_slug)."""
+    """The dump of a program: 'main', 'loader', 'frontbin', 'level_NN' or a level directory (NN_slug)."""
     if name == "main":
         return main_elf()
+    if name == "loader":
+        return loader_path()
     if name == "frontbin":
         return os.path.join(dump_dir(), "frontbin.elf")
     if name.startswith("level_"):
@@ -465,12 +467,14 @@ def targets():
 
 def check():
     bad = 0
-    for name, path, elf_sha1, _, _ in targets():
+    loader = read_programs()["loader"]
+    dumps = targets() + [("loader", loader_path(), loader["elf_sha1"], loader["program_sha1"], [])]
+    for name, path, elf_sha1, _, _ in dumps:
         h = hashlib.sha1(open(path, "rb").read()).hexdigest() if os.path.exists(path) else "missing"
         if h != elf_sha1:
             print("%s: %s is %s, the table says %s" % (name, os.path.relpath(path, ROOT), h, elf_sha1))
             bad += 1
-    print("%d dumps checked, %d differ" % (len(targets()), bad))
+    print("%d dumps checked, %d differ" % (len(dumps), bad))
     return 1 if bad else 0
 
 

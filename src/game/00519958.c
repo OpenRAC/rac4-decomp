@@ -1,0 +1,337 @@
+/* cflags: @divpad -mvu0-use-vf0-vf6 -G16 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct Hero Hero;
+typedef struct Moby Moby;
+
+typedef struct {
+    u8 pad0[0x1C];
+    s32 (*sameTeam)(Hero *, s32);
+    u8 pad20[0x3C - 0x20];
+    s32 (*setState)(Hero *, s32, s32, s32, s32);
+    u8 pad40[0x4C - 0x40];
+    s32 (*pad)(Hero *);
+} HeroOps;
+
+typedef struct {
+    u8 pad0[0x2E4];
+    u8 team;
+} NodeVars;
+
+struct Moby {
+    u8 pad0[0x10];
+    vu0_q pos;
+    u8 pad20[8];
+    Moby *next;
+    u8 pad2C[0xAC - 0x2C];
+    NodeVars *vars;
+    u8 padB0[0xBC - 0xB0];
+    s16 classId;
+};
+
+struct Hero {
+    u32 id;
+    u8 pad4[0x14 - 4];
+    HeroOps *ops;
+    u8 pad18[0xA0 - 0x18];
+    vu0_q pos;
+    u8 padB0[0x3B2 - 0xB0];
+    s16 respawnTime;
+    u8 pad3B4[0x406 - 0x3B4];
+    s16 h406;
+    s16 h408;
+    s16 h40A;
+    u8 pad40C[0x420 - 0x40C];
+    s16 h420;
+    u8 pad422[0x640 - 0x422];
+    s32 f640;
+    u8 pad644[0x25CC - 0x644];
+    s32 state;
+    u8 pad25D0[0x25DC - 0x25D0];
+    s32 type;
+    u8 pad25E0[0x266C - 0x25E0];
+    u8 b266C;
+    u8 local;
+    u8 pad266E[0x26E0 - 0x266E];
+    s32 f26E0;
+    u8 pad26E4[0x2E20 - 0x26E4];
+    s32 health;
+    u8 pad2E24[0x2E78 - 0x2E24];
+    s32 killer;
+    s32 weapon;
+    u8 pad2E80[0x2ED1 - 0x2E80];
+    u8 b2ED1;
+    u8 pad2ED2[0x2ED7 - 0x2ED2];
+    u8 b2ED7;
+    u8 pad2ED8[0x2F10 - 0x2ED8];
+    s32 index;
+    s32 team;
+    u8 pad2F18[0x2F28 - 0x2F18];
+    s32 f2F28;
+    u8 pad2F2C[0x2FB0 - 0x2F2C];
+    f32 f2FB0;
+    s32 f2FB4;
+    u8 pad2FB8[0x3A80 - 0x2FB8];
+    s32 anim;
+};
+
+typedef struct {
+    s8 killer;
+    u8 state;
+    u8 index;
+    u8 weapon;
+    u8 variant;
+    u8 pad5[3];
+    s32 killerId;
+    s32 flags;
+    s16 text;
+    s16 voice;
+    s32 time;
+} DeathMsg;
+
+typedef struct {
+    u8 pad0[0x24];
+    s8 respawn;
+    u8 pad25[0x32 - 0x25];
+    u8 friendlyFire;
+} Rules;
+
+typedef struct {
+    u8 pad0[8];
+    s32 f8;
+    u8 padC[0x218 - 0xC];
+    s32 time;
+    u8 pad21C[0x258 - 0x21C];
+    s32 offline;
+    u8 pad25C[0x7F8 - 0x25C];
+    u8 channel;
+} Session;
+
+typedef struct {
+    u8 pad0[0x1E];
+    u8 f1E;
+    u8 f1F;
+} Xp;
+
+typedef struct {
+    u8 pad0[0x10];
+    s32 deaths;
+    u8 pad14[0x2A0 - 0x14];
+} PlayerStat;
+
+extern s32 D_0021EDD4;
+extern s32 D_0021EDD8;
+extern s32 D_0021DE10;
+extern s32 D_0021F1A4;
+extern s32 D_0021DA74;
+extern s32 D_00171F70[];
+extern Xp D_00171B40;
+extern s32 D_003392A8[];
+extern u32 D_00220B90;
+extern s32 D_00220B88;
+extern Rules *D_0021DFF0;
+extern Session D_00172160;
+extern Moby *D_00221414;
+extern Hero *D_003367B8[];
+extern s32 D_00212108[];
+extern s32 D_00354694[];
+extern PlayerStat D_0020B480[];
+extern u8 D_0047EBC0[];
+extern u8 D_0047EC08[];
+s32 D_00220C48[2] = {0x2C4B, 0x2C4C};
+s32 D_00220C50[2] = {0x590, 0x591};
+s32 D_00220C58[2] = {0x2C52, 0x2C53};
+s32 D_00220C60[2] = {0x597, 0x598};
+s32 D_00220C68[2] = {0x2C49, 0x2C4A};
+s32 D_00220C70[2] = {0x58E, 0x58F};
+s32 D_00220C78[2] = {0x2C54, 0};
+s32 D_00220C80[2] = {0x599, 0};
+extern s32 D_003DD9B8[], D_003DD9D0[];
+s32 D_00220C88[4] = {0x2C4F, 0x2C50, 0x2C51, 0};
+s32 D_00220C98[3] = {0x594, 0x595, 0x596};
+
+extern void func_0045DEF0(void);
+extern void func_004494E8(s32, s32);
+extern s32 func_0045CB50(void);
+extern s32 func_00472560(s32);
+extern void func_00496F10(s32, s32);
+extern Hero *func_00510C00(void);
+extern Hero *func_00511060(s32);
+extern s32 func_005212F0(Hero *, s32, s32);
+extern void func_01E9E270(s32, s32, s32, s32, s32, void *);
+extern void func_00543398(const void *);
+extern void func_00543338(void);
+extern void func_00517F30(Hero *);
+extern void func_0051A820(Hero *);
+extern s32 func_0047EC78(s32);
+extern void func_00496DB0(s32, s32, void *, void *, s32, s32);
+
+/* The distance between two points on the ground plane. */
+static __inline__ f32 distance_xy(vu0_q a, vu0_q b) {
+    vu0_q saved[2];
+    vu0_q way = vu0_sub_xyz(a, b);
+
+    return vu0_read_x(vu0_sqrt(vu0_sum_xy(vu0_mul(way, way)), saved));
+}
+
+/* Whether the hero is one of this console. */
+static __inline__ s32 is_local(Hero *hero) {
+    return hero->local != 0;
+}
+
+/* Kills the hero: counts the death, reports it to the other players with a random line that fits its cause, and starts the
+ * death state with its respawn time. */
+void func_00519958(Hero *hero, s32 quiet) {
+    DeathMsg msg;
+    Hero *killer;
+    Moby *moby;
+    s32 again;
+    s32 near;
+    s32 state;
+    s32 *deaths;
+
+    if (hero->h420 != 0)
+        return;
+    if (D_0021EDD4 == 0 && D_0021EDD8 == 0) {
+        deaths = &D_00171F70[(D_0021DE10 - 1) % 20];
+        D_0021F1A4++;
+        D_0021DA74++;
+        (*deaths)++;
+        func_0045DEF0();
+        func_004494E8(0x10, 0);
+        if (func_0045CB50()) {
+            D_00171B40.f1E = 0;
+            D_00171B40.f1F = 0;
+            func_00496F10(hero->ops->pad(hero), D_00171B40.f1E + 1);
+        }
+        D_003392A8[0] = 1;
+        return;
+    }
+    state = hero->state;
+    /* FAKEMATCH: the same return in both arms. The disc keeps the whole test, down to the load of f2F28 whose branch is
+     * gone, so cross-jumping joined two arms with this one ending; what told them apart in the source has left no trace. */
+    if (!hero->local && hero->anim != 0x7E && hero->anim != 0x39 && hero->anim != 0x7A && hero->anim != 0x76
+        && hero->anim != 0x94 && hero->anim != 0x8E && hero->anim != 0x99
+        && !(hero != 0 && state != 0x9B && hero->f2F28 != 0)) {
+        if (state == 0x99)
+            return;
+    } else if (state == 0x99)
+        return;
+    hero->health = 0;
+    func_0045DEF0();
+    func_0045CB50();
+    if (quiet)
+        hero->b2ED1 = 1;
+    else
+        hero->b2ED1 = 0;
+    again = 0;
+    if (hero->type == 0x14)
+        again = hero->b2ED7 != 0;
+    hero->b2ED7 = 1;
+    if (hero->local && !again) {
+        msg.flags = 0;
+        killer = func_00511060(hero->killer);
+        if (killer != 0 && !((killer->id & D_00220B90) >> D_00220B88)
+            && (killer->ops->sameTeam(killer, hero->team) == 0 || D_0021DFF0->friendlyFire))
+            msg.killer = killer->index;
+        else
+            msg.killer = -1;
+        msg.index = hero->index;
+        msg.state = hero->state;
+        msg.weapon = hero->weapon;
+        msg.killerId = hero->killer;
+        near = 0;
+        msg.variant = func_00472560(0x1A);
+        msg.voice = -1;
+        msg.text = -1;
+        msg.time = D_00172160.time;
+        for (moby = D_00221414; moby != 0; moby = moby->next) {
+            if (moby->classId == 0x2075) {
+                NodeVars *vars = moby->vars;
+
+                if (hero->ops->sameTeam(hero, vars->team) == 0
+                    && distance_xy(moby->pos, (hero != 0 ? hero : func_00510C00())->pos) <= 15.0f) {
+                    if (vars->team != 10)
+                        msg.flags |= 1;
+                    near = 1;
+                    break;
+                }
+            }
+        }
+        if (near) {
+            s32 since = D_00172160.time - hero->f26E0;
+
+            if ((hero->f26E0 != 0 && since < 0x1B58) || func_005212F0(hero, 0x37, 0x1A4))
+                msg.flags |= 2;
+        }
+        if (hero->state == 0x8E)
+            msg.flags |= 4;
+        if (hero->weapon == 1)
+            msg.flags |= 8;
+        if (hero->weapon == 5)
+            msg.flags |= 0x10;
+        if (msg.killer >= 0 && D_003367B8[msg.killer] != 0 && 0.0f < (f32)D_003367B8[msg.killer]->h406)
+            msg.flags |= 0x20;
+        if (D_0021EDD4 == 1 && msg.killer != -1) {
+            s32 text = -1;
+            s32 voice = -1;
+            s32 i;
+
+            if (msg.flags & 8) {
+                i = func_00472560(2);
+                text = D_00220C48[i];
+                voice = D_00220C50[i];
+            } else if (msg.flags & 1) {
+                i = func_00472560(2);
+                text = D_00220C58[i];
+                voice = D_00220C60[i];
+            } else if (msg.flags & 0x10) {
+                i = func_00472560(2);
+                text = D_00220C68[i];
+                voice = D_00220C70[i];
+            } else if (msg.flags & 2) {
+                i = func_00472560(1);
+                text = D_00220C78[i];
+                voice = D_00220C80[i];
+            } else if (msg.flags & 4) {
+                i = func_00472560(5);
+                text = D_003DD9B8[i];
+                voice = D_003DD9D0[i];
+            } else if (msg.flags & 0x20) {
+                i = func_00472560(3);
+                text = D_00220C88[i];
+                voice = D_00220C98[i];
+            }
+            msg.text = text;
+            msg.voice = voice;
+        }
+        if (D_00172160.offline == 0)
+            func_01E9E270(D_00172160.channel | 0x40, D_00172160.f8, -1, D_00212108[0], 0x18, &msg);
+        func_00543398(&msg);
+        func_00543338();
+        func_00517F30(hero);
+    }
+    if (D_0021EDD4 == 1) {
+        if (!again)
+            hero->respawnTime = (f32)(u32)D_0021DFF0->respawn * 60.0f;
+        hero->ops->setState(hero, 0x99, 0, 1, 1);
+        hero->f2FB0 = 1.0f;
+        hero->h408 = 0;
+        hero->f2FB4 = 0;
+        hero->h40A = 0;
+        if (is_local(hero) && !hero->b2ED1 && !again && D_00354694[0] == 0)
+            func_0051A820(hero);
+    } else {
+        hero->respawnTime = 0x168;
+        hero->ops->setState(hero, 0x99, 0, 1, 1);
+        if (hero->index < 2)
+            D_0020B480[hero->index].deaths++;
+    }
+    if (hero->local)
+        hero->f640 = 0;
+    hero->b266C = 0;
+    if (hero->local && D_0021EDD4 == 1 && D_00354694[0] == 0 && D_0021DFF0->respawn >= 0
+        && func_0047EC78(hero->ops->pad(hero)) > 0)
+        func_00496DB0(hero->ops->pad(hero), 0x10, D_0047EBC0, D_0047EC08, 3, 0);
+}

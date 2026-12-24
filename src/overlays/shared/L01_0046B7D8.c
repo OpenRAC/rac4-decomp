@@ -63,18 +63,6 @@ extern f32 func_00453928(f32);
 extern f32 func_00453940(f32);
 extern u32 func_00453C68(u32, u32, f32);
 
-/* v with the x lane of other. */
-static __inline__ vu0_q copy_x(vu0_q v, vu0_q other) {
-    __asm__("vmove.x %0, %1" : "+j"(v) : "j"(other));
-    return v;
-}
-
-/* v with the y lane of other. */
-static __inline__ vu0_q copy_y(vu0_q v, vu0_q other) {
-    __asm__("vmove.y %0, %1" : "+j"(v) : "j"(other));
-    return v;
-}
-
 /* Draws a flat outline: one plain pass, then four texture layers whose coordinates follow the camera point
  * center, and a dark cover when f204 is high. The points turned about the pivot are stored and not read again,
  * as on the disc. */
@@ -118,16 +106,16 @@ void func_L01_0046B7D8(Moby *moby, const Outline *outline, vu0_q center) {
                 } else {
                     D_00222B10.colors[i] = color;
                 }
-                D_00222B10.points[i] = copy_x(D_00222B10.points[i], ((vu0_q *)outline)[i + 1]);
-                D_00222B10.points[i] = copy_y(D_00222B10.points[i], ((vu0_q *)outline)[i + 1]);
+                D_00222B10.points[i] = vu0_copy_x(D_00222B10.points[i], ((vu0_q *)outline)[i + 1]);
+                D_00222B10.points[i] = vu0_copy_y(D_00222B10.points[i], ((vu0_q *)outline)[i + 1]);
                 D_00222B10.points[i] = vu0_copy_z(D_00222B10.points[i], ((vu0_q *)outline)[i + 1]);
                 D_00222B10.points[i] = vu0_add_z(D_00222B10.points[i], vu0_load_x(vars->f24C));
             }
         } else {
             for (i = 0; i < outline->count; i++) {
                 D_00222B10.colors[i] = color;
-                D_00222B10.points[i] = copy_x(D_00222B10.points[i], ((vu0_q *)outline)[i + 1]);
-                D_00222B10.points[i] = copy_y(D_00222B10.points[i], ((vu0_q *)outline)[i + 1]);
+                D_00222B10.points[i] = vu0_copy_x(D_00222B10.points[i], ((vu0_q *)outline)[i + 1]);
+                D_00222B10.points[i] = vu0_copy_y(D_00222B10.points[i], ((vu0_q *)outline)[i + 1]);
                 D_00222B10.points[i] = vu0_copy_z(D_00222B10.points[i], ((vu0_q *)outline)[i + 1]);
                 D_00222B10.points[i] = vu0_add_z(D_00222B10.points[i], vu0_load_x(vars->f24C));
             }

@@ -22,7 +22,7 @@ extern void func_0012EC70();
 extern void func_00155CE8();
 extern void func_00155BC8(s32 mode);
 
-void func_00155AE0(s32 mode) {
+void func_00155AE0__pal(s32 mode) {
     s32 *packet;
 
     if (D_0016FCC0__pal != 0) {

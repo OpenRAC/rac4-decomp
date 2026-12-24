@@ -12,8 +12,14 @@ yours here. The compiler and its flags are in [`toolchain.md`](../build/toolchai
   weighted references to take `$s0` from the argument).
 - **Hand-written functions**: `ASM_FUNC(name, "...")` from `include/asm_func.h`
   when retail shows the function was assembly (see CONTRIBUTING.md).
-- **Not allowed in matched C**: `volatile`, inline assembly for ordinary EE
-  instructions (`__asm__`, `asm`, register pins, barriers), `#define` aliases
+- **`volatile`** describes memory that hardware, DMA or an interrupt handler
+  writes: on a named declaration, with a comment that says who writes it.
+- **`FAKEMATCH`**: a branch or store that leaves no code, a no-op expression or,
+  last of all, a register pin or empty barrier may close a function when every
+  honest form has failed. Mark it `/* FAKEMATCH: what it does and why */` and run
+  `python3 tools/fakematch.py --write` (CONTRIBUTING.md, "Build fidelity").
+- **Not allowed in matched C**: any other `volatile`, inline assembly for ordinary EE
+  instructions (`__asm__`, `asm`), unmarked register pins and barriers, `#define` aliases
   that rename a global or an address, and hardcoded addresses
   (`*(u32 *)0x0021DDB8`, `((void (*)(void))0x00123450)()`), except an EE
   hardware register or the scratchpad: `*(volatile u32 *)0x1000F520`

@@ -1020,7 +1020,7 @@ ASM_FUNC(func_00470BF0,
     "    nop\n"
     ".L00471B10:\n"
     "    pcpyud $2, $21, $0\n"
-    "    lui $4, 0x26\n"
+    "    lui $4, %hi(D_00265BE0)\n"
     "    addiu $4, $4, %lo(D_00265BE0)\n"
     "    addi $1, $22, 0x1000\n"
     "    beq $1, $2, .L00471B58\n"

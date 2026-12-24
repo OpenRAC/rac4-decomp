@@ -15,6 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OVERLAY_NAME = re.compile(r"^func_(L\d\d)_([0-9A-F]{8})$")
 MAIN_NAME = re.compile(r"^func_([0-9A-F]{8})$")
+# The loader's functions keep plain names: no other program has code at its addresses.
+LOADER_RANGE = (0x800000, 0x805000)
 PAL_SUFFIX = "__pal"
 FUNCTION_SYMBOL = r"func_(?:L\d\d_|FB_)?[0-9A-F]{8}(?:" + PAL_SUFFIX + r")?"
 CORE_END, NET_START = 0x163B80, 0x1E00000
@@ -81,10 +83,17 @@ def us_only() -> dict[str, dict]:
     return out
 
 
+@lru_cache(None)
+def loader() -> dict[str, dict]:
+    """The loader's functions (config/us/inventory.tsv), with the fields of catalogue()."""
+    return {"func_" + a: dict(addr=int(a, 16), size=int(size), area="loader", cls="", levels=[])
+            for program, _, a, size, _ in _rows(ROOT / "config/us/inventory.tsv") if program == "loader"}
+
+
 def info(name: str) -> dict:
-    row = catalogue().get(name) or us_only().get(name)
+    row = catalogue().get(name) or us_only().get(name) or loader().get(name)
     if row is None:
-        raise SystemExit(f"{name}: not in config/functions.tsv or config/overlay_functions.tsv")
+        raise SystemExit(f"{name}: not in config/functions.tsv, config/overlay_functions.tsv or the loader's inventory")
     return row
 
 
@@ -96,6 +105,8 @@ def retail_elf(name: str) -> Path:
     """The ELF holding NAME's retail bytes: the executable, or for an overlay
     function the overlay of the level its name gives."""
     m = OVERLAY_NAME.match(name)
+    if name in loader():
+        return ROOT / "baserom/SCUS_974.65"
     if not m:
         return ROOT / "baserom/SCUS_974.65.elf"
     return overlay_root() / "levels" / levels()[m.group(1)][0] / "overlay.elf"
@@ -158,9 +169,30 @@ DEF = re.compile(r"^(?!extern\b|static\s+inline\b)[A-Za-z_][\w \t\*]*?\b("
 ASM_DEF = re.compile(r"^ASM_FUNC\(\s*(" + FUNCTION_SYMBOL + r")\s*,")
 
 
+NAMES_HEADER = re.compile(r'^#include "(names/\w+\.h)"', re.M)
+
+
+@lru_cache(None)
+def readable_names(header: str) -> dict[str, str]:
+    """{readable name: address name} of a header of include/names/."""
+    text = (ROOT / "include" / header).read_text()
+    return dict(re.findall(r"^#define (\w+) (\w+)$", text, re.M))
+
+
+def address_names(text: str) -> str:
+    """The C file TEXT with the readable names of the include/names/ headers it includes written as the
+    address names they stand for: what the compiler sees. The lines stay where they are."""
+    names = {}
+    for header in NAMES_HEADER.findall(text):
+        names.update(readable_names(header))
+    if not names:
+        return text
+    return re.sub(r"\b[A-Za-z_]\w*\b", lambda m: names.get(m.group(0), m.group(0)), text)
+
+
 def definitions(text: str) -> list[str]:
     """Functions TEXT defines (not just declares), ASM_FUNC ones included."""
-    return [m.group(1) for line in text.splitlines()
+    return [m.group(1) for line in address_names(text).splitlines()
             if (m := DEF.match(line) or ASM_DEF.match(line))]
 
 
@@ -177,7 +209,7 @@ def defined() -> dict[str, Path]:
 def definition_span(text: str, name: str) -> tuple[int, int] | None:
     """(first line, last line + 1) of NAME's definition in TEXT, with the
     comment block right above it."""
-    lines = text.splitlines()
+    lines = address_names(text).splitlines()
     for i, line in enumerate(lines):
         m = DEF.match(line) or ASM_DEF.match(line)
         if not m or m.group(1) != name:

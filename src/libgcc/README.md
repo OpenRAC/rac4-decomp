@@ -30,6 +30,9 @@ Sony's prebuilt `libgcc.a` (in every `sn-prodg-24` and `sn-prodg-3.01` EE
 compiler directory except 2.96-ee, which differs) has the same code for the
 three divisions as retail. The archive is a reference, never a substitute.
 
+The loader links the same library a second time, at 0x802640-0x804FD0: 26 functions, all of them in these
+objects (`config/loader_libgcc.tsv`), `__do_global_ctors` included.
+
 Status: 27 of the 36 entries of the function list in the range are rebuilt
 here, among them every 64-bit integer routine. The other nine are not from
 these two source files (padding between objects, two empty functions, the start

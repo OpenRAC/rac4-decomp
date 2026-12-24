@@ -1,0 +1,331 @@
+/* cflags: -ffast-math -mvu0-use-vf0-vf4 @divpad */
+#include "common.h"
+#include "vu0.h"
+
+struct Player;
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q f10;
+    u8 pad20[0x67 - 0x20];
+    u8 f67;
+} Moby;
+
+typedef struct {
+    u8 pad0[0x34];
+    s32 f34;
+    u8 pad38[0x98 - 0x38];
+    void (*f98)(Moby *);
+} Type4;
+
+typedef struct {
+    s32 f0;
+    u8 pad4[0x210 - 4];
+    vu0_q f210;
+    u8 pad220[0x290 - 0x220];
+    vu0_q f290;
+    vu0_q f2A0;
+    Moby *f2B0;
+    u8 pad2B4[4];
+    struct Player *f2B8;
+    struct Player *f2BC;
+    u8 pad2C0[8];
+    s32 f2C8;
+    u8 pad2CC[0x2D8 - 0x2CC];
+    s32 f2D8;
+    u8 pad2DC[0x2E4 - 0x2DC];
+    s16 f2E4;
+    f32 f2E8;
+    f32 f2EC;
+    u8 pad2F0[4];
+    s32 f2F4;
+    s32 f2F8;
+    u8 pad2FC[4];
+    s32 f300;
+    u8 pad304[0x314 - 0x304];
+    s32 f314;
+    u8 pad318[0x324 - 0x318];
+    Type4 *f324;
+    struct Player *f328;
+    struct Player *f32C;
+    u8 pad330[0x10];
+} Vehicle;
+
+typedef struct {
+    u8 pad0[0x4C];
+    s32 (*f4C)(struct Player *);
+} Methods;
+
+typedef struct Player {
+    u8 pad0[0x14];
+    Methods *f14;
+    u8 pad18[0x266D - 0x18];
+    u8 f266D;
+    u8 pad266E[0x2F18 - 0x266E];
+    s32 f2F18;
+    u8 pad2F1C[0x2F28 - 0x2F1C];
+    s32 *f2F28;
+} Player;
+
+typedef struct {
+    s32 f0;
+    s32 f4;
+    s32 f8;
+} Event;
+
+typedef struct {
+    u8 pad0[0x218];
+    s32 f218;
+    u8 pad21C[0x250 - 0x21C];
+    u8 f250;
+    s32 f254;
+} Type1;
+
+s32 D_00220DA0 = 0;
+s32 D_00220DB0 = 0x9C4;
+s32 D_00220DB4 = 0x1F4;
+extern Vehicle D_00345CC0[];
+extern Type1 D_00172160;
+extern f32 D_0022135C[2];
+extern s32 D_0021EDD4[1];
+
+extern void func_0053CB20(void *, void *, s32);
+extern Player *func_00510C58(u32);
+extern Vehicle *func_0053E0D8(s32);
+extern void func_00476F88(Moby *, s32, s32, s32);
+extern s32 func_0047D850(Moby *, vu0_q *, s32, s32);
+extern s32 func_00472560(s32);
+extern f32 func_004725D8(f32, f32);
+extern void func_00491AC0(vu0_q *, vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32);
+extern void func_0053CCF0(Vehicle *, u32, u16, s32);
+extern void func_0053D6E0(s32, s32);
+extern s32 func_0053EF90(Vehicle *, Player *);
+extern s32 func_0053F258(Vehicle *, Player *);
+extern s32 func_0045D950(s32, s32, s32);
+extern void func_0053CF60(Vehicle *, Player *, s32, s32);
+extern void func_0053D450(Vehicle *, Player *, s32, s32);
+extern void func_0053D1D0(Vehicle *, Player *);
+extern void func_0053CDA8(Vehicle *, Player *);
+extern void func_0043A118(s32, s32, s32, f32, f32, f32, f32);
+
+/* Sets the w lane of the vector at v. */
+static __inline__ void set_w(vu0_q *v, f32 w) {
+    *v = vu0_set_w(*v, vu0_w_float(w));
+}
+
+static __inline__ u8 is_active(Vehicle *vehicle) {
+    return vehicle->f2B0->f67;
+}
+
+static __inline__ s32 is_below(Moby *moby) {
+    return vu0_lane_z(moby->f10) < D_0022135C[0];
+}
+
+/* Handles an event of a vehicle, by type. */
+void func_0053D7F0(s32 unused, Event *event) {
+    u32 value;
+    vu0_q velocity;
+    vu0_q change;
+    s32 id;
+    Player *player;
+    Vehicle *vehicle;
+    Type4 *type;
+
+    id = event->f8;
+    func_0053CB20(event, &value, 4);
+    player = func_00510C58(value);
+    switch (event->f0 & 0xF) {
+    case 8: {
+        s32 i;
+        for (i = 0; i < D_00220DA0; i++) {
+            Vehicle *p = &D_00345CC0[i];
+            if (p->f2E4 == value) {
+                p->f0 = id;
+                return;
+            }
+        }
+        break;
+    }
+    case 14:
+        vehicle = func_0053E0D8(id);
+        type = vehicle->f324;
+        if (vehicle != 0) {
+            if (vehicle->f2B0 != 0) {
+                f32 health = value;
+                if (health < vehicle->f2E8) {
+                    func_00476F88(vehicle->f2B0, 1, 0, 0);
+                    if (type->f98 != 0) {
+                        type->f98(vehicle->f2B0);
+                    }
+                    vehicle->f2E8 = health;
+                    if (vehicle->f314 < event->f4) {
+                        vehicle->f314 = event->f4;
+                    }
+                }
+            }
+        }
+        break;
+    case 15:
+        vehicle = func_0053E0D8(id);
+        if (vehicle != 0 && vehicle->f2B0 != 0) {
+            f32 health = value * 0.01f;
+            health = health > vehicle->f2EC ? vehicle->f2EC : health;
+            if (vehicle->f2E8 < health) {
+                vu0_q *points = (vu0_q *)0x70000000;
+                func_00476F88(vehicle->f2B0, 1, -1, 0);
+                if (func_0047D850(vehicle->f2B0, points, 200, -1) != 0) {
+                    s32 time = func_00472560(10);
+                    s32 i;
+                    for (i = 0; i < 200; i++) {
+                        vu0_q offset = vu0_sub_xyz(points[i], vehicle->f2B0->f10);
+                        velocity = vu0_resize_at(&offset, func_004725D8(2.0f, 4.0f) * 0.016666668f);
+                        change = vu0_scale_xyz(velocity, vu0_const_x(0x3E800000));
+                        change = vu0_add_z(change, vu0_const_x(0xBD088889));
+                        set_w(&velocity, func_004725D8(0.05f, 0.15f));
+                        set_w(&change, vec_w(velocity) * 2.0f);
+                        if ((i & 7) == 7) {
+                            time = func_00472560(10);
+                        }
+                        func_00491AC0(&points[i], &velocity, &change, -1, 0xFFFFFF, time + 5, time + 20, time + 10, 0x10019);
+                    }
+                }
+                vehicle->f2E8 = health;
+            }
+        }
+        break;
+    case 13:
+        vehicle = func_0053E0D8(id);
+        if (vehicle != 0 && vehicle->f2B0 != 0 && vehicle->f2B0->f67 == 0) {
+            vehicle->f2B0->f67 = 11;
+            vehicle->f2C8 = 180;
+        }
+        break;
+    case 6:
+        if (D_00172160.f250 != 0) {
+            vehicle = func_0053E0D8(id);
+            if (!is_active(vehicle)) {
+                s32 time;
+                u8 below = is_below(vehicle->f2B0);
+
+                if (below) {
+                    time = D_00172160.f218 + D_00220DB4;
+                } else {
+                    time = D_00172160.f218 + D_00220DB0;
+                }
+                func_0053CCF0(vehicle, time, 7, -1);
+            }
+        }
+        break;
+    case 7:
+        vehicle = func_0053E0D8(id);
+        if (vehicle != 0 && vehicle->f2B0 != 0 && vehicle->f2B0->f67 == 0) {
+            vehicle->f2B0->f67 = 9;
+            vehicle->f2C8 = value;
+        }
+        break;
+    case 12:
+        if (D_00172160.f250 != 0) {
+            func_0053D6E0(2, id);
+            vehicle = func_0053E0D8(id);
+            vehicle->f300 = 0;
+        }
+        break;
+    case 11:
+        if (D_00172160.f250 != 0) {
+            func_0053D6E0(1, id);
+            vehicle = func_0053E0D8(id);
+            vehicle->f2F8 = 0;
+        }
+        break;
+    case 0:
+        if (player != 0 && D_00172160.f250 != 0) {
+            vehicle = func_0053E0D8(id);
+            if (vehicle->f2F8 <= 0 && vehicle->f2B8 == 0) {
+                vehicle->f2F8 = 300;
+                func_0053CCF0(vehicle, value, 9, *player->f2F28);
+            }
+        }
+        break;
+    case 9:
+        if (player->f266D != 0) {
+            vehicle = func_0053E0D8(id);
+            if ((player->f2F18 == 1 || player->f2F18 == 4) && func_0053EF90(vehicle, player)) {
+                func_0053CCF0(vehicle, value, 2, -1);
+            } else {
+                func_0053CCF0(vehicle, value, 11, D_00172160.f254);
+            }
+        }
+        break;
+    case 1:
+        if (player != 0 && D_00172160.f250 != 0) {
+            vehicle = func_0053E0D8(id);
+            if (vehicle->f300 <= 0 && vehicle->f2BC == 0) {
+                vehicle->f300 = 300;
+                func_0053CCF0(vehicle, value, 10, *player->f2F28);
+            }
+        }
+        break;
+    case 10:
+        if (player != 0 && player->f266D != 0) {
+            vehicle = func_0053E0D8(id);
+            if ((player->f2F18 == 2 || player->f2F18 == 3) && func_0053F258(vehicle, player)) {
+                func_0053CCF0(vehicle, value, 3, -1);
+            } else {
+                func_0053CCF0(vehicle, value, 12, D_00172160.f254);
+            }
+        }
+        break;
+    case 2:
+        if (player != 0) {
+            func_0053D6E0(1, id);
+            vehicle = func_0053E0D8(id);
+            if (D_0021EDD4[0] == 1 && player->f266D != 0 && vehicle != 0 && vehicle->f324 != 0 && vehicle->f324->f34 != 0) {
+                func_0045D950(0x333E, 0x789, 2);
+            }
+            vehicle->f2F8 = 0;
+            if (vehicle != 0 && vehicle->f2B8 == 0) {
+                if (player == vehicle->f2BC) {
+                    func_0053CF60(vehicle, player, 0, 0);
+                    vehicle->f328 = player;
+                }
+                func_0053D1D0(vehicle, player);
+            }
+        }
+        break;
+    case 3:
+        if (player != 0) {
+            func_0053D6E0(2, id);
+            vehicle = func_0053E0D8(id);
+            if (vehicle != 0) {
+                vehicle->f300 = 0;
+                if (vehicle->f2BC == 0) {
+                    if (vehicle->f2B8 == player) {
+                        if (player->f266D != 0) {
+                            func_0043A118(player->f14->f4C(player), 30, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
+                            vehicle->f2F4 = 30;
+                            vehicle->f290 = vehicle->f2B0->f10;
+                            vehicle->f2A0 = vu0_sub_xyz(vehicle->f210, vehicle->f2B0->f10);
+                            vehicle->f2D8 |= 2;
+                        }
+                        func_0053D450(vehicle, player, 0, 0);
+                        vehicle->f32C = player;
+                    }
+                    func_0053CDA8(vehicle, player);
+                }
+            }
+        }
+        break;
+    case 4:
+        vehicle = func_0053E0D8(id);
+        if (vehicle != 0) {
+            func_0053D450(vehicle, player, 0, 0);
+        }
+        break;
+    case 5:
+        vehicle = func_0053E0D8(id);
+        if (vehicle != 0) {
+            func_0053CF60(vehicle, player, 0, 0);
+        }
+        break;
+    }
+}

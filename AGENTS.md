@@ -65,7 +65,8 @@ contributor and every agent follows these rules:
 ## Strict checks
 
 `python3 tools/check_repository.py` must pass before every push; CI runs it on each pull request.
-It needs no disc. It rejects retail data, stray files, register pins, empty asm barriers, map rows
+It needs no disc. It rejects retail data, stray files, register pins and empty asm barriers without
+a `FAKEMATCH` comment, `FAKEMATCH` comments that `config/fakematch.tsv` does not list, map rows
 without a source, DNAS macros used outside their rules, and US files that copy their PAL twin's data
 addresses.
 

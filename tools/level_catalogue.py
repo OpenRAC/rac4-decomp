@@ -21,7 +21,9 @@ tools/levels.py dump) and config/<version>/inventory.tsv:
    changes (inventory.identity(): jump targets and address halves are masked, except those
    into the resident engine core and net.text; constants, stack slots and field offsets are
    compared) and their sizes are equal. Two places in one level are always two functions: the
-   k-th copy of identical code in each level, by address, is one function.
+   k-th copy of identical code in each level, by address, is one function. Places that the
+   catalogue on disk (config/<version>/functions.tsv) has already put together stay together,
+   and keep their name: a new cut adds or changes its own rows only (copies_of()).
 3. A function the main image's resident .text has too keeps that name (func_XXXXXXXX) and kind
    `main`: it is counted once, with the main image. One that only frontbin has is `frontbin`
    (func_FB_XXXXXXXX). Any other is `shared` (in two or more distinct level programs) or
@@ -315,6 +317,42 @@ def level_places(number, fb_masked, resident=(), framed=()):
     return [(a, data[a - base:a - base + n], k == "remnant") for a, n, k in entries]
 
 
+def one_a_level(places):
+    return len({level for level, _ in places}) == len(places)
+
+
+def copies_of(places, before):
+    """[(name on disk or None, places)]: the PLACES (level, address) of one piece of code divided
+    into functions, each with at most one place a level. BEFORE: [(name, places)] of the
+    functions the catalogue on disk has for this code; they keep the places that are still there.
+    If there is one, and no level has two copies, the new places are its own too. Other new
+    places are paired by address: the k-th in each level is one function."""
+    left = set(places)
+    out = []
+    for name, old in before:
+        kept = sorted(left.intersection(old))
+        if kept:
+            left.difference_update(kept)
+            out.append((name, kept))
+    if len(out) == 1 and one_a_level(places):
+        return [(out[0][0], sorted(places))]
+    per = collections.defaultdict(list)
+    for level, address in sorted(left):
+        per[level].append(address)
+    for c in range(max(map(len, per.values()), default=0)):
+        out.append((None, [(level, v[c]) for level, v in sorted(per.items()) if len(v) > c]))
+    return out
+
+
+def still_named(name, places, main_copies, frontbin_copies):
+    """Whether the function NAME names still has this code: one of its level PLACES, or the
+    function of the main image or frontbin at that address."""
+    address = int(name[-8:], 16)
+    if name.startswith("func_L"):
+        return (int(name[6:8]), address) in places
+    return address in (frontbin_copies if name.startswith("func_FB_") else main_copies)
+
+
 def main(argv=()):
     levels.cli_version()
     mt = core_functions("main", ".text")
@@ -352,22 +390,23 @@ def main(argv=()):
             e = found.setdefault(key(body, a), {"size": len(body), "remnant": remnant, "places": []})
             e["places"].append((number, a))
         print("level %02d: %d distinct so far" % (number, len(found)), flush=True)
+    path = levels.cfg("functions.tsv")
+    before = collections.defaultdict(list)
+    for name, kind, size, fp, _, places in read_catalogue(path) if os.path.exists(path) else ():
+        before[fp, size].append((name, places))
     rows = []
     for k, e in found.items():
-        per = collections.defaultdict(list)
-        for number, a in sorted(e["places"]):
-            per[number].append(a)
-        copies = max(len(v) for v in per.values())
-        for c in range(copies):
-            places = [(n, v[c]) for n, v in sorted(per.items()) if len(v) > c]
-            if copies == 1 and len(mt_key.get(k, ())) == 1:
-                name, kind = "func_%08X" % mt_key[k][0], "main"
-            elif copies == 1 and len(fb_key.get(k, ())) == 1:
-                name, kind = "func_FB_%08X" % fb_key[k][0], "frontbin"
+        for old, places in copies_of(e["places"], before[k]):
+            if old and still_named(old, places, mt_key.get(k, ()), fb_key.get(k, ())):
+                name = old
+            elif places == sorted(e["places"]) and len(mt_key.get(k, ())) == 1 and one_a_level(places):
+                name = "func_%08X" % mt_key[k][0]
+            elif places == sorted(e["places"]) and len(fb_key.get(k, ())) == 1 and one_a_level(places):
+                name = "func_FB_%08X" % fb_key[k][0]
             else:
-                n0, a0 = places[0]
-                name = "func_L%02d_%08X" % (n0, a0)
-                kind = "level" if len({p[0] for p in places}) == 1 else "shared"
+                name = "func_L%02d_%08X" % places[0]
+            kind = ("frontbin" if name.startswith("func_FB_") else "main" if not name.startswith("func_L")
+                    else "level" if len(places) == 1 else "shared")
             rows.append((name, kind, e["size"], k[0], e["remnant"], places))
     rows.sort(key=lambda r: r[5][0])
     lines = ["# name\tkind\tsize\tfingerprint\tremnant\tlevels\tplaces (level:address) -- tools/level_catalogue.py"]

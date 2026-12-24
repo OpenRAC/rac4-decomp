@@ -1,0 +1,73 @@
+/* cflags: -fno-opt-stack */
+#include "common.h"
+
+/* Start the VU0 microprogram at entry: its program counter goes through VI27, with the
+ * pipelines synchronized first. The compiler cannot emit any of these. */
+static __inline__ void start_vu0_program(s32 entry)
+{
+    __asm__(
+        ".set push\n\t"
+        ".set noreorder\n\t"
+        "ctc2.ni %0, $vi27\n\t"
+        "sync.p\n\t"
+        "sync\n\t"
+        "sync.p\n\t"
+        "vnop\n\t"
+        "vcallmsr $vi27\n\t"
+        "vnop\n\t"
+        ".set pop\n"
+        : : "r"(entry));
+}
+
+/* The VU0 program's start and its entry for this transform, by their address there. */
+extern u8 D_00000000[];
+extern u8 D_000007B0[];
+extern f32 *D_0016F814[];
+extern f32 D_001A0008[];
+extern void *func_001480F8(void *, s32, s32);
+extern void func_0014F0B8(f32 *, f32 *);
+extern void func_0014F150(f32 *, f32, f32 *);
+extern void func_001481C0(s32, const void *, u32);
+extern void func_001482D0(void *, s32, u32);
+extern void func_00147098(f32 *, f32 *, s32);
+extern void func_00147E48(f32 *, f32 *, f32);
+extern void func_0014F278(f32 *, s16, s16, f32 *, f32);
+
+/* Turns twelve coefficients from 0 to 1 into the 65 values of an envelope: looks each up in a table, makes a filter of
+ * them, transforms its first 44 terms on VU0 in scratchpad memory and leaves both halves of the result in work. */
+void func_0014EEB8(f32 *input, f32 *work, s16 offset, s16 start, f32 first, f32 rate) {
+    f32 *real;
+    f32 *imaginary;
+    f32 *out;
+    f32 *filter;
+    f32 *terms;
+    f32 scale;
+    s32 count;
+    s32 at;
+
+    func_001480F8(work, 0, 0x90C);
+    real = work + 0x202;
+    imaginary = work + 0x243;
+    scale = D_001A0008[0];
+    out = work;
+    count = 12;
+    do {
+        at = (s32)D_0016F814[0]; /* FAKEMATCH: one variable for the table here and the program's entry below; with two lives it leaves local-alloc, which takes $v0 first for the entry. */
+        *out++ = ((f32 *)at)[(u8)(s32)(*input++ * scale + 0.5f)];
+    } while (--count != 0);
+    out = work;
+    filter = out + 0x38;
+    func_0014F0B8(out, filter);
+    terms = out + 0xC;
+    func_0014F150(filter, first, terms);
+    func_001481C0(0x11004000, terms, 0xB0);
+    at = ((s32)D_000007B0 - (s32)D_00000000) >> 3;
+    start_vu0_program(at);
+    func_001482D0((void *)0x700037D0, 0x11004000, 0x100);
+    func_001482D0((void *)0x700038E0, 0x11004400, 0x100);
+    func_00147098((f32 *)0x700037D0, (f32 *)0x700038E0, 0x40);
+    func_00147E48((f32 *)0x700037D0, out, first);
+    func_0014F278((f32 *)0x700037D0, offset, start, out, rate);
+    func_001481C0((s32)real, (void *)0x700037D0, 0x104);
+    func_001481C0((s32)imaginary, (void *)0x700038E0, 0x104);
+}

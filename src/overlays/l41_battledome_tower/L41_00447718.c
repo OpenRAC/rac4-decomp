@@ -1,0 +1,292 @@
+/* cflags: @divpad -mvu0-use-vf0-vf3 */
+#include "common.h"
+#include "vu0.h"
+#include "vu0_axis.h"
+
+typedef struct Moby Moby;
+typedef struct {
+    u8 pad0[0x10];
+    s32 f10;
+} Class;
+typedef struct {
+    s32 id;
+    u8 pad004[0x2E8];
+    Moby *near;
+    u8 pad2F0[0x31F0 - 0x2F0];
+} Player;
+typedef struct {
+    s32 kind;
+    Player *hero;
+    s32 color;
+    s32 faded;
+    s32 item;
+    s32 f14;
+    Moby *spawned;
+    Moby *second;
+    f32 alpha;
+    f32 angle;
+    u8 f28[4];
+    s16 asked;
+    s16 team;
+    u8 joint;
+    u8 on;
+    u8 pad32[0xE];
+    vu0_q turn;
+    vu0_q size;
+    u8 pad60[0x14];
+    u8 owner;
+    u8 f75;
+    s16 life;
+    s32 delay;
+    s32 taken;
+    s32 f80;
+    f32 grow;
+    s32 f88;
+    s32 stamp;
+} Vars;
+struct Moby {
+    vu0_q sphere;
+    vu0_q position;
+    u8 state;
+    u8 pad21[3];
+    Class *cls;
+    u8 pad28[8];
+    u8 radius;
+    u8 visible;
+    u8 pad32[2];
+    u16 flags;
+    u16 modes;
+    u8 pad38[0x2C];
+    u8 f64;
+    u8 f65;
+    u8 pad66[4];
+    u16 age;
+    u8 pad6C[8];
+    u16 icon;
+    u8 pad76[0x98 - 0x76];
+    s32 collision;
+    u8 pad9C[0xAC - 0x9C];
+    Vars *vars;
+    u8 padB0[0xE];
+    u8 entered;
+};
+typedef struct {
+    u8 pad0[0x218];
+    s32 time;
+} Clock;
+typedef struct {
+    u8 pad0[0x2F];
+    u8 f2F;
+} Rules;
+typedef struct {
+    s32 color;
+    s32 faded;
+} Pair;
+
+extern Clock D_00172160;
+extern s32 *D_0021DDA4;
+extern Rules *D_0021DFF0;
+extern s32 D_002204B0;
+u16 D_00221968[4] = {0x20, 0x80, 0x10, 0x40};
+extern s32 D_00222518;
+extern Player D_00347AA0[];
+extern Pair D_003980C8[];
+
+extern s32 func_0047BDC0(vu0_q, f32, f32 *);
+extern s32 func_L00_0062A7B8(Moby *);
+extern f32 func_00473FE8(vu0_q, s32, s32, f32, f32);
+extern void func_0046C718(Moby *, s32, void *);
+extern void func_L41_004485D0(Moby *);
+extern void func_L01_006B3D48(Moby *, s32, s32);
+extern void func_00473A88(Moby *, s32, s32);
+extern void func_0046BDD0(Moby *);
+extern s32 func_00453508(s16 *);
+extern void func_L41_00448810(Moby *);
+extern s32 func_L41_00446500(Moby *, Player *);
+extern s32 func_L41_00446BC8(Moby *);
+extern void func_L41_00446BF0(Moby *, s32, s32);
+extern void func_004493E8(void *, void (*)(void *), void *);
+extern void func_L41_00447E90(void *);
+extern f32 func_004757A0(f32 *, f32, f32);
+extern s32 func_00453C68(s32, s32, f32);
+extern void func_L01_005A0228(Moby *, void *, s32, s32, f32);
+extern void func_0046C7D0(Moby *, void *);
+extern f32 func_00453B10(f32, f32);
+
+static inline s32 enter_state(Moby *moby)
+{
+    s32 first = (moby->entered ^ 1) & 1;
+
+    if (first != 0) {
+        moby->entered |= 1;
+        return 1;
+    }
+    return 0;
+}
+
+static inline void settle(Moby *moby)
+{
+    s32 solid = moby->collision != 0;
+    f32 z;
+
+    moby->collision = 0;
+    z = func_00473FE8(moby->position, 0, 0, 1.0f, 32.0f);
+    moby->position = vu0_set_z(moby->position, vu0_float_x(z));
+    if (solid) {
+        moby->collision = moby->cls->f10;
+    }
+}
+
+static inline s32 now(const Clock *clock)
+{
+    return clock->time;
+}
+
+static inline void next_item(Moby *moby, Vars *vars)
+{
+    s32 item = now(&D_00172160) / 2000 % 4;
+
+    moby->icon = D_00221968[item];
+    vars->item = item;
+}
+
+/* A pickup on its pad: waits for a hero to take it, comes back after its delay, and shows its icon in the owner's colour. */
+void func_L41_00447718(Moby *moby)
+{
+    Vars *vars = moby->vars;
+    s32 host;
+    s32 i;
+    Player *player;
+
+    if (moby->age < 0x7FFD) moby->age++;
+    if (func_0047BDC0(vu0_set_w(moby->position, vu0_w_const(0x4000)), moby->radius, 0) == -1) {
+        vars->asked = 0;
+    }
+    host = func_L00_0062A7B8(moby);
+    switch (moby->state) {
+    case 0:
+        if (D_0021DFF0->f2F == 0) {
+            func_0046BDD0(moby);
+            return;
+        }
+        vars->hero = 0;
+        vars->owner = 10;
+        vars->color = D_003980C8[10].color;
+        vars->faded = D_003980C8[10].faded;
+        moby->modes = (moby->modes & 0xD7FF) | 0xD000;
+        if (vars->delay == 0) vars->delay = 30;
+        switch (vars->kind) {
+        case 1:
+            vars->delay = 60;
+            break;
+        case 2:
+            vars->delay = 60;
+            break;
+        }
+        vars->delay *= 1000;
+        vars->taken = 0;
+        vars->stamp = D_002204B0;
+        vars->asked = 0;
+        vars->f88 = 0;
+        moby->f64 = 0;
+        moby->f65 = 10;
+        settle(moby);
+        if (vars->on == 0) func_0046C718(moby, 0, &vars->joint);
+        if (vars->spawned == 0) func_L41_004485D0(moby);
+        func_L01_006B3D48(moby, -1, 1);
+        func_00473A88(moby, 1, -1);
+        break;
+    case 1:
+        if (vars->kind == 3 && vars->item == 0) {
+            func_0046BDD0(moby);
+            return;
+        }
+        if (vars->spawned != 0) func_00453508(&vars->life);
+        func_L41_00448810(moby);
+        if (vars->hero != 0) {
+            if (vars->hero->near != moby) vars->hero = 0;
+        } else {
+            s32 elapsed = now(&D_00172160) - vars->taken;
+            if ((vars->delay < elapsed || vars->taken == 0) && vars->spawned == 0) func_L41_004485D0(moby);
+            for (i = 0, player = D_00347AA0; i < *D_0021DDA4; i++, player = &D_00347AA0[i]) {
+                if (host != 0 && func_L41_00446500(moby, player) && (vars->delay < elapsed || vars->taken == 0)) {
+                    if (vars->asked == 0) {
+                        if (!func_L41_00446BC8(moby)) {
+                            if (vars->kind == 5) next_item(moby, vars);
+                            func_L41_00446BF0(moby, player->id, vars->item);
+                        }
+                        break;
+                    }
+                } else {
+                    vars->asked = 0;
+                }
+            }
+        }
+        break;
+    case 2:
+        if (enter_state(moby)) vars->alpha = 0.0f;
+        if (vars->alpha < 0.85f) {
+            func_004493E8(&D_00222518, func_L41_00447E90, moby);
+            func_004757A0(&vars->alpha, 0.85f, 0.030000001f);
+        } else {
+            func_00473A88(moby, 1, -1);
+        }
+        break;
+    }
+    switch (vars->kind) {
+    case 1:
+        moby->icon = 8;
+        break;
+    case 2:
+        moby->icon = 4;
+        break;
+    case 3:
+    case 4:
+        moby->icon = 0;
+        break;
+    case 5: {
+        s32 elapsed = now(&D_00172160) - vars->taken;
+        if (vars->taken == 0 || vars->delay < elapsed) next_item(moby, vars);
+        break;
+    }
+    }
+    if (moby->visible) {
+        f32 fade = 1.0f;
+        s32 elapsed = now(&D_00172160) - vars->taken;
+        s32 color;
+
+        if (vars->taken != 0) {
+            if (vars->delay < elapsed) {
+                fade = elapsed - vars->delay;
+                if (fade > 1000.0f) fade = 1000.0f;
+                fade /= 1000.0f;
+            } else {
+                f32 past = elapsed;
+
+                if (past > 1000.0f) past = 1000.0f;
+                fade -= past / 1000.0f;
+            }
+        }
+        color = func_00453C68(vars->faded, vars->color, fade);
+        func_L01_005A0228(moby, vars->f28, color, vars->faded, 0.104719765f);
+        if (moby->icon != 0) {
+            if (vars->on == 0) func_0046C718(moby, 0, &vars->joint);
+            if (host != 0 && (vars->kind == 1 || vars->kind == 2 || vars->kind == 5 || vars->spawned != 0)) {
+                f32 size = 0.0f;
+                s32 elapsed = now(&D_00172160) - vars->taken;
+                if (vars->taken == 0 || vars->delay < elapsed) size = 1.0f;
+                vars->size = vu0_set_x(vars->size, vu0_float_x(size));
+            } else {
+                vars->size = vu0_set_x(vars->size, vu0_const_x(0));
+            }
+            vars->turn = vu0_axis_quat_of(2, vars->angle);
+            moby->flags &= ~0x40;
+        } else if (vars->on != 0) {
+            func_0046C7D0(moby, &vars->joint);
+        }
+    } else {
+        if (vars->on != 0) func_0046C7D0(moby, &vars->joint);
+        moby->flags |= 0x40;
+    }
+    vars->angle = func_00453B10(vars->angle, -0.058177646f);
+}

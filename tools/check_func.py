@@ -2,12 +2,12 @@
 """check_func.py: try C for one function against a disc's bytes; the work left, with its assembly.
 
     python3 tools/check_func.py [--version us|pal] NAME candidate.c [more.c ...] [--diff]
-    python3 tools/check_func.py [--version us|pal] --todo [core.text|net.text|.text|frontbin|shared|level_NN] [--min N] [--max N]
+    python3 tools/check_func.py [--version us|pal] --todo [core.text|net.text|.text|frontbin|loader|shared|level_NN] [--min N] [--max N]
     python3 tools/check_func.py [--version us|pal] --where NAME
 
 The version is `us` (SCUS_974.65, the primary target) unless `--version pal` (SCES_532.85) is
 given. NAME is a catalogue name of that disc: func_XXXXXXXX (the main image: core.text, net.text,
-the resident menu .text, config/<version>/inventory.tsv), func_FB_XXXXXXXX (frontbin's own
+the resident menu .text, config/<version>/inventory.tsv; the loader: 0x800000 to 0x804FD8), func_FB_XXXXXXXX (frontbin's own
 .text) or func_LNN_XXXXXXXX (level code, config/<version>/functions.tsv: its address in the
 lowest-numbered level that has it). On the US disc these are the names src/ already uses. On
 PAL, new C goes in src/pal/ under the PAL name; there the US name of a function of src/ or
@@ -50,11 +50,10 @@ def places():
     out = {}
     for prog, rows in inv.read_inventory().items():
         for sec, a, n, kind in rows:
-            name = ("func_FB_%08X" if prog == "frontbin" else "func_%08X") % a
+            name = inv.function_name(prog, a)
             if name in pairs:
                 continue
-            k = {"core.text": "core.text", "net.text": "net.text", ".text": ".text"}[sec] if prog == "main" else "frontbin"
-            out[name] = (prog, sec, a, n, k)
+            out[name] = (prog, sec, a, n, sec if prog == "main" else prog)
     for name, kind, size, fp, rem, pl in lc.read_catalogue():
         if kind in ("shared", "level"):
             lv, a = pl[0]
@@ -91,7 +90,7 @@ def catalogue_name(name, place):
 
 def disc_bytes(place):
     prog, sec, a, n = place
-    path = levels.program_path(prog) if prog in ("main", "frontbin") else levels.elf_path(int(prog[6:]))
+    path = levels.program_path(prog) if prog in ("main", "frontbin", "loader") else levels.elf_path(int(prog[6:]))
     if not os.path.exists(path):
         sys.exit("%s not found: python3 tools/levels.py dump" % os.path.relpath(path, ROOT))
     base, data = levels.sections_of(path)[sec]

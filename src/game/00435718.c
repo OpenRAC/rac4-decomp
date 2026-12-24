@@ -1,0 +1,62 @@
+/* cflags: -G16 -mno-split-addresses @divpad -mvu0-use-vf0-vf5 */
+
+
+
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q position;
+    u8 pad20[0xB0];
+    vu0_q up;
+    vu0_q axis;
+} Obj;
+
+extern vu0_q *D_00221270[];
+extern u32 *D_00221274[];
+extern f32 *D_00221278[];
+
+/* A vector with length one. */
+static __inline__ vu0_q unit(vu0_q v) {
+    vu0_q r;
+    vu0_q *p = &r;
+
+    r = v;
+    vu0_normalize(p);
+    return r;
+}
+
+/* Builds the two vertices of each row of a strip around the object, with their colours and texture coordinates. The loop over the rows is a
+   goto inside do { } while (0): as a plain for loop the compiler moves its constants out of it, which the disc does not. */
+s32 func_00435718(Obj *obj, f32 *radii, s32 color, f32 u, f32 spacing, f32 width, f32 uScale) {
+    vu0_q up, across, step;
+    s32 row;
+    s32 side;
+    s32 rows;
+    f32 half;
+
+    across = unit(obj->axis);
+    step = vu0_scale_xyz(across, vu0_float_x(width));
+    up = obj->up;
+    rows = 2;
+    half = 0.5f;
+    row = 0;
+next:
+    do {
+        vu0_q base = vu0_add_xyz(vu0_add_xyz(obj->position, step), vu0_scale_xyz(across, vu0_float_x(row * spacing * half)));
+        f32 halfWidth = radii[row] / radii[0] * half;
+
+        for (side = 0; side < 2; side++) {
+            f32 sign = (side & 1) ? 1.0f : -1.0f;
+
+            D_00221270[0][row * 2 + side] = vu0_add_xyz(base, vu0_scale_xyz(vu0_scale_xyz(up, vu0_load_x(radii[row])), vu0_float_x(sign)));
+            D_00221278[0][row * 4 + side * 2] = (halfWidth * sign + 0.5f + u) * uScale;
+            D_00221278[0][row * 4 + side * 2 + 1] = row;
+            D_00221274[0][row * 2 + side] = color;
+        }
+        row++;
+        if (row < rows) goto next;
+    } while (0);
+    return rows * 2;
+}

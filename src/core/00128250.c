@@ -1,0 +1,57 @@
+/* cflags: @ee29 @eeas -O2 -G0 */
+#include "common.h"
+
+extern u8 D_001A5CC0[];
+typedef struct {
+    volatile s32 channelId; /* volatile: the console's DECI2 interrupt handler */
+    volatile s32 sendRemaining; /* volatile: the console's DECI2 interrupt handler */
+    volatile s32 received; /* volatile: the console's DECI2 interrupt handler */
+    volatile s32 busy; /* volatile: the console's DECI2 interrupt handler */
+    s32 output;
+    s32 input;
+    void *ring;
+} ConsoleChannel;
+typedef struct {
+    u16 length;
+    u16 reserved;
+    u16 protocol;
+    u8 source;
+    u8 destination;
+    u32 options;
+} Deci2PacketHeader;
+extern ConsoleChannel D_001A5C90;
+extern u8 D_001A5E00[];
+
+/* console_open: Open DECI2 protocol 0x210, initialize both packet buffers and create the
+ * input ring. Return one on success or zero if the open fails. */
+s32 func_00128250(void)
+{
+    extern void func_00126E20(s32);
+    extern s32 func_00127C70(u16, s32, s32);
+    extern void func_00127E70();
+    extern void *func_00127DC8(s32);
+    ConsoleChannel *state = &D_001A5C90;
+    Deci2PacketHeader *output;
+    Deci2PacketHeader *input;
+
+    func_00126E20(0);
+    state->channelId = func_00127C70(0x210, (s32)state, (s32)func_00127E70);
+    if (state->channelId < 0) {
+        return 0;
+    }
+    state->busy = 0;
+    state->sendRemaining = 0;
+    state->received = 0;
+    input = (Deci2PacketHeader *)((u32)D_001A5E00 | 0x20000000);
+    output = (Deci2PacketHeader *)((u32)D_001A5CC0 | 0x20000000);
+    state->input = (s32)input;
+    state->output = (s32)output;
+    output->protocol = 0x210;
+    /* Route terminal output from E (EE) to H (host). */
+    output->source = 0x45;
+    output->destination = 0x48;
+    output->reserved = 0;
+    output->options = 0;
+    state->ring = func_00127DC8(0x100);
+    return 1;
+}

@@ -1,0 +1,74 @@
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    s32 base;
+    u8 pad4[0x4];
+    u8 f8;
+    u8 pad9[0x2];
+    u8 fB;
+    u8 padC[0x14];
+    f32 height;
+    u8 pad24[0x4];
+    s8 f28;
+} Vars;
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q position;
+    u8 state;
+    u8 pad21[0xF];
+    u8 f30;
+    u8 f31;
+    s16 f32;
+    u8 pad34[0x78];
+    Vars *vars;
+} Moby;
+
+Moby *D_002227C8 = 0;
+extern s32 D_0021DE10;
+extern s32 D_0021E824;
+extern s32 D_0021E828;
+extern s16 D_003BAB60[];
+extern u32 D_00171C08[];
+extern u8 D_001F8DF4[];
+extern void func_00473A88(void *object, u8 state, s32 type);
+
+/* Whether an item has been taken. */
+static __inline__ s32 is_taken(u32 id) {
+    return (D_00171C08[id >> 5] & (1 << (id & 0x1F))) != 0;
+}
+
+/* The number of the first item of the level that is running. */
+static __inline__ s16 first_item(void) {
+    return D_003BAB60[D_0021E824 == 0 && D_0021E828 == 1 ? D_0021DE10 - 20 : D_0021DE10];
+}
+
+/* Whether bit 2 of the flags is set. */
+static __inline__ s32 is_flag_set(s32 flags) {
+    return (flags >> 2) & 1;
+}
+
+/* First update of the moby: records it, then picks state 1 or 4 from whether its item is already taken.
+ * Returns 1 while in the first state. */
+s32 func_L01_00516CE8(Moby *moby) {
+    Vars *vars;
+
+    if (moby->state != 0) {
+        return 0;
+    }
+    vars = moby->vars;
+    D_002227C8 = moby;
+    moby->f30 = 0xFF;
+    moby->f32 = 0x3E8;
+    moby->f31 = 1;
+    vars->height = vu0_lane_z(moby->position);
+    vars->f28 = -1;
+    if (vars->f8 && (!vars->fB || is_taken(first_item() + vars->base)
+        || ((D_0021DE10 == 1 || D_0021DE10 == 0x15) && is_flag_set(D_001F8DF4[0])))) {
+        func_00473A88(moby, 1, -1);
+    } else {
+        func_00473A88(moby, 4, -1);
+    }
+    return 1;
+}

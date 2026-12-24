@@ -1,0 +1,28 @@
+/* cflags: -mvu0-use-vf0-vf2 */
+#include "common.h"
+#include "vu0.h"
+#include "vu0_fixed.h"
+
+typedef struct {
+    u8 pad00[0x10];
+    vu0_q start;
+    vu0_q speed;
+    u8 pad30[0x20];
+    vu0_q end;
+    vu0_q direction;
+} Shot;
+
+extern s32 func_00472560(s32);
+extern s32 func_004932F0(vu0_q *, f32, s32, f32, u32, s32, s32, vu0_q, f32, s32);
+s32 D_00221FB8 = 0xff2040ff;
+
+/* Starts a shot between two points, with a flash at both ends. */
+void func_L01_004C8460(void *unused, Shot *shot, vu0_q start, vu0_q end, vu0_q direction, f32 speed, f32 size) {
+    vu0_q none = vu0_zero_held();
+
+    shot->start = start;
+    shot->end = end;
+    func_004932F0(&start, size, 2, size, D_00221FB8, 0, func_00472560(5), none, 0.0f, 0);
+    func_004932F0(&end, size, 2, size, D_00221FB8, 0, func_00472560(5), none, 0.0f, 0);
+    shot->direction = shot->speed = vu0_scale_xyz(direction, vu0_float_x(speed));
+}

@@ -33,7 +33,8 @@ class CallbackCopiesTests(unittest.TestCase):
             self.assertEqual(len(entries), 2)
 
     def test_preserve_independent_entry_and_control_flow(self):
-        for entries in (self.split((0x1000, 0x1010, 0x1018)), self.split(called=True),
+        # (the pointer is no evidence here: the inventory cuts a restore off before this step)
+        for entries in (self.split(called=True),
                         self.split(prefix=(0x10800001, 0)), self.split(proven={0x1010: 0x1024})):
             self.assertEqual(entries[-1], (0x1010, 20, "function"))
 
@@ -128,3 +129,28 @@ class FramedCopiesTests(unittest.TestCase):
                         self.split(pointers=[0x100C]), self.split(extra=[0x100C]),
                         self.split(matched=False)):
             self.assertEqual(len(entries), 2)
+
+
+class CopiesTests(unittest.TestCase):
+    def test_without_a_catalogue_the_copies_pair_by_address(self):
+        self.assertEqual(catalogue.copies_of([(0, 8), (0, 16), (1, 40), (1, 24)], []),
+                         [(None, [(0, 8), (1, 24)]), (None, [(0, 16), (1, 40)])])
+
+    def test_functions_on_disk_keep_their_places_beside_a_new_cut(self):
+        before = [("func_L00_00000010", [(0, 16), (1, 24)]), ("func_L00_00000020", [(0, 32), (1, 40)])]
+        self.assertEqual(catalogue.copies_of([(0, 8), (0, 16), (0, 32), (1, 24), (1, 40)], before),
+                         [*before, (None, [(0, 8)])])
+
+    def test_the_only_function_takes_the_copy_of_another_level(self):
+        self.assertEqual(catalogue.copies_of([(0, 8), (1, 24), (2, 32)], [("func_L01_00000018", [(1, 24), (2, 32)])]),
+                         [("func_L01_00000018", [(0, 8), (1, 24), (2, 32)])])
+
+    def test_a_function_whose_place_was_recut_loses_it(self):
+        self.assertEqual(catalogue.copies_of([(1, 24)], [("func_L00_00000008", [(0, 8), (1, 24)]), ("func_L00_00000010", [(0, 16)])]),
+                         [("func_L00_00000008", [(1, 24)])])
+
+    def test_a_name_stands_while_its_address_has_the_code(self):
+        self.assertTrue(catalogue.still_named("func_L01_00000018", [(0, 8), (1, 24)], (), ()))
+        self.assertFalse(catalogue.still_named("func_L00_00000008", [(1, 24)], (), ()))
+        self.assertTrue(catalogue.still_named("func_00000040", [(1, 24)], [0x40], ()))
+        self.assertFalse(catalogue.still_named("func_FB_00000040", [(1, 24)], [0x40], ()))
