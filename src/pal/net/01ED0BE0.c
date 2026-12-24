@@ -52,7 +52,7 @@ extern void *func_0011A518(void *, s32, u32);
 extern s32 func_01E9FFD8(Bitmap *, s32);
 extern s32 func_01EA0EB8(s8, u8 *, u8 *, void *);
 
-/* Returns a channel's row of player ids. func_01ED1818 only matches when this is compiled in the same file. */
+/* Returns a channel's row of player ids. func_01ED1818__pal only matches when this is compiled in the same file. */
 u16 *func_01ED0BE0__pal(void *session, u32 index)
 {
     NetRoom *room = func_01ED2458(session);
@@ -66,7 +66,7 @@ u16 *func_01ED0BE0__pal(void *session, u32 index)
     return room->keys + index * room->stride;
 }
 
-s32 func_01ED1818(Sess *s, s32 unused1, s32 unused2, Packet *p) {
+s32 func_01ED1818__pal(Sess *s, s32 unused1, s32 unused2, Packet *p) {
     u8 flag[2];
     Request request;
     Iov iov;

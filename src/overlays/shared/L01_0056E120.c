@@ -1,0 +1,21 @@
+/* cflags: -mvu0-use-vf0-vf3 */
+#include "common.h"
+#include "vu0.h"
+
+extern f32 func_004725D8(f32, f32);
+
+/* A random point of the cube of side 2 around a matrix' place, in its axes; 0 without a matrix. */
+void func_L01_0056E120(const vu0_q *m, vu0_q *out) {
+    f32 x = func_004725D8(-1.0f, 1.0f);
+    f32 y = func_004725D8(-1.0f, 1.0f);
+    f32 z = func_004725D8(-1.0f, 1.0f);
+    vu0_q xy = vu0_quad_floats(x, y);
+    vu0_q zw = vu0_quad_floats(z, 1.0f);
+    vu0_q point = vu0_join(xy, zw);
+
+    if (m == 0) {
+        *out = 0;
+    } else {
+        *out = vu0_add_xyz(vu0_turn(point, m), m[3]);
+    }
+}

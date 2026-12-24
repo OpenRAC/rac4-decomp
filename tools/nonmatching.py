@@ -57,7 +57,7 @@ def readme() -> None:
         ]
     rows = []
     for name, path in staged().items():
-        size = layout.catalogue().get(name, {}).get("size", 0)
+        size = (layout.catalogue().get(name) or layout.us_only().get(name, {})).get("size", 0)
         what = note(path)
         rows.append((miss(what) if miss(what) is not None else 2.0, name, path, size, what))
     out = ["# Near misses", "",

@@ -1,3 +1,4 @@
+/* Not matching yet: BYTES 155/852 (tools/try_func.py func_004F9770 --diff). Not part of the build. */
 /* BYTES 155/852 (55 words differ). The command payload is reconstructed; packet stores and coordinate arguments still schedule differently. */
 /* cflags: -fno-opt-stack */
 /* venv/Scripts/python.exe -B tools/check_func.py --version us func_004F9770 nonmatching/game/func_004F9770.c --diff */

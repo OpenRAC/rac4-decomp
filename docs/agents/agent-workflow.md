@@ -129,8 +129,8 @@ python3 tools/claims.py unlock gpt    # right after
 They are in queue.md, so the one-line prompt is enough:
 
 - plain C: no register pins, inline assembly (except the `include/vu0.h`
-  helpers, by name), barriers, `volatile`, `#define` aliases or hardcoded
-  addresses;
+  helpers, by name), barriers, `#define` aliases, and no `volatile` or
+  hardcoded address except `*(volatile u32 *)` of a hardware register;
 - write only in `build/try/<func>/`, never delete, never commit, no
   sub-agents, no web;
 - compile only through try_func;

@@ -58,8 +58,15 @@ assembler (`@eeas`, see that page), as retail's was. So:
 - matched C is plain C: no `volatile`, no inline assembly for ordinary EE
   instructions, no register pins, no barriers, no `#define` that renames a
   global or an address, and no hardcoded addresses (a number cast to a
-  pointer, hardware registers included). A function that only matches with
-  one of them stays in `nonmatching/` ([`docs/agents/levers.md`](docs/agents/levers.md)).
+  pointer). A function that only matches with one of them stays in
+  `nonmatching/` ([`docs/agents/levers.md`](docs/agents/levers.md)).
+  One exception, as in rac3-decomp: the EE's hardware registers
+  (`0x1000xxxx`) and the scratchpad (`0x70000000` to `0x70003FFF`) are read
+  and written at their literal address, `*(volatile u32 *)0x1000F520`.
+  Retail builds these addresses as constants (`lui`, `ori`), which a named
+  `extern` cannot give, and `volatile` describes that memory. The scratchpad
+  is ordinary memory, so a plain pointer to it is right too,
+  `(u16 *)0x70003000`;
   Inline assembly is allowed in four cases only, following rac3-decomp:
   - **the vector-library helpers in [`include/vu0.h`](include/vu0.h)**
     (`qzero`, `qzero_f4`, `vec_x`, `vec_y`, `vec_z`, `pextlw_asm`,

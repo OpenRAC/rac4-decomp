@@ -8,7 +8,7 @@ extern PalMenuWordTransform D_L00_004A9AA0[];
 extern u32 func_L00_00565650(s32);
 extern s32 func_L00_00565110(s32, s32, s32 *);
 
-s32 func_L00_0055D050(s32 cursor, s32 end, s32 base, s32 selection, s32 skipCount, s32 *skipOffsets)
+s32 func_L00_0055D050__pal(s32 cursor, s32 end, s32 base, s32 selection, s32 skipCount, s32 *skipOffsets)
 {
     u32 operations = func_L00_00565650(selection);
     s32 count = operations >> 28;

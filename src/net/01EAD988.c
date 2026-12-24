@@ -1,0 +1,40 @@
+#include "common.h"
+#include "asm_func.h"
+
+/* Add the second 512-byte number to the first. Hand-written: it is a leaf and still saves its
+ * argument registers $a0-$a2 with sq and restores them, which none of the 13,400 matched C
+ * functions does; it copies registers with or rd, rs, $zero, where the compiler always writes
+ * daddu. */
+ASM_FUNC(func_01EAD988,
+    "    addiu $29, $29, -0x60\n"
+    "    sq $4, 0x0($29)\n"
+    "    sq $5, 0x10($29)\n"
+    "    sq $6, 0x20($29)\n"
+    "    sq $20, 0x30($29)\n"
+    "    sq $21, 0x40($29)\n"
+    "    sq $22, 0x50($29)\n"
+    "    addiu $20, $0, 0x80\n"
+    "    or $21, $4, $0\n"
+    "    or $22, $5, $0\n"
+    "    or $4, $0, $0\n"
+    ".Lead988_next_word:\n"
+    "    lwu $5, 0x0($21)\n"
+    "    lwu $6, 0x0($22)\n"
+    "    addiu $20, $20, -0x1\n"
+    "    daddu $4, $4, $5\n"
+    "    addiu $21, $21, 0x4\n"
+    "    daddu $4, $4, $6\n"
+    "    addiu $22, $22, 0x4\n"
+    "    sw $4, -0x4($21)\n"
+    "    dsrl32 $4, $4, 0\n"
+    "    bne $20, $0, .Lead988_next_word\n"
+    "    nop\n"
+    "    lq $22, 0x50($29)\n"
+    "    lq $21, 0x40($29)\n"
+    "    lq $20, 0x30($29)\n"
+    "    lq $6, 0x20($29)\n"
+    "    lq $5, 0x10($29)\n"
+    "    lq $4, 0x0($29)\n"
+    "    jr $31\n"
+    "    addiu $29, $29, 0x60\n"
+);

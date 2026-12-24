@@ -1,71 +1,63 @@
-/* Not matching yet: SIZE ours 596 / disc 652. Chunk scan and status accounting keep fewer temporaries and schedule branches differently.
- * Check: venv/Scripts/python.exe -B tools/check_func.py --version us func_00468E58 nonmatching/game/func_00468E58.c --diff
- */
+/* Not matching yet: BYTES 108/652 (tools/try_func.py func_00468E58 --diff). Not part of the build. */
 #include "common.h"
 
-typedef struct { u8 *data; s32 size; s32 id; s32 status; } Entry;
-typedef struct { s32 id; s32 size; u8 data[0]; } Chunk;
+typedef struct { u8 *data; s32 size; s32 tag; s32 status; } Entry;
+typedef struct { u8 pad0[0x28]; s32 errors; u8 pad2C[0xD4 - 0x2C]; } Card;
+typedef struct { Card c[2]; u8 pad1A8[0x1B4 - 0x1A8]; s32 current; } CardState;
 
-extern u8 D_00171948[];
+extern CardState D_00171948;
 extern s32 D_0021F170;
-extern s32 func_00468C38(const s32 *);
-extern s32 func_00468B40(s32 *);
+extern s32 func_00468C38(u8 *);
+extern s32 func_00468B40(Entry *);
 extern s32 func_0011A2DC(const void *, const void *, s32);
 extern void func_00453718(void *, const void *, s32);
 
-/* Compare the chunks against the selected state, then copy recognized chunks. */
-s32 func_00468E58(const s32 *packet, const u8 *end, s32 slot, Entry *entries)
+/* Copies each saved chunk back into its table entry and counts unknown, short or missing ones. */
+s32 func_00468E58(u8 *section, u8 *end, s32 index, Entry *table)
 {
-    const Chunk *chunk;
-    Entry *entry;
-    s32 differences = 0;
-    s32 size = 8;
+    s32 errors, total, i, n;
+    u8 *dest, *src;
 
-    if (!func_00468C38(packet)) {
-        return 1;
-    }
-    chunk = (const Chunk *)(packet + 2);
-    for (entry = entries; entry->data; ++entry) {
-        entry->status = 0;
-    }
-    while ((const u8 *)chunk < end && chunk->id != -1) {
-        for (entry = entries; entry->data && entry->id != chunk->id; ++entry) {
+    if (func_00468C38(section) == 0) return 1;
+    section += 8;
+    errors = 0;
+    total = 8;
+    for (i = 0; table[i].data != 0; i++) table[i].status = 0;
+    while (section < end && *(s32 *)section != -1) {
+        for (i = 0; table[i].data != 0; i++) {
+            if (table[i].tag == *(s32 *)section) break;
         }
-        if (entry->data) {
-            u8 *dst = entry->data + slot * entry->size;
-            s32 length;
-            if (entry->size == chunk->size) {
-                length = entry->size;
-                entry->status = 1;
-            } else if (chunk->size < entry->size) {
-                length = chunk->size;
-                entry->status = -1;
+        if (table[i].data != 0) {
+            dest = table[i].data + index * table[i].size;
+            if (((s32 *)section)[1] == table[i].size) {
+                table[i].status = 1;
+                n = table[i].size;
+            } else if (((s32 *)section)[1] < table[i].size) {
+                table[i].status = -1;
+                n = ((s32 *)section)[1];
             } else {
-                length = entry->size;
-                entry->status = -2;
+                table[i].status = -2;
+                n = table[i].size;
             }
-            if (func_0011A2DC(dst, chunk->data, length)) {
-                ++D_0021F170;
-            }
-            if (entry->id != 6000) {
-                func_00453718(dst, chunk->data, length);
+            src = section + 8;
+            if (func_0011A2DC(dest, src, n)) D_0021F170++;
+            if (table[i].tag != 0x1770) {
+                func_00453718(dest, src, n);
+                total += 8 + ((n + 3) & ~3);
             } else {
-                length = chunk->size;
+                total += 8 + ((((s32 *)section)[1] + 3) & ~3);
             }
-            size += 8 + ((length + 3) & ~3);
         } else {
-            ++differences;
+            errors++;
         }
-        chunk = (const Chunk *)(chunk->data + ((chunk->size + 3) & ~3));
+        section += 8 + ((((s32 *)section)[1] + 3) & ~3);
     }
-    if (size + 8 != func_00468B40((s32 *)entries)) {
-        ++differences;
+    total += 8;
+    if (total != func_00468B40(table)) errors++;
+    section += 8;
+    for (i = 0; table[i].data != 0 && table[i].tag != *(s32 *)section; i++) {
+        if (table[i].status <= 0) errors++;
     }
-    for (entry = entries; entry->data && entry->id != *(const s32 *)chunk->data; ++entry) {
-        if (entry->status <= 0) {
-            ++differences;
-        }
-    }
-    *(s32 *)(D_00171948 + 0x28 + *(s32 *)(D_00171948 + 0x1B4) * 0xD4) = differences;
-    return differences;
+    D_00171948.c[D_00171948.current].errors = errors;
+    return errors;
 }

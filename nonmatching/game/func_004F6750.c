@@ -1,5 +1,5 @@
-/* Not matching yet: BYTES 35/496 (tools/try_func.py func_004F6750 --diff). Not part of the build. */
-/* cflags: -mno-split-addresses */
+/* Not matching yet: BYTES 16/496 (tools/try_func.py func_004F6750 --diff). Not part of the build. */
+/* cflags: -mno-split-addresses -fno-opt-stack */
 #include "pal/command_buffer.h"
 extern char D_00003EB0[];
 extern char D_00003E90[];

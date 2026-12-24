@@ -7,7 +7,7 @@ typedef struct {
 } Command;
 
 /* Find the flagged command before reaching the end of the current block. */
-s32 func_0040DDA0(const Command *command)
+s32 func_0040DDA0__pal(const Command *command)
 {
     s32 depth = 0;
     do {

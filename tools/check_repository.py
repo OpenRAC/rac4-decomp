@@ -20,7 +20,8 @@ Errors, always:
   config/same_addresses.txt.
 
 Ratchets (config/ratchets.json): counts of what the rules forbid but older files still have. A
-count may go down, but never up. unlisted_us_places and unlisted_pal_places count the map's matches
+count may go down, but never up. An EE hardware register or the scratchpad at its literal address,
+`*(volatile u32 *)0x1000F520`, is allowed and not counted. unlisted_us_places and unlisted_pal_places count the map's matches
 that the function lists (inventory.tsv, functions.tsv) do not have with that size: the lists were not
 regenerated after a match moved a cut (docs/build/levels.md, "After matching new functions").
 
@@ -56,6 +57,10 @@ STEERING = {
     "register pin": re.compile(r"\bregister\b[^;{}]*?\b(?:__asm__|__asm|asm)\b"),
     "empty asm barrier": re.compile(r"\b(?:__asm__|__asm|asm)\b\s*(?:__volatile__|volatile)?\s*\(\s*\"\s*\""),
 }
+# The one use of a literal address and of `volatile` that matched C may have, as in rac3-decomp: an EE
+# hardware register or the scratchpad, `*(volatile u32 *)0x1000F520` (CONTRIBUTING.md, "Build fidelity").
+# The scratchpad is ordinary memory, so a plain pointer to it is as good: `(u16 *)0x70003000`.
+HARDWARE = re.compile(r"\(\s*(?:volatile\s+\w+(?:\s+\w+)?\s*\*\s*\)\s*0x1000[0-9A-Fa-f]{4}|(?:volatile\s+)?\w+(?:\s+\w+)?\s*\*\s*\)\s*0x7000[0-3][0-9A-Fa-f]{3})\b")
 COUNTED = {
     "volatile": re.compile(r"\bvolatile\b"),
     "address_aliases": re.compile(r"^[ \t]*#[ \t]*define[ \t]+(?:D|func)_(?:L\d\d_)?[0-9A-F]{6,8}", re.M),
@@ -215,8 +220,9 @@ def check(root):
             if ("DNAS_" in text or "dnas_" in text) and rel != DNAS_HEADER:
                 dnas[rel] = text
             errors += [f"{rel}: {name}" for name, rx in STEERING.items() if rx.search(code[rel])]
+            plain = HARDWARE.sub("(", code[rel])
             for name, rx in COUNTED.items():
-                counts[name] += len(rx.findall(code[rel]))
+                counts[name] += len(rx.findall(plain))
 
     blocks = {version: dnas_table(texts.get(table, "")) for version, table in DNAS_TABLES.items()}
     for rel, text in dnas.items():

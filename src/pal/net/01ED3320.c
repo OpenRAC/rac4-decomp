@@ -20,7 +20,7 @@ typedef struct {
 extern void *func_0011A370(void *to, const void *from, u32 count);
 extern void *func_0011A41C(void *to, const void *from, u32 count);
 
-s32 func_01ED3320(BufferedTransfer *transfer, const u8 *src, s32 inputCount, u8 *dst, s32 capacity) {
+s32 func_01ED3320__pal(BufferedTransfer *transfer, const u8 *src, s32 inputCount, u8 *dst, s32 capacity) {
     s32 produced = 0;
     s32 count;
     if (transfer->inputBlockSize == 0) {

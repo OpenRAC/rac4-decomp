@@ -1,0 +1,169 @@
+/* Not matching yet: SIZE ours 2720 / disc 2724 (tools/try_func.py func_L01_00421B00 --diff). Not part of the build. */
+/* cflags: @divpad -mvu0-use-vf0-vf2 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad0[0x28];
+    f32 scale;
+    s32 timer;
+} Vars421B00;
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q position;
+    u8 pad20[0x8C];
+    Vars421B00 *vars;
+} Moby421B00;
+
+typedef struct {
+    f32 x, y, z, w;
+} __attribute__((aligned(16))) Vec421B00;
+
+typedef struct {
+    f32 angle;
+} Spin;
+s32 D_L01_0022113C = 0;
+s32 D_L01_00221140 = 0;
+f32 D_L01_00221144 = 0.0f;
+f32 D_L01_00221148 = 0.0f;
+f32 D_L01_0022114C = 0.0f;
+f32 D_L01_00221150 = 0.0f;
+f32 D_L01_00221154 = 0.0f;
+Spin D_L01_00221158 = { 0.0f };
+
+extern f32 D_00223B48;
+typedef struct {
+    f32 angle;
+} Ring;
+extern Ring D_00223B50;
+extern Ring D_00223B54;
+extern Ring D_00223B58;
+extern Ring D_00223B5C;
+extern Ring D_00223B60;
+extern Ring D_00223B64;
+extern Ring D_00223B68;
+extern Ring D_00223B6C;
+extern Ring D_00223B70;
+extern Ring D_00223B74;
+extern Ring D_00223B78;
+extern Ring D_00223B7C;
+extern s32 D_00222B28;
+extern u8 *D_0021E808;
+
+extern f32 func_004725D8(f32 low, f32 high);
+extern f32 func_00453B10(f32 angle, f32 step);
+extern f32 func_004539F0(f32 x, f32 y);
+extern void func_00452E98(const f32 *position, s32 texture, u32 color, s32 style,
+                          f32 size, f32 depth, f32 rotation);
+extern void func_00450220(void *, const f32 *, s32, s32, u32,
+                          f32, f32, f32, f32, f32, f32, s32);
+extern void func_L01_00421360(const f32 *, s32, f32, f32, f32, f32);
+extern void func_L01_004218E8(void *, vu0_q *, f32, f32, f32, f32, s32, s32, f32, f32);
+
+static __inline__ f32 length_xy(vu0_q v) {
+    vu0_q saved[2];
+
+    saved[1] = vu0_sqrt_slot_x(vu0_sum_xy(vu0_square(v)), &saved[0]);
+    return vu0_read_x(saved[1]);
+}
+
+static __inline__ void lanes(vu0_q q, f32 *s, f32 *c) {
+    f32 sc[2];
+
+    sc[0] = vec_x(q);
+    sc[1] = vec_x(__builtin_prot3w(q));
+    *s = sc[0];
+    *c = sc[1];
+}
+
+static __inline__ void angles_to_matrix(vu0_q *m, const Vec421B00 *rot) {
+    f32 ax = rot->x, ay = rot->y, az = rot->z;
+    f32 sc[2];
+    f32 sx, cx, sy, cy, sz, cz;
+    vu0_q qx, qy, qz;
+    s32 vf15;
+
+    qx = vu0_call_c60(ax, vf15);
+    qy = vu0_call_c60(ay, vf15);
+    qz = vu0_call_c60(az, vf15);
+    lanes(qx, &sx, &cx);
+    lanes(qy, &sy, &cy);
+    lanes(qz, &sz, &cz);
+    m[0] = vu0_join(vu0_quad_floats(cy * cz, cy * sz), vu0_z_and_zero(-sy));
+    m[1] = vu0_join(vu0_quad_floats(cz * (sx * sy) - cx * sz, cx * cz + sx * sy * sz), vu0_z_and_zero(cy * sx));
+    m[2] = vu0_join(vu0_quad_floats(cx * sy * cz + sx * sz, -cz * sx + cx * sy * sz), vu0_z_and_zero(cx * cy));
+    vu0_store_axis(&m[3]);
+}
+
+/* Draws the blast: eight flare sprites, three masked discs, two lens quads and twelve rings. */
+void func_L01_00421B00(Moby421B00 *moby) {
+    vu0_q matrix[4];
+    Vec421B00 rotation;
+    Vars421B00 *vars = moby->vars;
+    const f32 *position = (const f32 *)&moby->position;
+    u32 color;
+    u32 color2;
+
+    D_L01_00221144 = func_00453B10(D_L01_00221144, func_004725D8(-1.0f, -2.0f) * 0.017453292f);
+    D_L01_00221150 = func_00453B10(D_L01_00221150, func_004725D8(-2.0f, -4.0f) * 0.017453292f);
+    D_L01_00221148 = func_00453B10(D_L01_00221148, func_004725D8(-1.0f, -3.0f) * 0.017453292f);
+    D_L01_00221154 = func_00453B10(D_L01_00221154, func_004725D8(-3.0f, -5.0f) * 0.017453292f);
+    D_L01_0022114C = func_00453B10(D_L01_0022114C, func_004725D8(-1.0f, -3.0f) * 0.017453292f);
+    D_L01_00221158.angle = func_00453B10(D_L01_00221158.angle, func_004725D8(-1.0f, -4.0f) * 0.017453292f);
+
+    func_00452E98(position, 0x49, 0x7F400505, 0, vars->scale * 1.2f, 0.01f, D_L01_00221154);
+    func_00452E98(position, 0x49, 0x7F200505, 0, vars->scale * 1.1f, 0.01f, -D_L01_00221158.angle);
+    func_00452E98(position, 0x49, 0x7F400505, 0, vars->scale * 0.9f, 0.01f, D_L01_00221150);
+    func_00452E98(position, 0x49, 0x7F200505, 0, vars->scale, 0.01f, -D_L01_00221150);
+    func_00452E98(position, 0x4A, 0x7F400505, 0, vars->scale * 1.2f, 0.01f, -D_L01_00221154);
+    func_00452E98(position, 0x4A, 0x7F200505, 0, vars->scale * 1.1f, 0.01f, D_L01_00221158.angle);
+    func_00452E98(position, 0x4A, 0x7F400505, 0, vars->scale * 0.9f, 0.01f, -D_L01_00221150);
+    func_00452E98(position, 0x4A, 0x7F200505, 0, vars->scale, 0.01f, D_L01_00221150);
+    func_00450220(&D_00222B28, position, 0x47, 0x48, 0x353200FF, vars->scale * 1.4f, 1.0f, 1.0f,
+                  D_L01_00221144, -D_L01_00221150, 0.0f, 1);
+    func_00450220(&D_00222B28, position, 0x47, 0x48, 0x35204080, vars->scale * 1.4f, 1.0f, 1.0f,
+                  -D_L01_00221148, D_L01_00221154, 0.05f, 1);
+    func_00450220(&D_00222B28, position, 0x47, 0x48, 0x3520207F, vars->scale * 1.4f, 1.0f, 1.0f,
+                  D_L01_0022114C, -D_L01_00221158.angle, 0.1f, 1);
+    func_L01_00421360(position, 0x36, vars->scale * 2.1f, 0.0f, D_L01_00221154, 0.8f);
+    func_L01_00421360(position, 0x36, vars->scale * 2.1f, 0.0f, -D_L01_00221154, 0.8f);
+
+    {
+        vu0_q d;
+
+        d = vu0_sub_xyz(moby->position, *(vu0_q *)(*(u8 **)(D_0021E808 + 0x2EF0) + 0x10));
+        rotation.x = 0.0f;
+        rotation.y = func_004539F0(length_xy(d), vec_z(d)) + -0.34906584f;
+        rotation.z = func_004539F0(vec_x(d), vec_y(d));
+        rotation.w = 1.0f;
+    }
+    angles_to_matrix(matrix, &rotation);
+
+    color = ((vars->timer * 6) << 24) | 0x204080;
+    D_00223B50.angle = func_00453B10(D_00223B50.angle, 0.29670596f);
+    func_L01_004218E8(&moby->position, matrix, D_00223B50.angle, vars->scale * 1.5f, 25.0f, 35.0f, D_L01_0022113C, color, D_00223B48, 180.0f);
+    D_00223B54.angle = func_00453B10(D_00223B54.angle, 0.38397244f);
+    func_L01_004218E8(&moby->position, matrix, D_00223B54.angle, vars->scale * 1.7f, 10.0f, 20.0f, D_L01_0022113C, color, D_00223B48, 180.0f);
+    D_00223B58.angle = func_00453B10(D_00223B58.angle, 0.47123888f);
+    func_L01_004218E8(&moby->position, matrix, D_00223B58.angle, vars->scale + vars->scale, -2.0f, 7.0f, D_L01_0022113C, color, D_00223B48, 180.0f);
+    D_00223B5C.angle = func_00453B10(D_00223B5C.angle, 0.5061455f);
+    func_L01_004218E8(&moby->position, matrix, D_00223B5C.angle, vars->scale * 1.8f, -5.0f, -10.0f, D_L01_0022113C, color, D_00223B48, 180.0f);
+    D_00223B60.angle = func_00453B10(D_00223B60.angle, 0.4537856f);
+    func_L01_004218E8(&moby->position, matrix, D_00223B60.angle, vars->scale * 1.7f, -12.0f, -18.0f, D_L01_0022113C, color, D_00223B48, 180.0f);
+    D_00223B64.angle = func_00453B10(D_00223B64.angle, 0.38397244f);
+    func_L01_004218E8(&moby->position, matrix, D_00223B64.angle, vars->scale * 1.5f, 5.0f, 15.0f, D_L01_0022113C, color, D_00223B48, 180.0f);
+    color2 = ((vars->timer * 7) << 24) | 0x108080;
+    D_00223B68.angle = func_00453B10(D_00223B68.angle, 0.12217305f);
+    func_L01_004218E8(&moby->position, matrix, D_00223B68.angle, vars->scale * 1.5f, 25.0f, 35.0f, D_L01_00221140, color2, D_00223B48, 90.0f);
+    D_00223B6C.angle = func_00453B10(D_00223B6C.angle, 0.20943952f);
+    func_L01_004218E8(&moby->position, matrix, D_00223B6C.angle, vars->scale * 1.7f, 10.0f, 20.0f, D_L01_00221140, color2, D_00223B48, 90.0f);
+    D_00223B70.angle = func_00453B10(D_00223B70.angle, 0.29670596f);
+    func_L01_004218E8(&moby->position, matrix, D_00223B70.angle, vars->scale + vars->scale, -2.0f, 7.0f, D_L01_00221140, color2, D_00223B48, 90.0f);
+    D_00223B74.angle = func_00453B10(D_00223B74.angle, 0.33161256f);
+    func_L01_004218E8(&moby->position, matrix, D_00223B74.angle, vars->scale * 1.8f, -5.0f, -10.0f, D_L01_00221140, color2, D_00223B48, 90.0f);
+    D_00223B78.angle = func_00453B10(D_00223B78.angle, 0.27925268f);
+    func_L01_004218E8(&moby->position, matrix, D_00223B78.angle, vars->scale * 1.7f, -12.0f, -18.0f, D_L01_00221140, color2, D_00223B48, 90.0f);
+    D_00223B7C.angle = func_00453B10(D_00223B7C.angle, 0.20943952f);
+    func_L01_004218E8(&moby->position, matrix, D_00223B7C.angle, vars->scale * 1.5f, 5.0f, 15.0f, D_L01_00221140, color2, D_00223B48, 90.0f);
+}

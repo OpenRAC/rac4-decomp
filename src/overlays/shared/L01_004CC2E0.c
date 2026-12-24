@@ -1,0 +1,1066 @@
+/* cflags: -mvu0-use-vf0-vf15 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct Class {
+    u8 pad00[0x10];
+    s32 f10;
+    u8 pad14[0x30];
+    u16 f44;
+} Class;
+
+typedef struct Moby {
+    u8 pad00[0x10];
+    vu0_q f10;
+    u8 f20;
+    u8 pad21[3];
+    Class *f24;
+    u8 pad28[8];
+    union {
+        u64 all;
+        struct {
+            u8 f30;
+            u8 pad31;
+            s16 f32;
+            u16 f34;
+        } s;
+    } f30;
+    u8 pad38[0x64 - 0x38];
+    u8 f64;
+    u8 f65;
+    u8 pad66;
+    u8 f67;
+    u8 pad68[0x74 - 0x68];
+    s16 f74;
+    u8 pad76[0x98 - 0x76];
+    s32 f98;
+    s32 f9C;
+    u8 padA0[0xAC - 0xA0];
+    void *fAC;
+    u8 padB0[8];
+    struct Moby *fB8;
+    s16 fBC;
+    u8 fBE;
+    u8 padBF;
+    vu0_q fC0[3];
+    vu0_q fF0;
+} Moby;
+
+/* Handlers registered for a class of object. */
+typedef struct Handler {
+    f32 (*f0)(Moby *);
+    void (*f4)(Moby *);
+    void (*f8)(Moby *);
+} Handler;
+
+typedef struct Spawner {
+    s32 (*f0)(vu0_q, s32);
+    u8 pad04[8];
+    void (*fC)(Moby *, s32);
+    void (*f10)(Moby *, s32);
+} Spawner;
+
+typedef struct Notifier {
+    u8 pad00[0x18];
+    void (*f18)(void);
+} Notifier;
+
+typedef struct Side {
+    f32 f0;
+    u8 pad04[0xC];
+    s32 f10;
+    u8 pad14[0x14];
+    f32 f28;
+    u8 pad2C[0x4C];
+    s32 f78;
+} Side;
+
+typedef struct Lamp {
+    u8 pad00[0xC];
+    f32 fC;
+    s16 f10;
+    s16 f12;
+    u8 pad14[8];
+    f32 f1C;
+} Lamp;
+
+typedef struct Link {
+    u8 pad00[0x40];
+    s32 f40;
+} Link;
+
+typedef struct Turret {
+    u8 pad00[0x324];
+    s32 f324;
+    u8 pad328[0x18];
+    f32 f340;
+    u8 pad344[8];
+    f32 f34C;
+} Turret;
+
+typedef struct Health {
+    f32 f0;
+    s32 f4;
+    u8 f8;
+    u8 f9;
+    u8 fA;
+} Health;
+
+typedef struct Door {
+    u8 pad00[0x2D0];
+    s32 f2D0;
+    u8 pad2D4[0x14];
+    s32 f2E8;
+} Door;
+
+typedef struct Vars {
+    f32 f0;
+    s32 f4;
+    u8 pad08[4];
+    Moby *fC;
+    Handler *f10;
+    f32 f14;
+    f32 f18;
+    s32 f1C;
+    Moby *f20;
+    Moby *f24;
+    Moby *f28;
+    Moby *f2C;
+    u8 pad30[0x2B0 - 0x30];
+    f32 f2B0;
+    f32 f2B4;
+    s32 f2B8;
+    s32 f2BC;
+    Moby *f2C0;
+    Moby *f2C4;
+    f32 f2C8;
+    f32 f2CC;
+    s32 f2D0;
+    s32 f2D4;
+    s32 f2D8;
+    u8 f2DC;
+    u8 f2DD;
+    u8 f2DE;
+    u8 pad2DF;
+    s32 f2E0;
+    u8 f2E4;
+    u8 f2E5;
+    u8 f2E6;
+    u8 f2E7;
+    u8 f2E8;
+    u8 f2E9;
+    u8 f2EA;
+    u8 f2EB;
+    s32 f2EC;
+    s32 f2F0;
+    s32 f2F4;
+    s32 f2F8;
+    s32 f2FC;
+} Vars;
+
+typedef struct Opts {
+    u8 pad00[9];
+    s8 f09;
+    s8 f0A;
+    u8 pad0B[2];
+    s8 f0D;
+    u8 pad0E[8];
+    s8 f16;
+    u8 pad17[0xC];
+    s8 f23;
+    u8 pad24[6];
+    u8 f2A;
+    u8 pad2B[4];
+    s8 f2F;
+    u8 pad30[0x10];
+    u8 f40;
+    u8 f41;
+    u8 f42;
+    u8 f43;
+} Opts;
+
+typedef struct Spots {
+    u8 pad00[0x180];
+    s32 f180[2];
+} Spots;
+
+typedef struct Tbl {
+    u8 pad00[0x64];
+    s32 f64;
+    s32 f68;
+    u8 pad6C[0x490 - 0x6C];
+    u8 a490[0x580 - 0x490];
+    u16 a580[10];
+    u8 a594[10];
+    u8 a59E[10];
+    u8 a5A8[0x5DC - 0x5A8];
+    s16 a5DC[10];
+    u8 a5F0[12];
+    f32 a5FC[(0x658 - 0x5FC) / 4];
+    Spots *f658;
+} Tbl;
+
+typedef struct Player Player;
+
+typedef struct PlayerVTable {
+    u8 pad00[0x4C];
+    s32 (*f4C)(Player *);
+} PlayerVTable;
+
+struct Player {
+    u8 pad00[0x14];
+    PlayerVTable *f14;
+    u8 pad18[0xA0 - 0x18];
+    vu0_q fA0;
+    u8 padB0[0x2EF4 - 0xB0];
+    s32 f2EF4;
+    u8 pad2EF8[0x2F10 - 0x2EF8];
+    s32 f2F10;
+    s32 f2F14;
+    u8 pad2F18[0x2FEA - 0x2F18];
+    u8 f2FEA;
+    u8 pad2FEB[0x31F0 - 0x2FEB];
+};
+
+typedef struct Hero {
+    u8 pad00[0x2EC];
+    Moby *f2EC;
+    u8 pad2F0[0x25CC - 0x2F0];
+    s32 f25CC;
+} Hero;
+
+typedef struct Options {
+    u8 pad00[5];
+    u8 f05;
+    u8 pad06[0xA2];
+    u8 aA8[0x20];
+} Options;
+
+typedef struct Stat {
+    u16 count;
+    u16 pad2;
+    u32 f4;
+    u32 f8;
+} Stat;
+
+typedef struct Colors {
+    s32 f0;
+    s32 f4;
+} Colors;
+
+extern vu0_q D_00222000[];
+vu0_q *D_00222010[1] = {D_00222000};
+void *D_00222014 = 0;
+void *D_00222018 = 0;
+Spawner *D_0022201C = 0;
+void *D_00222020 = 0;
+
+extern Opts *D_0021DFF0[1];
+extern Moby *D_00222D14;
+extern Moby *D_00222D30;
+extern Tbl D_0038EAC0;
+extern s32 D_0021E824[1];
+extern s32 D_00220630;
+extern Hero *D_003660F8[10];
+extern Player D_00368F60[];
+extern s32 *D_0021DDA4;
+extern s32 D_0021DDB8;
+extern s32 D_0021DE10;
+extern u32 D_0021DA70;
+extern Options D_00171D38;
+extern Stat D_001F1400[];
+extern s32 D_001723B4[];
+extern Colors D_003BDC08[];
+
+extern s32 func_004534D0(void *);
+extern s32 func_00453C68(s32, s32, f32);
+extern s32 func_0045D7B0(s16, s16, s16, s32, f32, f32, f32, f32);
+extern s32 func_0045D950(s16, s16, s32);
+extern s32 func_0045E038(s32);
+extern Moby *func_0046B930(s32, s32);
+extern void func_0046BDD0(void *);
+extern void *func_0046D428(s32, s32, s32);
+extern void func_00473A88(void *, u8, s32);
+extern void *func_00476690(void *);
+extern void func_0047B9B8(void *, void *);
+extern void func_00496CB0(s32, s32);
+extern void func_004E19D8(s32, void *);
+extern void func_004E1A58(void *, s32);
+extern s32 func_004E1F90(s32, s32, void *);
+extern void func_0053CCF0(void *, u32, u16, s32);
+extern s32 func_L00_005C8380(void *);
+extern void func_L00_0061E5D0(void *, s32, s32);
+extern void func_L00_0061E740(s32, s32, s32);
+extern s32 func_L00_00629EA0(s32);
+extern Moby *func_L01_004814B0(void *, s32, s32, f32, f32);
+extern void func_L01_004CBBC8(void *);
+extern void func_L01_004CBEF0(void *);
+extern void func_L01_004CC0F8(void *);
+extern s32 func_L01_004CC208(void *);
+extern void func_L01_004CE2C0(void *);
+extern void func_L01_004CE518(void *);
+extern s32 func_L01_004CEDD0(void *);
+extern s32 func_L01_004CEE80(void *);
+extern void func_L01_004CF340(void *, s32);
+extern void func_L01_004CF6B0(void *);
+extern void func_L01_004CF868(void *);
+extern void func_L01_004CFDA0(void *);
+extern void func_L01_004D2D00(void *);
+extern void func_L01_004D3140(void *, f32);
+extern void func_L01_0056FC88(s16, s32);
+extern void func_L01_00586440(void *, s32);
+extern s32 func_L01_005864A0(void *);
+extern void func_L01_005A0228(void *, void *, s32, s32, f32);
+extern s32 func_L01_00626740(s32, void *);
+extern void *func_L01_006AE9E8(void *);
+extern s32 func_L01_006B3D48(void *, s32, s32);
+
+#define IS_HIDDEN(m) (((m)->f30.all & ((u64)0x8208 << 29)) != ((u64)0x8200 << 23) || (m)->f98 != 0)
+
+static __inline__ void show(Moby *m) {
+    m->f30.s.f34 &= 0xFFBE;
+    m->f30.s.f34 |= m->f24->f44 & 0x1000;
+    m->f98 = m->f24->f10;
+}
+
+static __inline__ void hide(Moby *m) {
+    m->f98 = 0;
+    m->f30.s.f34 = (m->f30.s.f34 | 0x41) & 0xEFFF;
+    func_004E1A58(m, 1);
+}
+
+static __inline__ s32 first_time(Moby *m) {
+    if ((m->fBE ^ 1) & 1) {
+        m->fBE |= 1;
+        return 1;
+    }
+    return 0;
+}
+
+#define IS_GUN(m) ((m)->fBC == 0x1A63 || (m)->fBC == 0x2555 || (m)->fBC == 0x2556)
+
+#define IS_LAUNCHER(m) ((m)->fBC == 0x20C7 || (m)->fBC == 0x2107 || (m)->fBC == 0x2557)
+
+static __inline__ void count_up(s32 index) {
+    if (D_001F1400[index].count <= 0xFFFE) {
+        D_001F1400[index].count++;
+    }
+}
+
+static __inline__ void record(s32 index) {
+    Stat *e = &D_001F1400[index];
+    u32 v;
+
+    if (e->count <= 0xFFFE) {
+        e->count++;
+    }
+    v = D_0021DA70;
+    if (e->f4 < v) {
+        e->f4 = v;
+    }
+    e->f8 = e->f8 | (1 << ((D_0021DE10 - 1) % 20)) | 0x80000000;
+}
+
+static __inline__ void attach_lamp(Moby *moby, Vars *vars) {
+    vars->f20 = func_0046B930(0xE49, 0x30);
+    vars->f20->fB8 = moby;
+    vars->f20->f10 = vu0_turn(*D_00222010[0], moby->fC0);
+    vars->f20->f10 = vu0_add_xyz(vars->f20->f10, moby->f10);
+    vars->f20->fF0 = moby->fF0;
+    vars->f20->f30.s.f30 = 0xFF;
+}
+
+/* Runs the capture point: sets up its parts, then each frame its turrets, doors, team colours and prompts. */
+void func_L01_004CC2E0(Moby *moby) {
+    Vars *vars = moby->fAC;
+
+    if (vars == NULL) {
+        if (moby->f20 == 0) {
+            moby->f20++;
+        }
+        return;
+    }
+    if (vars->f2E9 != 0 && vars->f10 != NULL) {
+        if (vars->f10->f0 != NULL && vars->f10->f0(vars->fC) < 1.0f && func_L01_00626740(1, moby) == 0) {
+            func_004E1F90(1, 4, moby);
+        } else if (vars->f10 != NULL && vars->f10->f0 != NULL && vars->f10->f0(vars->fC) >= 1.0f &&
+                   func_L01_00626740(1, moby) != 0) {
+            func_004E19D8(1, moby);
+        }
+    }
+    switch (moby->f20) {
+    case 0:
+        if (D_0021E824[0] != 1) {
+            s32 done = 0;
+            s32 flag;
+            Notifier *n;
+
+            if (func_L01_005864A0(moby) != 0) {
+                vars->f0 = 1.0f;
+                done = 1;
+                n = func_0046D428(0x2682, 0, 0x28);
+                if (n != NULL && n->f18 != NULL) {
+                    n->f18();
+                }
+            }
+            moby->f30.s.f30 = 0xFF;
+            moby->f9C |= 1;
+            flag = 0;
+            if (!done) {
+                flag = vars->f2E8 != 0;
+            }
+            vars->fC = func_L01_004814B0(moby, vars->f4, flag, 3.5f, vars->f0);
+            if (vars->f2E9 != 0) {
+                Lamp *lamp;
+
+                attach_lamp(moby, vars);
+                lamp = vars->f20->fAC;
+                lamp->f10 = 4;
+                lamp->f12 = 2;
+                lamp->fC = vars->f0;
+            }
+            if (vars->fC == NULL) {
+                func_00473A88(moby, 2, -1);
+                return;
+            }
+            vars->f10 = func_0046D428(vars->fC->fBC, 5, 0x10);
+        } else {
+            if (D_00222014 == NULL) {
+                D_00222014 = func_0046D428(0x1388, 0, 4);
+            }
+            if (D_00222018 == NULL) {
+                D_00222018 = func_0046D428(0x15EE, 0, 4);
+            }
+            if (D_0022201C == NULL) {
+                D_0022201C = func_0046D428(0x261E, 0, 0x14);
+            }
+            if (D_00222020 == NULL) {
+                D_00222020 = func_0046D428(0x2628, 0, 0x20);
+            }
+            if ((u8)D_0021DFF0[0]->f09 == 0) {
+                func_L01_004CBBC8(moby);
+                if ((u8)D_0021DFF0[0]->f2F == 0 && vars->f2F4 != -1) {
+                    Moby *p = D_00222D14 + vars->f2F4;
+
+                    if (p != NULL && p->fBC == 0x261E && D_0022201C != NULL && D_0022201C->fC != NULL) {
+                        D_0022201C->fC(p, 0x261F);
+                    }
+                }
+                func_0046BDD0(moby);
+                return;
+            }
+            func_L01_006B3D48(moby, -1, 1);
+            vars->f2D8 = D_00220630;
+            vars->f2DD = D_0021DFF0[0]->f23 != 0;
+            if (D_0021DFF0[0]->f2A == 1) {
+                moby->f74 = 1;
+                moby->f9C = 0;
+            } else {
+                moby->f9C = 1;
+            }
+        }
+        vars->f24 = func_0046B930(0x20BB, 0x80);
+        func_0047B9B8(vars->f24, moby);
+        moby->f30.s.f34 &= 0xFFBF;
+        if (D_0021E824[0] == 1) {
+            Lamp *lamp;
+
+            moby->f30.s.f30 = 0xFF;
+            moby->f30.s.f32 = 0xFF;
+            moby->f64 = 0xF;
+            moby->f65 = 0x1E;
+            attach_lamp(moby, vars);
+            lamp = vars->f20->fAC;
+            lamp->f10 = 10;
+            lamp->f12 = 10;
+            lamp->fC = vars->f0;
+            vars->f2FC = 0;
+            if (vars->f2F4 <= 0) {
+                if (D_0022201C != NULL && D_0022201C->f0 != NULL) {
+                    Moby *found = (Moby *)D_0022201C->f0(moby->f10, func_L00_005C8380(moby));
+
+                    if (found != NULL) {
+                        Moby *p;
+                        s32 n;
+
+                        for (p = D_00222D14, n = 0; p != D_00222D30; n++, p++) {
+                            if (p == found) {
+                                Link *link = p->fAC;
+
+                                if (link != NULL && link->f40 == func_L00_005C8380(moby)) {
+                                    vars->f2F4 = n;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                Moby *p = D_00222D14 + vars->f2F4;
+
+                if (p != NULL && p->fBC == 0x261E) {
+                    Link *link = p->fAC;
+
+                    if (link != NULL) {
+                        link->f40 = func_L00_005C8380(moby);
+                    }
+                }
+            }
+            func_L01_004CBBC8(moby);
+            if ((u8)D_0021DFF0[0]->f2F == 0 && vars->f2F4 != -1) {
+                Moby *p = D_00222D14 + vars->f2F4;
+
+                if (p != NULL && p->fBC == 0x261E && D_0022201C != NULL && D_0022201C->fC != NULL) {
+                    D_0022201C->fC(p, 0x261F);
+                }
+            }
+            if (vars->f2F0 == -1) {
+                vars->f2F0 = func_L01_004CEDD0(moby);
+            }
+            vars->f2E4 = 10;
+            vars->f2E5 = 10;
+            vars->f2E6 = 10;
+            if (D_0021DFF0[0]->f23 != 0) {
+                func_L01_004CF6B0(moby);
+            }
+            if (D_0021DFF0[0]->f0A != 0) {
+                {
+                s32 i;
+
+                for (i = 0; i < 2; i++) {
+                    if (D_0038EAC0.f658->f180[i] != -1 && moby == D_00222D14 + D_0038EAC0.f658->f180[i]) {
+                        vars->f2E7 = 1;
+                        vars->f2E4 = vars->f2E5 = vars->f2E6 = i;
+                        D_0038EAC0.a5F0[i] = 1;
+                    }
+                }
+                }
+            }
+        }
+        func_00473A88(moby, 1, -1);
+        break;
+    case 1:
+        if (D_0021E824[0] == 1) {
+            if (vars->f2DD == 0 && IS_HIDDEN(moby)) {
+                if (D_0021DFF0[0]->f23 != 0) {
+                    if (vars->f2E4 == 10) {
+                        func_L00_0061E5D0(moby, 0x13, -1);
+                    } else {
+                        func_L00_0061E5D0(moby, 0x10, vars->f2E4);
+                    }
+                } else {
+                    func_L00_0061E5D0(moby, 0x10, vars->f2E4 != 10 ? vars->f2E4 : -1);
+                }
+            }
+        } else {
+            s32 near = 0;
+            f32 progress;
+
+            {
+            Hero *hero;
+            s32 i;
+
+            for (i = 0, hero = D_003660F8[0]; i < 10; i++, hero = D_003660F8[i]) {
+                if (hero != NULL && hero->f2EC == moby && hero->f25CC != 0x37 &&
+                    vars->f10->f0(vars->fC) < 1.0f) {
+                    if (vars->f1C == 0) {
+                        func_00496CB0(i, 0xC13);
+                    }
+                    near = 1;
+                    func_004534D0(&vars->f1C);
+                }
+            }
+            }
+            if (!near) {
+                vars->f1C = 0x78;
+            }
+            progress = vars->f10->f0(vars->fC);
+            if (vars->fC != NULL && vars->f2EA != 0 && progress < 1.0f) {
+                func_L00_0061E5D0(moby, 0x11, -1);
+            }
+        }
+        if (D_0021E824[0] == 1) {
+            s32 low;
+            s32 high;
+            f32 progress;
+
+            if (first_time(moby)) {
+                func_L01_004CBEF0(moby);
+                if (D_0021DFF0[0]->f23 != 0) {
+                    func_L01_004CF6B0(moby);
+                }
+                if (D_0021DFF0[0]->f0A != 0) {
+                    func_L01_004CF868(moby);
+                }
+            }
+            if (vars->f2FC > 0) {
+                func_004534D0(&vars->f2FC);
+                if (vars->f2FC <= 0) {
+                    func_L01_004CF340(moby, 1);
+                    if (!(vars->f2DC & 0x10) && vars->f2E0 == 1) {
+                        vars->f2E0 = 6;
+                    }
+                }
+            }
+            func_L01_004CE518(moby);
+            if (D_00171D38.f05 != 0 && (D_0021DDB8 & 3) == (((s32)moby >> 8) & 3) && D_0021DFF0[0]->f2A == 1 &&
+                vars->f2DD == 0 && IS_HIDDEN(moby) && func_L01_004CC208(moby) == 1) {
+                {
+                Player *p;
+                s32 i;
+
+                for (i = 0, p = D_00368F60; i < *D_0021DDA4; i++, p = &D_00368F60[i]) {
+                    if (func_L00_00629EA0(p->f14->f4C(p)) & 0x20) {
+                        if (D_00171D38.aA8[p->f2F10] == 0) {
+                            if (D_001F1400[0x610].count == 0 && vars->f2E4 != p->f2F14 && p->f2EF4 == 0) {
+                                vu0_q distance[1];
+                                vu0_q delta = vu0_sub_xyz(p->fA0, moby->f10);
+
+                                distance[0] = vu0_reduce_xyz(vu0_square(delta), vu0_ones());
+                                if (vu0_read_x(distance[0]) < 100.0f) {
+                                    func_0045D950(0x3341, 0x78C, 2);
+                                    func_L00_0061E740(p->f2FEA, func_0045E038(0x2E9F), 0xB4);
+                                    count_up(0x610);
+                                }
+                            }
+                        } else {
+                            if (D_001F1400[0x60E].count == 0 && vars->f2E4 != p->f2F14 && p->f2EF4 == 0) {
+                                vu0_q distance[1];
+                                vu0_q delta = vu0_sub_xyz(p->fA0, moby->f10);
+
+                                distance[0] = vu0_reduce_xyz(vu0_square(delta), vu0_ones());
+                                if (vu0_read_x(distance[0]) < 100.0f) {
+                                    func_0045D950(0x2F78, 0x659, 2);
+                                    func_L00_0061E740(p->f2FEA, func_0045E038(0x2E9D), 0xB4);
+                                    count_up(0x60E);
+                                }
+                            }
+                        }
+                    }
+                }
+                }
+            }
+            if (func_L01_004CEE80(moby) == 1 && vars->f2E0 == 1) {
+                vars->f2E0 = 7;
+            }
+            if (vars->fC != NULL) {
+                progress = *(f32 *)vars->fC->fAC;
+                if (vars->f2E4 != 10) {
+                    progress = (progress + 1.0f) * 0.5f;
+                    if (vars->f2E5 < vars->f2E4) {
+                        progress = 1.0f - progress;
+                    }
+                } else if (progress < 0.0f) {
+                    progress = -progress;
+                }
+            } else {
+                progress = 0.0f;
+            }
+            if (vars->f2E4 != 10) {
+                if ((u8)D_0021DFF0[0]->f0A == 0) {
+                    if (vars->f2C0 == NULL && D_0038EAC0.a594[vars->f2E4] == 1 && ((vars->f2DC ^ 1) & 1)) {
+                        if (vars->f2E0 == 1) {
+                            vars->f2E0 = 2;
+                        }
+                    } else if (vars->f2C0 != NULL && D_0038EAC0.a594[vars->f2E4] == 1 && ((vars->f2DC ^ 1) & 1)) {
+                        vars->f2C0->f30.s.f34 &= 0xFFBE;
+                        vars->f2C0->f30.s.f34 |= vars->f2C0->f24->f44 & 0x1000;
+                        vars->f2C0->f98 = vars->f2C0->f24->f10;
+                        vars->f2C4->f30.s.f34 &= 0xFFBE;
+                        vars->f2C4->f30.s.f34 |= vars->f2C4->f24->f44 & 0x1000;
+                        vars->f2C4->f98 = vars->f2C4->f24->f10;
+                        vars->f2DC |= 1;
+                    } else if (vars->f2C0 != NULL && D_0038EAC0.a594[vars->f2E4] != 1 && (vars->f2DC & 1)) {
+                        vars->f2C0->f30.s.f34 |= 0x41;
+                        vars->f2C0->f30.s.f34 &= 0xEFFF;
+                        vars->f2C0->f98 = 0;
+                        func_004E1A58(vars->f2C0, 1);
+                        vars->f2C4->f30.s.f34 |= 0x41;
+                        vars->f2C4->f30.s.f34 &= 0xEFFF;
+                        vars->f2C4->f98 = 0;
+                        func_004E1A58(vars->f2C4, 1);
+                        vars->f2DC &= 0xFE;
+                    }
+                    if (D_0038EAC0.a594[vars->f2E4] == 2 && D_0038EAC0.a5A8[vars->f2E4] != 1 && vars->f28 != NULL &&
+                        vars->f28->fBC != 0x2556 && vars->f2E0 == 1) {
+                        func_L01_004CC0F8(vars->f28);
+                        func_L01_004CC0F8(vars->f2C);
+                        vars->f28 = NULL;
+                        vars->f2C = NULL;
+                        if (!(vars->f2DC & 2)) {
+                            vars->f2E0 = 3;
+                        }
+                    }
+                    if (D_0038EAC0.a594[vars->f2E4] != 2 && vars->f28 != NULL && vars->f28->fBC == 0x2556) {
+                        func_L01_004CC0F8(vars->f28);
+                        func_L01_004CC0F8(vars->f2C);
+                        vars->f28 = NULL;
+                        vars->f2C = NULL;
+                    }
+                    if (vars->f28 != NULL && IS_GUN(vars->f28)) {
+                        s32 health = 0x28;
+                        s8 rate = 8;
+                        f32 range = 16.0f;
+                        f32 scale = 1.0f;
+                        Health *h;
+                        Turret *t;
+
+                        if (D_0038EAC0.a594[vars->f2E4] == 2) {
+                            health = 0x50;
+                            range = 20.0f;
+                            rate = 0x14;
+                        } else if (D_0038EAC0.a594[vars->f2E4] == 1) {
+                            health = 0x46;
+                        }
+                        h = func_00476690(vars->f28);
+                        if (h->f4 != health) {
+                            h->f4 = health;
+                            if (h->f0 > 0.0f) {
+                                h->f0 = health;
+                            }
+                            h->f8 = rate;
+                            h->f9 = rate;
+                            h->fA = rate;
+                            h = func_00476690(vars->f2C);
+                            h->f4 = health;
+                            if (h->f0 > 0.0f) {
+                                h->f0 = health;
+                            }
+                            h->f8 = rate;
+                            h->f9 = rate;
+                            h->fA = rate;
+                            func_L01_004D3140(vars->f28, scale);
+                            func_L01_004D3140(vars->f2C, scale);
+                            t = vars->f28->fAC;
+                            t->f324 = rate;
+                            t->f34C = range;
+                            t->f340 = range;
+                            t = vars->f2C->fAC;
+                            t->f324 = rate;
+                            t->f34C = range;
+                            t->f340 = range;
+                        }
+                    }
+                    {
+                    s32 i;
+
+                    for (i = 0; i < 2; i++) {
+                        s32 idx = i == 0 ? vars->f2B8 : vars->f2F8;
+
+                        if (idx != -1 && D_0021DFF0[0]->f0D != 0) {
+                            Moby *p = D_00222D14 + idx;
+                            Handler *h = func_0046D428(p->fBC, 7, 0xC);
+
+                            if (h != NULL) {
+                                if (D_0038EAC0.a59E[vars->f2E4] == 1 || D_0021DFF0[0]->f23 != 0) {
+                                    h->f4(p);
+                                } else {
+                                    h->f8(p);
+                                }
+                            }
+                        }
+                    }
+                    }
+                    if (vars->f2EC != -1) {
+                        Moby *p = D_00222D14 + vars->f2EC;
+
+                        if (p != NULL && p->fBC == 0x10C3) {
+                            if (D_0038EAC0.a59E[vars->f2E4] == 2) {
+                                show(p);
+                            } else {
+                                hide(p);
+                            }
+                        }
+                    }
+                    if (vars->fC != NULL && D_0021DFF0[0]->f2A == 0 && vars->fC->fBC == 0x1A27) {
+                        Side *side = vars->fC->fAC;
+
+                        if (side->f10 == -1) {
+                            f32 speed = D_0038EAC0.a59E[vars->f2E4] == 3 ? 5.0f : 3.0f;
+
+                            side->f28 = speed * 0.5f;
+                        }
+                    }
+                    if (D_0038EAC0.a59E[vars->f2E4] == 4) {
+                        if (!(vars->f2DC & 8) && vars->f2E0 == 1) {
+                            vars->f2E0 = 5;
+                        }
+                        if (vars->f2F4 != -1) {
+                            Moby *p = D_00222D14 + vars->f2F4;
+
+                            if (p != NULL && p->fBC == 0x261E && D_0022201C != NULL && D_0022201C->f10 != NULL) {
+                                D_0022201C->f10(p, 0x2628);
+                            }
+                        }
+                    }
+                    if (D_0038EAC0.a59E[vars->f2E4] != 4 && vars->f2F4 != -1) {
+                        Moby *p = D_00222D14 + vars->f2F4;
+
+                        if (p != NULL && p->fBC == 0x261E && D_0022201C != NULL && D_0022201C->fC != NULL) {
+                            D_0022201C->fC(p, 0x2628);
+                        }
+                    }
+                    if (D_0038EAC0.a5A8[vars->f2E4] == 1 && vars->f28 != NULL && IS_GUN(vars->f28) && vars->f2E0 == 1) {
+                        func_L01_004CC0F8(vars->f28);
+                        func_L01_004CC0F8(vars->f2C);
+                        vars->f28 = NULL;
+                        vars->f2C = NULL;
+                        if (!(vars->f2DC & 4)) {
+                            vars->f2E0 = 4;
+                        }
+                    }
+                    if (D_0038EAC0.a5A8[vars->f2E4] != 1 && vars->f28 != NULL && IS_LAUNCHER(vars->f28)) {
+                        func_L01_004CC0F8(vars->f28);
+                        func_L01_004CC0F8(vars->f2C);
+                        vars->f28 = NULL;
+                        vars->f2C = NULL;
+                    }
+                    if (vars->f2D4 != -1) {
+                        Moby *p = D_00222D14 + vars->f2D4;
+
+                        if (D_0038EAC0.a5A8[vars->f2E4] == 2) {
+                            show(p);
+                        } else {
+                            hide(p);
+                        }
+                    }
+                    if (vars->f2D0 != -1) {
+                        Moby *p = D_00222D14 + vars->f2D0;
+
+                        if (D_0038EAC0.a5A8[vars->f2E4] == 4) {
+                            show(p);
+                        } else {
+                            hide(p);
+                        }
+                    }
+                    if (vars->f2BC != -1) {
+                        Moby *p = D_00222D14 + vars->f2BC;
+
+                        if (D_0038EAC0.a5A8[vars->f2E4] == 3) {
+                            if (p->f67 == 8) {
+                                Door *door;
+
+                                p->f67 = 7;
+                                door = func_L01_006AE9E8(p);
+                                if (door != NULL) {
+                                    door->f2D0 = 1;
+                                }
+                            }
+                        } else if (p->f67 == 7) {
+                            p->f67 = 8;
+                        } else if (p->f67 != 8) {
+                            Door *door = func_L01_006AE9E8(p);
+
+                            if (door != NULL) {
+                                door->f2E8 = 0;
+                                if (p->f67 != 9 && p->f67 != 10 && p->f67 != 11) {
+                                    func_0053CCF0(door, -1, 6, D_001723B4[0]);
+                                }
+                            }
+                        }
+                    }
+                }
+                if (vars->f2E4 != 10 && D_0021DFF0[0]->f0A != 0) {
+                    if (vars->f28 == NULL && vars->f2E7 != 0 && vars->f2E0 == 1 && !(vars->f2DC & 4)) {
+                        vars->f2E0 = 4;
+                    }
+                    if (vars->f2C0 == NULL && vars->f2E7 != 0 && vars->f2E0 == 1 && ((vars->f2DC ^ 1) & 1)) {
+                        vars->f2E0 = 2;
+                    }
+                }
+            }
+            if (vars->fC != NULL && vars->fC->f67 != 0 && vars->f2E6 != vars->f2E4 && D_0038EAC0.f64 == 0) {
+                Side *side;
+
+                if (vars->f2E6 != 10) {
+                    if ((u8)D_0021DFF0[0]->f0A == 0 || vars->f2E7 != 0) {
+                        D_0038EAC0.a5F0[vars->f2E6]--;
+                    }
+                    if (D_0021DFF0[0]->f16 != 0 && D_0038EAC0.f68 > 0) {
+                        D_0038EAC0.a5FC[vars->f2E6] = (f32)D_0038EAC0.a5F0[vars->f2E6] / (f32)D_0038EAC0.f68;
+                    }
+                }
+                if (vars->f2E4 != 10) {
+                    if ((u8)D_0021DFF0[0]->f0A == 0 || vars->f2E7 != 0) {
+                        D_0038EAC0.a5F0[vars->f2E4]++;
+                    }
+                    if (D_0021DFF0[0]->f16 != 0 && D_0038EAC0.f68 > 0) {
+                        D_0038EAC0.a5FC[vars->f2E4] = (f32)D_0038EAC0.a5F0[vars->f2E4] / (f32)D_0038EAC0.f68;
+                    }
+                }
+                if (vars->f2E6 != 10) {
+                    if (vars->f2E7 != 0) {
+                        D_0038EAC0.a580[vars->f2E6] -= D_0021DFF0[0]->f43 * 10;
+                    } else {
+                        D_0038EAC0.a580[vars->f2E6] -= D_0021DFF0[0]->f41;
+                    }
+                    if (D_0038EAC0.a5DC[vars->f2E6] > 0) {
+                        D_0038EAC0.a5DC[vars->f2E6]--;
+                    }
+                }
+                if (vars->f2E4 != 10) {
+                    if (vars->f2E7 != 0) {
+                        D_0038EAC0.a580[vars->f2E4] += D_0021DFF0[0]->f42 * 10;
+                    } else {
+                        D_0038EAC0.a580[vars->f2E4] += D_0021DFF0[0]->f40;
+                    }
+                    D_0038EAC0.a5DC[vars->f2E4]++;
+                }
+                side = vars->fC->fAC;
+                if (side != NULL && (u32)side->f10 < 10) {
+                    D_0038EAC0.a490[side->f10]++;
+                }
+                if (vars->f28 != NULL) {
+                    if (IS_GUN(vars->f28)) {
+                        func_L01_004D2D00(vars->f28);
+                        func_L01_004D2D00(vars->f2C);
+                    } else if (IS_LAUNCHER(vars->f28)) {
+                        func_L01_004CFDA0(vars->f28);
+                        func_L01_004CFDA0(vars->f2C);
+                    }
+                }
+                if (vars->f2C0 != NULL && IS_GUN(vars->f2C0)) {
+                    if (vars->f2E4 != 10 && D_0038EAC0.a594[vars->f2E4] == 1) {
+                        func_L01_004D2D00(vars->f2C0);
+                        func_L01_004D2D00(vars->f2C4);
+                    } else {
+                        func_L01_004CC0F8(vars->f2C0);
+                        func_L01_004CC0F8(vars->f2C4);
+                    }
+                }
+                if (vars->f20 != NULL) {
+                    ((Lamp *)vars->f20->fAC)->f1C = 1.0f;
+                }
+                {
+                Player *p;
+                s32 i;
+
+                for (i = 0, p = D_00368F60; i < *D_0021DDA4; i++, p = &D_00368F60[i]) {
+                    s32 sound = -1;
+
+                    if (p->f2F14 == vars->f2E4) {
+                        s32 owner = -1;
+
+                        side = vars->fC->fAC;
+                        if (side != NULL) {
+                            owner = side->f10;
+                        }
+                        sound = 0x2312;
+                        if (p->f2F10 == owner) {
+                            s32 count = D_0038EAC0.a490[p->f2F10];
+
+                            sound = 0x230E;
+                            if ((u8)D_0021DFF0[0]->f0A == 0) {
+                                if (count > 0) {
+                                    if (D_001F1400[0x315].count == 0) {
+                                        func_0045D950(0x299E, 0x315, 2);
+                                    } else if (D_001F1400[0x63B].count == 0) {
+                                        func_0045D950(0x2F5A, 0x63B, 2);
+                                    } else {
+                                        func_0045D7B0(0x299F, 0x316, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
+                                    }
+                                }
+                            } else {
+                                func_0045D7B0(0x299F, 0x316, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
+                            }
+                        }
+                    } else if (p->f2F14 == vars->f2E6) {
+                        sound = 0x2311;
+                        func_0045D7B0(0x29A1, 0x318, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
+                    }
+                    if (sound != -1) {
+                        func_00496CB0(p->f2FEA, sound);
+                    }
+                }
+                }
+                vars->fC->f67 = 0;
+            } else if (vars->fC != NULL && vars->fC->f67 != 0 && vars->f2E6 == vars->f2E4 && D_0038EAC0.f64 == 0) {
+                vars->fC->f67 = 0;
+            }
+            low = D_003BDC08[vars->f2E4].f0;
+            high = D_003BDC08[vars->f2E4].f4;
+            if (vars->f28 != NULL) {
+                func_L01_005A0228(vars->f2C, &vars->f2B4, low, high, 0.07853982f);
+                func_L01_005A0228(vars->f28, &vars->f2B0, low, high, 0.07853982f);
+            }
+            if (vars->f2C0 != NULL) {
+                func_L01_005A0228(vars->f2C4, &vars->f2CC, low, high, 0.07853982f);
+                func_L01_005A0228(vars->f2C0, &vars->f2C8, low, high, 0.07853982f);
+            }
+            {
+            s32 i;
+
+            for (i = 0; i < 2; i++) {
+                s32 idx = i == 0 ? vars->f2B8 : vars->f2F8;
+
+                if (idx != -1) {
+                    Moby *p = D_00222D14 + idx;
+                    s32 from;
+                    s32 to;
+                    f32 old;
+
+                    if (vars->f2E4 != 10 && D_0038EAC0.a59E[vars->f2E4] == 1) {
+                        to = high;
+                        from = low;
+                    } else {
+                        to = func_00453C68(high & 0xFF000000, high, 0.3f);
+                        from = func_00453C68(low & 0xFF000000, low, 0.3f);
+                    }
+                    old = vars->f18;
+                    func_L01_005A0228(p, &vars->f18, from, to, 0.07853982f);
+                    if (old > 0.0f && vars->f18 < 0.0f) {
+                        func_004E1F90(0, 0, p);
+                    }
+                }
+            }
+            }
+            if (vars->f2DD == 0) {
+                func_L01_005A0228(moby, &vars->f14, low, high, 0.104719765f);
+            }
+            if (vars->fC != NULL) {
+                func_L01_004CE2C0(moby);
+            }
+        } else {
+            f32 progress = vars->f10->f0(vars->fC);
+            s32 from;
+            s32 to;
+
+            if (D_0021DE10 == 8 || D_0021DE10 == 0x1C || D_0021DE10 == 0x30 || D_0021DE10 == 0x44 || D_0021DE10 == 6 ||
+                D_0021DE10 == 0x1A || D_0021DE10 == 0x2E || D_0021DE10 == 0x42) {
+                from = func_00453C68(0xFF707080, 0xFF204080, progress);
+                to = func_00453C68(0x4F204070, 0x4F102040, progress);
+            } else {
+                from = func_00453C68(0xFF804020, 0xFF204080, progress);
+                to = func_00453C68(0x4FFF8040, 0x4F102040, progress);
+            }
+            func_L01_005A0228(moby, &vars->f14, from, to, 0.104719765f);
+            if (vars->f20 != NULL) {
+                ((Lamp *)vars->f20->fAC)->fC = progress;
+            }
+            func_L01_004CE2C0(moby);
+            if (vars->f2EB == 0 && progress >= 1.0f) {
+                if (D_0021DE10 == 2 || D_0021DE10 == 0x16) {
+                    func_L01_0056FC88(0x2FBD, 1);
+                    func_L01_0056FC88(0x31FF, 1);
+                    record(0x691);
+                    record(0x706);
+                }
+                if (((Side *)vars->fC->fAC)->f78 != -1) {
+                    Notifier *n = func_0046D428(0x2682, 0, 0x28);
+
+                    if (n != NULL && n->f18 != NULL) {
+                        n->f18();
+                    }
+                }
+                if (vars->f2DE != 0) {
+                    func_L01_00586440(moby, 1);
+                }
+                vars->f2EB = 1;
+                if (D_0021DDB8 >= 6) {
+                    func_004E1F90(0, 0, moby);
+                }
+            }
+        }
+        break;
+    }
+}

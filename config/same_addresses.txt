@@ -115,3 +115,6 @@ src/game/003FFAC0.c
 src/game/00408678.c
 src/game/00408C10.c
 src/game/00408EF0.c
+src/game/003FFA40.c
+src/game/003FFB10.c
+src/net/01ED0BE0.c

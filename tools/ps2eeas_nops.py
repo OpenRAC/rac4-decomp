@@ -195,6 +195,20 @@ DIV_OPS = ("div.s", "sqrt.s", "rsqrt.s", "vdiv", "vsqrt", "vrsqrt")
 DIV_GAP = 2     # ps2eeas wants this many instructions between a barrier and a DIV op
 
 
+def after_load_hazard(start, addr, text):
+    """True when the instruction at ADDR reads the FP register that the mtc1 or lwc1 before
+    it sets, with or without the assembler's hazard nop between them in this object."""
+    before = addr - 4
+    if before > start and text[before:before + 4] == b"\0\0\0\0":
+        before -= 4
+    if before < start or opcode_name(text, before) not in ("mtc1", "lwc1"):
+        return False
+    name, operands = decode(text, before).disassemble().split(None, 1)
+    reg = operands.split(",")[1 if name == "mtc1" else 0].strip()
+    reader = decode(text, addr).disassemble().split(None, 1)
+    return len(reader) == 2 and reads_fpr(opcode_name(text, addr), reader[1], reg)
+
+
 def div_padding(start, size, text, labels):
     """[(address, nops)] for every DIV op of one function, in order: the nops ps2eeas puts
     before it. A barrier is any label (a "possible branch destination", the function's own
@@ -205,7 +219,10 @@ def div_padding(start, size, text, labels):
 
     ps2eeas counts the nops it has just inserted: retail has `nop nop div.s div.s` 20 times
     and `nop nop div.s nop div.s` never, so nops added before an earlier op between the
-    barrier and this one count as instructions."""
+    barrier and this one count as instructions. So does the hazard nop between an mtc1 or
+    lwc1 and its reader: a label on the reader stands on that nop in ps2eeas (rule 3), while
+    GNU as puts it behind. Retail has `mtc1; nop; X.s; div.s` with no nop before the div.s
+    11 times, with two 5 times (the div.s has a label of its own), with one never."""
     out, added = [], {}
     for addr in range(start, start + size, 4):
         if opcode_name(text, addr) not in DIV_OPS:
@@ -220,7 +237,7 @@ def div_padding(start, size, text, labels):
             if here < start:
                 break
             if here in labels:
-                k = dist
+                k = dist + (dist > 0 and after_load_hazard(start, here, text))
                 break
             branch = here - 8
             if branch >= start and decode(text, branch).isBranch():
@@ -497,15 +514,15 @@ def main() -> None:
                      f"{len(src_back)}, {len(src_bc1)}, {len(src_moves)} -- refusing to guess")
         fp_nops = [addr for addr, needs in obj_fp if needs] + obj_moves
         for (addr, needs), j in zip(obj_fp, src_bc1):
-            k = label_index(lines, j)
-            k = j if k == j else k + 1
-            if needs or k != j:
+            if needs or label_index(lines, j) != j:
                 # The hazard nop goes between the compare and the branch. In retail that is the
                 # address the join label names (func_001492B8's `b` targets the nop and falls
                 # through into `bc1tl`). GNU as binds a label after the nop it inserts for the
                 # compare, so the nop has to be written BELOW the label, directly before the
                 # branch: the label then names the nop. 18 retail functions have this shape.
-                inserts[k] = inserts.get(k, 0) + 1
+                # With several labels in a row it goes below the last: all of retail's jumps to
+                # the join name the nop (func_L41_00418CE8 has nine).
+                inserts[j] = inserts.get(j, 0) + 1
                 fps += 1
         for j in src_moves:
             inserts[j] = inserts.get(j, 0) + 1

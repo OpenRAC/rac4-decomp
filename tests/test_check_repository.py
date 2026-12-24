@@ -141,6 +141,19 @@ void func_00400000(void) {
         self.assertEqual(len(cr.ratchet_errors({"volatile": 2}, {"volatile": 1})), 1)
         self.assertEqual(len(cr.ratchet_errors({"new": 0}, {})), 1)
 
+    def test_hardware_registers(self):
+        def count(line):
+            counts = self.run_check(files={"src/game/00400000.c": f"void f(void) {{ {line} }}\n"})[1]
+            return counts["volatile"], counts["hardcoded_addresses"]
+        self.assertEqual(count("*(volatile u32 *)0x1000F520 = 1;"), (0, 0))
+        self.assertEqual(count("*(volatile unsigned int *)0x70003000 = 1;"), (0, 0))
+        self.assertEqual(count("*(u32 *)0x1000F520 = 1;"), (0, 1))
+        self.assertEqual(count("u16 *list = (u16 *)0x70003000;"), (0, 0))
+        self.assertEqual(count("u16 *list = (u16 *)0x70004000;"), (0, 1))
+        self.assertEqual(count("*(volatile u32 *)0x0021DDB8 = 1;"), (1, 1))
+        self.assertEqual(count("*(volatile u32 *)0x70004000 = 1;"), (1, 1))
+        self.assertEqual(count("volatile s32 value;"), (1, 0))
+
 
 if __name__ == "__main__":
     unittest.main()

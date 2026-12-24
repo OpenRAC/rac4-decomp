@@ -82,6 +82,7 @@ void func_L00_006162D8(Particle *p) {
         return;
     }
     func_0046C978(vars->moby, vars->joint, &position);
-    offset = vu0_resize(vu0_sub_xyz(D_0022C9C0[0], position), 0.4f);
+    offset = vu0_sub_xyz(D_0022C9C0[0], position);
+    offset = vu0_resize_at(&offset, 0.4f);
     p->position = vu0_add_xyz(position, offset);
 }

@@ -1,0 +1,22 @@
+/* cflags: @divpad -mvu0-use-vf0-vf2 */
+#include "common.h"
+#include "vu0.h"
+
+extern f32 func_004539F0(f32, f32);
+
+/* Returns the length of a vector in x and y. */
+static __inline__ f32 length_xy(vu0_q v) {
+    vu0_q saved[2];
+
+    return vu0_read_x(vu0_sqrt(vu0_sum_xy(vu0_square(v)), saved));
+}
+
+/* Sets the pitch and yaw of the object from its direction at 0xF0, once. */
+void func_L00_005C1C90(u8 *object) {
+    if (!(*(u16 *)(object + 0xE0) & 2)) {
+        *(u16 *)(object + 0xE0) |= 2;
+        *(f32 *)(object + 0x60) = -func_004539F0(length_xy(*(vu0_q *)(object + 0xF0)),
+                                                 vu0_lane_z(*(vu0_q *)(object + 0xF0)));
+        *(f32 *)(object + 0x40) = func_004539F0(vec_x(*(vu0_q *)(object + 0xF0)), vec_y(*(vu0_q *)(object + 0xF0)));
+    }
+}

@@ -39,30 +39,6 @@ extern void func_0046C880(Moby *, s32, vu0_q *);
 extern void func_0046C978(Moby *, s32, vu0_q *);
 extern void func_00490AC8(Particle *);
 
-/* *src scaled to a length; a zero vector stays zero. */
-static __inline__ vu0_q vu0_resize_at(vu0_q *src, f32 length) {
-    vu0_q v, r, product, weight, sum, scale;
-    vu0_q saved[2];
-    s32 bits;
-
-    weight = vu0_ones();
-    scale = vu0_move_x(length);
-    v = *src;
-    r = vu0_copy(v);
-    product = vu0_square(r);
-    __asm__("vadday.x ACC, %1, %1y" : "=m"(saved[1]) : "j"(product));
-    __asm__("vmaddz.x %0, %1, %2z" : "=j"(sum) : "j"(weight), "j"(product), "m"(saved[1]));
-    __asm__("vrsqrt Q, %1x, %2x\n\tqmfc2.ni %0, %2" : "=r"(bits) : "j"(scale), "j"(sum));
-    saved[0] = sum;
-    if (bits) {
-        __asm__("vwaitq");
-        __asm__("vmulq.xyz %0, %0, Q" : "=j"(r) : "0"(v));
-    } else {
-        __asm__("vsub.xyz %0, $vf0, $vf0" : "=j"(r) : "0"(r));
-    }
-    return r;
-}
-
 /* Stays on a joint of its object, some length along one of the joint's axes if it has one; its size goes from one
  * value to another over its life and it fades out at the end. Frees itself with the object. */
 void func_L00_0061AE38(Particle *p) {

@@ -44,9 +44,9 @@ Run everything from the repository root.
   the web.
 - Compile only through try_func. No compiler runs or harnesses of your own.
 - Plain C: no register pins, no inline assembly, no barriers
-  (`__asm__("" : ...)`), no `volatile` at all, no
-  `#define` that renames a global or an address, no hardcoded address (a
-  number cast to a pointer), no read of a local that was never assigned. A
+  (`__asm__("" : ...)`), no `volatile` and no hardcoded address (a number
+  cast to a pointer) but for a hardware register (below), no
+  `#define` that renames a global or an address, no read of a local that was never assigned. A
   match that needs one is not a match: stop instead (the function stays in
   `nonmatching/`). A function that reads a register
   it never sets, or branches outside itself, is a fragment: stop at once.
@@ -71,11 +71,11 @@ Run everything from the repository root.
   looks like SDK sample code, decode it from the assembly like any other.
 - Names are by address only: `func_...`, `D_...`, types `Type1`, members
   by offset (`f20`). Never a name from another project or from memory.
-- A hardware register (0x10000000 and up, 0x70000000 scratchpad, the
-  uncached 0xB0000000 range) that retail reaches as a constant address
-  (`lui`/`ori`, then an access at offset 0) needs
-  `*(volatile int *)0x10000000`, which is not allowed: stop. A global
-  named by its address gives `lui`/`%lo` and does not match.
+- A hardware register (`0x1000xxxx`) or the scratchpad (`0x70000000` to
+  `0x70003FFF`) that retail reaches as a constant address (`lui`/`ori`, then
+  an access at offset 0) is written `*(volatile int *)0x10002010`. A global
+  named by its address gives `lui`/`%lo` and does not match. The uncached
+  range at 0xB0000000 and every other address stay forbidden: stop.
 
 ## Candidate file
 

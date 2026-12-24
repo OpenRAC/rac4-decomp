@@ -1,17 +1,17 @@
-/* Not matching yet: BYTES 24/316 (tools/try_func.py func_0047B6A8 --diff). Not part of the build. */
+/* Not matching yet: BYTES 16/316 (tools/try_func.py func_0047B6A8 --diff). Not part of the build. */
 /* cflags: -fno-opt-stack */
-typedef unsigned int u128 __attribute__((mode(TI)));
-extern void *func_00476690(void *object);
-extern void func_0047B320(void *a0, s32 a1, u128 a2, f32 f12, f32 f13, f32 f14, f32 f15,
-                          u8 a3, f32 f16, f32 f17, s32 t0, s32 t1, s32 t2, s32 t3,
-                          f32 f18, f32 f19, s32 s0, s32 s1, s32 s2, s32 s3);
+#include "common.h"
+typedef unsigned int u128_t __attribute__((mode(TI)));
 
-void func_0047B6A8(void *a0, s32 a1, u128 a2, s32 a3, s32 t0, u8 t1, s32 t2, s32 t3,
-                   f32 f12, f32 f13, f32 f14, f32 f15, f32 f16, f32 f17, f32 f18, s32 s0)
-{
-    u8 *p = func_00476690(a0);
-    if (p != NULL && p[0x3C] == 2) {
+typedef struct { u8 pad0[0x3C]; u8 f3C; } Rec;
+extern Rec *func_00476690(void *);
+extern void func_0047B320(void *, s32, u128_t, f32, f32, f32, f32, u8, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
+
+void func_0047B6A8(void *moby, s32 mask, u128_t vel, s32 c, s32 d, f32 x0, f32 x1, f32 x2, f32 x3, f32 x4, u8 e, f32 x5, f32 x6, s32 life, s32 g, s32 h) {
+    Rec *rec = func_00476690(moby);
+
+    if (rec != 0 && rec->f3C == 2) {
         return;
     }
-    func_0047B320(a0, a1, a2, f13, f14, f15, f16, t1, f17, f18, t2, t3, a3, t0, f12, 1.0f, 0, 0, s0, 0);
+    func_0047B320(moby, mask, vel, x1, x2, x3, x4, e, x5, x6, life, g, c, d, x0, 1.0f, 0, 0, h, 0);
 }

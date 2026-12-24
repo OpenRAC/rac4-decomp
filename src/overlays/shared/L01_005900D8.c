@@ -1,0 +1,15 @@
+/* cflags: -mvu0-use-vf0-vf3 */
+#include "common.h"
+#include "vu0.h"
+
+extern f32 func_00472690(void);
+extern f32 func_L01_00590080(f32);
+/* Stores a level vector of random direction and the length for a. */
+void func_L01_005900D8(vu0_q *out, f32 a) {
+    f32 angle = func_00472690();
+    f32 length = func_L01_00590080(a);
+    f32 r[2];
+    s32 vf15;
+    vu0_sin_cos(angle, r, vf15);
+    *out = vu0_pack(vu0_pair_floats(r[1] * length, r[0] * length), vu0_pair_const(0, 0));
+}

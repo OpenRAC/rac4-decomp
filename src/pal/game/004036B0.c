@@ -34,7 +34,7 @@ static inline u32 shuffleWord(u32 value)
     return middle;
 }
 
-s32 func_00403770(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
+s32 func_00403770__pal(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
 {
     for (; address < end; address += 4) {
         if (func_00405CF8(address - base, count, excluded) > 0) {
@@ -56,7 +56,7 @@ s32 func_00403870__pal(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
     return 0;
 }
 
-s32 func_00403988(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
+s32 func_00403988__pal(s32 address, s32 end, s32 base, s32 count, s32 *excluded)
 {
     for (; address < end; address += 4) {
         if (func_00405CF8(address - base, count, excluded) > 0) {

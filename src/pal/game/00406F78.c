@@ -5,7 +5,7 @@
 extern s32 func_004074A8(void *, void *, void *, u8 *, u32 *, u8 *, u32, s32);
 s32 func_004074F8__pal(void *, void *, void *);
 
-s32 func_00406F78(u8 *arg0, u8 *buf, u32 *outlen, u32 max, s32 arg4, s32 arg5, s32 arg6) {
+s32 func_00406F78__pal(u8 *arg0, u8 *buf, u32 *outlen, u32 max, s32 arg4, s32 arg5, s32 arg6) {
     u32 len;
     u32 pad;
     u32 n;

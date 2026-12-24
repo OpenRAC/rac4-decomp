@@ -24,7 +24,7 @@ extern f32 func_00454328(f32 angle, f32 step);
 extern f32 func_00454158(f32 angle);
 extern u32 func_00454480(u32 color, u32 target, f32 blend);
 extern void func_0046D258(void *, s32, void *);
-extern Type3 *func_L00_006195F0(void *pos, s32 a1, s32 color, s32 a3, s32 t0, s32 t1, s32 t2, s32 t3,
+extern Type3 *func_L00_006195F0__pal(void *pos, s32 a1, s32 color, s32 a3, s32 t0, s32 t1, s32 t2, s32 t3,
                                 s32 s0, s32 s1, f32 f12, f32 f13, f32 f14);
 
 static inline f32 noise(s32 seed)
@@ -52,7 +52,7 @@ void func_L00_00597628(s32 index, s32 count, u32 color, u32 target)
     if (moby->fBC == 10) {
         pos = buf;
         func_0046D258(moby, 1, pos);
-        p = func_L00_006195F0(pos, 0, (s32)((func_00454158(angle) + 1.0f) * 0.5f * 112.0f) << 24 | 0x202080,
+        p = func_L00_006195F0__pal(pos, 0, (s32)((func_00454158(angle) + 1.0f) * 0.5f * 112.0f) << 24 | 0x202080,
                               -1, 1, 2, 0, -1, 0, 0, 8400.0f, 0.1f, 1.0f);
         if (p != NULL) {
             p->f9 = 0x30;

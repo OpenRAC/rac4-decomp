@@ -1,0 +1,56 @@
+/* cflags: @divpad -mno-split-addresses -mvu0-use-vf0-vf5 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q position;
+    u8 pad20[0x9C];
+    u16 cls;
+} Moby;
+
+typedef struct {
+    u8 pad0[0x54];
+    f32 f54;
+    f32 f58;
+    s32 f5C;
+} Shot;
+
+typedef struct {
+    vu0_q direction;
+    void *moby;
+    s32 flags;
+    u8 b18;
+    u8 b19;
+    u16 h1A;
+    f32 f1C;
+    s32 f20;
+} Record;
+
+extern vu0_q D_00222290;
+extern s32 func_L00_005A7230(vu0_q *, f32, s32, s32, Record *);
+
+/* A vector scaled to length 1; a zero vector stays zero. */
+static __inline__ vu0_q unit_of(vu0_q v) {
+    vu0_q r = v;
+
+    vu0_normalize(&r);
+    return r;
+}
+
+/* Hurts everything around the object with the values of its shot. */
+void func_L00_0057F4C8(Moby *moby, Shot *shot) {
+    Record record;
+
+    record.moby = moby;
+    record.direction = D_00222290;
+    record.flags = shot->f5C;
+    record.f1C = shot->f54;
+    record.f20 = 1;
+    record.direction = unit_of(record.direction);
+    record.direction = vu0_set_w(record.direction, vu0_w_bits(0x45AFDF66));
+    record.b18 = 3;
+    record.b19 = 2;
+    record.h1A = moby->cls;
+    func_L00_005A7230(&moby->position, shot->f58, 0, 0, &record);
+}

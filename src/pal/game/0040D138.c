@@ -34,7 +34,7 @@ typedef struct O {
     s32 f14;
 } O;
 
-extern s32 func_0040DDA0(I *);
+extern s32 func_0040DDA0__pal(I *);
 extern s32 func_0040D948(s32 *, s32 *, s32 *, P *, s32, s32);
 extern s32 func_0040E938(O *, s32 *, s32 *, s32);
 extern s32 func_0040B130__pal(s32, I *, s32, s32, s32 *);
@@ -65,7 +65,7 @@ s32 func_0040D138__pal(I *p, s32 a1, s32 a2, s32 a3, O *obj, s32 *plen, void **t
     *err = 0;
     flags = p->flags & ~0x200;
     l50 = 0;
-    cnt = func_0040DDA0(p);
+    cnt = func_0040DDA0__pal(p);
     l6c = 0;
     l70 = -1;
     if (obj && (a2 == 0 || (p->flags & 0x8800))) {

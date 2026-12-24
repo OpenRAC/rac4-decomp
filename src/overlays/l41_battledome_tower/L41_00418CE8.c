@@ -1,0 +1,662 @@
+/* cflags: @divpad -O2 -G8 -fopt-stack -mvu0-use-vf0-vf6 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct Player Player;
+
+typedef union {
+    vu0_q q;
+    f32 f[4];
+} Vec;
+
+typedef struct {
+    u8 pad0[0x4C];
+    s32 (*f4C)(Player *);
+} PlayerOps;
+
+typedef struct {
+    u8 pad0[0x27B];
+    u8 f27B;
+} Camera;
+
+typedef struct {
+    u8 pad0[0xBC];
+    s16 classId;
+} Ground;
+
+struct Player {
+    u8 pad0[0x14];
+    PlayerOps *ops;
+    u8 pad18[0xA0 - 0x18];
+    vu0_q pos;
+    u8 padB0[0x270 - 0xB0];
+    vu0_q dir;
+    u8 pad280[0x2EC - 0x280];
+    Ground *ground;
+    u8 pad2F0[0x3F0 - 0x2F0];
+    s32 f3F0;
+    u8 pad3F4[0x25CC - 0x3F4];
+    s32 state;
+    u8 pad25D0[0x266D - 0x25D0];
+    u8 active;
+    u8 pad266E[0x2E20 - 0x266E];
+    f32 health;
+    u8 pad2E24[0x2EE8 - 0x2E24];
+    void *carried;
+    u8 pad2EEC[0x2EF4 - 0x2EEC];
+    s32 f2EF4;
+    u8 pad2EF8[4];
+    Camera *camera;
+    u8 pad2F00[0x2F14 - 0x2F00];
+    s32 team;
+    u8 pad2F18[0x31F0 - 0x2F18];
+};
+
+typedef struct {
+    f32 pos[3];
+    u8 padC[4];
+    s16 carrier;
+    s16 f12;
+    s16 team;
+    s16 pad16;
+    s32 cuboid;
+    u8 pad1C[4];
+    vu0_q angles;
+    vu0_q vel;
+    s32 count;
+    s32 time;
+} PVars;
+
+typedef struct Moby {
+    u8 pad0[0x10];
+    vu0_q pos;
+    u8 state;
+    u8 pad21[0x30 - 0x21];
+    u8 f30;
+    u8 pad31[3];
+    u16 flags;
+    u8 pad36[0xAC - 0x36];
+    PVars *pvars;
+    u8 padB0[0xBC - 0xB0];
+    s16 classId;
+    u8 padBE[0xC0 - 0xBE];
+    vu0_q front;
+    vu0_q left;
+    vu0_q up;
+    Vec rot;
+} Moby;
+
+typedef struct {
+    u8 pad0[0x28];
+    s32 f28;
+} Spawned;
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q pos;
+    u8 pad20[0xD0 - 0x20];
+    vu0_q left;
+} Spawn;
+
+typedef struct {
+    s32 id[4][2];
+} TeamIds;
+
+typedef struct {
+    u8 pad0[0x70];
+    s32 count;
+    u8 pad74[0x65C - 0x74];
+    TeamIds *ids;
+} Score;
+
+typedef struct {
+    u8 pad0[0x12];
+    u8 f12;
+    u8 pad13[0x36 - 0x13];
+    s8 f36;
+    s8 f37;
+    s8 f38;
+    u8 f39;
+} Options;
+
+typedef struct {
+    u8 pad0[0x18];
+    Moby *moby;
+    u8 pad1C[4];
+    vu0_q point;
+} CollHit;
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q pos;
+} Marker;
+
+typedef struct {
+    u8 pad0[0xC];
+    Marker *(*fC)(s32);
+} Hook;
+
+typedef struct {
+    u8 pad0[0x30];
+    vu0_q pos;
+    u8 pad40[0x40];
+} Cuboid;
+
+extern s32 D_0021DDB8;
+extern s32 D_00172378[];
+extern s32 *D_0021DDA4;
+extern Options *D_0021DFF0;
+extern u8 *D_00222794;
+extern Cuboid *D_00222820;
+extern Score D_0036D600;
+extern Player *D_00344C38[10];
+extern Player D_00347AA0[];
+extern CollHit D_0023F900;
+extern f32 D_00221438[];
+extern s32 D_0022251C;
+
+extern void func_00453608(void *, s32, s32);
+extern s32 func_L41_00417410(Moby *);
+extern void func_00522BF8(Player *, s32);
+extern void func_L00_005C07A8(Moby *, s32, s32);
+extern void func_0046BDD0(Moby *);
+extern Spawned *func_L01_006B3D48(Moby *, s32, s32);
+extern Spawn *func_L41_004174C8(s32);
+extern f32 func_00473FE8(vu0_q, f32, f32, s32, s32);
+extern void func_00473A88(void *, s32, s32);
+extern s32 func_00441088(vu0_q *, vu0_q *, s32, void *, s32);
+extern void *func_0046D428(s32, s32, s32);
+extern f32 func_004757A0(f32 *, f32, f32);
+extern void func_004493E8(void *, void (*)(void *), void *);
+extern void func_L41_0041A048(void *);
+extern f32 func_004539F0(f32, f32);
+extern f32 func_00475D18(f32 *, f32, f32, s32);
+extern s32 func_0053F550(void *);
+extern s32 func_0045D950(s32, s32, s32);
+extern s32 func_L41_00417528(Moby *);
+extern s32 func_L41_004177C8(Moby *);
+extern void func_L41_004177F0(Moby *, s32, u8);
+extern s32 func_L41_00417860(Moby *);
+extern void func_L41_00417888(Moby *);
+extern void func_00496CB0(s32, s32);
+
+static __inline__ vu0_q copy_xyz(vu0_q d, vu0_q s) {
+    __asm__("vmove.xyz %0, %1" : "+j"(d) : "j"(s));
+    return d;
+}
+
+/* A vector from its four lanes. */
+static __inline__ vu0_q make_vec(f32 x, f32 y, f32 z) {
+    vu0_q zw = vu0_z_and_zero(z);
+    return vu0_join(vu0_quad_floats(x, y), zw);
+}
+
+/* Builds the moby's basis from the sines and cosines of roll, pitch and yaw. */
+static __inline__ void set_axes(Moby *moby, vu0_q q0, vu0_q q1, vu0_q q2) {
+    f32 r[2];
+    f32 sx, cx, sy, cy, sz, cz;
+    f32 sxsy, cxsy;
+
+    r[0] = vec_x(q0);
+    r[1] = vec_x(__builtin_prot3w(q0));
+    sx = r[0];
+    cx = r[1];
+    r[0] = vec_x(q1);
+    r[1] = vec_x(__builtin_prot3w(q1));
+    sy = r[0];
+    cy = r[1];
+    r[0] = vec_x(q2);
+    r[1] = vec_x(__builtin_prot3w(q2));
+    sz = r[0];
+    cz = r[1];
+    sxsy = sx * sy;
+    cxsy = cx * sy;
+    moby->front = make_vec(cy * cz, cy * sz, -sy);
+    moby->left = make_vec(cz * sxsy - cx * sz, cx * cz + sxsy * sz, cy * sx);
+    moby->up = make_vec(cxsy * cz + sx * sz, -cz * sx + cxsy * sz, cx * cy);
+}
+
+#define SET_BASIS(moby, vf15, angles)                        \
+    {                                                             \
+        f32 *angle_ = angles;                                     \
+        vu0_q q0 = vu0_call_c60(angle_[0], vf15);                 \
+        vu0_q q1 = vu0_call_c60(angle_[1], vf15);                 \
+        vu0_q q2 = vu0_call_c60(angle_[2], vf15);                 \
+        set_axes(moby, q0, q1, q2);                              \
+    }
+
+static __inline__ void store(vu0_q *out, vu0_q v) {
+    *out = v;
+}
+
+/* The low halves of two quadwords as one vector. */
+static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
+    return pcpyld_asm(zw, xy);
+}
+
+static __inline__ vu0_q add_vec(vu0_q a, vu0_q b) {
+    vu0_q r = a;
+    r = vu0_add_xyz(r, b);
+    return r;
+}
+
+static __inline__ f32 distance2(vu0_q a, vu0_q b) {
+    vu0_q saved[2];
+    vu0_q sum;
+
+    sum = vu0_sum_slot_xyz(vu0_square(vu0_sub_xyz(a, b)), vu0_ones(), &saved[0]);
+    saved[0] = sum;
+    return vu0_read_x(sum);
+}
+
+static __inline__ f32 length_xy(vu0_q v) {
+    vu0_q saved[2];
+    vu0_q root;
+
+    root = vu0_sqrt(vu0_sum_xy(vu0_mul(v, v)), saved);
+    return vu0_read_x(root);
+}
+
+/* Resizes v to a length. A zero vector stays zero. */
+static __inline__ vu0_q resize(vu0_q v, f32 length) {
+    vu0_q r, product, weight, sum, scale;
+    vu0_q saved[2];
+    s32 bits;
+
+    weight = vu0_ones();
+    scale = vu0_move_x(length);
+    r = v;
+    product = vu0_square(r);
+    __asm__("vadday.x ACC, %2, %2y\n\tvmaddz.x %0, %1, %2z" : "=j"(sum) : "j"(weight), "j"(product));
+    __asm__("vrsqrt Q, %1x, %2x\n\tqmfc2.ni %0, %2" : "=r"(bits) : "j"(scale), "j"(sum));
+    saved[0] = sum;
+    if (bits) {
+        __asm__("vwaitq" : : );
+        __asm__("vmulq.xyz %0, %0, Q" : "=j"(r) : "0"(v));
+    } else {
+        __asm__("vsub.xyz %0, $vf0, $vf0" : "=j"(r) : "0"(r));
+    }
+    return r;
+}
+
+/* The moby of one of a team's stands, if it has one. */
+#define GET_STAND(m, team, i)                                     \
+    {                                                             \
+        s32 id_ = D_0036D600.ids->id[team][i];                    \
+        if (id_ != -1)                                            \
+            m = (Moby *)(D_00222794 + id_ * 256);                 \
+    }
+
+#define IS_STAND(moby, team, i) \
+    (D_0036D600.ids->id[team][i] != -1 && moby == (Moby *)(D_00222794 + D_0036D600.ids->id[team][i] * 256))
+
+typedef struct {
+    u8 f;
+} Flag;
+
+static __inline__ s32 is_alive(Player *pl) {
+    Flag r;
+    r.f = 0;
+    if (pl->camera != 0 && pl->camera->f27B != 0)
+        r.f = pl->state == 0x31;
+    return r.f;
+}
+
+static __inline__ s32 below(f32 a, f32 b) {
+    s32 r = a < b;
+    return (u8)r;
+}
+
+static __inline__ s32 is_near(f32 d, f32 limit, Player *pl) {
+    Flag r;
+    r.f = 0;
+    if (d < limit)
+        r.f = pl->f2EF4 == 0;
+    return r.f;
+}
+
+/* Whether the player is dead or in a state in which he cannot act. */
+#define IS_OUT(pl)                                                                                \
+    ((pl)->health <= 0.0f || (pl)->state == 0x39 || (pl)->state == 0x68 || (pl)->state == 0x6A    \
+     || (pl)->state == 0x76 || (pl)->state == 0x7A || (pl)->state == 0x7B || (pl)->state == 0x7E  \
+     || (pl)->state == 0x7F || (pl)->state == 0x94 || (pl)->state == 0x99 || func_0053F550(pl))
+
+static __inline__ s32 time_since(s32 start) {
+    return D_00172378[0] - start;
+}
+
+/* Moves a point toward another, each axis on its own. */
+static __inline__ void approach(vu0_q *pos, vu0_q goal) {
+    Vec tmp;
+    f32 s = 0.163333341f;
+
+    tmp.q = *pos;
+    func_004757A0(&tmp.f[0], vec_x(goal), s);
+    func_004757A0(&tmp.f[1], vec_y(goal), s);
+    func_004757A0(&tmp.f[2], vec_z(goal), s);
+    *pos = tmp.q;
+}
+
+/* Updates a flag: idle at its stand, dropped on the ground, or carried by a player. */
+void func_L41_00418CE8(Moby *moby) {
+    PVars *p = moby->pvars;
+    s32 vf15;
+    s32 i;
+
+    if (moby->state != 0) {
+        if ((D_0021DDB8 & 0xF) == (((s32)moby >> 8) & 0xF)) {
+            {
+            u8 seen[10];
+            s32 same = 0;
+            s32 n = 0;
+            s32 last = 10;
+            Player *pl;
+            s32 i;
+
+            func_00453608(seen, 0, 10);
+            for (i = 0, pl = D_00344C38[0]; i < 10; i++, pl = D_00344C38[i]) {
+                if (pl != 0) {
+                    u8 had = seen[pl->team];
+                    if (pl->team == p->team)
+                        same = 1;
+                    seen[pl->team] = 1;
+                    if (had == 0)
+                        n++;
+                    last = pl->team;
+                }
+            }
+            p->count = n;
+            if (!same) {
+                if (n < 2) {
+                    switch (last) {
+                    case 0:
+                        if (p->team == 1)
+                            same = 1;
+                        break;
+                    case 1:
+                        if (p->team == 0)
+                            same = 1;
+                        break;
+                    case 2:
+                        if (p->team == 3)
+                            same = 1;
+                        break;
+                    case 3:
+                        if (p->team == 2)
+                            same = 1;
+                        break;
+                    }
+                }
+                if (!same && func_L41_00417410(moby)) {
+                    if (p->carrier >= 0 && D_00344C38[p->carrier] != 0)
+                        func_00522BF8(D_00344C38[p->carrier], 1);
+                    func_0046BDD0(moby);
+                    return;
+                }
+            }
+            }
+        }
+        func_L00_005C07A8(moby, 2, p->team == 10 ? -1 : p->team);
+    }
+
+    switch (moby->state) {
+    case 0:
+        if (D_0021DFF0->f12 == 0) {
+            func_0046BDD0(moby);
+            break;
+        }
+        if ((u8)D_0021DFF0->f36 < 2) {
+            if (IS_STAND(moby, 1, 1)) {
+                func_0046BDD0(moby);
+                break;
+            }
+            if (IS_STAND(moby, 0, 1)) {
+                func_0046BDD0(moby);
+                break;
+            }
+            if (IS_STAND(moby, 2, 1)) {
+                func_0046BDD0(moby);
+                break;
+            }
+            if (IS_STAND(moby, 3, 1)) {
+                func_0046BDD0(moby);
+                break;
+            }
+        }
+        {
+            Spawned *obj = func_L01_006B3D48(moby, -1, 1);
+            s32 k = 10;
+            vu0_q pos;
+            vu0_q home;
+
+            if (moby->classId == 0x1C31)
+                k = 0;
+            else if (moby->classId == 0x1C2F)
+                k = 1;
+            else if (moby->classId == 0x26BC)
+                k = 2;
+            else if (moby->classId == 0x26BD)
+                k = 3;
+            p->team = k;
+            obj->f28 = k;
+            p->count = D_0036D600.count;
+            p->time = 0;
+            moby->f30 = 255;
+            if (D_0021DFF0->f38 == 0) {
+                Spawn *t = func_L41_004174C8(k);
+                if (t != 0) {
+                    vu0_q base;
+
+                    pos = base = add_vec(resize(moby->left, 0.13f), t->pos);
+                    if ((u8)D_0021DFF0->f36 >= 2) {
+                        s32 found = -1;
+                        s32 i;
+                        for (i = 0; i < 2; i++) {
+                            if (IS_STAND(moby, 1, i)) {
+                                found = i;
+                                break;
+                            }
+                            if (IS_STAND(moby, 0, i)) {
+                                found = i;
+                                break;
+                            }
+                            if (IS_STAND(moby, 2, i)) {
+                                found = i;
+                                break;
+                            }
+                            if (IS_STAND(moby, 3, i)) {
+                                found = i;
+                                break;
+                            }
+                        }
+                        if (found != -1) {
+                            f32 side = -2.0f;
+                            if (found != 0)
+                                side = 2.0f;
+                            pos = vu0_add_xyz(base, resize(t->left, side));
+                        }
+                    }
+                    moby->pos = vu0_set_z(pos, vu0_float_x(func_00473FE8(pos, 1.0f, 32.0f, 0, 0)));
+                }
+            }
+            home = moby->pos;
+            vec_unpack(p->pos, home);
+            moby->rot.q = (vu0_q)0;
+            p->angles = (vu0_q)0;
+            p->vel = copy_xyz(p->vel, vu0_pack(vu0_pair_const(0, 0), vu0_pair_const(0x3F800000, 0)));
+            p->carrier = -1;
+            p->f12 = -1;
+            moby->flags |= 0x100;
+            {
+                Vec ang;
+                ang.q = p->angles;
+                ang.f[1] += -1.5707964f;
+                SET_BASIS(moby, vf15, ang.f);
+            }
+            func_00473A88(moby, 1, -1);
+        }
+        break;
+    case 1: {{
+        vu0_q ahead = vu0_const_x(0x3F800000);
+        vu0_q behind = vu0_const_x(0xC1F00000);
+        vu0_q a;
+        vu0_q b;
+        vu0_q pos;
+        vu0_q ground;
+        Vec ang;
+        s32 i;
+        s32 j;
+
+        for (j = 0; j < 10; j++) {
+            Player *pl = D_00344C38[j];
+            if (pl != 0 && pl->carried == moby)
+                pl->carried = 0;
+        }
+        pos = moby->pos;
+        store(&a, vu0_add_xyz(pos, vu0_scale_xyz(p->vel, ahead)));
+        store(&b, vu0_add_xyz(pos, vu0_scale_xyz(p->vel, behind)));
+        if (func_00441088(&a, &b, 0x82, 0, 0)) {
+            void *hook = 0;
+            if (D_0023F900.moby != 0)
+                hook = func_0046D428(D_0023F900.moby->classId, 6, 0xD0);
+            if (hook == 0 || func_00441088(&a, &b, 0x82, D_0023F900.moby, 0))
+                ground = D_0023F900.point;
+            else
+                ground = moby->pos;
+        } else {
+            ground = moby->pos;
+            ground = vu0_set_z(ground, vu0_float_x(func_00473FE8(ground, 1.0f, 32.0f, 0, 0)));
+        }
+        if (!func_L41_00417410(moby)) {
+            approach(&moby->pos, ground);
+            if (!(moby->flags & 1))
+                func_004493E8(&D_0022251C, func_L41_0041A048, moby);
+        } else {
+            moby->pos = *(vu0_q *)p->pos;
+        }
+        ang.f[0] = moby->rot.f[0];
+        ang.f[1] = func_004539F0(vec_z(p->vel), length_xy(p->vel));
+        ang.f[2] = func_004539F0(vec_x(p->vel), vec_y(p->vel));
+        ang.f[1] += -1.5707964f;
+        if (4.0f < distance2(moby->pos, ground)) {
+            func_00475D18(&moby->rot.f[0], ang.f[0], 0.00290888222f, 0);
+            func_00475D18(&moby->rot.f[1], ang.f[1], 0.00290888222f, 0);
+            func_00475D18(&moby->rot.f[2], ang.f[2], 0.00290888222f, 0);
+            SET_BASIS(moby, vf15, moby->rot.f);
+        } else {
+            moby->rot = ang;
+            SET_BASIS(moby, vf15, moby->rot.f);
+        }
+        if (D_0021DFF0->f39 == 0 && (D_0021DDB8 & 3) == (((s32)moby >> 8) & 3)) {
+            if (0.1f < distance2(moby->pos, join(vu0_load_pair(p->pos[0], p->pos[1]), vu0_load_pair(p->pos[2], D_00221438)))) {
+                Player *pl;
+                for (i = 0, pl = D_00347AA0; i < *D_0021DDA4; i++, pl = &D_00347AA0[i]) {
+                    if (pl->team != p->team)
+                        continue;
+                    if (IS_OUT(pl))
+                        continue;
+                    if (pl->state == 0x99)
+                        continue;
+                    if (pl->f3F0 < 0xB5)
+                        continue;
+                    if (pl->f2EF4 != 0)
+                        continue;
+                    if (is_alive(pl))
+                        continue;
+                    if (pl->ground != 0 && pl->ground->classId == 0x10C3)
+                        continue;
+                    if (below(distance2(moby->pos, pl->pos), 4.0f))
+                        func_0045D950(0x2F75, 0x656, 2);
+                }
+            }
+        }
+        }
+        break;
+    }
+    case 2: {
+        Player *pl = 0;
+
+        if (p->carrier >= 0)
+            pl = D_00344C38[p->carrier];
+        if (pl != 0)
+            p->vel = resize(pl->dir, -1.0f);
+        if (pl == 0) {
+            if (!func_L41_00417528(moby)) {
+                if (!func_L41_004177C8(moby))
+                    func_L41_004177F0(moby, 0, 0xFF);
+            } else if (!func_L41_00417860(moby)) {
+                func_L41_00417888(moby);
+            }
+        }
+        if (pl != 0 && pl->active != 0) {
+            if ((IS_OUT(pl) && (pl->health <= 0.0f || pl->f2EF4 != 0)) || is_alive(pl) || pl->carried == 0) {
+                if (!func_L41_00417528(moby) && !func_L41_004177C8(moby)) {
+                    func_L41_004177F0(moby, 0, 0xFF);
+                } else if (!func_L41_00417860(moby)) {
+                    func_L41_00417888(moby);
+                }
+                break;
+            }
+            if (!func_L41_004177C8(moby)) {
+                vu0_q target;
+                Hook *h;
+                f32 reach = 4.0f;
+
+                if (p->cuboid >= 0)
+                    target = D_00222820[p->cuboid].pos;
+                h = func_0046D428(0x266E, 0, 0x18);
+                if (h != 0 && h->fC != 0) {
+                    Marker *m = h->fC(pl->team);
+                    if (m != 0)
+                        target = m->pos;
+                }
+                if (is_near(distance2(moby->pos, target), reach, pl)) {
+                    s32 clear = 1;
+                    Player *other;
+
+                    if (D_0021DFF0->f37 != 0) {
+                        s32 limit = D_0021DFF0->f36;
+                        s32 i;
+
+                        if (limit <= 0)
+                            limit = clear;
+                        for (i = 0; i < limit; i++) {
+                            Moby *m = 0;
+
+                            if (pl->team == 0) {
+                                GET_STAND(m, 0, i);
+                            } else if (pl->team == 1) {
+                                GET_STAND(m, 1, i);
+                            } else if (pl->team == 2) {
+                                GET_STAND(m, 2, i);
+                            } else if (pl->team == 3) {
+                                GET_STAND(m, 3, i);
+                            }
+                            if (m != 0 && !func_L41_00417410(m)) {
+                                clear = 0;
+                                break;
+                            }
+                        }
+                    }
+                    if ((u8)D_0021DFF0->f37 == 0 || (clear == 1 && time_since(p->time) > 3000)) {
+                        p->time = D_00172378[0];
+                        func_L41_004177F0(moby, 1, *(u8 *)&p->carrier);
+                        break;
+                    }
+                    other = 0;
+                    if (p->carrier >= 0)
+                        other = D_00344C38[p->carrier];
+                    if (other != 0 && other->active != 0) {
+                        func_00496CB0(other->ops->f4C(other), 0x1709);
+                        func_0045D950(0x2F74, 0x655, 2);
+                        break;
+                    }
+                }
+            }
+        }
+        if (!(moby->flags & 1))
+            func_004493E8(&D_0022251C, func_L41_0041A048, moby);
+        break;
+    }
+    }
+}

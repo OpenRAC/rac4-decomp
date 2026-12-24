@@ -91,6 +91,7 @@ void func_L00_006125F8(Particle *p) {
     p->color = (p->color & 0xFFFFFF) + ((s32)(vars->alpha * 256.0f) << 24);
     vars->length += (1.0f - vars->length) * 0.175f;
     func_0046C978(vars->moby, vars->joint, &position);
-    offset = vu0_resize(vu0_sub_xyz(D_0022C9C0[0], position), vars->length);
+    offset = vu0_sub_xyz(D_0022C9C0[0], position);
+    offset = vu0_resize_at(&offset, vars->length);
     p->position = vu0_add_xyz(position, offset);
 }

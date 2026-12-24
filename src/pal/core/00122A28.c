@@ -7,7 +7,7 @@ struct Type1 {
 };
 
 s32 func_00122AF8(s32, Type1 *, s8 *, void *);
-s32 func_00123E28(s32, Type1 *, s8 *, void *);
+s32 func_00123E28__pal(s32, Type1 *, s8 *, void *);
 
 s32 func_00122A28__pal(Type1 *fp, s8 *fmt, void *ap) {
     s8 *p = fmt;
@@ -30,5 +30,5 @@ s32 func_00122A28__pal(Type1 *fp, s8 *fmt, void *ap) {
         }
         p++;
     }
-    return func_00123E28(fp->f54, fp, fmt, ap);
+    return func_00123E28__pal(fp->f54, fp, fmt, ap);
 }

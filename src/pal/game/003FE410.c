@@ -23,7 +23,7 @@ extern s32 func_00401AD8(Context *, const Key *, s32);
 extern s32 func_00402660(Context *, const Key *, s32);
 
 /* Set the transform callbacks and select setup by key length. */
-s32 func_003FE410(Context *ctx, const Key *key, const s32 *rounds)
+s32 func_003FE410__pal(Context *ctx, const Key *key, const s32 *rounds)
 {
     Setup setup = func_00400D40;
     s32 bits = key->size * 8;

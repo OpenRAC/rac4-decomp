@@ -29,7 +29,7 @@ void func_0040AC40(u8 *buf, u32 *used, u32 size, s32 *count, Desc **descs, s32 l
         for (i = last - 1; descs[i]->f0 != &D_003CD3E0; i -= n) {
             func_0040AC40(buf, &hdr, size - *used, &n, descs, i);
             if (descs[last]->f0 == (u8 *)&D_003CD3E0 + 1) {
-                func_0040AF58(&moved, buf + size - (*used + hdr), hdr, buf + size - *used, *used);
+                func_0040AF58__pal(&moved, buf + size - (*used + hdr), hdr, buf + size - *used, *used);
                 if (moved != 0) {
                     func_00403358(buf + size - (*used + hdr), buf + size - *used, moved);
                     func_0040AC40(buf + size - (*used + hdr) + moved, &hdr, hdr, &n, descs, i);

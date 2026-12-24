@@ -74,8 +74,8 @@ s32 D_002213C0 __attribute__((weak)) = 0;
 extern Entry3DB030 D_003DB030[];
 extern char D_002215A8[];
 extern char D_002215B0[];
-extern u32 D_004FC530[];
-extern s32 D_004FC560[];
+extern u32 D_004EC530[];
+extern s32 D_004EC560[];
 
 extern void *func_0011A518(void *, s32, s32);
 extern s32 func_0011AB04(const char *);
@@ -107,9 +107,9 @@ void func_L00_007533F0(Screen753 *a0, s32 a1) {
         a0->fB0->vtbl->fE8(a0->fB0, buf);
 
         for (i = 0; i < 5; i++) {
-            if (entry->f40 & D_004FC530[i]) {
+            if (entry->f40 & D_004EC530[i]) {
                 a0->f26C[i] = -2;
-                a0->fD8->vtbl->fD0(a0->fD8, D_004FC560[i]);
+                a0->fD8->vtbl->fD0(a0->fD8, D_004EC560[i]);
             }
         }
 

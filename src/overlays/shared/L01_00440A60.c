@@ -1,0 +1,50 @@
+/* cflags: @divpad -mvu0-use-vf0-vf5 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q f10;
+    u8 pad20[0x8C];
+    void *fAC;
+    u8 padB0[0xC];
+    s16 fBC;
+    u8 padBE[2];
+    vu0_q fC0[3];
+    vu0_q fF0;
+} Moby;
+
+extern void func_L01_00587B28(Moby *, s32, vu0_q *);
+extern void func_00472798(vu0_q *, f32, f32);
+extern f32 func_004725D8(f32, f32);
+
+typedef struct {
+    vu0_q q;
+} Vector;
+
+/* The dot product of two vectors. */
+static __inline__ f32 dot(vu0_q a, vu0_q b) {
+    vu0_q saved[1];
+    vu0_q sum = vu0_sum_slot_xyz(vu0_mul(a, b), vu0_ones(), saved);
+
+    saved[0] = sum;
+    return vu0_read_x(sum);
+}
+
+/* The direction of a shot with a random spread across the object's axis and a random speed in w. */
+vu0_q func_L01_00440A60(Moby *moby, s32 index) {
+    Vector direction, spread;
+    vu0_q up;
+
+    func_L01_00587B28(moby, index, &direction.q);
+    vu0_normalize(&direction.q);
+    func_00472798(&spread.q, 0.0f, 0.2f);
+    up = moby->fC0[2];
+    direction.q = vu0_add_xyz(direction.q, vu0_sub_xyz(spread.q, vu0_scale_xyz(up, vu0_float_x(dot(spread.q, up)))));
+    {
+        f32 speed = func_004725D8(0.05f, 0.25f);
+
+        direction.q = vu0_set_w(direction.q, vu0_w_float(speed));
+        return direction.q;
+    }
+}

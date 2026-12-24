@@ -7,7 +7,7 @@ extern void *func_001480F8(void *, s32, s32);
 extern void func_00147A08(f32 *, f32 *, s32);
 extern void func_00146FD8(f32 *, f32 *, s32);
 
-void func_001496F8(f32 *coeff, s32 order, f32 *out, s32 count) {
+void func_001496F8__pal(f32 *coeff, s32 order, f32 *out, s32 count) {
     f32 real[65];
     f32 imag[65];
     f32 *r = real;

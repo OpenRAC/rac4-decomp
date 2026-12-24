@@ -6,7 +6,7 @@ void func_0014A848(const f32 *values, s32 first, s32 end, s32 capacity, s32 *pos
 void func_00149570(f32 *arg0, s32 arg1, f32 *arg2, s32 arg3);
 void func_0014A6C8(f32 *, s32, f32 *, f32 *, f32 *);
 void func_0014ADD8(f32 *arg0, f32 *arg1, u32 arg2, f32 fparg0);
-void func_001496F8(f32 *, s32, f32 *, s32);
+void func_001496F8__pal(f32 *, s32, f32 *, s32);
 
 // Keeps the found peaks below arg1 that pass the envelope and level thresholds, then ends the list with 0x7FFF.
 void func_00149370__pal(f32 *arg0, s32 arg1, s32 *arg2, s32 *arg3, f32 arg4) {
@@ -28,7 +28,7 @@ void func_00149370__pal(f32 *arg0, s32 arg1, s32 *arg2, s32 *arg3, f32 arg4) {
     autoc[0] *= 1.0000009536743164f;
     func_0014A6C8(autoc, order, coef, refl, &err);
     func_0014ADD8(coef, coef, order, 0.98f);
-    func_001496F8(coef, order, env, arg1);
+    func_001496F8__pal(coef, order, env, arg1);
     err *= 0.2f;
     arg4 *= 0.00065536f;
     count = 0;

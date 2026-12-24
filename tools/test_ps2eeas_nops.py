@@ -353,6 +353,28 @@ $L1:
                       "\tdiv.s $f0,$f1,$f2\n\tdiv.s", transformed)
         self.assertIn("1 DIV op(s)", log)
 
+    def test_label_on_a_hazard_reader_counts_from_the_hazard_nop(self):
+        # `mtc1; nop; $L1: min.s; div.s`: ps2eeas puts the label on the nop, so the div.s is two
+        # instructions behind it and gets none (retail: 11 times none, never one).
+        source = """\t.ent func_00700000
+func_00700000:
+\t.set reorder
+\tmtc1 $2,$f0
+$L1:
+\tmin.s $f0,$f0,$f1
+\tdiv.s $f0,$f0,$f1
+\t.set noreorder
+\tjr $ra
+\tnop
+\t.end func_00700000
+"""
+        code = words(0x44820000, 0x46010029, 0x46010003, 0x03E00008, 0)
+        transformed, log = self.transform(
+            source, [(".text", code)],
+            [("func_00700000", ".text", 0, len(code)), ("$L1", ".text", 4, 0, 0)], ["--div"])
+        self.assertIn("\tmin.s $f0,$f0,$f1\n\tdiv.s $f0,$f0,$f1", transformed)
+        self.assertIn("1 mtc1 use(s)", log)
+
     def test_sqrt_after_a_label_is_padded(self):
         # rabbitizer's R5900 table decodes sqrt.s (0x46000104 here) as a bare `c1`.
         source = """\t.ent func_00600000

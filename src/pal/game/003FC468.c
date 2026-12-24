@@ -96,7 +96,7 @@ static inline s32 transformWords(u32 *cursor, u32 *end, u32 *base,
     return 0;
 }
 
-s32 func_003FC468(u32 *cursor, u32 *end, u32 *base, s32 count, const u32 *offsets)
+s32 func_003FC468__pal(u32 *cursor, u32 *end, u32 *base, s32 count, const u32 *offsets)
 {
     return transformWords(cursor, end, base, count, offsets, RotateLeft13AndXor);
 }

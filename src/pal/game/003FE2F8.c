@@ -16,14 +16,14 @@ typedef struct {
 
 typedef s32 (*Setup)(Context *, const Key *, s32);
 extern s32 func_003FFC50(Context *, u32 *, const u32 *);
-extern s32 func_003FE3B0(Context *, u32 *, const u32 *);
+extern s32 func_003FE3B0__pal(Context *, u32 *, const u32 *);
 extern s32 func_00400D40(Context *, const Key *, s32);
 extern s32 func_00400F78(Context *, const Key *, s32);
 extern s32 func_00401AD8(Context *, const Key *, s32);
 extern s32 func_00402660(Context *, const Key *, s32);
 
 /* Set the transform callbacks and select setup by key length. */
-s32 func_003FE2F8(Context *ctx, const Key *key, const s32 *rounds)
+s32 func_003FE2F8__pal(Context *ctx, const Key *key, const s32 *rounds)
 {
     Setup setup = func_00400D40;
     s32 bits = key->size * 8;
@@ -32,7 +32,7 @@ s32 func_003FE2F8(Context *ctx, const Key *key, const s32 *rounds)
     ctx->rounds = count;
     if (count == 20) {
         ctx->encrypt = func_003FFC50;
-        ctx->decrypt = func_003FE3B0;
+        ctx->decrypt = func_003FE3B0__pal;
     } else {
         return 9;
     }

@@ -65,8 +65,24 @@ def catalogue() -> dict[str, dict]:
     return out
 
 
+@lru_cache(None)
+def us_only() -> dict[str, dict]:
+    """The functions of the NTSC-U lists that the older lists of catalogue() do not have
+    (config/us/functions.tsv), with the same fields."""
+    out = {}
+    path = ROOT / "config/us/functions.tsv"
+    for name, kind, size, _, _, _, places in _rows(path) if path.exists() else ():
+        if name in catalogue() or kind not in ("main", "shared", "level"):
+            continue
+        addr, lv = int(name[-8:], 16), [p.split(":")[0] for p in places.split(",")]
+        area = ("shared" if kind == "shared" else levels()["L" + lv[0]][1] if kind == "level" else
+                "core" if addr < 0x200000 else "net" if addr >= 0x1E00000 else "game")
+        out[name] = dict(addr=addr, size=int(size), area=area, cls="", levels=lv)
+    return out
+
+
 def info(name: str) -> dict:
-    row = catalogue().get(name)
+    row = catalogue().get(name) or us_only().get(name)
     if row is None:
         raise SystemExit(f"{name}: not in config/functions.tsv or config/overlay_functions.tsv")
     return row

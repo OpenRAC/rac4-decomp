@@ -71,7 +71,7 @@ enum {
     (flags & LONG) ? (++args)[-1].l : (flags & SHORT) ? (s16)(++args)[-1].i : (++args)[-1].i)
 
 /* Format integer, string and pointer fields into a bounded buffer or stream. */
-s32 func_00123E28(s32 context, Output *out, s8 *format, void *ap)
+s32 func_00123E28__pal(s32 context, Output *out, s8 *format, void *ap)
 {
     u8 buf[40];
     s8 prefix[2];

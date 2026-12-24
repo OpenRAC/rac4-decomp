@@ -3,7 +3,7 @@
 extern s32 func_00403380(s32, s32, s32);
 
 /* Scan records and report the offset at which a match or end is reached. */
-s32 func_0040AF58(s32 *moved, u8 *a, u32 n, u8 *b, u32 m)
+s32 func_0040AF58__pal(s32 *moved, u8 *a, u32 n, u8 *b, u32 m)
 {
     MenuRecordPayload payload;
     u32 size;

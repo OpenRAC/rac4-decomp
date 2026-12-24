@@ -1,0 +1,36 @@
+/* cflags: @divpad -O2 -G8 -fopt-stack -mvu0-use-vf0-vf4 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q position;
+} Moby;
+
+extern s32 D_002239D0;
+extern vu0_q func_L01_00495378(Moby *);
+extern f32 func_004725D8(f32, f32);
+extern f32 func_004539F0(f32, f32);
+extern f32 func_00453B10(f32, f32);
+extern vu0_q func_004FE8D8(void *, f32, f32);
+
+static __inline__ vu0_q unit_of(vu0_q v) {
+    vu0_q r = v;
+
+    vu0_normalize(&r);
+    return r;
+}
+
+/* A random point up to 10 from the target, within 50 degrees of the direction to the moby, less the unit vector that points to the moby. */
+vu0_q func_L01_004954B8(Moby *moby) {
+    vu0_q target = func_L01_00495378(moby);
+    vu0_q step = moby->position;
+    f32 reach = func_004725D8(0.0f, 10.0f);
+    f32 angle, y;
+
+    step = vu0_sub_xyz(step, target);
+    y = vu0_lane_y(step);
+    angle = func_004539F0(vu0_lane_x(step), y);
+    angle = func_00453B10(angle, func_004725D8(-0.87266463f, 0.87266463f));
+    return vu0_sub_xyz(vu0_add_xyz(target, func_004FE8D8(&D_002239D0, reach, angle)), unit_of(step));
+}

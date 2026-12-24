@@ -1,0 +1,110 @@
+/* cflags: -mvu0-use-vf0-vf3 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad0[0x24];
+    f32 f24;
+} Class23A8;
+
+typedef struct {
+    u8 pad0[0x13C];
+    s32 f13C;
+    u8 pad140[0x49C - 0x140];
+    f32 f49C;
+    u8 pad4A0[0x4F0 - 0x4A0];
+    vu0_q f4F0;
+} Vars23A8;
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q pos;
+    u8 pad20[4];
+    Class23A8 *f24;
+    u8 pad28[0x70 - 0x28];
+    f32 f70;
+    u8 pad74[0xAC - 0x74];
+    Vars23A8 *vars;
+    u8 padB0[0xF0 - 0xB0];
+    vu0_q rot;
+} Moby23A8;
+
+typedef struct {
+    f32 f0;
+    f32 f4;
+    f32 f8;
+    union {
+        u8 b;
+        s32 i;
+    } fC;
+    vu0_q f10;
+} Msg23A8;
+
+extern s32 D_00222B20;
+extern void func_L01_003D67D8(Moby23A8 *);
+extern void func_L01_003D6EA0(void);
+extern void func_L01_005ABD28(Moby23A8 *, f32, f32);
+extern void func_L01_005AC168(Moby23A8 *, f32, vu0_q);
+extern s32 func_00480FB8(Moby23A8 *, s32, void (*)(void), s32, s32, s32, f32);
+extern void func_00473A88(Moby23A8 *, s32, s32);
+extern f32 func_004725D8(f32, f32);
+extern f32 func_00472690(void);
+extern void func_L01_00550790(void *, Moby23A8 *, vu0_q *, vu0_q *, s32, s32, s32);
+
+/* Handles a message sent to the moby: moves it, teleports it or changes its animation. */
+void func_L01_003D7570(Moby23A8 *arg0, s32 arg1, Msg23A8 *arg2) {
+    Vars23A8 *v = arg0->vars;
+
+    switch (arg1) {
+    case 0:
+        func_L01_003D67D8(arg0);
+        arg0->f70 = arg0->f24->f24 * arg2->f8;
+        func_L01_005ABD28(arg0, arg2->f0 * 0.016666668f, arg2->f4 * 0.016666668f);
+        func_00480FB8(arg0, 1, func_L01_003D6EA0, 0, 0, 0, 0.0f);
+        v->f13C = arg2->fC.i;
+        break;
+    case 3:
+        func_L01_003D67D8(arg0);
+        arg0->pos = vu0_add_z(arg0->pos, vu0_const_x(0x3F000000));
+        {
+            f32 y = func_004725D8(-1.0f, 1.0f);
+
+            arg0->pos = vu0_add_y(arg0->pos, vu0_float_x(y));
+        }
+        {
+            f32 x = func_004725D8(-1.0f, 1.0f);
+
+            arg0->pos = vu0_add_x(arg0->pos, vu0_float_x(x));
+        }
+        ((f32 *)&arg0->rot)[2] = func_00472690();
+        func_L01_005ABD28(arg0, 0.10000001f, 0.10000001f);
+        func_00480FB8(arg0, 6, func_L01_003D6EA0, 0, 0, 0, 0.0f);
+        break;
+    case 1:
+        func_L01_003D67D8(arg0);
+        if (((u8 *)arg2)[0xD] != 0) {
+            vu0_q dest = arg2->f10;
+
+            func_L01_005AC168(arg0, arg2->f8 + vec_z(dest) - vu0_lane_z(arg0->pos), dest);
+        } else {
+            func_L01_005ABD28(arg0, arg2->f0 * 0.016666668f, arg2->f4 * 0.016666668f);
+        }
+        func_00480FB8(arg0, 1, func_L01_003D6EA0, 0, 0, 0, 0.0f);
+        if (arg2->fC.b != 0) {
+            func_L01_00550790(&D_00222B20, arg0, &arg0->pos, &arg0->rot, 0, 0, 0);
+        }
+        break;
+    case 2:
+        func_L01_003D67D8(arg0);
+        v->f4F0 = *(vu0_q *)arg2;
+        v->f49C = *(f32 *)&arg2->f10;
+        func_00473A88(arg0, 6, -1);
+        break;
+    case 4:
+        func_L01_003D67D8(arg0);
+        arg0->f70 = arg0->f24->f24 * *(f32 *)((u8 *)arg2 + 0x14);
+        func_L01_005AC168(arg0, *(f32 *)&arg2->f10, *(vu0_q *)arg2);
+        func_00480FB8(arg0, 1, func_L01_003D6EA0, 0, 0, 0, 0.0f);
+        break;
+    }
+}

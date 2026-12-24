@@ -15,7 +15,9 @@ yours here. The compiler and its flags are in [`toolchain.md`](../build/toolchai
 - **Not allowed in matched C**: `volatile`, inline assembly for ordinary EE
   instructions (`__asm__`, `asm`, register pins, barriers), `#define` aliases
   that rename a global or an address, and hardcoded addresses
-  (`*(u32 *)0x1000F520`, `((void (*)(void))0x00123450)()`). A function that
+  (`*(u32 *)0x0021DDB8`, `((void (*)(void))0x00123450)()`), except an EE
+  hardware register or the scratchpad: `*(volatile u32 *)0x1000F520`
+  ([`CONTRIBUTING.md`](../../CONTRIBUTING.md), "Build fidelity"). A function that
   only matches with one of them is not matched: it stays in `nonmatching/`
   ([`nonmatching.md`](../contributing/nonmatching.md)). The exceptions, as in
   rac3-decomp, are the helpers in `include/vu0.h`, VU0 code and the DNAS
