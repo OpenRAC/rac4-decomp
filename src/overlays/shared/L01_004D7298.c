@@ -1,0 +1,179 @@
+/* cflags: -mvu0-use-vf0-vf5 -ffast-math */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    s32 color;
+    s32 step;
+    s32 level;
+    f32 fC;
+    u8 pad10[4];
+    s16 f14;
+    s16 hidden;
+    f32 f18;
+    f32 f1C;
+    s32 f20;
+} Vars;
+
+typedef struct Moby {
+    u8 pad00[0x10];
+    vu0_q position;
+    u8 state;
+    u8 pad21[0x30 - 0x21];
+    u8 f30;
+    u8 pad31[3];
+    u16 flags;
+    u8 pad36[0x6A - 0x36];
+    u16 timer;
+    u8 pad6C[0xAC - 0x6C];
+    Vars *vars;
+    u8 padB0[0xC0 - 0xB0];
+    vu0_q basis[3];
+    f32 angle[4];
+} Moby;
+
+typedef struct {
+    u8 pad00[0xA];
+    s8 fA;
+    u8 padB[0x23 - 0xB];
+    s8 f23;
+} Rules;
+
+extern s32 D_0021DDB8;
+extern Rules *D_0021DFF0;
+extern s32 D_0021E824[1];
+extern s32 D_00222A9C;
+extern s32 D_00222B28[2];
+extern s32 D_00269940[];
+
+extern void func_004493E8(void *, void (*)(Moby *), Moby *);
+extern s32 func_00472590(s32, s32);
+extern void func_00473A88(Moby *, s32, s32);
+extern void func_L01_004D7688(Moby *);
+extern s32 func_L01_0055AAA8(void *, vu0_q, vu0_q, f32, f32);
+
+f32 D_002221E8 = 0.01f;
+s32 D_002221EC = 0xffffffff;
+s32 D_002221F0 = 0;
+s32 D_002221F4 = 0;
+
+static __inline__ void euler_basis(Moby *part, const f32 *angle) {
+    f32 sc[2];
+    s32 vf15;
+    f32 sx, cx, sy, cy, sz, cz, sxsy, cxsy;
+
+    vu0_sin_cos(angle[0], sc, vf15);
+    sx = sc[0];
+    cx = sc[1];
+    vu0_sin_cos(angle[1], sc, vf15);
+    sy = sc[0];
+    cy = sc[1];
+    vu0_sin_cos(angle[2], sc, vf15);
+    sz = sc[0];
+    cz = sc[1];
+    sxsy = sx * sy;
+    cxsy = cx * sy;
+    part->basis[0] = vu0_join(vu0_quad_floats(cy * cz, cy * sz), vu0_z_and_zero(-sy));
+    part->basis[1] = vu0_join(vu0_quad_floats(cz * sxsy - cx * sz, cx * cz + sxsy * sz), vu0_z_and_zero(cy * sx));
+    part->basis[2] = vu0_join(vu0_quad_floats(cxsy * cz + sx * sz, -cz * sx + cxsy * sz), vu0_z_and_zero(cx * cy));
+}
+
+static __inline__ vu0_q up_axis(void) {
+    vu0_q v[1];
+
+    v[0] = vu0_rotated_axis();
+    return v[0];
+}
+
+typedef struct {
+    u8 set;
+} Flag;
+
+static __inline__ u8 in_sight(Vars *vars, vu0_q from, vu0_q to) {
+    Flag seen;
+
+    seen.set = 0;
+    if (func_L01_0055AAA8(D_00222B28, from, to, 128.0f, 2.25f) != -1) {
+        seen.set = vars->hidden == 0;
+    }
+    return seen.set;
+}
+
+/* Runs a marker whose glow pulses: sets it up, lets its strength rise and fall, and queues its drawing when it is in sight. */
+void func_L01_004D7298(Moby *moby) {
+    Vars *vars = moby->vars;
+
+    if (D_0021E824[0] != 1 && D_00269940[0] != 0) {
+        return;
+    }
+    switch (moby->state) {
+        case 0: {
+            s32 level;
+
+            moby->f30 = 0xFF;
+            func_00473A88(moby, 1, -1);
+            level = func_00472590(1, 30);
+            vars->level = level;
+            vars->color = level << 24;
+            vars->f20 = -1;
+            vars->step = 1;
+            vars->fC = 0.0f;
+            vars->f18 = 0.0f;
+            vars->f1C = 0.0f;
+            vars->f14 = 0;
+            euler_basis(moby, moby->angle);
+            moby->flags |= 0x100;
+            if (D_0021E824[0] == 1 && (D_0021DFF0->f23 != 0 || D_0021DFF0->fA != 0)) {
+                vars->hidden = 1;
+            } else {
+                vars->hidden = 0;
+            }
+            break;
+        }
+        case 1: {
+            vu0_q from;
+            vu0_q to;
+
+            if (vars->fC < 1.0f || D_0021E824[0] == 1) {
+                if (moby->timer >= 45 || vars->level >= 46) {
+                    moby->timer = 0;
+                    vars->step = -vars->step;
+                }
+            } else {
+                if (vars->level >= 16) {
+                    vars->step = -1;
+                    moby->timer = 0;
+                } else if (moby->timer >= 15) {
+                    moby->timer = 0;
+                    vars->step = -vars->step;
+                }
+                vars->step = 0;
+                vars->level = 1;
+            }
+            vars->level += vars->step;
+            if (vars->level <= 0) {
+                vars->level = 1;
+            }
+            vars->color = vars->level << 24;
+            if (vars->f1C > 0.0f) {
+                vars->f1C = vars->f1C - D_002221E8 > 0.0f ? vars->f1C - D_002221E8 : 0.0f;
+            } else if (vars->f1C < 0.0f) {
+                vars->f1C = fmin_asm(vars->f1C + D_002221E8, 0.0f);
+            }
+            if (D_0021DDB8 != D_002221EC) {
+                D_002221EC = D_0021DDB8;
+                D_002221F0 = 0;
+            }
+            from = moby->position;
+            to = vu0_add_xyz(from, vu0_scale_xyz(up_axis(), vu0_const_x(0x42700000)));
+            if (D_002221F4 || (u8)in_sight(vars, from, to)) {
+                D_002221F0++;
+                func_004493E8(&D_00222A9C, func_L01_004D7688, moby);
+            }
+            break;
+        }
+    }
+    if (moby->timer < 0xFFFF) {
+        moby->timer++;
+    }
+}

@@ -1,0 +1,492 @@
+/* cflags: @divpad -mvu0-use-vf0-vf5 */
+#include "common.h"
+#include "vu0.h"
+#include "vu0_fixed.h"
+
+typedef struct {
+    vu0_q rows[4];
+    u8 pad40[0x30];
+    vu0_q f70;
+} Place;
+
+typedef struct {
+    vu0_q q;
+} Point;
+
+typedef struct {
+    u8 pad0[0x2E4];
+    u8 f2E4;
+} Vars;
+
+typedef struct Moby {
+    u8 pad0[0x10];
+    vu0_q f10;
+    u8 pad20[8];
+    struct Moby *f28;
+    u8 pad2C[0x80];
+    Vars *fAC;
+    u8 padB0[0xC];
+    s16 fBC;
+    u8 padBE[0x32];
+    vu0_q fF0;
+} Moby;
+
+typedef struct {
+    u8 pad0[0xAC8];
+    s32 fAC8;
+    s32 fACC;
+} Choice;
+
+typedef struct {
+    u8 pad0[0xA0];
+    vu0_q fA0;
+    u8 padB0[0x154];
+    f32 f204;
+    u8 pad208[0x2465];
+    u8 f266D;
+    u8 pad266E[0x882];
+    void *f2EF0;
+    u8 pad2EF4[0x1C];
+    s32 f2F10;
+    s32 f2F14;
+    u8 pad2F18[0x10];
+    Choice *f2F28;
+    u8 pad2F2C[0x2B4];
+    Moby *f31E0;
+} Hero;
+
+typedef struct {
+    s32 f0[3];
+    s32 fC[3];
+    s32 f18[26];
+    s32 f80[8];
+    s32 fA0[50];
+    s32 f168[3];
+    s32 f174[3];
+} Nodes;
+
+typedef struct {
+    s32 f0[64];
+    s32 f100;
+    s32 f104;
+    s32 f108;
+} Spots;
+
+typedef struct {
+    u8 pad0[0x658];
+    Nodes *f658;
+    s32 f65C;
+    Spots *f660;
+} Record;
+
+typedef struct {
+    u8 pad0[0x1A9];
+    u8 f1A9;
+    u8 pad1AA[5];
+    u8 f1AF[1];
+} Setup;
+
+typedef struct {
+    u8 pad0[0x25];
+    s8 f25;
+} Rules;
+
+typedef struct {
+    u8 pad0[0xC];
+    Moby *(*fC)(s32);
+} Hook;
+
+typedef struct {
+    vu0_q f0;
+    vu0_q f10;
+    vu0_q f20;
+} Hit;
+
+f32 D_00220E50 = 0.075f;
+extern Setup *D_0021DFE8;
+extern Rules *D_0021DFF0;
+extern Moby *D_002213F4;
+extern Moby *D_00221414;
+extern Place *D_00221478;
+extern s32 D_00222010[2];
+extern Hit D_00239760;
+extern s16 D_0026FA38[10][64];
+extern Hero *D_003367B8[10];
+extern Record D_00354630;
+extern void *func_0011A518(void *, s32, s32);
+extern s32 func_00441088(vu0_q *, vu0_q *, s32, void *, s32);
+extern f32 func_004539F0(f32, f32);
+extern Hook *func_0046D428(s32, s32, s32);
+extern s32 func_00472560(s32);
+extern f32 func_004725D8(f32, f32);
+extern vu0_q func_004FE850(void *, f32, f32, f32);
+extern void func_005454D8(s32, vu0_q *, Hero *);
+extern s32 func_00545778(Hero *, s32 *, s32);
+
+/* The distance between two points. */
+static __inline__ f32 distance(vu0_q a, vu0_q b) {
+    vu0_q saved[2];
+    vu0_q v = vu0_sub_xyz(a, b);
+
+    v = vu0_mul(v, v);
+    return vu0_read_x(vu0_sqrt(vu0_reduce_xyz(v, vu0_ones()), saved));
+}
+
+/* The square of a vector's length. */
+static __inline__ f32 length2(vu0_q v) {
+    vu0_q saved[1];
+
+    v = vu0_mul(v, v);
+    saved[0] = vu0_reduce_xyz(v, vu0_ones());
+    return vu0_read_x(saved[0]);
+}
+
+/* Moves a point by a vector. */
+static __inline__ void move(vu0_q *point, vu0_q by) {
+    *point = vu0_add_xyz(*point, by);
+}
+
+/* One row of a matrix. */
+static __inline__ vu0_q make_row(f32 x, f32 y, f32 z) {
+    return vu0_join(vu0_quad_floats(x, y), vu0_z_and_zero(z));
+}
+
+/* Sets three angles with only a heading. */
+static __inline__ void set_heading(f32 *angle, f32 z) {
+    angle[0] = 0.0f;
+    angle[1] = 0.0f;
+    angle[2] = z;
+    angle[3] = 0.0f;
+}
+
+/* A vector times a length. */
+static __inline__ vu0_q times(const vu0_q *v, f32 length) {
+    return vu0_scale_xyz(*v, vu0_float_x(length));
+}
+
+/* The sines and cosines of three angles, as pairs in one vector each. */
+#define all_lanes(a, b, c, angle, vf15) \
+    a = vu0_call_c60((angle)[0], vf15); \
+    b = vu0_call_c60((angle)[1], vf15); \
+    c = vu0_call_c60((angle)[2], vf15)
+
+/* The matrix of three angles. */
+static __inline__ void euler_basis(vu0_q *m, const f32 *angle) {
+    f32 sc[2];
+    s32 vf15;
+    f32 sx, cx, sy, cy, sz, cz, sxsy, cxsy;
+    vu0_q a, b, c;
+
+    all_lanes(a, b, c, angle, vf15);
+    sc[0] = vec_x(a);
+    sc[1] = vec_x(__builtin_prot3w(a));
+    sx = sc[0];
+    cx = sc[1];
+    sc[0] = vec_x(b);
+    sc[1] = vec_x(__builtin_prot3w(b));
+    sy = sc[0];
+    cy = sc[1];
+    sc[0] = vec_x(c);
+    sc[1] = vec_x(__builtin_prot3w(c));
+    sz = sc[0];
+    cz = sc[1];
+    sxsy = sx * sy;
+    cxsy = cx * sy;
+    m[0] = make_row(cy * cz, cy * sz, -sy);
+    m[1] = make_row(cz * sxsy - cx * sz, cx * cz + sxsy * sz, cy * sx);
+    m[2] = make_row(cxsy * cz + sx * sz, -cz * sx + cxsy * sz, cx * cy);
+}
+
+/* Chooses the place where a hero enters the game and writes its position and its angles. The mode of the game decides
+ * among the team's nodes, a carried spawn point, or the spots of a free game that are far from the others. The disc has
+ * the test for mode 3 with the same offset in both arms, and copies the angles of a found point only to a local. */
+void func_005459B8(Hero *hero, vu0_q *position, vu0_q *angles, s32 initial) {
+    f32 best = 0.0f;
+    s32 *nodes = 0;
+    s32 *others = 0;
+    s32 point = -1;
+    Moby *found = 0;
+    s32 count = 0;
+    s32 mode = D_0021DFF0->f25;
+    s32 i, j;
+    vu0_q up, step;
+    Point from, to;
+
+    switch (mode) {
+    case 0:
+    case 1:
+    case 2:
+        if (hero->f2F14 == 0) {
+            nodes = D_00354630.f658->f0;
+        } else if (hero->f2F14 == 1) {
+            nodes = D_00354630.f658->fC;
+        } else if (hero->f2F14 == 2) {
+            nodes = D_00354630.f658->f168;
+        } else if (hero->f2F14 == 3) {
+            nodes = D_00354630.f658->f174;
+        }
+        others = D_00354630.f658->f18;
+        if (mode == 0 && hero->f266D) {
+            Moby *moby;
+
+            for (moby = D_00221414; moby; moby = moby->f28) {
+                if (moby->fBC == 0x2075 && moby->fAC->f2E4 == hero->f2F14) {
+                    count++;
+                    if (func_00472560(count) == 0) {
+                        found = moby;
+                    }
+                }
+            }
+        }
+        if (mode == 0 && !initial && hero->f266D && !hero->f31E0 && count == 0) {
+            mode = 3;
+            nodes = D_00354630.f660->f0;
+        }
+        break;
+    case 3:
+        nodes = D_00354630.f660->f0;
+        break;
+    default:
+        nodes = D_00354630.f658->f0;
+        others = D_00354630.f658->f18;
+        break;
+    }
+    if (mode == 3) {
+        if (initial) {
+            point = func_00545778(hero, nodes, 64);
+        } else if (D_00354630.f660->f104) {
+            s32 left;
+
+            left = func_00472560(64);
+            i = 0;
+            while (left > 0 || nodes[i] == -1) {
+                i++;
+                if (i >= 64) {
+                    i = 0;
+                }
+                if (left > 0 && nodes[i] != -1) {
+                    left--;
+                }
+            }
+            point = nodes[i];
+        } else {
+            f32 score[64];
+
+            func_0011A518(score, 0, 0x100);
+            for (j = 0; j < 10; j++) {
+                if (D_003367B8[j]) {
+                    for (i = 0; i < 64; i++) {
+                        if (nodes[i] != -1) {
+                            vu0_q place = D_00221478[nodes[i]].rows[3];
+                            f32 d = distance(D_003367B8[j]->fA0, place);
+
+                            if (d >= 40.0f) {
+                                f32 past = d - 40.0f;
+
+                                score[i] += (1.0f - past * past * 0.00006103515625f) * 1000.0f;
+                            } else {
+                                f32 past = d - 40.0f;
+
+                                score[i] += (1.0f - past * past * 0.00390625f) * 1000.0f;
+                            }
+                        }
+                    }
+                }
+            }
+            for (j = 0; j < 10; j++) {
+                if (j != hero->f2F10) {
+                    s32 k;
+
+                    for (k = 1; k <= D_0026FA38[j][0]; k++) {
+                        Moby *mine = &D_002213F4[D_0026FA38[j][k]];
+
+                        if (mine) {
+                            for (i = 0; i < 64; i++) {
+                                if (nodes[i] != -1) {
+                                    if (distance(mine->f10, D_00221478[nodes[i]].rows[3]) < 4.0f) {
+                                        score[i] += -1000.0f;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (D_0021DFE8->f1A9 == 1) {
+                for (i = 0; i < 64; i++) {
+                    if (nodes[i] != -1) {
+                        s32 node;
+
+                        for (node = 0; node < 3; node++) {
+                            if (hero->f2F14 != 0 && nodes[i] == D_00354630.f658->f0[node]) {
+                                score[i] = 0.0f;
+                            }
+                            if (hero->f2F14 != 1 && nodes[i] == D_00354630.f658->fC[node]) {
+                                score[i] = 0.0f;
+                            }
+                            if (hero->f2F14 != 2 && nodes[i] == D_00354630.f658->f168[node]) {
+                                score[i] = 0.0f;
+                            }
+                            if (hero->f2F14 != 3 && nodes[i] == D_00354630.f658->f174[node]) {
+                                score[i] = 0.0f;
+                            }
+                        }
+                    }
+                }
+            }
+            {
+                f32 best_score[64];
+                s32 best_node[64];
+                s32 choice;
+
+                for (i = 0; i < 64; i++) {
+                    best_score[i] = -1000000.0f;
+                    best_node[i] = -1;
+                }
+                for (i = 0; i < 64; i++) {
+                    for (j = 0; j < D_00354630.f660->f108; j++) {
+                        if (nodes[i] != -1 && score[i] > best_score[j]) {
+                            s32 k;
+
+                            for (k = D_00354630.f660->f108 - 1; k >= j + 1; k--) {
+                                best_score[k] = best_score[k - 1];
+                                best_node[k] = best_node[k - 1];
+                            }
+                            best_score[j] = score[i];
+                            best_node[j] = nodes[i];
+                            break;
+                        }
+                    }
+                }
+                choice = func_00472560(D_00354630.f660->f108);
+
+                for (i = 0; i < D_00354630.f660->f108; i++) {
+                }
+                point = best_node[choice];
+            }
+        }
+    } else if (mode == 0) {
+        if (hero->f266D) {
+            if (hero->f31E0) {
+                *position = hero->f31E0->f10;
+                move(position, func_004FE850(D_00222010, 2.0f, hero->f2F10 * 6.2831855f * 0.125f, 0.0f));
+                *position = vu0_add_z(*position, vu0_const_x(0x3FC00000));
+                *angles = hero->f31E0->fF0;
+                hero->f31E0 = 0;
+                return;
+            }
+            if (found) {
+                f32 turn[4];
+                vu0_q m[3];
+                s32 acc;
+                vu0_q xy = vu0_pair_const_q(0, 0x3F800000);
+                vu0_q zw = vu0_pair_const_q(0, 0);
+                vu0_q way = vu0_join(xy, zw);
+
+                *position = found->f10;
+                set_heading(turn, func_004725D8(0.0f, 6.282185f));
+                euler_basis(m, turn);
+                way = vu0_turn4_row(way, m[0], m[1], m[2], vu0_unit_r(), acc);
+                way = vu0_resize_at(&way, 2.0f);
+                move(position, way);
+                *position = vu0_add_z(*position, vu0_scalar(0x3FC00000));
+                *(vu0_q *)turn = found->fF0;
+                return;
+            }
+        }
+        point = nodes[D_0021DFE8->f1AF[hero->f2F14]];
+    } else if (mode == 1) {
+        if (hero->f266D && hero->f31E0) {
+            *position = hero->f31E0->f10;
+            *angles = hero->f31E0->fF0;
+            hero->f31E0 = 0;
+            return;
+        }
+        point = nodes[D_0021DFE8->f1AF[hero->f2F14]];
+    } else if (mode == 2) {
+        if (initial) {
+            Hook *hook = func_0046D428(0x266E, 0, 0x18);
+
+            if (hook && hook->fC) {
+                Moby *moby = hook->fC(hero->f2F14);
+
+                if (moby) {
+                    *position = moby->f10;
+                    move(position, func_004FE850(D_00222010, 2.0f, hero->f2F10 * 6.2831855f * 0.125f, 0.0f));
+                    *position = vu0_add_z(*position, vu0_const_x(0x3FC00000));
+                    *angles = moby->fF0;
+                    ((f32 *)angles)[2] = func_004539F0(vec_x(*position) - vec_x(moby->f10), vec_y(*position) - vec_y(moby->f10));
+                    return;
+                }
+            }
+        }
+        point = nodes[func_00472560(3)];
+    } else if (hero->f2F28) {
+        if (hero->f2F28->fAC8 != -1) {
+            if (hero->f2F14 == D_00354630.f658->f80[hero->f2F28->fAC8]) {
+                point = nodes[hero->f2F28->fAC8];
+            }
+        } else if (hero->f2F28->fACC != -1) {
+            if (hero->f2F14 == D_00354630.f658->fA0[hero->f2F28->fACC]) {
+                point = others[hero->f2F28->fACC];
+            }
+        }
+    }
+    if (point == -1) {
+        nodes = D_00354630.f660->f0;
+        for (i = 0; i < 64; i++) {
+            if (nodes[i] != -1) {
+                s32 k;
+                Hero *other;
+                f32 farthest = 0.0f;
+                vu0_q at = D_00221478[nodes[i]].rows[3];
+
+                for (k = 0, other = D_003367B8[0]; k < 10; other = D_003367B8[++k]) {
+                    if (other && other != hero) {
+                        f32 d = length2(vu0_sub_xyz(other->fA0, at));
+
+                        if (farthest < d) {
+                            farthest = d;
+                        }
+                    }
+                }
+                if (best < farthest || point == -1) {
+                    best = farthest;
+                    point = nodes[i];
+                }
+            }
+        }
+        if (point == -1) {
+            point = nodes[0];
+            if (point == -1) {
+                return;
+            }
+        }
+    }
+    *position = D_00221478[point].rows[3];
+    if (mode == 3) {
+        move(position, func_004FE850(D_00222010, hero->f204 * 4.0f, hero->f2F10 * 6.2831855f * 0.125f, 0.0f));
+        up = times(&D_00221478[point].rows[2], hero->f204 * 1.05f);
+        *position = vu0_add_xyz(*position, up);
+        func_005454D8(point, position, hero);
+        *position = vu0_sub_xyz(*position, up);
+    } else {
+        step = func_004FE850(D_00222010, hero->f204 * 4.0f, hero->f2F10 * 6.2831855f * 0.125f, 0.0f);
+        *position = vu0_add_xyz(*position, step);
+        up = times(&D_00221478[point].rows[2], hero->f204 * 1.05f);
+        *position = vu0_add_xyz(*position, up);
+        func_005454D8(point, position, hero);
+        *position = vu0_sub_xyz(*position, up);
+    }
+
+    from.q = *position;
+    to.q = *position;
+    move(&from.q, vu0_scale_xyz(D_00221478[point].rows[2], vu0_const_x(0x40000000)));
+    move(&to.q, vu0_scale_xyz(D_00221478[point].rows[2], vu0_const_x(0xC1F00000)));
+    if (func_00441088(&from.q, &to.q, 0x1022, hero->f2EF0, 0)) {
+        *position = D_00239760.f0;
+        step = vu0_resize_at(&D_00239760.f20, D_00220E50);
+        *position = vu0_add_xyz(*position, step);
+    }
+    *angles = D_00221478[point].f70;
+}

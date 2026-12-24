@@ -1410,7 +1410,7 @@ static __inline__ vu0_q vu0_spin_back(vu0_q v, vu0_q q) {
         __asm__("mfc1 %0, %1" : "=r"(lanes_) : "f"(angle));                  \
         __asm__("qmtc2.ni %1, $vf15" : "=h"(vf15) : "r"(lanes_) : "vf15");   \
         __asm__("vcallms 0xC60\n\tqmfc2.i %0, $vf15"                         \
-                : "=r"(lanes_) : "h"(vf15) : "vf15", "lo");                  \
+                : "=r"(lanes_), "=h"(vf15) : "h"(vf15) : "vf15", "lo");      \
         lanes_;                                                              \
     })
 
@@ -2241,7 +2241,7 @@ static __inline__ vu0_q vu0_set_zw(vu0_q v, vu0_q other) {
  * SN 2.95.3, tested 2026-12-24 in func_004E8A00, differing words: this
  * helper 0, early-clobber scratches 0, low word first (vu0_xy_mixed) 3, no
  * scratch 11, one 10, three 9, plain "r" (vu0_quad_floats) size.
- * func_004E8A00, func_0044DDA0 (a float still in memory: "m").
+ * func_004E8A00; a float still in memory ("m"): func_0044DDA0, func_00427088.
  */
 #define vu0_pair_mixed(lo, hi)                                           \
     __extension__({                                                      \
@@ -4325,5 +4325,38 @@ static __inline__ void vu0_cross_twice(vu0_q *first, vu0_q *second, vu0_q a, vu0
     *first = r;
     *second = s;
 }
+
+/*
+ * vu0_turn4_self_acc(v, m, acc): vu0_turn4_self with the caller's variable for
+ * ACC, as vu0_turn4_acc is to vu0_turn4, for a turn that stands next to
+ * another one: with an acc of its own GCC overlaps the two and saves LO.
+ *
+ * US listings (each function name once): vmaddw.xyzw rX, rY, rXw ends 154
+ * turns in 62 functions; 123 of them, in 41, have another ACC chain in the
+ * same block.
+ *
+ * SN 2.95.3, tested 2026-12-24, func_L15_00501770 (900 bytes), the same C with
+ * only the first turn changed: this helper 0; vu0_turn4_acc 14 words (its
+ * vector in $vf2 where the disc has $vf1); vu0_turn4_self, own acc: size.
+ * func_L15_00501770.
+ */
+static __inline__ vu0_q vu0_turn4_self_acc(vu0_q v, const vu0_q *m, s32 *acc) {
+    __asm__("vmulax.xyzw ACC, %1, %2x" : "=l"(*acc) : "j"(m[0]), "j"(v));
+    __asm__("vmadday.xyzw ACC, %2, %3y" : "=l"(*acc) : "0"(*acc), "j"(m[1]), "j"(v));
+    __asm__("vmaddaz.xyzw ACC, %2, %3z" : "=l"(*acc) : "0"(*acc), "j"(m[2]), "j"(v));
+    __asm__("vmaddw.xyzw %0, %2, %0w" : "+j"(v) : "l"(*acc), "j"(m[3]));
+    return v;
+}
+
+/*
+ * vu0_call_c60, further note. The vcallms writes vf15 as well as it reads it:
+ * the program leaves its result there and the angle is gone. As an input
+ * only, the first scheduler counts the call as one that frees a register and
+ * takes it too early. SN 2.95.3, tested 2026-12-24, differing bytes with vf15
+ * as an output too, and as an input only:
+ *   func_L01_00550260 (492)   0   46      func_L01_004D6530 (796)   0  289
+ *   func_L05_004DECF8 (796)   0  289      func_L01_00599C28 (872)  12  174
+ * All 241 matched files with a call of 0xC60 compile to the same text.
+ */
 
 #endif /* VU0_H */

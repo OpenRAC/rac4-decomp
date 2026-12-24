@@ -1,0 +1,166 @@
+/* cflags: @divpad -mvu0-use-vf0-vf5 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad0[0x20];
+    vu0_q f20;
+    vu0_q pad30;
+    vu0_q up;
+    u8 pad50[0x266D - 0x50];
+    u8 f266D;
+} Player;
+
+typedef struct {
+    vu0_q point;
+    vu0_q normal;
+    vu0_q way;
+    vu0_q place;
+    u8 pad40[8];
+    s32 f48;
+    u8 pad4C[8];
+    Player *player;
+} Vars;
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q position;
+    u8 f20;
+    u8 pad21[0xAC - 0x21];
+    Vars *vars;
+} Moby;
+
+typedef struct {
+    vu0_q point;
+    vu0_q pad10;
+    vu0_q normal;
+} Hit;
+
+typedef struct {
+    void (*run)(s32);
+} Hook;
+
+typedef struct {
+    vu0_q q;
+} Point;
+
+extern Hit D_00242360;
+extern s32 func_00441088(vu0_q *, vu0_q *, s32, void *, s32);
+extern Hook *func_0046D428(s32, s32, s32);
+extern vu0_q func_004756E0(vu0_q, vu0_q, f32);
+extern void func_004EA490(Player *, vu0_q *, vu0_q *);
+
+/* A direction made four units long. */
+static __inline__ vu0_q by_four(vu0_q v) {
+    return vu0_scale_xyz(v, vu0_const_x(0x40800000));
+}
+
+/* A vector made one long. */
+static __inline__ vu0_q unit_of(vu0_q v) {
+    vu0_normalize(&v);
+    return v;
+}
+
+/* The same, stored. */
+static __inline__ void unit_at(vu0_q *to, vu0_q v) {
+    *to = v;
+    vu0_normalize(to);
+}
+
+/* A direction turned a fifth of the way to another. */
+static __inline__ vu0_q turned(vu0_q from, vu0_q to) {
+    vu0_normalize(&to);
+    return func_004756E0(from, to, 0.2f);
+}
+
+/* The square of a length. */
+static __inline__ f32 squared(vu0_q v) {
+    vu0_q saved[2];
+    return vec_x(saved[0] = vu0_sum_slot_xyz(vu0_mul(v, v), vu0_ones(), saved));
+}
+
+/* The product of two directions. */
+static __inline__ f32 product(vu0_q a, vu0_q b) {
+    vu0_q saved[2];
+    return vec_x(saved[0] = vu0_sum_xyz(vu0_mul(a, b), vu0_ones()));
+}
+
+/* A direction made 1.2 units long: how far
+ * the point stands above the ground. */
+static __inline__ vu0_q by_lift(vu0_q v) {
+    return vu0_scale_xyz(v, vu0_const_x(0x3F99999A));
+}
+
+/* Find the ground under a moby that rides on a player: a test along the player's up direction, with the point and
+ * the normal eased towards the ones that were hit, and the way from the eye to them. Without a hit it stays where it
+ * is. Returns whether the ground was found and may be used. */
+s32 func_L01_003F4C10(Moby *moby, vu0_q eye) {
+    Vars *vars = moby->vars;
+    s32 valid, hit;
+    vu0_q place, lift, up;
+    Point from, to;
+    Hook *hook;
+
+    place = moby->position;
+    place = vu0_add_xyz(place, by_four(vars->player->f20));
+    lift = by_lift(vars->player->up);
+    valid = 0;
+    hit = 0;
+    from.q = vu0_add_xyz(place, by_four(vars->player->up));
+    to.q = vu0_sub_xyz(place, by_four(vars->player->up));
+    hook = func_0046D428(0x260A, 0, 4);
+    if (hook) {
+        hook->run(0);
+    }
+    if (func_00441088(&from.q, &to.q, 0x82, 0, 0) != 0) {
+        hit = 1;
+        valid = 1;
+        vars->place = vu0_add_xyz(D_00242360.point, lift);
+        if (moby->f20 == 0) {
+            vu0_q normal;
+            unit_at(&normal, D_00242360.normal);
+            vars->normal = normal;
+            vars->point = D_00242360.point;
+        } else {
+            vu0_q point = vu0_add_xyz(D_00242360.point, vu0_scale_xyz(vars->normal, vu0_const_x(0x3E99999A)));
+            vu0_q off = vu0_sub_xyz(point, place);
+            if (squared(off) < 12.0f) {
+                vars->normal = turned(vars->normal, D_00242360.normal);
+                vars->point = func_004756E0(vars->point, point, 0.5f);
+            } else {
+                vars->normal = vars->player->up;
+                from.q = eye;
+                to.q = place;
+                if (func_00441088(&from.q, &to.q, 0x82, 0, 0) != 0) {
+                    vars->point = D_00242360.point;
+                } else {
+                    vars->point = place;
+                }
+                valid = 0;
+            }
+        }
+        {
+            vu0_q way;
+            vars->way = vu0_sub_xyz(vu0_add_xyz(vars->point, by_lift(vars->player->up)), eye);
+            way = vars->way;
+            vu0_normalize(&way);
+        }
+    }
+    func_004EA490(vars->player, &vars->point, &up);
+    if (!hit) {
+        vars->f48 = 0;
+    } else if (product(vars->normal, up) <= 0.9f) {
+        vars->f48 = 0;
+    } else {
+        vars->f48 = 1;
+    }
+    if (hook) {
+        hook->run(1);
+    }
+    if (!valid) {
+        vu0_q way = unit_of(vu0_sub_xyz(place, *&eye));
+        vars->place = vu0_add_xyz(place, lift);
+        vars->way = way;
+    }
+    return vars->player->f266D ? valid : 0;
+}
