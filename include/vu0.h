@@ -5954,4 +5954,83 @@ static __inline__ f32 vu0_lane_by(vu0_q v, s32 lane) {
         f_;                                           \
     })
 
+/*
+ * vu0_resize_line(v, length): vu0_resize_copy with a "hi" clobber at vmulq (Q is gone, as in vu0_resize_at_slot), the sum in saved[1]
+ * and the whole body on ONE source line: ps2eeas then puts one nop in front of vrsqrt instead of two, as on the disc.
+ * SN 2.95.3, func_005274A0 (18004 bytes), 52B00C to 52B064, only this resize changed:
+ *   this helper                                    0
+ *   the same, one step a line                size (+4, the second nop)
+ *   vu0_resize_copy                          size (+12)
+ *   vu0_resize_at, _at_slot, _own            size (+4), sum at 0x40(sp) for 0x50
+ */
+static __inline__ vu0_q vu0_resize_line(vu0_q v, f32 length) {
+    vu0_q out, sum, weight = vu0_ones(); vu0_q saved[2]; s32 bits, state; vu0_resize_start(v, length, weight, out, sum, state); saved[1] = sum; __asm__("qmfc2.ni %0, %1" : "=r"(bits) : "j"(sum)); if (bits) { __asm__("vwaitq" : : "h"(state)); __asm__("vmulq.xyz %0, %0, Q" : "=j"(out) : "0"(v) : "hi"); } else { __asm__("vsub.xyz %0, $vf0, $vf0" : "+j"(out)); } return out;
+}
+
+/*
+ * vu0_times_q_last(v, state): vu0_times_q for the last use of Q. The "hi" clobber at vmulq says that Q is gone, as in
+ * vu0_resize_at_slot, vu0_resize_at_acc and vu0_resize_at_acc2; a second output "=h"(state) (vu0_resize_product) says the same, but
+ * counts the vector twice, and it is then served before the next turned vector in the register allocator.
+ * SN 2.95.3, func_L15_004DD658 (2140 bytes, six resizes), only this step changed, bytes that differ:
+ *   this helper                        0
+ *   vu0_resize_product               176
+ *   vu0_times_q, vu0_wait_times_q   size (8 bytes short)
+ *   vwaitq without state            size (48 bytes short)
+ */
+static __inline__ vu0_q vu0_times_q_last(vu0_q v, s32 state) {
+    vu0_q r;
+
+    __asm__("vwaitq" : : "h"(state));
+    __asm__("vmulq.xyz %0, %0, Q" : "=j"(r) : "0"(v) : "hi");
+    return r;
+}
+
+/*
+ * vu0_store_x_star(dst, v): vu0_store_x (`sw` of the x lane) for a vector that stays in a VF register. "*" hides the letter when GCC picks
+ * the register class of v: with "r" the root of a length moves to a general register (`qmfc2 v0; sq v0,0x10(sp)`), with "*r" it stays where
+ * the VU0 steps left it, reload makes the qmfc2 for the sw, and the root itself is stored by sqc2, as on the disc. The same idea as "m*r" in
+ * vu0_lane_x, _y and _z. Take vu0_store_x first.
+ * SN 2.95.3, func_005274A0 (18004 bytes), the two places (5276DC, 52AA20), root from vu0_sqrt, differing lines at 52A970..52AAC0:
+ *   "*r" (this helper)                0
+ *   "r" (vu0_store_x)                22
+ *   "r*j"                            22
+ *   qmfc2 and sw in one asm, "j"      4
+ * func_005274A0.
+ */
+static __inline__ void vu0_store_x_star(f32 *dst, vu0_q v) {
+    vu0_q a;
+    __asm__("sw %2, %0" : "=m"(*dst), "=r"(a) : "*r"(v));
+}
+
+/*
+ * vec_x_once(v): vec_x, made again at each call.
+ * FAKEMATCH: mtc1 does not touch HI. The clobber makes the asm a PARALLEL, which gcse.c leaves alone (as in vu0_lit_x_once); gcse joins the
+ * reads of vec_x and of vec_x_here in front of several loops into one, and the disc has a mtc1 of the same register in front of each loop.
+ * SN 2.95.3, func_L01_004BE618 (7912 bytes), only this read changed: this helper 0, vec_x size 7924, vec_x_here size 7928.
+ * func_L01_004BE618.
+ */
+static __inline__ f32 vec_x_once(vu0_q v) {
+    f32 x;
+
+    __asm__("mtc1 %1, %0" : "=f"(x) : "r"(v) : "hi");
+    return x;
+}
+
+/*
+ * vu0_turn4_hi(v, m): vu0_turn4 with the variable that stands for ACC in HI, not in LO. For a turn behind calls of 0xC60 that share one
+ * vf15 variable: a call then has one dependent more in the second scheduling pass and goes in front of a mtc1 of the same priority.
+ * SN 2.95.3, tested 2026-12-24, func_L01_0047FC20 (6288 bytes): this helper 0; vu0_turn4 12 bytes (mtc1 $v1, $f6 in front of
+ * `vcallms 0xC60; qmfc2.i`, on the disc behind them); this helper with a vf15 variable for each call 12 bytes.
+ * func_L01_0047FC20.
+ */
+static __inline__ vu0_q vu0_turn4_hi(vu0_q v, const vu0_q *m) {
+    vu0_q r;
+    s32 acc;
+    __asm__("vmulax.xyzw ACC, %1, %2x" : "=h"(acc) : "j"(m[0]), "j"(v));
+    __asm__("vmadday.xyzw ACC, %2, %3y" : "=h"(acc) : "0"(acc), "j"(m[1]), "j"(v));
+    __asm__("vmaddaz.xyzw ACC, %2, %3z" : "=h"(acc) : "0"(acc), "j"(m[2]), "j"(v));
+    __asm__("vmaddw.xyzw %0, %2, %3w" : "=j"(r) : "h"(acc), "j"(m[3]), "j"(v));
+    return r;
+}
+
 #endif /* VU0_H */
