@@ -180,4 +180,90 @@ static __inline__ vu0_q vu0_unit4(vu0_q v, vu0_q sum) {
     return v;
 }
 
+/* vu0_sqrt_r(sum, saved): vu0_sqrt (vu0.h) with q, the stand-in for Q, in $0
+ * instead of HI. No instruction names q in either; in $0 it takes no register
+ * and does not meet an integer mult.
+ *
+ * For functions that take arguments on the stack (@stackargs). $0 is also the
+ * number of GCC's incoming argument pointer: once an instruction sets it,
+ * alias.c no longer knows where the stack arguments are, and the scheduler
+ * keeps their loads in order with the stores to local vectors. The disc loads
+ * the arguments before the first such store.
+ *
+ * SN 2.95.3, tested with only this body changed, points of difference:
+ *                 func_L01_00596F78  func_00515410
+ *   this helper                   0              0
+ *   vu0_sqrt                     90             18
+ * func_L00_0058D560 and func_0044EC80 need vu0_sqrt, so that one stays as it
+ * is.
+ * FAKEMATCH: no instruction writes $0; q is only the scheduler's name for Q,
+ * as in vu0_sqrt. */
+static __inline__ vu0_q vu0_sqrt_r(vu0_q sum, vu0_q *saved) {
+    register s32 q __asm__("$0"); /* FAKEMATCH: see above. */
+    vu0_q root;
+    saved[0] = sum; __asm__("vsqrt Q, %1x" : "=r"(q) : "j"(sum)); __asm__("vwaitq" : : "r"(q)); __asm__("vaddq.x %0, $vf0, Q" : "=j"(root) : "r"(q)); saved[1] = root;
+    return root;
+}
+
+/* vu0_normalize_r(unit): vu0_normalize (vu0.h) with q, the stand-in for Q, in $0
+ * instead of HI: the twin of vu0_sqrt_r, for functions with stack arguments
+ * (@stackargs). Here the effect is in gcse: once an instruction sets $0, the
+ * number of GCC's incoming argument pointer, the address of a stack argument is
+ * no longer kept in a register across the function.
+ *
+ * SN 2.95.3: func_0041B500 (1532 bytes) is exact with it.
+ * FAKEMATCH: no instruction writes $0; q is only the scheduler's name for Q,
+ * as in vu0_normalize. */
+static __inline__ void vu0_normalize_r(vu0_q *unit) {
+    vu0_q saved[2], sum;
+    s32 bits, acc;
+    register s32 q __asm__("$0"); /* FAKEMATCH: see above. */
+    sum = vu0_sum_acc(vu0_mul(*unit, *unit), vu0_ones(), acc);
+    saved[0] = sum;
+    __asm__("vrsqrt Q, $vf0w, %1x" : "=r"(q) : "j"(sum));
+    __asm__("qmfc2.ni %0, %1" : "=r"(bits) : "j"(sum));
+    if (bits) {
+        vu0_q r;
+        __asm__("vwaitq" : : );
+        r = *unit;
+        __asm__("vmulq.xyz %0, %0, Q" : "+j"(r), "=r"(q) : "1"(q));
+        *unit = r;
+    } else {
+        vu0_q zero;
+        __asm__("vsub.xyz %0, $vf0, $vf0" : "=j"(zero));
+        *unit = saved[1] = zero;
+    }
+}
+
+/* vu0_transpose_unit(dst, src): the inverse of a rotation as a 4x4 matrix: the
+ * three rows of src into columns, with VF0 as the fourth row. dst may be src.
+ * It stands here, not in vu0.h, because it needs vu0_unit_r.
+ *
+ * SN 2.95.3, func_L04_0049A540 (8792 bytes), points of the listing: this
+ * helper 0, vu0_transpose(dst, dst) 81. */
+static __inline__ void vu0_transpose_unit(vu0_q *dst, const vu0_q *src) {
+    vu0_q a, b, c, d;
+    vu0_q ab, ab2, cd, cd2;
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+    dst[3] = vu0_unit_r();
+    a = dst[0];
+    b = dst[1];
+    c = dst[2];
+    d = dst[3];
+    ab = vu0_low_pair(b, a);
+    ab2 = vu0_high_pair(b, a);
+    cd = vu0_low_pair(d, c);
+    cd2 = vu0_high_pair(d, c);
+    __asm__("pcpyld %0, %2, %1" : "=r"(a) : "r"(ab), "r"(cd));
+    __asm__("pcpyud %0, %2, %1" : "=r"(b) : "r"(cd), "r"(ab));
+    __asm__("pcpyld %0, %2, %1" : "=r"(c) : "r"(ab2), "r"(cd2));
+    __asm__("pcpyud %0, %2, %1" : "=r"(d) : "r"(cd2), "r"(ab2));
+    dst[0] = a;
+    dst[1] = b;
+    dst[2] = c;
+    dst[3] = d;
+}
+
 #endif /* VU0_FIXED_H */

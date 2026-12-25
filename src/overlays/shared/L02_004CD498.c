@@ -1,0 +1,135 @@
+/* cflags: @divpad -G16 -mvu0-use-vf0-vf9 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct Vars {
+    s32 f0;
+    f32 f4;
+} Vars;
+
+typedef struct Moby {
+    char pad0[0x10];
+    vu0_q position;
+    u8 f20;
+    char pad21[0xAC - 0x21];
+    Vars *vars;
+} Moby;
+
+typedef struct Camera {
+    vu0_q f0;
+    char pad10[0x460];
+} Camera;
+
+extern struct {
+    vu0_q *points;
+    u32 *colors;
+    void *texcoords;
+} D_00222590;
+extern s32 D_0021DD9C;
+extern Camera D_0022CD40[];
+extern Camera D_0022CFD0[];
+extern const vu0_q D_003A63D0[4];
+extern const u8 D_003A6410[];
+extern f32 func_004756D0(f32, f32, f32);
+extern u32 func_00453C68(u32, u32, f32);
+extern void func_0044D2B8(void *, s32, s32, s32);
+extern void func_0044D538(void *, s32);
+extern void func_00453718(void *, const void *, u32);
+extern void func_0044DAB0(void *, s32);
+
+static __inline__ const u8 *entry(const u8 *table, s32 index) {
+    return table + index * 0x20;
+}
+
+/* Cross product of a and b with the caller's ACC variable; w comes from old. */
+static __inline__ vu0_q cross(vu0_q old, vu0_q a, vu0_q b, s32 *acc) {
+    old = vu0_cross_acc(old, a, b, *acc);
+    return old;
+}
+
+/* The four rows of a matrix. */
+static __inline__ void set_rows(vu0_q *m, vu0_q x, vu0_q y, vu0_q z, vu0_q w) {
+    m[0] = x;
+    m[1] = y;
+    m[2] = z;
+    m[3] = w;
+}
+
+/* The point at v turned and moved by m. */
+static __inline__ void put_at(vu0_q *out, const vu0_q *v, const vu0_q *m) {
+    vu0_q r[1];
+
+    r[0] = vu0_turn4(*v, m);
+    *out = r[0];
+}
+
+/* Makes the matrix of a sprite that faces the camera: axes and centre. eye is the line of sight, then the centre. */
+static __inline__ void place(const vu0_q *at, f32 size, f32 depth, vu0_q *m) {
+    vu0_q eye, row, view, side, up, right, high, base;
+    s32 acc;
+
+    eye = vu0_sub_xyz(D_0022CD40[0].f0, *at);
+    row = D_0022CFD0[D_0021DD9C].f0;
+    view = eye;
+    side = cross(view, row, view, &acc);
+    up = cross(side, view, side, &acc);
+    right = vu0_resize_at_acc(&side, size, &acc);
+    /* FAKEMATCH: an empty barrier, no instruction. global-alloc ranks view (12 / life 56) and the copy inside the resize of
+     * side (3 / 14) exactly alike and gives view $vf7; one insn more in view's life puts the copy first, as on the disc. */
+    __asm__("" : "=j"(right) : "0"(right));
+    high = vu0_resize_at_acc(&up, size, &acc);
+    vu0_resize_into(base, eye, depth);
+    eye = vu0_add_xyz(base, *at);
+    base = eye;
+    base = vu0_set_w(base, vu0_w_bits(0x3F800000));
+    set_rows(m, view, right, high, base);
+}
+
+/* Draws the glow of an object as a square that faces the camera; its color and its size follow the state and the timer. */
+void func_L02_004CD498(Moby *moby) {
+    Vars *vars = moby->vars;
+    u32 color;
+    f32 size;
+    s32 i;
+    vu0_q rows[4];
+
+    if (vars == NULL) {
+        return;
+    }
+    switch (moby->f20) {
+    case 3:
+        color = func_00453C68(0x804040FF, 0x80101030, vars->f4);
+        size = func_004756D0(4.0f, 5.0f, (1.0f - vars->f4) * (1.0f - vars->f4));
+        break;
+    case 4:
+        color = 0x80101030;
+        size = 4.0f;
+        break;
+    case 5:
+        color = func_00453C68(0x101030, 0x804040FF, vars->f4 * vars->f4);
+        size = func_004756D0(10.0f, 4.0f, vars->f4);
+        break;
+    case 6:
+        color = func_00453C68(0x101080, 0x80101080, vars->f4 * vars->f4);
+        size = func_004756D0(10.0f, 4.0f, vars->f4);
+        break;
+    case 7:
+        color = func_00453C68(0x101080, 0x80101080, vars->f4 * vars->f4);
+        size = func_004756D0(2.0f, 4.0f, vars->f4);
+        break;
+    default:
+        return;
+    }
+    func_0044D2B8(&D_00222590, 0, 1, 1);
+    func_0044D538(&D_00222590, 0xB);
+    func_00453718(D_00222590.texcoords, entry(D_003A6410, 3), 0x20);
+    D_00222590.colors[0] = color;
+    D_00222590.colors[1] = color;
+    D_00222590.colors[2] = color;
+    D_00222590.colors[3] = color;
+    place(&moby->position, size, 0.0f, rows);
+    for (i = 0; i < 4; i++) {
+        put_at(&D_00222590.points[i], &D_003A63D0[i], rows);
+    }
+    func_0044DAB0(&D_00222590, 1);
+}

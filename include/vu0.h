@@ -6481,4 +6481,110 @@ static __inline__ vu0_q vu0_resize_slot(vu0_q v, f32 length) {
     return r;
 }
 
+/*
+ * vu0_normalize_line(unit): vu0_normalize with vrsqrt, the store of the sum and its test on one source line, as vu0_resize_line is
+ * to vu0_resize_copy: with @divpad one nop in front of vrsqrt where vu0_normalize gives two.
+ * SN 2.95.3, func_L05_004D6DC0 (12804 bytes), at its path: this helper 0; vu0_normalize, vu0_normalize_slot and
+ * vu0_normalize_by 4 bytes long, vu0_normalize_in 8, vu0_normalize_over 12.
+ * func_L05_004D6DC0.
+ */
+static __inline__ void vu0_normalize_line(vu0_q *unit) {
+    vu0_q saved[2], sum, r;
+    s32 bits, acc, q;
+
+    sum = vu0_sum_acc(vu0_mul(*unit, *unit), vu0_ones(), acc);
+    /* one source line: a new line here gives vrsqrt a second nop */
+    __asm__("vrsqrt Q, $vf0w, %1x" : "=h"(q) : "j"(sum)); saved[0] = sum; bits = vu0_low_word(sum); if (bits) {
+        __asm__("vwaitq" : : );
+        r = *unit;
+        __asm__("vmulq.xyz %0, %0, Q" : "+j"(r), "=h"(q) : "1"(q));
+        *unit = r;
+    } else {
+        vu0_q zero;
+
+        __asm__("vsub.xyz %0, $vf0, $vf0" : "=j"(zero));
+        *unit = saved[1] = zero;
+    }
+}
+
+/*
+ * vu0_turn4_row_hi(v, x, y, z, w, acc): vu0_turn4_row with the caller's ACC variable in HI, for two turns that share one acc behind
+ * calls of 0xC60: the last call then has one dependent more in sched2 and goes in front of a mtc1 of the same priority.
+ * vu0_turn4_hi has an ACC of its own each time: two of them mix (mfhi, mthi).
+ * SN 2.95.3, func_00523B40 (US): this helper 0; vu0_turn4_row 4 bytes (mtc1 $v1, $f7 one place early).
+ * func_00523B40.
+ */
+#define vu0_turn4_row_hi(v, x, y, z, w, acc)                                              \
+    __extension__({                                                                      \
+        vu0_q r_;                                                                        \
+        __asm__("vmulax.xyzw ACC, %1, %2x" : "=h"(acc) : "j"(x), "j"(v));                \
+        __asm__("vmadday.xyzw ACC, %2, %3y" : "=h"(acc) : "0"(acc), "j"(y), "j"(v));     \
+        __asm__("vmaddaz.xyzw ACC, %2, %3z" : "=h"(acc) : "0"(acc), "j"(z), "j"(v));     \
+        __asm__("vmaddw.xyzw %0, %2, %3w" : "=j"(r_) : "h"(acc), "j"(w), "j"(v));        \
+        r_;                                                                              \
+    })
+
+/*
+ * vu0_load_pair_field(lo, hi): vu0_load_pair whose second word is a value, an f32 or s32 parameter or local that plain C has just read
+ * from memory: a field of an array element (targets->y[i]). vu0_load_pair takes the memory itself, and its address stays as it is
+ * expanded, targets + 32 + i * 4 in a register; combine folds an address only while it is the address of a plain load. "m#r": the
+ * operand may be a register up to combine (the letters behind # count for the check of an asm, not for reload), and combine puts the
+ * load with its folded address, 32(targets + i * 4), into the asm. hi must be used only here. "X" in place of "r" takes an
+ * address that is no address and fails in reload ("impossible register constraint").
+ *
+ * SN 2.95.3, func_L01_0056EE18 (1076 bytes), points of the text score, 0 = exact:
+ *   this helper                               0
+ *   vu0_pair_mixed(x, y)                     26 (other registers, the loads far from the pextlw)
+ *   vu0_load_pair(targets->x[i], targets->y[i])  199 with a pointer for x; addiu of 32 in a register of its own
+ * func_L01_0056EE18.
+ */
+#define vu0_load_pair_field(lo, hi)                                      \
+    __extension__({                                                      \
+        vu0_q pair_;                                                     \
+        s32 hi_, lo_;                                                    \
+        __asm__("lw %1, %4\n\tlw %2, %3\n\tpextlw %0, %1, %2"            \
+                : "=r"(pair_), "=&r"(hi_), "=&r"(lo_) : "m"(lo), "m#r"(hi)); \
+        pair_;                                                           \
+    })
+
+/*
+ * vu0_turn_rows_self(v, x, y, z, acc): vu0_turn_self with the rows by value and the caller's ACC variable; v itself is turned.
+ * SN 2.95.3, func_L04_0049A540 (8792 bytes), points of the listing: this helper 0, vu0_turn_rows_acc 10, vu0_turn4_row with
+ * vu0_unit_r() 127.
+ * func_L04_0049A540.
+ */
+#define vu0_turn_rows_self(v, x, y, z, acc)                                           \
+    {                                                                                 \
+        __asm__("vmulax.xyzw ACC, %1, %2x" : "=l"(acc) : "j"(x), "j"(v));             \
+        __asm__("vmadday.xyzw ACC, %2, %3y" : "=l"(acc) : "0"(acc), "j"(y), "j"(v));  \
+        __asm__("vmaddaz.xyzw ACC, %2, %3z" : "=l"(acc) : "0"(acc), "j"(z), "j"(v));  \
+        __asm__("vmaddw.xyzw %0, $vf0, %1w" : "=j"(v) : "j"(v), "l"(acc));            \
+    }
+
+/*
+ * vu0_set_xyz_here(v, xyz): vu0_set_xyz in the variable itself, not through a parameter: v must be a plain local.
+ * SN 2.95.3, func_L04_0049A540, points: this helper 0, vu0_set_xyz 234.
+ * func_L04_0049A540.
+ */
+#define vu0_set_xyz_here(v, xyz) __asm__("vmove.xyz %0, %1" : "+j"(v) : "j"(xyz))
+
+/*
+ * vu0_lerp_hi(a, b, t): vu0_lerp_xyz with ACC in HI instead of LO. For a lerp in a loop that also has `base + i * size` with a base
+ * kept in a register: GCC wants that base in LO (mult adds to it), global-alloc gives it LO when no ACC variable of the loop sits there,
+ * reload then needs LO for the mult itself, takes it away again and gives the base the last free saved register. On the disc it is
+ * there: $s5, a copy of $s4, behind all parameters. With ACC in LO the base gets $t8 and everything behind it moves. The sums of the
+ * same loop take vu0_sum_slot_xyz for the same reason.
+ *
+ * SN 2.95.3, func_L01_003CE3A8 (1212 bytes): this helper 0, vu0_lerp_xyz 43 bytes.
+ * func_L01_003CE3A8.
+ */
+static __inline__ vu0_q vu0_lerp_hi(vu0_q a, vu0_q b, vu0_q t) {
+    s32 acc;
+
+    __asm__("vaddax.xyz ACC, %1, $vf0x" : "=h"(acc) : "j"(a));
+    __asm__("vmsubax.xyz ACC, %2, %3x" : "=h"(acc) : "0"(acc), "j"(a), "j"(t));
+    __asm__("vmaddx.xyz %0, %2, %3x" : "+j"(a) : "h"(acc), "j"(b), "j"(t));
+    return a;
+}
+
 #endif /* VU0_H */
