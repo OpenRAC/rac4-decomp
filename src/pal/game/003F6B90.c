@@ -7,7 +7,7 @@ extern const MenuTransferKey D_003CF400;
 extern s32 func_003FFA40__pal(const MenuTransferDescriptor **);
 
 /* Prepare the two byte inputs and forward the initialized record. */
-s32 func_003F6B90(const void *argument, Request **record)
+s32 func_003F6B90__pal(const void *argument, Request **record)
 {
     MenuTransferTables seed = D_003CF3E8;
     MenuTransferKey first = D_003CF3F8;

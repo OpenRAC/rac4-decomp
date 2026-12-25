@@ -1,0 +1,176 @@
+/* cflags: @divpad -fno-expensive-optimizations -ffast-math -mvu0-use-vf0-vf5 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    s32 count;
+    u8 pad4[0xC];
+    union {
+        vu0_q position;
+        f32 lane[4];
+    } point;
+    vu0_q next;
+} Path;
+
+typedef struct {
+    u8 pad00[0x10];
+    Path *path;
+} Route;
+
+typedef struct {
+    u8 pad00[0x100];
+    Route *route;
+} Vars;
+
+typedef struct {
+    u8 pad00[0xAC];
+    Vars *vars;
+} Moby;
+
+typedef struct {
+    f32 u, v;
+} Coord;
+
+extern vu0_q *D_00222B10;
+/* The colours and texture coordinates of the strip's points. */
+extern struct { s32 *colors; Coord *coords; } D_00222B14;
+extern s32 D_00222B28[2];
+extern vu0_q D_002301C0;
+extern void func_0044D538(void *, s32);
+extern void func_0044D2B8(void *, s32, s32, s32);
+extern void func_0044D9E8(void *, s32, vu0_q *, s32 *, Coord *, s32, s32);
+extern s32 func_00453C68(s32, s32, f32);
+extern s32 func_L01_0055AAA8(void *, vu0_q, vu0_q, f32, f32);
+
+static __inline__ f32 camera_distance(const vu0_q *place) {
+    vu0_q saved[2];
+    s32 acc;
+    vu0_q offset = vu0_sub_xyz(*place, D_002301C0);
+
+    offset = vu0_mul(offset, offset);
+    saved[0] = vu0_sum_acc(offset, vu0_ones(), acc);
+    return vu0_read_x(saved[0]);
+}
+
+/* The path seen from its point i: only point and next are meant. */
+static __inline__ Path *point_of(Path *path, s32 i) {
+    return (Path *)((i * 16) + (s32)path);
+}
+
+static __inline__ vu0_q *place_of(Path *path, s32 i) {
+    return &((Path *)((i * 16) + (s32)path))->point.position;
+}
+
+/* The point a ring stands at: the first ring of a piece at its start, the others one point on. */
+static __inline__ s32 ring_at(s32 first, s32 i) {
+    return first ? i : i + 1;
+}
+
+static __inline__ vu0_q cross_with(vu0_q along, const vu0_q *side) {
+    return vu0_cross_xyz(along, *side, along);
+}
+
+static __inline__ vu0_q unit_of(vu0_q v) {
+    vu0_q r = v;
+
+    vu0_normalize(&r);
+    return r;
+}
+
+static __inline__ vu0_q plus(const vu0_q *a, const vu0_q *b) {
+    return vu0_add_xyz(*a, *b);
+}
+
+static __inline__ vu0_q less(const vu0_q *a, const vu0_q *b) {
+    return vu0_sub_xyz(*a, *b);
+}
+
+static __inline__ void raise(vu0_q *v, const vu0_q *height) {
+    *v = vu0_add_z(*v, *height);
+}
+
+/* Draws a glowing tube of three sides along a path, from one colour to the other, in pieces of at most 24 points.
+ * A piece ends where the path leaves sight. The tube is thinnest at both ends of the path and fades with the distance from the camera. */
+void func_L01_003CA6E0(Moby *moby, vu0_q side, f32 lift, f32 length, f32 scroll, f32 width, s32 texture, s32 color, s32 color_end, s32 mode, f32 fade_start, f32 fade_end) {
+    Path *path = moby->vars->route->path;
+    f32 phase;
+    s32 i, n, first;
+    u8 more;
+
+    if (path == 0) {
+        return;
+    }
+    phase = 0.0f;
+    func_0044D538(&D_00222B10, texture);
+    func_0044D2B8(&D_00222B10, mode, 1, 1);
+    for (i = 0; i < path->count - 1;) {
+        first = 1;
+        n = 0;
+        phase -= cvtsw_asm(cvtws_asm(phase));
+        while ((more = i < path->count - 1 && n < 0x30 && phase + vec_x(vu0_w_quad(point_of(path, i)->point.position)) < length * 16.0f
+                && func_L01_0055AAA8(D_00222B28, point_of(path, i)->point.position, point_of(path, i)->next, 80.0f, 0.5f) != -1)) {
+            vu0_q axis = side;
+            s32 at = ring_at(first, i);
+            s32 before, after;
+            vu0_q along, normal, out, up;
+            f32 size, v, t, away;
+            s32 c;
+
+            if (!first) {
+                phase += point_of(path, i)->point.lane[3];
+            }
+            after = at + 1 < path->count - 1 ? at + 1 : path->count - 1;
+            before = at - 1 > -1 ? at - 1 : 0;
+            along = vu0_sub_xyz(point_of(path, after)->point.position, point_of(path, before)->point.position);
+            normal = unit_of(cross_with(along, &axis));
+            size = 0.0f;
+            if (at != path->count - 1 && at != 0) {
+                size = width;
+            }
+            out = vu0_scale_xyz(side, vu0_float_x(size));
+            D_00222B10[n] = (D_00222B10[n + 0x61] = plus(place_of(path, at), &out), D_00222B10[n + 0x61]);
+            normal = vu0_scale_xyz(normal, vu0_float_x(size));
+            D_00222B10[n + 1] = (D_00222B10[n + 0x30] = plus(place_of(path, at), &normal), D_00222B10[n + 0x30]);
+            D_00222B10[n + 0x31] = (D_00222B10[n + 0x60] = less(place_of(path, at), &normal), D_00222B10[n + 0x60]);
+            if (at != path->count - 1 || at != 0) {
+                up = vu0_from_quad(vu0_load_x(lift));
+                raise(&D_00222B10[n], &up);
+                raise(&D_00222B10[n + 0x30], &up);
+                raise(&D_00222B10[n + 0x60], &up);
+                raise(&D_00222B10[n + 1], &up);
+                raise(&D_00222B10[n + 0x31], &up);
+                raise(&D_00222B10[n + 0x61], &up);
+            }
+            v = phase / length - 8.0f + scroll;
+            D_00222B14.coords[n].u = 0.0f;
+            D_00222B14.coords[n + 1].u = D_00222B14.coords[n + 0x30].u = 0.333f;
+            D_00222B14.coords[n + 0x31].u = D_00222B14.coords[n + 0x60].u = 0.666f;
+            D_00222B14.coords[n + 0x61].u = 1.0f;
+            D_00222B14.coords[n].v = D_00222B14.coords[n + 0x30].v = D_00222B14.coords[n + 0x60].v = D_00222B14.coords[n + 1].v = D_00222B14.coords[n + 0x31].v = D_00222B14.coords[n + 0x61].v = v;
+            t = ((f32)i / (f32)(path->count - 1) - fade_start) / (fade_end - fade_start);
+            t = t > 1.0f ? 1.0f : t;
+            t = t < 0.0f ? 0.0f : t;
+            c = func_00453C68(color, color_end, t);
+            away = camera_distance(&point_of(path, at)->point.position);
+            if (away > 4096.0f) {
+                away = (sqrt_asm(away) - 64.0f) * 0.0625f;
+                c = func_00453C68(c, c & 0xFFFFFF, away > 1.0f ? 1.0f : away);
+            }
+            D_00222B14.colors[n] = D_00222B14.colors[n + 0x30] = D_00222B14.colors[n + 0x60] = D_00222B14.colors[n + 1] = D_00222B14.colors[n + 0x31] = D_00222B14.colors[n + 0x61] = c;
+            n += 2;
+            if (first) {
+                first = 0;
+            } else {
+                i++;
+            }
+        }
+        if (first) {
+            i++;
+            phase += point_of(path, i)->point.lane[3];
+        } else {
+            func_0044D9E8(&D_00222B10, n, D_00222B10, D_00222B14.colors, D_00222B14.coords, 1, 1);
+            func_0044D9E8(&D_00222B10, n, D_00222B10 + 0x30, D_00222B14.colors + 0x30, D_00222B14.coords + 0x30, 1, 1);
+            func_0044D9E8(&D_00222B10, n, D_00222B10 + 0x60, D_00222B14.colors + 0x60, D_00222B14.coords + 0x60, 1, 1);
+        }
+    }
+}

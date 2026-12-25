@@ -7,7 +7,7 @@ extern void func_0046C220(u8 *, s32, void *);
 extern vu0_q func_0047AA40(u8 *, vu0_q, s32);
 
 /* Sets up a debris moby's variables: velocity, spin, gravity, lifetime, bounce sound, mode and pivot. */
-void func_0043DF10(u8 *moby, s32 mode, s32 index, vu0_q *velocity, vu0_q *spin, s32 sound, s32 life, s32 extra, f32 gravity) {
+void func_0043DF10(u8 *moby, s32 mode, s32 index, vu0_q *velocity, vu0_q *spin, f32 gravity, s32 sound, s32 life, s32 extra) {
     u8 *pvars = *(u8 **)(moby + 0xAC);
     vu0_q center;
     vu0_q v;

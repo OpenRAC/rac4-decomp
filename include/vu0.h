@@ -6587,4 +6587,136 @@ static __inline__ vu0_q vu0_lerp_hi(vu0_q a, vu0_q b, vu0_q t) {
     return a;
 }
 
+/*
+ * vu0_w_quad(v): the w lane as the x lane of a general register, vec_w without its mtc1 (`pcpyud t, v, v; prot3w r, t`, both 128 bits). vec_w_word
+ * gives the same two instructions as a 32-bit value. vec_x(vu0_w_quad(v)) is vec_w in two asms: the function has one insn more when registers are
+ * given out, the code is the same. SN 2.95.3, func_L01_003CA6E0 (1700 bytes), differing bytes: this helper 0, vec_w 4 (two saved float registers
+ * exchanged), vec_x(vec_w_word(v)) 8 bytes long.
+ * func_L01_003CA6E0.
+ */
+static __inline__ vu0_q vu0_w_quad(vu0_q v) {
+    vu0_q upper, w;
+
+    __asm__("pcpyud %0, %2, %2\n\tprot3w %1, %0" : "=&r"(upper), "=r"(w) : "r"(v));
+    return w;
+}
+
+/*
+ * vu0_normalize_if(unit, kept): vu0_normalize whose vector counts as zero when kept is 0. With kept a variable that is 1 before the
+ * loop, gcse still sees the test and ends the block of the sum in front of it: the ones that a later dot product shares with this
+ * sum are then made before the line of `if (bits)` (vmaxw; beqz; nop). The test itself leaves no code.
+ * SN 2.95.3, func_0043EDB0 (1012 bytes), only this helper changed: this helper 0; vu0_normalize, vu0_normalize_line,
+ * vu0_normalize_slot and vu0_normalize_sum 4 bytes short; vu0_normalize_in 12 bytes long.
+ * func_0043EDB0.
+ */
+static __inline__ void vu0_normalize_if(vu0_q *unit, s32 kept) {
+    vu0_q saved[2], sum;
+    s32 bits, acc, q;
+
+    sum = vu0_sum_acc(vu0_mul(*unit, *unit), vu0_ones(), acc);
+    saved[0] = sum;
+    __asm__("vrsqrt Q, $vf0w, %1x" : "=h"(q) : "j"(sum));
+    /* FAKEMATCH: a test that leaves no code; its label splits the block for gcse (see above). */
+    if (!kept) {
+        sum = 0;
+    }
+    __asm__("qmfc2.ni %0, %1" : "=r"(bits) : "j"(sum));
+    if (bits) {
+        vu0_q r;
+
+        __asm__("vwaitq" : : );
+        r = *unit;
+        __asm__("vmulq.xyz %0, %0, Q" : "+j"(r), "=h"(q) : "1"(q));
+        *unit = r;
+    } else {
+        vu0_q zero;
+
+        __asm__("vsub.xyz %0, $vf0, $vf0" : "=j"(zero));
+        *unit = saved[1] = zero;
+    }
+}
+
+/*
+ * vu0_quad_x(v), vu0_quad_y(v): the twins of vu0_quad_z for x and y: `mtc1 v, f` and `prot3w t, v; mtc1 t, f` with the free general
+ * register that vu0_quad_z leaves out in front of its temporary. The scratch does nothing (no instruction names it).
+ *
+ * Why the scratch is there: func_L15_00501440 reads the three lanes of one vector in three equal statements (lane + random), and all three
+ * leave $v0 out ($v1 is the temporary of y and z). For x the scratch also shows in the order: it lives over no call, so sched.c ties the
+ * mtc1 to the call in front of it (5014A4, behind the jal of 50149C); without it the mtc1 goes up into the block before the call. It is
+ * also why the lanes are read again although vec_x / vec_y of the same vector stand in front: another asm, so cse does not join them.
+ * SN 2.95.3, func_L15_00501440 (816 bytes), only these reads changed, differing words:
+ *   these helpers                         0
+ *   vec_x, vec_y                       size (12 bytes short: joined with the reads in front)
+ *   vec_x_here, y as a macro too         34
+ *   vec_x_once                           34
+ *   quad_x, y as a macro without spare    2
+ *   (s32)v or a union for x            size
+ * func_L15_00501440.
+ */
+static __inline__ f32 vu0_quad_x(vu0_q v) {
+    f32 r;
+    vu0_q spare;
+
+    __asm__("mtc1 %2, %0" : "=f"(r), "=&r"(spare) : "r"(v));
+    return r;
+}
+
+static __inline__ f32 vu0_quad_y(vu0_q v) {
+    f32 r;
+    vu0_q spare, t;
+
+    __asm__("prot3w %1, %3\n\tmtc1 %1, %0" : "=f"(r), "=&r"(t), "=&r"(spare) : "r"(v));
+    return r;
+}
+
+/*
+ * vu0_resize_xy_into(r, v, length): vu0_resize_into over x and y: the result is written into the caller's variable; z and w keep what r had.
+ * SN 2.95.3, func_0051E1B8 (3196 bytes, two sites), only this helper changed:
+ *   this helper                                          0
+ *   vu0_resize_xy, vu0_resize_copy_xy, .._copy_xy_mul   size (a vmove more at each site)
+ * func_0051E1B8.
+ */
+#define vu0_resize_xy_into(r, v, length)                                                 \
+    {                                                                                    \
+        vu0_q v_ = (v), sum_, out_;                                                      \
+        vu0_q saved_[2];                                                                 \
+        s32 bits_, state_;                                                               \
+        vu0_resize_begin(&v_, length, vu0_sum_xy(vu0_mul(out_, out_)), r, out_, sum_, state_); \
+        saved_[0] = sum_;                                                                \
+        __asm__("qmfc2.ni %0, %1" : "=r"(bits_) : "j"(sum_));                            \
+        if (bits_) {                                                                     \
+            __asm__("vwaitq" : : "h"(state_));                                           \
+            __asm__("vmulq.xy %0, %0, Q" : "=j"(r) : "0"(v_));                           \
+        } else {                                                                         \
+            __asm__("vsub.xy %0, $vf0, $vf0" : "+j"(r));                                 \
+        }                                                                                \
+    }
+
+/*
+ * vu0_sum_onto(v, products, weight, acc): vu0_sum_acc whose result goes into the x of v. vmaddz.x leaves y, z and w of its destination
+ * as they are, so v is read too: it lives while the products live, and the products take the next register (v $vf1, products $vf2, ones
+ * $vf3, as on the disc; with vu0_sum_acc the products take $vf1).
+ * func_0048E670.
+ */
+#define vu0_sum_onto(v, products, weight, acc)                                                      \
+    {                                                                                               \
+        __asm__("vadday.x ACC, %1, %1y" : "=l"(acc) : "j"(products));                               \
+        __asm__("vmaddz.x %0, %2, %3z" : "=j"(v) : "0"(v), "j"(weight), "j"(products), "l"(acc));   \
+    }
+
+/*
+ * vu0_read_x_again(v): vu0_read_x, never joined with an earlier read of the same vector.
+ * FAKEMATCH: the disc reads the same register twice, once for a test and once more to keep the value (48E834 and 48E854, 48E8EC and
+ * 48E910); cse joins two plain reads. The asm is volatile, no memory is. At most two uses in a function.
+ * func_0048E670 (916 bytes, exact with it).
+ */
+static __inline__ f32 vu0_read_x_again(vu0_q v) {
+    f32 x;
+    vu0_q bits;
+
+    /* FAKEMATCH: volatile only keeps cse from joining this read with the one before; see above. */
+    __asm__ __volatile__("qmfc2 %1, %2\n\tmtc1 %1, %0" : "=f"(x), "=&r"(bits) : "j"(v));
+    return x;
+}
+
 #endif /* VU0_H */

@@ -60,7 +60,7 @@ extern s32 func_00453508(s16 *);
 extern void func_L01_004973E0(Moby *);
 extern void func_0046BDD0(Moby *);
 typedef struct { vu0_q q; } Vec;
-extern void func_L01_00598520(vu0_q, vu0_q *, vu0_q, f32 *, vu0_q, s32, f32, f32, f32, f32);
+extern void func_L01_00598520(vu0_q, vu0_q *, vu0_q, f32 *, f32, f32, f32, vu0_q, f32, vu0_q *);
 extern f32 func_004539F0(f32, f32);
 extern void func_004EE000(s32);
 extern void func_004EE150(void);
@@ -165,7 +165,7 @@ void func_L01_00496CB0(Moby *moby) {
             func_0046BDD0(moby);
             return;
         }
-        func_L01_00598520(moby->f10, &vars->f0, vars->f10, &vars->f30, vu0_zero_q_apart(), 0, 0.02f, 0.3f, 0.20943953f, 5.0f);
+        func_L01_00598520(moby->f10, &vars->f0, vars->f10, &vars->f30, 0.02f, 0.3f, 0.20943953f, vu0_zero_q_apart(), 5.0f, 0);
         moby->fF0[1] = -func_004539F0(length_xy(vars->f0), vu0_lane_z(vars->f0));
         moby->fF0[2] = func_004539F0(vec_x(vars->f0), vec_y(vars->f0));
         add_to(&moby->f10, vars->f0);

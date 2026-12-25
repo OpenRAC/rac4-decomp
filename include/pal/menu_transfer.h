@@ -26,7 +26,7 @@ typedef struct {
 
 u8 *func_003F6470(u8 *mask, u8 *key);
 s32 func_003F6A40(const void *argument, const void *tables, u8 *left, s32 right, s32 *length, MenuTransferInit initialize, Request **out);
-s32 func_003F6B90(const void *argument, Request **out);
+s32 func_003F6B90__pal(const void *argument, Request **out);
 s32 func_003FD478(Request **out);
 void func_003FD538(Request **out);
 s32 func_003FD588(s32 object, s32 (*callback)(s32 *), s32 argument);

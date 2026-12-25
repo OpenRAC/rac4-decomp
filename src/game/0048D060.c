@@ -63,8 +63,7 @@ u16 func_0048D060(const vu0_q *point, f32 *distance) {
             if (vu0_read_x(d) < inside) {
                 best = i;
                 outside = 0.0f;
-                __asm__(""); /* FAKEMATCH: an empty barrier; without it sched1 reads d before the two constants are set. */
-                inside = vec_x(d);
+                inside = vu0_read_x_again(d);
             }
         } else if (0.0f < outside) {
             f32 d = func_0048B580(area, point, &where);

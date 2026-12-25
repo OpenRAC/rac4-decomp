@@ -131,4 +131,36 @@ static __inline__ s32 vu0_load_word_apart(const f32 *p, s32 *spare) {
         turn_;                                                                                                 \
     })
 
+/*
+ * vu0_axis_quat_half(axis, half): vu0_axis_quat_of for a caller that has half
+ * the angle already, read as it is from its field: no mul.s stands in front of
+ * the mfc1.
+ *
+ * US listing: func_L01_004FB400, 0x4FB5CC (`mfc1 v0,f20; lqc2 vf1; qmtc2
+ * v0,vf15`, in a loop, the cleared vector kept in the frame).
+ *
+ * FAKEMATCH: spare and vu0_vf21 as in vu0_turn_axis.
+ *
+ * SN 2.95.3, func_L01_004FB400 (752 bytes), differing bytes:
+ *   this helper                                            0
+ *   vu0_axis_quat_of                              size (772)
+ *   vu0_axis_turn with vu0_word(half), vu0_axis_done      49
+ */
+static __inline__ vu0_q vu0_axis_quat_half(s32 axis, f32 half) {
+    vu0_q turn, word, half_word, spare;
+    s32 vf15;
+
+    __asm__("vsub.xyzw %0, $vf0, $vf0" : "=j"(turn));
+    __asm__("mfc1 %0, %1" : "=r"(half_word) : "f"(half));
+    __asm__("qmtc2.ni %1, $vf15" : "=h"(vf15) : "r"(half_word) : "vf15");
+    __asm__("vcallms 0xC60\n\t.set noreorder\n\tbeq %4, $0, 1f\n\taddi %2, %4, -1\n\t"
+            "beq %2, $0, 2f\n\tnop\n\tb 3f\n\tvaddx.z %0, %0, $vf15x\n"
+            "2:\tb 3f\n\tvaddx.y %0, %0, $vf15x\n"
+            "1:\tvaddx.x %0, %0, $vf15x\n"
+            "3:\n\t.set reorder\n\tvsuby.w %0, %0, $vf15y"
+            : "+j"(turn), "=&r"(spare), "=&r"(word), "=h"(vf15) : "r"(axis), "3"(vf15) : "vf15");
+    vu0_vf21 = word;
+    return turn;
+}
+
 #endif /* VU0_AXIS_H */

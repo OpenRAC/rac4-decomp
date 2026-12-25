@@ -20,7 +20,7 @@ static __inline__ void store_turned(vu0_q *out, vu0_q *point, vu0_q v, const vu0
 
 /* Fills every second point of a strip, from the given one to the end, with the next corner of a ring, turned by a
    matrix, and gives it the color and the height, which is lowered by one first. */
-void func_00450EB0(s32 first, const vu0_q *m, s32 end, f32 *height, s32 color, f32 size, f32 z) {
+void func_00450EB0(s32 first, f32 size, f32 z, const vu0_q *m, s32 end, f32 *height, s32 color) {
     vu0_q point[1];
     vu0_q v;
     s32 i, corner;
