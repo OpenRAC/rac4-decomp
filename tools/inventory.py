@@ -150,10 +150,18 @@ def ends_in_jump(x):
     return (x & 0xFC1FFFFF) == 0x00000008 or x >> 26 == 2 or x >> 16 == 0x1000
 
 
+def ends_in_break(ws, size):
+    """Whether the first SIZE of WS end in a `break` that nothing gets past: it has no delay slot, and
+    no branch leads from before it to behind it (a guard's `break` is always passed)."""
+    return (1 <= size and ws[size - 1] & 0xFC00003F == 0x0000000D
+            and not any(x >> 26 not in (2, 3) and (branch_target(x, 4 * i) or 0) >= 4 * size
+                        for i, x in enumerate(ws[:size])))
+
+
 def has_trailing_fill(ws, size):
-    """Whether only alignment nops and linker fill follow a complete delayed jump."""
-    return (2 <= size < len(ws) and ends_in_jump(ws[size - 2])
-            and all(x in (0, FILL) for x in ws[size:]))
+    """Whether only alignment nops and linker fill follow a complete delayed jump or a last `break`."""
+    return (1 <= size < len(ws) and all(x in (0, FILL) for x in ws[size:])
+            and (size >= 2 and ends_in_jump(ws[size - 2]) or ends_in_break(ws, size)))
 
 
 def code_words(ws):

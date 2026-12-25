@@ -7,7 +7,7 @@ GNU as this build uses, and ps2eeas inserts nops GNU as does not.
 core_text was assembled by the same GNU as the build runs (the compiler
 driver's ee/bin/as.exe), so this runs on src/game/ objects, plus
 989snd.o, whose retail code has ps2eeas's short-loop padding on loops
-with calls (func_0012E688, func_0012EC60). Four rules (the fourth opt-in):
+with calls (func_0012E688, func_0012EC60). Five rules (the fourth opt-in):
 
 1. Short loops (the R5900 short-loop erratum). Every backward branch
    whose loop -- the target through the branch itself -- is shorter than
@@ -61,6 +61,16 @@ with calls (func_0012E688, func_0012EC60). Four rules (the fourth opt-in):
    starts with a bare div.s, func_004A9CE0's C matches without them), hence
    opt-in per file. The labels are read from IN.o, which cc.sh assembles
    with -L to keep them.
+
+5. No VU0 arithmetic in a delay slot. GNU as moves the instruction before a branch or
+   jump into its empty slot in reorder mode, VU0 instructions too; ps2eeas never moves
+   a COP2 instruction (measured on v*, qmfc2, qmtc2, lqc2 and sqc2 before b, beq and
+   jal) and leaves a nop. So where a v* instruction stands directly before a branch in
+   reorder mode, the branch and its nop are written out (func_L01_00652810). A label
+   between the two (-g's line labels, mostly) keeps GNU as from moving it as well.
+   vmove and the moves, loads and stores are left alone: cc1 emits those itself and
+   fills slots with them, and some of our C writes them as asm, which GNU as then
+   moves to the same place (func_004538A0's sqc2).
 
 ps2eeas itself cannot be used here: it has no -G small-data expansion
 (docs/DECOMP_PROGRESS.md). Its "recursion without end" is probably a stack
@@ -203,6 +213,22 @@ INSN_LINE = re.compile(r"^\s*([a-z][a-z0-9.]*)\s*(.*?)\s*(#.*)?$")
 # mult, mul.s or madd.s).
 DIV_OPS = ("div.s", "sqrt.s", "rsqrt.s", "vdiv", "vsqrt", "vrsqrt")
 DIV_GAP = 2     # ps2eeas wants this many instructions between a barrier and a DIV op
+
+
+# Rule 5: what ps2eeas puts in no delay slot and cc1 emits only from asm, and what has a slot.
+VU0_OP = re.compile(r"^v(?!move\b)[a-z][a-z0-9]*(\.[xyzw]+)?$")
+SLOT_OP = re.compile(r"^(b[a-z0-9]*|j|jr|jal|jalr)$")
+
+
+def last_op(line, previous):
+    """The mnemonic of the last instruction up to and with LINE, PREVIOUS being the one before it;
+    None behind a label, which keeps GNU as from moving an instruction across it."""
+    stripped = line.split("#")[0].strip()
+    if not stripped or stripped.startswith("."):
+        return None if stripped.endswith(":") else previous
+    if stripped.endswith(":"):
+        return None
+    return stripped.split()[0]
 
 
 def after_move_hazard(start, addr, text):
@@ -593,6 +619,7 @@ def main() -> None:
         i = end + 1
 
     out, reorder, modes = [], True, []
+    slots, previous = 0, None
     for j, line in enumerate(lines):
         if j in inserts:
             nops = ["\tnop\n"] * inserts[j]
@@ -617,11 +644,16 @@ def main() -> None:
                 sys.exit(f"ps2eeas_nops: {src_path}:{j + 1}: GNU as pads this branch more "
                          f"than ps2eeas did, and it cannot be written as a .word here: {stripped}")
             line = word
+        elif reorder and j not in inserts and previous and VU0_OP.match(previous) \
+                and SLOT_OP.match(op := last_op(line, None) or "") and op != "break":
+            line = f"\t.set\tnoreorder\n{line}\tnop\n\t.set\treorder\n"
+            slots += 1
+        previous = last_op(lines[j], previous)
         out.append(line)
     with open(dst_path, "w") as destination:
         destination.writelines(out)
     print(f"ps2eeas_nops: padded {loops} short loop(s), {fps} FP compare(s), "
-          f"{moves} mtc1 use(s), {divs} DIV op(s), unpadded {len(as_words)} branch(es) "
+          f"{moves} mtc1 use(s), {divs} DIV op(s), {slots} VU0 slot(s), unpadded {len(as_words)} branch(es) "
           f"{src_path} -> {dst_path}")
 
 

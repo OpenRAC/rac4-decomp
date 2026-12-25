@@ -1,0 +1,147 @@
+/* cflags: @ee296 -Os -G0 -mno-split-addresses @eeas */
+#include "common.h"
+
+typedef struct Entry {
+    u8 pad0[0x268];
+} Entry;
+
+typedef struct Table {
+    Entry entries[11];
+    s32 count;
+    char used[32];
+} Table;
+
+typedef struct SmallTable {
+    Entry entries[2];
+    s32 count;
+    char used[32];
+} SmallTable;
+
+typedef struct Queue {
+    s32 count;
+    s32 semaphore;
+    u8 data[0x400];
+} Queue;
+
+typedef struct Link {
+    Table first;
+    Table second;
+    SmallTable third;
+    s32 f3A2C;
+    s32 f3A30;
+    s32 f3A34;
+    s32 semaphore;
+    u8 pad3A3C[0x9C];
+    u8 f3AD8[0x2024];
+    u8 f5AFC[0x10];
+    s32 f5B0C;
+    s32 f5B10;
+    u8 pad5B14[4];
+    s32 f5B18;
+    s32 f5B1C;
+    s32 f5B20;
+    u8 f5B24[0x24];
+    Queue queues[2];
+    Queue *current;
+    Queue *other;
+} Link;
+
+extern void func_01F075F4(void *);
+extern void func_01EF0734(void *);
+extern void func_01EF0ADC(void *, s32);
+extern s32 func_01EEE13C(void);
+extern void func_01F0C410(void *, s32, s32);
+extern void func_01EE7E60(Link *);
+extern void func_01EE955C(void *, s32);
+extern void *func_0011A518(void *, s32, u32);
+extern s32 func_01EE34E0(s32 *);
+extern void func_01F0C090(const char *, s32);
+extern s32 func_01EE6B80(Link *, char *, void *, s32, s32, const char *);
+extern void func_01EF0C54(void *);
+extern const char D_0019B460[];
+extern const char D_0019B470[];
+
+/* Makes n entries. */
+static inline void make_entries(Entry *entry, s32 n)
+{
+    s32 i;
+
+    for (i = n - 1; i != -1; i--) {
+        func_01F075F4(entry);
+        entry++;
+    }
+}
+
+/* FAKEMATCH: one word of the disc is not the compiler's in each of the three clearing loops: the step of the counter,
+ * `addiu $s1, $s1, 1`, was overwritten in the linked binary with a branch behind the loop (0x10000005), which skips the
+ * clearing. Both discs and all programs have it. */
+static inline s32 patched_step(s32 i)
+{
+    __asm__(".word 0x10000005" : "=r"(i) : "0"(i));
+    return i;
+}
+
+/* Empties a table. */
+static inline void clear_table(Table *table)
+{
+    s32 i;
+
+    for (i = 0; i < 11; i = patched_step(i)) {
+        func_0011A518(&table->entries[i], 0, sizeof(Entry));
+    }
+    table->count = 0;
+    func_0011A518(table->used, 0, sizeof(table->used));
+}
+
+/* Empties the small table. */
+static inline void clear_small_table(SmallTable *table)
+{
+    s32 i;
+
+    for (i = 0; i < 2; i = patched_step(i)) {
+        func_0011A518(&table->entries[i], 0, sizeof(Entry));
+    }
+    table->count = 0;
+    func_0011A518(table->used, 0, sizeof(table->used));
+}
+
+/* Sets up a link: its tables, its two queues and their semaphores. With an address it is opened at once. */
+void func_01EE5CF0(Link *link, char *url, s32 role, s32 unused)
+{
+    make_entries(link->first.entries, 11);
+    make_entries(link->second.entries, 11);
+    make_entries(link->third.entries, 2);
+    func_01EF0734(link->f3AD8);
+    func_01EF0ADC(link->f5AFC, 0);
+    func_01F0C410(link->f5B24, func_01EEE13C(), 0xA000);
+    link->f5B20 = 0;
+    link->f3A2C = role;
+    func_01EE7E60(link);
+    link->f5B10 = 0;
+    func_01EE955C(link, 0);
+    link->f3A30 = 0;
+    link->other = &link->queues[0];
+    link->current = &link->queues[1];
+    func_0011A518(link->queues[0].data, 0, 0x400);
+    func_0011A518(link->current->data, 0, 0x400);
+    link->other->count = 0;
+    link->f5B18 = 0;
+    link->current->count = 0;
+    link->f5B1C = 0;
+    if ((link->other->semaphore = func_01EE34E0(&link->other->count)) == 0) {
+        func_01F0C090(D_0019B460, 0xCD);
+    }
+    if ((link->current->semaphore = func_01EE34E0(&link->current->count)) == 0) {
+        func_01F0C090(D_0019B460, 0xD1);
+    }
+    if ((link->semaphore = func_01EE34E0(&link->f3A34)) == 0) {
+        func_01F0C090(D_0019B460, 0xD5);
+    }
+    clear_table(&link->first);
+    clear_table(&link->second);
+    clear_small_table(&link->third);
+    if (url == NULL || func_01EE6B80(link, url, NULL, 0, 1, D_0019B470) != 0) {
+        func_01EF0C54(link->f5AFC);
+        link->f5B0C = 0;
+    }
+}

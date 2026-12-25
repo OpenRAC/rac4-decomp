@@ -496,6 +496,31 @@ $LM2:
                                 [("func_00300000", ".text", 0, len(code))])
         self.assertIn("1 mtc1 use(s)", log)
 
+    def slot_transform(self, body):
+        source = "\t.ent func_00900000\nfunc_00900000:\n" + body + "\t.end func_00900000\n"
+        code = words(*[ADDU] * 8)               # (rule 5 reads the source only)
+        return self.transform(source, [(".text", code)], [("func_00900000", ".text", 0, len(code))])
+
+    def test_vu0_arithmetic_stays_out_of_a_delay_slot(self):
+        # ps2eeas: `vmaxw; b; nop` (func_L01_00652810); GNU as makes it `b; vmaxw`.
+        for branch in ("b\t$L2", "jal\tfunc_00100000", "j\t$31"):
+            with self.subTest(branch=branch):
+                transformed, log = self.slot_transform(
+                    " #APP\n\tvmaxw.xyzw vf6, $vf0, $vf0w\n #NO_APP\n\t%s\n$L2:\n" % branch)
+                self.assertIn(" #NO_APP\n\t.set\tnoreorder\n\t%s\n\tnop\n\t.set\treorder\n$L2:" % branch, transformed)
+                self.assertIn("1 VU0 slot(s)", log)
+
+    def test_slots_the_compiler_or_a_label_settles_are_left_alone(self):
+        for body in ("\tvmaxw.xyzw vf6, $vf0, $vf0w\n$LM2:\n\tb\t$L2\n$L2:\n",         # a label between
+                     "\tvmove vf5,vf3\n\tb\t$L2\n$L2:\n",                               # cc1's own
+                     "\tsqc2 vf1,0($4)\n\tj\t$31\n",
+                     "\tvadd.xyz vf1, vf1, vf2\n\taddu $8,$9,$10\n\tb\t$L2\n$L2:\n",    # not next to it
+                     "\tvadd.xyz vf1, vf1, vf2\n\t.set\tnoreorder\n\tb\t$L2\n\tnop\n\t.set\treorder\n$L2:\n"):
+            with self.subTest(body=body):
+                transformed, log = self.slot_transform(body)
+                self.assertIn(body, transformed)
+                self.assertIn("0 VU0 slot(s)", log)
+
 
 if __name__ == "__main__":
     unittest.main()

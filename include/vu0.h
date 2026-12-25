@@ -7169,4 +7169,68 @@ static __inline__ vu0_q vu0_turn4_slot(vu0_q v, const vu0_q *m, vu0_q *slot) {
         lanes_;                                                              \
     })
 
+/*
+ * The turn of v by the quaternion q (q times the root of 2), back again: vu0_spin_back written over v, a variable of the caller,
+ * in two steps of three instructions each. A step has two results, so gcse does not put the copied vector back in the place of v.
+ */
+#define vu0_spin_back_onto(v, q)                                                                                          \
+    {                                                                                                                     \
+        vu0_q q_ = (q), t_;                                                                                               \
+        s32 acc_;                                                                                                         \
+        __asm__("vopmula.xyz ACC, %2, %3\n\tvmsubaw.xyz ACC, %3, %2w\n\tvopmsub.xyz %0, %3, %2"                            \
+                : "=j"(t_), "=l"(acc_) : "j"(q_), "j"(v));                                                                \
+        __asm__("vopmula.xyz ACC, %3, %2\n\tvmaddaw.xyz ACC, %0, $vf0w\n\tvopmsub.xyz %0, %2, %3"                         \
+                : "+j"(v), "+l"(acc_) : "j"(t_), "j"(q_));                                                                \
+    }
+
+/* a is added to v, a variable of the caller, in place (the twin of vu0_scale_onto): vu0_add_xyz returns a register of its own. */
+#define vu0_add_onto(v, a) __asm__("vadd.xyz %0, %0, %1" : "+j"(v) : "j"(a))
+
+/*
+ * vu0_sqrt that gives back its Q in place of the root (which goes to saved[1]), and vu0_rsqrt_by over that same Q: a resize right behind a
+ * root that nobody reads.
+ */
+static __inline__ s32 vu0_sqrt_state(vu0_q sum, vu0_q *saved) {
+    vu0_q root;
+    s32 q;
+
+    saved[0] = sum;
+    __asm__("vsqrt Q, %1x" : "=h"(q) : "j"(sum));
+    __asm__("vwaitq" : : "h"(q));
+    __asm__("vaddq.x %0, $vf0, Q" : "=j"(root) : "h"(q));
+    saved[1] = root;
+    return q;
+}
+
+#define vu0_rsqrt_on(length, sum, state) __asm__("vrsqrt Q, %1x, %2x" : "+h"(state) : "j"(length), "j"(sum))
+
+/*
+ * vu0_c60_apart_fp whose call is a step of ACC too, and vu0_spin_back_acc whose first vopmula reads ACC as well (what vu0_spin_on_acc is to
+ * vu0_spin_acc): for one turn round an axis where the disc has the lanes of the call in $v1 beside the word of the root of 2 in $v0.
+ */
+#define vu0_c60_fp_acc(angle, vf15, acc)                                         \
+    __extension__({                                                          \
+        vu0_q angle_, lanes_;                                                \
+        __asm__("mfc1 %0, %1" : "=r"(angle_) : "f"(angle));                  \
+        __asm__("qmtc2.ni %1, $vf15" : "=f"(vf15) : "r"(angle_) : "vf15");   \
+        __asm__("vcallms 0xC60\n\tqmfc2.i %0, $vf15"                         \
+                : "=r"(lanes_), "=f"(vf15), "=l"(acc) : "f"(vf15) : "vf15"); \
+        lanes_;                                                              \
+    })
+
+#define vu0_spin_back_on_acc(v, q, acc)                                                 \
+    __extension__({                                                                 \
+        vu0_q v_ = (v), q_ = (q), t_;                                               \
+        __asm__("vopmula.xyz ACC, %1, %2" : "+l"(acc) : "j"(q_), "j"(v_));          \
+        __asm__("vmsubaw.xyz ACC, %1, %2w" : "+l"(acc) : "j"(v_), "j"(q_));         \
+        __asm__("vopmsub.xyz %0, %2, %3" : "=j"(t_), "+l"(acc) : "j"(v_), "j"(q_)); \
+        __asm__("vopmula.xyz ACC, %1, %2" : "+l"(acc) : "j"(q_), "j"(t_));          \
+        __asm__("vmaddaw.xyz ACC, %1, $vf0w" : "+l"(acc) : "j"(v_));                \
+        __asm__("vopmsub.xyz %0, %1, %2" : "+j"(v_) : "j"(t_), "j"(q_), "l"(acc));  \
+        v_;                                                                         \
+    })
+
+/* vu0_root2_x() with the root in a variable of the caller, without the copy that a result of an inline leaves. */
+#define vu0_root2_to(out) __asm__("qmtc2 %1, %0" : "=j"(out) : "r"(vu0_root2_word()))
+
 #endif /* VU0_H */

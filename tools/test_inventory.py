@@ -93,6 +93,28 @@ class UnreachedTests(unittest.TestCase):
         self.assertEqual(cut([LI_V0, LI_V0, jump(2, 1), NOP, LI_V0, JR_RA, NOP]), [(0, 28, "function")])
 
 
+class BreakTests(unittest.TestCase):
+    BREAK = 0x03FFFFCD          # break 1023, 1023
+    BNEZ_A0 = 0x14800000        # bnez $a0, + words
+
+    def test_fill_behind_a_last_break_is_no_code(self):
+        call = [jump(3, 0), NOP]        # (a piece without any jump is a remnant)
+        self.assertEqual(cut(call + [self.BREAK, inv.FILL]), [(0, 12, "function")])
+        self.assertEqual(cut(call + [self.BREAK, NOP, inv.FILL, NOP]), [(0, 12, "function")])
+
+    def test_a_break_that_a_branch_passes_ends_nothing(self):
+        words = [self.BNEZ_A0 | 2, NOP, self.BREAK, inv.FILL]
+        self.assertFalse(inv.has_trailing_fill(words, 3))
+        self.assertTrue(inv.has_trailing_fill([self.BNEZ_A0 | 1] + words[1:], 3))
+
+    def test_code_behind_a_break_stays(self):
+        self.assertFalse(inv.has_trailing_fill([LI_V0, self.BREAK, LI_V0, inv.FILL], 2))
+        self.assertEqual(cut([self.BNEZ_A0 | 2, NOP, self.BREAK, JR_RA, NOP]), [(0, 20, "function")])
+
+    def test_other_last_words_do_not_end_before_fill(self):
+        self.assertFalse(inv.has_trailing_fill([LI_V0, LI_V0, inv.FILL], 2))
+
+
 class DelaySlotTests(unittest.TestCase):
     def test_a_return_keeps_its_delay_slot(self):
         # (a shorter function of the main image, equal up to the slot, ends there)
