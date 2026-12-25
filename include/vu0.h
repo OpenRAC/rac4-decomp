@@ -7233,4 +7233,191 @@ static __inline__ s32 vu0_sqrt_state(vu0_q sum, vu0_q *saved) {
 /* vu0_root2_x() with the root in a variable of the caller, without the copy that a result of an inline leaves. */
 #define vu0_root2_to(out) __asm__("qmtc2 %1, %0" : "=j"(out) : "r"(vu0_root2_word()))
 
+/*
+ * Three steps of a vector that is built lane by lane, each with the scratch outputs that its register choice shows (func_004863F0). SN 2.95.3,
+ * that function with one step changed, points of the listing: these three 0, vu0_lit_x for vu0_lit_x_apart 2, vu0_w_bits_apart with one
+ * scratch 6.
+ * US listings (each function name once), sites whose instructions have this shape; the other helpers of the same step share it, so these are
+ * upper limits: vu0_lane_w_from 21 in 17 functions (lwc1 of the fourth word of a vector stored on the stack), vu0_w_bits_apart 605 in 432
+ * (dsll32 r, word, 0; pcpyld r, r, $zero), vu0_lit_x_apart 1,525 in 820 (a constant's lui into the register that qmtc2 reads).
+ */
+/* The w lane of a vector in memory. */
+static __inline__ f32 vu0_lane_w_from(const vu0_q *v) {
+    f32 r;
+
+    __asm__("lwc1 %0, 12+%1" : "=f"(r) : "m"(*v));
+    return r;
+}
+
+/* The quadword (0, 0, 0, w) of a float's word. The scratches a and b do nothing. */
+static __inline__ vu0_q vu0_w_bits_apart(s32 word) {
+    u64 zw;
+    s32 a, b;
+
+    __asm__("dsll32 %2, %3, 0" : "=&r"(a), "=&r"(b), "=r"(zw) : "r"(word));
+    return vu0_upper(zw);
+}
+
+/* A constant for a vector's x. The scratch does nothing. */
+#define vu0_lit_x_apart(value)                                            \
+    __extension__({                                                       \
+        vu0_q x_;                                                         \
+        s32 a_;                                                           \
+        __asm__("li.s %0, %2" : "=r"(x_), "=&r"(a_) : "F"((f32)(value))); \
+        x_;                                                               \
+    })
+
+/*
+ * vu0_sqrt_spent(sum, saved): vu0_sqrt_again whose vaddq says that Q is used up (an output, as at the vmulq of vu0_resize_own).
+ * The state is then set twice, so loop.c leaves vsqrt in a loop although the sum does not change there, while the squares and
+ * their sum go in front of it: `lq sum,slot; qmtc2; sq; nop; nop; vsqrt` at each pass.
+ * SN 2.95.3, func_L01_00572EC8 (1688 bytes, two uses in a loop), only this helper changed:
+ *   this helper                          0
+ *   vu0_sqrt_r (q pinned to $0)          8 bytes short (the store on vsqrt's line: no nops), registers right
+ *   vu0_sqrt_in_slot                     8 bytes short, 6 points
+ *   vu0_sqrt, vu0_sqrt_again, vu0_root   vsqrt leaves the loop, about 200 points
+ */
+static __inline__ vu0_q vu0_sqrt_spent(vu0_q sum, vu0_q *saved) {
+    vu0_q root;
+    s32 q;
+
+    saved[0] = sum;
+    __asm__("vsqrt Q, %1x" : "=h"(q) : "j"(sum));
+    __asm__("vwaitq" : : "h"(q));
+    __asm__("vaddq.x %0, $vf0, Q" : "=j"(root), "+h"(q));
+    saved[1] = root;
+    return root;
+}
+
+/*
+ * vu0_sum_ones(products): a dot product's sum with its ones made in the same inline, one asm an instruction. The ones live two insns, not
+ * four or five, so loop.c's test (threshold * savings * life >= insns of the loop) fails in its first pass and holds in the second: the vsub
+ * of vu0_normalize is hoisted in front of the vmaxw, as on the disc.
+ * SN 2.95.3, func_L01_003C8D28 (856 bytes), only this helper changed:
+ *   this helper                       0
+ *   vu0_sum_acc with vu0_ones()       12 bytes more
+ *   vu0_sum_late_ones                 12 bytes more
+ *   vu0_sum_own_ones                  4 bytes more
+ */
+static __inline__ vu0_q vu0_sum_ones(vu0_q products) {
+    vu0_q ones, sum;
+    s32 acc;
+
+    __asm__("vmaxw.xyzw %0, $vf0, $vf0w" : "=j"(ones));
+    __asm__("vadday.x ACC, %1, %1y" : "=l"(acc) : "j"(products));
+    __asm__("vmaddz.x %0, %1, %2z" : "=j"(sum) : "j"(ones), "j"(products), "l"(acc));
+    return sum;
+}
+
+/*
+ * vu0_sum_hi(v, weight): vu0_sum_lo_xyz with the variable that stands for ACC in HI, not in LO. No store to a slot stands in the way of a
+ * load through a pointer, and an index that comes out of a mult (LO) keeps its rank in global-alloc.
+ * vu0_normalize_in_hi(unit, saved): vu0_normalize_in with vu0_sum_hi. unit's slots are the caller's.
+ *
+ * US listings: the sites are those of vu0_sum_slot_xyz (4195 vadday.x / vmaddz.x pairs, 1491 with other instructions between).
+ * SN 2.95.3, tested 2026-12-25, func_L00_005929A8 (1208 bytes), differing bytes with only the sum of the first dot changed:
+ *   vu0_sum_hi 0; vu0_sum_slot_xyz 8 (vmul behind the lqc2 of the next vector); vu0_sum_acc 10 (six s registers rotate).
+ * The normalize: vu0_normalize_in_hi 0; the same with vu0_sum_slot_xyz 0; vu0_normalize_in and vu0_normalize_apart differ (score 171 and 16,
+ * exact is 6).
+ * func_L00_005929A8.
+ */
+/* x + y + weight.x * z, with the variable that stands for ACC in HI. */
+static __inline__ vu0_q vu0_sum_hi(vu0_q v, vu0_q weight) {
+    vu0_q sum;
+    s32 acc;
+
+    __asm__("vadday.x ACC, %1, %1y" : "=h"(acc) : "j"(v));
+    __asm__("vmaddz.x %0, %1, %2z" : "=j"(sum) : "j"(weight), "j"(v), "h"(acc));
+    return sum;
+}
+
+/* vu0_normalize_in with ACC in HI: scales a vector to length one; a zero vector stays zero. */
+static __inline__ void vu0_normalize_in_hi(vu0_q *unit, vu0_q *saved) {
+    s32 bits, q;
+    vu0_q sum = vu0_sum_hi(vu0_mul(*unit, *unit), vu0_ones());
+
+    saved[0] = sum;
+    __asm__("vrsqrt Q, $vf0w, %1x" : "=h"(q) : "j"(sum));
+    __asm__("qmfc2.ni %0, %1" : "=r"(bits) : "j"(sum));
+    if (bits) {
+        vu0_q r;
+
+        __asm__("vwaitq" : : );
+        r = *unit;
+        __asm__("vmulq.xyz %0, %0, Q" : "+j"(r), "=h"(q) : "1"(q));
+        *unit = r;
+    } else {
+        vu0_q zero;
+
+        __asm__("vsub.xyz %0, $vf0, $vf0" : "=j"(zero));
+        *unit = saved[1] = zero;
+    }
+}
+
+/*
+ * Four helpers of func_L01_004F1258 (3608 bytes). All operands are real.
+ * SN 2.95.3, that function with only the one step changed:
+ *   these four                                              0
+ *   vu0_resize_xy for vu0_resize_xy_same                    4 bytes more (qmtc2 behind the vaddy in sched1)
+ *   vu0_set_z for vu0_set_z_onto                            24 bytes more
+ *   vu0_sum_acc(vu0_mul(a, b), ones, acc) for vu0_dot_sum   24 bytes more
+ *   vu0_read_x in place of vu0_read_x_to                    4 bytes more
+ */
+
+/*
+ * vu0_resize_xy whose sum of squares stays in the register of the squares: `vmul r,v,v; vaddy.x r,r,ry` on one variable. A variable that is
+ * set twice weighs more in the first scheduler, so the length's qmtc2 goes in front of the vaddy.
+ */
+static __inline__ vu0_q vu0_resize_xy_same(const vu0_q *v, f32 length) {
+    vu0_q out, r, sum, scale;
+    vu0_q saved[2];
+    s32 bits, word, q;
+
+    /* clang-format off */
+    r = *v; __asm__("mfc1 %0, %1" : "=r"(word) : "f"(length)); __asm__("qmtc2.ni %1, %0" : "=j"(scale) : "r"(word)); out = r; sum = vu0_mul(out, out); __asm__("vaddy.x %0, %0, %0y" : "+j"(sum)); __asm__("vrsqrt Q, %1x, %2x" : "=h"(q) : "j"(scale), "j"(sum));
+    /* clang-format on */
+    saved[0] = sum;
+    __asm__("qmfc2.ni %0, %1" : "=r"(bits) : "j"(sum));
+    if (bits) {
+        __asm__("vwaitq" : : "h"(q));
+        __asm__("vmulq.xy %0, %0, Q" : "=j"(out), "=h"(q) : "0"(r));
+    } else {
+        __asm__("vsub.xy %0, $vf0, $vf0" : "+j"(out));
+    }
+    return out;
+}
+
+/* vu0_set_z in the caller's variable, in place. */
+#define vu0_set_z_onto(v, z) __asm__("vaddx.z %0, $vf0, %1x" : "+j"(v) : "j"(z))
+
+/* vu0_read_x straight into a variable of the caller, which may be set elsewhere too: the first scheduler then does not move the read up. */
+#define vu0_read_x_to(x, v)                                                     \
+    {                                                                           \
+        vu0_q bits_;                                                            \
+        __asm__("qmfc2 %1, %2\n\tmtc1 %1, %0" : "=f"(x), "=&r"(bits_) : "j"(v)); \
+    }
+
+/* The sum x + y + z of the products a * b in x, the product and its first step to ACC in one asm (vmul; vadday.x). */
+static __inline__ vu0_q vu0_dot_sum(vu0_q a, vu0_q b, vu0_q ones) {
+    vu0_q product, sum;
+    s32 acc;
+
+    __asm__("vmul.xyzw %0, %2, %3\n\tvadday.x ACC, %0, %0y" : "=j"(product), "=l"(acc) : "j"(a), "j"(b));
+    __asm__("vmaddz.x %0, %1, %2z" : "=j"(sum) : "j"(ones), "j"(product), "l"(acc));
+    return sum;
+}
+
+/*
+ * vu0_cross_at_once(a, b): vu0_cross_xyz(b, a, b) as one asm. a is then read once, not twice, by flow's count: a reference count below 16
+ * takes a vector's place behind another one in global-alloc (floor_log2(refs) * refs / life).
+ * SN 2.95.3, func_00451938 (3164 bytes), its inner loop, only this helper changed: this one 0, vu0_cross_xyz 46 bytes ($vf5 and $vf6
+ * exchanged throughout), the same asm without the untied "j"(b) 46 bytes.
+ */
+static __inline__ vu0_q vu0_cross_at_once(vu0_q a, vu0_q b) {
+    vu0_q r;
+
+    __asm__("vopmula.xyz ACC, %1, %2\n\tvopmsub.xyz %0, %2, %1" : "=j"(r) : "j"(a), "j"(b), "0"(b));
+    return r;
+}
+
 #endif /* VU0_H */

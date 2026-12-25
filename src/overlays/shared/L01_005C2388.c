@@ -18,7 +18,7 @@ extern s32 func_00472560(s32);
 extern f32 func_004725D8(f32, f32);
 
 /* Spawns a puff jittered around the point, spinning either way. */
-u8 *func_L01_005C2388(vu0_q *position, s32 spin_step, s32 color, f32 jitter, f32 min_growth, f32 max_growth, f32 rise_speed, f32 size) {
+u8 *func_L01_005C2388(vu0_q *position, s32 spin_step, f32 jitter, f32 min_growth, f32 max_growth, f32 rise_speed, f32 size, s32 color) {
     u8 *particle = func_00490968(0xD);
 
     if (particle != 0) {
