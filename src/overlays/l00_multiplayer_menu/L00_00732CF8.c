@@ -429,9 +429,9 @@ s32 func_L00_00732CF8(Obj *s, s32 msg) {
 
     switch (s->f260) {
     case 1:
-    case 2:
         s->items[0]->vt->fE8(s->items[0], func_L00_005C9F50(0x12C0));
         break;
+    case 2:
     case 3:
         s->items[0]->vt->fE8(s->items[0], func_L00_005C9F50(0x1193));
         break;

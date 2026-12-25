@@ -110,7 +110,6 @@ extern Stat D_001F1400[];
 extern s32 *D_0021DDA4;
 extern Options *D_0021DFF0;
 extern s32 *D_00220710;
-extern f32 D_00221430[];
 extern Moby *D_00222794;
 extern Moby *D_002227B0;
 extern Player *D_00344C38[10];
@@ -307,7 +306,7 @@ void func_L41_00417BB8(Moby *moby, Message *msg) {
 
             func_0053CB20(msg, &brought, 1);
             func_0053CB20(msg, &who, 1);
-            moby->pos = join(vu0_load_pair(p->home.f[0], p->home.f[1]), vu0_load_pair(p->home.f[2], D_00221430));
+            moby->pos = join(vu0_load_pair(p->home.f[0], p->home.f[1]), vu0_load_pair(p->home.f[2], 0));
             moby->rot.q = p->angles;
             p->vel = vu0_set_xyz(p->vel, join(vu0_pair_const_q(0, 0), vu0_pair_const_q(0x3F800000, 0)));
             if (p->carrier >= 0 && D_00344C38[p->carrier] != NULL) func_00522BF8(D_00344C38[p->carrier], 1);

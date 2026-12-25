@@ -103,7 +103,6 @@ typedef struct {
 extern Clock D_00172160;
 extern s32 D_00172378[];
 extern Player *D_00344C38[10];
-extern f32 D_00221434[];
 extern s32 func_00472560(s32);
 extern s32 func_0053F550(void *);
 extern s32 func_L41_00417B40(Moby *);
@@ -230,7 +229,7 @@ s32 func_L41_00418858(Moby *moby, s32 skip) {
                         }
                         if (D_0021DFF0->f39 != 0 && pl->team == p->team) {
                             if (0.1f < distance2(moby->pos, join(vu0_load_pair(p->pos[0], p->pos[1]),
-                                                                 vu0_load_pair(p->pos[2], D_00221434)))) {
+                                                                 vu0_load_pair(p->pos[2], 0)))) {
                                 func_L41_004177F0(moby, 0, pl->index);
                                 return 0;
                             }

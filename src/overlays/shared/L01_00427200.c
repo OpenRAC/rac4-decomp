@@ -1,3 +1,4 @@
+/* cflags: -G16 */
 #include "common.h"
 #include "vu0.h"
 
@@ -56,10 +57,14 @@ typedef struct {
     u8 f32;
 } Mode;
 
-extern s32 *D_00220710[1];
+extern s32 *D_00220890[1];
 extern Mode *D_0021DFF0;
+extern void func_00430C10(void);
+extern void func_00430D08(void);
+extern void func_00430DF0(void);
 s32 D_002211F8 = 0;
-extern f32 D_00220680[2];
+void (*D_00221200[3])(void) = {func_00430C10, func_00430D08, func_00430DF0};
+extern f32 D_00220800[2];
 extern void func_0053CB20(Msg *, void *, s32);
 extern void func_L01_00427140(vu0_q *, vu0_q *);
 extern void func_00476D60(vu0_q *, vu0_q *);
@@ -83,7 +88,7 @@ static __inline__ s32 is_from_host(Msg *msg) {
 
     r.f = 0;
     if (msg != 0) {
-        r.f = msg->sender == *D_00220710[0];
+        r.f = msg->sender == *D_00220890[0];
     }
     return r.f;
 }
@@ -157,7 +162,7 @@ void func_L01_00427200(Moby *moby, Msg *msg) {
                     func_00496CB0(slot, 0x2331);
                     func_L01_004281E8(moby, slot);
                     func_L01_004282D8(moby, slot);
-                    D_00220680[slot] = 6.0f;
+                    D_00220800[slot] = 6.0f;
                     func_0045D950(0x29A2, 0x319, 2);
                 }
                 func_00473A88(moby, 3, -1);

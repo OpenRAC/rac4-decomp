@@ -1,4 +1,4 @@
-/* cflags: @divpad -mvu0-use-vf0-vf6 */
+/* cflags: -G16 @divpad -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
@@ -70,7 +70,9 @@ extern s32 D_0021E824;
 extern s32 D_00220630;
 extern vu0_q D_00220E10;
 const vu0_q *D_00220E20 = &D_00220E10;
-extern vu0_q D_00242360;
+f32 D_00220E30[4] __attribute__((aligned(16))) = {1.0f, -0.5f, 0.7f, 0.0f};
+f32 *D_00220E40 = D_00220E30;
+extern vu0_q D_00242360[];
 extern u8 D_003A4BD0[];
 extern s32 func_00546940(s32);
 extern s32 func_0054A7E0(s32, s32);
@@ -180,7 +182,7 @@ void func_L01_003EA770(Moby *moby, Player *player, Shot shot) {
     }
     func_004E1F90(3, 0, moby);
     if (func_00441088(&moby->position, &place, 0, vars->player->f634, 0) != 0) {
-        vu0_q toward = vu0_sub_xyz(D_00242360, moby->position);
+        vu0_q toward = vu0_sub_xyz(D_00242360[0], moby->position);
         f32 length = length_of(toward) - 0.05f;
 
         {

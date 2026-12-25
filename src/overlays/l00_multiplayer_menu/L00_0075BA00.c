@@ -126,8 +126,8 @@ void func_L00_0075BA00(Panel *panel, s32 dropped)
     }
     ui->next = next;
     if (panel->f298 != 0) {
-        D_00220A54 = -1;
         D_00220A58 = -1;
+        D_00220A54 = -1;
     }
     func_L00_005FED90(0, 0, 0x400);
 }

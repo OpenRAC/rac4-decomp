@@ -212,7 +212,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_0011BDE0`](core/func_0011BDE0.c) | core | 424 | BYTES 93/424 (28 words differ) |
 | [`func_L01_003E7248`](shared/func_L01_003E7248.c) | shared | 968 | BYTES 213/968 (85 words differ) |
 | [`func_L01_0052E790`](shared/func_L01_0052E790.c) | shared | 80 | BYTES 17/76 (10 words differ) |
-| [`func_L02_004CA368`](shared/func_L02_004CA368.c) | shared | 2064 | BYTES 466/2064 (195 words differ) |
 | [`func_L01_0047CD30`](shared/func_L01_0047CD30.c) | shared | 1456 | BYTES 329/1452 (92 words differ) |
 | [`func_L01_00446778`](shared/func_L01_00446778.c) | shared | 208 | BYTES 48/208 (18 words differ) |
 | [`func_00483418`](game/func_00483418.c) | game | 560 | BYTES 130/556 (47 words differ) |
@@ -249,7 +248,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_0043EDB0`](game/func_0043EDB0.c) | game | 1012 | BYTES 484/1012 (173 words differ) |
 | [`func_L00_007162A0`](l00_multiplayer_menu/func_L00_007162A0.c) | l00_multiplayer_menu | 960 | BYTES 458/956 (142 words differ) |
 | [`func_L01_005A0CE8`](shared/func_L01_005A0CE8.c) | shared | 16 | BYTES 6/12 |
-| [`func_0050E438`](game/func_0050E438.c) | game | 56 | BYTES 27/52 |
 | [`func_L00_0058FCE0`](shared/func_L00_0058FCE0.c) | shared | 1728 | BYTES 901/1728 (274 words differ) |
 | [`func_L00_00582190`](shared/func_L00_00582190.c) | shared | 260 | BYTES 137/260 (45 words differ) |
 | [`func_01F0682C`](net/func_01F0682C.c) | net | 348 | BYTES 187/348 (72 words differ) |
@@ -399,7 +397,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_004F52F0`](shared/func_L01_004F52F0.c) | shared | 1664 | SIZE ours 1636 / disc 1664 |
 | [`func_L01_004F5B18`](shared/func_L01_004F5B18.c) | shared | 2352 | SIZE ours 2296 / disc 2352 |
 | [`func_L01_004F7D90`](shared/func_L01_004F7D90.c) | shared | 952 | SIZE ours 952 / disc 948 |
-| [`func_L01_004FD490`](shared/func_L01_004FD490.c) | shared | 80 | SIZE ours 60 / disc 76 |
 | [`func_L01_00502B80`](shared/func_L01_00502B80.c) | shared | 1112 | SIZE ours 1100 / disc 1108 |
 | [`func_L01_0050D520`](shared/func_L01_0050D520.c) | shared | 3000 | SIZE ours 2996 / disc 3000 |
 | [`func_L01_00512E78`](shared/func_L01_00512E78.c) | shared | 880 | SIZE ours 872 / disc 876 |
@@ -1021,7 +1018,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004509E0`](pal/game/func_004509E0.c) | pal/game | 1872 | SIZE ours 1880 / disc 1872. |
 | [`func_L05_00466A98`](pal/shared/func_L05_00466A98.c) | pal/shared | 1952 | BYTES 12/1952 (12 words differ). |
 | [`func_L01_004312F8`](pal/shared/func_L01_004312F8.c) | pal/shared | 1984 | BYTES 1068/1984 (335 words differ). |
-| [`func_L02_004CBF30`](pal/shared/func_L02_004CBF30.c) | pal/shared | 2064 | SIZE ours 2060 / disc 2064. |
 | [`func_L01_003ED408`](pal/shared/func_L01_003ED408.c) | pal/shared | 2084 | SIZE ours 2096 / disc 2084. |
 | [`func_L41_003BD380`](pal/l41_battledome_tower/func_L41_003BD380.c) | pal/l41_battledome_tower | 2084 | MATCH, only with a register pin marked FAKEMATCH. |
 | [`func_L01_003D4D78`](pal/shared/func_L01_003D4D78.c) | pal/shared | 2100 | BYTES 93/2100 (56 words differ). |

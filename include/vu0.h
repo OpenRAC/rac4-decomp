@@ -7499,4 +7499,212 @@ static __inline__ vu0_q vu0_resize_vmove(vu0_q v, f32 length) {
  */
 #define vu0_scale_to(out, v, scale) __asm__("vmulx.xyz %0, %1, %2x" : "=j"(out) : "j"(v), "j"(scale), "0"(v))
 
+/*
+ * vu0_turn_xyz_by(v, x, y, z, acc): vu0_turn_xyz_acc with the three rows by value; the last step takes ACC in and gives it back, so
+ * that the next turn that shares acc stays behind it.
+ *
+ * US listings (each function name once): vmulax.xyz to vmaddz.xyz at 181 sites in 68 functions (vu0_turn_xyz_acc).
+ * SN 2.95.3, func_L05_004901C8 (3492 bytes, a turn followed by three vu0_turn_row in a loop), only this step changed: this macro 0
+ * words, vu0_turn_xyz_acc 27, vu0_turn_rows_acc 3484 bytes (four lanes, no vmove.w).
+ */
+#define vu0_turn_xyz_by(v, x, y, z, acc)                                                            \
+    __extension__({                                                                                 \
+        vu0_q r_;                                                                                   \
+        __asm__("vmove.w %0, $vf0" : "=j"(r_));                                                     \
+        __asm__("vmulax.xyz ACC, %1, %2x" : "=l"(acc) : "j"(x), "j"(v));                            \
+        __asm__("vmadday.xyz ACC, %2, %3y" : "=l"(acc) : "0"(acc), "j"(y), "j"(v));                 \
+        __asm__("vmaddz.xyz %0, %2, %3z" : "=j"(r_), "+l"(acc) : "j"(z), "j"(v), "0"(r_));          \
+        r_;                                                                                         \
+    })
+
+/*
+ * vec_z_by(v, t): vec_z with its scratch in t, a vu0_q variable of the caller, for a function that has to say where it lies.
+ * The same two instructions as vec_z (703 sites in 390 functions). func_L05_004901C8; everywhere else use vec_z.
+ */
+#define vec_z_by(v, t)                                                                    \
+    __extension__({                                                                       \
+        f32 r_;                                                                           \
+        __asm__("pextuw %1, $0, %2\n\tmtc1 %1, %0" : "=f"(r_), "=&r"(t) : "r"(v));        \
+        r_;                                                                               \
+    })
+
+/*
+ * vu0_sum_lo_spent(v, weight): vu0_sum_lo_xyz whose last step also gives ACC back. Nobody reads it, so LO ends its life there; without
+ * that reorg takes LO as live behind the sum, and a branch whose slot could hold a mult becomes bnel.
+ *
+ * US listings (each function name once): vadday.x to vmaddz.x at 3,455 sites in 1,125 functions, this form and the others together.
+ * SN 2.95.3, func_L00_0068CCE0 (1164 bytes, the sum in an inner loop), only the sum changed: this helper 0, vu0_sum_lo_xyz one
+ * word (bnel for bne).
+ */
+static __inline__ vu0_q vu0_sum_lo_spent(vu0_q v, vu0_q weight) {
+    vu0_q sum;
+    s32 acc;
+
+    __asm__("vadday.x ACC, %1, %1y" : "=l"(acc) : "j"(v));
+    __asm__("vmaddz.x %0, %2, %3z" : "=j"(sum), "+l"(acc) : "j"(weight), "j"(v));
+    return sum;
+}
+
+/*
+ * vu0_pair_lit(lo, hi): vu0_pair_mixed as a doubleword, for vu0_pack, with early-clobber scratches. Each word is a float variable,
+ * a float in memory or a literal.
+ *
+ * SN 2.95.3, func_L00_005E1E20 (6152 bytes, still open; five pairs of a float and a literal), only this macro changed: this macro
+ * the right size, plain "=r" scratches 6164 bytes, vu0_pair_mixed (a quadword) 6204.
+ */
+#define vu0_pair_lit(lo, hi)                                                                          \
+    __extension__({                                                                                   \
+        u64 pair_;                                                                                    \
+        s32 a_, b_;                                                                                   \
+        __asm__("pextlw %2, %3, %4" : "=&r"(a_), "=&r"(b_), "=r"(pair_) : "r#iFm"(hi), "r#iFm"(lo));  \
+        pair_;                                                                                        \
+    })
+
+/*
+ * vu0_sum_flags(v, weight, acc, flags) and vu0_sum4_flags(..): the sum of x, y and z in the x lane, the second with vadday.xyzw in
+ * front. vmaddz writes the MAC flags, and flags (an s32 of the function) stands for them, as acc does for ACC. For equal sums in a
+ * row: they all write the same flags, so sched1 keeps them in source order.
+ *
+ * US listings (each function name once): vadday.xyzw to vmaddz.x at 6 sites in 2 functions, func_L00_005E1E20 and func_L01_0056E278.
+ * SN 2.95.3, func_L00_005E1E20 (still open: two equal sums, then two equal dot products), differing words: with flags 180, without
+ * 198. The first step is an inline: written in the macro itself the function is 6160 bytes long for 6152.
+ */
+static __inline__ s32 vu0_sum_start(vu0_q v) {
+    s32 acc;
+
+    __asm__("vadday.x ACC, %1, %1y" : "=l"(acc) : "j"(v));
+    return acc;
+}
+
+static __inline__ s32 vu0_sum4_start(vu0_q v) {
+    s32 acc;
+
+    __asm__("vadday.xyzw ACC, %1, %1y" : "=l"(acc) : "j"(v));
+    return acc;
+}
+
+#define vu0_sum_flags(v, weight, acc, flags)                                                                  \
+    __extension__({                                                                                           \
+        vu0_q sum_;                                                                                           \
+        acc = vu0_sum_start(v);                                                                               \
+        __asm__("vmaddz.x %0, %3, %4z" : "=j"(sum_), "=h"(flags) : "l"(acc), "j"(weight), "j"(v));            \
+        sum_;                                                                                                 \
+    })
+
+#define vu0_sum4_flags(v, weight, acc, flags)                                                                 \
+    __extension__({                                                                                           \
+        vu0_q sum_;                                                                                           \
+        acc = vu0_sum4_start(v);                                                                              \
+        __asm__("vmaddz.x %0, %3, %4z" : "=j"(sum_), "=h"(flags) : "l"(acc), "j"(weight), "j"(v));            \
+        sum_;                                                                                                 \
+    })
+
+/*
+ * vu0_max_xyz(a, b), vu0_min_xyz(a, b): a with x, y and z kept above or below those of b. a is named twice because the instruction
+ * reads it twice: x, y, z as a source, w as what the target keeps.
+ *
+ * US listings (each function name once), target and first source one register: vmax.xyz 6 of 13 sites, vmini.xyz 5 of 10.
+ * SN 2.95.3, func_L00_005E1E20 (still open, both in a loop): these helpers give min and max the disc's VF registers, 180
+ * words differ; a tied once ("+j") 217, each of the two one register too high.
+ */
+static __inline__ vu0_q vu0_max_xyz(vu0_q a, vu0_q b) {
+    __asm__("vmax.xyz %0, %2, %3" : "=j"(a) : "0"(a), "j"(a), "j"(b));
+    return a;
+}
+
+static __inline__ vu0_q vu0_min_xyz(vu0_q a, vu0_q b) {
+    __asm__("vmini.xyz %0, %2, %3" : "=j"(a) : "0"(a), "j"(a), "j"(b));
+    return a;
+}
+
+
+/*
+ * vu0_c60_apart_in_fp(angle, vf15): vu0_c60_apart (vf15 an input of the call only) with $vf15 held in an f32 of the caller, in an FP
+ * register, as in vu0_c60_apart_fp. For the first of two calls whose second is vu0_c60_apart_fp. In HI, a later reader of vf15 is also
+ * tied to the next step that writes HI (vrsqrt's state): one dependent more, and sched2 takes it before an insn of the same priority.
+ *
+ * US listings (each function name once): 1,571 calls of 0xC60 in 583 functions; 72 calls have the word and the lanes in two registers.
+ * SN 2.95.3, tested 2026-12-25, func_004EAFB8 (764 bytes), only the calls changed, differing bytes:
+ *   this helper, then vu0_c60_apart_fp           0
+ *   vu0_c60_apart_fp twice                      10
+ *   vu0_c60_apart, then vu0_c60_apart_out        4
+ * func_004EAFB8.
+ */
+#define vu0_c60_apart_in_fp(angle, vf15)                                     \
+    __extension__({                                                          \
+        vu0_q angle_, lanes_;                                                \
+        __asm__("mfc1 %0, %1" : "=r"(angle_) : "f"(angle));                  \
+        __asm__("qmtc2.ni %1, $vf15" : "=f"(vf15) : "r"(angle_) : "vf15");   \
+        __asm__("vcallms 0xC60\n\tqmfc2.i %0, $vf15"                         \
+                : "=r"(lanes_) : "f"(vf15) : "vf15", "lo");                  \
+        lanes_;                                                              \
+    })
+
+/*
+ * vu0_w_const_int(high): vu0_w_const with the shifted word typed s32. The
+ * widening to vu0_upper's u64 is a sign extension that prints no code but is
+ * an insn of its own in both scheduling passes: one step between the dsll32
+ * and the pcpyld. Take vu0_w_const first; this one where the lui stands
+ * directly behind the pextlw of a vector and yours comes later.
+ *
+ * SN 2.95.3, tested 2026-12-25, func_L01_00485140 with only this body changed
+ * in its second loop; differing words: this helper 0, vu0_w_const 97. The
+ * same helper in its first loop too: 40 words wrong.
+ */
+static __inline__ vu0_q vu0_w_const_int(u16 high) {
+    s32 upper;
+    u32 bits;
+    __asm__("lui %0, %2\n\tdsll32 %1, %0, 0"
+            : "=r"(bits), "=r"(upper) : "i"((u32)high));
+    return vu0_upper(upper);
+}
+
+/*
+ * vu0_turn_xyz_w(v, m, acc): vu0_turn_xyz_acc whose result keeps the w of v itself, for a plane or a point that has its own w: the last
+ * step is made in v's register, or in a copy of v, and has no vmove.w. v is named twice there because the instruction reads it twice.
+ *
+ * US listings (each function name once): vmulax.xyz to vmaddz.xyz at 181 sites in 68 functions (vu0_turn_xyz_acc).
+ * SN 2.95.3, func_L00_005E1E20 (6152 bytes, 13 sites): exact with it.
+ */
+#define vu0_turn_xyz_w(v, m, acc)                                                                   \
+    __extension__({                                                                                 \
+        vu0_q v_ = (v), r_;                                                                         \
+        __asm__("vmulax.xyz ACC, %1, %2x" : "=l"(acc) : "j"((m)[0]), "j"(v_));                      \
+        __asm__("vmadday.xyz ACC, %2, %3y" : "=l"(acc) : "0"(acc), "j"((m)[1]), "j"(v_));           \
+        __asm__("vmaddz.xyz %0, %2, %3z" : "=j"(r_) : "l"(acc), "j"((m)[2]), "j"(v_), "0"(v_));     \
+        r_;                                                                                         \
+    })
+
+/*
+ * The second step of a sum of x, y and z, in out (a variable of the caller), behind acc = vu0_sum_start(v) or vu0_sum4_start(v):
+ *   vu0_sum_end(out, v, weight, acc)            the plain step
+ *   vu0_sum_end_spent(out, v, weight, acc)      also gives ACC back, as vu0_sum_lo_spent does: of two equal sums in a row the second,
+ *                                               so that sched1 keeps them in source order
+ *   vu0_sum_end_to(out, v, weight, acc, kept)   gives ACC on in kept, a variable that is set only here, for a second sum of the same
+ *                                               v that reads it (out, v, weight, kept): the step may then go in front of a load
+ *
+ * US listings (each function name once): vadday.x to vmaddz.x at 3,455 sites in 1,125 functions, with vadday.xyzw at 6 more in 2.
+ * SN 2.95.3, func_L00_005E1E20 (6152 bytes: two equal sums, then two equal dot products): exact with the three.
+ */
+#define vu0_sum_end(out, v, weight, acc) \
+    __asm__("vmaddz.x %0, %2, %3z" : "=j"(out) : "l"(acc), "j"(weight), "j"(v))
+#define vu0_sum_end_spent(out, v, weight, acc) \
+    __asm__("vmaddz.x %0, %2, %3z" : "=j"(out), "+l"(acc) : "j"(weight), "j"(v))
+#define vu0_sum_end_to(out, v, weight, acc, kept) \
+    __asm__("vmaddz.x %0, %3, %4z" : "=j"(out), "=l"(kept) : "1"(acc), "j"(weight), "j"(v))
+
+/*
+ * vu0_w_float_spent(w): vu0_w_float for a float whose word sits in a register that the shift uses up: the word is an output tied to the
+ * float, so reload may give it a register that an early-clobber scratch keeps from an input. The scratch a does nothing.
+ *
+ * SN 2.95.3, PAL func_00486E28 (1560 bytes): exact with it; vu0_w_float leaves the word in $a3 for $a0.
+ */
+static __inline__ vu0_q vu0_w_float_spent(f32 w) {
+    u64 zw;
+    s32 word, a;
+
+    __asm__("dsll32 %1, %0, 0" : "=r"(word), "=r"(zw), "=&r"(a) : "0"(w));
+    return vu0_upper(zw);
+}
+
 #endif /* VU0_H */

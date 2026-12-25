@@ -102,7 +102,7 @@ extern s32 D_002229BC;
 extern s32 D_002229C4;
 extern s32 D_002229C8;
 extern s32 D_002217C8;
-s32 D_002217CC = 0;
+s32 D_002217CC = 1;
 extern s32 D_0022289C;
 extern u8 D_001723B0[];
 extern u8 D_00171D3D[];
@@ -238,8 +238,8 @@ void func_L05_0046A0A0(Obj *obj) {
                 if (D_002217C8 != 0) {
                     D_002229C8 = 2;
                 } else if (D_002217CC != 0) {
-                    D_002229C4 = 2;
                     D_002229C8 = 2;
+                    D_002229C4 = 2;
                 } else {
                     D_002229C8 = 0;
                 }
@@ -250,8 +250,8 @@ void func_L05_0046A0A0(Obj *obj) {
                 if (D_002217C8 != 0) {
                     D_002229C8 = 2;
                 } else if (D_002217CC != 0) {
-                    D_002229C4 = 2;
                     D_002229C8 = 2;
+                    D_002229C4 = 2;
                 } else {
                     D_002229C8 = 0;
                 }
@@ -271,8 +271,8 @@ void func_L05_0046A0A0(Obj *obj) {
                 if (D_002217C8 != 0) {
                     D_002229C8 = 2;
                 } else if (D_002217CC != 0) {
-                    D_002229C4 = 2;
                     D_002229C8 = 2;
+                    D_002229C4 = 2;
                 } else {
                     D_002229C8 = 0;
                 }

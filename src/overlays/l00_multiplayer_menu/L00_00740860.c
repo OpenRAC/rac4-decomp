@@ -70,25 +70,25 @@ void func_L00_00740860(Menu *menu) {
         func_L00_0073FB40(D_004EBA30, 2);
     } else {
         switch (D_00171DF5[0]) {
-        case 1:
+        case 2:
             menu->unk270 = 3;
             func_L00_0073FB40(D_004EBC50, 3);
             menu->items[0x34]->vtbl->setScale(menu->items[0x34], 0.9f, 0.9f);
             break;
-        case 2:
+        case 3:
             menu->unk270 = 3;
             func_L00_0073FB40(D_004EBE68, 3);
             break;
-        case 3:
-        case 5:
+        case 4:
             menu->unk270 = 3;
             func_L00_0073FB40(D_004EC080, 3);
             break;
-        case 4:
+        case 5:
             menu->unk270 = 4;
             func_L00_0073FB40(D_004EC298, 4);
             break;
         case 0:
+        case 1:
         default:
             menu->unk270 = 2;
             func_L00_0073FB40(D_004EBA30, 2);

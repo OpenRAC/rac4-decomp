@@ -28,7 +28,7 @@ typedef struct {
     vu0_q rows[3];
 } Moby;
 
-extern s32 D_00222728;
+extern s32 D_00222B28;
 extern Hero *func_00510C58(u32);
 extern void func_L00_005B7820(s32 *, vu0_q *, s32, s32, s32, s32, f32);
 
@@ -86,7 +86,7 @@ void func_L01_00427F68(Moby *moby) {
             ring[1] = vu0_scale_xyz(ring[1], vu0_float_x(t + t));
             ring[3] = vu0_add_z(ring[3], vu0_float_x(-t));
             fade = (1.5f - t) * (vars->f38 / 30.0f);
-            func_L00_005B7820(&D_00222728, ring, 0x2B, ring_colour(top, fade), 6, 0, 4.0f);
+            func_L00_005B7820(&D_00222B28, ring, 0x2B, ring_colour(top, fade), 6, 0, 4.0f);
         }
         vars->f34 += 1.0f;
         vars->f38--;

@@ -55,8 +55,8 @@ u8 *func_L01_0041F7F8(u128 *pos, u128 *vel, u128 *color, f32 f0, f32 f1, f32 f2,
         D_002210E0 = 1.0f;
         *(u128 *)(vars + 0x10) = *vel;
         *(s32 *)(vars + 0x3C) = 0x14;
-        D_002210F8 = 1.0f;
         D_002210F4 = 1.0f;
+        D_002210F8 = 1.0f;
         *(u128 *)vars = *color;
         D_00223B4C = D_002210FC;
         *(s32 *)(vars + 0x38) = -1;

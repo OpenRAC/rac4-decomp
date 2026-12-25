@@ -22013,3 +22013,23 @@ frontbin	func_0043F7D0	0043F078
 frontbin	func_0043FCA8	0043F550
 frontbin	func_00474428	00473CE8
 frontbin	func_004E3298	004E2B58
+main	D_0021E070__pal	0021E070
+level_01	D_00220CF0__pal	00220CF0
+level_01	D_00221680__pal	00221680
+level_01	D_00222720__pal	00222720
+level_01	D_00222730__pal	00222730
+level_11	D_00222594__pal	00222594
+level_11	D_002225A8__pal	002225A8
+level_15	D_00222594__pal	00222594
+level_41	D_00220DD0__pal	00220DD0
+level_41	D_00220DE0__pal	00220DE0
+level_00	D_00223200__pal	00223200
+level_02	D_00222718__pal	00222718
+level_01	D_00220C20__pal	00220C20
+# PAL bindings for the functions added on 2026-12-25, read from their retail relocations.
+level_00	D_0021DF08__pal	0021DF08
+level_01	D_00220D00__pal	00220D00
+level_01	D_00220D28__pal	00220D28
+level_41	D_00220C78__pal	00220C78
+main	D_002213B0__pal	002213B0
+level_15	func_L15_004E6978	004E8670

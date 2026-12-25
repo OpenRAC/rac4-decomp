@@ -32,7 +32,7 @@ typedef struct {
 } Settings;
 
 extern s32 D_0021DDB8[2];
-extern s32 D_00222550[2];
+extern s32 D_00222B50[2];
 
 extern Settings *func_00476690(Moby *);
 extern s32 func_L01_004F32A8(s32);
@@ -85,7 +85,7 @@ void func_L01_004F2C78(Moby *moby, Vars *vars) {
             f32 time = settings->f4;
             f32 seconds = time / 15.0f;
 
-            func_00474580(driver, NULL, 0x801, moby->f10, *(vu0_q *)D_00222550, seconds * 0.016666668f * 47.0f);
+            func_00474580(driver, NULL, 0x801, moby->f10, *(vu0_q *)D_00222B50, seconds * 0.016666668f * 47.0f);
             vars->f48 = D_0021DDB8[0];
         }
     }

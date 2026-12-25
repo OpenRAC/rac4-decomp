@@ -3,7 +3,7 @@
 extern Score D_L05_0038BA00;
 extern Pl *D_L05_00363038[];
 extern u8 D_L05_0038C04C[];
-extern void func_L00_006586B0(s32);
+extern void func_L00_006295A0(s32);
 extern void func_L00_00658440(s32, s32);
 extern s32 func_00546BC0(s32);
 extern s32 func_00512748(Pl *);
@@ -25,7 +25,7 @@ static inline u8 *score_output(void)
 
 static inline void score_set_time(s32 value)
 {
-    func_L00_006586B0(value);
+    func_L00_006295A0(value);
 }
 
 static inline void score_set_points(s32 row, s32 value)

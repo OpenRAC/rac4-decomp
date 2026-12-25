@@ -1,8 +1,8 @@
 /* cflags: -mno-split-addresses */
 #include "common.h"
 
-extern s32 D_00222324[];
+extern s32 D_00223870[];
 
 void func_L01_0063DF88(void) {
-    D_00222324[0] = 0;
+    D_00223870[0] = 0;
 }

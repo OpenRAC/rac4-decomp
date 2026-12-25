@@ -88,7 +88,7 @@ extern Rules *D_0021DFF0;
 extern Player *D_00344C38[];
 extern Session D_0036D600;
 extern s32 D_00398098[];
-extern Player D_003A7AA0[];
+extern Player D_00347AA0[];
 
 extern s32 func_00453608(void *, s32, s32);
 extern s32 func_00453C68(s32, s32, f32);
@@ -225,7 +225,7 @@ void func_L41_00444890(Moby *moby) {
         Player *other;
         s32 index;
 
-        player = D_003A7AA0;
+        player = D_00347AA0;
         for (i = 0, other = player; i < *D_0021DDA4; i++, other = &player[i]) {
             index = other->f2F10;
             if (func_L41_00625CA8(index) > 0 && func_L41_00443C18(moby, index) == 0) {

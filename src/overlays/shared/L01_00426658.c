@@ -48,7 +48,7 @@ typedef struct {
 extern Player *D_003660F8[];
 extern View D_00230280[];
 extern s32 D_0021DD9C;
-s32 D_002202CC = 0;
+extern s32 D_002202CC;
 
 extern s32 func_00472560(s32);
 extern void func_00478568(Moby *, s32, vu0_q *, vu0_q *);

@@ -74,11 +74,11 @@ void func_L01_0045D658(Obj *arg0, u32 arg1, Msg *arg2) {
             s3->f5A0 = *(u128 *)arg2;
             func_00473A88(arg0, 0xA, 4);
             break;
-        case 3:
+        case 4:
             func_L01_00550700((u8 *)&D_00222B20, arg0, &arg0->f10, &arg0->fF0, 0, 0);
             func_L01_0045A2D0(arg0);
             break;
-        case 4:
+        case 3:
             break;
         case 5:
             arg0->f10 = *(u128 *)arg2;

@@ -2,7 +2,7 @@
 
 extern s32 func_00512748(void *arg0);
 extern s32 func_00546BC0();
-extern void func_L00_00680CA0();
+extern void func_L00_00658710();
 extern void func_L00_00680CC0();
 
 typedef struct {
@@ -77,13 +77,13 @@ void func_L01_006BD448(void) {
                         sum += D_0038EAC0.f4CC[j];
                     }
                 }
-                func_L00_00680CA0(i, (s32)sum);
+                func_L00_00658710(i, (s32)sum);
             }
         } else {
             s32 j;
             for (j = 0; j < 10; j++) {
                 if (D_0021DFE8->f104[j] != 0xFF && D_003660F8[j] != 0) {
-                    func_L00_00680CA0(*(s32 *)(D_003660F8[j] + 0x2F14), (s32)D_0038EAC0.f4CC[j]);
+                    func_L00_00658710(*(s32 *)(D_003660F8[j] + 0x2F14), (s32)D_0038EAC0.f4CC[j]);
                 }
             }
         }
@@ -100,20 +100,20 @@ void func_L01_006BD448(void) {
                         total += func_00546BC0(j);
                     }
                 }
-                func_L00_00680CA0(i, total);
+                func_L00_00658710(i, total);
             }
         } else {
             s32 j;
             for (j = 0; j < 10; j++) {
                 if (D_0021DFE8->f104[j] != 0xFF && D_003660F8[j] != 0) {
-                    func_L00_00680CA0(func_00512748(D_003660F8[j]), func_00546BC0(j));
+                    func_L00_00658710(func_00512748(D_003660F8[j]), func_00546BC0(j));
                 }
             }
         }
     } else if (D_0021DFF0->f1A != 0 || mode == 1) {
         s32 j;
         for (j = 0; j < 10; j++) {
-            func_L00_00680CA0(j, D_0038F10C[j]);
+            func_L00_00658710(j, D_0038F10C[j]);
         }
     }
 }

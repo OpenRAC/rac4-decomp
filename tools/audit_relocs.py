@@ -59,6 +59,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import retail as mp  # noqa: E402
 import split_overlays as so  # noqa: E402
 import elf_layout  # noqa: E402
+import levels  # noqa: E402
 from elftools.elf.elffile import ELFFile  # noqa: E402
 
 ROOT = mp.ROOT
@@ -157,16 +158,21 @@ class Checker:
             for level, addr in places
         }
 
+    def overlay_elf(self, i):
+        """The level's code: the split overlay, else the level tools/levels.py dump wrote."""
+        p = self.ovl_root / "levels" / self.ovl_dirs[i] / "overlay.elf"
+        return p if p.exists() else ROOT / "baserom" / "us" / "levels" / (levels.dirname(int(i[1:])) + ".elf")
+
     def overlay_secs(self, i):
         if i not in self.ovl_secs:
-            p = self.ovl_root / "levels" / self.ovl_dirs[i] / "overlay.elf"
+            p = self.overlay_elf(i)
             self.ovl_secs[i] = mp.sections(ELFFile(open(p, "rb"))) if p.exists() else None
         return self.ovl_secs[i]
 
     def level_digests(self, lvl):
         """address -> digest of every function of one overlay, and how often each digest occurs"""
         if lvl not in self.digests:
-            p = self.ovl_root / "levels" / self.ovl_dirs[lvl] / "overlay.elf"
+            p = self.overlay_elf(lvl)
             text = ELFFile(open(p, "rb")).get_section_by_name(".text")
             by_addr = {a: so.digest(code) for a, _, code in so.functions(text.data(), text["sh_addr"])}
             count = {}
@@ -259,6 +265,8 @@ class Checker:
                 if a is not None:
                     defined.setdefault(s["st_shndx"], []).append((s["st_value"], s["st_size"], a))
         inferred = {}  # section index -> {implied base: [where]}
+        offsets = {}  # section index -> {offset the code names: implied base}
+        lone = []  # a %hi of an own section whose low half another lui was paired with
         # GPREL16 against a local symbol holds the offset minus the object's gp0
         reginfo = elf.get_section_by_name(".reginfo")
         gp0 = struct.unpack("<i", reginfo.data()[20:24])[0] if reginfo else 0
@@ -288,7 +296,11 @@ class Checker:
             if only and f[3] not in only:
                 return
             self.checked += 1
+            if isinstance(ours, tuple) and typ == "HI16":
+                lone.append((f, off, sym, ours[1], ret))
+                return
             if isinstance(ours, tuple):
+                offsets.setdefault(ours[1], {}).setdefault(ours[2], (ret - ours[2]) & 0xFFFFFFFF)
                 # the section's base this relocation implies: retail's address minus our offset
                 base = (ret - ours[2]) & 0xFFFFFFFF
                 inferred.setdefault(ours[1], {}).setdefault(base, []).append((f, off, typ, sym))
@@ -402,6 +414,27 @@ class Checker:
                     ours = (ours + 0x8000) >> 16 << 16
                 report(f, off, "HI16", syms[si], ours, (retail_word(f, off) & 0xFFFF) << 16)
 
+        def same_data(f, shn, o, base):
+            """Whether the object's data from offset o to the next offset the code names is what
+            retail has there. Constants of the pool are shared by the functions of one source file,
+            and a jump table and a pool constant of ours can lie in one section: such a piece has a
+            place of its own."""
+            sec = elf.get_section(shn)
+            if sec["sh_type"] == "SHT_NOBITS" or sec_names[shn] in (".lit4", ".lit8"):
+                return False
+            end = min((x for x in offsets[shn] if x > o), default=sec["sh_size"])
+            mine = bytearray(sec.data()[o:end])
+            for rs in elf.iter_sections():
+                if rs["sh_type"] == "SHT_REL" and rs["sh_info"] == shn:
+                    for r in rs.iter_relocations():
+                        x = r["r_offset"] - o
+                        if 0 <= x < len(mine):
+                            to = resolve(syms[r["r_info_sym"]], struct.unpack_from("<I", mine, x)[0])
+                            if not isinstance(to, int):
+                                return False
+                            struct.pack_into("<I", mine, x, to)
+            return bool(mine) and mp.read(f[5], (base + o) & 0xFFFFFFFF, len(mine)) == bytes(mine)
+
         # sections placed by retail: every relocation must imply the same base
         bases = {}
         for shn, by_base in inferred.items():
@@ -411,11 +444,20 @@ class Checker:
             common = max(by_base, key=lambda b: len(by_base[b]))
             for b, wheres in by_base.items():
                 if b != common:
+                    names = [o for o, at in offsets[shn].items() if at == b]
+                    if names and all(same_data(wheres[0][0], shn, o, b) for o in names):
+                        continue
                     for f, off, typ, sym in wheres:
                         self.mismatches.append({"function": f[3], "offset": off - f[0], "type": typ,
                                                 "symbol": sym.name, "ours": None, "retail": b,
                                                 "note": "%s placed at 0x%08X by the other relocations" % (sec_names[shn], common)})
             bases[shn] = common
+        for f, off, sym, shn, ret in lone:
+            places = {((b + o + 0x8000) & 0xFFFFFFFF) >> 16 << 16 for o, b in offsets.get(shn, {}).items()}
+            if ret not in places:
+                self.mismatches.append({"function": f[3], "offset": off - f[0], "type": "HI16",
+                                        "symbol": sym.name, "ours": None, "retail": ret,
+                                        "note": "no other relocation puts %s there" % sec_names[shn]})
         # Jump tables: data words relocated against any owning function section.
         for rs in elf.iter_sections():
             if rs["sh_type"] != "SHT_REL" or rs["sh_info"] in code_sections or rs["sh_info"] not in bases:
@@ -430,18 +472,24 @@ class Checker:
                 # Use a function whose relocation proved this table's placement.
                 # Another function can have the same object offset in a distinct
                 # section, or belong to a different retail overlay.
-                user = next((f for f, _, _, _ in inferred[shn][bases[shn]]
+                base = offsets[shn][max((o for o in offsets[shn] if o <= off), default=min(offsets[shn]))]
+                user = next((f for f, _, _, _ in inferred[shn][base]
                              if f[3] in exact and (not only or f[3] in only)), None)
                 if user is None or isinstance(ours, tuple):
                     continue
                 if only and user[3] not in only:
                     continue
-                b = mp.read(user[5], bases[shn] + off, 4)
+                b = mp.read(user[5], base + off, 4)
                 ret = struct.unpack("<I", b)[0] if b else None
                 self.checked += 1
                 if ours != ret:
                     self.mismatches.append({"function": user[3], "offset": None, "type": "32 (%s+0x%X)" % (sec_names[shn], off),
                                             "symbol": sym.name, "ours": ours, "retail": ret})
+
+
+def unplaced(checker, matches, names=()):
+    """The matches whose code is not at hand: nothing can check them, so the audit must not pass."""
+    return sorted(n for n in matches if (not names or n in names) and checker.place(n) is None)
 
 
 def main() -> int:
@@ -486,7 +534,11 @@ def main() -> int:
         print("  not checked: %s has no object (tools/build.sh)" % source)
     if missing:
         print("%d matched sources have no object" % len(missing))
-    return 1 if c.mismatches or c.unresolved or missing else 0
+    unseen = unplaced(c, matches, args)
+    if unseen:
+        print("%d matched functions NOT CHECKED, their level is not dumped (tools/levels.py dump): %s ..."
+              % (len(unseen), ", ".join(unseen[:5])))
+    return 1 if c.mismatches or c.unresolved or missing or unseen else 0
 
 
 if __name__ == "__main__":

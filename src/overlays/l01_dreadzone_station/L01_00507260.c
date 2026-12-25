@@ -173,7 +173,12 @@ extern s32 D_0021DDB8;
 extern s32 D_00222A9C;
 extern s32 D_00222B50[2];
 extern vu0_q D_00223DB0;
+extern void func_L01_0050A310(void);
+extern void func_L01_00507170(void);
+extern void func_L01_00507168(void);
 s32 D_00222730[4] = {0, 0, 0, 0};
+void (*D_00222740)(void) = func_L01_0050A310;
+void (*D_00222748[2])(void) = {func_L01_00507170, func_L01_00507168};
 
 /* The smaller of x and most. */
 static __inline__ f32 at_most(f32 x, f32 most) {

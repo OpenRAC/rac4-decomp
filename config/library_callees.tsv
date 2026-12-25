@@ -7,3 +7,6 @@ fptoui	0x00131850
 # func_00123E28; func_0050EB00): func_0011A370 and func_0015DB80.
 memcpy	0x0011A370
 __nw	0x0015DB80
+# memset: the block clear that the compiler calls for a partly initialised array (func_L00_0073CE78,
+# func_L00_00745AC8); the disc calls func_0011A518 there.
+memset	0x0011A518

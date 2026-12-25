@@ -86,7 +86,7 @@ void func_L01_00492430(Moby492430 *moby, s32 msg, Msg492430 *data) {
             func_L01_00550790(D_00222B20, moby, &moby->pos, &moby->fF0, 0, 0, 0);
         }
         break;
-    case 2: {
+    case 3: {
         f32 lo;
         f32 hi;
         vu0_q old;
@@ -114,7 +114,7 @@ void func_L01_00492430(Moby492430 *moby, s32 msg, Msg492430 *data) {
         func_00480FB8(moby, 7, func_L01_00491F08, 0, 0, 0, 0.0f);
         break;
     }
-    case 3:
+    case 2:
         func_L01_004918C8(moby);
         vars->f4D0 = *(vu0_q *)data;
         vars->f49C = ((Msg4 *)data)->f10;

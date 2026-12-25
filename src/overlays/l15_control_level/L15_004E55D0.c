@@ -249,8 +249,9 @@ void func_L15_004E55D0(Moby *moby) {
         break;
     }
     case 6:
-    case 7:
         break;
+    case 7:
+        return;
     }
     moby->rot[0] = func_00453B10(moby->rot[0], vars->f110);
     vars->f100 = func_00453B10(vars->f100, 0.0130899707f);

@@ -226,8 +226,8 @@ void func_L00_0072BD70(Arg0 *arg0) {
     if (arg0->fA0 == 0x12) {
         arg0->fA0 = 0x1B;
     }
-    D_00220A21 = 1;
     D_00220A20 = 1;
+    D_00220A21 = 1;
     func_L00_0070A138(arg0->fB4);
     func_L00_0070A0C8(arg0->fB0);
 }

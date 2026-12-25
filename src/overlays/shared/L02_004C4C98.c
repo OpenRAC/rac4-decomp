@@ -54,7 +54,7 @@ typedef struct Obj {
     vu0_q f10;
 } Obj;
 
-extern Ent D_0022CD80[];
+extern Ent D_0022CE00[];
 extern void func_L01_00520A98(s32, vu0_q, void *, s32, s32, s32);
 
 /* Picks the owner's target slot and stores the offset from obj to the target point; returns 1 without a target. */
@@ -67,10 +67,10 @@ s32 func_L02_004C4C98(Obj *obj, Owner *owner)
     if (target != NULL) {
         if (target->f266D != 0) {
             idx = target->vt->f4C(target);
-            kind = D_0022CD80[idx].f50->f86;
+            kind = D_0022CE00[idx].f50->f86;
             if (kind != 5 && kind != 0x17 && kind != 0x13) {
                 owner->f1CD = idx;
-                func_L01_00520A98(owner->f1CD, D_0022CD80[owner->f1CD].f0, D_0022CD80[owner->f1CD].f10, 3, 0x1E, 0);
+                func_L01_00520A98(owner->f1CD, D_0022CE00[owner->f1CD].f0, D_0022CE00[owner->f1CD].f10, 3, 0x1E, 0);
                 owner->f190 = vu0_sub_xyz(target->f2EFC->f0, obj->f10);
                 owner->f1A0 = target->f2EFC->f10;
             }

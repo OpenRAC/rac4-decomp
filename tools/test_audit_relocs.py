@@ -217,5 +217,22 @@ class FunctionSectionRelocationTests(unittest.TestCase):
         self.assertEqual(result.unresolved, [])
 
 
+class UnplacedMatchTests(unittest.TestCase):
+    def test_a_match_without_its_level_is_reported(self):
+        result = audit.Checker.__new__(audit.Checker)
+        result.ovl, result.sizes = {FIRST: ("L00", 0x1000, 8)}, {SECOND: (0x2000, 8)}
+        result.secs = [section(0x2000, bytes(8))]
+        with patch.object(audit.Checker, "overlay_secs", return_value=None):
+            self.assertEqual(audit.unplaced(result, {FIRST: None, SECOND: None}), [FIRST])
+        with patch.object(audit.Checker, "overlay_secs", return_value=[section(0x1000, bytes(8))]):
+            self.assertEqual(audit.unplaced(result, {FIRST: None, SECOND: None}), [])
+
+    def test_the_level_dump_stands_in_for_a_missing_overlay(self):
+        result = audit.Checker.__new__(audit.Checker)
+        result.ovl_root, result.ovl_dirs = Path("/nonexistent"), {"L01": "campaign/1_dreadzone_station"}
+        self.assertEqual(result.overlay_elf("L01").parent, audit.ROOT / "baserom" / "us" / "levels")
+        self.assertTrue(result.overlay_elf("L01").name.startswith("01_"))
+
+
 if __name__ == "__main__":
     unittest.main()

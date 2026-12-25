@@ -160,7 +160,7 @@ typedef struct {
     u8 on;
 } Flag;
 
-f32 D_00220990 = 0.4f;
+extern f32 D_00220990;
 extern Link D_00172160;
 extern s32 D_00212100[];
 extern s32 D_0021DDB8;

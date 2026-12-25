@@ -31,6 +31,7 @@ typedef struct {
 } Player;
 
 char D_00223CB0[8] = "";
+u8 D_00221C60 = 0;
 extern s32 func_0011D920(char *, const char *, ...);
 extern void func_00438C90(s32, s32);
 extern f32 func_004539F0(f32, f32);

@@ -104,7 +104,6 @@ typedef struct {
 
 extern s32 D_00172174[];
 extern s32 D_0021DDB8;
-extern f32 D_002205E4[];
 
 typedef struct {
     f32 value;
@@ -360,7 +359,7 @@ void func_L00_006CFC28(Player *p, Moby *moby, Pose *pose) {
         m[3] = p->f19A0;
         ((f32 *)&m[3])[3] = 1.0f;
         point = pose->place;
-        move_by(&point, vu0_join(vu0_load_xy(p->f1AE8, D_002205E4), vu0_z_float(-drop)));
+        move_by(&point, vu0_join(vu0_load_xy(p->f1AE8, 0.05f), vu0_z_float(-drop)));
         if (p->f25CC == 2) {
             f32 step = p->f25C4;
 

@@ -21,8 +21,8 @@ extern void func_0044D2B8(void *, s32, s32, s32);
 extern void func_0044F938(void *, vu0_q *, s32, f32, u32, s32, s32, f32, f32);
 extern f32 func_00453BA0(f32);
 extern s32 D_0021DDB8;
-extern s32 D_00222510;
-extern s32 D_00222528;
+extern s32 D_00222B10;
+extern s32 D_00222B28;
 
 static __inline__ vu0_q make_row(f32 x, f32 y, f32 z) {
     return vu0_join(vu0_quad_floats(x, y), vu0_z_and_zero(z));
@@ -66,7 +66,7 @@ void func_L01_0049B660(Moby *moby) {
     if (moby != 0 && moby->fB8 != 0) {
         vars = moby->vars;
         color = 0x80204080;
-        func_0044D2B8(&D_00222510, 1, 1, 1);
+        func_0044D2B8(&D_00222B10, 1, 1, 1);
         if (D_0021DDB8 % 60 > 40) {
             color = 0xFF4080FF;
         }
@@ -81,7 +81,7 @@ void func_L01_0049B660(Moby *moby) {
             m[1] = vu0_scale_xyz(m[1], size);
             m[2] = vu0_scale_xyz(m[2], size);
             m[3] = position;
-            func_0044F938(&D_00222528, m, 13, 1.0f, color, 10, 1, 1.0f, -4.0f);
+            func_0044F938(&D_00222B28, m, 13, 1.0f, color, 10, 1, 1.0f, -4.0f);
         }
         {
             vu0_q m[4];
@@ -92,7 +92,7 @@ void func_L01_0049B660(Moby *moby) {
             m[1] = vu0_scale_xyz(m[1], size);
             m[2] = vu0_scale_xyz(m[2], size);
             m[3] = position;
-            func_0044F938(&D_00222528, m, 13, 1.0f, color, 10, 1, 1.0f, -4.0f);
+            func_0044F938(&D_00222B28, m, 13, 1.0f, color, 10, 1, 1.0f, -4.0f);
         }
         vars->spin[0] = func_00453BA0(vars->spin[0] + 0.03f);
         vars->spin[1] = func_00453BA0(vars->spin[1] + 0.03f);

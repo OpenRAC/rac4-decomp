@@ -12,7 +12,7 @@ import retail
 from elftools.elf.elffile import ELFFile
 
 
-def object_bytes(code, target='', literal=None, relocation=4, offsets=(0,)):
+def object_bytes(code, target='', literal=None, relocation=4, offsets=(0,), pool='.lit4'):
     """A minimal MIPS ELF32 relocatable containing one function and relocation."""
     function = 'func_L01_00110000' if target else 'func_00110000'
     strings = b'\0' + function.encode() + b'\0' + target.encode() + b'\0'
@@ -20,7 +20,7 @@ def object_bytes(code, target='', literal=None, relocation=4, offsets=(0,)):
     symbol = lambda name, value, size, info, section: struct.pack('<IIIBBH', name, value, size, info, 0, section)
     symbols = (bytes(16) + symbol(1, 0, len(code), 0x12, 1)
                + symbol(target_offset, 0, 0, 0x10 if target else 3, 0 if target else 2))
-    names = ['.text', '.lit4', '.rel.text', '.symtab', '.strtab', '.shstrtab', '.reginfo']
+    names = ['.text', pool, '.rel.text', '.symtab', '.strtab', '.shstrtab', '.reginfo']
     name_table = b'\0' + b''.join(n.encode() + b'\0' for n in names)
     name_offsets = {n: name_table.index(n.encode() + b'\0') for n in names}
     # type, flags, data, link, info, alignment, entry size
@@ -172,6 +172,24 @@ class RelocationTests(unittest.TestCase):
         self.check(c, function, obj, expected_checks=2)
         self.assertEqual(c.unresolved, [])
         self.assertEqual(len(c.mismatches), 1)
+
+    def rodata_with_a_gap(self, last):
+        # Two constants of .rodata that retail has four bytes further apart than the object.
+        code = struct.pack('<4I', 0xC78CC000, 0xC78DC004, 0x03E00008, 0)
+        function, obj = object_bytes(code, literal=struct.pack('<ff', 0.5, 0.75), relocation=7, offsets=(0, 4),
+                                     pool='.rodata')
+        want = struct.pack('<4I', 0xC78CA681, 0xC78DA689, 0x03E00008, 0)
+        c = checker([(0x110000, 16, '.text', want), (0x220000, 12, '.rodata', struct.pack('<fff', 0.5, 0.0, last))])
+        c.sizes['func_00110000'] = (0x110000, 16)
+        self.check(c, function, obj, expected_checks=2)
+        self.assertEqual(c.unresolved, [])
+        return c.mismatches
+
+    def test_shared_constants_may_have_places_of_their_own(self):
+        self.assertEqual(self.rodata_with_a_gap(0.75), [])
+
+    def test_a_place_of_its_own_must_hold_the_same_data(self):
+        self.assertEqual(len(self.rodata_with_a_gap(0.8)), 1)
 
     def test_literal_load_can_check_eight_bytes(self):
         code = struct.pack('<II', 0xD78CC000, 0)

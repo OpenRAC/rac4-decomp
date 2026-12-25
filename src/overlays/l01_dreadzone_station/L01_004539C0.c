@@ -285,10 +285,8 @@ void func_L01_004539C0(Moby *moby) {
             }
         }
         break;
-    case 1:
-    case 2:
-    case 3:
-    case 4: {
+    case 5:
+    case 6: {
         s32 steep = 0;
         s32 idle;
 
@@ -335,8 +333,10 @@ void func_L01_004539C0(Moby *moby) {
         }
         break;
     }
-    case 5:
-    case 6:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
         break;
     }
 

@@ -42,10 +42,10 @@ extern u8 D_003AAEA0[];
 /*
  * Four points of the finished state that glow as well.
  */
-extern vu0_q D_003AA930;
-extern vu0_q D_003AA940;
-extern vu0_q D_003AA950;
-extern vu0_q D_003AA960;
+extern vu0_q D_0039A930;
+extern vu0_q D_0039A940;
+extern vu0_q D_0039A950;
+extern vu0_q D_0039A960;
 
 /* The shape of the beams, 16 numbers for each of the four that are drawn. */
 extern f32 D_0039ABD0[];
@@ -248,10 +248,10 @@ void func_L15_004E0C40(u8 *moby) {
     draw_quad(&pv->f2B0, 0.0f, outer_size());
     draw_quad(&pv->f2C0, 0.0f, outer_size());
     if (moby[0x69] == 3) {
-        draw_quad(&D_003AA950, 0.0f, vu0_float_x(width));
-        draw_quad(&D_003AA930, 0.0f, vu0_float_x(width));
-        draw_quad(&D_003AA960, 0.0f, vu0_float_x(width));
-        draw_quad(&D_003AA940, 0.0f, vu0_float_x(width));
+        draw_quad(&D_0039A950, 0.0f, vu0_float_x(width));
+        draw_quad(&D_0039A930, 0.0f, vu0_float_x(width));
+        draw_quad(&D_0039A960, 0.0f, vu0_float_x(width));
+        draw_quad(&D_0039A940, 0.0f, vu0_float_x(width));
     }
     colour &= 0xFFFFFF;
     colour |= 0xFF000000;
@@ -264,9 +264,9 @@ void func_L15_004E0C40(u8 *moby) {
     draw_quad(&pv->f2B0, 0.0f, inner_size());
     draw_quad(&pv->f2C0, 0.0f, inner_size());
     if (moby[0x69] == 3) {
-        draw_quad(&D_003AA950, 0.0f, vu0_float_x(width * 0.8f));
-        draw_quad(&D_003AA930, 0.0f, vu0_float_x(width * 0.8f));
-        draw_quad(&D_003AA960, 0.0f, vu0_float_x(width * 0.8f));
-        draw_quad(&D_003AA940, 0.0f, vu0_float_x(width * 0.8f));
+        draw_quad(&D_0039A950, 0.0f, vu0_float_x(width * 0.8f));
+        draw_quad(&D_0039A930, 0.0f, vu0_float_x(width * 0.8f));
+        draw_quad(&D_0039A960, 0.0f, vu0_float_x(width * 0.8f));
+        draw_quad(&D_0039A940, 0.0f, vu0_float_x(width * 0.8f));
     }
 }

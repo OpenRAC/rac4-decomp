@@ -152,7 +152,6 @@ extern Score D_0036D600;
 extern Player *D_00344C38[10];
 extern Player D_00347AA0[];
 extern CollHit D_0023F900;
-extern f32 D_00221438[];
 extern s32 D_0022251C;
 
 extern void func_00453608(void *, s32, s32);
@@ -548,7 +547,7 @@ void func_L41_00418CE8(Moby *moby) {
             SET_BASIS(moby, vf15, moby->rot.f);
         }
         if (D_0021DFF0->f39 == 0 && (D_0021DDB8 & 3) == (((s32)moby >> 8) & 3)) {
-            if (0.1f < distance2(moby->pos, join(vu0_load_pair(p->pos[0], p->pos[1]), vu0_load_pair(p->pos[2], D_00221438)))) {
+            if (0.1f < distance2(moby->pos, join(vu0_load_pair(p->pos[0], p->pos[1]), vu0_load_pair(p->pos[2], 0)))) {
                 Player *pl;
                 for (i = 0, pl = D_00347AA0; i < *D_0021DDA4; i++, pl = &D_00347AA0[i]) {
                     if (pl->team != p->team)

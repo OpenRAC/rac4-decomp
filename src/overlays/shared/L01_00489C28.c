@@ -227,7 +227,7 @@ void func_L01_00489C28(Moby *moby) {
         func_L01_0048B0C0(moby, vars);
         vars->f1DE = 1;
         break;
-    case 3:
+    case 2:
         keep_sound(vars);
         result = func_L01_0048B958(moby, vars);
         if (result && vars->f188 == 0) {
@@ -248,7 +248,7 @@ void func_L01_00489C28(Moby *moby) {
             vars->f194 = vars->f166 % config->f34;
         }
         break;
-    case 4:
+    case 3:
         keep_sound(vars);
         if (func_004534D0(&vars->f190)) {
             if (vars->f1D0 == 0 || vars->f1D4 || func_L01_0056B748(vars->f1D0)) {
@@ -265,7 +265,7 @@ void func_L01_00489C28(Moby *moby) {
             }
         }
         break;
-    case 5:
+    case 4:
         if (entered_state(moby)) {
             vars->f1DF = 0;
         }
@@ -282,7 +282,7 @@ void func_L01_00489C28(Moby *moby) {
             }
         }
         break;
-    case 2:
+    case 5:
     case 6:
         break;
     }
