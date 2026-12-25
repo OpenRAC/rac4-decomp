@@ -93,7 +93,7 @@ static __inline__ f32 clamp(f32 x) {
 /* Draws a quad that faces the view and shows what is behind it on the screen, which bends the picture: size, distance
  * towards the view, roll, and how much its texture shakes. With shrink the texture is taken from the inner 0.8 of it,
  * and it shakes only where jitter is positive. */
-void func_L01_003F0F48(vu0_q *point, s32 texture, s32 shrink, s32 unused, f32 size, f32 shift, f32 roll, f32 unused2, f32 jitter) {
+void func_L01_003F0F48(vu0_q *point, s32 texture, f32 size, f32 shift, f32 roll, f32 unused2, f32 jitter, s32 shrink) {
     Quad quad;
     vu0_q basis[4];
     vu0_q along, side, up, center;

@@ -87,12 +87,16 @@ static __inline__ f32 heading(vu0_q to, vu0_q from) {
     return func_004539F0(vec_x(to) - vec_x(from), vec_y(to) - vec_y(from));
 }
 
-/* The distance of two points on the ground. */
-static __inline__ f32 ground_distance(vu0_q a, vu0_q b) {
-    vu0_q saved[2];
+/* The distance of two points on the ground; the sum of the squares and the root are kept in the slots of the caller. */
+static __inline__ f32 ground_distance(vu0_q a, vu0_q b, vu0_q *sum, vu0_q *root) {
     vu0_q way = vu0_sub_xyz(a, b);
+    vu0_q squares = vu0_sum_xy(vu0_mul(way, way));
+    vu0_q length;
 
-    return vu0_read_x(vu0_sqrt(vu0_sum_xy(vu0_mul(way, way)), saved));
+    *sum = squares;
+    length = vu0_root(squares);
+    *root = length;
+    return vu0_read_x(length);
 }
 
 /* The vector turned round. */
@@ -111,9 +115,12 @@ static __inline__ void sink(vu0_q *v, vu0_q amount) {
 
 /* A hanging object that swings and faces its target; once hit it falls, trailing smoke, and blows up where it lands.
  * point is read before it is set, as on the disc: lq $a1, 0xD0($sp) in front of func_L01_0059EF68. */
+
 void func_L02_003FC198(Moby *moby) {
     Vars *vars = moby->vars;
-    vu0_q point;
+    vu0_q saved[2];
+    vu0_q point[1];
+    vu0_q vector;
 
     switch (moby->state) {
     case 0:
@@ -133,7 +140,8 @@ void func_L02_003FC198(Moby *moby) {
             moby->angle[2] = func_L01_00594A10(moby->angle[2], heading(target->pos, moby->pos) + 1.5707964f, 0.1f);
             moby->angle[0] = func_L01_00594A10(
                 moby->angle[0],
-                -func_004539F0(ground_distance(moby->pos, target->pos), vu0_lane_z(target->pos) - vu0_lane_z(moby->pos)), 0.1f);
+                -func_004539F0(ground_distance(moby->pos, target->pos, saved, &saved[1]),
+                               vu0_lane_z(target->pos) - vu0_lane_z(moby->pos)), 0.1f);
         }
         if (moby->hit == 0xFF || (&D_0023EF40[0] + moby->hit)->moby != moby) {
             hit = 0;
@@ -148,11 +156,12 @@ void func_L02_003FC198(Moby *moby) {
             vars->velocity = hit->way;
             power = (f32)hit->power * 5.0f;
             speed = func_004725D8(power - power * 0.25f, power + power * 0.25f);
-            way = vu0_resize_copy(hit->way, speed * 0.016666668f);
+            way = vu0_resize_copy_in(hit->way, speed * 0.016666668f, saved);
             vars->velocity = way;
             vars->velocity = func_004FE080(way, 0.36666667f);
-            point = func_L01_0059EF68(moby, point, moby->scale * -10.0f, 0.0f, moby->scale * -1.5f);
-            func_004777C8(moby, point, -1, moby->scale * 12.0f, 13.0f);
+            vector = func_L01_0059EF68(moby, point[0], moby->scale * -10.0f, 0.0f, moby->scale * -1.5f);
+            point[0] = vector;
+            func_004777C8(moby, point[0], -1, moby->scale * 12.0f, 13.0f);
             func_004E1F90(0, 0, moby);
             func_00473A88(moby, 2, -1);
         }
@@ -179,22 +188,19 @@ void func_L02_003FC198(Moby *moby) {
             if (D_0022260C < 0.9f) {
                 back = vu0_set_xyz(back, reversed(vars->velocity));
                 back = vu0_scale_xyz(back, vu0_const_x(0x3EB33333));
-                point = func_L01_0059EF68(moby, point, moby->scale * -10.0f, 0.0f, moby->scale * -1.5f);
-                {
-                    /* FAKEMATCH: sparks along the way back. A nested function, only so that point lives on the stack; the result of func_L01_0059EF68 goes straight into it. */
-                    __inline__ void trail(vu0_q way, f32 size) {
-                        func_L01_0042ED18(point, way, -100000.0f, size, -5.0f, 0x1E, 7, 5, 2, 0x40, 0);
-                    }
-
-                    trail(back, moby->scale * 25.0f);
-                }
+                vector = func_L01_0059EF68(moby, point[0], moby->scale * -10.0f, 0.0f, moby->scale * -1.5f);
+                point[0] = vector;
+                /* FAKEMATCH: vector is set again only so that cse1 takes point[0] below from $v0, where the call left it, and not from vector: the disc
+                 * schedules the arguments that way. */
+                vector = back;
+                func_L01_0042ED18(point[0], vector, -100000.0f, moby->scale * 25.0f, -5.0f, 0x1E, 7, 5, 2, 0x40, 0);
             }
             if (func_00441088(pos, &ahead, 0x82, 0, 0)) {
                 Hook *hook;
 
                 func_0046C1D8(moby, &color, &other);
                 normal = D_0023EF00[0];
-                vu0_normalize(&normal);
+                vu0_normalize_apart(&normal, saved, &saved[1]);
                 way = vars->velocity;
                 up = func_L01_0059F420(moby, 1);
                 func_0043F9C8(&way, &normal, &up, 0.4f, 0.2f);

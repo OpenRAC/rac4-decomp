@@ -7,7 +7,9 @@ moves. `python3 tools/progress.py` prints the same counts as a table.
 
 A function counts as matched on a version when its C, built with its file's own flags, gives that
 disc's bytes of the function with only the fields its object relocates masked
-(`tools/match_map.py`, `config/<version>/map.tsv`). How each disc's programs and functions are
+(`tools/match_map.py`, `config/<version>/map.tsv`). A linker remnant, the last words
+of a function the linker stripped, has no source and counts as finished, as in rac1-decomp and
+rac3-decomp. How each disc's programs and functions are
 counted is in [levels.md](levels.md).
 
 ## By part of the game

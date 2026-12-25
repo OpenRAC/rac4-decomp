@@ -42,9 +42,11 @@ extern s32 func_004E1F90(s32, s32, Moby *);
 
 /* A breakable pipe: waits to be hit, then bursts from both ends into pieces, smoke and sparks along its axis and removes
  * itself. point is read before it is set, as on the disc, and so is dir where nothing is drawn. */
+
 void func_L01_003D0CD8(Moby *moby)
 {
-    vu0_q point;
+    vu0_q point[1];
+    vu0_q vector;
     s32 kind;
     s32 color;
     vu0_q dir;
@@ -75,30 +77,28 @@ void func_L01_003D0CD8(Moby *moby)
             dir = moby->dir;
             dir = vu0_scale_xyz(dir, vu0_float_x(func_004725D8(4.0f, 6.0f) * 0.016666668f));
             drift = dir;
-            point = func_L01_0059EF68(moby, point, moby->size * 8.0f, moby->size * 8.0f, 0.0f);
+            vector = func_L01_0059EF68(moby, point[0], moby->size * 8.0f, moby->size * 8.0f, 0.0f);
+            point[0] = vector;
             drift = vu0_scale_xyz(drift, vu0_const_x(0x3F400000));
-            {
-                /* FAKEMATCH: a puff of smoke at point. A nested function, only so that point lives on the stack; the result of func_L01_0059EF68 goes straight into it. */
-                __inline__ void smoke(Moby *owner, vu0_q way) {
-                    func_L01_005A07A8(owner, point, owner->size * 3.0f, 4, 1, way, 3.0f, owner->size * 4.0f, owner->size * 6.0f, 0x50404040, 0, 0xB4);
-                }
+            /* FAKEMATCH: vector is set again only so that cse1 takes point[0] below from $v0, where the call left it, and not from vector: the disc
+             * schedules the arguments that way. */
+            vector = drift;
+            func_L01_005A07A8(moby, point[0], moby->size * 3.0f, 4, 1, vector, 3.0f, moby->size * 4.0f, moby->size * 6.0f, 0x50404040, 0, 0xB4);
+            away = dir;
+            func_0041B500(point[0], 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->size * 3.0f, 0.0f, 0.0f, 2.0f, 0, 0, 0, 0, 0, 0, 0x80800,
+                          0, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0, 0, 0, dir);
+            func_L01_00552B30(D_00222B20, point[0], dir, 0x1E, 0.7f, func_004725D8(3.0f, 6.0f) * 0.016666668f, 0xA, 0.0f, 0x64, 0x50A0A0, 0);
+            away = vu0_scale_xyz(away, vu0_const_x(0x3E800000));
+            func_L01_0055B290(point[0], away, 10, 0.0066666673f, 1.0f, 1.03f, 0x80808080, 0);
 
-                smoke(moby, drift);
-                away = dir;
-                func_0041B500(point, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->size * 3.0f, 0.0f, 0.0f, 2.0f, 0, 0, 0, 0, 0, 0, 0x80800,
-                              0, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0, 0, 0, dir);
-                func_L01_00552B30(D_00222B20, point, dir, 0x1E, 0.7f, func_004725D8(3.0f, 6.0f) * 0.016666668f, 0xA, 0.0f, 0x64, 0x50A0A0, 0);
-                away = vu0_scale_xyz(away, vu0_const_x(0x3E800000));
-                func_L01_0055B290(point, away, 10, 0.0066666673f, 1.0f, 1.03f, 0x80808080, 0);
-
-                point = func_L01_0059EF68(moby, point, moby->size * 8.0f, moby->size * -8.0f, 0.0f);
-                smoke(moby, drift);
-                func_0041B500(point, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->size * 3.0f, 0.0f, 0.0f, 2.0f, 0, 0, 0, 0, 0, 0, 0x80800,
-                              0, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0, 0, 0, dir);
-                func_L01_00552B30(D_00222B20, point, dir, 0x1E, 0.7f, func_004725D8(3.0f, 6.0f) * 0.016666668f, 0xA, 0.0f, 0x64, 0x50A0A0, 0);
-                func_L01_0055B290(point, away, 10, 0.0066666673f, 1.0f, 1.03f, 0x80808080, 0);
-                func_0047B320(moby, kind, dir, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3, 0, 0);
-            }
+            vector = func_L01_0059EF68(moby, point[0], moby->size * 8.0f, moby->size * -8.0f, 0.0f);
+            point[0] = vector;
+            func_L01_005A07A8(moby, point[0], moby->size * 3.0f, 4, 1, drift, 3.0f, moby->size * 4.0f, moby->size * 6.0f, 0x50404040, 0, 0xB4);
+            func_0041B500(point[0], 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->size * 3.0f, 0.0f, 0.0f, 2.0f, 0, 0, 0, 0, 0, 0, 0x80800,
+                          0, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0, 0, 0, dir);
+            func_L01_00552B30(D_00222B20, point[0], dir, 0x1E, 0.7f, func_004725D8(3.0f, 6.0f) * 0.016666668f, 0xA, 0.0f, 0x64, 0x50A0A0, 0);
+            func_L01_0055B290(point[0], away, 10, 0.0066666673f, 1.0f, 1.03f, 0x80808080, 0);
+            func_0047B320(moby, kind, dir, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3, 0, 0);
         } else {
             func_0047B320(moby, kind, dir, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3, 0, 0);
         }

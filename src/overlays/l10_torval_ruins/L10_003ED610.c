@@ -50,6 +50,7 @@ extern void func_L10_003EDC08(Moby *);
 
 /* Runs a barrel that is set off by a hit: it waits, burns down while hits shorten its time, and then blows up.
  * position is read before it is set, as on the disc: the lq $a1 in front of func_L01_0059EF68. */
+
 void func_L10_003ED610(Moby *moby) {
     s16 *timer = moby->vars;
     Hit *hit;
@@ -88,30 +89,26 @@ void func_L10_003ED610(Moby *moby) {
         func_L10_003EDC08(moby);
         break;
     case 3: {
-        vu0_q position;
+        vu0_q position[1];
+        vu0_q vector;
         vu0_q direction;
         s32 source;
         s32 other;
 
         func_0046C1D8(moby, &source, &other);
-        position = func_L01_0059EF68(moby, position, moby->scale * D_0039D590[1].x, moby->scale * D_0039D590[1].y,
-                                      moby->scale * D_0039D590[1].z);
-        {
-            /* FAKEMATCH: where position is. A nested function, only so that position lives on the stack and the call above writes straight into it. */
-            __inline__ vu0_q place(void) {
-                return position;
-            }
-
-            func_0041B500(place(), 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->scale * 5.5f, 0.0f, 0.0f, 2.0f, 0, 0, 0, 0, 0, 0,
-                          0x80800, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0,
-                          0, 0, *(vu0_q *)D_00222750);
-            direction = vu0_resize_at(&moby->fE0, 6.0f * 0.016666668f);
-            func_0047B6A8(moby, source, direction, 1, 0x23, -1.0f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0);
-            func_L00_005F08A0(moby);
-            func_004E19D8(0, moby);
-            func_004E1F90(1, 0, moby);
-            func_0046BDD0(moby);
-        }
+        vector = func_L01_0059EF68(moby, position[0], moby->scale * D_0039D590[1].x, moby->scale * D_0039D590[1].y,
+                                    moby->scale * D_0039D590[1].z);
+        position[0] = vector;
+        vector = *(vu0_q *)D_00222750;
+        func_0041B500(position[0], 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->scale * 5.5f, 0.0f, 0.0f, 2.0f, 0, 0, 0, 0, 0, 0,
+                      0x80800, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0,
+                      0, 0, vector);
+        direction = vu0_resize_at(&moby->fE0, 6.0f * 0.016666668f);
+        func_0047B6A8(moby, source, direction, 1, 0x23, -1.0f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0);
+        func_L00_005F08A0(moby);
+        func_004E19D8(0, moby);
+        func_004E1F90(1, 0, moby);
+        func_0046BDD0(moby);
         break;
     }
     }

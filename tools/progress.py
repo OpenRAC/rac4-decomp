@@ -30,7 +30,9 @@ Counted once, as rac1-decomp, rac2-decomp and rac3-uya-decomp-pal count them:
     inventory's too, with GCC's runtime routines that are linked into it a second time;
   - a function is matched (exact) when C in src/ builds to its bytes (map.tsv, `match`); its
     fuzzy match is 100 then, otherwise the closeness of its near miss in nonmatching/ (`near`),
-    otherwise 0. Exact and fuzzy are computed apart.
+    otherwise 0. Exact and fuzzy are computed apart;
+  - a linker remnant (the last words of a function the linker stripped; tools/inventory.py says how one is
+    recognised) has no source to match and is finished as it is, as in rac1-decomp and rac3-decomp.
 
 Units: one per source file of src/ that matches core code (the main image and frontbin); the
 core functions no C matches yet in units of 64 KB of their section ("main/core.text/0011xxxx");
@@ -107,6 +109,13 @@ def make_unit(name, fns, source, cats):
             "_fns": fns}
 
 
+def remnants(inv, cat):
+    """The names of the linker remnants of the inventory and of the level catalogue: finished bytes, no source."""
+    import inventory
+    names = {inventory.function_name(prog, a) for prog, rs in inv.items() for sec, a, n, kind in rs if kind == "remnant"}
+    return names | {name for name, kind, size, fp, rem, places in cat if rem}
+
+
 def state():
     """The PAL functions (core and level) with their state, from the committed tables."""
     import inventory
@@ -129,7 +138,7 @@ def state():
         if kind in ("main", "frontbin"):
             for lv, a in places:
                 canon[at[("level_%02d" % lv, ".text", a)]] = name
-    done, fuzzy, files = set(), collections.defaultdict(float), {}
+    done, fuzzy, files = remnants(inv, cat), collections.defaultdict(float), {}
     pal_of_us = {}
     for r in rows:
         for prog, sec, a, n in r["places"]:

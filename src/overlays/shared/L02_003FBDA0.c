@@ -55,13 +55,15 @@ static __inline__ f32 about(f32 value, f32 part) {
 
 /* Breaks an object that was hit: throws its pieces the way of the blow, with smoke and splinters where there is time for them.
  * pos is read before it is set, as on the disc: the lq $a1 in front of func_L01_0059EF68. */
+
 void func_L02_003FBDA0(Moby *moby) {
     Hit *hit = last_hit(moby);
 
     if (hit != 0) {
         vu0_q saved[2];
         vu0_q blow = func_004FE080(vu0_resize_copy_in(hit->dir, about(hit->power * 10.0f, 0.25f) * 0.016666668f, saved), 0.28333336f);
-        vu0_q pos;
+        vu0_q pos[1];
+        vu0_q vector;
         vu0_q dir, drift;
         s32 kind, count;
 
@@ -69,24 +71,21 @@ void func_L02_003FBDA0(Moby *moby) {
         if (D_0022260C[0] < 0.9f) {
             dir = moby->fC0;
             dir = vu0_scale_xyz(dir, vu0_const_x(0x3DAAAAAB));
-            pos = func_L01_0059EF68(moby, pos, moby->scale * 7.0f, 0.0f, moby->scale * 16.0f);
-            {
-                /* FAKEMATCH: where pos is. A nested function, only so that pos lives on the stack and the call above writes straight into it. */
-                __inline__ vu0_q place(void) {
-                    return pos;
-                }
-
-                func_L01_005A07A8(moby, place(), moby->scale * 2.5f, 24, 1, dir, 2.0f, 0.5f, 1.5f, 0x50404040, 0, 180);
-                dir = vu0_add_z(dir, vu0_const_x(0x3E19999A));
-                dir = vu0_scale_xyz(dir, vu0_const_x(0x3E800000));
-                func_L01_0055B290(place(), dir, 10, 0x80808080, 0, 0.0066666673f, 1.0f, 1.03f);
-                drift = moby->fC0;
-                drift = vu0_scale_xyz(drift, vu0_const_x(0x3CCCCCCE));
-                pos = func_L01_0059EF68(moby, place(), moby->scale * 5.5f, 0.0f, moby->scale * 16.0f);
-                func_0041B500(place(), 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->scale * 3.0f, 0.0f, 0.0f, 2.0f, 0, 1, 1, 0, 0, 0,
-                              0x80800, 0, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080,
-                              0x808080, 0, 0, 0, drift);
-            }
+            vector = func_L01_0059EF68(moby, pos[0], moby->scale * 7.0f, 0.0f, moby->scale * 16.0f);
+            pos[0] = vector;
+            /* FAKEMATCH: vector is set again only so that cse1 takes pos[0] below from $v0, where the call left it, and not from vector: the disc
+             * schedules the arguments that way. */
+            vector = dir;
+            func_L01_005A07A8(moby, pos[0], moby->scale * 2.5f, 24, 1, vector, 2.0f, 0.5f, 1.5f, 0x50404040, 0, 180);
+            dir = vu0_add_z(dir, vu0_const_x(0x3E19999A));
+            dir = vu0_scale_xyz(dir, vu0_const_x(0x3E800000));
+            func_L01_0055B290(pos[0], dir, 10, 0x80808080, 0, 0.0066666673f, 1.0f, 1.03f);
+            drift = moby->fC0;
+            drift = vu0_scale_xyz(drift, vu0_const_x(0x3CCCCCCE));
+            pos[0] = func_L01_0059EF68(moby, pos[0], moby->scale * 5.5f, 0.0f, moby->scale * 16.0f);
+            func_0041B500(pos[0], 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->scale * 3.0f, 0.0f, 0.0f, 2.0f, 0, 1, 1, 0, 0, 0,
+                          0x80800, 0, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080,
+                          0x808080, 0, 0, 0, drift);
         }
         func_0047B320(moby, kind, blow, 3.0f, 5.0f, 3.0f, 5.0f, 0xFF, 180, 0, 0, 25.0f, -1.0f, 1.0f, 1.0f, 35, 0, 3, 0, 0);
         func_L00_005F08A0(moby);

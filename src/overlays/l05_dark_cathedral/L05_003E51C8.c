@@ -1,5 +1,4 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
-#include "common.h"
 #include "vu0.h"
 
 typedef struct {
@@ -55,14 +54,6 @@ extern vu0_q func_004FE080(vu0_q, f32);
 extern void func_L00_005F08A0(Moby *);
 extern vu0_q func_L01_0059EF68(void *, vu0_q, f32, f32, f32);
 
-/* A vector scaled to length 1; a zero vector stays zero. */
-static __inline__ vu0_q unit_of(vu0_q v) {
-    vu0_q r = v;
-
-    vu0_normalize(&r);
-    return r;
-}
-
 /* The vector (x, y, z), w kept. */
 static __inline__ void set(vu0_q *v, f32 x, f32 y, f32 z) {
     *v = vu0_set_xyz(*v, vu0_join(vu0_quad_floats(x, y), vu0_z_and_zero(z)));
@@ -70,6 +61,7 @@ static __inline__ void set(vu0_q *v, f32 x, f32 y, f32 z) {
 
 /* Breaks an object that was hit: throws it along the hit, hurts what stands behind it and sometimes adds a cloud.
  * point is read before it is set, as on the disc: the lq $a1 in front of func_L01_0059EF68. */
+
 void func_L05_003E51C8(Moby *moby) {
     Hit *hit;
 
@@ -81,25 +73,30 @@ void func_L05_003E51C8(Moby *moby) {
     if (hit != 0) {
         f32 speed = hit->damage * 12.0f;
         f32 spread = speed * 0.25f;
+        vu0_q saved[2];
         vu0_q velocity;
         s32 first, second;
 
         speed = func_004725D8(speed - spread, speed + spread);
-        velocity = func_004FE080(vu0_resize_copy(hit->velocity, speed * 0.016666668f), 0.28333336f);
+        velocity = func_004FE080(vu0_resize_copy_in(hit->velocity, speed * 0.016666668f, saved), 0.28333336f);
         func_0046C1D8(moby, &first, &second);
         func_0047B320(moby, first, velocity, 5.0f, 9.0f, 5.0f, 9.0f, 0xFF, 0xB4, 0, 0, 24.0f, -1.0f, 1.0f, 1.0f, 0x23, 0, 3, 0, 0);
         func_L00_005F08A0(moby);
         {
             Record record;
-            vu0_q point;
+            vu0_q point[1];
+            vu0_q vector;
             vu0_q end;
+            vu0_q way;
 
             record.moby = moby;
             record.flags = 0x80800;
             record.direction = *(vu0_q *)D_00222950;
             record.damage = 1.0f;
             record.f20 = 1;
-            record.direction = unit_of(record.direction);
+            way = record.direction;
+            vu0_normalize_apart(&way, saved, &saved[1]);
+            record.direction = way;
             record.direction = vu0_set_w(record.direction, vu0_w_bits(0x45AFDF66));
             record.f18 = 3;
             record.f19 = 2;
@@ -109,17 +106,12 @@ void func_L05_003E51C8(Moby *moby) {
             end = vu0_add_xyz(end, moby->position);
             func_00441088(&moby->position, &end, 9, moby, &record);
             if (D_0022298C < 0.9f) {
-                point = func_L01_0059EF68(moby, point, 0.0f, 0.0f, moby->scale * 23.0f);
-                {
-                    /* FAKEMATCH: where point is. A nested function, only so that point lives on the stack and the call above writes straight into it. */
-                    __inline__ vu0_q place(void) {
-                        return point;
-                    }
-
-                    func_0041B500(place(), 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->scale * 0.8f, 0.0f, 0.0f, 2.0f,
-                                  0, 0, 0, 0, 0, 0, 0x80800, 0, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080,
-                                  0x808080, 0x808080, 0x808080, 0, 0, 0, *(vu0_q *)D_00222950);
-                }
+                vector = func_L01_0059EF68(moby, point[0], 0.0f, 0.0f, moby->scale * 23.0f);
+                point[0] = vector;
+                vector = *(vu0_q *)D_00222950;
+                func_0041B500(point[0], 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->scale * 0.8f, 0.0f, 0.0f, 2.0f,
+                              0, 0, 0, 0, 0, 0, 0x80800, 0, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080,
+                              0x808080, 0x808080, 0x808080, 0, 0, 0, vector);
             }
         }
         func_004E1F90(0, 0, moby);

@@ -76,9 +76,12 @@ static __inline__ void fall(vu0_q *v, f32 by) {
 
 /* A shot that flies on under gravity until it hits something or leaves the level, and that a hit turns around. point is
  * read before it is set, as on the disc: lq $a1, 0xD0($sp) in front of func_L01_0059EF68. */
+
 void func_L06_00411640(Moby *moby) {
     Vars *vars = moby->vars;
-    vu0_q point;
+    vu0_q saved[2];
+    vu0_q point[1];
+    vu0_q vector;
 
     switch (moby->state) {
     case 0:
@@ -100,10 +103,11 @@ void func_L06_00411640(Moby *moby) {
             speed = (f32)hitter->damage * 8.0f;
             spread = speed * 0.25f;
             speed = func_004725D8(speed - spread, speed + spread);
-            vars->velocity = vu0_resize_copy(hitter->position, speed * 0.016666668f);
+            vars->velocity = vu0_resize_copy_in(hitter->position, speed * 0.016666668f, saved);
             vars->velocity = func_004FE080(vars->velocity, 0.366666675f);
-            point = func_L01_0059EF68(moby, point, moby->scale * -10.0f, 0.0f, moby->scale * -1.5f);
-            func_004777C8(moby, point, -1, moby->scale * 12.0f, 13.0f);
+            vector = func_L01_0059EF68(moby, point[0], moby->scale * -10.0f, 0.0f, moby->scale * -1.5f);
+            point[0] = vector;
+            func_004777C8(moby, point[0], -1, moby->scale * 12.0f, 13.0f);
             func_004E1F90(0, 0, moby);
             func_00473A88(moby, 2, -1);
         }
@@ -132,15 +136,12 @@ void func_L06_00411640(Moby *moby) {
 
                 set(&back, -vec_x(vars->velocity), -vec_y(vars->velocity), -vec_z(vars->velocity));
                 back = vu0_scale_xyz(back, vu0_lit_x(0.35f));
-                 point = func_L01_0059EF68(moby, point, moby->scale * -10.0f, 0.0f, moby->scale * -1.5f);
-                {
-                    /* FAKEMATCH: sparks along the way back. A nested function, only so that point lives on the stack; the result of func_L01_0059EF68 goes straight into it. */
-                    __inline__ void trail(vu0_q way, f32 size) {
-                        func_L01_0042ED18(point, way, -100000.0f, size, -5.0f, 0x1E, 7, 5, 2, 0x40, 0);
-                    }
-
-                    trail(back, moby->scale * 25.0f);
-                }
+                vector = func_L01_0059EF68(moby, point[0], moby->scale * -10.0f, 0.0f, moby->scale * -1.5f);
+                point[0] = vector;
+                /* FAKEMATCH: vector is set again only so that cse1 takes point[0] below from $v0, where the call left it, and not from vector: the disc
+                 * schedules the arguments that way. */
+                vector = back;
+                func_L01_0042ED18(point[0], vector, -100000.0f, moby->scale * 25.0f, -5.0f, 0x1E, 7, 5, 2, 0x40, 0);
             }
             if (func_00441088(position, &probe, 0x82, 0, 0) != 0) {
                 vu0_q normal;
@@ -149,7 +150,7 @@ void func_L06_00411640(Moby *moby) {
 
                 func_0046C1D8(moby, &first, &second);
                 normal = D_0023ED80[0];
-                vu0_normalize(&normal);
+                vu0_normalize_apart(&normal, saved, &saved[1]);
                 direction = vars->velocity;
                 up = func_L01_0059F420(moby, 1);
                 func_0043F9C8(&direction, &normal, &up, 0.4f, 0.2f);

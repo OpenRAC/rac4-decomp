@@ -1,0 +1,286 @@
+/* cflags: @divpad -ffast-math -mvu0-use-vf0-vf9 */
+#include "common.h"
+#include "vu0.h"
+
+/* The state of a burst: how long it lasts and what it draws. */
+typedef struct {
+    f32 f0;
+    f32 f4;
+    f32 f8;
+    f32 fC;
+    s16 f10;
+    s16 f12;
+    s16 f14;
+    s16 f16;
+    s16 f18;
+    s16 f1A;
+    u8 pad1C[2];
+    s16 f1E;
+    u8 pad20[0x3C - 0x20];
+    s16 f3C;
+    u8 pad3E[0x60 - 0x3E];
+    s32 f60;
+    u8 pad64[0x80 - 0x64];
+    vu0_q f80[2];
+} Vars;
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q f10;
+    u8 pad20[0xAC - 0x20];
+    Vars *fAC;
+    u8 padB0[0xF8 - 0xB0];
+    f32 fF8;
+} Moby;
+
+typedef struct {
+    vu0_q f0;
+    u8 pad10[0x460];
+} Slot;
+
+typedef struct {
+    u8 pad0[0x150];
+    s16 f150;
+    s16 f152;
+} Screen;
+
+extern s32 D_0021DD9C;
+extern Screen D_00206A40;
+extern vu0_q *D_00222B10;
+extern struct {
+    s32 *colors;
+    f32 (*texcoords)[2];
+} D_00222B14;
+extern vu0_q D_002301C0;
+extern Slot D_00230450[];
+extern vu0_q D_003AC880[];
+extern u8 D_003AC8C0[];
+
+extern void func_0044D2B8(void *, s32, s32, s32);
+extern void func_0044D538(void *, s32);
+extern void func_0044DAB0(void *, s32);
+extern void func_0044DE80(void *, s32, u64, s32);
+extern void func_00449E98(s32, s32, s32, s32, u64);
+extern f32 func_00453B10(f32, f32);
+extern f32 func_00453B58(f32, f32);
+extern void func_00453718(void *, const void *, u32);
+extern s32 func_00453C68(s32, s32, f32);
+extern f32 func_004756D0(f32, f32, f32);
+extern void func_L01_003F0F48(vu0_q *, s32, f32, f32, f32, f32, f32, s32);
+
+/* An entry of a table of 0x20 byte entries. */
+static __inline__ const u8 *entry(const u8 *table, s32 index) {
+    return table + index * 0x20;
+}
+
+/* A part of a whole. */
+static __inline__ f32 part_of(f32 x, f32 whole) {
+    return x / whole;
+}
+
+/* Three axes with the first along a direction; the second is square to it and to another one. */
+static __inline__ void axes_from(vu0_q *axes, vu0_q front, vu0_q up) {
+    s32 acc;
+
+    axes[0] = front;
+    axes[1] = vu0_cross_acc(front, up, front, acc);
+    axes[2] = vu0_cross_acc(axes[1], front, axes[1], acc);
+}
+
+/* The quaternion of a turn around a unit axis, from half the angle. */
+static __inline__ vu0_q axis_quat(vu0_q axis, f32 half) {
+    s32 vf15;
+    vu0_q lanes = vu0_c60_apart(half, vf15);
+
+    return vu0_sub_y_w(vu0_axis_xyz(axis, lanes), vu0_clear(), lanes);
+}
+
+/* Two halves of a vector. */
+static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
+    return pcpyld_asm(zw, xy);
+}
+
+/* A number in memory. */
+static __inline__ f32 number_at(const f32 *at) {
+    return *at;
+}
+
+/* A row turned by a unit quaternion. */
+#define TURN(v, quat, acc) \
+    vu0_spin_acc(v, vu0_scale(quat, vu0_root2_x()), acc)
+
+/* Gives the four corners one colour. */
+static __inline__ void set_colors(s32 color) {
+    D_00222B14.colors[0] = color;
+    D_00222B14.colors[1] = color;
+    D_00222B14.colors[2] = color;
+    D_00222B14.colors[3] = color;
+}
+
+/* Draws a square that stands across an axis, turned about it by an angle. */
+static __inline__ void draw_ring(const vu0_q *at, const vu0_q *direction, f32 size, f32 angle) {
+    vu0_q up[1];
+    vu0_q m[4];
+    vu0_q quat, scale, x, y, z;
+    vu0_q axis;
+    s32 i, acc;
+
+    up[0] = vu0_rotated_axis();
+    axis = *direction;
+    quat = axis_quat(axis, angle * 0.5f);
+    if (fabs_asm(vec_z(axis)) < 0.9f) {
+        axes_from(m, axis, up[0]);
+    } else {
+        axes_from(m, axis, join(vu0_xy_const(0xBF800000, 0), vu0_z_const(0)));
+    }
+    scale = vu0_float_x(size);
+    m[1] = vu0_scale_xyz(m[1], scale);
+    m[2] = vu0_scale_xyz(m[2], scale);
+    x = m[0];
+    x = TURN(x, quat, acc);
+    y = m[1];
+    y = TURN(y, quat, acc);
+    z = m[2];
+    z = TURN(z, quat, acc);
+    m[3] = vu0_set_w(*at, vu0_w_const(0x3F80));
+    m[0] = x;
+    m[1] = y;
+    m[2] = z;
+    for (i = 0; i < 4; i++) {
+        vu0_q *out = D_00222B10;
+
+        up[0] = vu0_turn4(D_003AC880[i], m);
+        out[i] = up[0];
+    }
+}
+
+/* Cross product of a and b with the caller's ACC variable; w comes from b. */
+static __inline__ vu0_q cross(const vu0_q *a, const vu0_q *b, s32 *acc) {
+    return vu0_cross_acc(*b, *a, *b, *acc);
+}
+
+/* The four rows of a matrix. */
+static __inline__ void set_rows(vu0_q *m, vu0_q x, vu0_q y, vu0_q z, vu0_q w) {
+    m[0] = x;
+    m[1] = y;
+    m[2] = z;
+    m[3] = w;
+}
+
+/* Makes the matrix of a sprite that faces the camera: axes and centre. line goes from the point to the camera, row is a
+ * row of the camera's matrix. */
+static __inline__ void face(vu0_q line, vu0_q row, const vu0_q *at, f32 size, f32 depth, vu0_q *m) {
+    vu0_q view, side, up, right, high, base;
+    s32 acc;
+
+    view = line;
+    side = cross(&row, &view, &acc);
+    up = cross(&view, &side, &acc);
+    right = vu0_resize_at_acc2(&side, size, &acc);
+    high = vu0_resize_at_acc2(&up, size, &acc);
+    base = vu0_resize_at_acc2(&line, depth, &acc);
+    base = vu0_add_xyz(base, *at);
+    base = vu0_set_w(base, vu0_w_const(0x3F80));
+    set_rows(m, view, right, high, base);
+}
+
+/* A corner of a square. */
+static __inline__ vu0_q corner(s32 index) {
+    return D_003AC880[index];
+}
+
+/* A corner turned by the four rows of a sheet. */
+static __inline__ void turn(vu0_q *out, vu0_q v, vu0_q first, const vu0_q *rows) {
+    vu0_q turned[1];
+    s32 acc;
+
+    turned[0] = vu0_turn4_row(v, first, rows[1], rows[2], rows[3], acc);
+    *out = turned[0];
+}
+
+/* Draws a square that faces the camera at a point. */
+static __inline__ void draw_glow(const vu0_q *at, f32 size, f32 depth) {
+    vu0_q m[4];
+    vu0_q eye, row;
+    s32 i;
+
+    eye = vu0_sub_xyz(D_002301C0, *at);
+    row = D_00230450[D_0021DD9C].f0;
+    face(eye, row, at, size, depth, m);
+    for (i = 0; i < 4; i++) {
+        const vu0_q *row = m;
+
+        turn(&D_00222B10[i], corner(i), row[0], row);
+    }
+}
+
+/* Draws one of the two rings of a burst: it grows, turns and fades out in the last third of its time. */
+static __inline__ void draw_wave(Moby *moby, Vars *vars, s32 index) {
+    f32 time = part_of(60 - vars->f10, 20.0f);
+
+    time = time > 1.0f ? 1.0f : time;
+    time = time < 0.0f ? 0.0f : time;
+
+    if (time > 0.0f && time < 1.0f) {
+        f32 size, angle;
+        f32 bright = 1.0f;
+        vu0_q at;
+
+        at = vu0_add_xyz(moby->f10, vu0_scale_xyz(vars->f80[0], vu0_const_x(0x3E19999A)));
+        size = func_004756D0(0.0f, number_at(&vars->fC) * 4.5f, time);
+        if (time > 0.66f) {
+            f32 rest = 0.34f; bright -= (time - 0.66f) / rest;
+        }
+        bright = bright > 1.0f ? 1.0f : bright;
+        bright = bright < 0.0f ? 0.0f : bright;
+        if (moby->fF8 > 0.0f) {
+            angle = func_00453B10(moby->fF8, func_004756D0(0.0f, 4.712389f, time));
+        } else {
+            angle = func_00453B58(moby->fF8, func_004756D0(0.0f, 3.1415927f, time));
+        }
+        func_0044D2B8(&D_00222B10, 1, 1, 1);
+        func_0044D538(&D_00222B10, 0x59);
+        set_colors(func_00453C68(vars->f60 & 0xFFFFFF, vars->f60, bright));
+        func_00453718(D_00222B14.texcoords, entry(D_003AC8C0, 3), 0x20);
+        draw_ring(&at, &vars->f80[index], size, angle);
+        func_0044DAB0(&D_00222B10, 1);
+    }
+}
+
+/* Draws what a burst shows: a flash of the whole screen in its first frames, a picture that bends what is behind it, two
+ * rings and a small glow. */
+void func_L01_003F02F0(Moby *moby) {
+    Vars *vars = moby->fAC;
+
+    if (vars->f1A && vars->f12 - vars->f10 < 2 && vars->f14) {
+        func_0044DE80(&D_00222B10, 0x42, 0x48, 0);
+        func_00449E98(0, D_00206A40.f152, 0, D_00206A40.f150, (s32)0x80808080);
+    }
+    if (vars->f18) {
+        if (vars->f12 - vars->f10 < 10) {
+            func_L01_003F0F48(&moby->f10, 0x3B, vars->f0 + (vars->f4 - vars->f0) * part_of(vars->f12 - vars->f10, 10.0f), 0.5f, 0.0f, 0.0f, 0.0f, 0);
+        } else if (vars->f10 >= 46 && vars->f10 < 50) {
+            func_L01_003F0F48(&moby->f10, 0x3B, vars->f0 + (vars->f4 - vars->f0) * part_of(vars->f10 - 45, 10.0f), 0.5f, 0.0f, 0.0f, 0.0f, 0);
+        }
+    }
+    if (vars->f16) {
+        draw_wave(moby, vars, 0);
+    }
+    if (vars->f3C) {
+        draw_wave(moby, vars, 1);
+    }
+    if (vars->f1E && vars->f14) {
+        f32 bright = vars->f14 * vars->f8;
+        vu0_q way, offset, near;
+
+        func_0044D2B8(&D_00222B10, 6, 1, 1);
+        func_0044D538(&D_00222B10, 0xB);
+        func_00453718(D_00222B14.texcoords, entry(D_003AC8C0, 3), 0x20);
+        set_colors(func_00453C68(0xFFFFFF, -1, bright));
+        way = vu0_sub_xyz(moby->f10, D_002301C0);
+        offset = vu0_resize_copy(way, 0.1f);
+        near = vu0_add_xyz(D_002301C0, offset);
+        draw_glow(&near, 0.075f, 0.0f);
+        func_0044DAB0(&D_00222B10, 1);
+    }
+}
