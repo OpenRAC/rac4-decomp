@@ -1,0 +1,88 @@
+/* cflags: @divpad -O2 -G8 -fopt-stack -mvu0-use-vf0-vf5 -ffast-math */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    vu0_q row[4];
+} Matrix;
+
+typedef struct {
+    f32 f0;
+    f32 f4;
+    f32 f8;
+    f32 fC;
+} Entry;
+
+typedef struct {
+    u8 pad0[0x5F0];
+    u8 *f5F0;
+} Vars;
+
+typedef struct {
+    u8 pad0[0xAC];
+    Vars *vars;
+} Moby;
+
+extern Entry D_003A6BE0[];
+extern s32 D_002239D0[2];
+
+extern s32 func_L01_0045B5F8(u32);
+extern s32 func_L01_0045A430(Moby *);
+extern void func_0046C880(u8 *, s32, vu0_q *);
+extern f32 func_L01_0064EEA8(f32);
+extern vu0_q func_004FE850(void *, f32, f32, f32);
+extern f32 func_004539F0(f32, f32);
+extern f32 func_00453B58(f32, f32);
+extern f32 func_00453B10(f32, f32);
+
+/* The length of a vector's x and y. */
+static __inline__ f32 length_xy(vu0_q v) {
+    vu0_q saved[2];
+    vu0_q root;
+    vu0_q sum;
+
+    sum = vu0_mul(v, v);
+    sum = vu0_sum_xy(sum);
+    root = vu0_sqrt(sum, saved);
+    return vu0_read_x(root);
+}
+
+/* The pose of a turret's barrel: its matrix, its position and the shot's velocity towards the target,
+ * held within the limits of the barrel's yaw and pitch unless the shot flies free. */
+void func_L01_0045C038__pal(Moby *moby, s32 kind, vu0_q target, vu0_q *position, vu0_q *velocity, Matrix *pose, f32 yaw_limit,
+                       f32 pitch_limit) {
+    Matrix frame;
+    Vars *vars = moby->vars;
+    vu0_q dir;
+    f32 yaw;
+    f32 pitch;
+    f32 aim_yaw;
+    f32 aim_pitch;
+    f32 turn;
+    f32 tilt;
+
+    func_0046C880(vars->f5F0, func_L01_0045B5F8(kind), frame.row);
+    if (pose != NULL) {
+        *pose = frame;
+    }
+    *position = frame.row[3];
+    *velocity = vu0_sub_xyz(target, frame.row[3]);
+    if (func_L01_0045A430(moby)) {
+        *velocity = vu0_resize_at(velocity, func_L01_0064EEA8(D_003A6BE0[kind].fC * 0.020000001f));
+    } else {
+        dir = vu0_neg_xyz(frame.row[1]);
+        yaw = func_004539F0(vec_x(dir), vec_y(dir));
+        pitch = func_004539F0(length_xy(dir), vec_z(dir));
+        aim_yaw = func_004539F0(vec_x(*velocity), vec_y(*velocity));
+        aim_pitch = func_004539F0(length_xy(*velocity), vu0_lane_z(*velocity));
+        turn = func_00453B58(aim_yaw, yaw);
+        turn = yaw_limit < turn ? yaw_limit : turn;
+        turn = -yaw_limit > turn ? -yaw_limit : turn;
+        tilt = func_00453B58(aim_pitch, pitch);
+        tilt = pitch_limit < tilt ? pitch_limit : tilt;
+        tilt = -pitch_limit > tilt ? -pitch_limit : tilt;
+        turn = func_00453B10(yaw, turn);
+        tilt = func_00453B10(pitch, tilt);
+        *velocity = func_004FE850(D_002239D0, func_L01_0064EEA8(D_003A6BE0[kind].fC * 0.020000001f), turn, tilt);
+    }
+}

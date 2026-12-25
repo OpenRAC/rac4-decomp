@@ -3,7 +3,7 @@
 typedef struct { s16 v[24]; } Ent_00438670;
 extern Ent_00438670 D_0028C520[];
 extern s32 D_00222E74;
-extern s32 D_00222E64;
+extern s32 D_L01_00222E64;
 extern u8 *D_00222E14;
 extern s32 D_0028C0E0[];
 
@@ -13,7 +13,7 @@ s32 func_L01_0058CA00(u8 *obj) {
     s32 idx;
 
     for (i = 0; i < 32; i++) {
-        idx = D_00222E64 + (D_00222E74 + i) % 32;
+        idx = D_L01_00222E64 + (D_00222E74 + i) % 32;
         if (D_0028C0E0[idx] == 0) {
             break;
         }

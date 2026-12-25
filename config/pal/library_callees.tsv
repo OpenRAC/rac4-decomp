@@ -25,3 +25,5 @@ scalbn	0x001355B8
 litodp	0x00131408
 __divdi3	0x0012EF00
 __moddi3	0x0012F7E0
+# Memory clear that GCC calls for a zeroed aggregate, func_0011A518 in core.text.
+memset	0x0011A518

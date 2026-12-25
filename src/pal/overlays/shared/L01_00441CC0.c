@@ -1,0 +1,55 @@
+/* cflags: -mvu0-use-vf0-vf3 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    vu0_q pos;
+    u8 pad10[0x30];
+} Shot;
+
+typedef struct {
+    u8 pad0[0x40];
+    u8 loose[4];
+    u8 pad44[0x8C];
+    vu0_q velocity[4];
+    u8 pad110[0x30];
+    Shot shots[4];
+} Vars;
+
+typedef struct {
+    u8 pad0[0xAC];
+    Vars *vars;
+} Moby;
+
+extern void func_0046D258(Moby *, s32, vu0_q *);
+extern s32 func_L01_004801E0(void);
+extern s32 func_L01_00441BD8(Moby *, vu0_q);
+extern void func_L01_00441CA0(Moby *, s32);
+
+/* Moves the object's four loose shots along their velocity (w is the speed per second); the one that is this
+ * player's and hits something goes off and ends the round. Shots still held only read their joint. */
+void func_L01_00441CC0(Moby *moby) {
+    Vars *vars = moby->vars;
+    Shot *shot = vars->shots;
+    s32 i;
+
+    for (i = 0; i < 4; shot++, i++) {
+        if (vars->loose[i] == 0) {
+            vu0_q joint;
+
+            func_0046D258(moby, i, &joint);
+        } else {
+            vu0_q step = vars->velocity[i];
+            vu0_q pos = shot->pos;
+
+            step = vu0_scale_xyz(step, vu0_float_x(vec_w(step) * 0.020000001f));
+            step = vu0_scale_xyz(step, vu0_lit_x(1024.0f));
+            pos = vu0_add_xyz(pos, step);
+            if (i == func_L01_004801E0() && func_L01_00441BD8(moby, pos)) {
+                func_L01_00441CA0(moby, i);
+                return;
+            }
+            shot->pos = pos;
+        }
+    }
+}

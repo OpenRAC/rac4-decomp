@@ -12,7 +12,7 @@ struct Obj { char pad[168]; unsigned char type; };
 struct Context { char pad[264]; struct Obj *obj; };
 extern struct Context *D_00220DD4;
 extern int D_003B1738[];
-extern char D_00220C60[];
+extern char D_L00_00220C60[];
 extern char D_002234B8;
 int D_00220BD8 = 0;
 int D_00220BE0 = 0;
@@ -33,7 +33,7 @@ int func_L00_00713B40(int a0, unsigned char *a1) {
    if (D_003B1738[0] != -1) ok = result;
 
    if (ok) {
-    if (func_0011D9A8(a1 + 0x1B, D_00220C60, &D_00220BE0, &D_00220BE4) == a0) {
+    if (func_0011D9A8(a1 + 0x1B, D_L00_00220C60, &D_00220BE0, &D_00220BE4) == a0) {
      int busy;
      char *buf;
      D_L00_00220BE8 = 0;

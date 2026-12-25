@@ -1,0 +1,581 @@
+/* cflags: @divpad -mvu0-use-vf0-vf3 -ffast-math */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct Moby Moby;
+
+/* What the creature keeps for itself. */
+typedef struct {
+    u8 pad000[0x60];
+    s32 target;
+    u8 pad064[0x110 - 0x64];
+    s16 f110;
+    f32 f114;
+    u8 pad118[0x123 - 0x118];
+    u8 f123;
+    u8 pad124[0x1D4 - 0x124];
+    f32 floor;
+    u8 pad1D8[0x210 - 0x1D8];
+    vu0_q f210;
+    u8 pad220[0x2E4 - 0x220];
+    u16 f2E4;
+    u8 pad2E6[0x34C - 0x2E6];
+    s32 f34C;
+    u8 pad350[0x360 - 0x350];
+    Moby *f360;
+    u8 pad364[0x38E - 0x364];
+    u8 f38E;
+    u8 f38F;
+    u8 pad390[0x470 - 0x390];
+    s32 f470;
+    u8 pad474[0x490 - 0x474];
+    f32 range;
+    f32 turn; /* degrees */
+    f32 rate; /* a second */
+    f32 reach;
+    s32 f4A0;
+    s32 f4A4;
+    s32 f4A8;
+    s32 f4AC;
+    u8 pad4B0[0x4C0 - 0x4B0];
+    s32 f4C0;
+    u8 pad4C4[4];
+    f32 f4C8;
+    f32 way; /* how far it has flown */
+    f32 f4D0;
+    u8 pad4D4[0x4E0 - 0x4D4];
+    vu0_q home;
+    vu0_q goal;
+    vu0_q aim;
+    u8 pad510[8];
+    f32 f518;
+    u8 pad51C[4];
+    vu0_q dir;
+    vu0_q vel;
+} Vars;
+
+typedef struct {
+    u8 pad00[0x10];
+    s32 f10;
+} Class;
+
+/* An object. */
+struct Moby {
+    u8 pad00[0x10];
+    vu0_q position;
+    u8 state;
+    u8 pad21[3];
+    Class *cls;
+    u8 pad28[8];
+    u8 f30;
+    u8 pad31[0x67 - 0x31];
+    u8 f67;
+    u8 pad68[2];
+    u16 f6A;
+    u8 pad6C[0x98 - 0x6C];
+    s32 f98;
+    u8 pad9C[0xAC - 0x9C];
+    Vars *vars;
+    u8 padB0[8];
+    Moby *parent;
+    s16 cls_id;
+    u8 entered;
+    u8 padBF;
+    vu0_q fC0;
+    u8 padD0[0xF0 - 0xD0];
+    vu0_q rotation;
+};
+
+typedef struct {
+    u8 pad00[0x98];
+    s32 f98;
+} Part;
+
+/* The motion that plays. */
+typedef struct {
+    s32 f0;
+    s32 flags;
+    u8 pad08[0x5C - 8];
+    Part *part;
+    u8 pad60[0xD8 - 0x60];
+    f32 fD8;
+    f32 fDC;
+} Motion;
+
+typedef struct {
+    u8 pad00[4];
+    void (*f4)(Moby *, s32, s32, s32, s32, s32);
+} Handler;
+
+typedef struct {
+    vu0_q f0[2];
+} Damage;
+
+extern u8 D_221280;
+extern vu0_q D_00239880;
+extern s32 D_L00_00222390[2];
+
+extern s32 func_0041B550(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32,
+                         s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
+extern s32 func_004416B0(vu0_q *, vu0_q *, s32, Moby *, void *);
+extern s32 func_004426C8(vu0_q *, f32, s32, Moby *);
+extern s32 func_00453CE8(s32 *);
+extern f32 func_00454208(f32, f32);
+extern f32 func_00454328(f32, f32);
+extern f32 func_00454410(f32, f32);
+extern Handler *func_0046DD08(s32, s32, s32);
+extern s32 func_00472E70(s32, s32);
+extern f32 func_00472EB8(f32, f32);
+extern void func_00473078(vu0_q *, f32, f32);
+extern void func_00474368(Moby *, s32, s32);
+extern f32 func_004748C0(vu0_q, s32, Moby *, f32, f32);
+extern Motion *func_00476ED0(Moby *);
+extern void func_0047BC58(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32);
+extern s32 func_00481900(Moby *, s32, void *, s32, s32, s32, f32);
+extern s32 func_00483D30(Moby *);
+extern s32 func_004E2EF0(s32, s32, Moby *);
+extern vu0_q func_004FF150__pal(vu0_q, vu0_q);
+extern s32 func_00511EB8(Moby *);
+extern s32 func_L00_005A81B0(vu0_q *, s32, Moby *, void *, f32);
+extern void func_L00_005EC810(vu0_q *, vu0_q *, vu0_q *, f32, f32, f32);
+extern s32 func_L01_003D6998(Moby *);
+extern void func_L01_003D6C80(Moby *);
+extern void func_L01_003D6D10(Moby *);
+extern s32 func_L01_003D6DC8(Moby *);
+extern s32 func_L01_003D6F60(Moby *);
+extern void func_L01_003D7100(Moby *, s32);
+extern s32 func_L01_003D7190(Moby *);
+extern s32 func_L01_003D71C8(Moby *, s32);
+extern s32 func_L01_003D72C8(Moby *);
+extern void func_L01_003D74B8(void);
+extern s32 func_L01_00553130(void *, Moby *, vu0_q *, vu0_q *, s32, s32, s32);
+extern void func_L01_0055DD70(Moby *, vu0_q *, vu0_q *, s32, s32, s32, s32, s32, u32, u32);
+extern void func_L01_00596FA8(void *, Moby *, s32, f32);
+extern s32 func_L01_005AF830(Moby *, vu0_q, f32);
+extern void func_L01_005AF920(Moby *);
+extern s32 func_L01_005AFA00(Moby *, s32, f32);
+extern s32 func_L01_005B93B8(Moby *, s32);
+
+/* The last of the parent links from o, following at most eight of them. */
+#define ROOT(o) \
+    ((o)->parent != NULL \
+     ? ((o)->parent->parent != NULL \
+        ? ((o)->parent->parent->parent != NULL \
+           ? ((o)->parent->parent->parent->parent != NULL \
+              ? ((o)->parent->parent->parent->parent->parent != NULL \
+                 ? ((o)->parent->parent->parent->parent->parent->parent != NULL \
+                    ? ((o)->parent->parent->parent->parent->parent->parent->parent != NULL \
+                       ? ((o)->parent->parent->parent->parent->parent->parent->parent->parent != NULL ? (o)->parent->parent->parent->parent->parent->parent->parent->parent : (o)->parent->parent->parent->parent->parent->parent->parent) \
+                       : (o)->parent->parent->parent->parent->parent->parent) \
+                    : (o)->parent->parent->parent->parent->parent) \
+                 : (o)->parent->parent->parent->parent) \
+              : (o)->parent->parent->parent) \
+           : (o)->parent->parent) \
+        : (o)->parent) \
+     : (o))
+
+/* Whether this is the first update since the last change of state. */
+static __inline__ s32 is_first(Moby *moby) {
+    u8 entered = moby->entered;
+
+    if ((entered ^ 1) & 1) {
+        moby->entered = entered | 1;
+        return 1;
+    }
+    return 0;
+}
+
+/* A time of 60 updates a second in the 50 of this version. */
+static __inline__ s32 frames(s32 time) {
+    return (time * 5 + 2) / 6;
+}
+
+/* The length of v. */
+static __inline__ f32 length(vu0_q v) {
+    vu0_q saved[2];
+    vu0_q sum = vu0_sum_lo_xyz(vu0_mul(v, v), vu0_ones());
+
+    return vu0_read_x(vu0_sqrt(sum, saved));
+}
+
+/* Moves the point p by d. */
+static __inline__ void add_to(vu0_q *p, vu0_q *d) {
+    *p = vu0_add_xyz(*p, *d);
+}
+
+/* The distance of two points. */
+static __inline__ f32 distance(vu0_q a, vu0_q b) {
+    vu0_q saved[2];
+    vu0_q d = vu0_sub_xyz(b, a);
+
+    return vu0_read_x(vu0_sqrt(vu0_sum_lo_xyz(vu0_mul(d, d), vu0_ones()), saved));
+}
+
+/* The distance of two points on the ground. */
+static __inline__ f32 flat_distance(vu0_q a, vu0_q b) {
+    vu0_q saved[2];
+
+    return vu0_read_x(vu0_sqrt(vu0_sum_xy(vu0_square(vu0_sub_xyz(a, b))), saved));
+}
+
+/* The square of the distance of two points on the ground. */
+static __inline__ f32 flat_square(vu0_q a, vu0_q b) {
+    vu0_q sum[1];
+
+    sum[0] = vu0_sum_xy(vu0_square(vu0_sub_xyz(a, b)));
+    return vu0_read_x(sum[0]);
+}
+
+/* The direction from b to a on the ground. */
+static __inline__ f32 heading(vu0_q a, vu0_q b) {
+    return func_00454208(vec_x(a) - vec_x(b), vec_y(a) - vec_y(b));
+}
+
+/* The sine and the cosine of an angle, also kept in a slot. */
+#define SIN_COS(angle, s, c) \
+    { \
+        f32 sc[2]; \
+        s32 vf15; \
+        vu0_q y, lanes = vu0_call_c60(angle, vf15); \
+        s = vec_x(lanes); \
+        sc[0] = s; \
+        __asm__("prot3w %0, %1" : "=r"(y) : "r"(lanes)); \
+        c = vec_x(y); \
+        sc[1] = c; \
+    }
+
+/* Picks a point round the home of the creature. */
+static __inline__ void pick_goal(Vars *vars) {
+    func_00473078(&vars->goal, -vars->range, vars->range);
+    vars->goal = vu0_add_xyz(vars->goal, vars->home);
+}
+
+/* The height of the ground below p, but not below the floor. */
+static __inline__ f32 height(Moby *moby, Vars *vars, vu0_q p) {
+    f32 ground = func_004748C0(p, 0, moby, 0.5f, 32.0f);
+    f32 floor = vars->floor;
+
+    return floor < ground ? ground : floor;
+}
+
+/* Flies to p with four times the usual speed. */
+static __inline__ void hurry_to(Moby *moby, Vars *vars, vu0_q p) {
+    f32 rate = vars->rate;
+
+    rate *= 4.0f;
+    func_L01_005AF830(moby, p, rate * 0.020000001f);
+}
+
+/* Flies to the goal, a little above the ground. */
+static __inline__ void fly_to_goal(Moby *moby, Vars *vars) {
+    f32 z = height(moby, vars, vars->goal) + 1.0f;
+
+    vars->goal = vu0_set_z(vars->goal, vu0_float_x(z));
+    func_L01_005AF830(moby, vars->goal, vars->rate * 0.020000001f);
+}
+
+/* Whether the creature is at its goal. */
+static __inline__ s32 at_goal(Moby *moby, Vars *vars) {
+    return flat_square(moby->position, vars->goal) < vars->reach * vars->reach;
+}
+
+static __inline__ s32 is_near(Moby *moby, Vars *vars) {
+    s32 near = 0;
+
+    if (flat_distance(moby->position, vars->aim) < 2.25f && fabs_asm(vu0_lane_z(vars->aim) - vu0_lane_z(moby->position)) < 1.0f) {
+        near = 1;
+    }
+    return near;
+}
+
+static __inline__ s32 is_far(Moby *moby, Vars *vars) {
+    s32 far = 0;
+
+    if (flat_distance(moby->position, vars->aim) > 3.0f || fabs_asm(vu0_lane_z(vars->aim) - vu0_lane_z(moby->position)) > 1.0f) {
+        far = 1;
+    }
+    return far;
+}
+
+/* Whether the creature is on the ground. */
+static __inline__ s32 is_down(Moby *moby) {
+    return vec_z(moby->position) < func_004748C0(moby->position, 0, moby, 0.5f, 32.0f) + 0.89999998f;
+}
+
+/* Runs the state of a flying enemy: it wanders round its home, waits, circles its target, dives at it and goes back. */
+void func_L01_003D5648(Moby *moby) {
+    Vars *vars = moby->vars;
+    s32 shown;
+
+    if (func_L01_003D6998(moby)) {
+        return;
+    }
+    func_L01_003D6DC8(moby);
+    shown = 1;
+    switch (moby->state) {
+    case 1:
+    case 13:
+        if (func_00483D30(moby)) {
+            break;
+        }
+        if (is_first(moby)) {
+            vars->f4A8 = frames(func_00472E70(15, 60));
+            vars->f4A4 = frames(func_00472E70(200, 400));
+            moby->f67 = 0;
+            pick_goal(vars);
+            if (vars->f123 == 3) {
+                func_00481900(moby, 5, NULL, 0, 0, 0, 0.0f);
+            }
+        }
+        if (moby->state == 1 && func_L01_003D71C8(moby, 1)) {
+            break;
+        }
+        if (moby->f67 == 0 && vars->f123 == 0) {
+            fly_to_goal(moby, vars);
+            if (((func_00476ED0(moby)->flags & 4) && func_00476ED0(moby)->fDC == 0.0f && func_00476ED0(moby)->fD8 == 0.0f) ||
+                func_00453CE8(&vars->f4A4)) {
+                pick_goal(vars);
+                vars->f4A4 = frames(func_00472E70(200, 400));
+                moby->f67++;
+            }
+        } else {
+            func_L01_005AF920(moby);
+            if (func_00453CE8(&vars->f4A4)) {
+                vars->f4A4 = frames(func_00472E70(200, 400));
+                moby->f67--;
+            }
+        }
+        func_00453CE8(&vars->f4A8);
+        break;
+    case 2:
+        if (func_00483D30(moby)) {
+            break;
+        }
+        if (is_first(moby)) {
+            vars->f4A8 = frames(func_00472E70(0, 30));
+            vars->f4A0 = frames(func_00472E70(100, 400));
+            if (vars->f123 == 3) {
+                func_00481900(moby, 5, NULL, 0, 0, 0, 0.0f);
+            }
+        }
+        if (vars->f123 == 0 && vars->f4A0 == 0) {
+            func_00474368(moby, 1, -1);
+        }
+        func_L01_005AF920(moby);
+        func_00453CE8(&vars->f4A8);
+        func_00453CE8(&vars->f4A0);
+        func_L01_003D71C8(moby, 1);
+        break;
+    case 3:
+        if (func_00483D30(moby)) {
+            break;
+        }
+        shown = 0;
+        if (is_first(moby)) {
+            vars->f4A0 = frames(func_00472E70(100, 400));
+            vars->f4C8 = func_00472EB8(8.0f, 13.0f);
+        }
+        if (!func_L01_003D71C8(moby, 0)) {
+            vars->f4A0 = frames(func_00472E70(100, 400));
+        }
+        if (func_00453CE8(&vars->f4C0)) {
+            vu0_q place;
+            f32 angle, s, c, x, y, radius;
+
+            angle = func_00454328(heading(moby->position, vars->aim), vars->turn * 0.017453292f);
+            radius = vars->f4C8;
+            SIN_COS(angle, s, c)
+            y = s * radius;
+            x = c * radius;
+            place = vu0_set_xyz(place, vu0_pack(vu0_pair_floats(x, y), vu0_pair_const(0, 0)));
+            place = vu0_add_xyz(place, vars->aim);
+            hurry_to(moby, vars, vu0_set_z(place, vu0_float_x(height(moby, vars, vars->aim) + vars->f4D0)));
+            if (vars->f110 >= 18) {
+                vars->f4C0 = 17;
+            }
+        } else {
+            func_004748C0(vars->aim, 0, moby, 0.5f, 32.0f);
+            hurry_to(moby, vars, vars->aim);
+            if ((u8)is_near(moby, vars)) {
+                func_00474368(moby, 4, -1);
+            }
+        }
+        if (func_00454410(vars->f518, heading(moby->position, vars->aim)) < 1.0471976f && func_L01_003D72C8(moby)) {
+            func_00474368(moby, 4, -1);
+        }
+        break;
+    case 4:
+        if (func_00483D30(moby)) {
+            break;
+        }
+        shown = 0;
+        if (is_first(moby)) {
+            vars->f4A0 = frames(func_00472E70(100, 400));
+        }
+        if (vars->f123 == 0) {
+            f32 rate;
+
+            if (!func_L01_003D71C8(moby, 0)) {
+                vars->f4A0 = frames(func_00472E70(100, 400));
+            }
+            if (vars->target != 0) {
+                func_L01_005B93B8(moby, vars->target);
+            }
+            rate = vars->rate;
+            if (vars->f123 != 3) {
+                if ((u8)is_far(moby, vars)) {
+                    rate *= 5.0f;
+                } else if (vars->f123 != 3) {
+                    func_00481900(moby, 2, func_L01_003D74B8, 0, 0, 0, 0.0f);
+                }
+            }
+            func_004748C0(vars->aim, 0, moby, 0.5f, 32.0f);
+            func_L01_005AF830(moby, vars->aim, rate * 0.020000001f);
+        } else {
+            func_L01_005AF920(moby);
+        }
+        break;
+    case 5:
+        if (func_00483D30(moby)) {
+            break;
+        }
+        shown = 0;
+        if (func_L01_005AFA00(moby, vars->f470, vars->rate * 0.020000001f)) {
+            func_00474368(moby, 1, -1);
+        }
+        break;
+    case 6:
+        if (func_00483D30(moby)) {
+            break;
+        }
+        shown = 0;
+        fly_to_goal(moby, vars);
+        if ((u8)at_goal(moby, vars)) {
+            func_00474368(moby, 1, -1);
+        }
+        break;
+    case 7: {
+        vu0_q old;
+        s32 held;
+
+        ((f32 *)&moby->rotation)[0] = func_00454328(((f32 *)&moby->rotation)[0], 0.08377581f);
+        ((f32 *)&moby->rotation)[1] = func_00454328(((f32 *)&moby->rotation)[1], 0.22689281f);
+        old = moby->position;
+        add_to(&moby->position, &vars->vel);
+        vars->vel = vu0_sub_z(vars->vel, vu0_float_x(vars->f114 * 0.00040000002f));
+        held = moby->parent->f98 != 0;
+        if (held) {
+            moby->parent->f98 = 0;
+            if (func_00476ED0(moby->parent)->part != NULL) {
+                func_00476ED0(moby->parent)->part->f98 = 0;
+            }
+        }
+        if (func_004416B0(&old, &moby->position, 0, moby, NULL) || func_004426C8(&moby->position, 0.7f, 0, moby)) {
+            vars->vel = func_004FF150__pal(vars->vel, D_00239880);
+            vars->vel = vu0_scale_xyz(vars->vel, vu0_const_x(0x3F19999A));
+        }
+        if ((u8)is_down(moby)) {
+            func_00474368(moby, 8, -1);
+        }
+        if (held) {
+            moby->parent->f98 = moby->parent->cls->f10;
+            if (func_00476ED0(moby->parent)->part != NULL) {
+                func_00476ED0(moby->parent)->part->f98 = 0;
+            }
+        }
+        break;
+    }
+    case 8: {
+        vu0_q place;
+        f32 ground;
+
+        place = moby->position;
+        ground = func_004748C0(place, 0, moby, 0.5f, 32.0f);
+        place = vu0_set_z(place, vu0_float_x(ground));
+        place = vu0_add_z(place, vu0_const_x(0x3F800000));
+        func_L00_005EC810(&moby->position, &place, &vars->vel, 0.048f, 0.048f, 4.8f);
+        if (distance(place, moby->position) < 0.05f) {
+            func_00474368(moby, 1, -1);
+        }
+        break;
+    }
+    case 9:
+        if (is_first(moby)) {
+            vars->f4A4 = frames(func_00472E70(0, 90));
+        }
+        shown = 0;
+        if (func_00453CE8(&vars->f4A4)) {
+            func_L01_003D6C80(moby);
+            func_L01_00553130(&D_221280, moby, &moby->position, &moby->rotation, 0, 0, 0);
+            vars->f4AC = 50;
+            vars->f38F = 1;
+            func_00474368(moby, 1, -1);
+        }
+        break;
+    case 10:
+        if (is_first(moby)) {
+            vars->f4A4 = frames(func_00472E70(30, 60));
+        }
+        func_L01_005AF920(moby);
+        if (func_00453CE8(&vars->f4A4)) {
+            func_L01_0055DD70(moby, &moby->position, &moby->rotation, 1, 2, 3, 37, 37, 0xFF8040, 0x8F1010);
+        }
+        break;
+    case 11: {
+        vu0_q old;
+
+        if (is_first(moby)) {
+            if (vars->f360 != NULL) {
+                f32 angle, s, c, x, y;
+
+                angle = heading(vars->f360->position, moby->position);
+                SIN_COS(angle, s, c)
+                y = -s;
+                x = -c;
+                vars->dir = vu0_set_xyz(vars->dir, vu0_pack(vu0_pair_floats(x, y), vu0_pair_const(0, 0)));
+            } else {
+                vars->dir = vu0_scale_xyz(moby->fC0, vu0_const_x(0xBF800000));
+            }
+            vars->way = 0.0f;
+            vars->dir = vu0_set_w(vars->dir, vu0_w_bits(0x45AFDF66));
+            moby->f30 = 0xFF;
+        }
+        old = moby->position;
+        add_to(&moby->position, &vars->dir);
+        vars->way += length(vars->dir);
+        {
+        Damage damage;
+
+        func_L01_00596FA8(&damage, moby, 0x800, vars->f34C);
+        if (func_004416B0(&old, &moby->position, 0, moby, &damage) ||
+            func_L00_005A81B0(&moby->position, 0, moby, &damage, 1.0f) || vars->way >= 40.0f || moby->f6A > 100) {
+            if (vars->f360 != NULL && ROOT(vars->f360) != NULL && ROOT(vars->f360)->cls_id == 0x23F7) {
+                Handler *handler = func_0046DD08(0x2682, 0, 0x28);
+
+                if (handler != NULL && handler->f4 != NULL) {
+                    handler->f4(moby, func_00511EB8(ROOT(vars->f360)), vars->f38E, 0, 0, 0);
+                }
+            }
+            func_0041B550(moby->position, 0, 15, 15, 15, 15, 30, 3, 0.6f, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0, 0x80800, 0,
+                          0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0,
+                          *(vu0_q *)D_L00_00222390);
+            func_004E2EF0(0, 0, moby);
+            func_0047BC58(moby, vars->f2E4, vars->f210, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, 0xB4, 0, 0, -1.0f, -1.0f, 1.0f, 1.0f, 0x23,
+                          0, 3, 0, 0);
+            func_00474368(moby, 12, -1);
+        }
+        }
+        break;
+    }
+    case 12:
+        func_L01_003D6D10(moby);
+        moby->f30 = 0x40;
+        return;
+    case 14:
+    case 15:
+        break;
+    }
+    func_L01_003D7190(moby);
+    func_L01_003D7100(moby, shown);
+    func_L01_003D6F60(moby);
+}

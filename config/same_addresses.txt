@@ -122,3 +122,6 @@ src/net/01EA0368.c
 src/net/01ECE8F8.c
 src/net/01EE73DC.c
 src/game/003F6B90.c
+# NTSC-U versions of functions that #341 matched on PAL too, audited with audit_relocs.py on a full build on 2026-12-25: 52 relocations, 0 mismatches, 0 unresolved.
+src/net/01EE6B80.c
+src/net/01F0682C.c

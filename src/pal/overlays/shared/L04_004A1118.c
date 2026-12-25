@@ -1,0 +1,293 @@
+/* cflags: @divpad -ffast-math -mvu0-use-vf0-vf2 */
+#include "common.h"
+#include "vu0.h"
+#include "vu0_axis.h"
+
+typedef struct Rider Rider;
+
+typedef struct {
+    u8 pad00[0x4C];
+    s32 (*f4C)(Rider *);
+} RiderTable;
+
+struct Rider {
+    u8 pad0000[0x14];
+    RiderTable *table;
+    u8 pad0018[0x266D - 0x18];
+    u8 f266D;
+    u8 pad266E[0x2F10 - 0x266E];
+    s32 index;
+};
+
+typedef struct {
+    u8 pad000[0x2B8];
+    Rider *driver;
+    Rider *gunner;
+    u8 pad2C0[0x2D8 - 0x2C0];
+    s32 f2D8;
+    u8 pad2DC[0x2E8 - 0x2DC];
+    f32 health;
+} Ride;
+
+typedef struct {
+    u8 pad000[0x50];
+    f32 health;
+    s32 full_health;
+    u8 pad058[0x8B - 0x58];
+    u8 f8B;
+    u8 pad08C[0x2D0 - 0x8C];
+    Ride *ride;
+    u8 pad2D4[0x2E0 - 0x2D4];
+    s32 f2E0;
+    u8 pad2E4[0x317 - 0x2E4];
+    u8 f317;
+    u8 pad318[0x32C - 0x318];
+    u8 f32C;
+    u8 pad32D;
+    s8 f32E;
+    u8 f32F;
+    s16 f330;
+    s16 target;
+    u8 f334;
+    u8 pad335[0x630 - 0x335];
+    vu0_q yaw;
+    u8 pad640[0x30];
+    vu0_q pitch;
+    u8 pad680[0x725 - 0x680];
+    u8 f725;
+} Vars;
+
+typedef struct {
+    u8 pad00[0x20];
+    u8 state;
+    u8 pad21[0x64 - 0x21];
+    u8 f64;
+    u8 pad65[0xAC - 0x65];
+    Vars *vars;
+    u8 padB0[0xF0 - 0xB0];
+    f32 angles[3];
+} Moby;
+
+typedef struct {
+    u16 count;
+    u16 pad2;
+    u32 time;
+    u32 mask;
+} Stat;
+
+typedef struct {
+    u8 pad00[5];
+    u8 f05;
+    u8 pad06[0xA8 - 6];
+    u8 fA8[4];
+} Options;
+
+extern Options D_00171DB8;
+extern Stat D_001F1480[];
+extern u32 D_0021DAF0;
+extern s32 *D_0021DE2C;
+extern s32 D_0021DE3C;
+extern s32 D_0021DE98;
+extern s32 D_0021E714, D_0021E718;
+extern s32 D_0021EAD8;
+extern s32 D_0021EFC0;
+extern u8 *D_002214F4;
+extern u8 *D_003367B8[];
+
+extern s32 func_L04_004A0E10(Moby *, Vars *);
+extern s32 func_L01_006B8CC0(Moby *, s32, s32);
+extern void func_00474368(Moby *, s32, s32);
+extern void func_L04_004998D0(Moby *, Vars *);
+extern void func_0046C6B0(Moby *);
+extern s32 func_0045E168(s32, s32, s32);
+extern s32 func_L04_0058BFF8(s32);
+extern s32 func_0045E850(s32);
+extern void func_L04_0058BD48(s32, s32, s32);
+extern void func_L04_004993A0(Moby *, Vars *);
+extern void func_L00_005F4188(void *, vu0_q *, s32);
+extern void func_0046D258(Moby *, s32, vu0_q *);
+extern f32 func_00454208(f32, f32);
+extern f32 func_00454370(f32, f32);
+extern vu0_q func_004FF320(vu0_q, vu0_q, f32);
+extern s32 func_00453D80(u8 *);
+extern void func_00420B10(s32, s32);
+extern void func_L04_0049BE10(Moby *);
+extern s32 func_L01_00598028(Moby *, f32, f32, f32);
+extern void func_L04_004A02F0(Moby *);
+extern s32 func_L00_005A1078(void);
+extern void func_0045CD90(s32, s32, void *);
+extern void func_L01_004E85C0(void);
+extern void func_L04_00524D88(s32, s32, s32);
+extern s32 func_00453D20(s16 *);
+
+/* The length of v's x and y. */
+static __inline__ f32 length_xy(vu0_q v) {
+    vu0_q saved[2];
+
+    return vu0_read_x(vu0_sqrt(vu0_sum_xy(vu0_square(v)), saved));
+}
+
+/* Turns a joint a part of the way from its old turn to an angle about one axis. */
+static __inline__ vu0_q turn_from(s32 axis, f32 angle, vu0_q from, f32 rate) {
+    return func_004FF320(vu0_axis_quat_of(axis, angle), from, rate);
+}
+
+/* Notes the time of an event. */
+static __inline__ void touch(Stat *stat) {
+    if (D_0021DAF0 > stat->time) {
+        stat->time = D_0021DAF0;
+    }
+}
+
+#define TOUCH(s) if ((s).time < D_0021DAF0) (s).time = D_0021DAF0
+
+/* Counts an event and notes its time and level. */
+static __inline__ void count_event(s32 id) {
+    Stat *stat = &D_001F1480[id];
+
+    if (stat->count < 0xFFFF) {
+        stat->count++;
+    }
+    touch(stat);
+    stat->mask = stat->mask | (1 << ((D_0021DE98 - 1) % 20)) | 0x80000000;
+}
+
+/* Runs a vehicle with a gun turret for one frame: its warnings to the driver, the turret, which follows a target or goes
+   back to its place, and the hints about the vehicle. */
+void func_L04_004A1118(Moby *moby) {
+    Vars *vars = moby->vars;
+    Ride *ride;
+    Rider *rider;
+
+    if (moby->state == 0) {
+        func_L04_004A0E10(moby, vars);
+        return;
+    }
+    if (moby->state == 2) {
+        if (func_L01_006B8CC0(moby, vars->f334 == 0xFF, 0) == 0) {
+            return;
+        }
+        func_00474368(moby, 1, -1);
+    }
+    if (vars->f8B == 1) {
+        func_L04_004998D0(moby, vars);
+        func_0046C6B0(moby);
+        return;
+    }
+    ride = vars->ride;
+    if (ride != 0) {
+        vars->health = ride->health;
+        rider = ride->driver;
+        if (rider != 0 && vars->health < (f32)(vars->full_health / 2)) {
+            if (D_0021E714 != 1) {
+                func_0045E168(0x2FA0, 0x675, 2);
+            } else if (D_00171DB8.f05 != 0 && vars->health > 0.0f && rider->f266D != 0 &&
+                       (func_L04_0058BFF8(rider->table->f4C(rider)) & 0x20)) {
+                if (D_001F1480[2015].count == 0) {
+                    func_L04_0058BD48(rider->table->f4C(rider), func_0045E850(0x339B), 0x96);
+                    if (D_001F1480[2015].count < 0xFFFF) {
+                        D_001F1480[2015].count++;
+                    }
+                }
+            }
+        }
+    }
+    if (*D_0021DE2C >= 2) {
+        moby->f64 = 0x10;
+    }
+    if (ride->f2D8 & 8) {
+        vars->f2E0 = 0;
+    }
+    if (moby->state == 1) {
+        if (D_0021E714 == 0 && D_0021E718 == 0 && vars->target >= 0) {
+            if (ride->driver == 0) {
+                vars->target = -1;
+                func_L04_004993A0(moby, vars);
+            } else {
+                vu0_q target, origin;
+                vu0_q way;
+                f32 angle;
+
+                func_L00_005F4188(D_002214F4 + (vars->target << 8), &target, 0);
+                func_0046D258(moby, 9, &origin);
+                way = vu0_sub_xyz(target, origin);
+                angle = func_00454370(func_00454208(vec_x(way), vec_y(way)), moby->angles[2]);
+                vars->yaw = turn_from(2, angle, vars->yaw, 0.76259524f);
+                angle = func_00454370(-func_00454208(length_xy(way), vec_z(way)), moby->angles[1]);
+                angle = angle < 0.2617994f ? angle : 0.2617994f;
+                angle = angle > -0.7853982f ? angle : -0.7853982f;
+                vars->pitch = func_004FF320(vu0_axis_quat_of(1, angle), vars->pitch, 0.76259524f);
+            }
+        }
+        if (vars->f725 != 0 && func_00453D80(&vars->f725) != 0) {
+            func_L04_004993A0(moby, vars);
+        }
+        if (ride->gunner == 0 && vars->f32C != 0x40) {
+            if (vars->f32C != 0x7F) {
+                func_00420B10(vars->f32C, 0);
+            }
+            vars->f32C = 0x40;
+            func_L04_004993A0(moby, vars);
+        }
+        if (vars->f32E >= 0) {
+            vu0_q turn;
+
+            turn = vu0_axis_quat_of(2, 0.0f);
+            vars->f32E--;
+            if (vars->f32E != 0) {
+                vars->yaw = func_004FF320(turn, vars->yaw, 0.88039887f);
+                vars->pitch = func_004FF320(turn, vars->pitch, 0.88039887f);
+            } else {
+                vars->yaw = turn;
+                vars->pitch = turn;
+            }
+        }
+        if (ride->gunner != 0 && vars->f317 != 0 && (ride->f2D8 & 8)) {
+            func_L04_0049BE10(moby);
+        }
+    }
+    func_L01_00598028(moby, 24.0f, -1.0f, 0.0f);
+    func_L04_004A02F0(moby);
+    if (func_L00_005A1078() == 0 && D_0021DE3C != 2 && D_0021E714 != 1 && vars->ride != 0 && vars->ride->driver != 0) {
+        if (D_001F1480[652].count == 0) {
+            if (D_001F1480[652].time == 0) {
+                TOUCH(D_001F1480[652]);
+            } else if (D_0021DAF0 - D_001F1480[652].time >= 0x1A) {
+                s32 i;
+                u8 *player;
+
+                TOUCH(D_001F1480[652]);
+                if (D_00171DB8.fA8[vars->ride->driver->index] == 0) {
+                    D_0021EFC0 = 1;
+                    if (D_0021E714 == 0 && D_0021E718 == 1) {
+                        func_0045CD90(0x34B4, 2, func_L01_004E85C0);
+                    } else {
+                        func_0045CD90(0x34B3, 2, func_L01_004E85C0);
+                    }
+                } else {
+                    D_0021EFC0 = 1;
+                    if (D_0021E714 == 0 && D_0021E718 == 1) {
+                        func_0045CD90(0x3270, 2, func_L01_004E85C0);
+                    } else {
+                        func_0045CD90(0x326F, 2, func_L01_004E85C0);
+                    }
+                }
+                count_event(652);
+                for (i = 0, player = D_003367B8[0]; i < 10; player = D_003367B8[++i]) {
+                    if (player != 0) {
+                        *(s16 *)(player + 0x3BA) = 0x19;
+                    }
+                }
+            }
+        }
+    }
+    if (D_0021E714 == 0 && D_0021E718 == 0 && D_0021DE98 == 0xD && D_0021EAD8 == 1 && ride->driver != 0) {
+        if (vars->f32F < 50) {
+            vars->f32F++;
+            if (vars->f32F == 50) {
+                func_L04_00524D88(0x2877, 0x1F5, 2);
+            }
+        }
+        func_00453D20(&vars->f330);
+    }
+}

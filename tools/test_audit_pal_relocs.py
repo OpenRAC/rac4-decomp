@@ -162,14 +162,14 @@ class PalNativeRelocationTests(unittest.TestCase):
         self.assertEqual(result.checked, 1)
         self.assertEqual(result.mismatches, [])
 
-    def test_shared_counter_uses_its_pal_address_only_in_level_00(self):
+    def test_shared_counter_uses_the_pal_address_of_its_program(self):
         symbol = "D_002206C4__gp"
         payload = elf_bytes(
             [ElfSection(".text", words(0x27820000))],
             [ElfSymbol(FUNCTION, 1, 0, 4), ElfSymbol(symbol, 0, 0, 0)],
             relocations=[(1, [(0, audit_relocs.R_GPREL16, 2)])],
         )
-        for program, address in [("level_00", 0x220774), ("level_01", 0x2206C4)]:
+        for program, address in [("level_00", 0x220774), ("level_01", 0x2208F4), ("level_02", 0x2207B4)]:
             with self.subTest(program=program):
                 retail = words(0x27820000 | ((address - PAL_GP) & 0xFFFF))
                 result = check(payload, retail, [], program)

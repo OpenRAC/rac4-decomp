@@ -6,7 +6,7 @@ extern s32 func_L00_006A0AF8(s32, u8 *);
 extern s32 func_L00_006A0BE8(s32, u32);
 extern s32 func_0045E850(s32);
 extern s32 func_L00_005E8CF8(s32, s32, s32, s32, s32, s32);
-extern char D_00220D28[];
+extern char D_L00_00220D28[];
 
 void func_L00_00718458(u8 *item) {
     s32 color;
@@ -37,7 +37,7 @@ void func_L00_00718458(u8 *item) {
     if (count == 0 && *(s32 *)(item + 0xA0) >= 0) func_0011D920(item + 0x75, (void *)func_0045E850(*(s32 *)(item + 0xA0)), *(s32 *)(item + 0x60));
     else if (count == 1 && *(s32 *)(item + 0xA4) >= 0) func_0011D920(item + 0x75, (void *)func_0045E850(*(s32 *)(item + 0xA4)), *(s32 *)(item + 0x60));
     else if (count >= 2 && *(s32 *)(item + 0xA8) >= 0) func_0011D920(item + 0x75, (void *)func_0045E850(*(s32 *)(item + 0xA8)), *(s32 *)(item + 0x60));
-    else func_0011D920(item + 0x75, D_00220D28, *(s32 *)(item + 0x60));
+    else func_0011D920(item + 0x75, D_L00_00220D28, *(s32 *)(item + 0x60));
     func_L00_006A0AF8((s32)*(u8 **)(item + 0x5C), item + 0x75);
     count = *(s32 *)(item + 0x60);
     *(s32 *)(item + 0x64) = count;

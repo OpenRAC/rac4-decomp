@@ -13,7 +13,7 @@ typedef struct {
     s16 timer;
 } Hits;
 
-extern Target D_0023EF00[];
+extern Target D_L11_0023EF00[];
 
 extern void func_00477AD0(u8 *, u8 *);
 extern s32 func_00453D20(s16 *);
@@ -22,7 +22,7 @@ extern void func_004778A8(u8 *, s32, s32, s32);
 
 // Hit check that remembers the last attacker (vars+0x68): it forgets it when that moby is gone
 // (state 0xFE/0xFD) or the timer at vars+0x74 runs out. On a hit from the moby in slot +0x2C of
-// D_0023EF00 whose attacker passes func_L11_00493E18 and is not the remembered one, it remembers it
+// D_L11_0023EF00 whose attacker passes func_L11_00493E18 and is not the remembered one, it remembers it
 // for 100 frames, plays the reaction and returns the hit's damage (+0x2C); otherwise 0.
 f32 func_L11_00493CF8(u8 *moby) {
     u8 *vars = *(u8 **)(moby + 0xAC);
@@ -43,7 +43,7 @@ f32 func_L11_00493CF8(u8 *moby) {
     clear:
         h->last = NULL;
     }
-    if (moby[0x2C] == 0xFF || (&D_0023EF00[0] + moby[0x2C])->moby != moby) {
+    if (moby[0x2C] == 0xFF || (&D_L11_0023EF00[0] + moby[0x2C])->moby != moby) {
         hit = NULL;
     } else {
         hit = func_004756A8__pal(moby, 0x0FFFFFFF, 0);

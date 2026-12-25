@@ -1,0 +1,124 @@
+/* cflags: @divpad -ffast-math -mvu0-use-vf0-vf6 */
+#include "common.h"
+#include "vu0.h"
+#include "vu0_fixed.h"
+
+typedef struct {
+    u8 pad00[0x40];
+    vu0_q position;
+} Vars;
+
+typedef struct {
+    u8 pad00[0x6A];
+    u16 timer;
+    u8 pad6C[0xAC - 0x6C];
+    Vars *vars;
+} Moby;
+
+extern u32 func_00454480(u32, u32, f32);
+extern void func_0044D960(void *, s32, s32, s32);
+extern void func_0044DBE0(void *, s32);
+extern void func_00453F30(void *, const void *, u32);
+extern void func_0044E158(void *, s32);
+extern vu0_q *D_00222590;
+extern struct {
+    u32 *colors;
+    void *texcoords;
+} D_L15_00222594;
+extern u8 D_003AAEA0[];
+extern vu0_q D_003AAE60[];
+extern s32 D_0021DE40;
+
+static __inline__ const u8 *entry(const u8 *table, s32 index) {
+    return table + index * 0x20;
+}
+
+static __inline__ vu0_q make_row(f32 x, f32 y, f32 z) {
+    return vu0_join(vu0_quad_floats(x, y), vu0_z_and_zero(z));
+}
+
+/* Three rows from three angles. */
+static __inline__ void euler_rows(vu0_q *m, const f32 *angle) {
+    f32 sc[2];
+    s32 vf15;
+    vu0_q lanes;
+    f32 sx, cx, sy, cy, sz, cz, sxsy, cxsy;
+
+    lanes = vu0_call_c60(angle[0], vf15);
+    sc[0] = vec_x(lanes);
+    sc[1] = vec_x(__builtin_prot3w(lanes));
+    sx = sc[0];
+    cx = sc[1];
+    lanes = vu0_call_c60(angle[1], vf15);
+    sc[0] = vec_x(lanes);
+    sc[1] = vec_x(__builtin_prot3w(lanes));
+    sy = sc[0];
+    cy = sc[1];
+    lanes = vu0_call_c60(angle[2], vf15);
+    sc[0] = vec_x(lanes);
+    sc[1] = vec_x(__builtin_prot3w(lanes));
+    sz = sc[0];
+    cz = sc[1];
+    sxsy = sx * sy;
+    cxsy = cx * sy;
+    m[0] = make_row(cy * cz, cy * sz, -sy);
+    m[1] = make_row(cz * sxsy - cx * sz, cx * cz + sxsy * sz, cy * sx);
+    m[2] = make_row(cxsy * cz + sx * sz, -cz * sx + cxsy * sz, cx * cy);
+
+}
+
+/* Scales the second and the third axis and puts the matrix at a point. */
+static __inline__ void place(vu0_q *rows, const vu0_q *m, f32 size, const vu0_q *position) {
+    vu0_q scale;
+
+    rows[3] = vu0_unit_r();
+    scale = vu0_float_x(size);
+    rows[1] = vu0_scale_xyz(m[1], scale);
+    rows[2] = vu0_scale_xyz(m[2], scale);
+    rows[3] = vu0_set_w(*position, vu0_w_const(0x3F80));
+}
+
+/* Stores a vector turned by four rows. */
+static __inline__ void turn_to(vu0_q *to, const vu0_q *v, const vu0_q *m) {
+    vu0_q out[1];
+    s32 acc;
+
+    out[0] = vu0_turn4_row(*v, m[0], m[1], m[2], m[3], acc);
+    *to = out[0];
+}
+
+/* Draws the spinning glow quad at an object, fading in with its timer. */
+void func_L15_004CE648(Moby *moby) {
+    vu0_q *rows;
+    f32 angle[4];
+    vu0_q m[4];
+    f32 period = 25.333334f;
+    Vars *vars = moby->vars;
+    f32 fade = (f32)moby->timer / period;
+    u32 color;
+    s32 i;
+
+    func_0044D960(&D_00222590, 1, 1, 1);
+    func_0044DBE0(&D_00222590, 0x27);
+    fade = fade < 1.0f ? fade : 1.0f;
+    fade = fade > 0.0f ? fade : 0.0f;
+    color = func_00454480(0x80, 0xFF0000FF, fade);
+    D_L15_00222594.colors[0] = color;
+    D_L15_00222594.colors[1] = color;
+    D_L15_00222594.colors[2] = color;
+    D_L15_00222594.colors[3] = color;
+    func_00453F30(D_L15_00222594.texcoords, entry(D_003AAEA0, 3), 0x20);
+    angle[0] = (f32)(D_0021DE40 % 50 - 25) / period * 3.1415927f;
+    angle[1] = 1.57079f;
+    angle[2] = 0.0f;
+    angle[3] = 1.0f;
+    euler_rows(m, angle);
+    rows = m;
+    place(rows, m, fade * 3.0f, &vars->position);
+    for (i = 0; i < 4; i++) {
+        const vu0_q *turn = m;
+
+        turn_to(&D_00222590[i], &D_003AAE60[i], turn);
+    }
+    func_0044E158(&D_00222590, 1);
+}

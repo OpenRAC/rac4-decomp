@@ -1,0 +1,86 @@
+/* cflags: @divpad -mvu0-use-vf0-vf5 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad0[0xA0];
+    vu0_q position;
+    u8 padB0[0x2E40];
+    struct Moby *moby;
+    u8 pad2EF4[0x1C];
+    s32 target;
+    s32 owner;
+} Player;
+
+typedef struct {
+    u8 pad0[0x1C];
+    Player *player;
+} Vars;
+
+typedef struct Moby {
+    u8 pad0[0x10];
+    vu0_q position;
+    u8 pad20[0x8C];
+    Vars *vars;
+    u8 padB0[0x30];
+    vu0_q velocity;
+} Moby;
+
+typedef struct {
+    u8 pad0[0x14];
+    f32 speed;
+} Body;
+
+extern Player *D_003367B8[];
+extern Moby *D_L01_00247900[];
+extern void func_004EF038(s32);
+extern s32 func_L00_005A81B0(vu0_q *, s32, Moby *, vu0_q *, f32);
+extern void func_004EF188(void);
+extern Body *func_00476F70(Moby *);
+extern void func_L01_004541F8(Moby *, vu0_q, u8 *);
+extern void func_00474D60(Moby *, u8 *);
+
+/* A vector scaled to length 1; a zero vector stays zero. */
+static __inline__ vu0_q unit_of(vu0_q v) {
+    vu0_q r = v;
+
+    vu0_normalize(&r);
+    return r;
+}
+
+static __inline__ s32 target_owner(s32 target) {
+    if (target >= 0) {
+        Player *player = D_003367B8[target];
+
+        target = player != 0 ? player->owner : -1;
+    } else {
+        target = -1;
+    }
+    return target;
+}
+
+/* Hits every object within 3 units, except the player's own, with a push away from the player. */
+void func_L01_004543C0(Moby *moby) {
+    Vars *vars = moby->vars;
+    vu0_q *position = &moby->position;
+    s32 count, i;
+    u8 event[0x30];
+
+    func_004EF038(target_owner(vars->player->target));
+    count = func_L00_005A81B0(position, 0x1000, moby, 0, 3.0f);
+    func_004EF188();
+    for (i = 0; i < count; i++) {
+        Moby *hit = D_L01_00247900[i];
+
+        if (hit != vars->player->moby) {
+            vu0_q way = unit_of(vu0_sub_xyz(hit->position, vars->player->position));
+            Body *body = func_00476F70(hit);
+
+            if (body != 0) {
+                vu0_resize_copy(hit->velocity, body->speed);
+            }
+            func_L01_004541F8(moby, vu0_resize_copy(vu0_from_quad(way), 0.10000001f), event);
+            func_00474D60(hit, event);
+        }
+    }
+}

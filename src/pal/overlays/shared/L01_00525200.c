@@ -1,0 +1,514 @@
+/* cflags: @divpad -ffast-math -mvu0-use-vf0-vf5 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct { f32 x, y, z, length; } Point;
+typedef struct { s32 count; s32 pad4[3]; Point points[1]; } Path;
+typedef struct { vu0_q rows[3]; } Basis;
+typedef struct { Basis basis; vu0_q position; } Pose;
+typedef struct { Pose pose; u8 pad40[0x430]; } View;
+typedef struct {
+    Pose pose;
+    u8 pad40[0x30];
+    vu0_q angles;
+} Place;
+typedef struct Object {
+    u8 pad0[0x10];
+    vu0_q position;
+    u8 pad20[0x14];
+    u16 flags;
+    u8 pad36[0xCA];
+} Object;
+typedef struct { u8 pad0[0x1A4]; s32 pressed; } Pad;
+struct Hero;
+typedef struct {
+    u8 pad0[0x3C];
+    s32 (*setState)(struct Hero *, s32, s32, s32, s32);
+} HeroClass;
+typedef struct Hero {
+    u8 pad0[0x14];
+    HeroClass *class;
+    u8 pad18[0x39C - 0x18];
+    s16 f39C;
+    u8 pad39E[0x3D0 - 0x39E];
+    s16 f3D0;
+    u8 pad3D2[0x634 - 0x3D2];
+    Object *body;
+    u8 pad638[0x22F0 - 0x638];
+    Object *held;
+    u8 pad22F4[0x25CC - 0x22F4];
+    s32 state;
+    u8 pad25D0[0x2F00 - 0x25D0];
+    Pad *pad;
+} Hero;
+typedef struct Camera {
+    Pose pose;
+    u8 pad40[0x30];
+    u8 *state;
+    u8 pad74[0xA];
+    s16 f7E;
+    u8 pad80[4];
+    s16 index;
+    u8 pad86[0xE];
+    s32 player;
+} Camera;
+typedef struct {
+    s32 f0;
+    Camera *camera;
+    u8 pad8[0x18];
+    s32 path;
+    s32 lookPath;
+    s32 target;
+    s32 frames;
+    vu0_q offset;
+    vu0_q look;
+    u8 f50;
+    u8 pad51[3];
+    s32 f54;
+    s32 f58;
+    u8 pad5C[3];
+    u8 f5F;
+    u8 f60;
+    u8 f61;
+    u8 f62;
+    u8 f63;
+    s32 f64;
+    s32 f68;
+    u8 pad6C[0x14];
+    s32 split;
+    s32 splitStart;
+    s32 splitEnd;
+    s32 mode;
+    u8 f90;
+    u8 f91;
+    u8 pad92[6];
+    s32 f98;
+    u8 pad9C[0x14];
+    u8 fB0;
+    u8 fB1;
+    u8 fB2;
+    u8 fB3;
+    u8 fB4;
+    u8 fB5;
+    u8 fB6;
+    u8 padB7;
+    s32 startSounds[4];
+    s32 endSounds[4];
+    u8 endSoundKinds[4];
+    s32 fDC;
+    f32 fE0;
+    s32 startPlace;
+    s32 endPlace;
+    u8 fEC;
+    u8 padED[0xF];
+    f32 pace;
+    f32 speed;
+    u8 started;
+    u8 active;
+    u8 f106;
+    u8 f107;
+    s32 f108;
+    f32 keys[8];
+    s32 keyPoints[8];
+    s32 heroStates[10];
+} Record;
+typedef struct { s32 f0, f4; f32 length; f32 lookLength; s32 f10; s16 f14; s16 frames; } Motion;
+typedef struct { u8 pad0[0x30]; f32 fov; } Lens;
+typedef struct { u8 pad0[0x1C]; Record *record; } Slot;
+typedef struct { u16 f0; u8 pad2[10]; } Bank;
+typedef struct { u8 f0[3]; u8 f3; u8 pad4[12]; } Flags;
+typedef struct { u8 pad0[0xB0]; f32 fB0; } Settings;
+
+extern Slot *D_L01_00222A90;
+extern View D_00230710[];
+extern Settings D_L01_0023FF40;
+extern Path *D_0026F740[];
+extern Flags D_003B6FA0;
+extern Hero *D_003660F8[];
+extern Object *D_00222E14;
+extern Place *D_00222EA0;
+extern s32 D_0024AFF0[];
+extern s32 *D_0021DE2C;
+extern f32 D_L01_00222B50[2];
+extern s32 D_00222B70;
+extern s32 D_00172048[];
+extern Bank D_001F1480[];
+extern s32 D_0021EE4C;
+extern s32 D_0021EE54;
+extern s32 D_0021EE58;
+
+extern s32 func_00453D20(s16 *);
+extern void func_00453E20(void *, s32, s32);
+extern f32 func_00454140(f32);
+extern f32 func_00454158(f32);
+extern void func_0045D908(void);
+extern s32 func_0045DFC8(s16, s16, s16, s32, f32, f32, f32, f32);
+extern void func_004481E8(void);
+extern s32 func_004985B0(s32);
+extern void func_00520F80(Hero *, vu0_q *, vu0_q *, s32, s32, s32, s32, s32);
+extern void func_00524978(Hero *);
+extern void func_00524BC0(Hero *);
+extern void func_L00_00591E00(s32);
+extern void func_L01_00525F48(Camera *, s32, f32);
+extern void func_L01_00526450(Camera *, s32);
+extern s32 func_L01_00526480(Camera *);
+extern void func_L01_005264B8(s32);
+extern void func_L01_0053AB18(s32, f32);
+
+static __inline__ f32 at_least(f32 a, f32 b) { return a < b ? b : a; }
+static __inline__ f32 at_most(f32 a, f32 b) { return a > b ? b : a; }
+
+/* The tangent of an angle. */
+static __inline__ f32 tangent(f32 angle) {
+    return func_00454158(angle) / func_00454140(angle);
+}
+
+/* The cross product of a and b. */
+static __inline__ vu0_q cross(vu0_q a, vu0_q b) {
+    return vu0_cross_xyz(b, a, b);
+}
+
+/* Puts a hero at a place, two units beside the one before. */
+static __inline__ void place_hero(Hero *hero, s32 place, s32 i) {
+    if (place != -1) {
+        Place *at = &D_00222EA0[place];
+        vu0_q side = at->pose.basis.rows[1];
+        vu0_q position = vu0_add_xyz(vu0_scale_xyz(vu0_scale_lit(side, 2.0f), vu0_float_x((f32)i)), at->pose.position);
+
+        func_00520F80(hero, &position, &at->angles, 0x71, 1, 1, 0, 1);
+    }
+}
+
+/* The bank and the index of a sound number. */
+#define SOUND_BANK(sound) ((u32)((sound) & 0xFFFF0000) >> 16)
+#define SOUND_INDEX(sound) ((s16)(sound))
+
+/* Stores v scaled to length 1. */
+static __inline__ void set_unit(vu0_q *out, vu0_q v) {
+    *out = v;
+    vu0_normalize(out);
+}
+
+/* v scaled to length 1. */
+static __inline__ vu0_q unit(vu0_q v) {
+    vu0_q r;
+
+    set_unit(&r, v);
+    return r;
+}
+
+/* The axes of a view along a direction. */
+static __inline__ void look_along(Basis *basis, vu0_q direction, vu0_q up) {
+    vu0_q forward = unit(direction);
+    vu0_q side = unit(cross(unit(up), forward));
+
+    basis->rows[0] = forward;
+    basis->rows[1] = side;
+    basis->rows[2] = cross(forward, side);
+}
+
+/* Runs the path flythrough camera: fades it in and out, puts the heroes at its places and moves it on. */
+void func_L01_00525200(Camera *camera) {
+    Motion *motion = (Motion *)(camera->state + 0x40);
+    Lens *lens = (Lens *)(camera->state + 0x58);
+    Record *record = D_L01_00222A90[camera->index].record;
+    s32 frames;
+
+    if (camera->player != 0) {
+        return;
+    }
+    func_L00_00591E00(0);
+    if (func_004985B0(0) != 3) {
+        D_0024AFF0[0] = 1;
+    }
+    frames = motion->frames;
+    if (motion->f14 != 1) {
+        func_00453D20(&motion->frames);
+    }
+    {
+        Hero *hero;
+        s32 i;
+
+        for (i = 0, hero = D_003660F8[0]; i < 10; hero = D_003660F8[++i]) {
+            if (hero) {
+                hero->f39C = 2;
+                hero->f3D0 = 2;
+            }
+        }
+    }
+    switch (motion->f14) {
+    case 1:
+        {
+            s32 i;
+
+            for (i = 0; i < *D_0021DE2C; i++) {
+                D_L01_00222B50[i] += 0.05f;
+            }
+        }
+        if (D_L01_00222B50[0] >= 1.0f) {
+            D_L01_00222B50[0] = at_most(D_L01_00222B50[0], 1.0f);
+            func_L01_00526450(camera, 2);
+            break;
+        }
+        return;
+    case 2:
+        if (func_L01_00526480(camera)) {
+            {
+                Hero *hero;
+                s32 i;
+
+                for (i = 0, hero = D_003660F8[0]; i < 10; hero = D_003660F8[++i]) {
+                    if (hero) {
+                        place_hero(hero, record->startPlace, i);
+                        if (record->fB6) {
+                            hero->class->setState(hero, 0x71, 1, 0, 1);
+                            func_00524978(hero);
+                        } else if (record->fB0) {
+                            record->heroStates[i] = hero->state;
+                            hero->class->setState(hero, 0x71, 1, 0, 1);
+                        }
+                    }
+                }
+            }
+        }
+        func_00453E20(D_00172048, 0x400, 0x18);
+        if (record->startSounds[0] != -1) {
+            func_0045D908();
+        }
+        {
+            s32 i;
+            s32 *sounds = record->startSounds;
+
+            for (i = 0; i < 4; i++) {
+                if (sounds[i] != -1) {
+                    if (D_001F1480[SOUND_BANK(sounds[i])].f0 == 0) {
+                        func_0045DFC8(SOUND_INDEX(sounds[i]), SOUND_BANK(sounds[i]), 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
+                    }
+                }
+            }
+        }
+        D_00222B70 = record->fB5;
+        if (record->f107 == 0) {
+            record->f107 = D_0021EE54 == 0 && D_0021EE58 == 1;
+            D_0021EE4C = 0;
+        }
+        {
+            s32 i;
+
+            for (i = 0; i < *D_0021DE2C; i++) {
+                D_L01_00222B50[i] -= 0.05f;
+            }
+        }
+        if (D_L01_00222B50[0] <= 0.0f) {
+            D_L01_00222B50[0] = at_least(D_L01_00222B50[0], 0.0f);
+            motion->f14 = 3;
+        }
+        break;
+    case 3:
+        if (frames == 0) {
+            break;
+        }
+        if (motion->frames == 0 || (record->fB3 && motion->frames < 0x11)) {
+            motion->f14 = 4;
+        }
+        {
+            Hero *hero;
+            s32 i;
+
+            for (i = 0, hero = D_003660F8[0]; i < 10; hero = D_003660F8[++i]) {
+                if (hero && !record->fEC && (hero->pad->pressed & 0x800)) {
+                    motion->f14 = 4;
+                }
+            }
+        }
+        break;
+    case 4:
+        {
+            s32 i;
+
+            for (i = 0; i < *D_0021DE2C; i++) {
+                D_L01_00222B50[i] += 0.05f;
+            }
+        }
+        if (D_L01_00222B50[0] >= 1.0f) {
+            D_L01_00222B50[0] = at_most(D_L01_00222B50[0], 1.0f);
+            motion->f14 = 5;
+        }
+        break;
+    case 5:
+        if (record->f106 == 0) {
+            {
+                s32 i;
+                s32 *sounds = record->endSounds;
+
+                for (i = 0; i < 4; i++) {
+                    if (sounds[i] != -1) {
+                        if (record->endSoundKinds[i] == 0
+                            || (D_0021EE54 == 0 && ((D_0021EE58 == 0 && record->endSoundKinds[i] == 1) || (D_0021EE58 == 1 && record->endSoundKinds[i] == 2)))) {
+                            u32 bank = sounds[i];
+
+                            bank = SOUND_BANK(bank);
+                            if (D_001F1480[bank].f0 == 0) {
+                                func_0045DFC8(SOUND_INDEX(sounds[i]), bank, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
+                            }
+                        }
+                    }
+                }
+            }
+            D_L01_0023FF40.fB0 = tangent(lens->fov * 0.5f);
+            func_004481E8();
+            record->f106 = 1;
+            camera->f7E = 4;
+            {
+                Hero *hero;
+                s32 i;
+
+                for (i = 0, hero = D_003660F8[0]; i < 10; hero = D_003660F8[++i]) {
+                    if (hero) {
+                        place_hero(hero, record->endPlace, i);
+                    }
+                }
+            }
+            if (record->fB0 || record->fB6) {
+                {
+                    Hero *hero;
+                    s32 i;
+
+                    for (i = 0, hero = D_003660F8[0]; i < 10; hero = D_003660F8[++i]) {
+                        if (hero) {
+                            func_00524BC0(hero);
+                            hero->class->setState(hero, 0, 1, 0, 1);
+                        }
+                    }
+                }
+            }
+            D_003B6FA0.f3 = 0;
+            if (record->fDC != -1) {
+                func_L01_005264B8(record->fDC);
+            } else {
+                if (record->f107) {
+                    D_0021EE4C = record->f107;
+                }
+                if (record->fB3 && record->fB4) {
+                    {
+                        s32 i;
+
+                        for (i = 0; i < *D_0021DE2C; i++) {
+                            func_L01_0053AB18(i, 12.0f);
+                        }
+                    }
+                }
+                D_00222B70 = 0;
+            }
+        }
+        break;
+    }
+    if (record->fB6 && (motion->f14 >= 2 && motion->f14 <= 4)) {
+        {
+            Hero *hero;
+            s32 i;
+
+            for (i = 0, hero = D_003660F8[0]; i < 10; hero = D_003660F8[++i]) {
+                if (hero) {
+                    hero->body->flags |= 1;
+                    if (hero->held) {
+                        hero->held->flags |= 1;
+                    }
+                }
+            }
+        }
+    }
+    switch (record->mode) {
+    case 0: {
+        vu0_q direction;
+        vu0_q from = *(vu0_q *)&D_0026F740[record->path]->points[0];
+
+        camera->pose.position = from;
+        if (record->target != -1) {
+            Object *target = &D_00222E14[record->target];
+
+            direction = vu0_sub_xyz(vu0_add_xyz(target->position, vu0_turn(record->offset, D_00230710[camera->player].pose.basis.rows)), from);
+        } else if (record->lookPath != -1) {
+            direction = vu0_sub_xyz(*(vu0_q *)&D_0026F740[record->lookPath]->points[0], from);
+        } else {
+            direction = vu0_sub_xyz(record->look, from);
+        }
+        look_along(&camera->pose.basis, direction, vu0_pack(vu0_pair_const(0, 0), vu0_pair_const(0x3F800000, 0)));
+        record->mode = record->split ? 1 : 2;
+        break;
+    }
+    case 1:
+        if (record->frames - motion->frames > record->splitStart) {
+            record->mode = 2;
+        }
+        break;
+    case 2:
+        if (!record->fB1) {
+            record->pace = record->speed;
+        } else {
+            record->pace = at_most(record->pace + record->fE0 * 0.00040000002f, record->speed);
+        }
+        func_L01_00525F48(camera, frames, record->pace);
+        if (record->split && record->frames - motion->frames > record->splitEnd) {
+            record->mode = 3;
+        }
+        break;
+    case 3:
+        if (!record->fB1) {
+            record->pace = 0.0f;
+        } else {
+            record->pace = at_least(record->pace - record->fE0 * 0.00040000002f, 0.0f);
+        }
+        func_L01_00525F48(camera, frames, record->pace);
+        break;
+    }
+    switch (record->f5F) {
+    case 0:
+        record->f5F = record->f50 ? 1 : 3;
+        break;
+    case 1:
+        if (record->frames - motion->frames > record->f54) {
+            record->f5F = 2;
+        }
+        break;
+    case 2:
+        if (record->frames - motion->frames > record->f58) {
+            record->f5F = 3;
+        }
+        break;
+    }
+    switch (record->f63) {
+    case 0:
+        record->f63 = record->f60 ? 1 : 5;
+        break;
+    case 1:
+        if (record->frames - motion->frames > record->f64) {
+            record->f63 = 2;
+        }
+        break;
+    case 2:
+        if (record->frames - motion->frames > record->f64 + record->f61) {
+            record->f63 = 3;
+        }
+        break;
+    case 3:
+        if (record->frames - motion->frames > record->f68 - record->f62) {
+            record->f63 = 4;
+        }
+        break;
+    case 4:
+        break;
+    }
+    switch (record->f91) {
+    case 0:
+        record->f91 = record->f90 ? 1 : 3;
+        break;
+    case 1:
+        if (record->frames - motion->frames > record->f98) {
+            record->f91 = 2;
+        }
+        break;
+    case 2:
+        break;
+    }
+}

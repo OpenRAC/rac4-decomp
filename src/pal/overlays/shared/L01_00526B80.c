@@ -1,0 +1,89 @@
+#include "common.h"
+
+typedef struct {
+    u8 pad0[0x20];
+    s32 round;
+    u8 pad24[8];
+    u8 off;
+} State;
+
+typedef struct {
+    u8 pad0[0x1C];
+    State *state;
+} Instance;
+
+typedef struct {
+    u8 pad0[0x84];
+    s16 index;
+    u8 pad86[0x9C - 0x86];
+    s32 frames;
+    s32 shown;
+} Camera;
+
+typedef struct {
+    u8 pad0[0x86];
+    s16 mode;
+} Hero;
+
+typedef struct {
+    u8 pad0[8];
+    u8 flags;
+    u8 pad9[3];
+} Progress;
+
+typedef struct {
+    Progress rounds[64];
+    u8 pad300[4];
+} LevelProgress;
+
+typedef struct {
+    s32 id;
+} Round;
+
+extern Instance *D_L01_00222A90;
+extern s32 D_0021F218;
+extern s32 D_0021DE98;
+extern LevelProgress D_001F8878[];
+extern u8 D_0021EC71;
+extern Round *func_L01_00588328(s32);
+
+static __inline__ s32 bit_of(s32 value, s32 bit) {
+    return (value >> bit) & 1;
+}
+
+/* Tells whether a fixed camera may start: it is on, belongs to the running round (or to no round while none runs), and the
+ * round's intro was not seen before. Starts its counters if so. */
+s32 func_L01_00526B80(Camera *camera, Hero *hero) {
+    Instance *instance = &D_L01_00222A90[camera->index];
+    State *state = instance->state;
+
+    if (state->off != 0) {
+        return 0;
+    }
+    if (state->round == -1) {
+        if (D_0021F218 != 0) {
+            return 0;
+        }
+    } else {
+        Round *round;
+        Progress *progress;
+
+        if (D_0021F218 == -1) {
+            return 0;
+        }
+        round = func_L01_00588328(D_0021F218);
+        progress = (Progress *)((u8 *)D_001F8878 + (D_0021F218 * 12 + (D_0021DE98 - 1) % 20 * 0x304));
+        if (bit_of(progress->flags, 2) && D_0021EC71 == 0) {
+            return 0;
+        }
+        if (state->round != round->id) {
+            return 0;
+        }
+    }
+    if (hero->mode == 0x13) {
+        return 0;
+    }
+    camera->frames = 0;
+    camera->shown = 0;
+    return 1;
+}

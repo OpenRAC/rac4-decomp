@@ -1,0 +1,42 @@
+#include "common.h"
+#include "asm_func.h"
+
+/* The time in 147456000 ticks a second, read with interrupts off: the 16-bit count of timer 0 below its overflows, with an
+ * overflow that no interrupt has counted yet added in.
+ * Hand-written: between the two calls stands the body of func_0012E320 instruction for instruction (lwu for the count,
+ * daddiu, $8 to $10 with $5 to $7 free), with the result in $16 and func_0012D420's result kept in $2 throughout. */
+ASM_FUNC(func_0012E370__pal,
+    "    addiu $29, $29, -0x20\n"
+    "    sd $16, 0x0($29)\n"
+    "    sd $31, 0x10($29)\n"
+    "    jal func_0012D420\n"
+    "    nop\n"
+    "    lui $3, 0x1000\n"
+    "    lui $4, %hi(D_00165DA8)\n"
+    "    ori $3, $3, 0x1000\n"
+    "    lwu $16, 0x0($3)\n"
+    "    lw $8, 0x10($3)\n"
+    "    ld $10, %lo(D_00165DA8)($4)\n"
+    "    andi $9, $8, 0x800\n"
+    "    beq $9, $0, .L0012E3B0\n"
+    "    addiu $9, $0, 0x2\n"
+    "    lwu $16, 0x0($3)\n"
+    "    daddiu $10, $10, 0x1\n"
+    ".L0012E3B0:\n"
+    "    andi $8, $8, 0x3\n"
+    "    dsll $10, $10, 16\n"
+    "    movz $9, $0, $8\n"
+    "    or $16, $16, $10\n"
+    "    dsllv $9, $9, $8\n"
+    "    dsllv $16, $16, $9\n"
+    "    beq $2, $0, .L0012E3DC\n"
+    "    daddu $2, $16, $0\n"
+    "    jal func_0012D470\n"
+    "    nop\n"
+    "    daddu $2, $16, $0\n"
+    ".L0012E3DC:\n"
+    "    ld $31, 0x10($29)\n"
+    "    ld $16, 0x0($29)\n"
+    "    jr $31\n"
+    "    addiu $29, $29, 0x20\n"
+);

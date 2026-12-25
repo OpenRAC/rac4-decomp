@@ -14,7 +14,7 @@ typedef struct {
     Vars_4C9A80 *fAC;
 } Moby_4C9A80;
 
-Moby_4C9A80 *D_002220D8 = 0;
+Moby_4C9A80 *D_L06_002220D8 = 0;
 
 extern void func_L00_006D7268(Moby_4C9A80 *);
 extern void func_00474368(void *object, s32 state, s32 animation);
@@ -24,7 +24,7 @@ void func_L06_004C9A80(Moby_4C9A80 *arg0) {
     s32 *p;
     s32 i;
 
-    D_002220D8 = arg0;
+    D_L06_002220D8 = arg0;
     v = *(Vars_4C9A80 **)((u8 *)arg0 + 0xAC);
     if (v->f8C != -1) {
         v->f8E = v->f8C * 50.0f;

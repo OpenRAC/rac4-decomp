@@ -1,0 +1,153 @@
+/* cflags: @divpad -mvu0-use-vf0-vf2 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad00[0x70];
+    s32 f70;
+    s16 f74;
+    s16 f76;
+    s32 f78;
+} Vars;
+
+typedef struct {
+    u8 pad00[0x20];
+    u8 state;
+    u8 pad21[0xAC - 0x21];
+    Vars *vars;
+} Moby;
+
+typedef struct {
+    u8 pad00[0xA0];
+    vu0_q position;
+} Player;
+
+typedef struct {
+    u8 pad00[0x20];
+    f32 f20;
+    u8 pad24[4];
+    s32 f28;
+    s32 f2C;
+    u8 pad30[0x10];
+    f32 f40;
+    u8 pad44[4];
+    s32 f48;
+} Shake;
+
+extern Shake D_0022CE80;
+extern s32 D_0021DE40;
+extern s32 D_0021DE98[2];
+extern s32 D_0022251C[2];
+extern Player *D_00362C38[];
+
+extern s32 func_L01_0058A000(void *);
+extern s32 func_L01_00589E70(void *);
+extern void func_L15_004A24B0(void *);
+extern void func_L15_004A2598(void *);
+extern void func_L15_004A25C0(vu0_q);
+extern void func_L15_004A2880(void);
+extern void func_L01_005DBFA0(s32, s32, s32);
+extern s32 func_00453CE8(s32 *);
+extern s32 func_004E2EF0(s32, s32, void *);
+extern f32 func_00472EB8(f32, f32);
+extern s32 func_00472E70(s32, s32);
+extern s32 func_0047C6F8(f32, vu0_q, f32 *);
+extern void func_00449A28(void *, void (*)(void *), void *);
+extern void func_00474368(void *, s32, s32);
+extern s32 func_0045E850(s32);
+
+static __inline__ vu0_q pack(vu0_q xy, vu0_q zw) {
+    return vu0_join(xy, zw);
+}
+
+/* A vector with its x, y and z set to a direction on the ground plane. */
+static __inline__ vu0_q flat_direction(vu0_q v, f32 length, f32 angle) {
+    f32 heading[2];
+    vu0_q lanes, flat;
+    s32 vf15;
+    f32 x, y;
+
+    lanes = vu0_call_c60(angle, vf15);
+    heading[0] = vec_x(lanes);
+    heading[1] = vec_x(__builtin_prot3w(lanes));
+    x = heading[0];
+    y = heading[1];
+    x *= length;
+    y *= length;
+    flat = vu0_join(vu0_quad_floats(y, x), vu0_pair_const_q(0, 0));
+    return vu0_set_xyz(v, flat);
+}
+
+static __inline__ vu0_q lift(f32 height) {
+    return vu0_from_quad(pack(vu0_xy_const(0, 0), vu0_z_float_q(height)));
+}
+
+/* Runs the countdown of a mission object: when it ends, meteors start to fall around every player; until then it ticks each
+ * second of the last part and each minute before that. target is read before it is set, as on the disc: only its w is left.
+ * (The do { } while (0) keeps the choice of a random spot apart from the test that follows it.) */
+void func_L15_004A2180(Moby *moby) {
+    if (func_L01_0058A000(moby) == 0) {
+        Vars *vars;
+
+        if (moby->state == 0) {
+            func_L15_004A24B0(moby);
+        }
+        vars = moby->vars;
+        if (moby->state == 1) {
+            if (func_00453CE8(&vars->f70)) {
+                func_004E2EF0(1, 0x130, moby);
+                if (D_0021DE98[0] == 15) {
+                    if (vars->f78 == 0) {
+                        func_L15_004A2880();
+                        D_0022CE80.f20 = 0.1f;
+                        D_0022CE80.f28 = 33;
+                        D_0022CE80.f40 = 0.1f;
+                        D_0022CE80.f48 = 33;
+                        D_0022CE80.f2C = 0;
+                        vars->f78 = 100;
+                    } else {
+                        if (D_0021DE40 % 40 == 0) {
+                            Player *player;
+                            s32 i;
+
+                            for (i = 0, player = D_00362C38[0]; i < 10; i++, player = D_00362C38[i]) {
+                                if (player != 0) {
+                                    vu0_q target;
+
+                                    do {
+                                        f32 length, angle, height;
+                                        vu0_q above;
+
+                                    again:
+                                        length = func_00472EB8(15.0f, 40.0f);
+                                        angle = func_00472E70(0, 360) * 0.017453292f;
+                                        target = flat_direction(target, length, angle);
+                                        height = func_00472EB8(0.0f, 5.0f);
+                                        above = player->position;
+                                        above = vu0_add_xyz(above, lift(height));
+                                        target = vu0_add_xyz(target, above);
+                                    } while (0);
+                                    if (func_0047C6F8(100.0f, target, 0) == -1) {
+                                        goto again;
+                                    }
+                                    func_L15_004A25C0(target);
+                                    D_0022CE80.f20 = 0.1f;
+                                    D_0022CE80.f28 = 33;
+                                    D_0022CE80.f2C = 0;
+                                }
+                            }
+                        }
+                        func_00449A28(D_0022251C, func_L15_004A2598, 0);
+                    }
+                }
+                func_00453CE8(&vars->f78);
+            } else if ((vars->f76 * 50 >= vars->f70 && vars->f70 % 50 == 0) || vars->f70 % 3000 == 0) {
+                func_004E2EF0(0, 0x130, moby);
+            }
+            if (func_L01_00589E70(moby)) {
+                func_00474368(moby, 2, -1);
+            }
+        }
+        func_L01_005DBFA0(0, func_0045E850(0x255D), vars->f70);
+    }
+}

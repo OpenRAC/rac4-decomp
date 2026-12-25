@@ -5,7 +5,7 @@
 extern s32 func_L00_00780C80(f32 arg0);
 extern f32 func_L00_0077FA18(s32 arg0);
 extern s32 func_0011D920(s8 *, s8 *, ...);
-extern s8 D_002219F8[];
+extern s8 D_L00_002219F8[];
 
 typedef struct Profile {
     u8 pad0[0x15F0];
@@ -25,5 +25,5 @@ void func_L00_0077FA58(s32 arg0, s8 *arg1)
     } else {
         frac = 0.0f;
     }
-    func_0011D920(arg1, D_002219F8, level, (s32)(frac * 100.0f));
+    func_0011D920(arg1, D_L00_002219F8, level, (s32)(frac * 100.0f));
 }

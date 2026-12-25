@@ -1,0 +1,76 @@
+/* cflags: -mvu0-use-vf0-vf5 -G16 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    f32 u, v;
+} TexCoord;
+
+/* The draw context: the vertex, color and UV slots of the current primitive. */
+typedef struct {
+    vu0_q *v;
+    s32 *c;
+    f32 *t;
+} Ctx;
+
+extern Ctx D_L00_00222350;
+extern vu0_q *D_00222A20;
+extern s32 D_0021DE98;
+extern s32 D_0021DE40;
+extern u8 D_004B1210[];
+extern void func_0044D960(void *, s32, s32, s32);
+extern void func_0044DBE0(void *context, s32 texture);
+extern void func_0044E158(void *context, s32 flags);
+
+static __inline__ void set_colors(s32 color) {
+    D_L00_00222350.c[0] = color;
+    D_L00_00222350.c[1] = color;
+    D_L00_00222350.c[2] = color;
+    D_L00_00222350.c[3] = color;
+}
+
+/* Draws the quad with a UV pattern that is moved by (u, v). */
+static __inline__ void draw_pattern(s32 pattern, f32 u, f32 v) {
+    TexCoord *src = (TexCoord *)(D_004B1210 + pattern * 0x20);
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        D_L00_00222350.t[i * 2] = src->u + u;
+        D_L00_00222350.t[i * 2 + 1] = src->v + v;
+        src++;
+    }
+    func_0044E158(&D_L00_00222350, 1);
+}
+
+/* Draws a beam: a quad in the object's own plane with two UV patterns that scroll against each other. */
+void func_L13_004599A8(u8 *self) {
+    vu0_q *source = D_00222A20 + **(s32 **)(self + 0xAC) * 8;
+    vu0_q m[4];
+    vu0_q edge, side, up;
+    s32 period;
+    f32 scroll;
+
+    m[0] = source[0];
+    m[1] = source[1];
+    m[2] = source[2];
+    vu0_store_axis(&m[3]);
+    func_0044D960(&D_L00_00222350, 1, 1, 1);
+    func_0044DBE0(&D_L00_00222350, 13);
+    if (D_0021DE98 == 13 || D_0021DE98 == 33 || D_0021DE98 == 53 || D_0021DE98 == 73) {
+        set_colors(0xB0151515);
+    } else {
+        set_colors(0x90151515);
+    }
+    up = m[2];
+    side = m[1];
+    edge = vu0_add_xyz(source[3], up);
+    D_L00_00222350.v[0] = vu0_add_xyz(vu0_copy(edge), side);
+    D_L00_00222350.v[1] = vu0_sub_xyz(edge, side);
+    edge = vu0_sub_xyz(source[3], up);
+    D_L00_00222350.v[2] = vu0_add_xyz(vu0_copy(edge), side);
+    D_L00_00222350.v[3] = vu0_sub_xyz(edge, side);
+    period = 150;
+    scroll = (f32)(D_0021DE40 % period) / period;
+    draw_pattern(3, scroll, 0.0f);
+    draw_pattern(4, -scroll, 0.0f);
+}

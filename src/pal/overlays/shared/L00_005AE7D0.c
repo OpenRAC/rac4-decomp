@@ -7,7 +7,7 @@ typedef struct {
 
 s32 D_0021E538 = 0;
 s32 D_0021E53C = 0;
-extern Pair D_0021E540[];
+extern Pair D_L00_0021E540[];
 extern s32 D_00222350__pal;
 extern s32 *D_00222354__pal;
 extern void *D_00222358__pal;
@@ -53,7 +53,7 @@ void func_L00_005AE7D0(u8 *p)
     D_00222354__pal[1] = color;
     D_00222354__pal[2] = color;
     D_00222354__pal[3] = color;
-    uv = D_0021E540[0];
+    uv = D_L00_0021E540[0];
     t = *(f32 *)(p + 0x38);
     w = h = p[0x30];
     if (t != 0.0f) {

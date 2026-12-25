@@ -1,0 +1,66 @@
+#include "common.h"
+
+s32 D_L15_002221F0 = 0;
+
+extern s32 func_001633D8(void);
+extern void *func_L15_004D8E70(void);
+
+typedef struct {
+    f32 f0;
+    f32 f4;
+    f32 f8;
+    f32 fC;
+    s32 f10;
+    s32 f14;
+    f32 f18;
+    f32 f1C;
+    f32 f20;
+    s32 color0;
+    s32 color1;
+    s32 kind;
+    f32 f30;
+    f32 f34;
+    f32 f38;
+    s32 f3C;
+} Particle;
+
+static inline f32 randf(void) {
+    return (f32)(func_001633D8() % 0x8000) * (1.0f / 0x8000);
+}
+
+/* Spawns a trail particle for an object with random speed, angle, size and colours. */
+void func_L15_004E0840(u8 *arg0, s32 arg1) {
+    Particle *p = func_L15_004D8E70();
+    u8 *sub;
+    s32 shade;
+
+    if (D_L15_002221F0 == 0 && p != NULL) {
+        sub = *(u8 **)(arg0 + 0xAC);
+        shade = func_001633D8() % 255;
+        p->f0 = randf();
+        p->f4 = randf() * 6.2831855f;
+        p->f8 = randf() * 0.06283186f + 0.0017453294f;
+        p->fC = randf() * 0.00006981317f + 0.0000069813173f;
+        p->f10 = 0;
+        p->f14 = 0;
+        if (arg0[0x69] == 1) {
+            p->f18 = randf() * 0.0125f * *(f32 *)(sub + 0x1B4) + 0.001f;
+        } else {
+            p->f18 = 2.0f * (randf() * 0.0125f * *(f32 *)(sub + 0x1B4)) + 0.001f;
+        }
+        p->f1C = randf();
+        p->f20 = 0.01f;
+        if (arg0[0x69] == 3) {
+            p->color0 = 0xFF001F;
+            p->color1 = (shade << 8) | (shade | -65409LL);
+        } else {
+            p->color0 = 0xFF0000;
+            p->color1 = (shade << 8) | (shade | -65536LL);
+        }
+        p->kind = arg1;
+        p->f34 = 2.0f * randf() * 3.1415927f;
+        p->f30 = randf() * 0.03141593f + 0.00034906587f;
+        p->f38 = *(f32 *)(sub + 0x1B4);
+        p->f3C = 0;
+    }
+}

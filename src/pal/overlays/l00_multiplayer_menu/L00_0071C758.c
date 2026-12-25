@@ -1,0 +1,124 @@
+#include "common.h"
+#include "pal/global_0021DE54.h"
+#include "pal/global_002234A4.h"
+#include "pal/multiplayer_menu.h"
+
+typedef struct Page Page;
+typedef struct {
+    u8 pad00[0x18];
+    s32 (*input)(Page *, s32);
+    u8 pad1C[0x15C - 0x1C];
+    void (*fallback)(Page *, s32);
+} PageMethods;
+struct Page {
+    u8 pad00[0xC];
+    Page *next;
+    u8 pad10[0x48];
+    PageMethods *methods;
+    u8 pad5C[0x4C];
+    u8 modal, alternate;
+};
+struct Context {
+    u8 pad00[0x108];
+    Page *page;
+    u8 pad10C[4];
+    s32 timer;
+    u8 blocked;
+    u8 pad115[3];
+    s32 pending;
+};
+typedef struct {
+    u8 pad00[0x14];
+    s32 message;
+} Session;
+
+struct Context *D_00220DD4 = NULL;
+extern s32 D_001721E0[];
+extern u8 D_L00_00220DE0;
+extern s32 func_L00_0071C5B0(struct Context *, struct Flags *);
+extern s32 func_0015C818(void);
+extern void func_L00_0071A200(char *);
+extern s32 func_L00_00709E20(s32);
+extern void func_L00_00713F78(void);
+extern void func_L00_0071D280(struct Context *);
+extern s32 func_00505AD8(s32);
+extern s32 func_0015B558(void);
+extern void func_0015B548(s32);
+extern s32 func_01E9A858(void *, s32, s32);
+extern const char *func_0045E850(s32);
+extern s32 func_L00_00719A28(void *, s32, s32, s32, s32, s32, f32, s32);
+extern void func_L00_0070CDA8(void);
+
+static inline Page *modalPage(struct Context *ctx)
+{
+    Page *p = ctx->page;
+    Page *modal = NULL;
+    if (p) {
+        if (p->modal != 1) p = NULL;
+        modal = p;
+    }
+    return modal;
+}
+
+/* Runs the menu for a frame: hands the input to the open page, updates the pages behind it and reports a lost
+ * connection after 120 frames. */
+void func_L00_0071C758(struct Context *ctx)
+{
+    s32 action = func_L00_0071C5B0(ctx, D_0021DE54);
+    s32 used = 0;
+    Page *p;
+    s32 message;
+
+    if (!modalPage(ctx)) {
+        if (func_0015C818()) func_L00_0071A200((char *)ctx);
+        used = func_L00_00709E20(action);
+        func_L00_00713F78();
+        func_L00_0071D280(ctx);
+    } else {
+        func_L00_00709E20(0);
+        func_L00_00713F78();
+    }
+    if (ctx->page) {
+        if (!used) {
+            if (ctx->page->alternate == 1) func_00505AD8(4);
+            if (!ctx->page->methods->input(ctx->page, action))
+                ctx->page->methods->fallback(ctx->page, action);
+            if (ctx->page->alternate == 1) func_00505AD8(0);
+        }
+        for (p = ctx->page->next; p; p = p->next) {
+            if (p->alternate == 1) func_00505AD8(4);
+            p->methods->input(p, 0);
+            if (p->alternate == 1) func_00505AD8(0);
+        }
+    }
+    if (!D_00220DD4) return;
+    message = ((Session *)D_002234A4)->message;
+    ((Session *)D_002234A4)->message = 0;
+    if (!message && !D_001721E0[0x2C4 / 4] && !func_0015B558()) {
+        ctx->timer = 0;
+    } else if (!ctx->blocked) {
+        if (D_001721E0[0x2C4 / 4] == 2 || message == 8 || message == 2) {
+            if (++ctx->timer > 120 && !modalPage(ctx)) {
+                u8 reply[64];
+                char text[64];
+                s32 result;
+                ctx->timer = 0;
+                func_01E9A858(reply, (s32)text, 64);
+                D_L00_00220DE0 = 1;
+                result = func_L00_00719A28(ctx, (s32)func_0045E850(0x2ED6), (s32)func_0045E850(0x1189), 0x20, 0, 0, 0.6f, 0);
+                D_L00_00220DE0 = 0;
+                if (result == 0x20) {
+                    func_L00_0070CDA8();
+                    ctx->pending = 14;
+                    return;
+                }
+                D_001721E0[0x2C4 / 4] = 0;
+                func_0015B548(0);
+                ctx->timer = 0;
+            }
+        } else if (message == 0 || message == 0x48 || message == 0x38) {
+            used = 0; /* no further use, but the codes are compared */
+        }
+    }
+    func_L00_0071D280(ctx);
+}

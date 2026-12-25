@@ -1,0 +1,132 @@
+/* cflags: -mvu0-use-vf0-vf2 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q position;
+    u8 pad20[0x67 - 0x20];
+    u8 f67;
+    u8 pad68[2];
+    u16 age;
+    u8 pad6C[0xAC - 0x6C];
+    struct Vars *vars;
+} Moby;
+
+typedef struct Vars {
+    s32 sound;
+    s32 damage;
+} Vars;
+
+typedef struct {
+    u8 pad0[2];
+    u8 texture;
+    u8 style;
+    u8 pad4[5];
+    u8 layer;
+    u16 count;
+    u8 padC[0x20 - 0xC];
+    u8 pad20[4];
+    s32 kind;
+    u8 pad28[2];
+    u8 alpha;
+    u8 fade;
+    u8 pad2C[4];
+    vu0_q spin;
+} Particle;
+
+typedef struct {
+    u8 pad0[0x10];
+    u8 f10;
+    u8 pad11[0x1C - 0x11];
+    Moby *owner;
+} Sound;
+
+extern s32 func_004E28D8(Moby *, s16);
+extern s32 func_004E2F98(s32, s32, Moby *, s32);
+extern f32 func_004748C0(vu0_q, s32, s32, f32, f32);
+extern f32 func_00476080(f32 *, f32, f32);
+extern void func_00474BB0(Moby *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
+extern f32 func_00454208(f32, f32);
+extern f32 func_00472F10(f32, f32);
+extern f32 func_00472EB8(f32, f32);
+extern f32 func_00454328(f32, f32);
+extern vu0_q func_004FF8C0(void *, f32, f32, f32);
+extern Particle *func_00492E68(vu0_q *, f32, f32, f32, f32, s32, vu0_q *, s32, s32);
+extern s32 func_00472E70(s32, s32);
+extern Sound *func_004546C8(s16);
+extern void func_004E2A48(s32);
+extern void func_0046C6B0(Moby *);
+extern vu0_q D_002302C0;
+extern s32 D_00223AD0;
+extern u8 *D_00298A58[];
+
+/* Burns a moby: keeps its sound, settles it on the ground, hurts what it touches and puffs smoke until it dies.
+   The first lane of point is written before the vector is set, as on the disc: its w is what the stack held. */
+void func_L01_004E64F0(Moby *moby) {
+    Vars *vars;
+    f32 height;
+    vu0_q point, velocity;
+    vu0_q here, camera;
+    Particle *particle;
+    f32 heading, speed, tilt, yaw;
+    f32 radius;
+    f32 rnd;
+    f32 first;
+    s32 sign, i;
+
+    moby->age++;
+    vars = moby->vars;
+    if (moby->f67 && !func_004E28D8(moby, vars->sound))
+        vars->sound = func_004E2F98(39, 4, moby, 0x20BE);
+    sign = 1;
+    radius = 0.75f;
+    {
+        f32 ground = func_004748C0(moby->position, 0, 0, 0.5f, 32.0f);
+        height = vu0_lane_z(moby->position);
+        func_00476080(&height, ground, 5.0f * (1.2f / 60.0f));
+    }
+    moby->position = vu0_set_z(moby->position, vu0_load_x(height));
+    func_00474BB0(moby, moby->position, 1, 0, radius, (f32)vars->damage, 1.0f, 1, 0);
+    here = moby->position;
+    camera = D_002302C0;
+    heading = func_00454208(vec_x(camera) - vec_x(here), vec_y(camera) - vec_y(here));
+    for (i = 0; i < 1; i++) {
+        sign = -sign;
+        first = vec_x(here) + func_00472F10(0.0f, 0.2625f);
+        point = vu0_set_x(point, vu0_float_x(first));
+        rnd = vec_y(here) + func_00472F10(0.0f, 0.2625f);
+        point = vu0_set_y(point, vu0_float_x(rnd));
+        rnd = vec_z(here) + func_00472F10(0.0f, 0.2625f);
+        point = vu0_set_z(point, vu0_float_x(rnd));
+        speed = func_00472EB8(radius * 1.5f * (1.2f / 60.0f), radius * 15.0f * (1.2f / 60.0f));
+        tilt = func_00472F10(0.0f, 1.3962634f);
+        yaw = func_00454328(heading, func_00472F10(0.0f, 1.5707964f));
+        velocity = func_004FF8C0(&D_00223AD0, speed, yaw, tilt);
+        particle = func_00492E68(&point, 0.0f, 1.0f, 1.01f, radius * 2.5f * 210000.0f, sign, &velocity,
+                                 0x70804020, 0);
+        if (particle) {
+            u8 *data;
+            f32 size;
+
+            data = (u8 *)particle + 0x20;
+            particle->style = 0x48;
+            particle->count = 8;
+            particle->layer = 100;
+            size = (func_00472E70(1, 10) * 5 + 2) / 6;
+            particle->spin = vu0_set_w(particle->spin, vu0_w_float(size));
+            *(s32 *)(data + 4) = 3;
+            data[0xA] = 0x7F;
+            data[0xB] = ((u8 *)particle)[0xA];
+            particle->texture = D_00298A58[92][0];
+        }
+    }
+    if (moby->age >= 0x12D) {
+        Sound *sound = func_004546C8(vars->sound);
+        if (sound && moby == sound->owner && sound->f10) {
+            func_004E2A48(vars->sound);
+            vars->sound = -1;
+        }
+        func_0046C6B0(moby);
+    }
+}

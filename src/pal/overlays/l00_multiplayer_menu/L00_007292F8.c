@@ -1,7 +1,7 @@
 /* cflags: -O2 -G8 -Wuninitialized */
 #include "common.h"
 extern void *D_002234A4;
-extern char D_00220F68[], D_00220F70[], D_00220F78[];
+extern char D_00220F68[], D_00220F70[], D_L00_00220F78[];
 extern int func_00453CE8(void *);
 extern int func_L00_0076CA60(void *, int);
 extern void *func_0011AFC8(void *, const void *, unsigned int);
@@ -55,7 +55,7 @@ void func_L00_007292F8(void *self) {
         }
         first = func_L00_007292C0(profile, 4);
         second = func_L00_007292C0(profile, 10);
-        func_0011D920(text, D_00220F78, first, second);
+        func_0011D920(text, D_L00_00220F78, first, second);
         widget6 = FIELD(self, void *, 0xC8);
         SETTEXT(widget6, text);
     }

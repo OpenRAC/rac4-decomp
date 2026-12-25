@@ -491,7 +491,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004C01D0`](pal/game/func_004C01D0.c) | pal/game | 328 | SIZE ours 316 / disc 328; bindings/semantics unapproved |
 | [`func_004C7AE8`](pal/game/func_004C7AE8.c) | pal/game | 272 | SIZE 264/272; symbolic table and loaded entry pointers, all16 program bindings checked; allocation and branch layout unresolved |
 | [`func_004CB780`](pal/game/func_004CB780.c) | pal/game | 92 | BYTES 7/92 (4 words differ). Review register allocation. |
-| [`func_004F2EA0`](pal/game/func_004F2EA0.c) | pal/game | 100 | 19/25 (76.00%) relocation-masked positional words; 100/100 candidate/target bytes. The draft reloads the global while the target polls a cached pointer; polling semantics remain unresolved. |
 | [`func_004F9260`](pal/game/func_004F9260.c) | pal/game | 68 | 2/17 (11.76%) relocation-masked positional words; 72/68 candidate/target bytes. One extra word is emitted; existing global owner is referenced by extern. |
 | [`func_00503850`](pal/game/func_00503850.c) | pal/game | 104 | 24/26 (92.31%) relocation-masked positional words; 104/104 candidate/target bytes. Two scheduling/register words differ; mapped callee signatures are used. |
 | [`func_0054C408`](pal/game/func_0054C408.c) | pal/game | 168 | One-input callee contract retained; frame, branch/result and delay scheduling differ. |
@@ -556,7 +555,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004C9988`](pal/game/func_004C9988.c) | pal/game | 272 | BYTES 50/272 (19 words differ). The list, count and last-index register allocations remain different through +0x94. A list address materialization remains positionally different with the temporary map. The populated row storage needs 64 entries of 0x24 bytes within the containing menu. The list flag at +0x94 belongs to that same enclosing object. The C owners of the existing list operations expose private views that would need a common declaration before integration in the build. Frontend list storage rows are absent from the stock map. The temporary data audit restores one positional reference in frontbin and each overlay. Frontbin func_004E6F70 remains a stock callee mismatch. The PAL pair catalogue identifies the target as 004E6870 at that call, and the level catalogue establishes the 14 overlay targets. The ordered direct call evidence agrees for all 16 copies. It does not imply a source signature approval for the still-unmatched PAL row builder. Stock main positional references: 9/10; unresolved: 0. |
 | [`func_004CBF90`](pal/game/func_004CBF90.c) | pal/game | 88 | BYTES 1/88, sources of the add are reversed |
 | [`func_004CDD68`](pal/game/func_004CDD68.c) | pal/game | 264 | BYTES 32/264. Seventeen words differ. The array initializer keeps the base in a different register and reorders its first stores and the small-data flag. |
-| [`func_004D8AD8`](pal/game/func_004D8AD8.c) | pal/game | 384 | SIZE ours 404 / disc 384. The selected text buffer D_00221BF8__pal remains an unsized external holding the prior PAL draft's identity. Both its C storage owner and its writable extent are unresolved. The separate overlay word D_00221BF8 and the former eight-byte placeholder provide no evidence for the extent of this resident buffer. The C providers expose incompatible declarations of D_0031FF90 and D_31FF90. Their PAL address correlation is recorded separately from C typing. The views and the formatter's output bounds require reconciliation before a build integration. The reconstructed body assumes a valid current slot, initialized table with an in-range selected index, and enough writable text storage for both formatter calls. The candidate adds no substitute storage or bounds guesses. PAL 00498618 is the locale-aware formatter and differs from US 004979A8. It stays a direct PAL import. PAL 004D8DF8 is the native counterpart of the retained func_004D7EE0 near. The stock relocation audit lacks that mapped C alias even where its call position agrees. The independent catalogue evidence verifies the actual destinations of both providers across the 16 programs. Temporary data bindings improve frontbin and level positional references from 3/23 to 5/23. Eighteen positional mismatches remain in every program. The later calls are shifted by address materialization and scheduling changes, with their targets independently verified. The audit records physical buffer addresses and ordered call targets. These facts leave the C provider contracts and buffer allocation open. Stock main positional references: 5/23; unresolved: 0. |
 | [`func_004F79E0`](pal/game/func_004F79E0.c) | pal/game | 380 | BYTES 8/380 (8 words differ). Four saved-register stack slots and their restores differ. Command shifts and the count increment use defined unsigned wrap; the tail calls the shared C owner. All 32 references across 16 PAL placements are verified. |
 | [`func_004FA700`](pal/game/func_004FA700.c) | pal/game | 228 | BYTES 4/228 (4 words differ) Differing instruction offsets include 0x8, 0x3C, 0x88, 0xA0. |
 | [`func_005120D8`](pal/game/func_005120D8.c) | pal/game | 72 | BYTES 13/72 (6 words differ) Differing instruction offsets include 0x8, 0xC, 0x10, 0x14 and later offsets. |
@@ -605,7 +603,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_005C26B8`](pal/l00_multiplayer_menu/func_L00_005C26B8.c) | pal/l00_multiplayer_menu | 168 | BYTES 13/168 (7 words differ). The mapping result uses a different register and the low-byte store is scheduled differently. Both call relocations match. |
 | [`func_L00_0070CB28`](pal/l00_multiplayer_menu/func_L00_0070CB28.c) | pal/l00_multiplayer_menu | 376 | SIZE ours 380 / disc 376 |
 | [`func_L00_0070CF40`](pal/l00_multiplayer_menu/func_L00_0070CF40.c) | pal/l00_multiplayer_menu | 308 | BYTES 178/308 (63 words differ). The pool base is hoisted across registration and the row and free-list loops are scheduled differently. |
-| [`func_L00_0070D8B0`](pal/l00_multiplayer_menu/func_L00_0070D8B0.c) | pal/l00_multiplayer_menu | 336 | BYTES 4/336 (1 word differs). One instruction differs at +0xE0. The emitted register move and the retail stack-relative add pass the same message pointer. All 11 relocations match. |
 | [`func_L00_0070E838`](pal/l00_multiplayer_menu/func_L00_0070E838.c) | pal/l00_multiplayer_menu | 272 | SIZE ours 268 / disc 272. Inlining the pending check loses its byte mask and changes predicate temporaries. The visible-panel guard and the dialog argument order match. |
 | [`func_L00_0070E948`](pal/l00_multiplayer_menu/func_L00_0070E948.c) | pal/l00_multiplayer_menu | 280 | BYTES 3/280 (3 words differ). The three GP stores at +0xCC to +0xD4 are reordered. The decoded opcodes, registers and destination addresses of the three stores agree when compared by destination. |
 | [`func_L00_0070EF18`](pal/l00_multiplayer_menu/func_L00_0070EF18.c) | pal/l00_multiplayer_menu | 444 | SIZE ours 452 / disc 444. Clears the complete request before submitting it. The initialization changes the code size and displaces the relocation checks. |
@@ -672,13 +669,11 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L06_00401AE8`](pal/l06_temple_of_shaar/func_L06_00401AE8.c) | pal/l06_temple_of_shaar | 84 | SIZE 80/84. Fast math produces the retail clamp but replaces the divide with reciprocal multiplication. |
 | [`func_L07_003C9E08`](pal/l07_valix_lighthouse/func_L07_003C9E08.c) | pal/l07_valix_lighthouse | 312 | BYTES 141/312 (47 words). The float constant is hoisted, two pvar stores are exchanged, and the mode dispatch uses a different schedule. |
 | [`func_L08_004B9D48`](pal/l08_mining_facility/func_L08_004B9D48.c) | pal/l08_mining_facility | 264 | SIZE 228/264. The loop omits the retail branch-likely structure and the two nops before division. |
-| [`func_L08_004D2240`](pal/l08_mining_facility/func_L08_004D2240.c) | pal/l08_mining_facility | 436 | SIZE 448/436. Scalar velocity stores replace the retail GPR packing and quadword store. Some saved floating-point registers are exchanged. |
 | [`func_L13_004DE878`](pal/l13_maraxus_prison/func_L13_004DE878.c) | pal/l13_maraxus_prison | 168 | BYTES 10/168 (5 words differ). Review instruction order. |
 | [`func_L15_004A24B0`](pal/l15_control_level/func_L15_004A24B0.c) | pal/l15_control_level | 116 | BYTES 3/116. Three words differ because the private-state pointer lands in a0 rather than a1. |
 | [`func_L15_004DF238`](pal/l15_control_level/func_L15_004DF238.c) | pal/l15_control_level | 196 | SIZE 192/196. The compiler reuses the recently stored pointer instead of reloading it from state and moves the fallback store. |
 | [`func_L15_004E4E18`](pal/l15_control_level/func_L15_004E4E18.c) | pal/l15_control_level | 372 | SIZE 340/372. The direction constant is hoisted into a saved register used for the position table in retail. The slot-clear branches also differ. |
 | [`func_L15_004E4F90`](pal/l15_control_level/func_L15_004E4F90.c) | pal/l15_control_level | 364 | SIZE 400/364. The compiler hoists the direction vector and duplicates the condition, expanding the stack frame. |
-| [`func_L41_0040F6E8`](pal/l41_battledome_tower/func_L41_0040F6E8.c) | pal/l41_battledome_tower | 420 | SIZE 384/420. The frame lacks three saved registers, and the effect update schedules differently. |
 | [`func_L41_0040FA78`](pal/l41_battledome_tower/func_L41_0040FA78.c) | pal/l41_battledome_tower | 460 | SIZE 440/460. Two saved registers are exchanged and the constant 4.0 is loaded after the small-data address. [December 8 follow-up](pal/l41_battledome_tower/func_L41_0040FA78.md). |
 | [`func_L41_00412740`](pal/l41_battledome_tower/func_L41_00412740.c) | pal/l41_battledome_tower | 336 | SIZE 332/336. The shared result path reduces the aligned diagnostic from 50 to 46 words. The five call targets and two data references agree. |
 | [`func_L41_004449E0`](pal/l41_battledome_tower/func_L41_004449E0.c) | pal/l41_battledome_tower | 388 | SIZE 340/388. The clear-bit scan and bounded retry loop are shorter than the branch-likely retail loops. |
@@ -723,7 +718,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_0075AC70`](pal/l00_multiplayer_menu/func_L00_0075AC70.c) | pal/l00_multiplayer_menu | 60 | BYTES 4/60 (1 word differs). The final sign test uses SRL where retail uses signed SLTI after NOR. |
 | [`func_L00_00774210`](pal/l00_multiplayer_menu/func_L00_00774210.c) | pal/l00_multiplayer_menu | 128 | SIZE 124/128. The compiler shares the +0x14 field load across status-code branches. |
 | [`func_L00_00783430`](pal/l00_multiplayer_menu/func_L00_00783430.c) | pal/l00_multiplayer_menu | 140 | BYTES 24/140 (12 words differ). Retail uses two address forms for the length store and reloads the length for the copy. The compiled relocation offsets shift. |
-| [`func_L01_00530C70`](pal/l01_dreadzone_station/func_L01_00530C70.c) | pal/l01_dreadzone_station | 76 | BYTES 25/76 (16 words differ). The comparison registers and load order differ. The middle record pointer uses its PAL data symbol. |
 | [`func_L06_004212A0`](pal/l06_temple_of_shaar/func_L06_004212A0.c) | pal/l06_temple_of_shaar | 248 | SIZE 256/248. Initializing the vector avoids an indeterminate W input to the point helper and changes code generation. |
 | [`func_L01_004DDB60`](pal/shared/func_L01_004DDB60.c) | pal/shared | 116 | BYTES 3/116 (3 words differ) in all 13 copies. The pointer sum swaps inputs and the record byte uses another register. |
 | [`func_L01_005AF720`](pal/shared/func_L01_005AF720.c) | pal/shared | 104 | SIZE 96/104. Packed field extraction spills to SQ/LWC1 in place of retail's PROT3W/MTC1. |
@@ -744,7 +738,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_004F0670`](pal/game/func_004F0670.c) | pal/game | 152 | BYTES 17/152 (8 words differ). The hardware-register addressing differs. |
 | [`func_004F2078`](pal/game/func_004F2078.c) | pal/game | 488 | SIZE ours 472 / disc 488. The hardware-register addressing differs. |
 | [`func_L41_003E0E80`](pal/l41_battledome_tower/func_L41_003E0E80.c) | pal/l41_battledome_tower | 116 | 116-byte aggregate exact, but overlaps the separately matched 100-byte entry at PAL 003E0E90; resume when dual-entry overlap can be represented without double count. |
-| [`func_0011BDE0`](pal/core/func_0011BDE0.c) | pal/core | 424 | Log callee0x0011B7C8 is native-only, not MATCH. Full64 operands repaired, but generated24B constant pool, real relocations, frame/packing/scheduling remain. |
 | [`func_0011C798`](pal/core/func_0011C798.c) | pal/core | 168 | Best ordinary graphs have full168B/control/delay/read/store structure but fixed logical-role/plus-constant register choices: statusa3/accessv1 versus native statust1/accessa3, extra t0 matches; plusconstant a0 versus nativev1. |
 | [`func_0014D738`](pal/core/func_0014D738.c) | pal/core | 304 | Native entry DADDUa3,a1/state lifetime copy absent; candidate usesa1 directly and a3 forbin vsnativet0. Entry/mask/constant/address instruction scheduling differs, though consumed addresses nowuseSLL2. |
 | [`func_0014F278`](pal/core/func_0014F278.c) | pal/core | 252 | BYTES 24/252 (7 words differ). Review instruction order. |
@@ -783,10 +776,8 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L01_004562E8`](pal/l01_dreadzone_station/func_L01_004562E8.c) | pal/l01_dreadzone_station | 296 | Native has two complete MULT/store/reload/config-store kernels and separate mode-owned return regions. The two tested normal control families retain one common kernel and fold config field addends into selected bases. |
 | [`func_L01_00457690`](pal/round20-alternatives/l01_dreadzone_station/func_L01_00457690.c) | pal/l01_dreadzone_station | 156 | Native two value copies and first-LH delay NOP are absent; direct actual register roles and subsequent layout differ. All source-cell bindings retain their dated ownership qualifications. Historical alternative; current upstream draft preserved. |
 | [`func_L01_0045F878`](pal/l01_dreadzone_station/func_L01_0045F878.c) | pal/l01_dreadzone_station | 256 | Actual288B/native256B: extra signed LB before each required LBU (three extra byte reads), branch-owned store layout and repeated constant materialization remain. |
-| [`func_L01_004DAD90`](pal/shared/func_L01_004DAD90.c) | pal/shared | 340 | BYTES 15/340 (11 words differ). Review register allocation. |
 | [`func_L01_004DDB60`](pal/round20-alternatives/shared/func_L01_004DDB60.c) | pal/shared | 116 | Tested ordinary graphs retain required accessed-memory effects but complete output still differs in CFG/delay slots/return blocks/equality lowering. Historical alternative; current upstream draft preserved. |
 | [`func_L01_0056E308`](pal/round20-alternatives/shared/func_L01_0056E308.c) | pal/shared | 84 | A legitimate ordinary source result/control graph producing native conditional ADDIU1 branch rather than the observed SLTU result normalization. Historical alternative; current upstream draft preserved. |
-| [`func_L01_00576530`](pal/shared/func_L01_00576530.c) | pal/shared | 544 | BYTES 74/544 (30 words differ). Review the remaining code generation differences. |
 | [`func_L01_005B4F98`](pal/shared/func_L01_005B4F98.c) | pal/shared | 184 | BYTES 26/184 (20 words differ). Review the remaining code generation differences. |
 | [`func_L02_004DE168`](pal/shared/func_L02_004DE168.c) | pal/shared | 208 | Native initial stride a1 / highpart v0 copied t0; h01 initial realarray LUI+ADDIU consumes v0 directly, stride a0, capturedentry a0 versusnativea1. Native later reuses highpart t0-3100 and store displacements2D8/2C8. |
 | [`func_L41_00412740`](pal/round20-alternatives/l41_battledome_tower/func_L41_00412740.c) | pal/l41_battledome_tower | 336 | Native copies normalized equality from v0 to v1 before ANDI; best compiler writes SLTIU directly to v1 and omits this copy. No additional required semantic computation is known. Historical alternative; current upstream draft preserved. |
@@ -809,7 +800,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_0074B380`](pal/l00_multiplayer_menu/func_L00_0074B380.c) | pal/l00_multiplayer_menu | 2164 | BYTES 24/2164 (20 words differ). Every instruction and the stack layout match; only the saved registers for the pointers of items 17..21 differ (retail s4,fp,s7,s6,s5; ours fp,s7,s6,s5,s4), an allocator priority tie. |
 | [`func_L00_00750A98`](pal/l00_multiplayer_menu/func_L00_00750A98.c) | pal/l00_multiplayer_menu | 812 | BYTES 26/812 (11 words differ). Frame, loop and the n>0 branch match; in the n==0 branch retail loads p->xE0 into v0 and moves it to a0 after the struct copy, where ours loads it into a3 (scheduling and allocation only). |
 | [`func_L00_0053A638`](pal/l00_multiplayer_menu/func_L00_0053A638.c) | pal/l00_multiplayer_menu | 736 | MATCH only with two steering stores (a dead assignment in a while condition and a dead initialiser); without them BYTES 17/736 or SIZE 728/736. |
-| [`func_L00_0068C7B0`](pal/shared/func_L00_0068C7B0.c) | pal/shared | 452 | BYTES 15/452 (13 words differ), @divpad profile. Only the loop register allocation differs: retail keeps x in a0, x/y0<<16 in a2 and the mfc1 result in a3, ours uses a1/a3/a0. |
 | [`func_L00_006BA630`](pal/shared/func_L00_006BA630.c) | pal/shared | 416 | BYTES 2/416 (2 words differ): only the vec_z pextuw/mtc1 scratch register differs ($v0 here, $v1 in retail), an allocator tie with no other integer value in the block. |
 | [`func_L00_006EE7C0`](pal/shared/func_L00_006EE7C0.c) | pal/shared | 824 | MATCH. Exact, but only with the function taking s32 idx; src/overlays/shared/L00_006EAB90.c declares and calls the US twin func_L00_006EAC00 as (void), although retail passes the slot in $a0. |
 | [`func_L01_00428E50`](pal/shared/func_L01_00428E50.c) | pal/shared | 236 | MATCH, but only with `func_L00_00724B70` declared unprototyped: retail passes 0x1D0000, while src/overlays/shared/L00_00724B70.c defines it `(void)`. |
@@ -843,17 +833,14 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EB8BE0`](pal/net/func_01EB8BE0.c) | pal/net | 696 | SIZE ours 692 / disc 696. The packet header, source index and result use different stack locations. The indexed-recipient loop also has a different delay-slot structure. Valid group, recipient and channel bounds and span capacity are required. The selected draft uses the existing 01EA97E0 s32 value declaration. Positional references: 0/9; unresolved: 0. |
 | [`func_01EB90C8`](pal/net/func_01EB90C8.c) | pal/net | 660 | SIZE ours 656 / disc 660. The material difference begins with the branch to the final clock response and its stack-address setup. The third incoming register is masked to u16. The notice callback supplies its output payload before the send. Extend the landed peer types without changing the existing offsets or the 0x50-byte stride. Positional references: 11/14; unresolved: 0. |
 | [`func_01EBA7C0`](pal/net/func_01EBA7C0.c) | pal/net | 632 | SIZE ours 612 / disc 632. The 0xD0 PAL frame and the short-list iteration still differ, including where decoded group bytes and sequence are staged. The caller must validate the packet length and the decoded group and peer indices. The receive callback takes eight arguments and may cause the final peer-table reload. Positional references: 0/5; unresolved: 0. |
-| [`func_01EBDA08`](pal/net/func_01EBDA08.c) | pal/net | 668 | SIZE ours 656 / disc 668. The constructor uses different input registers and places its allocation and error paths differently. The allocation slot and the 0x90-byte record stride are retained. The wrapper 01EAB288 uses its shared one-output-pointer declaration. Positional references: 3/14; unresolved: 0. |
 | [`func_01EBECA0`](pal/net/func_01EBECA0.c) | pal/net | 384 | BYTES 8/384 (5 words differ). Use the shared span record and the two-word address aggregate. Verify the total span lengths and header capacity. |
 | [`func_01EC4AB8`](pal/net/func_01EC4AB8.c) | pal/net | 652 | SIZE ours 636 / disc 652. The outgoing-buffer flush and common error paths are arranged differently. The two acknowledgement paths preserve the six input words to 01EC5618. The PAL timer uses __pal, and the session and peer types are provisional shared views. Positional references: 0/15; unresolved: 0. |
-| [`func_01EC4E30`](pal/net/func_01EC4E30.c) | pal/net | 576 | SIZE ours 556 / disc 576. Conditional peer construction and the shared error exit still differ in branches and register allocation. The table and count are external, and the constructor has a known PAL address. The caller must supply a valid output slot and supported buffer sizes. Positional references: 2/18; unresolved: 0. |
 | [`func_01EC5328`](pal/net/func_01EC5328.c) | pal/net | 440 | SIZE ours 436 / disc 440. The frame size matches, but the result register, prologue scheduling and return path across buffer release differ. When the callback path is enabled, the methods table must be initialized and its callbacks must fill the stack outputs. Retail copies the output after f48 even when the status reports failure. The 01EC78C8 identifier contract needs reconciliation. Positional references: 12/13; unresolved: 0. |
 | [`func_01EC5618`](pal/net/func_01EC5618.c) | pal/net | 444 | SIZE ours 460 / disc 444. The eligible batch kinds use a different branch tree, and the status and epilogue are placed differently. Existing call sites establish all six inputs, including length and flags. The peer batch view assumes a valid handle and maintained length at most 512. Positional references: 0/3; unresolved: 0. |
 | [`func_01EC7920`](pal/net/func_01EC7920.c) | pal/net | 376 | SIZE ours 384 / disc 376. See the archived bounds and ABI notes. |
 | [`func_01EE8B88`](pal/net/func_01EE8B88.c) | pal/net | 400 | BYTES 38/400 (13 words differ). Review instruction order. |
 | [`func_01EEC268`](pal/net/func_01EEC268.c) | pal/net | 540 | SIZE ours 528 / disc 540. [Follow-up](pal/net/func_01EEC268.md). |
 | [`func_01EF6F04`](pal/net/func_01EF6F04.c) | pal/net | 572 | BYTES 1/572 (1 words differ). Review instruction order. |
-| [`func_01EFA794`](pal/net/func_01EFA794.c) | pal/net | 408 | SIZE ours 396 / disc 408. Each width-check path and the character reload are placed differently before the final trimming call. The cursor starts within the text buffer, and the caller supplies valid row bounds, positive capacity, and storage for the active row range. Positional references: 0/4; unresolved: 0. |
 | [`func_01F0A710`](pal/net/func_01F0A710.c) | pal/net | 352 | BYTES 1/352 (1 words differ). Review instruction order. |
 | [`func_01EA6EC0__pal`](pal/net/func_01EA6EC0.c) | pal/net | 272 | BYTES 4/272 (3 words differ). The unsigned available-space test around +0x50..+0x58 uses a different temporary register. Valid ring bounds, initialized counts and readable source of size bytes are required. The C declaration in 01EF55DC omits the PAL data and size arguments. Reconcile queue types and callers before landing an exact replacement. Stock positional references: 4/4; unresolved: 0. [Follow-up](pal/net/func_01EA6EC0.md). |
 | [`func_01EC6650__pal`](pal/net/func_01EC6650.c) | pal/net | 212 | BYTES 12/212. See the archived bounds and ABI notes. |
@@ -895,32 +882,24 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EF76A4__pal`](pal/net/func_01EF76A4.c) | pal/net | 396 | BYTES 231/396 (82 words differ). See the archived bounds and ABI notes. |
 | [`func_01EFA604__pal`](pal/net/func_01EFA604.c) | pal/net | 400 | BYTES 239/400 (78 words differ). See the archived bounds and ABI notes. |
 | [`func_01EFC814`](pal/net/func_01EFC814.c) | pal/net | 384 | BYTES 0/384 after relocation masking. Interface or input assumptions under review. The extra floating argument to func_01EFC7B4 still conflicts with its existing prototype. |
-| [`func_01F07198`](pal/net/func_01F07198.c) | pal/net | 304 | SIZE ours 300 / disc 304. See the archived bounds and ABI notes. |
 | [`func_L00_00535F10`](pal/l00_multiplayer_menu/func_L00_00535F10.c) | pal/l00_multiplayer_menu | 520 | SIZE ours 532 / disc 520. See the archived bounds and ABI notes. |
 | [`func_004D0978__pal`](pal/shared/func_004D0978.c) | pal/shared | 336 | SIZE ours 328 / disc 336. See the archived bounds and ABI notes. |
 | [`func_00546CC0`](pal/shared/func_00546CC0.c) | pal/shared | 572 | SIZE ours 588 / disc 572. See the archived bounds and ABI notes. |
 | [`func_01EE0648`](pal/net/func_01EE0648.c) | pal/net | 820 | BYTES 128/820 (64 words differ). |
 | [`func_01EB6B80`](pal/net/func_01EB6B80.c) | pal/net | 1004 | BYTES 129/1004 (56 words differ). Review instruction order. |
 | [`func_01ED0678`](pal/net/func_01ED0678.c) | pal/net | 824 | SIZE ours 676 / disc 824. |
-| [`func_L00_00719978`](pal/l00_multiplayer_menu/func_L00_00719978.c) | pal/l00_multiplayer_menu | 1160 | BYTES 2/1160 (2 words differ). Follow-up tied the retained draft. |
 | [`func_004F32D0`](pal/game/func_004F32D0.c) | pal/game | 88 | BYTES 12/88 (5 words differ). |
 | [`func_01EBE908`](pal/net/func_01EBE908.c) | pal/net | 920 | SIZE ours 916 / disc 920. |
-| [`func_01EC7E20`](pal/net/func_01EC7E20.c) | pal/net | 904 | SIZE ours 928 / disc 904. |
-| [`func_01EE6B80`](pal/net/func_01EE6B80.c) | pal/net | 864 | SIZE ours 1188 / disc 864. |
 | [`func_01ECA198`](pal/net/func_01ECA198.c) | pal/net | 832 | BYTES 82/832 (37 words differ). Review instruction order. |
-| [`func_L01_00491248`](pal/shared/func_L01_00491248.c) | pal/shared | 940 | SIZE ours 900 / disc 940. Different spawn search scheduling, VU0 spills, and register allocation. PAL table and callee bindings need audit. / |
 | [`func_01EF9B50`](pal/net/func_01EF9B50.c) | pal/net | 448 | SIZE ours 452 / disc 448. BYTES 26/452 including the unmatched tail. This version follows the void return of func_01F0C090. The outgoing frame is four bytes larger than expected. |
 | [`func_01ED2BB8`](pal/net/func_01ED2BB8.c) | pal/net | 232 | BYTES 0/232 after relocation masking. Interface or input assumptions under review. Resolve the result type with the direct caller and stored callback. The current declarations disagree. |
 | [`func_0047BFE0`](pal/game/func_0047BFE0.c) | pal/game | 316 | BYTES 16/316 (16 words differ). Review frame layout and saved registers. |
-| [`func_00161AF8`](pal/core/func_00161AF8.c) | pal/core | 180 | BYTES 10/180 (5 words differ). Review compiler profile and instruction selection. |
 | [`func_004ABF78`](pal/game/func_004ABF78.c) | pal/game | 72 | SIZE ours 68 / disc 72. BYTES 14/72 including the unmatched tail. Review register allocation. |
 | [`func_L00_00605FB8`](pal/shared/func_L00_00605FB8.c) | pal/shared | 192 | BYTES 18/192 (13 words differ). Review register allocation. |
-| [`func_0044A728`](pal/game/func_0044A728.c) | pal/game | 440 | BYTES 34/440 (16 words differ). Review frame layout and saved registers. |
 | [`func_L01_00416AB8`](pal/shared/func_L01_00416AB8.c) | pal/shared | 340 | BYTES 30/340 (16 words differ). Review register allocation. |
 | [`func_00159D30`](pal/core/func_00159D30.c) | pal/core | 220 | SIZE ours 216 / disc 220. BYTES 28/220 including the unmatched tail. Review the data layout. |
 | [`func_0012E918__pal`](pal/core/func_0012E918.c) | pal/core | 92 | BYTES 9/92 (6 words differ). Review frame layout and saved registers. |
 | [`func_004F77D0`](pal/game/func_004F77D0.c) | pal/game | 496 | BYTES 35/496 (21 words differ). Review compiler profile and instruction selection. |
-| [`func_00446EC0`](pal/game/func_00446EC0.c) | pal/game | 228 | BYTES 5/228 (5 words differ). Review frame layout and saved registers. |
 | [`func_L05_004DF398`](pal/shared/func_L05_004DF398.c) | pal/shared | 112 | BYTES 21/112 (17 words differ). Review register allocation. |
 | [`func_00147BA8__pal`](pal/core/func_00147BA8.c) | pal/core | 132 | BYTES 9/132 (6 words differ). Review compiler profile and instruction selection. |
 | [`func_001480B0__pal`](pal/core/func_001480B0.c) | pal/core | 68 | BYTES 7/68 (7 words differ). Use the PAL format strings and variadic declaration. The remaining difference is the stack layout. No unused local buffer is retained. |
@@ -929,7 +908,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_00507270`](pal/game/func_00507270.c) | pal/game | 384 | BYTES 20/384 (20 words differ). Reusing the logic from nonmatching/game/func_005061D8.c with a closer PAL compiler profile. |
 | [`func_004F7B70`](pal/game/func_004F7B70.c) | pal/game | 536 | BYTES 12/536 (12 words differ). Review frame layout and saved registers. |
 | [`func_0015A568`](pal/core/func_0015A568.c) | pal/core | 536 | BYTES 20/536 (17 words differ). Review register allocation. |
-| [`func_00527288`](pal/game/func_00527288.c) | pal/game | 848 | BYTES 59/848 (23 words differ). Review register allocation. |
 | [`func_004FA7F0`](pal/game/func_004FA7F0.c) | pal/game | 852 | BYTES 12/852 (12 words differ). Review compiler profile and instruction selection. |
 | [`func_004FA370`](pal/game/func_004FA370.c) | pal/game | 912 | BYTES 57/912 (25 words differ). Review instruction order. |
 | [`func_004F9FB0`](pal/game/func_004F9FB0.c) | pal/game | 956 | BYTES 20/956 (20 words differ). Review frame layout and saved registers. |
@@ -944,7 +922,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L00_006832F0`](pal/shared/func_L00_006832F0.c) | pal/shared | 508 | BYTES 62/508 (26 words differ). Review compiler profile and instruction selection. |
 | [`func_L01_004D1268`](pal/shared/func_L01_004D1268.c) | pal/shared | 640 | BYTES 87/640 (44 words differ). Review register allocation. |
 | [`func_L41_003DFF18`](pal/l41_battledome_tower/func_L41_003DFF18.c) | pal/l41_battledome_tower | 300 | BYTES 14/300 (12 words differ). Review register allocation. |
-| [`func_L01_0042C460`](pal/shared/func_L01_0042C460.c) | pal/shared | 332 | BYTES 24/332 (8 words differ). Review instruction order. |
 | [`func_L00_0070B538__pal`](pal/l00_multiplayer_menu/func_L00_0070B538.c) | pal/l00_multiplayer_menu | 732 | BYTES 44/732 (22 words differ). Review instruction order. |
 | [`func_L00_0074C1E8`](pal/l00_multiplayer_menu/func_L00_0074C1E8.c) | pal/l00_multiplayer_menu | 352 | BYTES 34/352 (11 words differ). Review instruction order. |
 | [`func_L01_00434378`](pal/shared/func_L01_00434378.c) | pal/shared | 364 | BYTES 20/364 (20 words differ). Review frame layout and saved registers. |
@@ -963,52 +940,159 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_01EEBC70__pal`](pal/net/func_01EEBC70.c) | pal/net | 192 | BYTES 3/192 (1 words differ). Review instruction order. |
 | [`func_01EFEBA8__pal`](pal/net/func_01EFEBA8.c) | pal/net | 412 | BYTES 1/412 (1 words differ). Review instruction order. |
 | [`func_01EECD38__pal`](pal/net/func_01EECD38.c) | pal/net | 468 | BYTES 56/468 (27 words differ). Review register allocation. |
-| [`func_L01_0045C348`](pal/shared/func_L01_0045C348.c) | pal/shared | 100 | BYTES 7/100 (5 words differ). Review register allocation. |
 | [`func_0046C7A8`](pal/game/func_0046C7A8.c) | pal/game | 104 | BYTES 7/104 (6 words differ). Review register allocation. |
 | [`func_00127600`](pal/core/func_00127600.c) | pal/core | 104 | BYTES 0/104 after relocation masking. COP0 inline assembly outside the matching policy. Matches at link with a shared inline COP0 read and sync barrier. Kept out of src until a permitted implementation is available. |
 | [`func_001276D0`](pal/core/func_001276D0.c) | pal/core | 104 | BYTES 0/104 after relocation masking. COP0 inline assembly outside the matching policy. Matches at link with a shared inline COP0 read and sync barrier. Kept out of src until a permitted implementation is available. |
 | [`func_00127738`](pal/core/func_00127738.c) | pal/core | 104 | BYTES 0/104 after relocation masking. COP0 inline assembly outside the matching policy. Matches at link with a shared inline COP0 read and sync barrier. Kept out of src until a permitted implementation is available. |
 | [`func_0046CE70`](pal/game/func_0046CE70.c) | pal/game | 252 | BYTES 31/252 (20 words differ). Review the data layout. |
 | [`func_00127568`](pal/core/func_00127568.c) | pal/core | 124 | BYTES 0/124 after relocation masking. COP0 inline assembly outside the matching policy. Matches at link with a shared inline COP0 read. Kept out of src until a permitted implementation is available. |
-| [`func_L01_004FA370`](pal/shared/func_L01_004FA370.c) | pal/shared | 128 | BYTES 11/128 (5 words differ). Review register allocation. |
 | [`func_L01_0055D0F8`](pal/shared/func_L01_0055D0F8.c) | pal/shared | 208 | BYTES 29/208 (18 words differ). Review register allocation. |
 | [`func_0012FEA8`](pal/core/func_0012FEA8.c) | pal/core | 8 | BYTES 0/8 after relocation masking. Link unverified. The tail jump points to 0x0021DB1C in core.bss. Its runtime binding is unknown. The callee name and prototype are provisional. |
-| [`func_L01_005C6B78`](pal/shared/func_L01_005C6B78.c) | pal/shared | 388 | BYTES 65/388 (31 words differ). Review register allocation. |
 | [`func_L05_004F5928`](pal/l05_dark_cathedral/func_L05_004F5928.c) | pal/l05_dark_cathedral | 124 | BYTES 14/124 (4 words differ). Review instruction order. |
 | [`func_L01_004A72C0`](pal/shared/func_L01_004A72C0.c) | pal/shared | 464 | BYTES 74/464 (34 words differ). Review register allocation. |
-| [`func_L41_00449918`](pal/l41_battledome_tower/func_L41_00449918.c) | pal/l41_battledome_tower | 480 | BYTES 95/480 (35 words differ). Review instruction order. |
 | [`func_01EA21A0`](pal/net/func_01EA21A0.c) | pal/net | 516 | BYTES 40/516 (16 words differ). Review instruction order. |
 | [`func_0015B858`](pal/core/func_0015B858.c) | pal/core | 276 | BYTES 32/276 (25 words differ). Review compiler profile and instruction selection. |
 | [`func_01EC29E8`](pal/net/func_01EC29E8.c) | pal/net | 472 | BYTES 29/472 (9 words differ). Review instruction order. |
-| [`func_L01_00477F60`](pal/shared/func_L01_00477F60.c) | pal/shared | 720 | BYTES 97/720 (31 words differ). Review instruction order. |
 | [`func_L01_004D7930`](pal/shared/func_L01_004D7930.c) | pal/shared | 108 | BYTES 4/108 (4 words differ). Review register allocation. |
-| [`func_L01_0048CE50`](pal/shared/func_L01_0048CE50.c) | pal/shared | 148 | BYTES 14/148 (5 words differ). Review the remaining code generation differences. |
-| [`func_00494418`](pal/game/func_00494418.c) | pal/game | 492 | BYTES 82/492 (43 words differ). Review frame layout and saved registers. |
 | [`func_L08_004D2168`](pal/l08_mining_facility/func_L08_004D2168.c) | pal/l08_mining_facility | 212 | BYTES 27/212 (21 words differ). Review register allocation. |
 | [`func_L05_004E0DD0`](pal/shared/func_L05_004E0DD0.c) | pal/shared | 372 | BYTES 68/372 (23 words differ). Review the remaining code generation differences. |
 | [`func_L01_004C7E68`](pal/shared/func_L01_004C7E68.c) | pal/shared | 180 | BYTES 14/180 (7 words differ). Review register allocation. |
 | [`func_01EA7F50`](pal/net/func_01EA7F50.c) | pal/net | 424 | BYTES 2/424 (2 words differ). Review register allocation. |
 | [`func_L08_004A1670`](pal/l08_mining_facility/func_L08_004A1670.c) | pal/l08_mining_facility | 236 | BYTES 34/236 (10 words differ). Review instruction order. |
 | [`func_L00_00756128`](pal/l00_multiplayer_menu/func_L00_00756128.c) | pal/l00_multiplayer_menu | 516 | BYTES 22/516 (12 words differ). Review the control flow and delay slots. |
-| [`func_0043E538`](pal/game/func_0043E538.c) | pal/game | 540 | BYTES 87/540 (35 words differ). Review instruction order. |
-| [`func_L00_0060D310`](pal/shared/func_L00_0060D310.c) | pal/shared | 308 | BYTES 3/308 (3 words differ). Review register allocation. |
-| [`func_L01_0042B1F8`](pal/shared/func_L01_0042B1F8.c) | pal/shared | 744 | BYTES 8/744 (6 words differ). Review register allocation. |
 | [`func_004F5C08`](pal/game/func_004F5C08.c) | pal/game | 412 | BYTES 49/412 (24 words differ). Review instruction order. |
-| [`func_L00_00591E30`](pal/shared/func_L00_00591E30.c) | pal/shared | 456 | BYTES 31/456 (11 words differ). Review instruction order. |
 | [`func_01EEE654`](pal/net/func_01EEE654.c) | pal/net | 1592 | BYTES 85/1592 (42 words differ). Review instruction order. |
 | [`func_L00_00708810`](pal/shared/func_L00_00708810.c) | pal/shared | 260 | BYTES 26/260 (13 words differ). Review register allocation. |
 | [`func_L01_005D2928`](pal/shared/func_L01_005D2928.c) | pal/shared | 248 | BYTES 20/248 (20 words differ). Review frame layout and saved registers. |
-| [`func_00157C58`](pal/core/func_00157C58.c) | pal/core | 276 | BYTES 31/276 (15 words differ). Review the data layout. |
-| [`func_00428C08`](pal/game/func_00428C08.c) | pal/game | 312 | BYTES 6/312 (2 words differ). Review instruction order. |
 | [`func_L01_004AD738`](pal/shared/func_L01_004AD738.c) | pal/shared | 156 | BYTES 10/156 (4 words differ). Review compiler profile and instruction selection. |
 | [`func_00136EB0`](pal/core/func_00136EB0.c) | pal/core | 192 | SIZE ours 204 / disc 192. BYTES 33/204 including the unmatched tail. Review the function boundary. |
 | [`func_L14_0055D030`](pal/l14_ghost_station/func_L14_0055D030.c) | pal/l14_ghost_station | 236 | BYTES 10/236 (9 words differ). Review register allocation. |
 | [`func_0042EF48`](pal/game/func_0042EF48.c) | pal/game | 516 | BYTES 42/516 (16 words differ). Review the remaining code generation differences. |
 | [`func_L01_004FD9B8`](pal/shared/func_L01_004FD9B8.c) | pal/shared | 636 | BYTES 53/636 (17 words differ). Review the remaining code generation differences. |
-| [`func_L00_0071D6E8`](pal/l00_multiplayer_menu/func_L00_0071D6E8.c) | pal/l00_multiplayer_menu | 412 | SIZE ours 404 / disc 412. BYTES 71/412 including the unmatched tail. Review register allocation. |
 | [`func_L00_004F8BB0`](pal/l00_multiplayer_menu/func_L00_004F8BB0.c) | pal/l00_multiplayer_menu | 472 | BYTES 0/472 after relocation masking. Link unverified. The 468-byte object ends after the return delay slot. The 472-byte catalogue entry has one more word of 0xCDCDCDCD fill. Check the boundary and all 26 relocation targets, especially the unresolved D_004AC340, before promotion. |
-| [`func_L01_003EC1F0`](pal/shared/func_L01_003EC1F0.c) | pal/shared | 896 | BYTES 43/896 (15 words differ). Review the remaining code generation differences. |
-| [`func_L13_004DE138`](pal/l13_maraxus_prison/func_L13_004DE138.c) | pal/l13_maraxus_prison | 1856 | BYTES 125/1856 (59 words differ). Review register allocation. |
 | [`func_L00_007394D0`](pal/l00_multiplayer_menu/func_L00_007394D0.c) | pal/l00_multiplayer_menu | 2180 | BYTES 25/2180 (12 words differ). Review register allocation. |
 | [`func_L01_0046A808`](pal/shared/func_L01_0046A808.c) | pal/shared | 456 | BYTES 66/456 (24 words differ). Review instruction order. |
-| [`func_L01_00451518`](pal/shared/func_L01_00451518.c) | pal/shared | 136 | BYTES 5/136 (2 words differ). Review instruction order. |
+| [`func_L01_00640820`](pal/shared/func_L01_00640820.c) | pal/shared | 528 | BYTES 36/528 (12 words differ). |
+| [`func_004E1220`](pal/game/func_004E1220.c) | pal/game | 544 | BYTES 84/544 (27 words differ). |
+| [`func_L01_00432AA8`](pal/shared/func_L01_00432AA8.c) | pal/shared | 552 | BYTES 47/552 (14 words differ). |
+| [`func_L01_004540C0`](pal/shared/func_L01_004540C0.c) | pal/shared | 308 | BYTES 33/308 (11 words differ). |
+| [`func_L15_004DDDB8`](pal/l15_control_level/func_L15_004DDDB8.c) | pal/l15_control_level | 436 | BYTES 66/436 (22 words differ). |
+| [`func_0043FCA8`](pal/game/func_0043FCA8.c) | pal/game | 564 | BYTES 30/564 (11 words differ). |
+| [`func_004EE830`](pal/game/func_004EE830.c) | pal/game | 588 | BYTES 47/588 (20 words differ). |
+| [`func_L01_004838C8`](pal/shared/func_L01_004838C8.c) | pal/shared | 724 | MATCH, only with a changed local copy of a vu0.h helper. |
+| [`func_L01_00453B90`](pal/shared/func_L01_00453B90.c) | pal/shared | 740 | BYTES 96/740 (30 words differ). |
+| [`func_00493228`](pal/game/func_00493228.c) | pal/game | 764 | MATCH, only with a register pin marked FAKEMATCH. |
+| [`func_004EBF08`](pal/game/func_004EBF08.c) | pal/game | 764 | BYTES 256/764 (76 words differ). |
+| [`func_L01_004DFB98`](pal/shared/func_L01_004DFB98.c) | pal/shared | 784 | MATCH, only with the code marked FAKEMATCH. |
+| [`func_L00_0061BF78`](pal/shared/func_L00_0061BF78.c) | pal/shared | 800 | BYTES 249/800 (84 words differ). |
+| [`func_L01_0042B650`](pal/shared/func_L01_0042B650.c) | pal/shared | 816 | BYTES 36/816 (10 words differ). |
+| [`func_L01_003C8EA8`](pal/shared/func_L01_003C8EA8.c) | pal/shared | 856 | BYTES 53/856 (28 words differ). |
+| [`func_L01_004C79E8`](pal/shared/func_L01_004C79E8.c) | pal/shared | 868 | BYTES 8/868 (2 words differ). |
+| [`func_L15_00503470`](pal/l15_control_level/func_L15_00503470.c) | pal/l15_control_level | 868 | MATCH, only with a changed local copy of a vu0.h helper. |
+| [`func_L01_0049D3F0`](pal/shared/func_L01_0049D3F0.c) | pal/shared | 896 | BYTES 79/896 (21 words differ). |
+| [`func_L02_004C88C0`](pal/shared/func_L02_004C88C0.c) | pal/shared | 944 | BYTES 54/944 (20 words differ). |
+| [`func_L01_004AD7D8`](pal/shared/func_L01_004AD7D8.c) | pal/shared | 996 | BYTES 216/996 (85 words differ). |
+| [`func_L01_00424A38`](pal/shared/func_L01_00424A38.c) | pal/shared | 1004 | BYTES 20/1004 (7 words differ). |
+| [`func_0045C798`](pal/game/func_0045C798.c) | pal/game | 1024 | SIZE ours 1020 / disc 1024. |
+| [`func_L41_00416F28`](pal/l41_battledome_tower/func_L41_00416F28.c) | pal/l41_battledome_tower | 1048 | BYTES 4/1048 (4 words differ). |
+| [`func_0048FAC0`](pal/game/func_0048FAC0.c) | pal/game | 1060 | BYTES 27/1060 (12 words differ). |
+| [`func_L01_00478DF0`](pal/shared/func_L01_00478DF0.c) | pal/shared | 1068 | BYTES 30/1068 (11 words differ). |
+| [`func_004474D0`](pal/game/func_004474D0.c) | pal/game | 1100 | MATCH, only with a changed local copy of a vu0.h helper. |
+| [`func_L01_0052F558`](pal/l01_dreadzone_station/func_L01_0052F558.c) | pal/l01_dreadzone_station | 1112 | BYTES 204/1112 (79 words differ). |
+| [`func_L01_0044A4D0`](pal/shared/func_L01_0044A4D0.c) | pal/shared | 1132 | BYTES 50/1132 (46 words differ). |
+| [`func_L00_006904A8`](pal/shared/func_L00_006904A8.c) | pal/shared | 1164 | SIZE ours 1156 / disc 1164. |
+| [`func_L15_004E15C8`](pal/l15_control_level/func_L15_004E15C8.c) | pal/l15_control_level | 1176 | MATCH, only with a changed local copy of a vu0.h helper. |
+| [`func_L00_00593398`](pal/shared/func_L00_00593398.c) | pal/shared | 1208 | SIZE ours 1200 / disc 1208. |
+| [`func_L11_003FF000`](pal/shared/func_L11_003FF000.c) | pal/shared | 1208 | SIZE ours 1200 / disc 1208. |
+| [`func_L01_0055E008`](pal/shared/func_L01_0055E008.c) | pal/shared | 1236 | BYTES 166/1236 (72 words differ). |
+| [`func_00485B78`](pal/game/func_00485B78.c) | pal/game | 4164 | BYTES 27/4164 (19 words differ). |
+| [`func_L01_00485D10`](pal/shared/func_L01_00485D10.c) | pal/shared | 1564 | BYTES 41/1564 (39 words differ). |
+| [`func_L01_0059F3F8`](pal/shared/func_L01_0059F3F8.c) | pal/shared | 1280 | BYTES 64/1280 (39 words differ). |
+| [`func_L01_003EB020`](pal/shared/func_L01_003EB020.c) | pal/shared | 1416 | MATCH, only with the dead store or dead read marked FAKEMATCH. |
+| [`func_L01_0051A100`](pal/shared/func_L01_0051A100.c) | pal/shared | 1428 | BYTES 45/1428 (15 words differ). |
+| [`func_L01_0047E298`](pal/shared/func_L01_0047E298.c) | pal/shared | 1452 | BYTES 8/1452 (4 words differ). |
+| [`func_00486E28`](pal/game/func_00486E28.c) | pal/game | 1560 | MATCH, only with an inline assembly block for ordinary instructions. |
+| [`func_L07_005425B8`](pal/shared/func_L07_005425B8.c) | pal/shared | 1692 | BYTES 387/1692 (123 words differ). |
+| [`func_004ECD38`](pal/game/func_004ECD38.c) | pal/game | 1724 | BYTES 80/1724 (35 words differ). |
+| [`func_L04_00499920`](pal/shared/func_L04_00499920.c) | pal/shared | 1768 | BYTES 77/1768 (39 words differ). |
+| [`func_L01_00533040`](pal/l01_dreadzone_station/func_L01_00533040.c) | pal/l01_dreadzone_station | 1800 | SIZE ours 1780 / disc 1800. |
+| [`func_L01_00400AC0`](pal/shared/func_L01_00400AC0.c) | pal/shared | 1848 | SIZE ours 1856 / disc 1848. |
+| [`func_L01_00501590`](pal/shared/func_L01_00501590.c) | pal/shared | 1860 | BYTES 20/1860 (6 words differ). |
+| [`func_004509E0`](pal/game/func_004509E0.c) | pal/game | 1872 | SIZE ours 1880 / disc 1872. |
+| [`func_L05_00466A98`](pal/shared/func_L05_00466A98.c) | pal/shared | 1952 | BYTES 12/1952 (12 words differ). |
+| [`func_L01_004312F8`](pal/shared/func_L01_004312F8.c) | pal/shared | 1984 | BYTES 1068/1984 (335 words differ). |
+| [`func_L02_004CBF30`](pal/shared/func_L02_004CBF30.c) | pal/shared | 2064 | SIZE ours 2060 / disc 2064. |
+| [`func_L01_003ED408`](pal/shared/func_L01_003ED408.c) | pal/shared | 2084 | SIZE ours 2096 / disc 2084. |
+| [`func_L41_003BD380`](pal/l41_battledome_tower/func_L41_003BD380.c) | pal/l41_battledome_tower | 2084 | MATCH, only with a register pin marked FAKEMATCH. |
+| [`func_L01_003D4D78`](pal/shared/func_L01_003D4D78.c) | pal/shared | 2100 | BYTES 93/2100 (56 words differ). |
+| [`func_L00_00593850`](pal/shared/func_L00_00593850.c) | pal/shared | 2144 | SIZE ours 2168 / disc 2144. |
+| [`func_004500F8`](pal/game/func_004500F8.c) | pal/game | 2260 | SIZE ours 2276 / disc 2260. |
+| [`func_L05_004DE588`](pal/shared/func_L05_004DE588.c) | pal/shared | 2264 | SIZE ours 2252 / disc 2264. |
+| [`func_L01_0044B2A8`](pal/shared/func_L01_0044B2A8.c) | pal/shared | 2296 | BYTES 85/2296 (61 words differ). |
+| [`func_L01_00486738`](pal/shared/func_L01_00486738.c) | pal/shared | 2388 | SIZE ours 2380 / disc 2388. |
+| [`func_L15_004EAA00`](pal/l15_control_level/func_L15_004EAA00.c) | pal/l15_control_level | 2388 | BYTES 24/2388 (7 words differ). |
+| [`func_L04_0049A638`](pal/shared/func_L04_0049A638.c) | pal/shared | 2576 | SIZE ours 2588 / disc 2576. |
+| [`func_L01_00558158`](pal/shared/func_L01_00558158.c) | pal/shared | 3004 | MATCH, only with the code marked FAKEMATCH. |
+| [`func_0052E7A8`](pal/game/func_0052E7A8.c) | pal/game | 3056 | BYTES 50/3056 (29 words differ). |
+| [`func_L02_004C7740`](pal/shared/func_L02_004C7740.c) | pal/shared | 3084 | MATCH, only with the code marked FAKEMATCH. |
+| [`func_L01_004025E8`](pal/shared/func_L01_004025E8.c) | pal/shared | 3120 | BYTES 63/3120 (33 words differ). |
+| [`func_004520F8`](pal/game/func_004520F8.c) | pal/game | 3268 | SIZE ours 3252 / disc 3268. |
+| [`func_L04_0049B048`](pal/shared/func_L04_0049B048.c) | pal/shared | 3460 | SIZE ours 3436 / disc 3460. |
+| [`func_L02_004E5EE0`](pal/l02_catacrom_graveyard/func_L02_004E5EE0.c) | pal/l02_catacrom_graveyard | 3528 | MATCH, only with the code marked FAKEMATCH. |
+| [`func_00517D00`](pal/game/func_00517D00.c) | pal/game | 3784 | MATCH, only with the code marked FAKEMATCH. |
+| [`func_L02_003C67F8`](pal/shared/func_L02_003C67F8.c) | pal/shared | 4328 | SIZE ours 4304 / disc 4328. |
+| [`func_L01_003DB5A0`](pal/shared/func_L01_003DB5A0.c) | pal/shared | 3456 | MATCH, only with the code marked FAKEMATCH. |
+| [`func_L00_006C8540`](pal/shared/func_L00_006C8540.c) | pal/shared | 688 | BYTES 19/688 (15 words differ). |
+| [`func_L02_004CB9F8`](pal/shared/func_L02_004CB9F8.c) | pal/shared | 696 | BYTES 79/696 (33 words differ). |
+| [`func_L01_003C9288`](pal/shared/func_L01_003C9288.c) | pal/shared | 2444 | BYTES 129/2444 (49 words differ). |
+| [`func_L05_00468570`](pal/shared/func_L05_00468570.c) | pal/shared | 628 | SIZE ours 620 / disc 628. |
+| [`func_00434418`](pal/game/func_00434418.c) | pal/game | 5060 | BYTES 85/5060 (44 words differ). |
+| [`func_L00_005E47C0`](pal/shared/func_L00_005E47C0.c) | pal/shared | 6152 | SIZE ours 6120 / disc 6152. |
+| [`func_L01_00442B18`](pal/shared/func_L01_00442B18.c) | pal/shared | 7240 | SIZE ours 7056 / disc 7240. |
+| [`func_L01_00403218`](pal/shared/func_L01_00403218.c) | pal/shared | 7596 | BYTES 394/7596 (139 words differ). |
+| [`func_L01_00461818`](pal/shared/func_L01_00461818.c) | pal/shared | 7608 | BYTES 18/7608 (18 words differ). |
+| [`func_0011A370`](pal/core/func_0011A370.c) | pal/core | 172 | SIZE ours 168 / disc 172. |
+| [`func_0049A630`](pal/game/func_0049A630.c) | pal/game | 904 | BYTES 167/904 (74 words differ). |
+| [`func_L00_007669C0`](pal/l00_multiplayer_menu/func_L00_007669C0.c) | pal/l00_multiplayer_menu | 1068 | BYTES 72/1068 (27 words differ). |
+| [`func_L00_00594E80`](pal/shared/func_L00_00594E80.c) | pal/shared | 4580 | MATCH, only with the code marked FAKEMATCH. |
+| [`func_00545A90`](pal/game/func_00545A90.c) | pal/game | 3796 | BYTES 235/3796 (85 words differ). |
+| [`func_L04_0049BE10`](pal/shared/func_L04_0049BE10.c) | pal/shared | 8928 | SIZE ours 8912 / disc 8928. |
+| [`func_01EDACD8`](pal/net/func_01EDACD8.c) | pal/net | 128 | BYTES 32/128 (16 words differ). |
+| [`func_01EEA9A8`](pal/net/func_01EEA9A8.c) | pal/net | 252 | BYTES 4/252 (2 words differ). |
+| [`func_01EE5CF0`](pal/net/func_01EE5CF0.c) | pal/net | 712 | BYTES 9/712 (3 words differ). |
+| [`func_01EC7368`](pal/net/func_01EC7368.c) | pal/net | 908 | BYTES 4/908 (1 words differ). |
+| [`func_0046DEE0`](pal/game/func_0046DEE0.c) | pal/game | 104 | MATCH, only with the code marked FAKEMATCH. |
+| [`func_L00_006B1A00`](pal/shared/func_L00_006B1A00.c) | pal/shared | 10872 | SIZE ours 10800 / disc 10872. |
+| [`func_01EC4E30`](pal/net/func_01EC4E30.c) | pal/net | 576 | BYTES 23/576 (15 words differ). |
+| [`func_L00_00760438`](pal/l00_multiplayer_menu/func_L00_00760438.c) | pal/l00_multiplayer_menu | 768 | MATCH, only with the code marked FAKEMATCH. |
+| [`func_L00_00766598`](pal/l00_multiplayer_menu/func_L00_00766598.c) | pal/l00_multiplayer_menu | 1060 | BYTES 84/1060 (31 words differ). |
+| [`func_L01_004D2B20`](pal/shared/func_L01_004D2B20.c) | pal/shared | 8012 | MATCH, only with the code marked FAKEMATCH. |
+| [`func_004AB930`](pal/game/func_004AB930.c) | pal/game | 276 | SIZE ours 292 / disc 276. |
+| [`func_L01_00475190`](pal/shared/func_L01_00475190.c) | pal/shared | 2196 | BYTES 10/2196 (4 words differ). |
+| [`func_L01_004303F8`](pal/shared/func_L01_004303F8.c) | pal/shared | 2520 | SIZE ours 2496 / disc 2520. |
+| [`func_L01_003EF9E0`](pal/shared/func_L01_003EF9E0.c) | pal/shared | 1156 | MATCH, only with the code marked FAKEMATCH. |
+| [`func_L10_003EEF90`](pal/l10_torval_ruins/func_L10_003EEF90.c) | pal/l10_torval_ruins | 740 | BYTES 19/740 (9 words differ). |
+| [`func_0011A518`](pal/core/func_0011A518.c) | pal/core | 184 | BYTES 62/184 (19 words differ). |
+| [`func_0011A9EC`](pal/core/func_0011A9EC.c) | pal/core | 280 | SIZE ours 256 / disc 280. |
+| [`func_0011AB04`](pal/core/func_0011AB04.c) | pal/core | 324 | SIZE ours 320 / disc 324. |
+| [`func_L15_004E81A8`](pal/l15_control_level/func_L15_004E81A8.c) | pal/l15_control_level | 1224 | MATCH, only with the code marked FAKEMATCH. |
+| [`func_0011AC48`](pal/core/func_0011AC48.c) | pal/core | 436 | SIZE ours 420 / disc 436. |
+| [`func_004F4E10`](pal/game/func_004F4E10.c) | pal/game | 1556 | SIZE ours 1548 / disc 1556. |
+| [`func_L41_00445990`](pal/l41_battledome_tower/func_L41_00445990.c) | pal/l41_battledome_tower | 1648 | MATCH, only with the dead store or dead read marked FAKEMATCH. |
+| [`func_L41_00413C68`](pal/l41_battledome_tower/func_L41_00413C68.c) | pal/l41_battledome_tower | 992 | BYTES 15/992 (4 words differ). |
+| [`func_L01_0042FA70`](pal/shared/func_L01_0042FA70.c) | pal/shared | 992 | BYTES 9/992 (9 words differ). |
+| [`func_0011A5D0`](pal/core/func_0011A5D0.c) | pal/core | 304 | SIZE ours 292 / disc 304. |
+| [`func_0011A700`](pal/core/func_0011A700.c) | pal/core | 416 | SIZE ours 316 / disc 416. |
+| [`func_0011AFC8`](pal/core/func_0011AFC8.c) | pal/core | 456 | SIZE ours 416 / disc 456. |
+| [`func_L00_00690C40`](pal/shared/func_L00_00690C40.c) | pal/shared | 1316 | BYTES 833/1316 (302 words differ). |
+| [`func_0048F6C0`](pal/game/func_0048F6C0.c) | pal/game | 76 | MATCH, only with an inline assembly block for ordinary instructions. |
+| [`func_L01_0056DBF8`](pal/shared/func_L01_0056DBF8.c) | pal/shared | 416 | MATCH, only with an inline assembly block for ordinary instructions. |
+| [`func_L10_004D6290`](pal/l10_torval_ruins/func_L10_004D6290.c) | pal/l10_torval_ruins | 416 | BYTES 149/416 (62 words differ). |
+| [`func_0015F4B0`](pal/core/func_0015F4B0.c) | pal/core | 1480 | BYTES 83/1480 (70 words differ). |
+| [`func_L00_00561A48`](pal/l00_multiplayer_menu/func_L00_00561A48.c) | pal/l00_multiplayer_menu | 6552 | BYTES 154/6552 (65 words differ). |
+| [`func_L00_006FA680`](pal/shared/func_L00_006FA680.c) | pal/shared | 956 | BYTES 19/956 (5 words differ). |
+| [`func_00549B88`](pal/game/func_00549B88.c) | pal/game | 1004 | SIZE ours 1020 / disc 1004. |
+| [`func_0041B550`](pal/game/func_0041B550.c) | pal/game | 1528 | BYTES 3/1528 (2 words differ). |
+| [`func_L01_0059B2A0`](pal/shared/func_L01_0059B2A0.c) | pal/shared | 3380 | SIZE ours 3384 / disc 3380. |
+| [`func_L01_00496B90`](pal/shared/func_L01_00496B90.c) | pal/shared | 288 | SIZE ours 296 / disc 288. |
+| [`func_L01_00458538`](pal/shared/func_L01_00458538.c) | pal/shared | 7492 | SIZE ours 7488 / disc 7492. |

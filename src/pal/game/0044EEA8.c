@@ -1,0 +1,133 @@
+/* cflags: @divpad -mvu0-use-vf0-vf3 */
+#include "common.h"
+#include "vu0.h"
+
+/* A ball, or with a radius at the second point the space between two points. */
+typedef struct {
+    vu0_q from;
+    vu0_q to;
+} Volume;
+
+typedef struct {
+    u8 pad0[2];
+    u8 texture;
+    u8 kind;
+} Particle;
+
+typedef struct {
+    u8 pad0[0x1A0];
+    u8 *f1A0;
+} Textures;
+
+extern Textures D_00270A18;
+extern s32 D_00222010[2];
+
+extern s32 func_0046CE70(void *, s32);
+extern s32 func_00472E40(s32);
+extern s32 func_00472E70(s32, s32);
+extern f32 func_00472EB8(f32, f32);
+extern f32 func_00472F70(void);
+extern void func_00473078(vu0_q *, f32, f32);
+extern s32 func_004757A0__pal(void *, s32, void *, s32, f32);
+extern Particle *func_00495C00(vu0_q *, vu0_q *, s32, s32, u32, u32, f32, f32, f32, s32);
+extern vu0_q func_004FF8C0(void *, f32, f32, f32);
+
+/* The vector with w = 1. */
+static __inline__ vu0_q with_w_one(vu0_q v) {
+    __asm__("vmove.w %0, $vf0" : "+j"(v));
+    return v;
+}
+
+/* Sets w of a point to 1. */
+static __inline__ void set_w_one(vu0_q *v) {
+    *v = with_w_one(*v);
+}
+
+/* A vector moved by another. */
+static __inline__ vu0_q moved(vu0_q v, const vu0_q *offset) {
+    return vu0_add_xyz(v, *offset);
+}
+
+/* A random direction with a length. */
+static __inline__ vu0_q direction(f32 length) {
+    f32 yaw = func_00472F70();
+    f32 pitch = func_00472F70();
+
+    return func_004FF8C0(D_00222010, length, yaw, pitch);
+}
+
+/* A colour with the bits of an alpha value. */
+static __inline__ u32 with_alpha(u32 alpha, u32 color) {
+    return color | alpha;
+}
+
+/* A particle of the spray, with one of four textures. */
+static __inline__ void emit(vu0_q pos, vu0_q speed, s32 life, s32 delay, u32 color, u32 fade, f32 size, f32 end, f32 turn,
+                            s32 texture) {
+    Particle *particle = func_00495C00(&pos, &speed, life, delay, color, fade, size, end, turn, texture);
+
+    if (particle != 0) {
+        particle->kind = 0x48;
+        particle->texture = D_00270A18.f1A0[texture];
+    }
+}
+
+/* Lets particles out of a moby's volumes, one from each, or else from up to eight points inside it; each only by a
+ * chance, with a small speed of its own on top of the one given. */
+void func_0044EEA8(s32 unused, void *moby, vu0_q drift, s32 mask, s32 color, s32 low, s32 high, f32 chance) {
+    vu0_q points[8];
+    vu0_q speed;
+    vu0_q pos;
+    s32 count = func_0046CE70(moby, 0);
+
+    if (count != 0) {
+        Volume *volume = (Volume *)0x70000000;
+        s32 i;
+
+        for (i = 0; i < count; i++, volume++) {
+            if (chance >= 1.0f || func_00472EB8(0.0f, 1.0f) < chance) {
+                if (vec_w(volume->to) == 0.0f) {
+                    vu0_q offset;
+
+                    pos = volume->from;
+                    set_w_one(&pos);
+                    func_00473078(&offset, 0.0f, vec_w(volume->from));
+                    pos = vu0_add_xyz(pos, offset);
+                } else {
+                    vu0_q to = with_w_one(volume->to);
+                    vu0_q from = volume->from;
+                    f32 x, y, z, spread, t;
+
+                    t = func_00472EB8(0.0f, 1.0f);
+                    spread = ((f32 *)&volume->from)[3] * 0.4f;
+                    pos = vu0_lerp_xyz(with_w_one(from), to, vu0_float_x(t));
+                    x = func_00472EB8(-spread, spread);
+                    y = func_00472EB8(-spread, spread);
+                    z = func_00472EB8(-spread, spread);
+                    pos = vu0_add_xyz(pos, vu0_join(vu0_xy_mixed(x, y), vu0_z_float_q(z)));
+                }
+                speed = moved(direction(0.008f), &drift);
+                speed = vu0_add_z_lit(speed, 0.008f);
+                emit(pos, speed, (func_00472E70(low, high) * 5 + 2) / 6, func_00472E40(10), with_alpha(0x7F000000, color & 0xFFFFFF), color & 0xFFFFFF,
+                     63000.00390625f, 105000.0f, 0.0f, func_00472E40(4));
+            }
+        }
+    } else {
+        s32 k;
+        s32 i;
+
+        for (k = 7; k != -1; k--) {
+        }
+        count = func_004757A0__pal(moby, 8, points, mask, 6.0f);
+        if (count != 0) {
+            for (i = 0; i < count; i++) {
+                if (chance >= 1.0f || func_00472EB8(0.0f, 1.0f) < chance) {
+                    speed = moved(direction(0.008f), &drift);
+                    speed = vu0_add_z_lit(speed, 0.008f);
+                    emit(points[i], speed, (func_00472E70(low, high) * 5 + 2) / 6, func_00472E40(10), with_alpha(0x7F000000, color & 0xFFFFFF), color & 0xFFFFFF,
+                     42000.0f, 84000.0f, 0.0f, func_00472E40(4));
+                }
+            }
+        }
+    }
+}

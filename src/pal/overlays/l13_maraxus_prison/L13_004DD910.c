@@ -1,0 +1,189 @@
+/* cflags: -mvu0-use-vf0-vf3 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad00[0x10];
+    vu0_q rotation;
+    u8 pad20[0x20];
+    f32 angle[4];
+    f32 speed[4];
+    f32 f60;
+    s32 f64;
+    s32 f68;
+    s32 f6C;
+    vu0_q low;
+    vu0_q home;
+} Vars;
+
+typedef struct {
+    u8 pad00[0x10];
+    s32 f10;
+} Model;
+
+typedef struct {
+    u8 pad00[0x10];
+    vu0_q pos;
+    u8 f20;
+    u8 pad21[3];
+    Model *model;
+    u8 pad28[9];
+    u8 f31;
+    u8 pad32[2];
+    u16 flags;
+    u8 pad36[0x34];
+    u16 f6A;
+    u8 pad6C[0x2C];
+    s32 f98;
+    u8 pad9C[0x10];
+    Vars *vars;
+    u8 padB0[0xE];
+    u8 fBE;
+} Moby;
+
+typedef struct {
+    u8 pad00[0x10];
+    u8 f10;
+    u8 pad11[0xB];
+    Moby *owner;
+} Sound;
+
+extern void func_L13_004DDF68(Moby *);
+extern void func_00474368(Moby *, s32, s32);
+extern void func_0046CFF8(Moby *, s32, Vars *);
+extern void func_0046D0B0(Moby *, Vars *);
+extern Sound *func_004546C8(s16);
+extern s32 func_004E2EF0(s32, s32, Moby *);
+extern void func_004E29B8(Moby *, s32);
+extern f32 func_00476678(f32 *, f32, f32 *, f32, f32, f32, s32);
+
+static __inline__ vu0_q make(f32 x, f32 y, f32 z, f32 w) {
+    return vu0_join(vu0_quad_floats(x, y), vu0_quad_floats(z, w));
+}
+
+static __inline__ vu0_q euler_quat(const f32 *angle) {
+    f32 sc[2];
+    s32 vf15;
+    f32 sx, cx, sy, cy, sz, cz;
+    f32 sxcz, cxsz, cxcz, sxsz;
+
+    vu0_sin_cos(angle[0] * 0.5f, sc, vf15);
+    sx = sc[0];
+    cx = sc[1];
+    vu0_sin_cos(angle[1] * 0.5f, sc, vf15);
+    sy = sc[0];
+    cy = sc[1];
+    vu0_sin_cos(angle[2] * 0.5f, sc, vf15);
+    sz = sc[0];
+    cz = sc[1];
+    cxsz = cx * sz;
+    sxcz = sx * cz;
+    cxcz = cx * cz;
+    sxsz = sx * sz;
+    return make(cy * sxcz - sy * cxsz, cy * sxsz + sy * cxcz, cy * cxsz - sy * sxcz, -(cy * cxcz + sy * sxsz));
+}
+
+/* Whether a sound slot still plays a sound of this object. */
+static __inline__ s32 is_playing(Moby *moby, s16 id) {
+    s32 playing = 0;
+    Sound *sound = func_004546C8(id);
+
+    if (sound != NULL && moby == sound->owner) {
+        playing = sound->f10 != 0;
+    }
+    return playing;
+}
+
+/* Whether the state is new: only the first call after a change says so. */
+static __inline__ s32 entered_state(Moby *moby) {
+    s32 first = !(moby->fBE & 1);
+
+    if (first) {
+        moby->fBE |= 1;
+        return 1;
+    }
+    return 0;
+}
+
+/* Updates the platform: rises to its place after a delay, then turns level about one of two axes with a sound, and counts the frames of each state. */
+void func_L13_004DD910(Moby *moby) {
+    Vars *vars = moby->vars;
+    f32 *angle;
+
+    if (vars == NULL) {
+        return;
+    }
+    switch (moby->f20) {
+    case 0:
+        func_L13_004DDF68(moby);
+        func_00474368(moby, 1, -1);
+        break;
+    case 1:
+        if (moby->fBE & 4) {
+            func_0046CFF8(moby, 0, vars);
+            vars->rotation = euler_quat(vars->angle);
+            vars->f60 = 0.0f;
+            moby->f31 = 1;
+            moby->flags &= 0xFFFE;
+            moby->f98 = moby->model->f10;
+            func_00474368(moby, 2, -1);
+        }
+        break;
+    case 2:
+        if ((vars->f64 * 5 + 2) / 6 < moby->f6A) {
+            vars->f60 += 0.012000001f;
+            moby->pos = vu0_add_xyz(vars->low, vu0_scale_xyz(vu0_sub_xyz(vars->home, vars->low), vu0_float_x(vars->f60)));
+            if (!is_playing(moby, vars->f68)) {
+                vars->f68 = func_004E2EF0(0, 4, moby);
+            }
+            if (vars->f60 >= 1.0f) {
+                vars->f68 = -1;
+                func_004E29B8(moby, 1);
+                vars->f60 = 1.0f;
+                moby->pos = vars->home;
+                func_00474368(moby, 3, -1);
+            }
+        }
+        break;
+    case 3:
+        func_00474368(moby, 4, -1);
+        break;
+    case 4:
+        if (moby->f6A > 17) {
+            if (!is_playing(moby, vars->f68)) {
+                vars->f68 = func_004E2EF0(1, 4, moby);
+            }
+            func_00476678(&vars->angle[1], 0.0f, &vars->speed[1], 0.0043200003f, 0.0f, 0.0f, 0);
+            angle = vars->angle;
+            vars->angle[0] = 0.0f;
+            vars->angle[2] = 0.0f;
+            if (fabs_asm(vars->angle[1]) <= 0.05f) {
+                vars->f68 = -1;
+                func_004E29B8(moby, 1);
+                vars->angle[1] = 0.0f;
+                func_00474368(moby, 6, -1);
+            }
+            vars->rotation = euler_quat(angle);
+        }
+        break;
+    case 5:
+        if (moby->f6A > 75) {
+            func_00476678(&vars->angle[0], 0.0f, &vars->speed[0], 0.0043200003f, 0.0f, 0.0f, 0);
+            angle = vars->angle;
+            vars->angle[1] = 0.0f;
+            vars->angle[2] = 0.0f;
+            if (fabs_asm(vars->angle[0]) <= 0.05f) {
+                vars->angle[0] = 0.0f;
+                func_00474368(moby, 6, -1);
+            }
+            vars->rotation = euler_quat(vars->angle);
+        }
+        break;
+    case 6:
+        if (entered_state(moby)) {
+            func_0046D0B0(moby, vars);
+        }
+        break;
+    }
+    moby->f6A++;
+}

@@ -1,15 +1,10 @@
 /* cflags: @ee32-040921 -O2 -G0 */
-/*
- * PAL near match. SIZE ours 556 / disc 576.
- *
- * Conditional peer construction and the shared error exit still differ in branches and register allocation.
- * The table and count are external, and the constructor has a known PAL address. The caller must supply a valid output slot and supported buffer sizes.
- * 2/18 checked references match at their offsets. 16/16 displaced or regrouped references have a full target in the retail body.
- *
- * Reproduce from the clone root after copying this file:
- * python tools/check_func.py --version pal func_01EC4E30 nonmatching/pal/net/func_01EC4E30.c --diff
- */
+/* PAL near miss. BYTES 23/576 (15 words differ).
+ * Check: python3 tools/check_func.py --version pal func_01EC4E30 nonmatching/pal/net/func_01EC4E30.c --diff */
 #include "common.h"
+
+typedef enum { STATE_0, STATE_1 } State1;
+typedef enum { MODE_0, MODE_1, MODE_2 } Mode1;
 
 typedef struct {
     s32 kind;
@@ -21,7 +16,7 @@ typedef struct {
 } SessionBatch;
 
 typedef struct {
-    s32 f00;
+    Mode1 f00;
     s32 f04;
     s32 f08;
     s32 f0C;
@@ -43,7 +38,7 @@ typedef struct {
 typedef struct {
     s32 f00;
     u32 f04;
-    s32 state;
+    State1 state;
     u8 pad0C[0x10];
     u32 f1C;
     u8 pad20[0x18];
@@ -61,9 +56,6 @@ typedef struct {
     u8 padA0[0x20];
 } Session;
 
-extern s32 func_01EC5618(s32 peer, s32 kind, s32 target, u8 *data, s32 size, s32 flags);
-extern s32 func_01EC7920(s32 peer, void *data, s32 size, s32 kind);
-
 extern u32 D_001695C4[];
 extern Session **D_001695C8[];
 extern s32 func_01EA9550(s32 *out, s64 size);
@@ -73,42 +65,49 @@ extern s32 func_01EC3430(void);
 extern SessionPeer *func_01EC4D48(u32 index, u32 receive, u32 transmit);
 extern s32 func_01EC72E0(u32 size);
 
-/* Allocate a session and prepare the requested peer buffers. */
+/* Allocates a session with its peers and hands its slot back in *out. */
 s32 func_01EC4E30(u32 *out, u32 kind, u32 receive, u32 transmit)
 {
-    u32 slot = 0;
-    s32 allocation = 0;
-    s32 sessionAddress;
+    Session **table = NULL;
     Session *session;
     SessionPeer *peer;
+    u32 slot = 0;
+    u32 limit;
+    s32 status;
     s32 result = 2;
-    s32 twoPeers = kind < 2;
 
-    if (!twoPeers || receive == 0 || transmit == 0)
+    if (kind >= 2 || receive == 0 || transmit == 0) {
         goto done;
+    }
     if (D_001695C4[0] != 0) {
-        Session **entry = D_001695C8[0];
-        while (*entry++ != NULL) {
-            if (++slot >= D_001695C4[0])
-                break;
+        if (slot < D_001695C4[0]) {
+            do {
+                if (D_001695C8[0][slot] == NULL) {
+                    break;
+                }
+                slot++;
+            } while (slot < D_001695C4[0]);
         }
     }
     if (slot == D_001695C4[0]) {
-        u32 limit = slot + 10;
-        result = func_01EA9550(&allocation, (u32)(limit * sizeof(Session *)));
-        if (result != 0)
+        limit = slot + 10;
+        table = NULL;
+        status = func_01EA9550((s32 *)&table, (u32)(limit * sizeof(Session *)));
+        if (status != 0) {
+            result = status;
             goto done;
+        }
         if (D_001695C8[0] != NULL) {
-            func_0011A370((void *)allocation, D_001695C8[0], D_001695C4[0] * sizeof(Session *));
+            func_0011A370(table, D_001695C8[0], D_001695C4[0] * sizeof(Session *));
             func_01EA95C0((s32 *)D_001695C8);
         }
         D_001695C4[0] = limit;
-        D_001695C8[0] = (Session **)allocation;
+        D_001695C8[0] = table;
     }
-    result = func_01EA9550(&sessionAddress, sizeof(*session));
-    if (result != 0)
-        goto done;
-    session = (Session *)sessionAddress;
+    status = func_01EA9550((s32 *)&session, sizeof(Session));
+    if (status != 0) {
+        goto fail;
+    }
     D_001695C8[0][slot] = session;
     session->f00 = slot;
     session->f04 = kind;
@@ -118,36 +117,46 @@ s32 func_01EC4E30(u32 *out, u32 kind, u32 receive, u32 transmit)
         receive >>= 1;
         transmit >>= 1;
     }
-    if (receive < 0x248)
+    if (receive < 0x248) {
         receive = 0x248;
-    if (transmit < 0x248)
+    }
+    if (transmit < 0x248) {
         transmit = 0x248;
-    if ((u8)twoPeers != 0) {
+    }
+    if (kind == 0 || kind == 1) {
         peer = func_01EC4D48(slot, receive, transmit);
-        if (peer == NULL)
-            return 0x64;
+        if (peer == NULL) {
+            result = 0x64;
+            goto done;
+        }
         peer->f00 = 0;
-        session->peers[0] = peer;
         peer->f0C = session->f7C;
+        session->peers[0] = peer;
     }
     if (kind == 1) {
         peer = func_01EC4D48(slot, receive, transmit);
-        if (peer == NULL)
-            return 0x64;
-        peer->f00 = kind;
-        session->peers[1] = peer;
+        if (peer == NULL) {
+            result = 0x64;
+            goto done;
+        }
+        peer->f00 = 1;
         peer->f0C = session->f7C;
+        session->peers[1] = peer;
     }
-    result = func_01EC72E0(receive);
-    if (result != 0)
-        goto done;
-    result = func_01EC72E0(transmit);
-    if (result != 0)
-        goto done;
+    status = func_01EC72E0(receive);
+    if (status != 0) {
+        goto fail;
+    }
+    status = func_01EC72E0(transmit);
+    if (status != 0) {
+        goto fail;
+    }
     *out = slot;
     session->state = 1;
     result = 0;
-
+    goto done;
+fail:
+    result = status;
 done:
     return result;
 }

@@ -1,0 +1,333 @@
+/* cflags: -mvu0-use-vf0-vf5 -ffast-math @divpad */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    s32 f0;
+    f32 f4;
+    f32 f8;
+    f32 fC;
+    f32 f10;
+    f32 f14;
+    f32 f18;
+    f32 f1C;
+} Speeds;
+
+typedef struct {
+    u8 pad0[6];
+    u8 f6;
+} Traits;
+
+typedef struct {
+    Speeds *f0;
+    Traits *f4;
+} Info;
+
+typedef struct {
+    u8 pad0[0x10];
+    u8 f10;
+    u8 pad11[7];
+    Info *f18;
+} Entry;
+
+typedef struct {
+    u8 pad0[0x48];
+    Entry *f48[1];
+} Class;
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q f10;
+    u8 f20;
+    u8 f21;
+    u8 pad22[2];
+    Class *f24;
+    u8 pad28[0x34 - 0x28];
+    u16 f34;
+    u8 pad36[0x54 - 0x36];
+    u8 f54;
+    u8 pad55[0x67 - 0x55];
+    u8 f67;
+    u8 pad68[0x98 - 0x68];
+    s32 f98;
+    u8 pad9C[0xBC - 0x9C];
+    s16 fBC;
+    u8 padBE[0x100 - 0xBE];
+} Moby;
+
+typedef struct {
+    f32 f0;
+} Health;
+
+typedef struct {
+    s32 f0;
+    s32 f4;
+    u8 pad8[8];
+    u8 f10;
+    u8 pad11[3];
+    u8 f14;
+    u8 pad15[0x34 - 0x15];
+    f32 f34;
+    f32 f38;
+    u8 pad3C[0x50 - 0x3C];
+    f32 f50;
+    f32 f54;
+    f32 f58;
+    u16 f5C;
+    u8 pad5E[0x6A - 0x5E];
+    u16 f6A;
+} Reaction;
+
+typedef struct {
+    s32 f0;
+    s32 f4;
+    u8 pad8[0x32 - 8];
+    u8 f32_;
+    u8 pad33[0x120 - 0x33];
+    union {
+        vu0_q q;
+        f32 f[4];
+    } f120;
+} Motion;
+
+typedef struct {
+    u8 pad0[0x24];
+    s32 f24;
+} Contact;
+
+typedef struct {
+    Moby *f0[16];
+    s32 f40;
+} Members;
+
+typedef struct {
+    u8 pad0[0xD0];
+    Members fD0;
+} Group;
+
+typedef struct {
+    Group *f0;
+} Link;
+
+extern s32 D_0021DE40;
+extern Moby *D_002214F4;
+extern s32 D_L01_00222E60;
+extern u16 *D_L01_0028C0E0[];
+extern Link *func_0045D890(Moby *);
+extern f32 func_00472EB8(f32, f32);
+extern Motion *func_00476ED0(Moby *);
+extern Reaction *func_00476F40(Moby *);
+extern Health *func_00476F70(Moby *);
+extern void func_004778A8(Moby *, s32, s32, s32);
+extern Contact *func_0047C510(Moby *);
+extern s32 func_00481B88(Moby *);
+extern void func_00481BE0(Moby *, f32 *, f32 *, vu0_q *, u8 *, void *);
+extern void func_004850F0(Moby *, s32, s32);
+extern void func_00485B78(Moby *);
+extern void func_00486BC0(Moby *, Motion *);
+extern s32 func_00487EA0(Moby *, Motion *, Moby *);
+extern s32 func_004892E0(Moby *);
+extern vu0_q func_004FF0F0(vu0_q, f32);
+extern void *func_L01_00594170(Moby *);
+extern s32 func_L01_005A51C0(Moby *, void *, Health *);
+extern void func_L01_005A6848(Moby *, s32);
+extern s32 func_L01_005B0D60(Moby *, s32);
+extern s32 func_L01_005B38F0(Moby *, vu0_q *, vu0_q, f32, f32, f32);
+
+/* Ends the wait of an object that waits. */
+static __inline__ void wake(Moby *moby) {
+    Contact *contact = func_0047C510(moby);
+
+    if (contact != 0 && contact->f24 < 0) {
+        func_L01_005A6848(moby, 200);
+    }
+}
+
+/* The length of v over the ground. */
+static __inline__ f32 length_xy(vu0_q v) {
+    vu0_q saved[2];
+
+    return vu0_read_x(vu0_sqrt(vu0_sum_xy(vu0_mul(v, v)), saved));
+}
+
+/* v scaled to length 1 over the ground. */
+static __inline__ vu0_q unit_of(vu0_q v) {
+    vu0_q r = v;
+
+    vu0_unit_xy(&r);
+    return r;
+}
+
+/* v scaled in x and y. */
+static __inline__ vu0_q scale_xy(vu0_q v, vu0_q scale) {
+    __asm__("vmulx.xy %0, %0, %1x" : "+j"(v) : "j"(scale));
+    return v;
+}
+
+/* Handles a hit on an object: takes the damage, wakes everything that stands with it, and starts the reaction its strength
+ * calls for, with the speeds of the reaction's sequence. Returns the strength of the reaction, 0 for none. */
+s32 func_L01_005B2560(Moby *moby) {
+    u8 kind;
+    f32 damage;
+    f32 friendly;
+    vu0_q dir;
+    Health *health = func_00476F70(moby);
+    Reaction *reaction = func_00476F40(moby);
+    Motion *motion = func_00476ED0(moby);
+    Link *link;
+    void *state;
+    s32 color;
+    s32 level;
+    s32 i;
+
+    func_00481BE0(moby, &damage, &friendly, &dir, &kind, 0);
+    if (reaction != 0) {
+        if (reaction->f5C != 0) {
+            func_00485B78(moby);
+        }
+        if (reaction->f0 & 3) {
+            return 0;
+        }
+    }
+    if (friendly > 0.0f) {
+        func_004778A8(moby, 1, 0x80800000, 0);
+    }
+    if (damage <= 0.0f && kind == 0) {
+        return 0;
+    }
+    if (health != 0) {
+        health->f0 -= damage;
+    }
+    state = func_L01_00594170(moby);
+    if (state != 0 && health != 0) {
+        if (moby->fBC == 0x20B5) {
+            if (moby->f67 != 0) {
+                func_L01_005A51C0(moby, state, health);
+            }
+        } else {
+            func_L01_005A51C0(moby, state, health);
+        }
+    }
+    color = 0;
+    if (reaction != 0) {
+        color = reaction->f6A != 0 ? 0x80308010 : 0;
+    }
+    func_004778A8(moby, 1, color, 0);
+    wake(moby);
+    link = func_0045D890(moby);
+    if (link != 0 && link->f0 != 0) {
+        Members *members = &link->f0->fD0;
+
+        for (i = 0; i < members->f40; i++) {
+            wake(members->f0[i]);
+        }
+    }
+    if (moby->f21 != 0xFF) {
+        u16 *member = D_L01_0028C0E0[moby->f21];
+
+        while (moby->f21 != 0xFF && moby->f21 <= D_L01_00222E60 && member != 0
+               && ((s16)member[-1] >= 0 || member == D_L01_0028C0E0[moby->f21])) {
+            Moby *other = D_002214F4 + (*member & 0x7FFF);
+
+            if (other == 0) {
+                break;
+            }
+            wake(other);
+            member++;
+        }
+    }
+    if (kind == 0 && health->f0 > 0.0f) {
+        return 0;
+    }
+    level = 0;
+    if (health != 0 && reaction != 0) {
+        if (health->f0 <= 0.0f) {
+            level = 5;
+        } else if (kind >= 3) {
+            level = 4;
+        } else if (kind == 2) {
+            level = 3;
+        } else if (kind == 1) {
+            level = 2;
+        }
+    }
+    if (func_L01_005B0D60(moby, level)) {
+        f32 speed, rise, delay, duration, f34, f38, f58;
+        Entry *entry;
+        Speeds *speeds;
+        Traits *traits;
+
+        reaction->f10 = 0;
+        func_00487EA0(moby, motion, moby);
+        traits = moby->f24->f48[moby->f54]->f18->f4;
+        if (motion->f32_ != 0 && (traits == 0 || traits->f6 == 0)) {
+            func_00481B88(moby);
+            return 0;
+        }
+        entry = moby->f24->f48[moby->f54];
+        speeds = entry->f18->f0;
+        if (speeds != 0) {
+            f34 = speeds->f10 * 0.00040000002f;
+            f38 = speeds->f14 * 0.00040000002f;
+            speed = speeds->f8 * 0.020000001f;
+            rise = speeds->fC * 0.020000001f;
+            f58 = speeds->f4 * 0.00040000002f;
+            delay = speeds->f18;
+            duration = speeds->f1C;
+        } else {
+            duration = entry->f10 - 1;
+            delay = duration * 0.5f;
+            f34 = 0.004f;
+            f38 = 0.008f;
+            speed = 0.080000006f;
+            rise = 0.060000002f;
+            f58 = 0.00040000002f;
+        }
+        speed += func_00472EB8(-speed * 0.2f, speed * 0.2f);
+        rise += func_00472EB8(-rise * 0.2f, rise * 0.2f);
+        if (level >= 5) {
+            reaction->f0 |= 1;
+            moby->f98 = 0;
+            moby->f34 &= ~0x1000;
+        }
+        if (level >= 3) {
+            func_L01_005B38F0(moby, &dir, dir, 5.0f, 0.7853982f, 4.0f);
+            if (length_xy(dir) < 1.0f) {
+                dir = unit_of(dir);
+            }
+            dir = vu0_max_z(dir, vu0_const_x(0x3F800000));
+            rise = rise * fabs_asm(vec_z(dir)) + vu0_load_f(&motion->f120.f[2]);
+            motion->f120.q = scale_xy(dir, vu0_float_x(speed));
+            motion->f120.q = vu0_set_z(motion->f120.q, vu0_float_x(rise));
+            motion->f120.q = func_004FF0F0(motion->f120.q, 1.0000001f);
+            if (!func_004892E0(moby) && level < 5) {
+                reaction->f58 = f58;
+                reaction->f34 = 0.0f;
+                reaction->f38 = 0.0f;
+                reaction->f50 = -1.0f;
+                reaction->f54 = -1.0f;
+            } else {
+                reaction->f50 = delay;
+                reaction->f54 = duration;
+                reaction->f34 = f34;
+                reaction->f38 = f38;
+                reaction->f58 = f58;
+            }
+        } else {
+            motion->f120.q = vu0_set_x(motion->f120.q, vu0_const_x(0));
+            motion->f120.q = vu0_set_y(motion->f120.q, vu0_const_x(0));
+            reaction->f50 = -1.0f;
+            reaction->f54 = -1.0f;
+        }
+        reaction->f4 = D_0021DE40;
+        reaction->f14 = 0;
+        func_00486BC0(moby, motion);
+        return level;
+    }
+    if (level >= 5) {
+        if (motion == 0 || !(motion->f4 & 0x100)) {
+            func_004850F0(moby, -1, 1);
+        }
+    }
+    return level;
+}

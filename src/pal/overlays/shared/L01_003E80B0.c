@@ -22,7 +22,7 @@ typedef struct Moby {
 } Moby;
 
 f32 D_00220E4C = 0;
-f32 D_00220E50 = 0;
+f32 D_L01_00220E50 = 0;
 extern u8 D_003A4B10[];
 
 extern s32 func_0047F640(s32);
@@ -68,5 +68,5 @@ void func_L01_003E80B0(Moby *m) {
     }
     k = 0.017453292f;
     D_00220E4C = func_00454328(D_00220E4C, func_00472EB8(1.0f, 2.0f) * k);
-    D_00220E50 = func_00454328(D_00220E50, func_00472EB8(-1.0f, -3.0f) * k);
+    D_L01_00220E50 = func_00454328(D_L01_00220E50, func_00472EB8(-1.0f, -3.0f) * k);
 }

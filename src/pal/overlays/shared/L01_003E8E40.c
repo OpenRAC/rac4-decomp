@@ -1,0 +1,639 @@
+/* cflags: @divpad -mvu0-use-vf0-vf5 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct Moby Moby;
+typedef struct Player Player;
+
+typedef struct {
+    u8 pad00[0x4C];
+    s32 (*view)(Player *);
+} PlayerClass;
+
+struct Player {
+    u8 pad0000[0x14];
+    PlayerClass *cls;
+    u8 pad0018[0xA0 - 0x18];
+    vu0_q position;
+    u8 pad00B0[0x266D - 0xB0];
+    u8 local;
+    u8 pad266E[0x26E4 - 0x266E];
+    s32 inventory;
+    u8 pad26E8[0x2EF0 - 0x26E8];
+    Moby *moby;
+    u8 pad2EF4[0x2F10 - 0x2EF4];
+    s32 index;
+    s32 team;
+    u8 pad2F18[0x31F0 - 0x2F18];
+};
+
+/* What the blast keeps for itself. */
+typedef struct {
+    vu0_q up;
+    vu0_q turn;
+    u8 shown;
+    u8 pad21;
+    u8 hurts;
+    u8 left;
+    s32 time;
+    f32 f28;
+    s32 f2C;
+    u8 pad30[8];
+    s32 f38;
+    Player *owner;
+    s32 near; /* 1 in front of a player, 0 far from all of them */
+    s32 kind;
+    s32 small;
+    u8 pad4C[4];
+    vu0_q way;
+} Vars;
+
+struct Moby {
+    u8 pad00[0x10];
+    vu0_q position;
+    u8 state;
+    u8 pad21[0x32 - 0x21];
+    s16 range;
+    u16 flags;
+    u8 pad36[0xAC - 0x36];
+    Vars *vars;
+    u8 padB0[0xBC - 0xB0];
+    s16 cls;
+    u8 entered;
+    u8 padBF;
+    vu0_q rows[3];
+};
+
+typedef struct {
+    vu0_q position;
+    u8 pad10[0x10];
+    f32 f20;
+    u8 pad24[4];
+    s32 f28;
+    s32 f2C;
+    u8 pad30[0x10];
+    f32 f40;
+    u8 pad44[4];
+    s32 f48;
+    u8 pad4C[0x470 - 0x4C];
+} View;
+
+typedef struct {
+    vu0_q direction;
+    Moby *moby;
+    s32 flags;
+    u8 b18;
+    u8 level;
+    u16 cls;
+    f32 damage;
+    s32 f20;
+    s32 f24;
+    s32 f28;
+    s32 f2C;
+} Damage;
+
+typedef struct {
+    u8 pad00[0x2F];
+    u8 level;
+} Item;
+
+typedef struct {
+    s32 pad00[6];
+    f32 f18;
+    s32 pad1C[7];
+} Level;
+
+typedef struct {
+    u8 pad000[0x104];
+    s32 hits[20];
+    s32 misses[20];
+    u8 pad1A4[0x2A0 - 0x1A4];
+} Stats;
+
+typedef struct {
+    vu0_q q;
+} Vec;
+
+/* What the last trace hit. */
+typedef struct {
+    u8 pad00[0x18];
+    Moby *moby;
+    u8 pad1C[4];
+    vu0_q position;
+} Hit;
+
+typedef struct {
+    u32 flags;
+    u8 pad004[0x2F0 - 4];
+    s32 f2F0;
+} Guber;
+
+typedef struct {
+    s32 *count;
+} Players;
+extern Players D_0021DE2C;
+extern Player D_00339500[];
+typedef struct {
+    s32 value;
+} Mode;
+extern Mode D_0021EE54;
+extern Player *D_0021EE38;
+extern Player *D_003367B8[];
+extern s32 D_00223220[2];
+extern s32 D_L00_00222390[2];
+extern View D_00230380[];
+extern vu0_q D_L00_0022CAC0;
+extern u8 *D_00298A58[];
+extern s32 D_00221318;
+extern Moby *D_L01_00247900[];
+extern Hit D_00239840;
+extern s32 D_00220C20;
+extern u32 D_00220C28;
+extern f32 D_L01_00220A40;
+extern Stats D_0020B500[];
+
+extern s32 func_004416B0(vu0_q *, vu0_q *, s32, void *, s32);
+extern void func_00449A28(void *, void (*)(Moby *), Moby *);
+extern void func_00453CB8(vu0_q *, vu0_q *, vu0_q *);
+extern s32 func_00453CE8(s32 *);
+extern s32 func_00453D80(u8 *);
+extern f32 func_00454208(f32, f32);
+extern f32 func_00454328(f32, f32);
+extern void func_0046C6B0(Moby *);
+extern s32 func_00472E70(s32, s32);
+extern f32 func_00472EB8(f32, f32);
+extern f32 func_00472F10(f32, f32);
+extern f32 func_00472F70(void);
+extern void func_00474368(Moby *, s32, s32);
+extern void func_00474B88(Damage *, Moby *, s32, vu0_q, f32);
+extern void func_00474D60(Moby *, Damage *);
+extern f32 *func_00476F70(Moby *);
+extern s32 func_0047C6F8(vu0_q, f32, f32 *);
+extern s32 func_0047F640(s32);
+extern u8 *func_00493E80(vu0_q *, s32, f32, f32, u32, s32, s32, vu0_q, f32, s32);
+extern u8 *func_00494D98(vu0_q *, s32, f32, f32, u32, s32, s32, vu0_q *, s32, s32, s32, s32);
+extern void func_004EB0F8(vu0_q *, vu0_q *, s32);
+extern void func_004EF038(s32);
+extern void func_004EF188(void);
+extern Guber *func_005123A0(Moby *);
+extern f32 func_005499E0(s32, s32, s32, s32);
+extern Item *func_0054A290__pal(s32, s32);
+extern s32 func_0054BCF0(s32, s32, s32);
+extern s32 func_0054BD48(s32, s32);
+extern s32 func_L00_005A81B0(vu0_q *, f32, s32, Moby *, void *);
+extern s32 func_L00_005EAAE0(Moby *);
+extern void func_L00_005F4188(Moby *, vu0_q *, s32);
+extern u8 *func_L00_0061AB40(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern Level *func_L00_007051E8(s32);
+extern void func_L01_003E80B0(Moby *);
+extern void func_L01_003E8260(vu0_q, vu0_q, s32);
+extern void func_L01_003E83D8(vu0_q);
+extern void func_L01_003E85D0(Moby *, vu0_q, vu0_q);
+extern void func_L01_003E8840(Moby *, vu0_q *);
+extern void func_L01_003EA400(Moby *);
+extern void func_L01_003EA540(Moby *);
+extern void func_L01_005D7178(f32, f32, f32, f32, vu0_q *, vu0_q *, s32, u32, u32, s32, s32);
+extern f32 func_L01_0063FFE0(Player *, s32, f32, f32, f32);
+extern vu0_q func_L01_00657C70(void *, vu0_q, vu0_q, s32);
+
+/* The distance between two points. */
+static __inline__ f32 distance(vu0_q a, vu0_q b) {
+    vu0_q saved[2];
+    vu0_q d = vu0_sub_xyz(a, b);
+
+    return vu0_read_x(vu0_sqrt(vu0_sum_lo_xyz(vu0_mul(d, d), vu0_ones()), saved));
+}
+
+/* Whether a player is further away than half the range of the blast. */
+static __inline__ s32 is_far(Player *player, Moby *moby) {
+    s32 far = moby->range * 0.5f < distance(player->position, moby->position);
+
+    return (u8)far;
+}
+
+/* Whether a player is closer than a third of the range of the blast. */
+static __inline__ s32 is_close(Player *player, Moby *moby) {
+    s32 close = distance(player->position, moby->position) < moby->range / 3.0f;
+
+    return (u8)close;
+}
+
+/* The way from one point to another. */
+static __inline__ vu0_q between(vu0_q from, vu0_q to) {
+    return vu0_sub_xyz(to, from);
+}
+
+/* A time of 60 updates a second in the 50 of this version. */
+static __inline__ s32 frames(s32 time) {
+    return (time * 5 + 2) / 6;
+}
+
+/* Turns an angle and a speed into the x and y of *v; z becomes 0. */
+static __inline__ void flat_velocity(vu0_q *v, f32 angle, f32 rate) {
+    struct {
+        f32 x, y;
+    } pair;
+    s32 vf15;
+    vu0_q lanes;
+
+    lanes = vu0_call_c60(angle, vf15);
+    pair.x = vec_x(lanes);
+    pair.y = vec_x(__builtin_prot3w(lanes));
+    *v = vu0_set_xyz(*v, vu0_pack(vu0_pair_floats(pair.y * rate, pair.x * rate), vu0_pair_const(0, 0)));
+}
+
+/* The product of two quaternions. */
+static __inline__ vu0_q quat_product(vu0_q *a, vu0_q *b) {
+    vu0_q product;
+
+    func_00453CB8(&product, a, b);
+    return product;
+}
+
+static __inline__ vu0_q quat_mul(vu0_q a, vu0_q b) {
+    return quat_product(&a, &b);
+}
+
+/* *v scaled to a length, at most to limit. The one caller passes a length below its limit, so the test folds away and
+ * only the load of the limit is left. */
+static __inline__ vu0_q resize_limited(const vu0_q *v, f32 length, f32 limit) {
+    if (length > limit) {
+        length = limit;
+    }
+    return vu0_resize_at(v, length);
+}
+
+/* Whether this is the first update since the last change of state. */
+static __inline__ s32 is_first(Moby *moby) {
+    u8 entered = moby->entered;
+
+    if ((entered ^ 1) & 1) {
+        moby->entered = entered | 1;
+        return 1;
+    }
+    return 0;
+}
+
+/* Collects what a blast of a player reaches. */
+static __inline__ s32 find_targets(s32 index, vu0_q *position, Moby *moby, f32 range) {
+    s32 count;
+
+    if (index >= 0 && D_003367B8[index] != NULL) {
+        index = D_003367B8[index]->team;
+    } else {
+        index = -1;
+    }
+    func_004EF038(index);
+    count = func_L00_005A81B0(position, range, 0, moby, NULL);
+    func_004EF188();
+    return count;
+}
+
+/* The record of a moby, if it is one of a player. */
+static __inline__ Guber *guber_of(Moby *moby) {
+    Guber *guber = func_005123A0(moby);
+
+    if (guber != NULL && ((guber->flags & D_00220C28) >> D_00220C20) == 0) {
+        return guber;
+    }
+    return NULL;
+}
+
+/* Sets the push of a hit. */
+static __inline__ void set_push(Damage *hit, vu0_q push) {
+    hit->direction = push;
+    hit->direction = vu0_set_w(hit->direction, vu0_w_bits(0x45AFDF66));
+}
+
+/* Counts a hit or a miss of a weapon for one of the first two players. */
+static __inline__ void count_hit(s32 index, s32 weapon) {
+    if (index < 2) {
+        D_0020B500[index].hits[weapon]++;
+    }
+}
+
+static __inline__ void count_miss(s32 index, s32 weapon) {
+    if (index < 2) {
+        D_0020B500[index].misses[weapon]++;
+    }
+}
+
+/* Runs the blast of a bomb: sparks, glares and a camera shake at first, then it hurts what it reaches, and goes. */
+void func_L01_003E8E40(Moby *moby) {
+    Vars *vars = moby->vars;
+    Player *player = vars->owner;
+
+    switch (moby->state) {
+    case 0: {
+        Player *seen;
+        s32 i;
+
+        moby->state = 1;
+        vars->time = 17;
+        vars->f28 = 0.8000001f;
+        vars->f2C = 0x7F;
+        vars->left = 33;
+        vars->near = func_0047C6F8(moby->position, moby->range, NULL);
+        if (vars->near == 0) {
+            vars->near = 1;
+        }
+        if (vars->near == 1) {
+            s32 j;
+
+            Player *other;
+
+            seen = D_00339500;
+            for (j = 0, other = seen; j < *D_0021DE2C.count; j++, other = &seen[j]) {
+                if (vars->owner == other) {
+                    vars->near = 3;
+                } else if (vars->near != 3 && (D_0021EE54.value == 1 || is_far(other, moby))) {
+                    vars->near = 0;
+                }
+            }
+        }
+        if (vars->near == -1) {
+            s32 j;
+
+            Player *other;
+
+            seen = D_00339500;
+            for (j = 0, other = seen; j < *D_0021DE2C.count; j++, other = &seen[j]) {
+                if (vars->owner == other) {
+                    vars->near = 3;
+                } else if (vars->near != 3 && is_close(other, moby)) {
+                    vars->near = 0;
+                }
+            }
+        }
+        if (vars->near == 3) {
+            vars->near = 1;
+        }
+        if (vars->shown && vars->near != -1) {
+            vu0_q side, spin;
+            vu0_q streak;
+            vu0_q up;
+            vu0_q drift;
+            Vec spot;
+            vu0_q *pos = &moby->position;
+            f32 yaw;
+            s32 pieces, sparks, trails, j, k, m;
+            u32 glow, white, dark, dim;
+
+            if (vars->near == 1 && vars->small == 0) {
+                func_L01_003E8840(moby, pos);
+            }
+            func_L01_003E85D0(moby, 0, vars->up);
+            pieces = vars->near == 1 ? 7 : 3;
+            for (j = 0; j < pieces; j++) {
+                vu0_q *rows = moby->rows;
+                vu0_q place;
+                f32 along;
+
+                along = func_00472EB8(0.0f, 5.0f);
+                place = vu0_add_xyz(moby->position, vu0_scale_xyz(rows[0], vu0_float_x(along)));
+                along = func_00472EB8(0.0f, 5.0f);
+                place = vu0_add_xyz(place, vu0_scale_xyz(rows[1], vu0_float_x(along)));
+                func_L01_003E83D8(place);
+            }
+            side = func_L01_00657C70(D_00223220, vars->up, vu0_pack(vu0_pair_const(0, 0), vu0_pair_const(0x3F800000, 0)), 1);
+            spin = vu0_axis_quat(vars->up, func_00472F70() * 0.5f);
+            vars->turn = quat_mul(side, spin);
+            if (vars->near == 1) {
+                func_L01_003E8260(moby->position, vars->turn, vars->kind == 2);
+            }
+            yaw = func_00454208(vec_x(D_00230380[0].position) - vec_x(moby->position),
+                                vec_y(D_00230380[0].position) - vec_y(moby->position));
+            sparks = vars->near == 1 ? 75 : 25;
+            if (vars->small) {
+                sparks = 0;
+            }
+            for (k = 0; k < sparks; k++) {
+                f32 angle, size, width, lift;
+                u32 bright, fade;
+
+                bright = 0x3F8080FF;
+                fade = 0x8080FF;
+                angle = func_00454328(yaw, func_00472F10(0.0f, 2.268928f));
+                flat_velocity(&streak, angle, func_00472EB8(18.0f, 27.0f) * 0.020000001f);
+                lift = func_00472EB8(0.0f, 14.0f) * 0.020000001f;
+                streak = vu0_set_z(streak, vu0_float_x(lift));
+                if (vars->kind == 2) {
+                    bright = func_0047F640(0x3F);
+                    fade = bright & 0xFFFFFF;
+                }
+                size = func_00472EB8(0.8f, 1.2f);
+                width = vars->near == 1 ? 2.5f : 3.5f;
+                func_L01_005D7178(0.04f, size, 2.7f, width, pos, &streak, 25, bright, fade, frames(func_00472E70(25, 35)), 0);
+            }
+            glow = 0xBF204060;
+            white = 0xC0FFFFFF;
+            dark = 0x46787878;
+            dim = 0x2D787878;
+            if (vars->kind == 2) {
+                glow = func_0047F640(0xBF);
+                white = func_0047F640(0xE0);
+                dark = func_0047F640(0x46);
+                dim = func_0047F640(0x2D);
+            }
+            func_00493E80(pos, 0x1C, 23.1f, 0.1f, glow, 2, 1, *(vu0_q *)D_L00_00222390, 0.0f, 1);
+            func_00493E80(pos, 0x1C, 16.5f, 0.1f, glow, 2, -1, *(vu0_q *)D_L00_00222390, 0.0f, 1);
+            func_00493E80(pos, 0x1C, 11.55f, 0.1f, white, 2, 1, *(vu0_q *)D_L00_00222390, 0.0f, 1);
+            func_00493E80(pos, 0x1C, 8.25f, 0.1f, white, 2, -1, *(vu0_q *)D_L00_00222390, 0.0f, 1);
+            func_00494D98(pos, 0x21, 3.96f, 2.8f, dark, 2, 2, (vu0_q *)D_L00_00222390, 0, 2, 6, 1);
+            func_00494D98(pos, 0x21, 7.4800005f, 2.8f, dark, 2, -1, (vu0_q *)D_L00_00222390, 1, 2, 6, 1);
+            func_00494D98(pos, 0x21, 8.8f, 6.0f, dim, 2, 1, (vu0_q *)D_L00_00222390, 1, 2, 6, 1);
+            if (vars->near == 1 && vars->small == 0) {
+                func_L01_003EA540(moby);
+            }
+            trails = vars->near == 1 ? 100 : 30;
+            for (m = 0; m < trails; m++) {
+                f32 yaw, angle, speed;
+                s32 color;
+                u8 *spark;
+
+                yaw = func_00454208(vec_x(D_0021EE38->position) - vec_x(D_L00_0022CAC0),
+                                    vec_y(D_0021EE38->position) - vec_y(D_L00_0022CAC0));
+                func_00472F10(1.0f, 2.0f);
+                func_004EB0F8(pos, &up, 0);
+                up = resize_limited(&up, -0.65f, 1.0f);
+                spot.q = vu0_add_xyz(moby->position, up);
+                speed = 15.0f;
+                if (vars->small) {
+                    speed = 7.5f;
+                }
+                angle = func_00454328(yaw, func_00472F10(0.0f, -6.2831855f));
+                flat_velocity(&drift, angle, speed * 0.020000001f);
+                if (vars->small) {
+                    vu0_q *rows = moby->rows;
+                    f32 rise = func_00472F10(0.0f, 0.050000004f);
+
+                    drift = vu0_add_xyz(drift, vu0_scale_xyz(rows[2], vu0_float_x(rise)));
+                }
+                color = 0x4080FF;
+                if (vars->kind == 2) {
+                    color = func_0047F640(0);
+                }
+                spark = func_L00_0061AB40(&spot.q, &drift, frames(func_00472E70(20, 40)), color, func_00472E70(-2, -4), 0x70, 0,
+                                            vars->near == 1 ? 168000.0f : 294000.0f,
+                                            vars->near == 1 ? 252000.02f : 420000.0f, 0.0f, 0);
+                if (spark != NULL) {
+                    spark[2] = *D_00298A58[0x5C / 4];
+                }
+            }
+        }
+        func_00449A28(&D_00221318, func_L01_003EA400, moby);
+        for (i = 0, seen = D_003367B8[0]; i < 10; i++, seen = D_003367B8[i]) {            if (seen != NULL && seen->local && vars->small == 0 && distance(seen->position, moby->position) < 15.0f) {
+                D_00230380[seen->cls->view(seen)].f20 = 0.45f;
+                D_00230380[seen->cls->view(seen)].f28 = 33;
+                D_00230380[seen->cls->view(seen)].f2C = 0;
+                D_00230380[seen->cls->view(seen)].f40 = 0.15f;
+                D_00230380[seen->cls->view(seen)].f48 = 21;
+                D_00230380[seen->cls->view(seen)].f2C = 0;
+            }
+        }
+    }
+    case 1: {
+        Vec center;
+        f32 radius;
+        s32 bonus, count, i;
+
+        center.q = vu0_resize_at(&vars->way, (1.0f - vars->time / 17.0f) * 10.0f);
+        center.q = vu0_add_xyz(center.q, moby->position);
+        radius = 7.0f;
+        bonus = func_0054BCF0(vars->owner->inventory, 7, 5);
+        if (bonus > 0) {
+            Level level = *func_L00_007051E8(5);
+
+            radius += level.f18 * bonus;
+        }
+        if (vars->kind) {
+            radius *= 1.25f;
+        }
+        if (D_0021EE54.value == 1) {
+            func_004EF038(player->team);
+        }
+        if (is_first(moby)) {
+            count = find_targets(vars->owner->index, &center.q, moby, radius);
+        } else {
+            count = 0;
+        }
+        for (i = 0; i < count; i++) {
+            if (func_00476F70(D_L01_00247900[i]) || (D_L01_00247900[i]->flags & 0x4000)) {
+                if (((vars->owner != NULL && D_L01_00247900[i] != vars->owner->moby) || D_L01_00247900[i]->cls == 0x1068) &&
+                    D_L01_00247900[i]->cls != 0xA5A) {
+                    vu0_q place;
+                    vu0_q back;
+                    Vec from;
+                    vu0_q away;
+
+                    func_L00_005F4188(D_L01_00247900[i], &place, 0);
+                    back = vars->way;
+                    vu0_normalize(&back);
+                    from.q = vu0_sub_xyz(moby->position, back);
+                    if (D_L01_00247900[i]->cls != 0x1E41 && D_L01_00247900[i]->cls != 0x20C4 &&
+                        fabs_asm(vec_z(moby->position) - vu0_lane_z(D_L01_00247900[i]->position)) > 4.0f) {
+                        continue;
+                    }
+                    if (D_L01_00247900[i]->cls != 0x20C4 && D_L01_00247900[i]->cls != 0x2008) {
+                        s32 open = func_L00_005EAAE0(D_L01_00247900[i]) != 0;
+                        s32 hit = func_004416B0(&from.q, &place, 2, NULL, 0) != 0;
+
+                        if (hit && D_00239840.moby == D_L01_00247900[i]) {
+                            place = D_00239840.position;
+                            hit = 0;
+                        }
+                        if (!open && hit) {
+                            continue;
+                        }
+                    }
+                    away = between(from.q, place);
+                    vu0_normalize(&away);
+                    {
+                        vu0_q push = away;
+                        f32 damage;
+
+                        if (D_0021EE54.value == 1 || vars->owner == NULL) {
+                            damage = func_L01_0063FFE0(player, 7, radius, distance(place, from.q), 0.0f);
+                        } else {
+                            damage = func_005499E0(vars->owner->inventory, 7, 1, 1);
+                        }
+                        if (D_0021EE54.value == 1) {
+                            Guber *guber = guber_of(D_L01_00247900[i]);
+
+                            if (guber != NULL && guber->f2F0 == 0 &&
+                                vu0_lane_z(D_L01_00247900[i]->position) - vu0_lane_z(moby->position) > 0.5f) {
+                                damage *= 0.2f;
+                            }
+                        }
+                        if (damage <= 0.0f) {
+                            continue;
+                        }
+                        if (vars->owner == NULL || vars->hurts) {
+                            Damage event;
+                            s32 power;
+
+                            func_00474B88(&event, moby, 0x81801, push, damage);
+                            set_push(&event, push);
+                            event.f20 = 1;
+                            event.b18 = 5;
+                            event.level = func_0054A290__pal(7, 0)->level;
+                            if (D_0021EE54.value == 1) {
+                                event.level = 3;
+                            }
+                            event.cls = D_L01_00247900[i]->cls;
+                            event.f28 = vars->f38;
+                            if (func_0054BD48(vars->owner->inventory, 7) == 3) {
+                                event.flags |= 0x800000;
+                            }
+                            if (func_0054BD48(vars->owner->inventory, 7) == 7) {
+                                event.flags |= 0x80;
+                            }
+                            if (func_0054BD48(vars->owner->inventory, 7) == 8) {
+                                event.flags |= 0x40;
+                            }
+                            if (func_0054BD48(vars->owner->inventory, 7) == 6) {
+                                event.flags |= 0x100;
+                            }
+                            if (func_0054BD48(vars->owner->inventory, 7) == 5) {
+                                event.flags |= 0x400;
+                            }
+                            power = func_0054BCF0(vars->owner->inventory, 7, 4);
+                            if (power > 0) {
+                                event.flags |= 0x20;
+                                event.level += power;
+                                event.direction = vu0_scale_xyz(event.direction, vu0_float_x(power * D_L01_00220A40 + 1.0f));
+                            }
+                            if (vars->kind) {
+                                event.flags |= 0x2000000;
+                            }
+                            func_00474D60(D_L01_00247900[i], &event);
+                        }
+                    }
+                }
+            }
+        }
+        if (D_0021EE54.value == 1) {
+            func_004EF188();
+        }
+        if (D_0021EE54.value != 1) {
+            if (count) {
+                count_hit(vars->owner->index, 7);
+            } else {
+                count_miss(vars->owner->index, 4);
+            }
+        }
+        if (func_00453CE8(&vars->time)) {
+            func_00474368(moby, 2, -1);
+        }
+    }
+    case 2:
+        func_00449A28(&D_00221318, func_L01_003E80B0, moby);
+        if (func_00453D80(&vars->left)) {
+            func_00474368(moby, 3, -1);
+        }
+        break;
+    case 3:
+        func_0046C6B0(moby);
+        break;
+    }
+}

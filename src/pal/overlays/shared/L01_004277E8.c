@@ -21,7 +21,7 @@ typedef struct {
     Type2 *fAC;
 } Type1;
 
-extern s32 D_0021E898;
+extern s32 D_L01_0021E898;
 extern s32 D_0021DE24;
 extern void func_0046C6B0(Type1 *);
 
@@ -30,7 +30,7 @@ void func_L01_004277E8(Type1 *a0) {
     Type2 *q = a0->fAC;
     Type3 *p;
 
-    if (D_0021E898 != 0 && q != NULL) {
+    if (D_L01_0021E898 != 0 && q != NULL) {
         p = q->f0;
         if (p->f266D != 0 && p->f14->f4C(p) == D_0021DE24) {
             func_0046C6B0(a0);

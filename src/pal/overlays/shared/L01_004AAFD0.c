@@ -1,0 +1,163 @@
+/* cflags: -mvu0-use-vf0-vf4 @divpad */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct Vars Vars;
+
+typedef struct {
+    u8 pad0[0x10];
+    s32 f10;
+} Entry;
+
+typedef struct {
+    u8 pad0[0x10];
+    vu0_q f10;
+    u8 pad20[4];
+    Entry *f24;
+    u8 pad28[0x48 - 0x28];
+    f32 f48;
+    u8 pad4C[0x6A - 0x4C];
+    s16 f6A;
+    u8 pad6C[0x98 - 0x6C];
+    s32 f98;
+    u8 pad9C[0xAC - 0x9C];
+    Vars *fAC;
+    u8 padB0[0xBC - 0xB0];
+    s16 fBC;
+    u8 fBE;
+    u8 padBF;
+    vu0_q fC0;
+} Moby;
+
+typedef struct {
+    s32 f0;
+    Moby *f4;
+} Mount;
+
+struct Vars {
+    u8 pad0[0x19C];
+    s32 f19C;
+    u8 pad1A0[0x200 - 0x1A0];
+    vu0_q f200;
+    u8 pad210[0x67A - 0x210];
+    u8 f67A;
+    u8 pad67B[0x6BC - 0x67B];
+    Mount *f6BC;
+    u8 pad6C0[0x730 - 0x6C0];
+    s32 f730;
+};
+
+typedef struct {
+    f32 (*f0)(Moby *);
+    s32 f4;
+    Moby *(*f8)(Moby *);
+    s32 (*fC)(Moby *, Moby *);
+} Hook;
+
+extern Moby *D_L01_00247900[];
+
+extern void func_00474E58(Moby *, Moby *, s32, vu0_q, vu0_q, f32);
+extern f32 func_00454208(f32, f32);
+extern f32 func_00454328(f32, f32);
+extern Hook *func_0046DD08(s32, s32, s32);
+extern void func_00481A48(void *, s32, s32);
+extern void func_004E2938(s32, void *);
+extern s32 func_004E2EF0(s32, s32, void *);
+extern s32 func_L00_005A81B0(vu0_q *, s32, void *, void *, f32);
+extern void func_L01_005AFAB0(Moby *, vu0_q, f32);
+
+static __inline__ vu0_q flat_direction(f32 angle, f32 length) {
+    f32 pair[2];
+    vu0_q v;
+    s32 vf15;
+
+    vu0_sin_cos(angle, pair, vf15);
+    return vu0_set_xyz(v, vu0_join(vu0_quad_floats(pair[1] * length, pair[0] * length), vu0_pair_const_q(0, 0)));
+}
+
+static __inline__ f32 length_xy(vu0_q v) {
+    vu0_q saved[2];
+
+    return vu0_read_x(vu0_sqrt(vu0_sum_xy(vu0_square(v)), saved));
+}
+
+/* The heading of the direction a quarter turn to the left of way, seen from above. */
+static __inline__ f32 side_heading(vu0_q way, vu0_q up) {
+    vu0_q first, second;
+
+    vu0_cross_twice(&first, &second, up, way);
+    return func_00454208(vec_x(first), vec_y(second));
+}
+
+/* Handles the messages for climbing onto a mount: starts it, checks that the mount can be reached and puts the rider beside it,
+ * facing it, and hands the rider over to the mount. Returns 0 when it cannot go on. The directions are read before they are
+ * set, as on the disc: only their w is left. */
+s32 func_L01_004AAFD0(Moby *moby, s32 message) {
+    Vars *vars = moby->fAC;
+
+    if (message == 0) {
+        vars->f730 = func_004E2EF0(0xF, 4, moby);
+        moby->f6A = 0;
+    } else if (message == 1) {
+        Hook *hook;
+        s32 count, i, held;
+        vu0_q ahead, spot, way, up, toward;
+        f32 angle, heading;
+
+        if (vars->f6BC == 0 || vars->f6BC->f4 == 0) {
+            func_00481A48(moby, 0xD, 0);
+            return 0;
+        }
+        count = func_L00_005A81B0(&moby->f10, 1, moby, 0, 2.0f);
+        for (i = 0; i < count; i++) {
+            Moby *hit = D_L01_00247900[i];
+
+            if (hit->fBC == 0x1099) {
+                func_00474E58(hit, 0, 0x800, hit->f10, 0, 1.0f);
+            }
+        }
+        hook = func_0046DD08(vars->f6BC->f4->fBC, 5, 0x10);
+        if (hook->f8(vars->f6BC->f4) != moby || (vars->f6BC->f4->fBE & 4)) {
+            func_00481A48(moby, 0xD, 0);
+            return 1;
+        }
+        ahead = vu0_add_xyz(moby->f10, vu0_scale_xyz(moby->fC0, vu0_const_x(0x3F800000)));
+        angle = func_00454208(vec_x(ahead) - vec_x(vars->f6BC->f4->f10), vec_y(ahead) - vec_y(vars->f6BC->f4->f10));
+        angle = func_00454328(angle, 0.06283186f);
+        spot = flat_direction(angle, 1.2f);
+        spot = vu0_add_xyz(spot, vars->f6BC->f4->f10);
+        angle = func_00454328(angle, 1.5707964f);
+        up = vu0_pack(vu0_xy_zero(), vu0_zw_const(0x3F800000));
+        way = flat_direction(angle, 1.0f);
+        toward = vu0_sub_xyz(spot, vars->f6BC->f4->f10);
+        spot = vu0_sub_xyz(spot, way);
+        heading = side_heading(toward, up);
+        held = vars->f6BC->f4->f98 != 0;
+        vars->f6BC->f4->f98 = 0;
+        func_L01_005AFAB0(moby, vu0_sub_xyz(spot, moby->f10), heading);
+        {
+            f32 length = length_xy(vars->f200);
+
+            if (held) {
+                vars->f6BC->f4->f98 = vars->f6BC->f4->f24->f10;
+            }
+            vars->f19C = 0;
+            vars->f200 = 0;
+            moby->f48 = length / 0.09424779f;
+        }
+    } else if (message == 4) {
+        Hook *hook;
+
+        vars->f730 = -1;
+        func_004E2938(0xF, moby);
+        if (vars->f6BC == 0 || vars->f6BC->f4 == 0 || vars->f6BC->f0 != 0xA) {
+            return 0;
+        }
+        hook = func_0046DD08(vars->f6BC->f4->fBC, 5, 0x10);
+        if (hook != 0) {
+            vars->f67A = hook->f0(vars->f6BC->f4) >= 1.0f;
+            hook->fC(vars->f6BC->f4, moby);
+        }
+    }
+    return 1;
+}

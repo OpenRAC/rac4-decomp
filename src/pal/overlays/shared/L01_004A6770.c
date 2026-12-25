@@ -54,7 +54,7 @@ typedef struct Info {
     u8 _p8[0x18];
 } Info;
 
-extern Game *D_0021E888;
+extern Game *D_L01_0021E888;
 extern Moby *D_00247900[];
 extern Info D_003B7D90[];
 
@@ -129,7 +129,7 @@ void func_L01_004A6770(Moby *o)
             }
         }
     }
-    if (v->x6BC->x0 == 0xC && D_0021E888->x2FB8 == 0) {
+    if (v->x6BC->x0 == 0xC && D_L01_0021E888->x2FB8 == 0) {
         func_L01_005A90A8(o, v->x6BC);
         v->x6BC = NULL;
         return;
