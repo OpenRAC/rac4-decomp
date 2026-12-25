@@ -1,0 +1,144 @@
+/* cflags: @divpad -mvu0-use-vf0-vf5 */
+#include "common.h"
+#include "vu0.h"
+
+/* A textured quad as the draw routine takes it: corners, colors, places in the texture and four GS registers. */
+typedef struct {
+    vu0_q corner[4];
+    u32 color[4];
+    f32 uv[4][2];
+    u64 f70;
+    u64 f78;
+    u64 f80;
+    u64 f88;
+} Quad;
+
+/* Three axes. */
+typedef struct {
+    vu0_q row[3];
+} Rows;
+
+/* A corner of the mesh: which point, and which place in the texture. */
+typedef struct {
+    s16 vertex;
+    s16 uv;
+} Corner;
+
+/* What the object keeps for itself. */
+typedef struct {
+    s32 alpha;
+} Vars;
+
+typedef struct {
+    u8 pad00[0x10];
+    vu0_q position;
+    u8 pad20[0x8C];
+    Vars *vars;
+    u8 padB0[0x10];
+    vu0_q basis[3];
+} Moby;
+
+extern u64 func_00448F98(s32, s32);
+extern void func_0044DB58(void *, Quad *, s32, s32);
+extern vu0_q D_002301C0;
+extern Corner D_003A2B60[50][4];
+extern f32 D_003A2E80[][2];
+extern s32 D_00222B10;
+
+/* The points of the mesh, the direction each quad faces, and the middle of each quad. */
+extern vu0_q D_003A2520[];
+extern vu0_q D_003A31B0[];
+extern vu0_q D_003A34D0[];
+vu0_q *D_00220D70 = D_003A2520;
+vu0_q *D_00220D74 = D_003A31B0;
+vu0_q *D_00220D78 = D_003A34D0;
+
+/* A vector scaled to length 1. */
+static __inline__ vu0_q unit_of(vu0_q v) {
+    vu0_q r, *p = &r;
+
+    r = v;
+    vu0_normalize_over(p);
+    return r;
+}
+
+/* The scalar product of two vectors. */
+static __inline__ vu0_q dot(vu0_q a, vu0_q b) {
+    vu0_q saved[1];
+    s32 acc;
+
+    saved[0] = vu0_sum_acc(vu0_mul(a, b), vu0_ones(), acc);
+    return saved[0];
+}
+
+/* Turns and moves a point by a matrix. */
+static __inline__ void transform_to(vu0_q *out, vu0_q v, const vu0_q *m) {
+    vu0_q r[1];
+
+    *out = vu0_turn4(v, m);
+    r[0] = *out;
+}
+
+/* Builds a matrix from three axes and a position. */
+static __inline__ void place(vu0_q *m, const vu0_q *basis, const vu0_q *position) {
+    m[0] = basis[0];
+    m[1] = basis[1];
+    m[2] = basis[2];
+    m[3] = *position;
+}
+
+/*
+ * A corner of the mesh in its own size: the scale is 1. The line of the constant (86 to 98) decides the order of two spill
+ * slots in the frame, so keep it there.
+ */
+static __inline__ void put_unit(vu0_q *out, const f32 *v) {
+    *out = vu0_scale_xyz(*(const vu0_q *)v, vu0_const_x(0x3F800000));
+}
+
+/* Draws a fixed mesh of 50 textured quads in the frame of the object, in blue with the opacity of the object and
+   transparent along one edge. */
+void func_L01_003E25D8(Moby *moby) {
+    Quad quad;
+    vu0_q matrix[4];
+    vu0_q *m;
+    Vars *vars;
+    s32 i, j, n;
+
+    for (n = 3; n != -1; n--) {
+    }
+    vars = moby->vars;
+    quad.f78 = func_00448F98(0xF, 1);
+    quad.f80 = 0xFF9000000260UL;
+    quad.f88 = 0x8000000048UL;
+    quad.f70 = 0;
+    place(matrix, moby->basis, &moby->position);
+    ((f32 *)&matrix[3])[3] = 1.0f;
+    quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = (vars->alpha << 24) | 0xFF0000;
+    m = matrix;
+    for (i = 0; i < 50; i++) {
+        vu0_q point, way, turned;
+
+        put_unit(&point, (f32 *)&D_00220D78[i]);
+        transform_to(&turned, point, matrix);
+        way = turned;
+        way = vu0_sub_xyz(way, D_002301C0);
+        way = unit_of(way);
+        point = vu0_turn(D_00220D74[i], m);
+        dot(way, point);
+        for (j = 0; j < 4; j++) {
+            s32 a = D_003A2B60[i][j].vertex;
+            s32 b = D_003A2B60[i][j].uv;
+            const f32 *v = (const f32 *)((a << 4) + (s32)D_00220D70);
+
+            put_unit(&turned, v);
+            quad.corner[j] = turned;
+            quad.uv[j][0] = D_003A2E80[b][0];
+            quad.uv[j][1] = D_003A2E80[b][1];
+            if (((f32 *)v)[2] == -0.002112f) {
+                quad.color[j] = 0xFF0000;
+            }
+        }
+
+        func_0044DB58(&D_00222B10, &quad, matrix, 0);
+    }
+}

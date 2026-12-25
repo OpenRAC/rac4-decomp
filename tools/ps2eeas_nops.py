@@ -567,8 +567,10 @@ def main() -> None:
             # Once one back edge is a .word, GNU as no longer sees a branch
             # there and moves its padding to the next back edge: to the same
             # label (PAL 00470C78) or to another (func_00441088's loops).
-            # Keep all the later ones explicit in fully noreorder assembly.
-            if gnu > need or (i in noreorder and unpadded):
+            # Keep all the later ones explicit in fully noreorder assembly, and
+            # in compiled code each later one that needs padding of its own
+            # (func_00511398).
+            if gnu > need or (unpadded and (need or i in noreorder)):
                 as_words.add(j)
                 unpadded = True
                 if need:

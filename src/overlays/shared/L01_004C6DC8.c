@@ -1,0 +1,352 @@
+/* cflags: @divpad -ffast-math -mvu0-use-vf0-vf3 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad000[0x10A];
+    u8 point;
+    u8 last;
+    s32 *path;
+} Follow;
+
+typedef struct {
+    u8 pad000[0x50];
+    Follow follow;
+    u8 pad160[0x310 - 0x160];
+    vu0_q target;
+    void *enemy;
+    u8 pad324[4];
+    s16 f328;
+    u8 pad32A[0x334 - 0x32A];
+    s32 f334;
+    u8 pad338[0x3C0 - 0x338];
+    u8 *f3C0;
+    u8 pad3C4[0x40C - 0x3C4];
+    s32 patrol;
+    u8 pad410[8];
+    s32 approach;
+    s32 volume;
+    u8 pad420[0x540 - 0x420];
+    vu0_q home;
+    vu0_q goal;
+    vu0_q lastTarget;
+    u8 pad570[4];
+    void *lastEnemy;
+    u8 pad578[4];
+    s16 timer;
+    u8 pad57E[0x592 - 0x57E];
+    u8 arrived;
+    u8 stopped;
+    u8 pad594[0x8AC - 0x594];
+    s32 sound;
+} Vars;
+
+typedef struct {
+    u8 pad00[0x10];
+    vu0_q position;
+    u8 state;
+    u8 pad21[0x6A - 0x21];
+    u16 clock;
+    u8 pad6C[0xAC - 0x6C];
+    Vars *vars;
+    u8 padB0[0xE];
+    u8 entered;
+    u8 padBF[0xF8 - 0xBF];
+    f32 heading;
+} Moby;
+
+typedef struct {
+    u8 pad00[4];
+    s32 flags;
+} Motion;
+
+extern s32 *D_00297680[];
+extern u8 D_002239D0[8];
+
+extern s32 func_00453508(s16 *);
+extern f32 func_004539F0(f32, f32);
+extern f32 func_00453B10(f32, f32);
+extern s32 func_00472560(s32);
+extern s32 func_00472590(s32, s32);
+extern f32 func_004725D8(f32, f32);
+extern void func_00473A88(void *, s32, s32);
+extern f32 func_00473FE8(vu0_q, s32, void *, f32, f32);
+extern f32 func_004756D0(f32, f32, f32);
+extern Motion *func_004765F0(void *);
+extern s32 func_00480FB8(void *, s32, void *, s32, s32, s32, f32);
+extern u8 func_00483340(void *);
+extern u8 func_00483368(void *);
+extern void func_004E1AE8(s32);
+extern s32 func_004E1F90(s32, s32, void *);
+extern vu0_q func_004FE8D8(void *, f32, f32);
+extern void func_L01_004C7D70(Moby *);
+extern void func_L01_004C80D0(Moby *);
+extern void func_L01_004C8558(Moby *, f32);
+extern s32 func_L01_0056CCC8(u8 *, void *, s32);
+extern s32 func_L01_0056CDB0(void *);
+extern vu0_q func_L01_005A86C0(Moby *, s32);
+extern void func_L01_005AB4A0(Moby *, vu0_q, f32);
+extern s32 func_L01_005AB518(Moby *, vu0_q, vu0_q, f32);
+extern void func_L01_005AB5E0(Moby *, f32);
+extern s32 func_L01_005AB608(Moby *, vu0_q);
+extern s32 func_L01_005AB670(Moby *, s32, f32);
+extern u8 func_L01_005B4F70(Moby *, s32);
+extern u8 func_L01_005D4E18(vu0_q, s32 *, s32);
+
+/* Marks the state as begun; true the first time. */
+static __inline__ s32 set_once(Moby *moby)
+{
+    s32 flags = moby->entered;
+
+    if ((flags ^ 1) & 1) {
+        moby->entered = flags | 1;
+        return 1;
+    }
+    return 0;
+}
+
+static __inline__ void set_z(vu0_q *v, f32 z)
+{
+    *v = vu0_set_z(*v, vu0_float_x(z));
+}
+
+static __inline__ f32 angle_xy(vu0_q to, vu0_q from)
+{
+    return func_004539F0(vec_x(to) - vec_x(from), vec_y(to) - vec_y(from));
+}
+
+static __inline__ f32 distance_squared(vu0_q a, vu0_q b)
+{
+    vu0_q sum[1];
+
+    vu0_q way = vu0_sub_xyz(a, b);
+
+    sum[0] = vu0_dot_xyz(way, way);
+    return vu0_read_x(sum[0]);
+}
+
+static __inline__ s32 is_below(vu0_q v, f32 ground)
+{
+    return vec_z(v) - 3.8f < ground;
+}
+
+static __inline__ f32 ratio(f32 a, f32 b)
+{
+    return a / b;
+}
+
+static __inline__ f32 rest(f32 clock, f32 time)
+{
+    return 1.0f - clock / time;
+}
+
+/* Runs one of the drone's states: hover, wander, follow a path, close in on its target, take aim, fire and rest. */
+void func_L01_004C6DC8(Moby *moby)
+{
+    Vars *vars = moby->vars;
+
+    switch (moby->state) {
+    case 0:
+    case 13:
+    case 14:
+        break;
+    case 1:
+        if (set_once(moby)) {
+            vars->timer = func_00472590(250, 650);
+            func_L01_005B4F70(moby, 0);
+        }
+        func_L01_005AB5E0(moby, moby->heading);
+        if (func_00483340(moby) == 0 && func_00453508(&vars->timer)) {
+            func_00473A88(moby, 2, -1);
+        }
+        break;
+    case 2:
+        if (set_once(moby)) {
+            f32 length = func_004725D8(0.0f, 10.0f);
+
+            vu0_q way = func_004FE8D8(D_002239D0, length, func_004725D8(-3.1415927f, 3.1415927f));
+
+            vars->goal = vu0_add_xyz(vars->home, way);
+        }
+        func_L01_005AB4A0(moby, vars->goal, 0.10000001f);
+        if ((func_004765F0(moby)->flags & 4) || (func_004765F0(moby)->flags & 0x200) || (func_004765F0(moby)->flags & 0x400)) {
+            if (func_00472560(5) == 0) {
+                func_00480FB8(moby, 1, 0, 0, 0, 0, 0.0f);
+            }
+            func_00473A88(moby, 1, -1);
+        }
+        break;
+    case 3:
+        if (set_once(moby)) {
+            vars->timer = 300;
+        }
+        func_L01_005AB5E0(moby, moby->heading);
+        if (func_00453508(&vars->timer)) {
+            func_00473A88(moby, 1, 0);
+        }
+        break;
+    case 4:
+        if (set_once(moby)) {
+            Follow *follow = &vars->follow;
+            s32 *path = D_00297680[vars->patrol];
+
+            follow->path = path;
+            follow->point = func_L01_005D4E18(moby->position, path, 1);
+            if (!(follow->point < (path[0] >> 1))) {
+                follow->last = 0;
+            } else {
+                follow->last = path[0] - 1;
+            }
+        }
+        if (func_L01_005AB670(moby, vars->patrol, 0.10000001f) || (func_004765F0(moby)->flags & 0x200) || (func_004765F0(moby)->flags & 0x400)) {
+            if (func_00472560(3) == 0) {
+                func_00480FB8(moby, 1, 0, 0, 0, 0, 0.0f);
+            }
+            func_00473A88(moby, 5, -1);
+        }
+        break;
+    case 5:
+        if (set_once(moby)) {
+            vars->timer = func_00472590(120, 200);
+        }
+        func_L01_005AB5E0(moby, moby->heading);
+        if (func_00453508(&vars->timer)) {
+            func_00473A88(moby, 4, -1);
+        }
+        break;
+    case 6:
+        if (set_once(moby)) {
+            if (vars->approach >= 0) {
+                Follow *follow = &vars->follow;
+                s32 *path = D_00297680[vars->approach];
+
+                follow->path = path;
+                follow->point = func_L01_005D4E18(moby->position, path, 1);
+                follow->last = path[0] - 1;
+            }
+        }
+        if (func_L01_005AB670(moby, vars->approach, 0.18333334f) || (func_004765F0(moby)->flags & 0x200) || (func_004765F0(moby)->flags & 0x400)) {
+            vars->home = moby->position;
+            vars->goal = moby->position;
+            vars->arrived = 1;
+            func_00473A88(moby, 7, 3);
+        }
+        break;
+    case 7: {
+        s32 close;
+
+        if (set_once(moby)) {
+            if (vars->volume >= 0) {
+                vars->goal = func_L01_005A86C0(moby, vars->volume);
+            } else {
+                f32 length = func_004756D0(15.0f, 25.0f, func_004725D8(0.0f, 1.0f));
+                f32 angle = angle_xy(moby->position, vars->target);
+                vu0_q way = func_004FE8D8(D_002239D0, length, func_00453B10(angle, func_004725D8(-0.5235988f, 0.5235988f)));
+                f32 ground = func_00473FE8(way, 0, 0, 0.5f, 32.0f);
+
+                if ((u8)is_below(way, ground)) {
+                    set_z(&way, ground + 3.8f);
+                }
+                vars->goal = vu0_add_xyz(vars->target, way);
+            }
+        }
+        close = distance_squared(vars->goal, moby->position) < 4.0f;
+        func_L01_005AB518(moby, vars->goal, vars->target, 0.18333334f);
+        if ((func_004765F0(moby)->flags & 0x200) || (func_004765F0(moby)->flags & 0x400) || close) {
+            if (func_L01_0056CCC8(vars->f3C0, moby, 0)) {
+                func_L01_005B4F70(moby, 2);
+                func_00480FB8(moby, 2, 0, 0, 0, 0, 0.0f);
+                func_00473A88(moby, 9, -1);
+            }
+        }
+        break;
+    }
+    case 8:
+        if (set_once(moby) || func_00483368(moby)) {
+            vars->timer = 45;
+        }
+        func_L01_005AB608(moby, vars->target);
+        if (func_00453508(&vars->timer)) {
+            func_L01_005B4F70(moby, 2);
+            func_00480FB8(moby, 2, 0, 0, 0, 0, 0.0f);
+            func_00473A88(moby, 9, -1);
+        }
+        break;
+    case 9:
+        if (set_once(moby) || func_00483368(moby)) {
+            vars->sound = func_004E1F90(13, 4, moby);
+            vars->timer = 120;
+        }
+        func_L01_004C80D0(moby);
+        func_L01_005AB518(moby, vars->goal, vars->target, 0.18333334f);
+        if (vars->f328 == 0 && vars->f334 >= 0) {
+            vars->timer = 120;
+        }
+        if (vars->timer < 90 || func_00483340(moby) == 0) {
+            f32 charge = ratio(moby->clock, 120.0f);
+
+            func_L01_004C8558(moby, charge > 1.0f ? 1.0f : charge);
+        }
+        if (func_00453508(&vars->timer) && func_00483340(moby) == 0) {
+            if (vars->sound != -1) {
+                func_004E1AE8(vars->sound);
+            }
+            func_00480FB8(moby, 7, 0, 0, 0, 0, 0.0f);
+            func_L01_005B4F70(moby, 3);
+            func_00473A88(moby, 10, -1);
+            vars->lastEnemy = vars->enemy;
+            vars->lastTarget = vars->target;
+        }
+        break;
+    case 10:
+        if (vars->lastEnemy == vars->enemy) {
+            func_L01_004C80D0(moby);
+            vars->lastTarget = vars->target;
+        } else {
+            vars->target = vars->lastTarget;
+        }
+        func_L01_005AB608(moby, vars->target);
+        func_L01_004C8558(moby, rest(moby->clock, 180.0f));
+        if (func_00483368(moby)) {
+            func_L01_005B4F70(moby, 0);
+            func_00473A88(moby, 11, -1);
+        } else if (vars->stopped) {
+            func_L01_005B4F70(moby, 0);
+            func_00480FB8(moby, 5, 0, 0, 0, 0, 0.0f);
+            func_00473A88(moby, 11, -1);
+        } else if (func_00483340(moby) == 7) {
+            moby->clock = 0;
+        } else {
+            func_L01_004C7D70(moby);
+            if (moby->clock > 180) {
+                func_L01_005B4F70(moby, 0);
+                func_00480FB8(moby, 4, 0, 0, 0, 0, 0.0f);
+                func_00473A88(moby, 11, -1);
+            }
+        }
+        break;
+    case 11:
+        if (set_once(moby)) {
+            func_L01_0056CDB0(moby);
+            vars->timer = 45;
+        }
+        func_L01_005AB608(moby, vars->target);
+        if (func_00483368(moby)) {
+            vars->timer = 0;
+        } else if (vars->stopped) {
+            vars->timer = 0;
+            func_00480FB8(moby, 5, 0, 0, 0, 0, 0.0f);
+        } else if (func_00483340(moby) == 0 && func_00453508(&vars->timer)) {
+            func_00473A88(moby, 7, -1);
+        }
+        break;
+    case 12:
+        func_L01_005AB5E0(moby, moby->heading);
+        if (func_00483340(moby) == 0) {
+            func_00473A88(moby, 1, 0);
+            vars->home = moby->position;
+            vars->goal = moby->position;
+        }
+        break;
+    }
+}

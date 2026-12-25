@@ -108,4 +108,27 @@ static __inline__ s32 vu0_load_word_apart(const f32 *p, s32 *spare) {
     return word;
 }
 
+/*
+ * vu0_turn_axis_from(clear, axis, angle, vf15): vu0_turn_axis whose cleared vector is the caller's: the disc clears it far in
+ * front of the turn and keeps it in the frame over the calls between (func_L05_00466D18, 0x466FBC and 0x4672B4).
+ * FAKEMATCH: spare_ and vu0_vf21 as in vu0_turn_axis.
+ * SN 2.95.3, func_L05_00466D18 (1544 bytes): this form 0, vu0_turn_axis 8 bytes short.
+ */
+#define vu0_turn_axis_from(clear, axis, angle, vf15)                                                           \
+    __extension__({                                                                                            \
+        vu0_q turn_;                                                                                           \
+        vu0_q word_, spare_, half_;                                                                            \
+        turn_ = (clear);                                                                                       \
+        __asm__("mfc1 %0, %1" : "=r"(half_) : "f"((angle) * 0.5f));                                            \
+        __asm__("qmtc2.ni %1, $vf15" : "=h"(vf15) : "r"(half_) : "vf15");                                      \
+        __asm__("vcallms 0xC60\n\t.set noreorder\n\tbeq %4, $0, 1f\n\taddi %2, %4, -1\n\t"                     \
+                "beq %2, $0, 2f\n\tnop\n\tb 3f\n\tvaddx.z %0, %0, $vf15x\n"                                    \
+                "2:\tb 3f\n\tvaddx.y %0, %0, $vf15x\n"                                                         \
+                "1:\tvaddx.x %0, %0, $vf15x\n"                                                                 \
+                "3:\n\t.set reorder\n\tvsuby.w %0, %0, $vf15y"                                                 \
+                : "+j"(turn_), "=&r"(spare_), "=&r"(word_), "=h"(vf15) : "r"(axis), "3"(vf15) : "vf15");       \
+        vu0_vf21 = word_;                                                                                      \
+        turn_;                                                                                                 \
+    })
+
 #endif /* VU0_AXIS_H */

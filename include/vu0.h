@@ -6033,4 +6033,96 @@ static __inline__ vu0_q vu0_turn4_hi(vu0_q v, const vu0_q *m) {
     return r;
 }
 
+/*
+ * vu0_scale_root2_apart(quat): vu0_scale_root2 whose product is a vector of its own (`vmulx.xyzw vfB, vfA, vfBx`: GCC puts it into the
+ * register of the root), for a loop that scales one quaternion several times. One body, so the qmtc2 lives for one insn and stays in the loop.
+ * SN 2.95.3, func_L01_0042B930 (2196 bytes), only this step changed:
+ *   this helper                         0
+ *   vu0_scale_root2, vu0_scale_by_word  a vmove in front of the first two products (+8)
+ *   vu0_scale(quat, vu0_root2_x())      the three qmtc2 are hoisted and spilled (+24)
+ */
+static __inline__ vu0_q vu0_scale_root2_apart(vu0_q quat) {
+    vu0_q root, r;
+    s32 word;
+
+    __asm__("lui %0, 0x3FB5" : "=r"(word));
+    __asm__("ori %0, %0, 0x4F3" : "+r"(word));
+    __asm__("qmtc2 %1, %0" : "=j"(root) : "r"(word));
+    __asm__("vmulx.xyzw %0, %1, %2x" : "=j"(r) : "j"(quat), "j"(root));
+    return r;
+}
+
+/*
+ * vu0_resize_after_in(v, length, saved, acc): vu0_resize_in behind a step that wrote ACC (vu0_cross_acc with the same acc), as
+ * vu0_sum_after is for a bare sum. vadday.x writes only the x lane of ACC, so acc is read as well as written. The vopmsub in front is then
+ * not the last reader of acc: in the first scheduling pass (INSN_REG_WEIGHT) it no longer goes before an insn of the same priority.
+ * SN 2.95.3, func_L01_0042B930 (2196 bytes), the first resize of a strip, a cross product in front of it:
+ *   vu0_cross_acc and this helper        0
+ *   vu0_cross_xyz or _acc, vu0_resize_in 8 bytes (the product and the constant of the length exchange f0 and f1)
+ *   "+l" in vu0_resize_open_in           size (+8)
+ *   "+l" in vu0_resize_copy_apart_in     size (+8)
+ * func_L01_0042B930.
+ */
+static __inline__ vu0_q vu0_resize_after_in(vu0_q v, f32 length, vu0_q *saved, s32 acc) {
+    vu0_q out, r, product, weight, sum, scale;
+    s32 bits, word, q;
+
+    weight = vu0_ones();
+    product = vu0_mul(v, v);
+    __asm__("mfc1 %0, %1" : "=r"(word) : "f"(length));
+    __asm__("vadday.x ACC, %1, %1y" : "+l"(acc) : "j"(product));
+    __asm__("vmaddz.x %0, %1, %2z" : "=j"(sum) : "j"(weight), "j"(product), "l"(acc));
+    __asm__("qmtc2 %1, %0" : "=j"(scale) : "r"(word)); r = v; __asm__("vrsqrt Q, %1x, %2x" : "=h"(q) : "j"(scale), "j"(sum)); saved[0] = sum; __asm__("qmfc2.ni %0, %1" : "=r"(bits) : "j"(sum)); if (bits) {
+        __asm__("vwaitq" : : );
+        __asm__("vmulq.xyz %0, %0, Q" : "=j"(out), "=h"(q) : "0"(r), "h"(q));
+    } else {
+        __asm__("vsub.xyz %0, $vf0, $vf0" : "=j"(out) : "0"(v));
+    }
+    return out;
+}
+
+/*
+ * vu0_normalize_over(unit): vu0_normalize whose sum of squares goes to a general register before it is stored, and whose
+ * zero vector is made in the register of that sum (vu0_clear_xyz), so that gcse does not share it with another clear.
+ *
+ * SN 2.95.3, tested 2026-12-24, func_L01_003E2928 (748 bytes; func_L01_003E25D8 is its twin): this helper 0; vu0_normalize,
+ * vu0_normalize_apart and vu0_normalize_slot 130 words; vu0_normalize_in 768 bytes; vu0_clear() instead of vu0_clear_xyz(sum) 127 words;
+ * vu0_normalize_xyz, or vu0_low_word with vu0_start_unit and vu0_apply_unit_xyz, 740 bytes.
+ * func_L01_003E2928, func_L01_003E25D8.
+ */
+static __inline__ void vu0_normalize_over(vu0_q *unit) {
+    vu0_q saved[2], sum;
+    s32 bits, acc, q;
+
+    sum = vu0_sum_acc(vu0_mul(*unit, *unit), vu0_ones(), acc);
+    bits = vu0_low_word(sum);
+    saved[0] = sum;
+    __asm__("vrsqrt Q, $vf0w, %1x" : "=h"(q) : "j"(sum));
+    if (bits) {
+        vu0_q r;
+
+        __asm__("vwaitq" : : );
+        r = *unit;
+        __asm__("vmulq.xyz %0, %0, Q" : "+j"(r), "=h"(q) : "1"(q));
+        *unit = r;
+    } else {
+        *unit = saved[1] = vu0_clear_xyz(sum);
+    }
+}
+
+/*
+ * vu0_resize_line_in(v, length, saved): vu0_resize_line whose sum goes to the caller's slot (saved = &saved[0] of a vu0_q saved[2]).
+ * vu0_resize_line(v, length) is the same with &saved[1].
+ * SN 2.95.3, func_L01_00460530 (7564 bytes), its two resizes at 461218 and 461DB8, only this step changed:
+ *   this helper                               0
+ *   vu0_resize_line                           2 words (the sum at 0x10(sp) for 0(sp), twice)
+ *   vu0_resize_copy_in                        2526 bytes
+ *   vu0_resize_apart, _copy_apart_in          size (+8, +4)
+ *   vu0_resize_in, _own, _open_in, _after_in  size (+12 to +16)
+ * func_L01_00460530.
+ */
+static __inline__ vu0_q vu0_resize_line_in(vu0_q v, f32 length, vu0_q *saved) {
+    vu0_q out, sum, weight = vu0_ones(); s32 bits, state; vu0_resize_start(v, length, weight, out, sum, state); *saved = sum; __asm__("qmfc2.ni %0, %1" : "=r"(bits) : "j"(sum)); if (bits) { __asm__("vwaitq" : : "h"(state)); __asm__("vmulq.xyz %0, %0, Q" : "=j"(out) : "0"(v) : "hi"); } else { __asm__("vsub.xyz %0, $vf0, $vf0" : "+j"(out)); } return out;
+}
+
 #endif /* VU0_H */

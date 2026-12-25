@@ -207,6 +207,23 @@ func_00300000:
         self.assertIn("0x14430000 | (((.Lfirst - . - 4)", transformed)
         self.assertIn("0x10850000 | (((.Lsecond - . - 4)", transformed)
 
+    def test_compiled_short_loop_behind_a_word_branch_keeps_its_own_padding(self):
+        # func_00511398: the compiler sets noreorder around each branch only. GNU as pads the
+        # second loop by itself as long as the first is a branch, and once more when it is not.
+        source = (".ent func_00300000\nfunc_00300000:\n$Lfirst:\n"
+                  "addi $2,$2,1\naddi $3,$3,1\naddi $4,$4,1\naddi $5,$5,1\n"
+                  ".set noreorder\nbne $2,$3,$Lfirst\nnop\n.set reorder\n$Lsecond:\n"
+                  "addi $6,$6,1\naddi $7,$7,1\n"
+                  ".set noreorder\nbne $6,$7,$Lsecond\nnop\n.set reorder\n"
+                  "j $31\n.end func_00300000\n")
+        code = words(0x20420001, 0x20630001, 0x20840001, 0x20A50001, 0, 0x1443FFFA, 0,
+                     0x20C60001, 0x20E70001, 0, 0, 0x14C7FFFB, 0, 0x03E00008, 0)
+        transformed, log = self.transform(
+            source, [(".text.func_00300000", code)],
+            [("func_00300000", ".text.func_00300000", 0, len(code))])
+        self.assertIn("unpadded 2 branch(es)", log)
+        self.assertIn("$Lsecond - . - 4", transformed)
+
     def test_hand_written_loop_may_close_on_the_function_before(self):
         # func_L00_00672068 branches back into func_L00_00671770, in the same file.
         source = (".set noreorder\n.ent func_00300000\nfunc_00300000:\n.Lshared:\n"
