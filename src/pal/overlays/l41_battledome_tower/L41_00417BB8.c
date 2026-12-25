@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Tests the pointed-to state against the supplied float and mode values. */
-s32 func_L41_00417BB8(void *arg0, f32 arg1)
+s32 func_L41_00417BB8__pal(void *arg0, f32 arg1)
 {
     u8 *owner;
     u8 *state;

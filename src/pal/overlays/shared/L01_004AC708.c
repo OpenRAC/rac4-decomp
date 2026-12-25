@@ -3,7 +3,7 @@ typedef unsigned int u128 __attribute__((mode(TI)));
 typedef unsigned long u64;
 typedef struct Data { u128 a; u128 b; u128 c; char p30[4]; int x34,x38; float x3c; char p40[4]; float x44; } Data;
 extern void *func_0046C1F0(int, int);
-void *func_L01_004AC708(char *owner, u128 a, u128 b, float x, float y) {
+void *func_L01_004AC708__pal(char *owner, u128 a, u128 b, float x, float y) {
  char *o = func_0046C1F0(0xd1b, 0x80);
  if (o) {
   Data *d;

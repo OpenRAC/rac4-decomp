@@ -527,7 +527,7 @@ void func_L01_003D52C0(Moby *moby) {
                 || vars->way >= 40.0f || moby->f6A > 120) {
                 if (vars->f360 != 0 && TOP(vars->f360) != NULL && TOP(vars->f360)->classId == 0x23F7) {
                     Hook *hook = func_0046D428(0x2682, 0, 0x28);
-    
+
                     if (hook != 0 && hook->call != 0) {
                         hook->call(moby, func_00510DE0(TOP(vars->f360)), vars->f38E, 0, 0, 0);
                     }
