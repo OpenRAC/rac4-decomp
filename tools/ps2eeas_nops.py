@@ -207,6 +207,13 @@ def scan(start, size, text):
     return backward, fp, moves
 
 
+def padded_moves(start, size, text, labels):
+    """The readers of an mtc1 that stand on an 8-aligned label behind an alignment nop."""
+    return [addr for addr in range(start + 8, start + size, 4)
+            if addr in labels and addr % 8 == 0 and text[addr - 4:addr] == bytes(4)
+            and after_move_hazard(start, addr, text)]
+
+
 INSN_LINE = re.compile(r"^\s*([a-z][a-z0-9.]*)\s*(.*?)\s*(#.*)?$")
 
 # Rule 4: the ops ps2eeas pads for the R5900 divide-unit erratum (measured: not div/divu/div1,
@@ -551,6 +558,12 @@ def main() -> None:
         vram = int(name[5:], 16) if re.fullmatch(r"func_[0-9A-Fa-f]{8}", name) else None
         if i in noreorder or (vram is not None and any(a <= vram < b for a, b in hand_written)):
             obj_moves, src_moves = [], []
+        if len(obj_moves) != len(src_moves):
+            # A loop label between the mtc1 and its reader, aligned with a nop in this object:
+            # ps2eeas still puts the hazard nop behind the label (func_L04_00499778, 499ED0 and 49A000).
+            padded = padded_moves(start, size, text, labels.get(function.section_index, set()))
+            if len(obj_moves) + len(padded) == len(src_moves):
+                obj_moves = sorted(obj_moves + padded)
         if len(obj_back) != len(src_back) or len(obj_fp) != len(src_bc1) \
                 or len(obj_moves) != len(src_moves):
             sys.exit(f"ps2eeas_nops: {name}: object has {len(obj_back)} backward branches, "

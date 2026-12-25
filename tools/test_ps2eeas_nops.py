@@ -522,5 +522,25 @@ $LM2:
                 self.assertIn("0 VU0 slot(s)", log)
 
 
+class PaddedMoveTests(unittest.TestCase):
+    """mtc1 $0, $f0; an alignment nop; a loop label; c.lt.s $f1, $f0"""
+
+    MTC1, C_LT_S, ADDU = 0x44800000, 0x46000834, 0x00001021
+
+    def moves(self, labels, *text):
+        code = words(*text)
+        return nops.padded_moves(0, len(code), code, labels)
+
+    def test_reader_on_an_aligned_label_behind_a_nop(self):
+        self.assertEqual(self.moves({8}, self.MTC1, 0, self.C_LT_S, 0), [8])
+
+    def test_no_label_or_no_nop(self):
+        self.assertEqual(self.moves(set(), self.MTC1, 0, self.C_LT_S, 0), [])
+        self.assertEqual(self.moves({8}, 0, self.MTC1, self.C_LT_S, 0), [])
+
+    def test_nop_that_no_move_stands_before(self):
+        self.assertEqual(self.moves({8}, self.ADDU, 0, self.C_LT_S, 0), [])
+
+
 if __name__ == "__main__":
     unittest.main()
