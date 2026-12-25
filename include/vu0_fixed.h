@@ -266,4 +266,22 @@ static __inline__ void vu0_transpose_unit(vu0_q *dst, const vu0_q *src) {
     dst[3] = d;
 }
 
+/* vu0_resize4_sum given the length as a quadword. */
+static __inline__ vu0_q vu0_resize4_by(vu0_q v, vu0_q scale, vu0_q sum) {
+    vu0_q r;
+    vu0_q saved[2];
+    s32 q, bits;
+
+    vu0_rsqrt_by(scale, sum, q);
+    saved[0] = sum;
+    __asm__("qmfc2.ni %0, %1" : "=r"(bits) : "j"(sum));
+    if (bits) {
+        __asm__("vwaitq" : : "h"(q));
+        __asm__("vmulq.xyzw %0, %1, Q" : "=j"(r) : "j"(v));
+    } else {
+        r = vu0_zero_r();
+    }
+    return r;
+}
+
 #endif /* VU0_FIXED_H */

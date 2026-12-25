@@ -25,7 +25,7 @@ extern s32 D_0021DA10;
 extern s32 func_01ED5DD0(s32, s32, s32, void *);
 
 /* Starts request 0xC8 with two words and a mode; the mode's flag bits are turned into the library's own. */
-s32 func_01ED7D30(Request *req, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
+s32 func_01ED7D30__pal(Request *req, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
 {
     req->f14 = 0;
     if (D_00169CD0 != 1) {

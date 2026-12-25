@@ -7420,4 +7420,83 @@ static __inline__ vu0_q vu0_cross_at_once(vu0_q a, vu0_q b) {
     return r;
 }
 
+/*
+ * vu0_resize_vmove(v, length) with vu0_sum_kept_xyz(products, weight).
+ * SN 2.95.3, func_L00_0058CAF0 (224 bytes), only the sum changed: vu0_sum_kept_xyz 0, vu0_sum_lo_xyz with a plain copy 26 bytes,
+ * vu0_sum_after 26 bytes, vu0_sum_scheduled_xyz 17 bytes, vu0_sum_xyz 228 bytes long.
+ */
+/* The sum of three products over ones that live on: both steps write ACC, so the sum goes behind a qmtc2 of the same
+ * priority in sched1. */
+static __inline__ vu0_q vu0_sum_kept_xyz(vu0_q products, vu0_q weight) {
+    vu0_q sum;
+    s32 acc;
+
+    __asm__("vadday.x ACC, %1, %1y" : "=l"(acc) : "j"(products));
+    __asm__("vmaddz.x %0, %2, %3z" : "=j"(sum), "+l"(acc) : "j"(weight), "j"(products));
+    return sum;
+}
+
+/* vu0_resize_copy with its first copy made by the vector unit (vmove as an asm, not the compiler's move): the copy then
+ * takes a place of its own in sched1 and the ones stand behind the vector's last step. The length's two moves, the sum
+ * and vrsqrt stand on one source line: one nop in front of vrsqrt with @divpad. */
+static __inline__ vu0_q vu0_resize_vmove(vu0_q v, f32 length) {
+    vu0_q weight, r, sum, scale;
+    vu0_q saved[2];
+    s32 bits, state, word;
+
+    weight = vu0_ones();
+    r = vu0_copy(v);
+    __asm__("mfc1 %0, %1" : "=r"(word) : "f"(length)); __asm__("qmtc2.ni %1, %0" : "=j"(scale) : "r"(word)); sum = vu0_sum_kept_xyz(vu0_square(r), weight); __asm__("vrsqrt Q, %1x, %2x" : "=h"(state) : "j"(scale), "j"(sum));
+    saved[0] = sum;
+    __asm__("qmfc2.ni %0, %1" : "=r"(bits) : "j"(sum));
+    if (bits) {
+        __asm__("vwaitq" : : "h"(state));
+        __asm__("vmulq.xyz %0, %0, Q" : "=j"(r) : "0"(v));
+    } else {
+        __asm__("vsub.xyz %0, $vf0, $vf0" : "+j"(r));
+    }
+    return r;
+}
+
+/*
+ * vu0_w_high(high, w) with vu0_upper(high): vu0_w_float in two steps. vu0_sum4_after(v, weight, acc, word, scale, high):
+ * vu0_sum4_acc whose last step stands behind the qmtc2 of the length and the dsll32 of the w lane.
+ *
+ * US listings (each function name once): a dsll32 between the vadday.x and the vmaddw.x of a sum of four lanes at 3 sites in
+ * 2 functions, func_0043F680 (2) and func_L01_003D7900 (1, matched without these helpers).
+ * SN 2.95.3, func_0043F680 (564 bytes), only the one thing changed: these helpers 0; the empty asm without scale 21 bytes, without
+ * word 30 bytes; without high 556 bytes long, no empty asm 560 bytes long; vu0_w_high as an inline that returns high 572 bytes long.
+ */
+/* The first step of vu0_w_float, for a caller that has work between the two: high = the float in the upper word of 64 bits. */
+#define vu0_w_high(high, w)                                                 \
+    {                                                                       \
+        s32 a_;                                                             \
+        __asm__("dsll32 %1, %2, 0" : "=&r"(a_), "=r"(high) : "r"(w));       \
+    }
+
+/* vu0_sum4_acc whose last step waits for the length of a resize (its word and its quadword) and for a vu0_w_high. */
+#define vu0_sum4_after(v, weight, acc, word, scale, high)                                                       \
+    __extension__({                                                                                             \
+        vu0_q sum_, v_ = (v), weight_ = (weight);                                                               \
+        __asm__("vadday.x ACC, %1, %1y" : "=l"(acc) : "j"(v_));                                                 \
+        __asm__("vmaddaz.x ACC, %1, %2z" : "+l"(acc) : "j"(weight_), "j"(v_));                                  \
+        /* FAKEMATCH: no instruction. sched1 gives this step and the qmtc2 of the length the same priority and  \
+         * takes this one first, because its operands die in it; the weight is then reloaded into the register  \
+         * of the length ($vf2), where the disc has the next one ($vf4). */                                     \
+        __asm__("" : "+l"(acc), "+r"(high) : "j"(scale), "r"(word));                                            \
+        __asm__("vmaddw.x %0, %1, %2w" : "=j"(sum_) : "j"(weight_), "j"(v_), "l"(acc));                         \
+        sum_;                                                                                                   \
+    })
+
+/*
+ * vu0_scale_to(out, v, scale): out = v with x, y and z times the x lane of scale, w as in v. vu0_scale_onto with the result in
+ * another variable of the caller. v is named twice because the instruction reads it twice: x, y, z as the source, w as what the
+ * target keeps.
+ *
+ * US listings (each function name once): 3,376 vmulx.xyz, 3,229 of them in place as here (target and source one register).
+ * SN 2.95.3, func_L01_00446778 (208 bytes), only this step changed: this macro 0; vu0_scale_onto, vu0_scale_xyz,
+ * vu0_scale_apart_xyz and vu0_axis_xyz 8 bytes at best (two VF registers exchanged: a tie of priority that one reference decides).
+ */
+#define vu0_scale_to(out, v, scale) __asm__("vmulx.xyz %0, %1, %2x" : "=j"(out) : "j"(v), "j"(scale), "0"(v))
+
 #endif /* VU0_H */
