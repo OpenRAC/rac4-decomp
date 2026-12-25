@@ -1,4 +1,4 @@
-/* Not matching yet: SIZE ours 816 / disc 820 (tools/try_func.py func_L41_0043A960 --diff). Not part of the build. */
+/* Not matching yet: BYTES 48/820 (16 words differ) (tools/try_func.py func_L41_0043A960 --diff). Not part of the build. */
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
@@ -71,7 +71,7 @@ static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
 
 static __inline__ f32 length2(vu0_q v) {
     vu0_q saved[1];
-    vu0_q sum = vu0_sum_slot_xyz(vu0_square(v), vu0_ones(), &saved[0]);
+    vu0_q sum = vu0_sum_slot_xyz(vu0_mul(v, v), vu0_ones(), &saved[0]);
 
     saved[0] = sum;
     return vu0_read_x(sum);
@@ -79,10 +79,24 @@ static __inline__ f32 length2(vu0_q v) {
 
 static __inline__ f32 length_xy(vu0_q v) {
     vu0_q saved[2];
-    vu0_q root = vu0_sqrt_slot_x(vu0_sum_xy(vu0_square(v)), &saved[0]);
 
-    saved[1] = root;
-    return vu0_read_x(root);
+    return vu0_read_x(vu0_sqrt(vu0_sum_xy(vu0_mul(v, v)), saved));
+}
+
+static __inline__ void set_vec(vu0_q *out, const vu0_q *v) {
+    *out = *v;
+}
+
+static __inline__ void scale_to(vu0_q *v, f32 length) {
+    *v = vu0_resize_at(v, length);
+}
+
+static __inline__ void scale_from(vu0_q *out, const vu0_q *v, f32 length) {
+    *out = vu0_resize_at(v, length);
+}
+
+static __inline__ void add_to(vu0_q *v, const vu0_q *w) {
+    *v = vu0_add_xyz(*v, *w);
 }
 
 /* The model an item stand has to show, or -1. */
@@ -119,25 +133,31 @@ void func_L41_0043A960(Moby *moby) {
 
     if (model != -1) {
         if (vars->item == 0) {
-            offset = vu0_resize_copy(moby->up, 0.75f);
+            offset = moby->up;
+            offset = vu0_resize_at(&offset, 0.75f);
             if (func_L41_0043A338(moby) == 0 && func_L41_0043A328(moby) != 0) {
                 item = spawn(model);
                 if (item != 0) {
-                    vu0_q v;
+                    vu0_q raw, v;
 
                     item->f30 = 0;
-                    item->f31 = 1;
                     item->f32 = 0x40;
+                    item->f31 = 1;
                     item->flags |= 2;
                     item->f64 = 0;
                     item->f65 = 10;
                     item->parent = moby;
                     item->position = moby->position;
-                    v = join(vu0_load_pair(vars->offset[0], vars->offset[1]), vu0_load_pair(vars->offset[2], 0));
-                    if (length2(v) > 0.0f) {
-                        item->pitch = func_004539F0(vec_z(v), length_xy(v));
+                    {
+                        f32 *by = vars->offset;
+
+                        raw = join(vu0_load_pair(by[0], by[1]), vu0_load_pair(by[2], 0));
+                    }
+                    v = vu0_copy(raw);
+                    if (length2(raw) > 0.0f) {
+                        item->pitch = func_004539F0(vec_z(raw), length_xy(raw));
                         item->yaw = func_004539F0(vec_x(v), vec_y(v));
-                        offset = vu0_resize_copy(v, 0.75f);
+                        offset = vu0_resize_at(&v, 0.75f);
                     }
                     item->position = vu0_add_xyz(item->position, offset);
                     if (model != 0x1B0C) {

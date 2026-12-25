@@ -1,5 +1,6 @@
-/* Not matching yet: BYTES 103/380 (32 words differ) (tools/try_func.py func_00494FC8 --diff). Not part of the build. */
+/* Not matching yet: BYTES 90/380 (32 words differ) (tools/try_func.py func_00494FC8 --diff). Not part of the build. */
 /* cflags: @divpad -mvu0-use-vf0-vf2 */
+#include "common.h"
 #include "vu0.h"
 
 typedef struct {
@@ -32,7 +33,7 @@ extern s32 func_00472560(s32);
 
 /* Sets the w lane of *v. */
 static __inline__ void vec_set_w(vu0_q *v, f32 w) {
-    *v = vu0_set_w(*v, vu0_upper((u64)vu0_word(w) << 32));
+    *v = vu0_set_w(*v, vu0_w_float(w));
 }
 
 /* Spawns a particle that goes from one size to another and between two colours over its life; the inverse of the life
@@ -43,27 +44,31 @@ Particle *func_00494FC8(vu0_q *position, vu0_q *velocity, s32 life, s32 mode, s3
 
     if (p != 0) {
         Vars *vars;
-        f32 growth;
-        f32 turn;
+        f32 change, frames, span;
+        s32 angle;
 
-        p->position = *position;
-        p->kind = 0x44;
-        p->render = 0x48;
-        p->blend = 0;
-        p->size = start;
-        p->angle = func_00472560(255);
-        p->life = life;
-        p->texture = D_00270B14[0][texture];
-        vars = &p->vars;
-        p->vars.velocity = *velocity;
-        vec_set_w(&p->vars.velocity, 1.0f / (f32)(s16)life);
-        growth = (end - start) / life;
-        vars->growth = growth;
-        vars->first = first;
-        turn = spin * 128.0f;
-        vars->second = second;
-        vars->spin = turn;
-        vars->mode = mode;
+p->position = *position;
+p->kind = 0x44;
+p->render = 0x48;
+p->blend = 0;
+p->size = start;
+angle = func_00472560(255);
+do {
+frames = life;
+span = (s16)life;
+change = end - start;
+p->angle = angle;
+} while (0);
+p->texture = D_00270B14[0][texture];
+p->life = life;
+vars = &p->vars;
+p->vars.velocity = *velocity;
+vec_set_w(&p->vars.velocity, 1.0f / span);
+vars->growth = change / frames;
+vars->first = first;
+vars->second = second;
+vars->spin = spin * 128.0f;
+vars->mode = mode;
     }
     return p;
 }

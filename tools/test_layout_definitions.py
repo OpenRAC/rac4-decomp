@@ -1,8 +1,11 @@
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gen_progress_report
 import layout
 
 
@@ -44,6 +47,18 @@ class DefinitionTests(unittest.TestCase):
         self.assertEqual(layout.definitions(text), ["func_00100020"])
         self.assertIsNone(layout.definition_span(text, "func_00100010"))
         self.assertEqual(layout.definition_span(text, "func_00100020"), (2, 6))
+
+    def test_the_report_finds_a_definition_whose_header_runs_over_several_lines(self):
+        text = "s32 func_00100020(void *a,\n                  s32 b) {\n    return b;\n}\n"
+        with tempfile.TemporaryDirectory() as root:
+            source = Path(root) / "src" / "game" / "00100020.c"
+            source.parent.mkdir(parents=True)
+            source.write_text(text)
+            with patch.object(gen_progress_report, "ROOT", Path(root)), \
+                    patch.object(gen_progress_report, "libgcc_functions", list), \
+                    patch.object(gen_progress_report, "loader_libgcc_functions", list), \
+                    patch.object(gen_progress_report, "libm_functions", list):
+                self.assertEqual(gen_progress_report.source_functions(), {"src/game/00100020.c": ["func_00100020"]})
 
     def test_asm_func_macro_itself_is_not_a_definition(self):
         text = "#define ASM_FUNC(NAME, BODY) __asm__(BODY)\n"

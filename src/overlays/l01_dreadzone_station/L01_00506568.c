@@ -13,7 +13,7 @@ extern void func_L01_005B0B70();
 extern s32 func_L01_005B4FE8(void *object, s32 arg1, s32 arg2);
 extern s32 D_223DA0;
 extern s32 D_39FCE8[];
-f32 D_00222700 = 0;
+f32 D_00222700 = 3.5f;
 
 // Initialise the object and its linked state block.
 void func_L01_00506568(void *object) {

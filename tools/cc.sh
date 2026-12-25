@@ -59,6 +59,7 @@ trap check_dnas EXIT
 ee29=0
 lit4=0
 divpad=0
+stackargs=0
 ee29_01=0
 ee32_040921=0
 ee32_030210=0
@@ -79,6 +80,9 @@ for flag in "$@"; do
     elif [ "$flag" = '@divpad' ]; then
         # Retail's -g line labels and ps2eeas's DIV padding (tools/ps2eeas_nops.py rule 4).
         divpad=1
+    elif [ "$flag" = '@stackargs' ]; then
+        # A function with arguments on the stack (tools/stack_args.py).
+        stackargs=1
     elif [ "$flag" = '@ee29-01' ]; then
         ee29_01=1
     elif [ "$flag" = '@ee32-040921' ]; then
@@ -110,6 +114,11 @@ done
 
 if [ "$eeas" -eq 1 ] && [ "$((ee29 + ee296 + ee32_040921))" -ne 1 ]; then
     echo 'error: @eeas goes with @ee29, @ee296 or @ee32-040921 (Sony compiler output only)' >&2
+    exit 1
+fi
+
+if [ "$stackargs" -eq 1 ] && [ "$((ee29 + ee29_01 + ee296 + ee32_040921 + ee32_030210 + ee32_030926 + sn114 + sn274 + sn107))" -ne 0 ]; then
+    echo 'error: @stackargs goes with the default SN compiler only' >&2
     exit 1
 fi
 
@@ -280,7 +289,12 @@ if [ "$divpad" -eq 1 ]; then
     compiler_defaults+=(-g)
     nops_args=(--div)
 fi
-run_compiler "$compiler" ${compiler_prefix[@]+"${compiler_prefix[@]}"} "${compiler_defaults[@]}" ${flags29[@]+"${flags29[@]}"} -Iinclude -S "$src" -o "$tmp.s"
+front=()
+[ "$stackargs" -eq 1 ] && front=(-include tools/stack_args_front.h)
+run_compiler "$compiler" ${compiler_prefix[@]+"${compiler_prefix[@]}"} "${compiler_defaults[@]}" ${flags29[@]+"${flags29[@]}"} ${front[@]+"${front[@]}"} -Iinclude -S "$src" -o "$tmp.s"
+if [ "$stackargs" -eq 1 ]; then
+    "$PY" tools/stack_args.py "$tmp.s" "$tmp.s"
+fi
 if [ "$divpad" -eq 1 ]; then
     "$PY" tools/ps2eeas_stabs.py "$tmp.s" "$tmp.s"
 fi

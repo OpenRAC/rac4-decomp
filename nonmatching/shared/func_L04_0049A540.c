@@ -1,4 +1,4 @@
-/* Not matching yet: BYTES 2221/8792 (tools/try_func.py func_L04_0049A540 --diff). Not part of the build. */
+/* Not matching yet: BYTES 2201/8792 (710 words differ) (tools/try_func.py func_L04_0049A540 --diff). Not part of the build. */
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"

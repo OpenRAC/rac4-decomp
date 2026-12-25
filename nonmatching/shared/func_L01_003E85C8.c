@@ -1,4 +1,4 @@
-/* Not matching yet: BYTES 170/5524 (tools/try_func.py func_L01_003E85C8 --diff). Not part of the build. */
+/* Not matching yet: BYTES 138/5524 (98 words differ) (tools/try_func.py func_L01_003E85C8 --diff). Not part of the build. */
 /* cflags: @divpad -O2 -G8 -fopt-stack -mvu0-use-vf0-vf14 */
 #include "vu0.h"
 
@@ -538,6 +538,7 @@ void func_L01_003E85C8(Moby *moby) {
             for (i = 0; i < count; i++) {
                 Moby *m = D_00247800[i];
                 vu0_q hitpos;
+                vu0_q *at;
                 vu0_q dir;
                 struct { vu0_q q; } d;
                 vu0_q point;
@@ -551,13 +552,14 @@ void func_L01_003E85C8(Moby *moby) {
                     continue;
                 if (D_00247800[i]->classId == 0xA5A)
                     continue;
-                func_L00_005F1778(D_00247800[i], &hitpos, 0);
+                at = &hitpos;
+                func_L00_005F1778(D_00247800[i], at, 0);
                 dir = unit(p->f50);
                 d.q = vu0_sub_xyz(vu0_from_quad(moby->pos), dir);
                 cls = D_00247800[i]->classId;
                 if (cls != 0x1E41) {
                     if (cls != 0x20C4) {
-                        if (fabs_asm(((f32 *)&D_00247800[i]->pos)[2] - vec_z(moby->pos)) > 4.0f)
+                        if (fabs_asm(vec_z(moby->pos) - vu0_lane_z(*(vu0_q *)&D_00247800[i]->pos)) > 4.0f)
                             continue;
                     }
                 }

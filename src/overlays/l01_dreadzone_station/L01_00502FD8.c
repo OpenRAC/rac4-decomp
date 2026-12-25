@@ -140,14 +140,6 @@ static __inline__ void set_glow(u8 *part, u8 glow) {
     part[3] = glow;
 }
 
-/* vu0_clear as a macro. */
-#define vu0_clear_here()                                      \
-    __extension__({                                          \
-        vu0_q none_;                                         \
-        __asm__("vsub.xyzw %0, $vf0, $vf0" : "=j"(none_));   \
-        none_;                                               \
-    })
-
 /* The quaternion of a turn about a unit axis; x has the sine and the cosine. */
 static __inline__ void quat_to(vu0_q *quat, const vu0_q *unit, const vu0_q *x) {
     *quat = vu0_sub_y_w(vu0_scale_xyz(*unit, *x), vu0_clear_here(), *x);

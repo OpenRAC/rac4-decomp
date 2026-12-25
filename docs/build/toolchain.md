@@ -141,6 +141,21 @@ and transports only the source plus project `include/` tree. The route has
 been verified for the self-contained D010 unit, which has no path-dependent
 macros or source-relative includes; arbitrary units need separate validation.
 
+### Functions with arguments on the stack
+
+A function that takes arguments on the stack (more than eight integer or eight float ones, read or not) saves every
+s-register with `sq` on the disc: 107 functions, 74 KB, and no other function built by SN's compiler does it. v1.36, the
+closest release known, saves them with `sd`, and it has a bug: it works out where the incoming stack arguments are with the
+save sizes that the previous function of the file left behind. The game's compiler was very likely a later release that
+saves everything at full width there. None is public, so this is a reconstruction, in two parts that are the same for every
+such function:
+
+- `STACK_ARGS` (`include/stack_args.h`) on the prototype gives the width through SN's own attribute `register_precision`;
+- `/* cflags: @stackargs */` compiles one fixed function in front (`tools/stack_args_front.h`) and removes it again whole
+  (`tools/stack_args.py`). No instruction of the file's own function is added, changed or moved.
+
+The two go together, and only on a function that takes stack arguments: the listing reads one, or a caller stores one.
+
 ### Isolated EE-GCC 3.2-ee-040921 evaluation
 
 `/* cflags: @ee32-040921 -O2 -G0 */` selects an isolated C compiler from

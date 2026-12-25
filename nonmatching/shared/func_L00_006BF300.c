@@ -1,7 +1,8 @@
-/* Not matching yet: BYTES 47/1372 (tools/try_func.py func_L00_006BF300 --diff). Not part of the build. */
+/* Not matching yet: BYTES 32/1372 (16 words differ) (tools/try_func.py func_L00_006BF300 --diff). Not part of the build. */
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "vu0_fixed.h"
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
@@ -86,7 +87,7 @@ extern s32 func_004776D8(Moby *);
 extern void func_L00_005E85D0(Moby *, void *, s32, f32, vu0_q);
 extern void func_00415F40(Moby *, Hero *, s32);
 extern s32 D_0021E6B4;
-extern u8 D_002204C7[];
+extern u8 D_002204C7;
 extern Coll D_0023EB40;
 
 static __inline__ void euler_basis(Hero *hero, const f32 *angle) {
@@ -110,64 +111,33 @@ static __inline__ void euler_basis(Hero *hero, const f32 *angle) {
     hero->basis[2] = vu0_join(vu0_quad_floats(cxsy * cz + sx * sz, -cz * sx + cxsy * sz), vu0_z_and_zero(cx * cy));
 }
 
-static __inline__ vu0_q axis_w(void) {
-    vu0_q v;
 
-    __asm__("vmove.xyzw %0, $vf0" : "=j"(v));
-    return v;
+
+static __inline__ void store_axis(vu0_q *m) {
+    m[3] = vu0_vf0;
 }
 
 static __inline__ void identity(Hero *hero) {
-    vu0_q w = axis_w();
-    vu0_q z = vu0_rotate_lanes(w);
-    vu0_q y = vu0_rotate_lanes(z);
-    vu0_q x = vu0_rotate_lanes(y);
+    vu0_q w, z, y, x;
 
+    w = vu0_vf0;
     hero->inverse[3] = w;
-    hero->inverse[0] = x;
-    hero->inverse[1] = y;
+    z = vu0_rotate_lanes(w);
     hero->inverse[2] = z;
+    y = vu0_rotate_lanes(z);
+    hero->inverse[1] = y;
+    x = vu0_rotate_lanes(y);
+    hero->inverse[0] = x;
 }
 
 static __inline__ void copy_rows(vu0_q *out, const vu0_q *in) {
-    vu0_q w = vu0_axis_w();
+    vu0_q w = vu0_vf0;
+    
 
     out[0] = in[0];
     out[1] = in[1];
     out[2] = in[2];
     out[3] = w;
-}
-
-static __inline__ vu0_q low_pair(vu0_q hi, vu0_q lo) {
-    vu0_q r;
-    __asm__("pextlw %0, %1, %2" : "=r"(r) : "r"(hi), "r"(lo));
-    return r;
-}
-
-static __inline__ vu0_q high_pair(vu0_q hi, vu0_q lo) {
-    vu0_q r;
-    __asm__("pextuw %0, %1, %2" : "=r"(r) : "r"(hi), "r"(lo));
-    return r;
-}
-
-static __inline__ vu0_q upper(vu0_q hi, vu0_q lo) {
-    vu0_q r;
-    __asm__("pcpyud %0, %2, %1" : "=r"(r) : "r"(hi), "r"(lo));
-    return r;
-}
-
-static __inline__ void transpose(vu0_q *m) {
-    vu0_q a = m[0], b = m[1], c = m[2], d = m[3];
-    vu0_q ab, cd, ab2, cd2;
-
-    cd = low_pair(d, c);
-    ab = low_pair(b, a);
-    cd2 = high_pair(d, c);
-    ab2 = high_pair(b, a);
-    m[0] = pcpyld_asm(cd, ab);
-    m[1] = upper(cd, ab);
-    m[2] = pcpyld_asm(cd2, ab2);
-    m[3] = upper(cd2, ab2);
 }
 
 /* Updates one hero for a frame: runs his state, keeps his trail of turns, rebuilds his matrix and its inverse,
@@ -179,7 +149,7 @@ void func_L00_006BF300(Hero *hero) {
     if (hero->local != 0) {
         func_L00_0059BB68(hero->ops->f4C(hero));
     }
-    if (D_0021E6B4 != 1 || D_002204C7[0] == 0 || hero->f2672 == 0) {
+    if (D_0021E6B4 != 1 || D_002204C7 == 0 || hero->f2672 == 0) {
         hero->last_position = hero->position;
     }
     if (hero->state == 0x10) {
@@ -187,7 +157,7 @@ void func_L00_006BF300(Hero *hero) {
     }
     hero->f2659 = func_L00_006CD380(hero);
     hero->f210 = 0;
-    if (D_0021E6B4 != 1 || D_002204C7[0] == 0 || hero->f2672 == 0 || hero->state == 0x14 || hero->state == 0x13 || hero->state == 0x91) {
+    if (D_0021E6B4 != 1 || D_002204C7 == 0 || hero->f2672 == 0 || hero->state == 0x14 || hero->state == 0x13 || hero->state == 0x91) {
         hero->ops->f34(hero);
     } else if (hero->state == 7 || hero->state == 0x83 || hero->state == 0x12 || hero->state == 0x69 ||
                hero->state == 0x38 || hero->state == 9 || hero->state == 0x70 || hero->state == 0xA ||
@@ -204,10 +174,10 @@ void func_L00_006BF300(Hero *hero) {
     hero->yaw_count = MIN(hero->yaw_count + 1, 32);
     func_L00_006D1B48(hero);
     euler_basis(hero, hero->angle);
-    vu0_store_axis3(hero->basis);
+    store_axis(hero->basis);
     identity(hero);
     copy_rows(hero->inverse, hero->basis);
-    transpose(hero->inverse);
+    vu0_transpose(hero->inverse, hero->inverse);
     func_L00_006BECA0(hero, 0);
     func_L00_006C7D50(hero);
     func_L00_006C81E0(hero);

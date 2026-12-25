@@ -265,6 +265,14 @@ class CompilerRouteTests(unittest.TestCase):
         self.assertIn("SN EE assembler driver not found", result.stderr)
         self.assertFalse(self.trace.exists())
 
+    def test_stackargs_goes_with_the_default_compiler_only(self) -> None:
+        for profile in ("@ee29", "@ee296", "@ee32-040921", "@sn107"):
+            with self.subTest(profile=profile):
+                result = self.run_cc("source.c", "build/obj/stackbad.o", "@stackargs", profile)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("@stackargs goes with the default SN compiler only", result.stderr)
+                self.assertFalse(self.trace.exists())
+
     def test_eeas_assembles_ee29_output_with_sony_assembler(self) -> None:
         result = self.run_cc("source.c", "build/obj/eeas29.o", "@ee29", "@eeas", "-O2", "-G0")
         self.assertEqual(result.returncode, 0, result.stderr)

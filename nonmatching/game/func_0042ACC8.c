@@ -1,4 +1,4 @@
-/* Not matching yet: BYTES 309/1552 (tools/try_func.py func_0042ACC8 --diff). Not part of the build. */
+/* Not matching yet: BYTES 111/1552 (44 words differ) (tools/try_func.py func_0042ACC8 --diff). Not part of the build. */
 /* cflags: -O2 -G8 -fopt-stack -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
@@ -97,7 +97,7 @@ void func_0042ACC8(u8 *obj) {
                 q = SetW1(q);
                 p1 = shape->b;
                 c = LerpXyz(q, p1, func_004725D8(0.0f, 1.0f));
-                c = vu0_add_xyz(c, func_00477B90(w * 0.4f));
+                c = vu0_add_xyz(func_00477B90(w * 0.4f), c);
                 n = func_00472630(2.0f, 5.0f);
                 size = func_004725D8(0.7f, 1.0f) * w;
                 particle = func_004945C0(&c, D_002212B0, func_00472590(10, 15), 0, n, 0x4F, 0x4F, size * 210000.0f, 0.01f * 210000.0f, -0.00083333335f, 1);

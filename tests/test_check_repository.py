@@ -100,6 +100,14 @@ class CheckRepository(unittest.TestCase):
         self.assertTrue(any("filler arithmetic" in e for e in errors), errors)
         self.assertEqual(self.run_check(files={"src/game/00400000.c": code + "y = x * x * x * x * x * x * x * x * x;\n"})[0], [])
 
+    def test_stack_args_go_together(self):
+        code = GOOD["src/game/00400000.c"]
+        proto = "s32 func_00400000(s32 a) STACK_ARGS;\n"
+        flag = "/* cflags: @stackargs -G16 */\n"
+        self.assertEqual(self.run_check(files={"src/game/00400000.c": flag + proto + code})[0], [])
+        self.assert_error("go together", {"src/game/00400000.c": proto + code})
+        self.assert_error("go together", {"src/game/00400000.c": flag + code})
+
     def test_constant_registers(self):
         fixed = 'register vu0_q zero __asm__("$0");\nregister vu0_q vu0_vf0 __asm__("vf0");\n'
         self.assertEqual(self.run_check(files={"include/vu0_fixed.h": fixed})[0], [])

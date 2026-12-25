@@ -111,6 +111,21 @@ def marked_lines(text, tag):
     return lines
 
 
+STACK_PROTOTYPE = re.compile(r"\)\s*STACK_ARGS\s*;")
+STACK_FLAG = re.compile(r"/\* cflags: (?:.* )?@stackargs(?: .*)? \*/")
+
+
+def stack_args(rel, text):
+    """The marker @stackargs and one prototype with STACK_ARGS go together (docs/build/toolchain.md)."""
+    if rel == "include/stack_args.h":
+        return []
+    flag = any(STACK_FLAG.match(line) for line in text.split("\n")[:3])
+    uses = len(re.findall(r"\bSTACK_ARGS\b", COMMENT.sub("", text)))
+    if flag == (uses == 1 and bool(STACK_PROTOTYPE.search(COMMENT.sub("", text)))) and (flag or not uses):
+        return []
+    return ["@stackargs and one prototype with STACK_ARGS go together"]
+
+
 def steering(rel, text):
     """The register pins, empty barriers and filler arithmetic of a source text that nothing allows."""
     code, marked = COMMENT.sub(fakematch.blank, text), marked_lines(text, fakematch.TAG)
@@ -270,7 +285,7 @@ def check(root):
             code[rel] = COMMENT.sub(" ", text)
             if ("DNAS_" in text or "dnas_" in text) and rel != DNAS_HEADER:
                 dnas[rel] = text
-            errors += [f"{rel}: {name}" for name in steering(rel, text)]
+            errors += [f"{rel}: {name}" for name in steering(rel, text) + stack_args(rel, text)]
             counts.update(counted(text))
             fakes += fakematch.rows_of(rel, text)
 

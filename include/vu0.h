@@ -5898,4 +5898,60 @@ static __inline__ f32 vu0_first_lane(vu0_q v) {
     return r;
 }
 
+/*
+ * vu0_lane_by(v, lane): one lane of a vector, picked by its number, as a float: vu0_turn_to, the turned quadword stored to a slot of its own (every
+ * site has that sq), then `mtc1`. The scratch a stands for a register that the read keeps busy (as in vec_y and vec_z): no instruction names it.
+ * FAKEMATCH: the disc schedules as if a general register were written between the qfsrv and the next call. Cause, from the sched2 dump of
+ * func_L15_004EA508: the lq of the vector and the li of the offset have equal priority, and rank_for_schedule takes the one with more dependents.
+ * The li's $v1 is written again only behind both calls, so it has 4 dependents against 3 and goes first; on the disc the lq does.
+ *
+ * SN 2.95.3, the same C with only this read changed, differing words:
+ *                              func_00476C80   func_L15_004EA508   func_L15_004DFE90
+ *   this helper                      0                 0                   0
+ *   vec_x (no scratch)              21                 2                   0
+ *   the scratch on the qfsrv asm     -                 6                   0
+ * About 160 earlier forms of func_00476C80 (o108, o124) had 15 words or more.
+ */
+static __inline__ f32 vu0_lane_by(vu0_q v, s32 lane) {
+    vu0_q saved[1];
+    f32 r;
+    s32 a;
+
+    v = vu0_turn_to(v, lane * 4);
+    saved[0] = v;
+    __asm__("mtc1 %2, %0" : "=f"(r), "=r"(a) : "r"(v));
+    return r;
+}
+
+/*
+ * vu0_clear_here(): vu0_clear as a macro. The instruction is the same; what differs is its place. GCSE numbers the values it shares by the hash of
+ * their expression modulo its table size, the hash of an asm is template + FILE + LINE, and the spill slots follow that order. An inline of this
+ * header is always vu0.h and its own line; a macro takes the file and line of its use, as an operator written out in the original source did.
+ *
+ * Dumps (.gcse, hash % table size; the disc's slots in ascending order). func_L01_00466350, 173 entries: &m[2] 2, &vars->end 60, vu0_ones 119,
+ * &path[1] 127, clear, &vars->start 169. vu0_clear always has 3535, which is 75 there, and with 3535 no table size from 91 to 331 gives the
+ * disc's order; the macro lies between 128 and 168 for 41 lines in a row. func_L01_00502FD8: the same, no size from 251 to 701.
+ * Only where a dump says so: everywhere else vu0_clear().
+ * func_L01_00466350, func_L01_00502FD8.
+ */
+#define vu0_clear_here()                                      \
+    __extension__({                                          \
+        vu0_q none_;                                         \
+        __asm__("vsub.xyzw %0, $vf0, $vf0" : "=j"(none_));   \
+        none_;                                               \
+    })
+
+/*
+ * vec_x_here(v): vec_x as a macro, for one lane that the disc reads again at each use (two `mtc1` of the same register). GCC takes two asms for the
+ * same value when template, operands, file and LINE agree: an inline of this header has one line, so the second read is dropped; a macro has the
+ * line of its use. SN 2.95.3, func_00495840 (844 bytes), the lane compared with two limits on two lines: this macro 0, vec_x 8 bytes short.
+ * func_00495840.
+ */
+#define vec_x_here(v)                                 \
+    __extension__({                                   \
+        f32 f_;                                       \
+        __asm__("mtc1 %1, %0" : "=f"(f_) : "r"(v));   \
+        f_;                                           \
+    })
+
 #endif /* VU0_H */

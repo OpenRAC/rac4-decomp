@@ -1,4 +1,4 @@
-/* Not matching yet: SIZE ours 17992 / disc 18004 (tools/try_func.py func_005274A0 --diff). Not part of the build. */
+/* Not matching yet: BYTES 2043/18004 (597 words differ) (tools/try_func.py func_005274A0 --diff). Not part of the build. */
 /* cflags: @divpad -O2 -G8 -fopt-stack -ffast-math -mvu0-use-vf0-vf7  */
 #include "common.h"
 #include "vu0.h"
@@ -11,8 +11,6 @@
 #endif
 #define CLAMP(x, lo, hi) MAX(MIN(x, hi), lo)
 #define ABSF(x) fabs_asm(x)
-#define VEC_F(v, i) (((f32 *)&(v))[i])
-
 typedef union { vu0_q q; f32 f[4]; } Vec;
 typedef struct { f32 x, y, z, w; } Axes;
 typedef struct { f32 sine, cosine; } SinCos;
@@ -293,7 +291,7 @@ typedef struct { s32 v; } S5;
 extern S5 D_0021EDD4;
 extern s32 D_00221358;
 extern Rail *D_00221354;
-extern vu0_q D_002212B0;
+extern s32 D_002212B0[2];
 extern f32 D_00229C98[];
 extern Moby *D_0023EC00[];
 extern f32 D_003D3858[][4];
@@ -388,53 +386,49 @@ extern Gadget *func_00548D28(s32, s32);
 extern s32 func_00443A38(vu0_q *, s32, Moby *, f32, void *);
 extern s32 func_00477770(Moby *);
 
-static __inline__ f32 vec_to_f(vu0_q v) {
-    f32 x;
-    __asm__("qmfc2.ni %0, %1" : "=r"(x) : "j"(v));
-    return x;
-}
-
 static __inline__ f32 min_f(f32 a, f32 b) { return a > b ? b : a; }
 static __inline__ f32 max_f(f32 a, f32 b) { return a < b ? b : a; }
-/* The length of v in the x lane; the caller owns the two slots. */
-static __inline__ vu0_q sum_a(vu0_q v, vu0_q weight) { s32 acc; return vu0_sum_acc(v, weight, acc); }
-#define vec_root(v, saved) vu0_sqrt_slot_x(sum_a(vu0_square(v), vu0_ones()), saved)
+/* The length of v; saved is the frame of the inline square root. */
 
+
+
+static __inline__ f32 lane_zq(vu0_q v) {
+    f32 r;
+    vu0_q a;
+    __asm__("lwc1 %0, 8+%2" : "=f"(r), "=&r"(a) : "m*r"(v));
+    return r;
+}
 static __inline__ f32 vec_length(vu0_q v) {
     vu0_q saved[2];
-    vu0_q root = vec_root(v, &saved[0]);
-    saved[1] = root;
-    return vu0_read_x(root);
+    return vu0_read_x(vu0_sqrt(vu0_sum_lo_xyz(vu0_square(v), vu0_ones()), saved));
 }
 
-static __inline__ vu0_q length_q(vu0_q v) {
-    vu0_q saved[2], weight = vu0_ones();
-    v = vu0_mul(v, v);
-    weight = vu0_sum_slot_xyz(v, weight, &saved[0]);
-    __asm__("vsqrt Q, %0x" : : "j"(weight));
-    saved[0] = weight;
-    __asm__("vwaitq");
-    __asm__("vaddq.x %0, $vf0, Q" : "+j"(v) : "m"(saved[0]));
-    saved[1] = v;
-    return v;
+static __inline__ vu0_q length_s(vu0_q v) {
+    vu0_q saved[2];
+    return vu0_sqrt(vu0_sum_lo_xyz(vu0_square(v), vu0_ones()), saved);
+}
+static __inline__ vu0_q distance_q(const vu0_q *a, const vu0_q *b) {
+    return length_s(vu0_sub_xyz(*a, *b));
+}
+static __inline__ void store_s(f32 *dst, vu0_q v) {
+    vu0_q a;
+    __asm__("sw %2, %0" : "=m"(*dst), "=r"(a) : "*r"(v));
 }
 static __inline__ f32 vec_length_xy(vu0_q v) {
     vu0_q saved[2];
-    vu0_q root = vu0_sqrt_slot_x(vu0_sum_xy(vu0_square(v)), &saved[0]);
-    saved[1] = root;
-    return vu0_read_x(root);
+    return vu0_read_x(vu0_sqrt(vu0_sum_xy(vu0_square(v)), saved));
 }
 
 static __inline__ f32 vec_dot(vu0_q a, vu0_q b) {
     vu0_q saved[1];
     saved[0] = vu0_sum_slot_xyz(vu0_mul(a, b), vu0_ones(), &saved[0]);
-    return vec_to_f(saved[0]);
+    return vu0_read_x(saved[0]);
 }
 
 static __inline__ f32 vec_distance_sq(vu0_q a, vu0_q b) {
     vu0_q saved[1];
     saved[0] = vu0_sum_slot_xyz(vu0_square(vu0_sub_xyz(a, b)), vu0_ones(), &saved[0]);
-    return vec_to_f(saved[0]);
+    return vu0_read_x(saved[0]);
 }
 
 static __inline__ void vec_copy(vu0_q *v, vu0_q a) { *v = a; }
@@ -510,8 +504,13 @@ static __inline__ s32 solve_time(f32 *t0, f32 *t1, f32 a, f32 b, f32 c) { return
 /* qzero_r: ask/qzero_r.note.txt */
 static __inline__ void vec_zero(void *v) { register vu0_q zero __asm__("$0"); *(vu0_q *)v = zero; }
 
-static __inline__ vu0_q pack2(u64 zw, u64 xy) { return vu0_pack(xy, zw); }
-#define vec_const(x, y) pack2(vu0_pair_const(0, 0), vu0_pair_const(x, y))
+/* (x, y, 0, 0) from two float words. */
+#define vec_const(x, y)                                \
+    __extension__({                                    \
+        vu0_q xy_ = vu0_pair_const_q(x, y);            \
+        vu0_q zw_ = vu0_pair_const_q(0, 0);            \
+        vu0_join(xy_, zw_);                            \
+    })
 
 /* The heading of v in the xy plane. */
 static __inline__ f32 vec_angle_xy(vu0_q v) {
@@ -550,12 +549,14 @@ static __inline__ s32 is_waiting(Hero *p) {
 }
 static __inline__ s32 more(f32 a, f32 b) { s32 r = a > b; return (u8)r; }
 static __inline__ s32 less(f32 a, f32 b) { s32 r = a < b; return (u8)r; }
+typedef struct { u8 f; } Flag;
 static __inline__ s32 is_below_hop(Hero *p) {
-    s32 r = 0;
+    Flag r;
+    r.f = 0;
     if (vec_z(p->fA0.q) < vec_z(p->f440.q)) {
-        r = p->f4E8 < 0x31;
+        r.f = p->f4E8 < 0x31;
     }
-    return (u8)r;
+    return r.f;
 }
 static __inline__ s32 is_below_rail(Hero *p) {
     s32 r = 0;
@@ -629,9 +630,9 @@ void func_005274A0(Hero *p) {
     case 0x6A: case 0x81: {
         f32 speed;
         vu0_q v;
-        vu0_store_x(&speed, length_q(p->f1A0));
+        store_s(&speed, length_s(p->f1A0));
         func_004757A0(&speed, 0.0f, scaled(D_0021DDF8.rate, 4.0f, p->f25C4));
-        v = vu0_resize_copy(p->f1A0, speed);
+        v = vu0_resize_at(&p->f1A0, speed);
         p->f1A0 = v;
         p->f130 = v;
         if (func_004534D0(&p->f1E30) == 2) {
@@ -643,7 +644,7 @@ void func_005274A0(Hero *p) {
             offset = vu0_turn_self(offset, p->f2EF0->fC0);
             start = vu0_add_xyz(start, offset);
             velocity = p->f150.q;
-            offset = vu0_resize(offset, scaled(D_0021DDF4.rate, 1.5f, p->f25C4));
+            offset = vu0_resize_at(&offset, scaled(D_0021DDF4.rate, 1.5f, p->f25C4));
             velocity = vu0_add_xyz(velocity, offset);
             velocity = vec_add_z(vu0_float_x(scaled(D_0021DDF4.rate, 2.0f, p->f25C4)), velocity);
             func_00492B90(&start, &velocity, 0x88A0A0A0, 25200.0f, -1.0f);
@@ -726,7 +727,7 @@ void func_005274A0(Hero *p) {
                 p->f108 = MAX(MIN(t, 1.0f), 0.9f);
             }
         }
-        p->f130 = D_002212B0;
+        p->f130 = *(vu0_q *)D_002212B0;
         break;
     case 0x22:
         if (D_00171D38.fA8[p->f2F10] != 0
@@ -759,9 +760,11 @@ void func_005274A0(Hero *p) {
         if (D_0021EE28.v == 0 && p->f370 < 0x3C) {
             p->f1780 = scaled(p->f2FC0 * 30.0f, D_0021DDF4.rate, p->f25C4);
         }
-        i = 0x32;
-        if (p->f370 < i) {
-            turn *= (f32)p->f370 / (f32)i;
+        {
+            s32 frames = 0x32;
+            if (p->f370 < frames) {
+                turn *= (f32)p->f370 / (f32)frames;
+            }
         }
         if (p->f2E08 > 0.2f) {
             func_0051B730(p, 0.0f, 0.0f, turn);
@@ -924,8 +927,8 @@ void func_005274A0(Hero *p) {
             s32 switched = 0;
             for (i = 0; i < D_00221358; i++) {
                 if (D_00221354[i].f18 == 0) {
-                    f32 distance = vec_distance_sq(D_00221354[i].f10->points[0].q, p->f4A0->points[next].q);
-                    f32 height = vu0_lane_z(p->fA0.q) - D_00221354[i].f10->points[0].f[2];
+                    f32 distance = vec_distance_sq(D_00221354[i].f10->points[0].q, (next + p->f4A0->points)->q);
+                    f32 height = lane_zq(p->fA0.q) - vu0_lane_z(D_00221354[i].f10->points[0].q);
                     if (distance < 0.25f && height < 0.9f) {
                         p->f4A0 = D_00221354[i].f10;
                         p->f14->f3C(p, 0x27, 1, 0, 1);
@@ -962,9 +965,9 @@ void func_005274A0(Hero *p) {
                 vu0_q before;
                 vu0_q after;
                 vu0_q rise;
-                t0 = ratio(p->f4E8, 48.0f);
                 p->f4E8++;
                 t1 = ratio(p->f4E8, 48.0f);
+                t0 = ratio(p->f4E8 - 1, 48.0f);
                 delta = vu0_sub_xyz(point, point2);
                 before = vec_scale(vu0_float_x(t0), delta);
                 after = vec_scale(vu0_float_x(t1), delta);
@@ -986,7 +989,7 @@ void func_005274A0(Hero *p) {
                 delta = vec_sub(p->f440.q, p->fA0.q);
                 delta = set_z(delta, 0);
                 if (more(vec_length(delta), D_0021DDF4.rate * p->f25C4)) {
-                    delta = vu0_resize_copy(vu0_from_quad(delta), D_0021DDF4.rate * p->f25C4);
+                    delta = vu0_resize_at(&delta, D_0021DDF4.rate * p->f25C4);
                 }
                 p->fA0.q = vec_add_xy(delta, p->fA0.q);
             }
@@ -1021,17 +1024,18 @@ void func_005274A0(Hero *p) {
             behind = p->fA0.q;
             func_00495518(p->f4A0, &behind, &index, &t, 0.3f, p->f4C4);
             slope = func_004539F0(vec_length_xy(vu0_sub_xyz(p->f440.q, behind)), vu0_lane_z(behind) - vu0_lane_z(p->f440.q));
+            target = 0.0f;
             if (slope > 0.0f) {
-                target = slope * 1.9098593f;
-                target *= scaled(D_0021DDF4.rate, -2.5f, p->f25C4);
+                f32 steep = slope * 1.9098593f;
+                target = steep * scaled(D_0021DDF4.rate, -2.5f, p->f25C4);
                 if (slope > 0.2617994f) {
                     p->f4EC = 0;
                 } else if (slope < 0.13962634f && p->f4EC == 0) {
                     p->f4EC = -1;
                 }
             } else {
-                target = -slope * 2.864789f;
-                target *= scaled(D_0021DDF4.rate, 8.0f, p->f25C4);
+                f32 steep = -slope * 2.864789f;
+                target = steep * scaled(D_0021DDF4.rate, 8.0f, p->f25C4);
                 if (slope < -0.19198622f) {
                     p->f4EC = 1;
                 } else if (slope > -0.12217305f && p->f4EC == 1) {
@@ -1143,10 +1147,12 @@ void func_005274A0(Hero *p) {
         vu0_q center;
         f32 distance;
         f32 limit;
-        Moby **list;
         s32 n;
         s32 i;
-        toTarget = sub_from(p->fA0.q, p->f1C10.q);
+        {
+            vu0_q from = p->fA0.q;
+            toTarget = vu0_sub_xyz(p->f1C10.q, from);
+        }
         p->f17A0 = vec_angle_xy(toTarget);
         if (D_0021EE28.v != 0) {
             distance = vec_length(toTarget);
@@ -1202,11 +1208,10 @@ void func_005274A0(Hero *p) {
         }
         center = p->fF0;
         n = func_00443A38(&center, 0, p->f2EF0, p->f204 + 0.2f, 0);
-        list = D_0023EC00;
-        for (i = 0; i < n; i++, list++) {
-            Moby *hit = *list;
+        for (i = 0; i < n; i++) {
+            Moby *hit = D_0023EC00[i];
             if (hit != 0 && hit->fBC == 0xCB) {
-                func_00474580(hit, p->f2EF0, 0x800, 100.0f, p->fF0, D_002212B0);
+                func_00474580(hit, p->f2EF0, 0x800, 100.0f, p->fF0, *(vu0_q *)D_002212B0);
             }
         }
         break;
@@ -1231,6 +1236,7 @@ void func_005274A0(Hero *p) {
     case 0x66: {
         vu0_q pos;
         vu0_q away;
+        vu0_q next;
         s32 i;
         vec_zero(&p->f130);
         if (p->f1C34 == 0) {
@@ -1259,12 +1265,14 @@ void func_005274A0(Hero *p) {
         p->f104 = 0.0f;
         pos = vu0_sub_xyz(p->f1C10.q, p->f2EF0->f10);
         vec_copy(&pos, vec_set_z(vu0_const_x(0x00000000), pos));
-        away = vu0_resize(pos, 0.3f);
+        next = vu0_resize_copy(pos, 0.3f);
+        away = next;
         pos = vu0_add_xyz(pos, p->f1C3C->f10);
         pos = vec_add_z(vu0_const_x(0x3E4CCCCD), pos);
         if (func_00443A38(&pos, 1, p->f1C3C, 0.5f, 0) != 0) {
             for (i = 0; i < 8; i++) {
-                pos = vu0_add_xyz(pos, away);
+                next = vu0_add_xyz(pos, away);
+                pos = next;
                 if (func_00443A38(&pos, 1, p->f1C3C, 0.5f, 0) == 0) {
                     break;
                 }
@@ -1368,10 +1376,10 @@ void func_005274A0(Hero *p) {
         p->f130 = vec_scale(vu0_const_x(0x3F666666), p->f130);
         p->f130 = vec_sub_z(vu0_float_x(scaled(D_0021DDF8.rate, 15.0f, p->f25C4)), p->f130);
         target = p->f1EA4->f10;
-        vu0_store_x(&p->f1EB0, length_q(vu0_sub_xyz(p->fA0.q, target)));
+        store_s(&p->f1EB0, distance_q(&p->fA0.q, &target));
         delta = vu0_add_xyz(p->fA0.q, p->f130);
         delta = vu0_sub_xyz(delta, target);
-        delta = vu0_resize(delta, p->f1EBC);
+        delta = vu0_resize_at(&delta, p->f1EBC);
         p->f130 = vu0_sub_xyz(vu0_add_xyz(target, delta), p->fA0.q);
         break;
     }
@@ -1472,7 +1480,7 @@ void func_005274A0(Hero *p) {
         } else {
             side = vu0_cross_xyz(along, p->f270, along);
         }
-        side = vu0_resize(side, 0.2f);
+        side = vu0_resize_at(&side, 0.2f);
         pos = vu0_add_xyz(p->fA0.q, side);
         if (func_00514AA0(p, &p->fA0.q, &p->fB0.q, 0) == 0) {
             break;
@@ -1488,7 +1496,7 @@ void func_005274A0(Hero *p) {
     case 0x79:
         func_004757A0(&p->f1784, 0.0f, scaled(D_0021DDF8.rate, 24.0f, p->f25C4));
         if (D_0021EE28.v != 0) {
-            p->f130 = vu0_resize_copy(p->f1820, p->f1784);
+            p->f130 = vu0_resize_at(&p->f1820, p->f1784);
             if (p->f2CC > 0.0f) {
                 func_005241C0(scaled(D_0021DDF8.rate, 25.0f, p->f25C4), p, &p->f130, &p->f170);
             } else {

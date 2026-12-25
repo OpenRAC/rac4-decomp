@@ -142,4 +142,42 @@ static __inline__ vu0_q vu0_zero_held(void) {
     return r;
 }
 
+/* vu0_resize4_word(v, word, sum): vu0_resize4_sum given the word of the length
+ * (vu0_word), for a caller that reads it in front of the sum and the root of the
+ * w: qmtc2 alone is left here. The word is then in the register of a 32-bit
+ * variable of the caller, not in the one that vu0_move_x takes.
+ *
+ * US listings: one of the 9 sites of vu0_resize4, func_L01_003D7900.
+ * SN 2.95.3, tested in func_L01_003D7900 (2280 bytes), differing
+ * words: this helper 0, vu0_resize4_sum 6, vu0_resize4 52. */
+static __inline__ vu0_q vu0_resize4_word(vu0_q v, s32 word, vu0_q sum) {
+    vu0_q r, scale;
+    vu0_q saved[2];
+    s32 q, bits;
+
+    scale = vu0_word_x(word);
+    vu0_rsqrt_by(scale, sum, q);
+    saved[0] = sum;
+    bits = vu0_low_word(sum);
+    if (bits) {
+        __asm__("vwaitq" : : "h"(q));
+        __asm__("vmulq.xyzw %0, %1, Q" : "=j"(r) : "j"(v));
+    } else {
+        r = vu0_zero_r();
+    }
+    return r;
+}
+
+/* vu0_unit4(v, sum): v scaled to length 1 over all four lanes, given the sum of
+ * its squares, without a test for a zero vector: vrsqrt, vwaitq, vmulq.xyzw in
+ * one asm. For the unit quaternion of a turn; vu0_resize4 is the form with a
+ * length and a test.
+ *
+ * US listings (each function name once): func_L01_00406718, func_L01_004731D0
+ * and func_0043F8B8, one site each. */
+static __inline__ vu0_q vu0_unit4(vu0_q v, vu0_q sum) {
+    __asm__("vrsqrt Q, $vf0w, %1x\n\tvwaitq\n\tvmulq.xyzw %0, %0, Q" : "+j"(v) : "j"(sum));
+    return v;
+}
+
 #endif /* VU0_FIXED_H */

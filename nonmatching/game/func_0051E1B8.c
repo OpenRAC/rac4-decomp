@@ -1,0 +1,337 @@
+/* Not matching yet: SIZE ours 3200 / disc 3196 (tools/try_func.py func_0051E1B8 --diff). Not part of the build. */
+/* cflags: @divpad -ffast-math -mvu0-use-vf0-vf6 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad0000[0x20];
+    vu0_q basis[4];
+    u8 pad0060[0xA0 - 0x60];
+    vu0_q position;
+    u8 pad00B0[0xB8 - 0xB0];
+    f32 yaw;
+    u8 pad00BC[0x130 - 0xBC];
+    vu0_q velocity;
+    u8 pad0140[0x150 - 0x140];
+    vu0_q f150;
+    u8 pad0160[0x1A0 - 0x160];
+    vu0_q f1A0;
+    u8 pad01B0[0x1B4 - 0x1B0];
+    f32 f1B4;
+    u8 pad01B8[0x290 - 0x1B8];
+    vu0_q f290;
+    u8 pad02A0[0x2CC - 0x2A0];
+    f32 f2CC;
+    u8 pad02D0[0x2F8 - 0x2D0];
+    s16 f2F8;
+    s16 f2FA;
+    u8 pad02FC[0x370 - 0x2FC];
+    s32 timer;
+    u8 pad0374[0x5E0 - 0x374];
+    vu0_q f5E0;
+    u8 pad05F0[0x5F4 - 0x5F0];
+    s16 f5F4;
+    u8 pad05F6[2];
+    f32 f5F8;
+    u8 pad05FC[0x658 - 0x5FC];
+    f32 f658;
+    u8 pad065C[0x1780 - 0x65C];
+    f32 target_speed;
+    f32 speed;
+    u8 pad1788[0x1790 - 0x1788];
+    vu0_q direction;
+    f32 heading;
+    f32 f17A4;
+    f32 f17A8;
+    u8 pad17AC[0x1AE0 - 0x17AC];
+    s32 f1AE0;
+    u8 pad1AE4[0x1CC4 - 0x1AE4];
+    f32 f1CC4;
+    u8 pad1CC8[0x1CE0 - 0x1CC8];
+    vu0_q f1CE0;
+    vu0_q f1CF0;
+    u8 pad1D00[4];
+    f32 f1D04;
+    u8 pad1D08[0x1D0E - 0x1D08];
+    u8 f1D0E;
+    u8 pad1D0F[0x1D1E - 0x1D0F];
+    s16 f1D1E;
+    u8 pad1D20[0x1D2C - 0x1D20];
+    f32 f1D2C;
+    f32 f1D30;
+    f32 f1D34;
+    u8 pad1D38[0x1D44 - 0x1D38];
+    s32 f1D44;
+    f32 f1D48;
+    f32 f1D4C;
+    u8 pad1D50[0x1D60 - 0x1D50];
+    vu0_q f1D60;
+    u8 pad1D70[0x1D90 - 0x1D70];
+    f32 f1D90;
+    s16 f1D94;
+    u8 pad1D96[0x1D9D - 0x1D96];
+    u8 f1D9D;
+    u8 pad1D9E[0x1E60 - 0x1D9E];
+    vu0_q f1E60;
+    u8 pad1E70[0x1E84 - 0x1E70];
+    f32 f1E84;
+    u8 pad1E88[0x25C4 - 0x1E88];
+    f32 step;
+    u8 pad25C8[4];
+    s32 state;
+    u8 pad25D0[4];
+    s32 f25D4;
+    u8 pad25D8[0x2659 - 0x25D8];
+    u8 f2659;
+    u8 pad265A[0x2CE8 - 0x265A];
+    f32 f2CE8;
+    u8 pad2CEC[4];
+    vu0_q f2CF0;
+    u8 pad2D00[0x2E08 - 0x2D00];
+    f32 f2E08;
+    u8 pad2E0C[0x2F00 - 0x2E0C];
+    s32 f2F00;
+    u8 pad2F04[0x2FC0 - 0x2F04];
+    f32 f2FC0;
+} Hero;
+
+typedef struct {
+    f32 value;
+} Rate;
+
+extern Rate D_0021DDEC;
+extern Rate D_0021DDF4;
+extern Rate D_0021DDF8;
+extern s32 D_0021EE28;
+extern f32 D_003D3870[];
+
+extern s32 func_00441088(vu0_q *, vu0_q *, s32, void *, s32);
+extern f32 func_00453940(f32);
+extern f32 func_00453B58(f32, f32);
+extern f32 func_00453BF8(f32, f32);
+extern f32 func_004757A0(f32 *, f32, f32);
+extern f32 func_00475D98(f32 *, f32 *, s32, f32, f32, f32, f32);
+extern s32 func_0048F878(s32, s32, s32, s32);
+extern void func_00513A78(Hero *, f32, f32, f32);
+extern s32 func_00515718(Hero *);
+extern void func_0051AEF8(Hero *);
+extern void func_0051BB40(Hero *, s32, f32, f32, f32);
+extern void func_0051BEC0(Hero *, f32, f32);
+extern void func_0051D6C0(Hero *, f32);
+extern void func_00524440(Hero *, vu0_q *, vu0_q *, f32);
+extern f32 func_00524968(Hero *, vu0_q *);
+extern void func_00524BF0(Hero *, vu0_q *, vu0_q *, f32);
+extern void func_00524CA0(Hero *, vu0_q *, vu0_q *, f32);
+
+static __inline__ f32 paced(f32 rate, f32 factor, f32 step) {
+    return rate * factor * step;
+}
+
+static __inline__ f32 larger(f32 a, f32 b) {
+    return a > b ? a : b;
+}
+
+/* a * b over x, y and z. */
+static __inline__ f32 dot(vu0_q a, vu0_q b) {
+    vu0_q sum[1];
+
+    sum[0] = vu0_sum_xyz(vu0_mul(a, b), vu0_ones());
+    return vu0_read_x(sum[0]);
+}
+
+/* Whether the ground is out of reach a step of the given length ahead. */
+static __inline__ s32 blocked_ahead(Hero *hero, f32 length) {
+    vu0_q from, to;
+
+    from = vu0_copy_z(vu0_add_xyz(vu0_resize_xy(&hero->f150, length), hero->position), hero->f290);
+    to = from;
+    from = vu0_add_z(from, vu0_const_x(0x40000000));
+    to = vu0_sub_z(to, vu0_const_x(0x40400000));
+    return func_00441088(&from, &to, 2, 0, 0);
+}
+
+/* A step of the given length in the direction angle, over x and y. */
+static __inline__ vu0_q set_step(vu0_q v, f32 angle, f32 length) {
+    f32 sc[2];
+    s32 vf15;
+
+    vu0_sin_cos(angle, sc, vf15);
+    return vu0_set_xy(v, vu0_pack(vu0_xy_floats(sc[1] * length, sc[0] * length), vu0_pair_const(0, 0)));
+}
+
+static __inline__ vu0_q add_step(vu0_q v, f32 angle, f32 length) {
+    f32 sc[2];
+    s32 vf15;
+
+    vu0_sin_cos(angle, sc, vf15);
+    return vu0_add_xy(v, pcpyld_asm(0, vu0_xy_mixed(sc[1] * length, sc[0] * length)));
+}
+
+/* Moves the hero over the ground for the state he is in: the speed he wants and has, his heading and his velocity. The
+ * states without a branch of their own steer by the stick. */
+void func_0051E1B8(Hero *hero) {
+    f32 rate, least;
+
+    if (hero->state == 0xA) {
+        hero->f1A0 = hero->f1E60;
+        hero->speed = hero->f1B4;
+    } else if (hero->state == 0x10) {
+        if (hero->timer >= 0x37) {
+            func_004757A0(&hero->f1D90, paced(D_0021DDF8.value, 25.0f, hero->step), paced(D_0021DDF8.value, 7.0f, hero->step));
+        }
+        if (hero->timer < 0x37) {
+            hero->target_speed = hero->f1CC4;
+        } else {
+            hero->target_speed = paced(D_0021DDF4.value, 3.5f, hero->step);
+        }
+        func_0051BEC0(hero, paced(D_0021DDF8.value, 44.0f, hero->step), paced(D_0021DDF8.value, 45.0f, hero->step));
+        func_00524CA0(hero, &hero->velocity, &hero->velocity, 0.0f);
+        func_00524440(hero, &hero->velocity, &hero->velocity, hero->speed);
+    } else if (hero->state == 0x1B) {
+        f32 x;
+
+        if (hero->timer >= 0x29) {
+            func_0051BB40(hero, 0, paced(D_0021DDEC.value, 0.04f, hero->step), paced(D_0021DDEC.value, 0.2f, hero->step),
+                          paced(D_0021DDF4.value, 15.009831f, hero->step));
+            func_0051D6C0(hero, paced(D_0021DDF8.value, 20.0f, hero->step));
+        }
+        x = hero->f658;
+        if (13.0f <= x && x <= 30.0f) {
+            if (27.0f < x) {
+                func_004757A0(&hero->f1D2C, 0.0f, paced(D_0021DDF8.value, 8.0f, hero->step));
+            } else {
+                func_004757A0(&hero->f1D2C, paced(D_0021DDF4.value, 2.0f, hero->step), paced(D_0021DDF8.value, 8.0f, hero->step));
+            }
+        }
+        {
+            vu0_q *m = hero->basis;
+            f32 up = dot(hero->velocity, m[2]);
+            vu0_q v = vu0_join(vu0_load_xy(hero->f1D2C, 0.0f), vu0_z_float_q(up));
+
+            hero->velocity = vu0_turn(v, m);
+        }
+    } else if (hero->state == 0xB) {
+        s32 stopped;
+
+        if ((hero->f5F4 != 0 || (hero->f1AE0 == 1 && func_0048F878(0x28, 2, 0, hero->f2F00) != 0 && func_00515718(hero) != 1 &&
+                                func_00515718(hero) != 0xF)) &&
+            hero->state != 0x10) {
+            func_0051AEF8(hero);
+        } else {
+            hero->heading = hero->f1D34;
+            hero->direction = hero->f1CF0;
+            func_0051BB40(hero, 0, paced(D_0021DDEC.value, 0.04f, hero->step), paced(D_0021DDEC.value, 0.2f, hero->step),
+                          paced(D_0021DDF4.value, 6.981317f, hero->step));
+        }
+        if (hero->f1D44 != -1) {
+            hero->speed = hero->f1D48;
+        } else {
+            hero->speed = 0.0f;
+        }
+        stopped = 0;
+        if (D_0021EE28 == 0 && hero->f2CC < 3.0f && hero->timer >= 0xE) {
+            if (blocked_ahead(hero, 0.57f) == 0 && blocked_ahead(hero, 5.5f) == 0) {
+                hero->f1D4C = 0.0f;
+                stopped = 1;
+            }
+        }
+        if (hero->f1D9D != 0) {
+            if (!stopped) {
+                func_004757A0(&hero->f1D4C, larger(paced(D_0021DDF4.value, 5.5f, hero->step) * hero->f2E08, paced(D_0021DDF4.value, 2.0f, hero->step)),
+                              paced(D_0021DDF8.value, 47.0f, hero->step));
+                hero->speed = hero->f1B4;
+            }
+        } else if (hero->f1D0E && hero->f1D1E < 0xC) {
+            func_004757A0(&hero->f1D4C, 0.0f, paced(D_0021DDF8.value, 8.0f, hero->step));
+        } else if (!stopped) {
+            func_004757A0(&hero->f1D4C, paced(D_0021DDF4.value, 4.2f, hero->step), paced(D_0021DDF8.value, 8.0f, hero->step));
+        }
+        if (hero->f2659 == 0) {
+            hero->velocity = set_step(hero->velocity, hero->f1D30, hero->f1D4C);
+        } else {
+            vu0_q along;
+
+            func_00524CA0(hero, &along, &hero->f1CE0, hero->f1D4C);
+            func_00524BF0(hero, &along, &along, 0.0f);
+            func_00524CA0(hero, &hero->velocity, &hero->velocity, 0.0f);
+            hero->velocity = vu0_add_xyz(hero->velocity, along);
+        }
+        if (hero->f2659 == 0 && hero->f1D9D == 0) {
+            f32 side = hero->f1D48 * func_00453940(func_00453BF8(hero->f1D34, hero->f1D30));
+
+            hero->velocity = add_step(hero->velocity, hero->f1D34, side);
+        }
+        hero->f1A0 = hero->f1E60;
+    } else if (hero->state == 0x11) {
+        vu0_q along = hero->f1D60;
+
+        hero->heading = vec_w(along);
+        hero->direction = along;
+        if (hero->timer >= 0xA) {
+            func_0051BB40(hero, -1, paced(D_0021DDEC.value, 0.042f, hero->step), paced(D_0021DDEC.value, 0.2f, hero->step),
+                          paced(D_0021DDF4.value, 11.868238f, hero->step));
+        }
+        if (hero->timer >= 9) {
+            if (hero->f2F8 == 0) {
+                hero->velocity = set_step(hero->velocity, hero->heading, paced(D_0021DDF4.value, 4.9f, hero->step));
+            } else {
+                vu0_q push;
+
+                func_00524CA0(hero, &hero->velocity, &hero->velocity, 0.0f);
+                push = vu0_resize_at(&hero->direction, paced(D_0021DDF4.value, 4.9f, hero->step));
+                hero->velocity = vu0_add_xyz(hero->velocity, push);
+            }
+        }
+        hero->speed = hero->f1B4;
+    } else {
+        if (hero->state == 0x2C) {
+            f32 yaw = hero->yaw;
+            f32 turn;
+
+            hero->f17A8 = func_00475D98(&yaw, &hero->f17A4, 0, hero->heading, paced(D_0021DDEC.value, 0.018f, hero->step),
+                                        paced(D_0021DDEC.value, 0.2f, hero->step), paced(D_0021DDF4.value, 7.330383f, hero->step));
+            turn = func_00453B58(yaw, hero->yaw);
+            func_00513A78(hero, 0.0f, 0.0f, turn);
+        } else {
+            f32 heading = hero->heading;
+            vu0_q direction = hero->direction;
+
+            if ((hero->f5F4 != 0 || (hero->f1AE0 == 1 && func_0048F878(0x28, 2, 0, hero->f2F00) != 0 && func_00515718(hero) != 1 &&
+                                func_00515718(hero) != 0xF)) &&
+            hero->state != 0x10) {
+                hero->heading = hero->f2CE8;
+                hero->direction = hero->f2CF0;
+            }
+            func_0051BB40(hero, 0, paced(D_0021DDEC.value, 0.04f, hero->step), paced(D_0021DDEC.value, 0.2f, hero->step), hero->f1D04);
+            if ((hero->f5F4 != 0 || (hero->f1AE0 == 1 && func_0048F878(0x28, 2, 0, hero->f2F00) != 0 && func_00515718(hero) != 1 &&
+                                func_00515718(hero) != 0xF)) &&
+            hero->state != 0x10) {
+                hero->heading = heading;
+                hero->direction = direction;
+                hero->f5F8 = heading;
+                hero->f5E0 = direction;
+            }
+        }
+        hero->f1A0 = hero->f1E60;
+        least = paced(D_003D3870[0], D_0021DDF4.value, hero->step) * 0.2f * hero->f2FC0;
+        rate = paced(D_0021DDF8.value, 20.0f, hero->step);
+        if (hero->target_speed < least) {
+            if (hero->f25D4 == 2) {
+                f32 slow = hero->f1E84;
+                f32 length = func_00524968(hero, &hero->velocity);
+
+                func_004757A0(&length, 0.0f, slow);
+                func_00524CA0(hero, &hero->velocity, &hero->velocity, length);
+                return;
+            }
+            if (hero->f2FA != 0) {
+                rate = paced(D_0021DDF8.value, 11.0f, hero->step);
+            } else if (hero->f1D94 != 0) {
+                rate = paced(D_0021DDF8.value, 2.0f, hero->step);
+            } else {
+                rate = paced(D_0021DDF8.value, 8.0f, hero->step);
+            }
+        }
+        func_0051D6C0(hero, rate);
+    }
+}

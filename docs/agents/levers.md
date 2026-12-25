@@ -154,3 +154,72 @@ slots. `pcpyud` appears only inside `vec_w`; other MMI instructions such as
   is sometimes wrong: `func_00161890` is marked yet has an exact C match. The
   mark is a lead, not proof.
 
+
+## Findings from the large functions
+
+Each line starts with what the listing shows. They come from exact functions; the compiler's dumps (`-dg`, `-dL`, `-dS`, `-dG`) gave
+the cause.
+
+### Which flags
+
+- **Every `$s` register saved with `sq`, and the function reads or passes arguments on the stack**: `@stackargs` with `STACK_ARGS` on the
+  prototype ([`toolchain.md`](../build/toolchain.md)); leave `-fno-opt-stack` out then. The moves in front of a call also show
+  where the floats stand between the integers of the callee's prototype, and that order decides the prologue.
+- **Loop constants hoisted that yours leaves in the loop, or the other way round**: `-mvu0-use-vf0-vfN` raises the loop pass's threshold
+  (64 + N), also in files without vector code. When a high N hoists too much in another loop, take the lower N of the neighbouring files
+  and make the first loop shorter.
+- **`fixed or forbidden register was spilled`, or a vector in a spill slot that the disc keeps in a register**: give N as the highest
+  `$vf` of the listing, or one more.
+- **Two nops in front of `vrsqrt` or a division**: `@divpad`.
+- **`-fno-rerun-loop-opt`** where the second loop pass hoists something that the disc keeps in place.
+
+### Loads and stores
+
+- **A load waits for a store that it cannot alias**: its pointer variable is set twice in the function (a parameter that is used again
+  further down). A pointer set once has a known base, and the scheduler lets the load pass.
+- **A global's load stays behind stores through a pointer but is one instruction pair**: `extern struct { s32 v; } D;`. A plain scalar
+  passes the stores, an unsized array splits its `lui` off.
+- **A load in front of a branch with an empty slot**: the read is a header helper (`vu0_load_f`, `vu0_lane_at`): an asm never goes into a slot.
+- **A global quadword that is only an argument, `lui` and `addiu` side by side**: declare it with a small size
+  (`extern s32 D[2];`, read as `*(vu0_q *)D`).
+- **A table built in one stack slot and copied to the next**: a compound literal, `ids = (Ids){ a, b, ... };`.
+- **An address made again at each use** (`addu` each time): write `D[index].field` out every time instead of keeping an entry pointer.
+- **A second counter that starts as a copy of the first one's zero**: the counter is set to 0 twice, in its declaration and in the `for`.
+
+### Blocks and branches
+
+- **A dead `li` or load in front of code that reads a field again**: a test whose arm only sets a local that nothing reads. Flow deletes the
+  assignment, jump2 the branch, and the constant stays. Look for the statement in the other games first; mark it `FAKEMATCH`.
+- **The same statement in several arms**: when arms load two operands in different orders and share only the operation behind them, the
+  whole statement stands in every arm.
+- **A constant argument that is not hoisted out of a loop although the disc has it in `$f2x`**: the loop came in through an inline. Write it
+  into the function's body.
+- **Two pointers in swapped registers**: local allocation ranks references against life. Look for one more or one less use, a copy that a
+  helper makes, or a `do { } while (0)` in front of the block, before anything else.
+- **`v0` and `v1` swapped round a call through a pointer**: the function type returns a value, also when nobody reads it.
+
+### Spill slots in another order
+
+GCSE numbers the values it shares by the hash of their expression modulo its table size, and the slots follow that order. The table size
+grows with the instructions in front of the pass, about 1 for every 2. So a swapped pair of slots means that an inline is missing or too
+many, most often one that writes to a local of its caller by address. Work the size out from the disc's order instead of trying forms.
+The hash of an asm holds its file and line: a helper that is a macro (`vu0_clear_here`) takes those of its use. Do not fill the count up
+with arithmetic or with helpers that only copy: such matches are refused (CONTRIBUTING.md).
+
+### Vectors
+
+- **ACC steps that stay though nothing reads the result**: `include/vu0_acc.h` in place of `vu0.h`.
+- **The root of 2 kept in a register that is saved with `sq`**: `register_precision` on the prototype, with its `FAKEMATCH` comment.
+- **`pcpyld` in front of the first `vmaddz` of a normalise**: `vu0_normalize_slot`.
+- **`vmove` of a vector that every copy form merges**: a store to the stack stands between the two reads of the source.
+- **`lqc2 a; vmove b,a` where yours has `lqc2 b; vmove a,b`**: some statement stood between the load and the copy.
+- **Two lanes read from one program call**: one `vf15` variable for the whole block, not one in each inline.
+- **A lane picked by its number**: `vu0_lane_by`. **A lane that the disc reads again at each use**: `vec_x_here`.
+
+### Working order
+
+- Port from a matched sibling before anything else: its structs, inlines and case bodies carry over, and a 4 KB function followed in about an
+  hour that way. Then rac3's and rac2's version of the same routine.
+- A match that names other callees or other global values than the disc is not one: compare both, and give globals that the file
+  defines the disc's values.
+- When the last words differ only in the slots, check the function at its real path: file name and line take part in the hash.

@@ -1,0 +1,224 @@
+/* Not matching yet: SIZE ours 1168 / disc 1160 (tools/try_func.py func_L01_004E7320 --diff). Not part of the build. */
+/* cflags: @divpad -mvu0-use-vf0-vf2 -ffast-math */
+#include "common.h"
+#include "vu0.h"
+#include "vu0_axis.h"
+
+/* A joint of the body that this object steers itself. */
+typedef struct {
+    vu0_q place;
+    vu0_q turn;
+    vu0_q pad20[2];
+} Joint;
+
+typedef struct {
+    u8 pad00[0x24];
+    f32 scale;
+} Model;
+
+/* An object. */
+typedef struct {
+    u8 pad00[0x18];
+    f32 f18;
+    u8 pad1C[0x24 - 0x1C];
+    Model *model;
+    u8 pad28[0x30 - 0x28];
+    u8 f30;
+    u8 pad31;
+    s16 f32_;
+    u16 f34;
+    u16 f36;
+    u8 pad38[0x70 - 0x38];
+    f32 scale;
+    u8 pad74[0xBE - 0x74];
+    u8 fBE;
+    u8 padBF[0xF8 - 0xBF];
+    f32 fF8;
+} Moby;
+
+/* The status record of the object. */
+typedef struct {
+    u8 pad00[0x2DE];
+    u8 f2DE;
+} Status;
+
+/* What the object keeps for itself. */
+typedef struct {
+    void *f00;
+    u8 pad04[0x10 - 0x04];
+    s32 f10;
+    u8 pad14[0x2C - 0x14];
+    s32 f2C;
+    u8 pad30[0x50 - 0x30];
+    u8 f50[0x64 - 0x50];
+    f32 f64;
+    u8 pad68[0x8C - 0x68];
+    u8 f8C;
+    u8 pad8D[0xF4 - 0x8D];
+    f32 fF4;
+    s32 fF8;
+    u8 padFC[0x2E0 - 0xFC];
+    Status *status;
+    f32 f2E4;
+    f32 f2E8;
+    f32 f2EC;
+    u8 pad2F0;
+    u8 f2F1;
+    u8 pad2F2;
+    u8 f2F3;
+    s32 f2F4;
+    f32 f2F8;
+    f32 f2FC;
+    f32 f300;
+    f32 f304;
+    f32 f308;
+    f32 f30C;
+    s32 f310;
+    s32 f314;
+    s32 f318;
+    s32 f31C;
+    u8 pad320[4];
+    f32 f324;
+    s32 f328;
+    s32 f32C;
+    s32 f330;
+    u8 pad334[4];
+    f32 f338;
+    u8 f33C;
+    u8 f33D;
+    u8 pad33E[2];
+    s32 f340;
+    f32 lean;
+    f32 bend;
+    u8 pad34C[0x358 - 0x34C];
+    s32 f358;
+    u8 pad35C[3];
+    u8 f35F;
+    u8 pad360[0x10];
+    u8 f370[6];
+    u8 f376;
+    u8 f377;
+    s32 f378[6];
+    u8 pad390[0x3D0 - 0x390];
+    Joint first[2];
+    Joint second[2];
+    Joint f4D0;
+    Joint f510;
+    Joint f550;
+} Vars;
+
+/* Makes the quaternion of a turn by angle about the axis with the given number. */
+static __inline__ void axis_turn(vu0_q *out, s32 axis, f32 angle) {
+    s32 vf15;
+
+    *out = vu0_turn_axis(axis, angle, vf15);
+}
+
+extern s32 D_0021E824[2];
+extern s32 D_003AB9A4[];
+s32 D_00222420[2] = {0};
+s32 D_00222428[2] = {0};
+extern s8 *D_0021DFF0;
+extern void func_0046C718(Moby *, s32, Joint *);
+extern void func_0047BC38(Moby *, s32);
+extern void func_0047EB60(Moby *, s32);
+extern void func_L00_006A96C0(Moby *, s32);
+extern Status *func_L01_006ACC90(s32, Moby *);
+extern void func_L01_006ACE20(Status *, f32, f32, f32);
+extern void func_00473A88(Moby *, s32, s32);
+extern void func_L01_004EB3B8(Moby *);
+
+/* Gives a new object its status record, its joints and its first animation. */
+s32 func_L01_004E7320(Moby *moby, Vars *vars) {
+    Status *status;
+    s32 i, n;
+    f32 still;
+
+    moby->f30 = 0xFF;
+    if (D_0021E824[0] == 1) {
+        moby->f32_ = 0x1FF;
+    } else {
+        moby->f32_ = 0x7E;
+    }
+    vars->fF8 = 2;
+    vars->fF4 = 36.0f;
+    moby->f36 |= 0x10;
+    moby->scale = moby->model->scale;
+    moby->f34 |= 0x100;
+    vars->f00 = vars->f50;
+    moby->f34 |= 0x5020;
+    if (D_0021E824[0] != 1) {
+        vars->f10 = 0;
+    }
+    vars->f2C = 0;
+    vars->f64 = 0.95f;
+    vars->f8C = 3;
+    func_0047BC38(moby, 2);
+    moby->fBE &= 0xE7;
+    func_0047EB60(moby, 0);
+    func_L00_006A96C0(moby, -1);
+    if (D_0021E824[0] == 0 && D_0021E824[1] == 0) {
+        D_003AB9A4[0] = 0;
+    }
+    status = func_L01_006ACC90(0x2038, moby);
+    vars->status = status;
+    if (D_0021E824[0] == 1) {
+        func_L01_006ACE20(status, 300.0f, 5.0f, 15.0f);
+    } else {
+        func_L01_006ACE20(status, 400.0f, 4.0f, 20.0f);
+    }
+    vars->f300 = 0.0f;
+    vars->f2E4 = moby->fF8;
+    vars->f2F8 = moby->fF8;
+    vars->f2E8 = moby->f18;
+    vars->f2EC = 1.0f;
+    vars->f2FC = 0.0f;
+    vars->f304 = 0.0f;
+    vars->f308 = 0.0f;
+    vars->f30C = 0.0f;
+    for (i = 0; i < 2; i++) {
+        func_0046C718(moby, D_00222420[i], &vars->first[i]);
+        axis_turn(&vars->first[i].turn, 1, 0.0f);
+        func_0046C718(moby, D_00222428[i], &vars->second[i]);
+    }
+    vars->f2F1 = 0;
+    vars->f310 = 0;
+    vars->f314 = 0;
+    vars->f318 = 0;
+    vars->f31C = 0;
+    vars->f324 = moby->fF8;
+    vars->f328 = 0;
+    vars->f32C = 0;
+    vars->f330 = 0;
+    vars->f33D = 0;
+    for (n = 0; n < 6; n++) {
+        vars->f370[n] = 0;
+        vars->f378[n] = 0;
+    }
+    vars->f376 = 0;
+    vars->f377 = 0;
+    vars->f340 = 0xFF;
+    vars->f338 = 1.0f;
+    func_0046C718(moby, 10, &vars->f4D0);
+    func_0046C718(moby, 0x19, &vars->f510);
+    vars->lean = still = 0.0f;
+    axis_turn(&vars->f510.turn, 1, still);
+    func_0046C718(moby, 0x1B, &vars->f550);
+    vars->bend = still;
+    axis_turn(&vars->f550.turn, 1, still);
+    vars->f2F3 = 0x40;
+    vars->f33C = 0x40;
+    status->f2DE = 0;
+    vars->f2F4 = 0;
+    vars->f358 = 0;
+    if (D_0021E824[0] == 1 && vars->f35F && D_0021DFF0[3] == 0) {
+        vars->f35F = 0;
+    }
+    if (vars->f35F) {
+        func_00473A88(moby, 1, -1);
+    } else {
+        func_00473A88(moby, 2, -1);
+        func_L01_004EB3B8(moby);
+    }
+    return 1;
+}

@@ -1,52 +1,82 @@
-/* Not matching yet: SIZE ours 696 / disc 704 (tools/try_func.py func_L00_0060C9C8 --diff). Not part of the build. */
+/* Not matching yet: BYTES 111/704 (66 words differ) (tools/try_func.py func_L00_0060C9C8 --diff). Not part of the build. */
+/* cflags: @divpad -mvu0-use-vf0-vf2 */
+#include "common.h"
 #include "vu0.h"
-extern s32 func_00453508(u8 *);
-extern void func_00490AC8(u8 *);
-extern void func_004EDD90(void *, void *);
 
-void func_L00_0060C9C8(u8 *particle) {
- extern void func_004EDD90(void *,void *);
- extern s32 func_00453508(u8 *);
- extern void func_00490AC8(u8 *);
- u8 *vars=particle+0x20;
- f32 fade;
- s32 elapsed;
- particle[8]+=vars[8];
- vec_add_ab(particle+0x10,particle+0x10,particle+0x10);
- if(*(f32 *)(particle+0x1c)!=0.0f) {
-  if(*(f32 *)(particle+0x1c)==2.0f) func_004EDD90(particle+0x10,particle+0x10);
-  *(f32 *)(particle+0x1c)=2.0f;
- }
- *(f32 *)(particle+0xc)*=(*(f32 *)(vars+0xc)-1.0f)*9.60000038f+1.0f;
- if(*(s32 *)(vars+4)==0) {
-  if(func_00453508(particle+0xa)) {
-   *(s32 *)(vars+4)=1;
-   *(s16 *)(particle+0xa)=17;
-   *(s32 *)(particle+4)=*(s32 *)vars|0x7f000000;
-  } else {
-   *(s32 *)(particle+4)=(((s32)((8-*(s16 *)(particle+0xa))*12.0f)+32)<<24)|*(s32 *)vars;
-  }
- } else if(*(s32 *)(vars+4)==2) {
-  if(func_00453508(particle+0xa)) {
-   func_00490AC8(particle);
-  } else {
-   *(s32 *)(particle+4)=((s32)(vars[10]*((f32)*(s16 *)(particle+0xa)/vars[11])+0.0f)<<24)|(*(s32 *)vars&0xffffff);
-  }
- } else if(*(s32 *)(vars+4)==3) {
-  func_00453508(particle+0xa);
-  elapsed=vars[11]-*(s16 *)(particle+0xa);
-  fade=(f32)elapsed / *(f32 *)(vars+0x1c);
-  if(fade>1.0f) fade=1.0f;
-  *(s32 *)(particle+4)=((s32)(vars[10]*fade+0.0f)<<24)|(*(s32 *)vars&0xffffff);
-  if(vars[11]-*(s16 *)(particle+0xa)>=(s32)*(f32 *)(vars+0x1c)) {
-   vars[11]-=(s32)*(f32 *)(vars+0x1c);
-   *(s32 *)(vars+4)=2;
-  }
- } else {
-  if(func_00453508(particle+0xa)) {
-   func_00490AC8(particle);
-  } else {
-   *(s32 *)(particle+4)=((s32)(*(s16 *)(particle+0xa)*6.34558821f)<<24)|*(s32 *)vars;
-  }
- }
+typedef struct {
+    s32 color;
+    s32 state;
+    u8 spin;
+    u8 pad9;
+    u8 alpha;
+    u8 duration;
+    f32 rate;
+    union {
+        vu0_q q;
+        f32 f[4];
+    } velocity;
+} SmokeVars;
+
+typedef struct {
+    u8 pad0[4];
+    s32 color;
+    u8 angle;
+    u8 kind;
+    s16 life;
+    f32 size;
+    vu0_q position;
+    SmokeVars vars;
+} SmokeParticle;
+
+extern s32 func_00453508(s16 *);
+extern void func_00490AC8(SmokeParticle *);
+extern void func_004EDD90(vu0_q *, vu0_q *, s32);
+
+/* Updates a smoke particle: moves, spins and grows it and runs its alpha through fade-in,
+   fade-out and hold states, freeing it when the last one ends. */
+void func_L00_0060C9C8(SmokeParticle *particle) {
+    SmokeVars *vars = &particle->vars;
+    f32 w;
+
+    particle->angle += vars->spin;
+    particle->position = vu0_add_xyz(particle->position, vars->velocity.q);
+    w = vec_w(particle->position);
+    if (w != 0.0f) {
+        if (w == 2.0f) {
+            func_004EDD90(&particle->position, &particle->position, 0);
+        }
+        particle->position = vu0_set_w(particle->position, vu0_w_const(0x4000));
+    }
+    particle->size *= vars->rate;
+    if (vars->state == 0) {
+        if (func_00453508(&particle->life)) {
+            vars->state = 1;
+            particle->life = 20;
+            particle->color = vars->color | 0x7F000000;
+        } else {
+            particle->color = (((s32)((10 - particle->life) * 9.6f) + 32) << 24) | vars->color;
+        }
+    } else if (vars->state == 2) {
+        if (func_00453508(&particle->life)) {
+            func_00490AC8(particle);
+        } else {
+            f32 ratio = (f32)particle->life / vars->duration;
+
+            particle->color = ((s32)(vars->alpha * ratio + 0.0f) << 24) | (vars->color & 0xFFFFFF);
+        }
+    } else if (vars->state == 3) {
+        func_00453508(&particle->life);
+        particle->color = ((s32)(vars->alpha * fmin_asm((f32)(vars->duration - particle->life) / vars->velocity.f[3], 1.0f) + 0.0f) << 24) |
+                          (vars->color & 0xFFFFFF);
+        if (vars->duration - particle->life >= (s32)vars->velocity.f[3]) {
+            vars->duration -= (s32)vars->velocity.f[3];
+            vars->state = 2;
+        }
+    } else {
+        if (func_00453508(&particle->life)) {
+            func_00490AC8(particle);
+        } else {
+            particle->color = ((s32)(particle->life * 6.35f) << 24) | vars->color;
+        }
+    }
 }

@@ -1,4 +1,4 @@
-/* Not matching yet: BYTES 140/996 (tools/try_func.py func_L01_004ABD38 --diff). Not part of the build. */
+/* Not matching yet: BYTES 132/996 (57 words differ) (tools/try_func.py func_L01_004ABD38 --diff). Not part of the build. */
 /* cflags: -ffast-math -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
@@ -65,58 +65,21 @@ static __inline__ void euler_basis(vu0_q *m, const f32 *angle) {
     m[2] = make_row(cxsy * cz + sx * sz, -cz * sx + cxsy * sz, cx * cy);
 }
 
-static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
-    return pcpyld_asm(zw, xy);
+static __inline__ vu0_q LZ(vu0_q v) { vu0_q r; __asm__("pextlw %0, $0, %1" : "=r"(r) : "r"(v)); return r; }
+static __inline__ vu0_q HZ(vu0_q v) { vu0_q r; __asm__("pextuw %0, $0, %1" : "=r"(r) : "r"(v)); return r; }
+static __inline__ vu0_q L(vu0_q hi, vu0_q lo) { return vu0_low_pair(hi, lo); }
+static __inline__ vu0_q H(vu0_q hi, vu0_q lo) { return vu0_high_pair(hi, lo); }
+static __inline__ void turn_over(vu0_q *out, const vu0_q *in) {
+    vu0_q a = in[0], b = in[1], c = in[2];
+    vu0_q cd, cd2, ab, ab2;
+    cd = LZ(c);
+    ab = L(b, a);
+    ab2 = H(b, a);
+    cd2 = HZ(c);
+    out[0] = vu0_lower_pair(cd, ab);
+    out[1] = vu0_upper_pair(cd, ab);
+    out[2] = vu0_lower_pair(cd2, ab2);
 }
-
-static __inline__ vu0_q low_pair(vu0_q hi, vu0_q lo) {
-    vu0_q r;
-    __asm__("pextlw %0, %1, %2" : "=r"(r) : "r"(hi), "r"(lo));
-    return r;
-}
-
-static __inline__ vu0_q high_pair(vu0_q hi, vu0_q lo) {
-    vu0_q r;
-    __asm__("pextuw %0, %1, %2" : "=r"(r) : "r"(hi), "r"(lo));
-    return r;
-}
-
-static __inline__ vu0_q upper(vu0_q lo, vu0_q hi) {
-    vu0_q r;
-    __asm__("pcpyud %0, %1, %2" : "=r"(r) : "r"(lo), "r"(hi));
-    return r;
-}
-
-static __inline__ vu0_q low_zero(vu0_q v) {
-    vu0_q r;
-    __asm__("pextlw %0, $0, %1" : "=r"(r) : "r"(v));
-    return r;
-}
-
-static __inline__ vu0_q high_zero(vu0_q v) {
-    vu0_q r;
-    __asm__("pextuw %0, $0, %1" : "=r"(r) : "r"(v));
-    return r;
-}
-
-static __inline__ void transpose(vu0_q *out, const Moby *moby) {
-    vu0_q a = moby->basis[0];
-    vu0_q c = moby->basis[2];
-    vu0_q b = moby->basis[1];
-    vu0_q ab, c0, ab2, c2;
-
-    out[0] = a;
-    out[1] = b;
-    out[2] = c;
-    c0 = low_zero(c);
-    ab = low_pair(b, a);
-    ab2 = high_pair(b, a);
-    c2 = high_zero(c);
-    out[0] = pcpyld_asm(c0, ab);
-    out[1] = upper(ab, c0);
-    out[2] = pcpyld_asm(c2, ab2);
-}
-
 static __inline__ f32 limit(f32 x, f32 size) {
     f32 low = -size;
 
@@ -133,6 +96,7 @@ void func_L01_004ABD38(Moby *moby, vu0_q origin) {
     } else {
         vu0_q basis[3];
         vu0_q drift;
+        vu0_q xy, zw;
         f32 speed;
 
         vars->angle[0] = func_00453B10(vars->angle[0], 0.020071287f);
@@ -140,7 +104,9 @@ void func_L01_004ABD38(Moby *moby, vu0_q origin) {
         vars->angle[2] = func_00453B10(vars->angle[2], 0.049741887f);
         vars->angle[3] = func_00453B10(vars->angle[2], 0.03490659f);
         euler_basis(basis, vars->angle);
-        drift = vu0_turn_xyz(join(vu0_xy_const(0x3FC00001, 0), vu0_z_const(0)), basis);
+        xy = vu0_xy_const(0x3FC00001, 0);
+        zw = vu0_z_const(0);
+        drift = vu0_turn_xyz(vu0_join(xy, zw), basis);
         speed = func_00453928(vars->angle[3]) * 0.5f + 0.5f;
         vars->drift = drift;
         moby->position = vu0_add_xyz(moby->position, vu0_scale_xyz(drift, vu0_float_x(speed)));
@@ -148,18 +114,25 @@ void func_L01_004ABD38(Moby *moby, vu0_q origin) {
         {
             vu0_q inverse[3];
             vu0_q offset;
-            f32 x, y;
+            f32 x, y, f4A0, f4A4, f520, f528, f5A0, f5A4;
 
-            transpose(inverse, moby);
+            inverse[0] = moby->basis[0]; inverse[1] = moby->basis[1]; inverse[2] = moby->basis[2]; turn_over(inverse, inverse);
             offset = vu0_turn_xyz(vu0_sub_xyz(moby->position, *(vu0_q *)&origin), inverse);
-            y = vec_y(offset);
-            x = vu0_read_x(offset);
-            vars->f4A4 = limit(x * 4.0f, 0.2617994f);
-            vars->f520 = limit(y * -3.0f, 0.2617994f);
-            vars->f528 = limit(x * 5.0f, 0.5235988f);
-            vars->f5A0 = limit(y * -4.0f, 0.2617994f);
-            vars->f5A4 = limit(x * 4.0f, 0.5235988f);
-            vars->f4A0 = limit(y * -3.0f, 0.43633232f);
+            y = vec_y(offset); x = vu0_read_x(offset);
+            f5A0 = limit(y * -4.0f, 0.2617994f);
+            f528 = limit(x * 5.0f, 0.5235988f);
+            f4A0 = limit(y * -3.0f, 0.43633232f);
+            f520 = limit(y * -3.0f, 0.2617994f);
+            f4A4 = limit(x * 4.0f, 0.2617994f);
+            f5A4 = limit(x * 4.0f, 0.5235988f);
+
+            vars->f4A0 = f4A0;
+            vars->f4A4 = f4A4;
+            vars->f520 = f520;
+            vars->f528 = f528;
+            vars->f5A0 = f5A0;
+            vars->f5A4 = f5A4;
+
         }
     }
 }

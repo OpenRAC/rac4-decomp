@@ -1,5 +1,5 @@
-/* Not matching yet: SIZE ours 456 / disc 464 (tools/try_func.py func_L00_00618800 --diff). Not part of the build. */
-/* cflags: @divpad -mno-split-addresses -mvu0-use-vf0-vf3 */
+/* Not matching yet: BYTES 22/464 (6 words differ) (tools/try_func.py func_L00_00618800 --diff). Not part of the build. */
+/* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
 
@@ -23,9 +23,14 @@ typedef struct {
     Drift drift;
 } Particle;
 
-extern f32 D_0022C9C0[];
+typedef struct {
+    vu0_q f0;
+    vu0_q f10;
+} Sway;
+
+extern vu0_q D_0022C9C0;
 extern vu0_q D_00222590[];
-extern vu0_q D_0022C9E0[];
+extern Sway D_0022C9E0;
 extern s32 D_002225A4;
 extern s32 D_0021DDB8;
 extern s32 func_00453508(s16 *);
@@ -37,13 +42,50 @@ static __inline__ void vecAdd(vu0_q *out, vu0_q *a, vu0_q *b) {
     *out = vu0_add_xyz(*a, *b);
 }
 
-static __inline__ s32 shouldFade(Particle *p, Drift *d, f32 *cam) {
+static __inline__ void addScaled(vu0_q *out, vu0_q *a, Sway *b, f32 k) {
+    *out = vu0_add_xyz(*a, vu0_scale_xyz(b->f10, vu0_float_x(k)));
+}
+
+static __inline__ void addScaled2(vu0_q *out, vu0_q *a, Sway *b, f32 k) {
+    vu0_q v = *a;
+
+    *out = vu0_add_xyz(vu0_scale_xyz(b->f10, vu0_float_x(k)), v);
+}
+
+static __inline__ void move(vu0_q *out, vu0_q *a, vu0_q *b) {
+    *out = vu0_add_xyz(*out, *a);
+    *out = vu0_add_xyz(*out, *b);
+}
+
+static __inline__ void addTo(vu0_q *out, vu0_q *a) {
+    *out = vu0_add_xyz(*out, *a);
+}
+
+static __inline__ s32 shouldFade(Particle *p, Drift *d, const vu0_q *cam) {
     s32 end = 0;
-    if (((f32 *)&p->position)[2] - cam[2] < -7.0f || (d->timed != 0 && func_00453508(&p->life))) {
+    if (vu0_lane_z(p->position) - vu0_lane_z(*cam) < -7.0f || (d->timed != 0 && func_00453508(&p->life))) {
         end = 1;
     }
     return (u8)end;
 }
+static __inline__ void brighten(s32 *color, s32 step) {
+    *color += step;
+}
+
+static __inline__ s32 tint(s32 color, s32 step) {
+    return color + (step << 24);
+}
+
+static __inline__ void addScaled3(vu0_q *out, Sway *b, f32 k) {
+    vu0_q v = vu0_scale_xyz(b->f10, vu0_float_x(k));
+
+    *out = vu0_add_xyz(*out, v);
+}
+
+static __inline__ void settle(vu0_q *v) {
+    func_004EDD90(v, v, 0);
+}
+
 /* Update of a drifting particle: it fades in, fades out once it is seven below the camera or its timer ends,
  * then frees itself and lowers the shared count. Without a timer it also sways. */
 void func_L00_00618800(Particle *p) {
@@ -52,7 +94,7 @@ void func_L00_00618800(Particle *p) {
     s32 color;
     f32 height;
 
-    if (shouldFade(p, d, D_0022C9C0)) {
+    if (shouldFade(p, d, &D_0022C9C0)) {
         alpha = d->maxAlpha - 1;
         d->maxAlpha = alpha;
         if (alpha <= 0) {
@@ -77,6 +119,6 @@ void func_L00_00618800(Particle *p) {
     func_004EDD90(&p->position, &p->position, 0);
     if (d->timed == 0) {
         height = func_00453940((f32)(D_0021DDB8 & (p->life - 1)) / (f32)p->life * 6.2831855f);
-        p->position = vu0_add_xyz(vu0_scale_xyz(D_0022C9E0[1], vu0_float_x(height * 0.016666668f)), p->position);
+        addScaled2(&p->position, &p->position, &D_0022C9E0, height * 0.016666668f);
     }
 }

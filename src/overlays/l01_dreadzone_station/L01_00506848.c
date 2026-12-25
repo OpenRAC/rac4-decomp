@@ -25,7 +25,7 @@ extern s32 D_0021E824;
 extern s32 D_0021E828;
 extern u8 *D_003660F8[];
 extern s32 D_00222A9C;
-f32 D_00222700 = 0.0f;
+f32 D_00222700 = 3.5f;
 extern s32 *D_0021DDA4;
 
 typedef struct {

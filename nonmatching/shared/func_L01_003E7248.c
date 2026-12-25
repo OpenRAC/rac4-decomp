@@ -1,5 +1,5 @@
-/* Not matching yet: SIZE ours 964 / disc 968 (tools/try_func.py func_L01_003E7248 --diff). Not part of the build. */
-/* cflags: @divpad -O2 -G8 -fopt-stack -mvu0-use-vf0-vf5 */
+/* Not matching yet: BYTES 213/968 (85 words differ) (tools/try_func.py func_L01_003E7248 --diff). Not part of the build. */
+/* cflags: @divpad -O2 -G8 -fopt-stack -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
 
@@ -149,6 +149,7 @@ static __inline__ void orient(vu0_q *m, vu0_q ahead, const vu0_q *up) {
     m[0] = vu0_cross_xyz(m[1], m[2], m[1]);
 }
 
+/* Creates a shot at pos with its basis from the owner's target, turned so that the third row points against dir. */
 Moby *func_L01_003E7248(vu0_q *pos, vu0_q *start, s32 a2, Owner *owner, vu0_q *dir, s32 t1, s32 t2, s32 t3, s32 a8) {
     Moby *moby = func_0046B930(0x108F, 0x80);
     Shot *vars;

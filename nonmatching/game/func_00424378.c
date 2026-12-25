@@ -1,4 +1,4 @@
-/* Not matching yet: SIZE ours 280 / disc 276 (tools/try_func.py func_00424378 --diff). Not part of the build. */
+/* Not matching yet: BYTES 186/276 (63 words differ) (tools/try_func.py func_00424378 --diff). Not part of the build. */
 /* cflags: -mvu0-use-vf0-vf4 -mno-split-addresses */
 #include "common.h"
 #include "vu0.h"
@@ -33,7 +33,7 @@ void func_00424378(u8 *moby, f32 t) {
         vu0_q *m = (vu0_q *)(moby + 0xC0);
         vu0_q ax = m[0];
         vu0_q az = m[2];
-        v = set_x(v, vu0_float_x(t * D_003D0340[i]));
+        v = set_x(v, vu0_move_x(t * D_003D0340[i]));
         v = set_y(v, vu0_float_x(t * D_003D0370[i]));
         pos = vu0_rotate_resident(v, ax, m[1], az);
         pos = vu0_add_xyz(pos, add);

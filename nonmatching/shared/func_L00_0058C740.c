@@ -1,0 +1,167 @@
+/* Not matching yet: BYTES 36/928 (17 words differ) (tools/try_func.py func_L00_0058C740 --diff). Not part of the build. */
+/* cflags: @divpad -mvu0-use-vf0-vf5 */
+#include "vu0.h"
+
+typedef struct {
+    u8 pad0[0x50];
+    vu0_q f50;
+} LookPoint;
+
+typedef struct {
+    u8 pad0[0x20];
+    vu0_q f20;
+    u8 pad30[8];
+    s16 f38;
+    u8 pad3A[0xE];
+    s32 f48;
+} Sweep;
+
+typedef struct {
+    u8 pad0[0x60];
+    LookPoint f60;
+    u8 padC0[0xC0];
+    vu0_q f180;
+    u8 pad190[0x80];
+    Sweep f210;
+    u8 pad25C[0x14];
+} Follow;
+
+typedef struct {
+    u8 pad0[0x24C];
+    f32 f24C;
+    f32 f250;
+    f32 f254;
+} Shape;
+
+typedef struct {
+    u8 pad0[0x30];
+    vu0_q f30;
+    u8 pad40[0x30];
+    void *f70;
+    u8 pad74[0x20];
+    s32 f94;
+} Camera;
+
+typedef struct {
+    u8 pad0[0x30];
+    vu0_q f30;
+    u8 pad40[0x84];
+    void *fC4;
+    u8 padC8[0x348];
+} View;
+
+typedef struct {
+    u8 pad0[0x50];
+    Camera *f50;
+    u8 pad54[0xC];
+    View f60;
+} Player;
+
+typedef struct {
+    vu0_q q;
+} Vector;
+
+extern Player D_0022CA80[];
+extern vu0_q D_0023EB60[];
+extern vu0_q D_0023EB70[];
+extern s32 func_00441088(vu0_q *, vu0_q *, s32, s32, s32);
+extern s32 func_004420A0(vu0_q *, f32, s32, void *);
+extern s32 func_00444CA8(vu0_q *, f32, s32);
+extern s32 func_L00_00589068(vu0_q *, f32);
+extern s32 func_L00_0058C4D8(Camera *, vu0_q *, s32, s32);
+
+static __inline__ f32 dot(vu0_q a, vu0_q b) {
+    vu0_q saved[1];
+    s32 acc;
+
+    saved[0] = vu0_sum_acc(vu0_mul(a, b), vu0_ones(), acc);
+    return vu0_read_x(saved[0]);
+}
+
+/* Whether a point is farther away than a distance. */
+static __inline__ s32 is_beyond(vu0_q from, vu0_q to, f32 distance) {
+    vu0_q gap = vu0_sub_xyz(from, to);
+    s32 beyond = distance * distance < dot(gap, gap);
+
+    return (u8)beyond;
+}
+
+static __inline__ void move_by(vu0_q *point, vu0_q step) { *point = vu0_add_xyz(*point, step); }
+
+/* Moves a camera along its arm: out of walls, and out of the shapes that hold it, in three tries at most. */
+s32 func_L00_0058C740(Camera *camera) {
+    Vector end;
+    Follow *follow = camera->f70;
+    LookPoint *point = &follow->f60;
+    vu0_q *arm = &follow->f180;
+    Sweep *sweep = &follow->f210;
+    s32 index = camera->f94;
+    View *view = &D_0022CA80[index].f60;
+    s32 mask;
+    s32 inside;
+    s32 moved;
+    f32 radius;
+    Shape *shape;
+    s32 result;
+    s32 i;
+
+    end.q = vu0_add_xyz(point->f50, *arm);
+    sweep->f38 = 2;
+    mask = sweep->f48;
+    inside = 0;
+    moved = 0;
+    shape = D_0022CA80[index].f50->f70;
+    radius = shape->f254 * shape->f24C * (shape->f250 - 1.0f) + 0.35f;
+    if (is_beyond(camera->f30, end.q, radius) && func_00441088(&camera->f30, &end.q, mask, 0, 0)) {
+        end.q = D_0023EB60[0];
+        move_by(&end.q, vu0_resize_copy(D_0023EB60[2], 0.005f));
+    }
+    for (i = 0; i < 3; i++) {
+        s32 pushed;
+
+        if (func_L00_00589068(&end.q, radius)) {
+            inside = 1;
+        }
+        pushed = 0;
+        if (func_004420A0(&end.q, radius, mask, view->fC4)) {
+            do {
+                end.q = D_0023EB70[0];
+                moved = pushed = 1;
+            } while (0);
+        }
+        if (func_00444CA8(&end.q, radius, 0)) {
+            end.q = D_0023EB70[0];
+            moved = pushed = 1;
+        }
+        if (!pushed) {
+            break;
+        }
+        if (sweep->f38 != 0) {
+            f32 facing;
+            s32 side;
+            vu0_q way = vu0_sub_xyz(D_0023EB60[0], end.q);
+
+            vu0_normalize(&way);
+            facing = dot(view->f30, way);
+            if (facing > 0.75f) {
+                side = 1;
+                sweep->f38 = side;
+            } else if (facing < -0.5f) {
+                side = -1;
+                sweep->f38 = side;
+            } else {
+                sweep->f38 = 0;
+            }
+        }
+    }
+    result = func_L00_0058C4D8(camera, &end.q, inside, moved);
+    {
+        vu0_q offset = *arm;
+
+        sweep->f20 = vu0_add_xyz(point->f50, offset);
+    }
+    if (sweep->f38 == 2) {
+        sweep->f38 = 0;
+    }
+    return result;
+}

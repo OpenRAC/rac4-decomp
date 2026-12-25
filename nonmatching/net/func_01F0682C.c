@@ -1,43 +1,42 @@
-/* Not matching yet: BYTES 223/348 (tools/try_func.py func_01F0682C --diff). Not part of the build. */
+/* Not matching yet: BYTES 187/348 (72 words differ) (tools/try_func.py func_01F0682C --diff). Not part of the build. */
+/* cflags: @ee296 -O2 -G0 -mno-split-addresses -fno-optimize-sibling-calls */
 #include "common.h"
 
-extern s32 D_0016E650;
 extern char D_0019E360[];
 extern char D_0019E370[];
-
-extern s8 *func_0011A700(void *, s32);
-extern s32 func_0011AB04(u8 *);
+extern char *D_0016E650;
+extern s32 func_0011AB04(char *);
+extern char *func_0011A700(char *, s32);
 extern s32 func_01EEDE74(u8 *buf, s32 size, s32 fmt, ...);
-extern void func_01F0C090(char *arg0, s32 arg1);
+extern void func_01F0C090(const char *, s32);
 
-u32 func_01F0682C(s8 *arg0, s8 *arg1, u32 arg2) {
+/* Copies a string into a buffer, writing the characters of a given set in escaped form; returns the length written. */
+u32 func_01F0682C(char *src, char *dst, u32 size)
+{
+    u32 n = 0;
+    u32 i = 0;
     u32 len;
-    u32 count;
-    u32 i;
-    u8 c;
 
-    if ((arg0 == NULL) || (arg1 == NULL)) {
+    if (src == NULL || dst == NULL) {
         func_01F0C090(D_0019E360, 0x35);
     }
-    count = 0;
-    len = func_0011AB04(arg0);
-    if (len >= arg2) {
+    len = func_0011AB04(src);
+    if (len >= size) {
         func_01F0C090(D_0019E360, 0x3B);
     }
-    for (i = 0; (count < arg2) && (i < len) && (arg0[i] != 0); i++) {
-        c = (u8) arg0[i];
-        if (func_0011A700(D_0016E650, arg0[i]) != 0) {
-            count += func_01EEDE74((u8 *)(arg1 + count), arg2 - count,
-                                   D_0019E370, (s8) c);
+    while (n < size && i < len && src[i] != 0) {
+        char c = src[i++];
+
+        if (func_0011A700(D_0016E650, c)) {
+            n += func_01EEDE74((u8 *)dst + n, size - n, (s32)D_0019E370, c);
         } else {
-            arg1[count] = c;
-            count += 1;
+            dst[n] = c;
+            n++;
         }
-        if (count >= arg2) {
+        if (n >= size) {
             func_01F0C090(D_0019E360, 0x4A);
         }
     }
-    arg1[count] = 0;
-    return count;
+    dst[n] = 0;
+    return n;
 }
-/* cflags: -O2 -G8 -mno-split-addresses */

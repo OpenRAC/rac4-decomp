@@ -1,0 +1,216 @@
+/* Not matching yet: BYTES 83/1480 (70 words differ) (tools/try_func.py func_0015F4A0 --diff). Not part of the build. */
+#include "common.h"
+
+typedef struct {
+    char name[10][16];
+    char tag[10][8];
+    u8 f0F0[10];
+    u8 f0FA[10];
+    u8 f104[10];
+    u8 f10E[10];
+    u8 f118[10];
+    f32 f124[10];
+    f32 f14C[10];
+    s32 f174[10];
+    s32 f19C;
+    s32 f1A0;
+    u16 f1A4;
+    u8 f1A6;
+    u8 f1A7;
+    u8 pad1A8;
+    u8 f1A9;
+    u8 f1AA;
+    u8 pad1AB;
+    s16 f1AC;
+    u8 f1AE;
+    u8 f1AF[10];
+    u8 pad1B9[3];
+    s32 f1BC;
+    s32 f1C0;
+} Session;
+
+typedef struct {
+    u8 f00;
+    char f01[0x14];
+    char f15[0x13];
+    s32 f28;
+    u8 pad2C[0x1C4 - 0x2C];
+} Message;
+
+typedef struct {
+    u8 pad00[0x10];
+    u8 f10;
+    u8 pad11[3];
+    s32 f14;
+    s32 f18;
+    u8 pad1C[4];
+    s32 f20;
+    u8 pad24[8];
+    s32 f2C;
+    u8 f30;
+    u8 pad31[3];
+    s32 f34;
+    u8 pad38[0xFE - 0x38];
+    char fFE[0x144 - 0xFE];
+    char f144[0x164 - 0x144];
+    s32 f164[13];
+    u16 f198;
+    u8 pad19A[0x258 - 0x19A];
+    s32 f258;
+    u8 pad25C[0x63C - 0x25C];
+    u8 f63C;
+} Game;
+
+typedef struct {
+    u8 pad00[0x22];
+    s8 f22;
+    u8 pad23;
+    s32 f24[13];
+} Settings;
+
+typedef struct {
+    u8 pad00[0x1C];
+    Session *f1C;
+} Handle;
+
+extern void func_0011A518(void *, s32, s32);
+extern s32 func_0011D920(char *, const char *, ...);
+extern s32 func_0015F2F8(s32, s32, s32, s32);
+extern void func_0015EF48(void *);
+extern s32 func_001633D0(void);
+extern s32 func_01EC93E8(s32 *, s32, s32, s32, s32, s32, s32, Session *, void *, s32);
+extern s32 func_01EC94C0(Handle **, s32);
+extern s32 func_01EC96C0(s32, s32);
+extern s32 func_01ED5D30(char *);
+extern s32 func_01ED6EC8(void *, void (*)(void *), s32);
+
+extern Game D_00172160;
+extern Settings D_001737E8;
+extern u8 D_001A4D30[];
+extern Session D_002124F0;
+extern Settings D_002126B8;
+extern s32 D_0021DBC0;
+extern s32 D_0021DBC4;
+extern s32 D_0021DBD0;
+extern s32 D_0021DE10;
+Session *D_0021DFE8 = 0;
+Settings *D_0021DFF0 = 0;
+char D_0021E008[] = "%s";
+extern char D_0021E010[];
+
+/* The CPU's cycle counter. */
+static __inline__ s32 cycle_count(void) {
+    s32 count;
+
+    __asm__ __volatile__("mfc0 %0, $9\n\tsync.p" : "=r"(count));
+    return count;
+}
+
+static __inline__ s32 at_most(s32 x) {
+    if (x > 0) {
+        x = 0;
+    }
+    return x;
+}
+
+static __inline__ void copy_settings(Settings *to, const Settings *from) {
+    *to = *from;
+}
+
+/* Opens the session a game is played in: fills in its settings and up to ten players, then creates it on the server, or
+ * uses the local one when there is no server. Returns 0 on success. */
+s32 func_0015F4A0(void) {
+    union {
+        Session session;
+        Message message;
+    } u;
+    struct {
+        s32 time;
+        s32 handle;
+        Handle *created;
+    } open;
+    s32 mode;
+    s32 i, j;
+
+    if (D_0021DFE8) {
+        return 1;
+    }
+    mode = D_0021DBC0;
+    func_0011A518(&u.session, 0, sizeof(u.session));
+    u.session.f1A6 = D_00172160.f14 + D_00172160.f18;
+    u.session.f1A0 = -1;
+    u.session.f1A4 = D_00172160.f198;
+    u.session.f1A7 = D_00172160.f63C;
+    u.session.f1A9 = D_0021DBC0;
+    u.session.f1AA = D_0021DBC4;
+    u.session.f1AE = 1;
+    u.session.f19C = -1;
+    u.session.f1AC = 0;
+    for (j = 0; j < 10; j++) {
+        u.session.f1AF[j] = func_001633D0() % 3;
+    }
+    u.session.f1BC = open.time = cycle_count();
+    D_002126B8 = D_001737E8;
+    D_0021DFF0 = &D_002126B8;
+    for (i = 0; i < 10; i++) {
+        if (i < D_00172160.f14 + D_00172160.f18) {
+            if (i == 0) {
+                func_0011D920(u.session.name[i], D_0021E008, D_00172160.fFE);
+                func_0011D920(u.session.tag[0], D_0021E008, D_00172160.f144);
+                u.session.f124[0] = D_00172160.f164[mode];
+                u.session.f174[0] = D_00172160.f34;
+            } else {
+                func_0011D920(u.session.name[i], D_0021E010, D_00172160.fFE, i + 1);
+                u.session.f124[i] = D_00172160.f164[mode] > 0 ? 0 : D_00172160.f164[mode];
+                u.session.f174[i] = -1;
+            }
+            u.session.f10E[i] = 0;
+            u.session.f104[i] = D_00172160.f10;
+            u.session.f0FA[i] = func_0015F2F8(u.session.f1A9, D_001737E8.f22 != 0, D_00172160.f2C, i);
+            u.session.f0F0[i] = D_00172160.f30;
+            u.session.f118[i] = 3;
+        } else {
+            u.session.name[i][0] = 0;
+            u.session.tag[i][0] = 0;
+            u.session.f10E[i] = 0;
+            u.session.f104[i] = 0xFF;
+            u.session.f0FA[i] = 0xFF;
+            u.session.f0F0[i] = 0xFF;
+            u.session.f118[i] = 0;
+            u.session.f174[i] = -1;
+            u.session.f124[i] = -1.0f;
+            u.session.f14C[i] = -1.0f;
+        }
+    }
+    if (D_00172160.f258 == 0) {
+        if (func_01EC93E8(&open.handle, 1, 4, 0, 0, 0, 0, &u.session, D_001A4D30, D_0021DBD0)) {
+            return 1;
+        }
+        if (func_01EC94C0(&open.created, open.handle)) {
+            return 1;
+        }
+        if (open.created == 0) {
+            return 1;
+        }
+        D_0021DFE8 = open.created->f1C;
+        D_0021DFE8->f1C0 = open.handle;
+    } else {
+        D_0021DFE8 = &D_002124F0;
+        *D_0021DFE8 = u.session;
+        D_0021DFE8->f1C0 = -1;
+    }
+    D_00172160.f20 = D_0021DFE8->f1A6;
+    if (D_00172160.f258 == 0) {
+        if (D_0021DE10 <= 0 || (D_0021DE10 >= 0x29 && D_0021DE10 < 0x51) || D_0021DE10 == 0x1A0A || D_0021DE10 == 0x25EC) {
+            func_01EC96C0(-1, open.handle);
+        }
+        if (D_00172160.f258 == 0) {
+            u.message.f28 = D_00172160.f34;
+            u.message.f00 = D_00172160.f10;
+            u.message.f01[0] = 0;
+            func_01ED5D30(u.message.f15);
+            func_01ED6EC8(&u.message, func_0015EF48, 0);
+        }
+    }
+    return 0;
+}

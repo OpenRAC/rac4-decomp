@@ -1,4 +1,4 @@
-/* Not matching yet: SIZE ours 1456 / disc 1468 (tools/try_func.py func_00122360 --diff). Not part of the build. */
+/* Not matching yet: BYTES 36/1468 (17 words differ) (tools/try_func.py func_00122360 --diff). Not part of the build. */
 /* cflags: -fno-opt-stack */
 #include "common.h"
 
@@ -18,7 +18,10 @@ extern double func_00130E90(double, u64);
 char *func_00122360(double value, s32 precision_arg, char format, s32 strip_zeros, char *sign) {
     union {
         double d;
-        u64 l;
+        struct {
+            s32 lo;
+            s32 hi;
+        } parts;
     } bits;
     char *digits;
     char digit_char;
@@ -32,31 +35,35 @@ char *func_00122360(double value, s32 precision_arg, char format, s32 strip_zero
     s32 precision;
     s32 i;
     u32 hi;
-    u32 lo;
+    s32 lo;
     u32 top;
     u32 neg;
     u32 mant;
 
-    bits.d = value;
-    lo = bits.l;
-    hi = (s64)bits.l >> 32;
-    mant = hi & 0xFFFFF;
-    top = hi >> 20;
-    neg = top & 0x800;
-    top &= 0x7FF;
-    if (top == 0x7FF) {
-        if (mant == 0 && lo == 0) {
-            if (neg) {
-                *(s32 *)D_001A5188 = *(s32 *)D_00192860;
-                D_001A5188[4] = D_00192860[4];
+    do {
+        do {
+        bits.d = value;
+        hi = bits.parts.hi;
+        lo = bits.parts.lo;
+        } while (0);
+        mant = hi & 0xFFFFF;
+        top = hi >> 20;
+        neg = top & 0x800;
+        top &= 0x7FF;
+        if (top == 0x7FF) {
+            if (mant == 0 && lo == 0) {
+                if (neg) {
+                    *(s32 *)D_001A5188 = *(s32 *)D_00192860;
+                    D_001A5188[4] = D_00192860[4];
+                } else {
+                    *(s32 *)D_001A5188 = *(s32 *)D_00192868;
+                }
             } else {
-                *(s32 *)D_001A5188 = *(s32 *)D_00192868;
+                *(s32 *)D_001A5188 = *(s32 *)D_00192870;
             }
-        } else {
-            *(s32 *)D_001A5188 = *(s32 *)D_00192870;
+        return D_001A5188;
         }
-    return D_001A5188;
-    }
+    } while (0);
     {
     precision = precision_arg;
     n = 0;
@@ -103,8 +110,10 @@ char *func_00122360(double value, s32 precision_arg, char format, s32 strip_zero
                 exponent--;
             }
             if (value >= 1.0) {
+                do {
+                    precision = precision_arg + 1;
+                } while (0);
                 value = func_00130E90(value, 0x3FB999999999999AULL);
-                precision = precision_arg + 1;
             }
         } else {
             digits[0] = '0';
@@ -140,9 +149,11 @@ round:
         n++;
     }
     if (func_001221D8(digits, length + 1) == 0) {
-        digits[0] = '1';
-        exponent = exponent + 1;
-        length = length + 1;
+        do {
+            digits[0] = '1';
+            exponent = exponent + 1;
+            length = length + 1;
+        } while (0);
     }
     if (precision_arg != 0) {
         i = 1;

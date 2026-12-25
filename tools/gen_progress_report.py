@@ -28,20 +28,15 @@ Usage:
                                                that have C source
 """
 import json
-import re
 import sys
 from collections import defaultdict
 from pathlib import Path
-from layout import FUNCTION_SYMBOL, address_names
+from layout import definitions
 
 ROOT = Path(__file__).resolve().parent.parent
 REPORT = ROOT / "build" / "legacy_report.json"
 FUNCTIONS = ROOT / "config" / "functions.tsv"
 MATCHES = ROOT / "build" / "matches.json"
-
-DEF_RE = re.compile(r"^[A-Za-z_][\w \t\*]*?\b(" + FUNCTION_SYMBOL + r")\s*\(.*\)\s*\{?\s*$", re.M)
-# A hand-written function whose assembly is its source (include/asm_func.h).
-ASM_DEF_RE = re.compile(r"^ASM_FUNC\(\s*(" + FUNCTION_SYMBOL + r")\s*,", re.M)
 
 # Progress categories shown on decomp.dev.
 CATEGORIES = [
@@ -186,8 +181,7 @@ def source_functions():
     for p in sorted((ROOT / "src").rglob("*.c")):
         if p.parent.name in ("libgcc", "libm"):
             continue
-        text = address_names(p.read_text(errors="ignore"))
-        names = DEF_RE.findall(text) + ASM_DEF_RE.findall(text)
+        names = definitions(p.read_text(errors="ignore"))
         if names:
             out[p.relative_to(ROOT).as_posix()] = names
     # libgcc: one unit per compiled module, built from GCC's own source

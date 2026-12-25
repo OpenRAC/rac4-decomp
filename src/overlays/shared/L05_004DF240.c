@@ -39,7 +39,7 @@ static __inline__ void add_to(vu0_q *p, vu0_q v) {
 }
 
 /* Updates the driver's vehicle camera and field of view; pad bit 4 toggles the zoom. */
-void func_L05_004DF240(Obj *obj) {
+void func_L05_004DF240(Obj *obj, s32 unused) {
     Vars *vars = obj->vars;
     Player *player = vars->seat->player;
     u8 camOption = D_00171D38.camOption[player->index];

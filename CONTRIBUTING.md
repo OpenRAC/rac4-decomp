@@ -141,7 +141,9 @@ assembler (`@eeas`, see that page), as retail's was. So:
   that only fills up a loop for the compiler to count (`x = x * x * x * ...`).
   `__attribute__((register_precision(REG, 128)))` on a prototype, marked the
   same way, is for functions whose listing saves with `sq` a register that
-  holds a 32-bit value (the word of the root of 2).
+  holds a 32-bit value (the word of the root of 2). A function that takes
+  arguments on the stack uses `STACK_ARGS` with `@stackargs` instead
+  (docs/build/toolchain.md).
 
 The check is not link-time yet: `tools/audit_matches.py` masks the fields the
 compiled object relocates (constants and offsets must equal retail), so a

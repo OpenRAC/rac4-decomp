@@ -1,0 +1,257 @@
+/* cflags: -mvu0-use-vf0-vf5 @divpad */
+#include "common.h"
+#include "vu0_acc.h"
+
+typedef struct Hero Hero;
+typedef struct Moby Moby;
+
+typedef struct {
+    u8 pad00[0x4C];
+    s32 (*f4C)(Hero *);
+} HeroOps;
+
+struct Hero {
+    u8 pad0000[0x14];
+    HeroOps *ops;
+    u8 pad0018[8];
+    vu0_q f20[4];
+    u8 pad0060[0x2300 - 0x60];
+    s32 f2300;
+    u8 pad2304[0x25CC - 0x2304];
+    s32 state;
+    u8 pad25D0[0x265A - 0x25D0];
+    u8 f265A;
+    u8 pad265B[0x2665 - 0x265B];
+    u8 f2665;
+    u8 pad2666[0x266D - 0x2666];
+    u8 f266D;
+    u8 pad266E[0x2E10 - 0x266E];
+    s32 f2E10;
+    u8 pad2E14[0x2E20 - 0x2E14];
+    f32 f2E20;
+    u8 pad2E24[0x2EF4 - 0x2E24];
+    s32 f2EF4;
+    u8 pad2EF8[0x2F00 - 0x2EF8];
+    s32 f2F00;
+    u8 pad2F04[0x2F10 - 0x2F04];
+    s32 f2F10;
+};
+
+typedef struct {
+    u8 pad00[0x40];
+    s32 timer;
+    Moby *target;
+    s32 f48;
+    u8 pad4C[4];
+    s32 icon;
+    Hero *hero;
+    u8 pad58[4];
+    s32 f5C;
+} Vars;
+
+struct Moby {
+    u8 pad00[0x10];
+    vu0_q position;
+    u8 state;
+    u8 pad21[0x55 - 0x21];
+    u8 f55;
+    u8 pad56[0xAC - 0x56];
+    Vars *vars;
+    u8 padB0[0x10];
+    vu0_q basis[3];
+};
+
+typedef struct {
+    u8 pad00[0x34];
+    f32 from[3];
+    f32 way[3];
+    u8 pad4C[4];
+} Aim;
+
+typedef struct {
+    void (*f0)(s32);
+} Hook;
+
+extern u8 D_00220645;
+extern u8 D_00220648[4];
+extern vu0_q D_00220EB0;
+vu0_q *D_00220EC0 = &D_00220EB0;
+extern u8 D_00222A9C[4];
+extern u8 D_003A4D50[];
+
+extern s32 func_004369B0(s32);
+extern s32 func_00438D38(void *, s32);
+extern void func_00438F58(s32, s32);
+extern s32 func_00441088(vu0_q *, vu0_q *, s32, Moby *, s32);
+extern void func_004493E8(void *, void (*)(void *), void *);
+extern s32 func_004534D0(s32 *);
+extern void func_0046C978(Moby *, s32, vu0_q *);
+extern Hook *func_0046D428(s32, s32, s32);
+extern void func_00473980(Moby *, s32, s32, s32, f32);
+extern void func_00473A88(Moby *, s32, s32);
+extern s32 func_0048F808(s32);
+extern s32 func_004E1F90(s32, s32, Moby *);
+extern void func_00510E28(Moby *, Hero **);
+extern void func_005165F8(Hero *, s32);
+extern s32 func_005229A0(Hero *, s32, s32, s32);
+extern s32 func_005229E0(Hero *, s32, s32, Aim *);
+extern s32 func_L00_006231E8(s32);
+extern s32 func_L00_006CA288(Hero *, s32, s32);
+extern s32 func_L00_006CB920(Hero *, s32);
+extern Moby *func_L01_003F4C10(Moby *, vu0_q);
+extern void func_L01_003F5620(void *);
+extern void func_L01_004182F0(Moby *, Hero *, vu0_q, vu0_q, f32, s32);
+
+/* Whether nothing stands round a point along a direction. */
+static __inline__ s32 is_clear(vu0_q point, const vu0_q *way) {
+    s32 clear = 1;
+    vu0_q line[2];
+    Hook *hook;
+    vu0_q reach = vu0_const_x(0x3F800000);
+
+    line[0] = vu0_add_xyz(point, vu0_scale_xyz(*way, reach));
+    line[1] = vu0_sub_xyz(point, vu0_scale_xyz(*way, reach));
+    hook = func_0046D428(0x260A, 0, 4);
+    if (hook != 0) {
+        hook->f0(0);
+    }
+    if (func_00441088(&line[0], &line[1], 0x82, 0, 0)) {
+        clear = 0;
+    }
+    if (hook != 0) {
+        hook->f0(1);
+    }
+    return clear;
+}
+
+/* Whether the hero has pressed one of the two buttons lately. */
+static __inline__ s32 pressed(Hero *hero) {
+    s32 r = 0;
+
+    if (func_L00_006CA288(hero, 0x2B, 10) || func_L00_006CA288(hero, 0x2C, 10)) {
+        r = 1;
+    }
+    return r;
+}
+
+/* Whether the weapon is let go. */
+static __inline__ s32 let_go(s32 input, u8 pressed) {
+    s32 r = 0;
+
+    if (input != 8 || pressed == 0) {
+        r = 1;
+    }
+    return (u8)r;
+}
+
+/* Stops the sound that the weapon keeps running. */
+static __inline__ void stop(Vars *vars, s32 owner) {
+    if (vars->icon >= 0) {
+        func_00438F58(vars->icon, owner);
+        vars->icon = -1;
+    }
+}
+
+/* Updates a hand-held weapon: finds what it aims at, plays its sounds and fires it. */
+void func_L01_003F50A0(Moby *moby) {
+    vu0_q at[1];
+    Aim aim;
+    vu0_q muzzle[1];
+    Vars *vars = moby->vars;
+    Hero *hero;
+    Moby *target;
+
+    if (moby->state == 0) {
+        func_00510E28(moby, &vars->hero);
+        vars->icon = -1;
+        if (vars->hero != 0) {
+            func_004E1F90(0, 0, moby);
+        }
+    }
+    hero = vars->hero;
+    func_0046C978(moby, 0, muzzle);
+    /* The turned point is not used: only its steps in ACC are left, as on the disc. */
+    vu0_turn_held(*D_00220EC0, moby->basis);
+    if (moby->f55 & 2) {
+        func_00473980(moby, 1, 3, 0, 0.0f);
+    }
+    if (hero->state == 0x1D) {
+        func_004534D0(&hero->f2E10);
+    } else {
+        hero->f2E10 = 0x28;
+    }
+    target = 0;
+    if (hero->f2E20 > 0.0f && hero->state != 0x17 && hero->state != 0x18 && hero->state != 0x19 && hero->state != 0x1A &&
+        (hero->f266D == 0 || func_L00_006231E8(hero->ops->f4C(hero)) == 0)) {
+        vu0_q xy = vu0_pair_const_q(0, 0);
+        vu0_q zw = vu0_pair_const_q(0x3EBD70A4, 0);
+
+        at[0] = vu0_turn4(vu0_join(xy, zw), hero->f20);
+        target = func_L01_003F4C10(moby, muzzle[0]);
+    }
+    vars->target = target;
+    if (target != 0 && hero->f2EF4 == 0) {
+        func_004493E8(D_00222A9C, func_L01_003F5620, moby);
+    }
+    switch (moby->state) {
+    case 0:
+        vars->f48 = 1;
+        vars->target = 0;
+        hero->f2665 = 0;
+        func_00473A88(moby, 1, -1);
+    case 1: {
+        s32 input, clear, recent;
+
+        if (D_00220645 != 0 && hero != 0 && hero->f266D == 0 && func_005229A0(hero, 0, 1, 0) == 0 &&
+            func_L00_006CB920(hero, 0) == 0) {
+            D_00220648[3] = 1;
+            return;
+        }
+        input = func_005229E0(hero, 0, 1, &aim);
+        clear = is_clear(muzzle[0], hero->f20);
+        recent = pressed(hero);
+        if (func_004369B0(hero->f2F10) || vars->f48 == 0 || clear == 0 || recent) {
+            hero->f2665 = 1;
+        } else if (hero->f265A == 0) {
+            hero->f2665 = 0;
+        }
+        if (hero->f266D != 0 && hero->f2665 != 0 && (func_0048F808(hero->f2F00) & hero->f2300) && vars->f5C == 0 &&
+            hero->f265A == 0 && hero->state != 0x22) {
+            func_004E1F90(3, 0, moby);
+            vars->f5C = 1;
+        }
+        if (!(func_0048F808(hero->f2F00) & hero->f2300)) {
+            vars->f5C = 0;
+        }
+        if (input == 8) {
+            func_005165F8(hero, -1);
+        }
+        if (hero->f266D != 0 && input == 4) {
+            func_004E1F90(1, 0, moby);
+        }
+        if (input == 8) {
+            vu0_q from, way;
+
+            func_004E1F90(2, 0, moby);
+            vars->icon = func_00438D38(D_003A4D50, hero->f2F00);
+            from = vu0_load_pair(aim.from[0], aim.from[1]);
+            from = vu0_join(from, vu0_load_pair(aim.from[2], 0.0f));
+            way = vu0_load_pair(aim.way[0], aim.way[1]);
+            way = vu0_join(way, vu0_load_pair(aim.way[2], 0.0f));
+            func_L01_004182F0(moby, hero, from, way, 1.0f, 0);
+            func_00473980(moby, 2, 2, 0, 0.0f);
+            moby->state = 3;
+            vars->timer = 0x2D;
+        }
+        if (let_go(input, hero->f265A)) {
+            stop(vars, hero->f2F00);
+        }
+        break;
+    }
+    case 3:
+        if (func_004534D0(&vars->timer)) {
+            moby->state = 1;
+        }
+        break;
+    }
+}

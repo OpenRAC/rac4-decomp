@@ -1,161 +1,180 @@
-/* Not matching yet: BYTES 29/952 (tools/try_func.py func_L00_00720348 --diff). Not part of the build. */
-extern u8 *D_002233A4;
-extern char *func_0011A9EC(char *, char *);
-extern s32 func_0011AB04(u8 *);
-extern void func_005C17B0(void *, void *, s32);
-extern s32 func_L00_0076B4E8(u8 *arg0, s32 arg1, s32 arg2);
-extern u8 *func_L00_0076C1F0(u8 *arg0, s32 arg1, s32 arg2);
+/* Not matching yet: BYTES 7/952 (6 words differ) (tools/try_func.py func_L00_00720348 --diff). Not part of the build. */
+/* cflags: -mvu0-use-vf0-vf11 */
+#include "common.h"
 
 typedef struct {
-    u8 pad0[0x1C];
-    s32 f1C;
-    s32 f20;
-    u8 pad24[0x19C];
-    s32 f1C0;
+    s32 f0;
+    char pad[0x30];
+    u8 f34;
+} Net0;
+
+typedef struct {
+    char pad[0x3C];
+    Net0 *f3C;
+} Session;
+
+extern Session *D_002233A4;
+
+typedef struct {
+      u8 pad0[0x1C];
+      s32 unk1C;
+      s32 unk20;
+      u8 pad24[0x19C];
+      s32 unk1C0;
 } Item;
 
 typedef struct {
-    s32 f0;
-    s32 f4;
-    Item **f8;
+      s32 unk0;
+      s32 count;
+      Item **items;
 } List;
 
 typedef struct {
-    s32 f0;
-    u8 pad4[0x4F4];
-    u8 f4F8;
-    u8 pad4F9[3];
-    s32 f4FC;
-    u8 f500;
-    u8 pad501[7];
-    s32 f508;
-    u8 pad50C[4];
-    List f510[1];
+      s32 unk0;
+      u8 pad4[0x4F4];
+      u8 unk4F8;
+      s32 unk4FC;
+      u8 unk500;
+      s32 unk504;
+      s32 unk508;
+      s32 unk50C;
+      List lists[1];
 } Net;
 
+typedef struct Widget Widget;
+
 typedef struct {
-    u8 pad0[4];
-    s32 f4;
-    u8 pad8[0x50];
-    s32 *f58;
-} Widget;
+      u8 pad0[0x20];
+      void (*unk20)(Widget *, s32, s32);
+      u8 pad24[0x5C];
+      void (*unk80)(Widget *, s32, char **);
+      u8 pad84[0x20];
+      void (*unkA4)(Widget *, s32);
+      s32 (*unkA8)(Widget *);
+} WidgetVtbl;
+
+struct Widget {
+      s32 unk0;
+      s32 unk4;
+      u8 pad8[0x50];
+      WidgetVtbl *vtbl;
+};
 
 typedef struct {
     u8 pad0[0xC4];
-    Widget *fC4;
-    u8 padC8[0x19D];
+    Widget *list;
+    u8 padC8[0x265 - 0xC8];
     u8 f265;
-    u8 pad266[0x14B];
+    u8 pad266[0x3B1 - 0x266];
     u8 f3B1;
-    u8 pad3B2[0x146];
-    s32 f4F8;
-    u8 f4FC;
-    u8 f4FD;
-    u8 pad4FE[2];
-    s32 f500;
-    s32 f504[16];
-    char f544[16][0xC8];
-    u8 f11C4[16];
-    s32 f11D4[16];
-    s32 f1214[16];
-    char f1254[16][0xF];
-} Menu;
+    u8 pad3B2[0x4F8 - 0x3B2];
+    s32 serial;
+    u8 dirty;
+    u8 waiting;
+    s32 count;
+    s32 ids[16];
+    char names[16][0xC8];
+    u8 incoming[16];
+    s32 challengers[16];
+    s32 contacts[16];
+    char contactNames[16][0xF];
+} S;
 
-/* Rebuilds the menu's name list from the current session data and hands it to the widget. */
-void func_L00_00720348(Menu *arg0) {
+typedef struct {
+    char pad0[0x20];
+    char name[0x20];
+    s32 f40;
+    char f44[0x20];
+} Info;
+
+extern void func_L00_0076B4E8();
+extern char *func_L00_0076C1F0();
+extern void *func_0011A9EC(void *, void *);
+extern s32 func_0011AB04(char *);
+extern void func_L00_005C17B0(char *, char *, s32);
+
+void func_L00_00720348(S *menu) {
     char *names[16];
     char bufs[16][0x50];
-    Net *net;
+    Net *net = (Net *)D_002233A4->f3C;
     List *list;
-    Item *item;
-    u8 *r;
+    s32 cur;
     s32 sel;
-    s32 res;
     s32 i;
+    s32 old;
     s32 j;
-    s32 *ids;
+    s32 serial;
 
-    net = *(Net **)(D_002233A4 + 0x3C);
-    if (arg0->f4FC == 1) {
-        if (net->f500 != 0) {
+    if (menu->dirty == 1) {
+        if (net->unk500) {
             return;
         }
-        if (arg0->f265 == 0 && arg0->f3B1 == 0 && arg0->f4FD == 0) {
-            func_L00_0076B4E8((u8 *)net, 0, 1);
-            arg0->f4FD = 1;
-            arg0->f4F8 = net->f508;
-            arg0->f4FC = 0;
+        if (!menu->f265 && !menu->f3B1 && !menu->waiting) {
+            func_L00_0076B4E8(net, 0, 1);
+            menu->waiting = 1;
+            serial = net->unk508;
+            menu->dirty = 0;
+            menu->serial = serial;
         }
     }
-    if (net->f500 != 0 || arg0->f4FD == 0) {
-        return;
-    }
-    if (net->f508 == arg0->f4F8) {
-        return;
-    }
-    list = 0;
-    if (net->f4F8 != 0 && net->f4FC >= 0) {
-        list = &net->f510[net->f4FC];
-    }
-    arg0->f4FD = 0;
-    if (list == 0) {
-        return;
-    }
-    if (net->f508 == arg0->f4F8) {
-        return;
-    }
-    arg0->f4F8 = net->f508;
-    arg0->f500 = list->f4;
-    if (arg0->f500 > 16) {
-        arg0->f500 = 16;
-    }
-    sel = -1;
-    res = 0;
-    {
-        s32 k = ((s32 (*)(Widget *))arg0->fC4->f58[0xA8 / 4])(arg0->fC4);
-        if (k != sel) {
-            sel = arg0->f504[k];
+    if (net->unk500 == 0 && menu->waiting != 0 && net->unk508 != menu->serial) {
+        list = 0;
+        if (net->unk4F8 && net->unk4FC >= 0) {
+            list = &net->lists[net->unk4FC];
         }
-    }
-    for (i = 0; i < arg0->f500; i++) {
-        ids = arg0->f11D4;
-        item = list->f8[i];
-        arg0->f504[i] = item->f1C0;
-        if (item->f20 == net->f0) {
-            r = func_L00_0076C1F0((u8 *)net, item->f1C, item->f1C);
-            func_0011A9EC(arg0->f544[i], (char *)(r + 0x20));
-            names[i] = arg0->f544[i];
-            arg0->f11C4[i] = 0;
-            arg0->f1214[i] = *(s32 *)(r + 0x40);
-            func_0011A9EC(arg0->f1254[i], (char *)(r + 0x44));
-        } else {
-            r = func_L00_0076C1F0((u8 *)net, item->f20, item->f20);
-            func_0011A9EC(arg0->f544[i], (char *)(r + 0x20));
-            names[i] = arg0->f544[i];
-            arg0->f11C4[i] = 1;
-            {
-                s32 *p = ids;
-                p += i;
-                *p = item->f20;
+        menu->waiting = 0;
+        if (list && net->unk508 != menu->serial) {
+            menu->serial = net->unk508;
+            menu->count = list->count;
+            if (menu->count > 16) {
+                menu->count = 16;
             }
-            arg0->f1214[i] = *(s32 *)(r + 0x40);
-            func_0011A9EC(arg0->f1254[i], (char *)(r + 0x44));
+            cur = -1;
+            sel = 0;
+            old = menu->list->vtbl->unkA8(menu->list);
+            if (old != -1) {
+                cur = menu->ids[old];
+            }
+            for (i = 0; i < menu->count; i++) {
+                Item *item = list->items[i];
+                Info *other;
+
+                menu->ids[i] = item->unk1C0;
+                if (item->unk20 == net->unk0) {
+                    other = (Info *)func_L00_0076C1F0(net, item->unk1C, item->unk1C);
+                    func_0011A9EC(menu->names[i], other->name);
+                    menu->incoming[i] = 0;
+                    names[i] = menu->names[i];
+                    menu->contacts[i] = other->f40;
+                    func_0011A9EC(menu->contactNames[i], other->f44);
+                } else {
+                    other = (Info *)func_L00_0076C1F0(net, item->unk20, item->unk20);
+                    func_0011A9EC(menu->names[i], other->name);
+                    names[i] = menu->names[i];
+                    menu->incoming[i] = 1;
+                    menu->challengers[i] = item->unk20;
+                    menu->contacts[i] = other->f40;
+                    func_0011A9EC(menu->contactNames[i], other->f44);
+                }
+                if (cur == menu->ids[i]) {
+                    sel = i;
+                }
+            }
+            for (j = 0; j < menu->count; j++) {
+                func_L00_005C17B0(bufs[j], names[j], func_0011AB04(names[j]));
+                names[j] = bufs[j];
+            }
+            menu->list->vtbl->unk80(menu->list, menu->count, names);
+            menu->list->vtbl->unkA4(menu->list, sel);
+            if (menu->count > 0) {
+                if (menu->list->unk4 < 4) {
+                    menu->list->vtbl->unk20(menu->list, 4, 0);
+                }
+            } else {
+                if (menu->list->unk4 >= 4) {
+                    menu->list->vtbl->unk20(menu->list, 3, 0);
+                }
+            }
         }
-        if ((sel ^ arg0->f504[i]) == 0) {
-            res = i;
-        }
-    }
-    for (j = 0; j < arg0->f500; j++) {
-        func_005C17B0(bufs[j], names[j], func_0011AB04((u8 *)names[j]));
-        names[j] = bufs[j];
-    }
-    ((void (*)(Widget *, s32, char **))arg0->fC4->f58[0x80 / 4])(arg0->fC4, arg0->f500, names);
-    ((void (*)(Widget *, s32))arg0->fC4->f58[0xA4 / 4])(arg0->fC4, res);
-    if (arg0->f500 > 0) {
-        if (arg0->fC4->f4 < 4) {
-            ((void (*)(Widget *, s32, s32))arg0->fC4->f58[0x20 / 4])(arg0->fC4, 4, 0);
-        }
-    } else if (arg0->fC4->f4 >= 4) {
-        ((void (*)(Widget *, s32, s32))arg0->fC4->f58[0x20 / 4])(arg0->fC4, 3, 0);
     }
 }
