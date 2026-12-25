@@ -44,7 +44,7 @@ typedef struct {
 extern u128 func_004FE080(u128, f32);
 extern s32 func_00512650(void *, s32);
 extern void func_0051B168(void *, s32, f32);
-extern void func_00522E38(void *, s32, s32, s32, f32);
+extern void func_00522E38(void *, s32, s32, f32, s32);
 extern f32 D_0021DDF4;
 extern s32 D_00220BC4;
 
@@ -66,9 +66,9 @@ void func_00522118(PlayerState *p)
             if (p->f1D0C >= 6) {
                 n = 14;
             }
-            func_00522E38(p, 7, D_00220BC4, 0, n);
+            func_00522E38(p, 7, D_00220BC4, n, 0);
             if (p->f2318 == 2) {
-                func_00522E38(p, 0x56, D_00220BC4, 0, n);
+                func_00522E38(p, 0x56, D_00220BC4, n, 0);
             }
             p->f1C8E = 1;
         }
@@ -76,13 +76,13 @@ void func_00522118(PlayerState *p)
     }
     if ((D_0021DDF4 * 3.0f * p->f25C4 < p->f1B8 && p->f1D0C >= 4) || p->f25CC == 0x10) {
         if (p->ops->f3C(p, 3, 0, 0, 1) != 0) {
-            func_00522E38(p, 9, 0, 0, -1.0f);
+            func_00522E38(p, 9, 0, -1.0f, 0);
             p->f1A0 = func_004FE080(p->f1A0, D_0021DDF4 * 5.0f * p->f25C4);
         }
     } else if (p->f1D0C >= 13 || (p->f648 & 2)) {
         p->f1B04 = 0;
         if (p->ops->f3C(p, 0, 0, 0, 1) != 0) {
-            func_00522E38(p, func_00512650(p, 0), 0, 0, -2.0f);
+            func_00522E38(p, func_00512650(p, 0), 0, -2.0f, 0);
         }
     }
 }

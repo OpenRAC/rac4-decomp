@@ -473,7 +473,7 @@ s32 func_005225D0(void *);
 void func_00522700(void *);
 void func_00522BF8(void *, s32);
 void func_00522C70(void *);
-void func_00522E38(void *, s32, s32, s32, f32);
+void func_00522E38(void *, s32, s32, f32, s32);
 void func_00523210(void *, s32, s32);
 f32 func_005232C0(void *, f32, f32, f32);
 void func_00523B00(void *, s32, s32, s32, s32, f32, f32);
@@ -840,20 +840,20 @@ void func_00534D70(Type1 *o) {
                 o->f2DD0 = pick;
                 row = &o->f2D78[pick];
                 row->fC = row->f8 * 60.0f;
-                func_00522E38(o, row->f0, 0, 0, 12.0f);
+                func_00522E38(o, row->f0, 0, 12.0f, 0);
             }
         } else if (o->f648 & 2) {
             if (!firing(o)) {
                 o->f265A = 0;
                 if (o->f2EF0->f54 == o->f2DD4) {
                     if (o->f22F0[0].f28 == 3) {
-                        func_00522E38(o, 0x3E, 0, 0, -2.0f);
+                        func_00522E38(o, 0x3E, 0, -2.0f, 0);
                         func_00473868(o->f22F0[0].f0, 4, -2, 0.0f);
                     } else {
-                        func_00522E38(o, func_00512650(o, 0), 0, 0, -2.0f);
+                        func_00522E38(o, func_00512650(o, 0), 0, -2.0f, 0);
                     }
                 } else {
-                    func_00522E38(o, func_00512650(o, 0), 0, 0, -2.0f);
+                    func_00522E38(o, func_00512650(o, 0), 0, -2.0f, 0);
                 }
             }
         }
@@ -875,7 +875,7 @@ void func_00534D70(Type1 *o) {
                 s16 a = func_00548D28(item, 0)->f30;
                 if (o->f2EF0->f54 != a) {
                     o->f2DD4 = a;
-                    func_00522E38(o, a, 0, 0, -4.0f);
+                    func_00522E38(o, a, 0, -4.0f, 0);
                 }
             }
         }
@@ -1223,7 +1223,7 @@ void func_00534D70(Type1 *o) {
         }
         o->f2666 = 1;
         if (o->f2661 != 0 && o->f2E14 < 0.4f && o->f14->f3C(o, 0, 0, 0, 1) != 0) {
-            func_00522E38(o, func_00512650(o, 0), 0, 0, 18.0f);
+            func_00522E38(o, func_00512650(o, 0), 0, 18.0f, 0);
         }
         if (o->f2E08 > 0.2f && o->f370 >= 0xB) {
             o->f14->f3C(o, 0x35, 1, 0, 1);
@@ -1243,7 +1243,7 @@ void func_00534D70(Type1 *o) {
             if (o->f2EF0->f24->f74 == 0) {
                 a = 6;
             }
-            func_00522E38(o, a, 0, 0, 17.0f);
+            func_00522E38(o, a, 0, 17.0f, 0);
             zero = vu0_const_x(0);
             o->f130.q = vu0_set_z(o->f130.q, zero);
             o->f150.q = vu0_set_z(o->f150.q, zero);
@@ -1319,7 +1319,7 @@ void func_00534D70(Type1 *o) {
             if (o->f2E08 > 0.9f) {
                 o->f14->f3C(o, 2, 0, 0, 1);
                 if (o->f25CC == 2) {
-                    func_00522E38(o, 6, D_00220BC0[o->f25D0], 0, 13.0f);
+                    func_00522E38(o, 6, D_00220BC0[o->f25D0], 13.0f, 0);
                 }
                 break;
             }
@@ -1353,7 +1353,7 @@ void func_00534D70(Type1 *o) {
         }
         if (o->f64C == 0 && o->f658 > 37.0f) {
             o->f14->f3C(o, 0, 0, 0, 1);
-            func_00522E38(o, func_00512650(o, 0), 0, 0, 15.0f);
+            func_00522E38(o, func_00512650(o, 0), 0, 15.0f, 0);
             break;
         }
         if (o->f25CC == 0x15 && o->f370 >= 0x43 && o->f658 < 80.0f) {
@@ -1432,9 +1432,9 @@ void func_00534D70(Type1 *o) {
                             o->f1784 = (o->f1784 < 0.025000002f ? o->f1784 : 0.025000002f);
                             a = func_00512650(o, 0);
                             if (o->f22F0[0].f28 == 5 && o->f5F7 < 2) {
-                                func_00522E38(o, a, 0, 0, 16.0f);
+                                func_00522E38(o, a, 0, 16.0f, 0);
                             } else {
-                                func_00522E38(o, a, 0, 0, -1.0f);
+                                func_00522E38(o, a, 0, -1.0f, 0);
                             }
                         }
                     } else {
@@ -1447,7 +1447,7 @@ void func_00534D70(Type1 *o) {
                 if (o->f2F00->f1D4 != 0) {
                     s32 slow = len_xy(o->f130.q) < scaled(D_0021DDF4.f0, 3.2f, o->f25C4);
                     if ((slow & 0xFF) && o->f14->f3C(o, 0, 0, 0, 1) != 0) {
-                        func_00522E38(o, func_00512650(o, 0), 0, 0, 17.0f);
+                        func_00522E38(o, func_00512650(o, 0), 0, 17.0f, 0);
                     }
                 }
                 o->f640 = ((o->f1B0 * 35.0f > 0.6f ? o->f1B0 * 35.0f : 0.6f) < 1.05f ? (o->f1B0 * 35.0f > 0.6f ? o->f1B0 * 35.0f : 0.6f) : 1.05f);
@@ -1484,12 +1484,12 @@ void func_00534D70(Type1 *o) {
             func_0051FCA8(o, 9, 0);
             o->f3BA = 0x1E;
             o->f14->f3C(o, 3, 0, 0, 1);
-            func_00522E38(o, 0xA, 4, 0, 11.0f);
+            func_00522E38(o, 0xA, 4, 11.0f, 0);
             break;
         }
         if (o->f1E04 != 0) {
             o->f14->f3C(o, 0, 0, 0, 1);
-            func_00522E38(o, func_00512650(o, 0), 0, 0, -2.0f);
+            func_00522E38(o, func_00512650(o, 0), 0, -2.0f, 0);
             break;
         }
         if (o->f226 != 0 && blocked(o)) {
@@ -1709,7 +1709,7 @@ void func_00534D70(Type1 *o) {
 
         func_00513628(o, 10.0f, o->f1EAC, 0.5f, -1.0f);
         if (o->f1EAC < 22.0f && o->f1EAC < 30.0f) {
-            func_00522E38(o, 0x14, 0, 0, 16.0f);
+            func_00522E38(o, 0x14, 0, 16.0f, 0);
         }
         near = 0;
         if (o->f25D0 == 1 && o->f1EA0 < 0.06666667f) {
@@ -1719,14 +1719,14 @@ void func_00534D70(Type1 *o) {
             o->f1784 = (o->f1EA0 < 0.116666675f ? o->f1EA0 : 0.116666675f);
             if (o->f2CC < 0.3f) {
                 o->f14->f3C(o, 0, 0, 0, 1);
-                func_00522E38(o, func_00512650(o, 0), 0, 0, 30.0f);
+                func_00522E38(o, func_00512650(o, 0), 0, 30.0f, 0);
                 break;
             }
             if (o->f2EF0->f54 == 0x14) {
                 o->f14->f3C(o, 6, 0, 0, 1);
             } else {
                 o->f14->f3C(o, 6, 0, 0, 1);
-                func_00522E38(o, 0x14, 0, 0, 17.0f);
+                func_00522E38(o, 0x14, 0, 17.0f, 0);
             }
             o->f1E84 = scaled(D_0021DDF8.f0, 42.0f, o->f25C4);
             o->f2DDC = 0;
@@ -1965,9 +1965,9 @@ void func_00534D70(Type1 *o) {
             if (o->f1D0C != 0) {
                 o->f25CC = 0x27;
                 o->f1D0C = o->f1D0C + o->f25C4;
-                func_00522E38(o, 0x6B, 0, 0, 10.0f);
+                func_00522E38(o, 0x6B, 0, 10.0f, 0);
             } else if (o->f4B0 != 0 && o->f2FE == 0 && o->f14->f3C(o, 0, 0, 0, 1) != 0) {
-                func_00522E38(o, 0x15, 4, 0, 6.0f);
+                func_00522E38(o, 0x15, 4, 6.0f, 0);
             }
         } else if (o->f25CC == 0x3E) {
             s32 near;
@@ -1979,7 +1979,7 @@ void func_00534D70(Type1 *o) {
             }
             if (o->f4B0 != 0 && o->f2F0 != 0) {
                 if (o->f14->f3C(o, 0, 0, 0, 1) != 0) {
-                    func_00522E38(o, 0x15, 4, 0, 6.0f);
+                    func_00522E38(o, 0x15, 4, 6.0f, 0);
                 }
                 break;
             }
@@ -2003,7 +2003,7 @@ void func_00534D70(Type1 *o) {
         break;
     case 0x18: {
         if ((o->f648 & 2) && o->f2EF0->f54 == 0x46) {
-            func_00522E38(o, 0x47, 0, 0, 5.0f);
+            func_00522E38(o, 0x47, 0, 5.0f, 0);
         }
         func_0051B168(o, 0, 1.0f);
         if (func_00514AA0(o, &o->fA0, &o->fB0, 0) == 0) {
@@ -2085,7 +2085,7 @@ void func_00534D70(Type1 *o) {
     case 0x6:
     case 0x2C:
         if (o->f25D0 == 0 && (o->f370 >= 0x12 || o->f2CC > 1.75f)) {
-            func_00522E38(o, 0x14, 0, 0, 16.0f);
+            func_00522E38(o, 0x14, 0, 16.0f, 0);
             o->f25D0 = 1;
             if (o->f25CC == 0x2C) {
                 o->f2DDC = 7;
@@ -2111,7 +2111,7 @@ void func_00534D70(Type1 *o) {
             }
             if (o->f370 >= 0x5A) {
                 if (o->f14->f3C(o, 0, 0, 0, 1) != 0) {
-                    func_00522E38(o, 0x15, 4, 0, 6.0f);
+                    func_00522E38(o, 0x15, 4, 6.0f, 0);
                 }
                 if (hard) {
                     o->f3BA = 0x16;
@@ -2121,7 +2121,7 @@ void func_00534D70(Type1 *o) {
             }
             if (o->f25D0 == 1) {
                 if (o->f14->f3C(o, 0, 0, 0, 1) != 0) {
-                    func_00522E38(o, 0x15, 9, 0, -1.0f);
+                    func_00522E38(o, 0x15, 9, -1.0f, 0);
                 }
                 func_00524BF0(o, &o->f1A0, &o->f1A0, 0.0f);
                 o->f1A0 = func_004FE080(o->f1A0, 0.116666675f);
@@ -2142,7 +2142,7 @@ void func_00534D70(Type1 *o) {
             }
             if (o->f1B4 > 0.050000004f) {
                 if (o->f14->f3C(o, 3, 0, 0, 1) != 0) {
-                    func_00522E38(o, 0xA, 0, 0, 12.0f);
+                    func_00522E38(o, 0xA, 0, 12.0f, 0);
                     o->f1A0 = func_004FE080(o->f1A0, 0.12833333f);
                 }
                 break;
@@ -2229,7 +2229,7 @@ void func_00534D70(Type1 *o) {
         func_0051B168(o, 0, 1.0f);
         if (o->f25D8 == 0x10 && o->f370 < 4) {
             if (o->f14->f3C(o, 3, 0, 0, 1) != 0) {
-                func_00522E38(o, 9, 0, 0, -1.0f);
+                func_00522E38(o, 9, 0, -1.0f, 0);
                 o->f3BA = 0x22;
             }
             break;
@@ -2242,7 +2242,7 @@ void func_00534D70(Type1 *o) {
             o->f14->f3C(o, 2, 0, 0, 1);
             if (o->f25CC == 2) {
                 o->f25D0 = 1;
-                func_00522E38(o, 7, 2, 0, 8.0f);
+                func_00522E38(o, 7, 2, 8.0f, 0);
                 o->f1C8E = 1;
             }
             func_00523B00(o, 5, 2, 1, 0, 0.016f, 0.002f);
@@ -2256,18 +2256,18 @@ void func_00534D70(Type1 *o) {
             o->f14->f3C(o, 2, 0, 0, 1);
             if (o->f25CC == 2) {
                 o->f25D0 = 1;
-                func_00522E38(o, 7, D_00220BC4, 0, 12.0f);
+                func_00522E38(o, 7, D_00220BC4, 12.0f, 0);
             }
             func_00523B00(o, 5, 2, 1, 0, 0.016f, 0.002f);
             break;
         }
         if (o->f2FE == 0) {
             if (o->f14->f3C(o, 0, 0, 0, 1) != 0) {
-                func_00522E38(o, func_00512650(o, 0), 0, 0, -2.0f);
+                func_00522E38(o, func_00512650(o, 0), 0, -2.0f, 0);
                 func_00523B00(o, 5, 2, 0, 1, 0.016f, 0.002f);
             }
         } else if (o->f14->f3C(o, 0, 0, 0, 1) != 0) {
-            func_00522E38(o, 0xE, 0x17, 0, 9.0f);
+            func_00522E38(o, 0xE, 0x17, 9.0f, 0);
             func_00523B00(o, 5, 2, 0, 1, 0.016f, 0.002f);
         }
         break;
@@ -2373,7 +2373,7 @@ void func_00534D70(Type1 *o) {
             {
                 s32 frame = (s32)o->f1D40 + 2;
                 if (o->f658 < o->f1D3C - 1.5f) {
-                    func_00522E38(o, moby->f54, frame, 0, 7.0f);
+                    func_00522E38(o, moby->f54, frame, 7.0f, 0);
                 }
             }
         }
@@ -2391,7 +2391,7 @@ void func_00534D70(Type1 *o) {
                     if (!slam) {
                         s32 frame = (s32)o->f1D40 + 2;
                         if (o->f640 > 1.8f) {
-                            func_00522E38(o, moby->f54, frame, 0, o->f1D1E + 3);
+                            func_00522E38(o, moby->f54, frame, o->f1D1E + 3, 0);
                         }
                     }
                     o->f640 = ((o->f640 > 0.2f ? o->f640 : 0.2f) < 2.7f ? (o->f640 > 0.2f ? o->f640 : 0.2f) : 2.7f);
@@ -2399,7 +2399,7 @@ void func_00534D70(Type1 *o) {
                 if (o->f25CC == 9 && o->f1D3C - o->f658 > 6.0f && (moby->f54 == 0xC ? 1 : moby->f54 == 0xD)
                     && o->f1780 < times(times(D_003D3858.f18, 0.016666668f), 0.1f) * o->f2FC0 && o->f1B4 < 0.041666668f) {
                     f32 rate = 9.0f / o->f640;
-                    func_00522E38(o, 0xE, ((s32)o->f658 + 4) / 2, 0, (rate < 10.0f ? rate : 10.0f));
+                    func_00522E38(o, 0xE, ((s32)o->f658 + 4) / 2, (rate < 10.0f ? rate : 10.0f), 0);
                     o->f25CC = 7;
                 }
                 if ((s32)o->f658 == (s32)o->f1D3C) {
@@ -2415,7 +2415,7 @@ void func_00534D70(Type1 *o) {
         if (o->f1D0C != 0) {
             if (o->f25CC == 0xA) {
                 if (o->f14->f3C(o, 3, 0, 0, 1) != 0) {
-                    func_00522E38(o, 9, 0, 0, -2.0f);
+                    func_00522E38(o, 9, 0, -2.0f, 0);
                     o->f1A0 = vu0_scale_xyz(o->f1A0, vu0_const_x(0x3F4CCCCD));
                 }
                 break;
@@ -2499,7 +2499,7 @@ void func_00534D70(Type1 *o) {
                     break;
                 }
                 o->f14->f3C(o, 0x8F, 0, 0, 1);
-                func_00522E38(o, 0x6F, 0, 0, 11.0f);
+                func_00522E38(o, 0x6F, 0, 11.0f, 0);
                 break;
             }
             o->f14->f3C(o, 6, 1, 0, 1);
@@ -2530,7 +2530,7 @@ void func_00534D70(Type1 *o) {
         break;
     case 0x8E:
         if (o->f648 & 2) {
-            func_00522E38(o, 0x36, 0, 0, 2.0f);
+            func_00522E38(o, 0x36, 0, 2.0f, 0);
         }
         if (o->f370 >= 0x3D || (o->f266D == 0 && o->f370 >= 0x29)) {
             func_00519958(o, 0);
@@ -2558,7 +2558,7 @@ void func_00534D70(Type1 *o) {
         now = moby->f54;
         if (now != func_00512650(o, 0) && (o->f648 & 2) && !firing(o)) {
             o->f265A = 0;
-            func_00522E38(o, func_00512650(o, 0), 0, 0, -2.0f);
+            func_00522E38(o, func_00512650(o, 0), 0, -2.0f, 0);
         }
         if (o->f2658 == 0 || o->f2662 != 0) {
             if (o->f2ECD == 0) {
@@ -2585,9 +2585,9 @@ void func_00534D70(Type1 *o) {
             if (o->f2EF0->f54 != want) {
                 if (want == 0x2D) {
                     o->f14->f3C(o, 0x15, 1, 0, 1);
-                    func_00522E38(o, 0x2D, 1, 0, frames);
+                    func_00522E38(o, 0x2D, 1, frames, 0);
                 } else {
-                    func_00522E38(o, want, 0, 0, frames);
+                    func_00522E38(o, want, 0, frames, 0);
                 }
             }
             D_003D7478[0] = 0;

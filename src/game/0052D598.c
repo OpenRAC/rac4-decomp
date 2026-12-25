@@ -85,7 +85,7 @@ extern f32 func_004758E8(f32 *, f32 *, f32, f32, f32, f32);
 extern f32 func_00475D98(f32 *, f32 *, f32, f32, f32, f32, s32);
 extern void func_0051B168(Hero *, s32, f32);
 extern void func_0051BB40(Hero *, s32, f32, f32, f32);
-extern void func_00522E38(Hero *, s32, s32, s32, f32);
+extern void func_00522E38(Hero *, s32, s32, f32, s32);
 extern void func_005241C0(Hero *, vu0_q *, vu0_q *, f32);
 extern f32 func_00524B88(Hero *, vu0_q *);
 
@@ -208,7 +208,7 @@ void func_0052D598(Hero *hero) {
 
     if (hero->f648 & 2) {
         if (hero->f2EF0->f54 == 0x1F) {
-            func_00522E38(hero, 0x20, 10, 0, 12.0f);
+            func_00522E38(hero, 0x20, 10, 12.0f, 0);
             hero->f640 = 0.3f;
         }
     }

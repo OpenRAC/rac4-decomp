@@ -126,7 +126,7 @@ extern s32 func_004E1F90(s32, s32, Moby *);
 extern void func_00510E28(Moby *, Hero **);
 extern s32 func_00512650(Hero *, s32);
 extern s32 func_005229E0(Hero *, s32, s32, u8 *);
-extern void func_00522E38(Hero *, s32, s32, s32, f32);
+extern void func_00522E38(Hero *, s32, s32, f32, s32);
 extern s32 func_00525190(Hero *);
 extern void func_L01_003EBCF0(void *);
 extern void func_L01_003EBEB8(Moby *);
@@ -196,7 +196,7 @@ static __inline__ void change_state(Hero *hero, s32 state, s32 now) {
 
 static __inline__ void stand(Hero *hero) {
     change_state(hero, 0, 0);
-    func_00522E38(hero, func_00512650(hero, 0), 0, 0, 14.0f);
+    func_00522E38(hero, func_00512650(hero, 0), 0, 14.0f, 0);
 }
 
 /* Updates the hero's hook gadget: it marks targets, throws the hook at a swing or pull target, reels it back and, for a

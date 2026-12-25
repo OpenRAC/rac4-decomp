@@ -474,7 +474,7 @@ extern s32 func_005212F0(Player *, s32, s32);
 extern s32 func_00521358(Player *, s32, s32);
 extern s32 func_005225D0(Player *);
 extern void func_00522928(Player *, u8, s32, s16, s32, void *);
-extern void func_00522E38(Player *, s32, s32, s32, f32);
+extern void func_00522E38(Player *, s32, s32, f32, s32);
 extern f32 func_00524968(Player *, vu0_q *);
 extern void func_00524BF0(Player *, vu0_q *, vu0_q *, f32);
 extern void func_00525650(Player *);
@@ -618,28 +618,28 @@ s32 func_005301F8(Player *p, s32 action, s32 animate, s32 force, s32 arg4) {
         p->f1A0 = p->f160;
         if (p->f438 && p->f2FC == 0) { p->f14->f3C(p, 0x78, 1, 0, 1); return 0; }
         p->f1778 = 0x68;
-        if (animate) func_00522E38(p, func_00512650(p, 0), 0, 0, -1.0f);
+        if (animate) func_00522E38(p, func_00512650(p, 0), 0, -1.0f, 0);
         break;
     case 0x95:
         p->f1A0 = p->f160;
         p->f25D4 = 0;
         p->f2DDC = 0;
         if (p->f438 && p->f2FC == 0) { p->f14->f3C(p, 0x78, 1, 0, 1); return 0; }
-        func_00522E38(p, 0x58, 0, 0, -4.0f);
+        func_00522E38(p, 0x58, 0, -4.0f, 0);
         break;
     case 0x96:
         p->f1A0 = p->f160;
         p->f25D4 = 0;
         p->f2DDC = 0;
         if (p->f438 && p->f2FC == 0) { p->f14->f3C(p, 0x78, 1, 0, 1); return 0; }
-        func_00522E38(p, 0x59, 0, 0, -4.0f);
+        func_00522E38(p, 0x59, 0, -4.0f, 0);
         break;
     case 0x97:
         p->f1A0 = p->f160;
         p->f25D4 = 0;
         p->f2DDC = 0;
         if (p->f438 && p->f2FC == 0) { p->f14->f3C(p, 0x78, 1, 0, 1); return 0; }
-        func_00522E38(p, 0x5A, 0, 0, -4.0f);
+        func_00522E38(p, 0x5A, 0, -4.0f, 0);
         break;
     case 0x66:
         p->f25D4 = 0;
@@ -647,7 +647,7 @@ s32 func_005301F8(Player *p, s32 action, s32 animate, s32 force, s32 arg4) {
         p->f2DDC = 0;
         func_0051D668(p, 0.0f);
         p->f1778 = 0x68;
-        if (animate) func_00522E38(p, func_00512650(p, 0), 0, 0, -1.0f);
+        if (animate) func_00522E38(p, func_00512650(p, 0), 0, -1.0f, 0);
         break;
     case 0x39:
     case 0x94:
@@ -657,7 +657,7 @@ s32 func_005301F8(Player *p, s32 action, s32 animate, s32 force, s32 arg4) {
         p->f2ED7 = 0;
         p->f2DDC = 0;
         if (animate) {
-            func_00522E38(p, 0x3A, 0, 0x18, 12.0f);
+            func_00522E38(p, 0x3A, 0, 12.0f, 0x18);
             func_00525910(p);
         }
         break;
@@ -667,21 +667,21 @@ s32 func_005301F8(Player *p, s32 action, s32 animate, s32 force, s32 arg4) {
         func_005127A8(p, 50.0f);
         p->f1A0 = p->f160;
         p->f1A0 = func_004FE080(p->f1A0, 0.058333337f);
-        if (animate) func_00522E38(p, 0x3B, 0, 0, 12.0f);
+        if (animate) func_00522E38(p, 0x3B, 0, 12.0f, 0);
         break;
     case 0x90:
         p->f25D4 = 7;
         p->f2DDC = 0;
         p->f14->f38(p);
         func_0051FCF8(p);
-        if (animate) func_00522E38(p, 0x3B, 0, 0, 12.0f);
+        if (animate) func_00522E38(p, 0x3B, 0, 12.0f, 0);
         break;
     case 0x7E:
         p->f25D4 = 0x14;
         p->f2DDC = 0;
         func_005127A8(p, 50.0f);
         p->f1C50 = 0; p->f2666 = 1; p->f1C44 = vu0_lane_z(p->u150.f150) * 0.2f; p->f1C4C = p->f2E0 - 0.37f; p->f1C44 = larger(p->f1C44, -0.116666675f); p->f1C40 = vu0_lane_z(p->uA0.fA0) - p->f1C4C;
-        if (animate) func_00522E38(p, 0x4B, 0, 0, 11.0f);
+        if (animate) func_00522E38(p, 0x4B, 0, 11.0f, 0);
         break;
     case 0x7A:
         p->f25D4 = 0x19;
@@ -690,7 +690,7 @@ s32 func_005301F8(Player *p, s32 action, s32 animate, s32 force, s32 arg4) {
         if (D_0021EDD4.v == 1) func_0051FCA8(p, 0x3E, 0);
         else func_0051FCA8(p, 0x2B, 0);
         p->f1778 = 0x68;
-        if (animate) func_00522E38(p, 0x39, 0, 0, 8.0f);
+        if (animate) func_00522E38(p, 0x39, 0, 8.0f, 0);
         break;
     case 0x99: {
         u8 outside;
@@ -724,7 +724,7 @@ s32 func_005301F8(Player *p, s32 action, s32 animate, s32 force, s32 arg4) {
         p->f1C48 = 0; p->f1C44 = vu0_lane_z(p->u150.f150) * 0.37f; p->f1C44 = larger(p->f1C44, -0.116666675f); p->f1C40 = (vu0_lane_z(p->uA0.fA0) - p->f2E0) - -0.12f; p->f1C50 = 0; p->f1C4C = p->f2E0; p->f1A0 = p->f160; p->f1A0 = vu0_set_z(p->f1A0, vu0_const_x(0));
         p->f1A0 = func_004FE080(p->f1A0, 0.09166667f);
         p->f1778 = 0x68;
-        if (animate) func_00522E38(p, 0x18, 0, 0, 22.0f);
+        if (animate) func_00522E38(p, 0x18, 0, 22.0f, 0);
         break;
     case 0x35:
         p->f25D4 = 0x12;
@@ -733,7 +733,7 @@ s32 func_005301F8(Player *p, s32 action, s32 animate, s32 force, s32 arg4) {
         p->f2666 = 1;
         p->f1C48 = 0x2D;
         p->f1778 = 0x68;
-        if (animate) func_00522E38(p, 0x19, 0, 0, 17.0f);
+        if (animate) func_00522E38(p, 0x19, 0, 17.0f, 0);
         break;
     case 0x1:
         p->f2DDC = 4;
@@ -742,7 +742,7 @@ s32 func_005301F8(Player *p, s32 action, s32 animate, s32 force, s32 arg4) {
         func_00525650(p);
         if (!p->f2658) {
             s32 seq = func_00512650(p, 1);
-            if (p->f2EF0->f54 != seq && animate) func_00522E38(p, seq, 0, 0, 18.0f);
+            if (p->f2EF0->f54 != seq && animate) func_00522E38(p, seq, 0, 18.0f, 0);
         }
         break;
     case 0x2:
@@ -762,7 +762,7 @@ s32 func_005301F8(Player *p, s32 action, s32 animate, s32 force, s32 arg4) {
         if (p->f438 && (p->f2FC == 0 || p->f2CC < 0.3f)) { p->f14->f3C(p, 0x78, 1, 0, 1); return 0; }
         if (p->f2661 || p->f25CC == 0x72) {
             p->f25CC = 0x72;
-            func_00522E38(p, !p->f2EF0->f24->f74 ? 6 : 0xB, 0, 0, 8.0f);
+            func_00522E38(p, !p->f2EF0->f24->f74 ? 6 : 0xB, 0, 8.0f, 0);
             break;
         }
         p->f25D0 = 0;
@@ -780,8 +780,8 @@ s32 func_005301F8(Player *p, s32 action, s32 animate, s32 force, s32 arg4) {
             {
                 s32 seq;
                 s32 step = 1; if (p->f25D0 >= 0) step = p->f25D0;
-                func_00522E38(p, p->f25D0 + 6, D_00220BC0[step], 0, frames);
-                seq = p->f25D0 + 6; if (p->f2318 == 2 && seq == 7) func_00522E38(p, 0x56, D_00220BC0[step], 0, frames);
+                func_00522E38(p, p->f25D0 + 6, D_00220BC0[step], frames, 0);
+                seq = p->f25D0 + 6; if (p->f2318 == 2 && seq == 7) func_00522E38(p, 0x56, D_00220BC0[step], frames, 0);
             }
         }
         break;
@@ -794,15 +794,15 @@ s32 func_005301F8(Player *p, s32 action, s32 animate, s32 force, s32 arg4) {
         p->f1E04 = 0;
         if (p->f2368 != 0x11) { p->f26A8 = p->f2368; p->f2678 = 0x11; }
         frames = -2;
-        if (animate) func_00522E38(p, 0x17, 0, 0, frames);
+        if (animate) func_00522E38(p, 0x17, 0, frames, 0);
         break;
     }
     case 0x64:
         p->f25D4 = 1; p->f2DDC = 0; vu0_store_x(&p->f1784, length_xy(p->f160)); p->f2664 = 1;
         func_005168E0(p);
         if (animate) {
-            func_00522E38(p, p->f25D0 + 6, D_00220BC0[p->f25D0], 0, 8.0f);
-            { s32 seq = p->f25D0 + 6; if (p->f2318 == 2 && seq == 7) func_00522E38(p, 0x56, D_00220BC0[p->f25D0], 0, 8.0f); }
+            func_00522E38(p, p->f25D0 + 6, D_00220BC0[p->f25D0], 8.0f, 0);
+            { s32 seq = p->f25D0 + 6; if (p->f2318 == 2 && seq == 7) func_00522E38(p, 0x56, D_00220BC0[p->f25D0], 8.0f, 0); }
         }
         break;
     case 0x3:
@@ -815,7 +815,7 @@ s32 func_005301F8(Player *p, s32 action, s32 animate, s32 force, s32 arg4) {
             s32 seq = 0xA;
             f32 frame = p->f658;
             if ((moby->f54 == 7 || moby->f54 == 0x56) && frame > 3.0f && frame < 16.0f) seq = 9;
-            func_00522E38(p, seq, 4, 0, 9.0f);
+            func_00522E38(p, seq, 4, 9.0f, 0);
         }
         break;
     case 0x65:
@@ -827,7 +827,7 @@ s32 func_005301F8(Player *p, s32 action, s32 animate, s32 force, s32 arg4) {
             s32 seq = 0xA;
             f32 frame = p->f658;
             if ((moby->f54 == 7 || moby->f54 == 0x56) && frame > 3.0f && frame < 16.0f) seq = 9;
-            func_00522E38(p, seq, 4, 0, 9.0f);
+            func_00522E38(p, seq, 4, 9.0f, 0);
         }
         break;
     case 0x8C:
@@ -835,7 +835,7 @@ s32 func_005301F8(Player *p, s32 action, s32 animate, s32 force, s32 arg4) {
         p->f2DDC = 0;
         p->f17A0 = yaw_to(p->uA0.fA0, p->f1F10->u10.f10);
         p->f1F1C = 0;
-        if (animate) func_00522E38(p, 0x21, 2, 0, 5.0f);
+        if (animate) func_00522E38(p, 0x21, 2, 5.0f, 0);
         break;
     case 0x8D:
         p->f25D4 = 0x21;
@@ -856,7 +856,7 @@ s32 func_005301F8(Player *p, s32 action, s32 animate, s32 force, s32 arg4) {
             else func_0054A870(owner, target);
             p->f2F54 = target;
         }
-        if (animate) func_00522E38(p, 0x21, 2, 0, 5.0f);
+        if (animate) func_00522E38(p, 0x21, 2, 5.0f, 0);
         break;
     }
     case 0x24:
@@ -865,11 +865,11 @@ s32 func_005301F8(Player *p, s32 action, s32 animate, s32 force, s32 arg4) {
         p->f1EA0 = 0;
         p->f1EB4 = 0;
         p->f2664 = 1;
-        if (animate) func_00522E38(p, 0x22, 0, 0, 10.0f);
+        if (animate) func_00522E38(p, 0x22, 0, 10.0f, 0);
         break;
     case 0x25:
         p->f25D4 = 0xD; p->f2DDC = 7; p->f1EA0 = 0; p->f1EB4 = 0; p->f2664 = 1; vu0_store_x(&p->f1EBC, distance(&p->uA0.fA0, &p->f1EA4->u10.f10));
-        if (animate) func_00522E38(p, 0x22, 1, 0, 5.0f);
+        if (animate) func_00522E38(p, 0x22, 1, 5.0f, 0);
         break;
     case 0x2B:
         p->f25D4 = 0xE; p->f2DDC = 7; p->f1ED4 = p->f1ED0; p->f1EDC = 0; p->f1EE8 = 0.0f; p->f1EFC = 0; p->f1EFE = 1; p->f2664 = 1; p->f1EF4 = 0; p->f1EF8 = 0; p->f1F04 = swingRate(p, 0.025f); p->f1F08 = swingRate(p, 0.33f); p->f1F0C = speedRate(p, 11.0f); qzero_r(&p->fC0); p->f3C2 = 0x28;
@@ -887,13 +887,13 @@ s32 func_005301F8(Player *p, s32 action, s32 animate, s32 force, s32 arg4) {
         if (p->f25DC == 4) p->f1EF0 = p->f1D90;
         else if (p->f25DC == 2) p->f1EF0 = p->f1E80;
         if (animate) {
-            func_00522E38(p, 0x1F, 0, 0, 11.0f);
+            func_00522E38(p, 0x1F, 0, 11.0f, 0);
             p->f640 = 0.7f;
         }
         break;
     case 0x2C:
         p->f25D4 = 2; p->f2DDC = 7; qzero_r(&p->fC0); p->f130 = p->f160;
-        if (animate) func_00522E38(p, 0x14, 0, 0, 15.0f);
+        if (animate) func_00522E38(p, 0x14, 0, 15.0f, 0);
         break;
     case 0x27: {
         vu0_q pos;
@@ -922,7 +922,7 @@ s32 func_005301F8(Player *p, s32 action, s32 animate, s32 force, s32 arg4) {
         next = func_004954C0(p->f4A0, p->f4A4, p->f4B8, p->f4C4);
         { vu0_q *point = &p->f4A0->points[next]; delta = vu0_sub_xyz(*point, p->uA0.fA0); } p->f4BC = func_004539F0(vec_x(delta), vec_y(delta)); p->f4C0 = func_004539F0(vu0_read_x(length_xy(delta)), vec_z(delta));
         if (func_00453BF8(p->f4BC, p->f2EFC->f18) > 1.5707964f) p->f4C8 = 3.1415927f;
-        if (animate) func_00522E38(p, 0x6B, 0, 0, 6.0f);
+        if (animate) func_00522E38(p, 0x6B, 0, 6.0f, 0);
         break;
     }
     case 0x3E:
@@ -949,7 +949,7 @@ s32 func_005301F8(Player *p, s32 action, s32 animate, s32 force, s32 arg4) {
         if (D_0021EDD4.v != 1 && D_00171D38.fA8[p->f2F10] == 0) p->f39C = 0xB4;
         p->f50C = 0.041666668f; p->f4E4 = 0; qzero_r(&p->u150.f150); p->f4F0 = smaller(p->f4F0, 0.041666668f);
         p->f130 = vu0_zero(); p->f130 = vu0_set_z(p->f130, vu0_const_x(0x3E3BBBBC)); p->f160 = set_z_float(p->f160, vec_z(p->f130));
-        if (animate) func_00522E38(p, 0x34, 2, 0, -3.0f);
+        if (animate) func_00522E38(p, 0x34, 2, -3.0f, 0);
         break;
     case 0x17:
         p->f25D4 = 3; p->f2DDC = 0xD; p->f266C = 0; p->f1DCC = fallRate(p, 22.0f); p->f1DD0 = vu0_lane_z(p->uA0.fA0);
@@ -958,8 +958,8 @@ s32 func_005301F8(Player *p, s32 action, s32 animate, s32 force, s32 arg4) {
         p->f2664 = 1;
         if (p->f2318 == 3) func_005168E0(p);
         if (animate) {
-            if (p->f1B4 > 0.058333337f) func_00522E38(p, 0x46, 0, 0, 9.0f);
-            else func_00522E38(p, 0x46, 1, 0, 11.0f);
+            if (p->f1B4 > 0.058333337f) func_00522E38(p, 0x46, 0, 9.0f, 0);
+            else func_00522E38(p, 0x46, 1, 11.0f, 0);
         }
         if (p->f266D) sendState(p, 0x17);
         break;
@@ -969,27 +969,27 @@ s32 func_005301F8(Player *p, s32 action, s32 animate, s32 force, s32 arg4) {
         p->f2DDC = 0xD;
         p->f2664 = 1;
         p->f1778 = 0x68;
-        if (animate) func_00522E38(p, 0x47, 0, 0, 6.0f);
+        if (animate) func_00522E38(p, 0x47, 0, 6.0f, 0);
         break;
     case 0x19:
         p->f25D4 = 3;
         p->f2DDC = 0xD;
         p->f2663 = 1;
         p->f2664 = 1;
-        if (animate) func_00522E38(p, 0x49, 0, 0, 6.0f);
+        if (animate) func_00522E38(p, 0x49, 0, 6.0f, 0);
         break;
     case 0x1A:
         p->f25D4 = 3;
         p->f2DDC = 0xD;
         p->f2663 = 1;
         p->f2664 = 1;
-        if (animate) func_00522E38(p, 0x4A, 0, 0, 6.0f);
+        if (animate) func_00522E38(p, 0x4A, 0, 6.0f, 0);
         break;
     case 0x78:
         p->f25D4 = 2;
         p->f130 = p->f160;
         p->f2DDC = 0;
-        if (animate) func_00522E38(p, 0x14, 0, 0, 18.0f);
+        if (animate) func_00522E38(p, 0x14, 0, 18.0f, 0);
         break;
     case 0x6:
     case 0x76:
@@ -1012,13 +1012,13 @@ p->f1E80 = 0.0f; p->f25D0 = 8; p->f1E84 = fallRate(p, 7.0f); p->f1E90 = 0.0f; p-
         p->f25D0 = 0;
         p->f130 = p->f160;
         if (animate) {
-            if (p->f2CC > 1.75f) { func_00522E38(p, 0x14, 0, 0, 12.0f); p->f25D0 = 1; }
-            else func_00522E38(p, 0x14, 0, 0, 10.0f);
+            if (p->f2CC > 1.75f) { func_00522E38(p, 0x14, 0, 12.0f, 0); p->f25D0 = 1; }
+            else func_00522E38(p, 0x14, 0, 10.0f, 0);
         }
         break;
     case 0x8F:
         p->f25D4 = 0x25; p->f2DDC = 0; p->f130 = 0;
-        if (animate) func_00522E38(p, 0x6F, 0, 0, 7.0f);
+        if (animate) func_00522E38(p, 0x6F, 0, 7.0f, 0);
         break;
     case 0x8: {
         f32 limit;
@@ -1027,7 +1027,7 @@ p->f25D4 = 5; p->f1778 = 0x68; p->f2DDC = 0; limit = speedRate(p, 4.5f);
         if (p->f1B0 > limit) func_0051D668(p, limit / p->f1B0);
         p->f2E1C = 0;
         p->f130 = p->u150.f150;
-        if (animate) func_00522E38(p, 0x6E, 0, 0, frames);
+        if (animate) func_00522E38(p, 0x6E, 0, frames, 0);
         break;
     }
     case 0x7: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12:
@@ -1180,40 +1180,40 @@ p->f25D4 = 5; p->f1778 = 0x68; p->f2DDC = 0; limit = speedRate(p, 4.5f);
         }
         if (p->f1D80 == 0.0f) p->f1D80 = p->f1D18 * 1.5f;
         if (animate) {
-            if (p->f25CC == 7 || p->f25CC == 0x67) func_00522E38(p, 0xE, 1, 0, -4.0f);
-            else if (p->f25CC == 0x70) func_00522E38(p, 0xE, 0, 0, 5.0f);
-            else if (p->f25CC == 0x83) func_00522E38(p, 0xE, 0, 0, 5.0f);
-            else if (p->f25CC == 0x12) func_00522E38(p, 0x1A, 1, 0, -4.0f);
-            else if (p->f25CC == 0x38) func_00522E38(p, 0x38, 0, 0, 4.0f);
-            else if (p->f25CC == 0x69) func_00522E38(p, 0xE, 0, 0, 5.0f);
-            else if (p->f25CC == 0x28) func_00522E38(p, 0x6D, 5, 0, 5.0f);
-            else if (p->f25CC == 0x3F) func_00522E38(p, 0x6D, 5, 0, 5.0f);
+            if (p->f25CC == 7 || p->f25CC == 0x67) func_00522E38(p, 0xE, 1, -4.0f, 0);
+            else if (p->f25CC == 0x70) func_00522E38(p, 0xE, 0, 5.0f, 0);
+            else if (p->f25CC == 0x83) func_00522E38(p, 0xE, 0, 5.0f, 0);
+            else if (p->f25CC == 0x12) func_00522E38(p, 0x1A, 1, -4.0f, 0);
+            else if (p->f25CC == 0x38) func_00522E38(p, 0x38, 0, 4.0f, 0);
+            else if (p->f25CC == 0x69) func_00522E38(p, 0xE, 0, 5.0f, 0);
+            else if (p->f25CC == 0x28) func_00522E38(p, 0x6D, 5, 5.0f, 0);
+            else if (p->f25CC == 0x3F) func_00522E38(p, 0x6D, 5, 5.0f, 0);
             else if (p->f25CC == 0x29) {
                 s32 seq = 0x11;
                 if (vu0_read_x(dot(({ vu0_q unit; unit = vu0_sub_xyz(p->f440, p->f480); vu0_normalize(&unit); unit; }), p->f2EF0->fD0)) < 0.0f) seq = 0x12;
-                func_00522E38(p, seq, 0, 0, 5.0f);
+                func_00522E38(p, seq, 0, 5.0f, 0);
             } else if (p->f25CC == 9) {
                 s32 frame = p->f658;
                 s32 seq = 0xC;
                 if (moby->f54 == 7 || moby->f54 == 0x56) seq = D_003D3878[frame];
-                func_00522E38(p, seq, 0, 0, 5.0f);
-            } else if (p->f25CC == 0xA) func_00522E38(p, 0x71, 0, 0, 5.0f);
+                func_00522E38(p, seq, 0, 5.0f, 0);
+            } else if (p->f25CC == 0xA) func_00522E38(p, 0x71, 0, 5.0f, 0);
             else if (p->f25CC == 0x10) {
                 if (p->f25DC == 4 || (p->f25D8 == 4 && p->f370 < 7)) {
-                    func_00522E38(p, 0x16, 0, 0, 8.0f);
+                    func_00522E38(p, 0x16, 0, 8.0f, 0);
                     p->f1D1C += 3;
-                } else func_00522E38(p, 0x16, 0, 0, 5.0f);
-            } else if (p->f25CC == 0x1B) func_00522E38(p, 0x48, 2, 0, 3.0f);
-            else if (p->f25CC == 0xD) func_00522E38(p, 0x70, 0, 0, 5.0f);
+                } else func_00522E38(p, 0x16, 0, 5.0f, 0);
+            } else if (p->f25CC == 0x1B) func_00522E38(p, 0x48, 2, 3.0f, 0);
+            else if (p->f25CC == 0xD) func_00522E38(p, 0x70, 0, 5.0f, 0);
             else if (p->f25CC == 0xE) {
-                if (func_005210B0(p) == -1) func_00522E38(p, 0x10, 3, 0, 7.0f);
-                else func_00522E38(p, 0xF, 3, 0, 7.0f);
+                if (func_005210B0(p) == -1) func_00522E38(p, 0x10, 3, 7.0f, 0);
+                else func_00522E38(p, 0xF, 3, 7.0f, 0);
                 p->f640 = 0.8f;
-            } else if (p->f25CC == 0xF) func_00522E38(p, 0x72, 0, 0, 5.0f);
+            } else if (p->f25CC == 0xF) func_00522E38(p, 0x72, 0, 5.0f, 0);
             else if (p->f25CC == 0xB) {
                 s32 seq = p->f1D44 + 0x11;
-                if (p->f25DC == 4) { func_00522E38(p, seq, 1, 0, 4.0f); p->f1D1C = 1; }
-                else func_00522E38(p, seq, 0, 0, 5.0f);
+                if (p->f25DC == 4) { func_00522E38(p, seq, 1, 4.0f, 0); p->f1D1C = 1; }
+                else func_00522E38(p, seq, 0, 5.0f, 0);
             }
         }
         break;
@@ -1242,7 +1242,7 @@ p->f25D4 = 5; p->f1778 = 0x68; p->f2DDC = 0; limit = speedRate(p, 4.5f);
                     if (D_0021EDD4.v == 1) func_00522928(p, 8, -1, -1, 0, NULL);
                     else if (p->f2318 == 0xF) func_00547FF8(p->f26E4, 0xF, 1);
                 }
-                func_00522E38(p, 0x2B, frame, 0, frames);
+                func_00522E38(p, 0x2B, frame, frames, 0);
                 item = heldItem(p);
                 if (func_0051ADF0(p, item)) func_00473868(item, 10, frames + 2, frame);
             }
@@ -1256,7 +1256,7 @@ p->f25D4 = 5; p->f1778 = 0x68; p->f2DDC = 0; limit = speedRate(p, 4.5f);
             if (animate) {
                 s32 frames = p->f2EF0->f54 == 0x2D ? 3 : 5;
                 if (p->f25D8 == 1 && !p->f2ECE) frames = 0x11;
-                func_00522E38(p, 0x2D, 0, 0, frames);
+                func_00522E38(p, 0x2D, 0, frames, 0);
             }
             break;
         case 0x85:
@@ -1264,7 +1264,7 @@ p->f25D4 = 5; p->f1778 = 0x68; p->f2DDC = 0; limit = speedRate(p, 4.5f);
             if (animate) {
                 s32 frames = p->f2EF0->f54 == 0x2D ? 3 : 10;
                 if (p->f25D8 == 1) frames = 0x11;
-                func_00522E38(p, 0x2D, 0, 0, frames);
+                func_00522E38(p, 0x2D, 0, frames, 0);
             }
             break;
         case 0x13: {
@@ -1295,8 +1295,8 @@ p->f25D4 = 5; p->f1778 = 0x68; p->f2DDC = 0; limit = speedRate(p, 4.5f);
                 }
                 if (p->f1838 && step < 2) frames += (s32)(aimOffset(p) * 1.5f);
                 frame /= 2;
-                if (step != 2) func_00522E38(p, step + 0x28, frame, 0, frames);
-                else func_00522E38(p, 0x2A, frame, 0, frames);
+                if (step != 2) func_00522E38(p, step + 0x28, frame, frames, 0);
+                else func_00522E38(p, 0x2A, frame, frames, 0);
                 item = heldItem(p);
                 if (func_0051ADF0(p, item)) func_00473868(item, step + 3, frames, frame);
             }
@@ -1336,9 +1336,9 @@ p->f25D4 = 5; p->f1778 = 0x68; p->f2DDC = 0; limit = speedRate(p, 4.5f);
                 else if (step == 1) func_004E1F90(1, 0, p->f22F0);
                 else if (step == 3) func_004E1F90(2, 0, p->f22F0);
                 frame /= 2;
-                if (step != 2 && step != 3) func_00522E38(p, step + 0x2F, frame, 0, frames);
-                else if (step == 2) func_00522E38(p, 0x32, frame, 0, 15.0f);
-                else func_00522E38(p, 0x33, frame, 0, frames);
+                if (step != 2 && step != 3) func_00522E38(p, step + 0x2F, frame, frames, 0);
+                else if (step == 2) func_00522E38(p, 0x32, frame, 15.0f, 0);
+                else func_00522E38(p, 0x33, frame, frames, 0);
             }
             break;
         }
@@ -1354,7 +1354,7 @@ p->f25D4 = 5; p->f1778 = 0x68; p->f2DDC = 0; limit = speedRate(p, 4.5f);
         if (animate) {
             Moby *item;
             s32 frame = step == 0;
-            func_00522E38(p, step + 0x28, frame, 0, 5.0f);
+            func_00522E38(p, step + 0x28, frame, 5.0f, 0);
             item = heldItem(p);
             if (func_0051ADF0(p, item)) func_00473868(item, step + 12, 5, frame);
         }
@@ -1368,7 +1368,7 @@ p->f25D4 = 5; p->f1778 = 0x68; p->f2DDC = 0; limit = speedRate(p, 4.5f);
         if (animate) {
             Moby *item;
             s32 frame = 0;
-            func_00522E38(p, p->f184C + 0x6A, frame, 0, 4.0f);
+            func_00522E38(p, p->f184C + 0x6A, frame, 4.0f, 0);
             item = heldItem(p);
             if (func_0051ADF0(p, item)) func_00473868(item, p->f184C + 12, 4, frame);
         }
@@ -1381,7 +1381,7 @@ p->f25D4 = 5; p->f1778 = 0x68; p->f2DDC = 0; limit = speedRate(p, 4.5f);
         func_00438C90(0x1B, p->f2F00);
         p->f1784 = speedRate(p, 9.0f);
         if (animate) {
-            func_00522E38(p, 0x2C, 5, 8, 8.0f);
+            func_00522E38(p, 0x2C, 5, 8.0f, 8);
             func_00525910(p);
         }
         break;
@@ -1405,7 +1405,7 @@ p->f25D4 = 5; p->f1778 = 0x68; p->f2DDC = 0; limit = speedRate(p, 4.5f);
         p->f39C = 0x2F;
         if (D_0021EDD4.v != 1 && D_00171D38.fA8[p->f2F10] == 0) p->f39C = 0x46;
         if (animate) {
-            func_00522E38(p, 0x34, 3, 0x18, -3.0f);
+            func_00522E38(p, 0x34, 3, -3.0f, 0x18);
             func_00525910(p);
         }
         break;
@@ -1419,7 +1419,7 @@ p->f25D4 = 5; p->f1778 = 0x68; p->f2DDC = 0; limit = speedRate(p, 4.5f);
         func_00438C90(0x12, p->f2F00);
         p->f2E20 = 0.0f; p->f39C = 0x2F;
         if (D_0021EDD4.v != 1 && D_00171D38.fA8[p->f2F10] == 0) p->f39C = 0x46;
-        if (animate) func_00522E38(p, 0x35, 1, 0, -3.0f);
+        if (animate) func_00522E38(p, 0x35, 1, -3.0f, 0);
         break;
     }
     case 0x68:
@@ -1431,12 +1431,12 @@ p->f25D4 = 5; p->f1778 = 0x68; p->f2DDC = 0; limit = speedRate(p, 4.5f);
         p->f1780 = 0.0f;
         p->f1784 = 0.0f;
         p->f360 = 0;
-        if (animate) func_00522E38(p, 0x39, 0, 0, 8.0f);
+        if (animate) func_00522E38(p, 0x39, 0, 8.0f, 0);
         break;
     case 0x7B:
         p->f25D4 = 0x14; p->f3A0 = 10000; p->f2E4 = p->f2C8; p->f2DDC = 0; p->f2E20 = 0.0f;
         func_0051FCA8(p, 7, 0);
-        if (animate) func_00522E38(p, 0x39, 0, 0, 8.0f);
+        if (animate) func_00522E38(p, 0x39, 0, 8.0f, 0);
         break;
     case 0x92:
         p->f25D4 = 0x14;
@@ -1447,30 +1447,30 @@ p->f25D4 = 5; p->f1778 = 0x68; p->f2DDC = 0; limit = speedRate(p, 4.5f);
         if (p->f25CC != 0x7B) p->f3B2 = 0x28;
         if (D_0021EDD4.v != 1) func_0051FCA8(p, 0x29, 0x10);
         else func_0051FCA8(p, 0x3A, 0x10);
-        if (animate) func_00522E38(p, 0, 0, 0, 8.0f);
+        if (animate) func_00522E38(p, 0, 0, 8.0f, 0);
         break;
     case 0x1C:
         p->f25D4 = 9;
         p->f2DDC = 0;
         p->f2664 = 1;
-        func_00522E38(p, func_00512650(p, 0), 0, 0, 10.0f);
+        func_00522E38(p, func_00512650(p, 0), 0, 10.0f, 0);
         break;
     case 0x1D:
         p->f2DDC = 0x51;
         p->f25D4 = 0;
         if (p->f25DC == 0xC) p->f2ECD = 1;
-        if (!p->f2ECD && p->f2EF0->f54 != func_00512650(p, 0)) func_00522E38(p, func_00512650(p, 0), 0, 0, 5.0f);
+        if (!p->f2ECD && p->f2EF0->f54 != func_00512650(p, 0)) func_00522E38(p, func_00512650(p, 0), 0, 5.0f, 0);
         break;
     case 0x1E:
         p->f25D4 = 9;
         p->f2DDC = 0;
-        func_00522E38(p, func_00512650(p, 0), 0, 0, 10.0f);
+        func_00522E38(p, func_00512650(p, 0), 0, 10.0f, 0);
         break;
     case 0x71:
         p->f2DDC = 0; p->f25D4 = 9; p->f2666 = 1; p->f2672 = 1; p->f226 = 0; p->f2664 = 1; p->f20C = 0; p->f2E50 = 0;
         func_004794F0(&p->f2180);
         func_005168E0(p);
-        if (animate) func_00522E38(p, func_00512650(p, 0), 0, 0, 10.0f);
+        if (animate) func_00522E38(p, func_00512650(p, 0), 0, 10.0f, 0);
         break;
     case 0x31:
         p->f25D4 = 9; p->f2666 = 1; p->f2672 = 1; p->f2664 = 1; p->f226 = 0; p->f20C = 0; p->f2E50 = 0;
@@ -1481,8 +1481,8 @@ p->f25D4 = 5; p->f1778 = 0x68; p->f2DDC = 0; limit = speedRate(p, 4.5f);
             vars[8] = -1;
         }
         if (animate) {
-            if (func_005271C0(p) && D_0021EDD4.v != 1) func_00522E38(p, 0x23, 0, 0, 10.0f);
-            else func_00522E38(p, 0x24, 0, 0, -1.0f);
+            if (func_005271C0(p) && D_0021EDD4.v != 1) func_00522E38(p, 0x23, 0, 10.0f, 0);
+            else func_00522E38(p, 0x24, 0, -1.0f, 0);
         }
         break;
     case 0x98:
@@ -1490,14 +1490,14 @@ p->f25D4 = 5; p->f1778 = 0x68; p->f2DDC = 0; limit = speedRate(p, 4.5f);
         if (D_0021EDD4.v == 1) p->f2666 = 1;
         p->f266B = 1; p->f2672 = 1; p->f2664 = 1;
         func_004794F0(&p->f2180);
-        if (animate) func_00522E38(p, 0x4C, 0, 0, 11.0f);
+        if (animate) func_00522E38(p, 0x4C, 0, 11.0f, 0);
         break;
     case 0x37: {
         Moby *item;
         s32 frame = 2;
         if (D_0021EDD4.v == 0 && D_0021EDD8 == 0 && (D_0021DE10 != 1 || D_0021F198 != 0x25)) func_0045D950(0x2930, 0x2A7, 2);
         p->f2666 = 1; p->f25D4 = 9; p->f2664 = 1;
-        func_00522E38(p, 0x1B, frame, 0, 8.0f);
+        func_00522E38(p, 0x1B, frame, 8.0f, 0);
         item = p->f22F0;
         if (func_0051ADF0(p, item)) func_00473868(item, 11, 13, frame);
         break;
@@ -1508,7 +1508,7 @@ p->f25D4 = 5; p->f1778 = 0x68; p->f2DDC = 0; limit = speedRate(p, 4.5f);
         p->f2664 = 1;
         func_004794F0(&p->f2180);
         func_005168E0(p);
-        if (animate) func_00522E38(p, func_00512650(p, 0), 0, 0, -1.0f);
+        if (animate) func_00522E38(p, func_00512650(p, 0), 0, -1.0f, 0);
         break;
     }
     if (D_00171D38.fA8[p->f2F10] == 2) {

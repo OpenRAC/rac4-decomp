@@ -16,7 +16,7 @@ struct Type3 {
 
 extern u128 func_004FE080(u128, f32);
 extern void func_005168E0(Type1 *arg0);
-extern void func_00522E38(void *, s32, s32, s32, f32);
+extern void func_00522E38(void *, s32, s32, f32, s32);
 extern Type3 *func_00548D28(s32 arg0, s32 arg1);
 extern f32 D_0021DDF4;
 
@@ -44,7 +44,7 @@ s32 func_005225D0(u8 *p)
             *(u128 *)(p + 0x1A0) = func_004FE080(*(u128 *)(p + 0x1A0), D_0021DDF4 * k * *(f32 *)(p + 0x25C4));
             lim = D_0021DDF4 * k * *(f32 *)(p + 0x25C4);
             *(f32 *)(p + 0x1784) = lim < *(f32 *)(p + 0x1784) ? lim : *(f32 *)(p + 0x1784);
-            func_00522E38(p, v, 0, 0, 11.0f);
+            func_00522E38(p, v, 0, 11.0f, 0);
             *(s32 *)(p + 0x2DD4) = v;
             return 1;
         }

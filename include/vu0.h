@@ -6719,4 +6719,65 @@ static __inline__ f32 vu0_read_x_again(vu0_q v) {
     return x;
 }
 
+/*
+ * vu0_sum(a, b): the sum of two vectors, four lanes, in a register of its own (vu0_add changes its first operand in place).
+ * vu0_xy_const_pair(x_word, y_word): vu0_xy_const_q with the pair as a 64-bit value: it then ranks behind a quadword pair for the first free register.
+ * US listings (each function name once): vadd.xyzw into a register that is neither operand, first operand not vf0: 30 sites in 11 functions (func_00436C60,
+ * func_0046EE30, func_004DDE28, func_004E4000, func_004FE228, func_L00_00598200 ..). `li x; li 0; pextlw zero,x` as one pair: 11 sites in 9 functions.
+ * SN 2.95.3, func_L01_00531AD8 (988 bytes), tested 2026-12-25, only the helper changed, points of the text (21 = exact): vu0_sum 21, vu0_add 72;
+ *   vu0_xy_const_pair 21, vu0_pair_const 37, vu0_pair_const_q 39, vu0_xy_const 41, (u64)vu0_xy_const_q 87, s32 scratches 39.
+ * func_L01_00531AD8.
+ */
+static __inline__ vu0_q vu0_sum(vu0_q a, vu0_q b) {
+    vu0_q r;
+
+    __asm__("vadd.xyzw %0, %1, %2" : "=j"(r) : "j"(a), "j"(b));
+    return r;
+}
+
+#define vu0_xy_const_pair(x_word, y_word)                                 \
+    __extension__({                                                       \
+        u64 pair_;                                                        \
+        vu0_q x_, y_;                                                     \
+        __asm__("li %0, %3\n\tli %1, %4\n\tpextlw %2, %1, %0"             \
+                : "=r"(x_), "=r"(y_), "=r"(pair_)                         \
+                : "i"(x_word), "i"(y_word));                              \
+        pair_;                                                            \
+    })
+
+/*
+ * vu0_resize_own_line(v, length): vu0_resize_own with its mfc1 on the source line of qmtc2, copy and vrsqrt. With @divpad ps2eeas puts a nop
+ * in front of vrsqrt when qmtc2 is the first instruction of its line; here mfc1 is, so there is none: `mfc1; qmtc2; vrsqrt; beq; vmove`.
+ *
+ * US listings (each function name once): that run of five 11 times in 7 functions (func_L00_0061A860, func_L01_0040ECC0, func_0052D598,
+ * func_00436590, func_L01_00483578, func_L15_004DEF50, func_L41_003E2260). That counts the disc's form; other helpers may give it too.
+ *
+ * SN 2.95.3, tested 2026-12-25 in func_L15_004DEF50, only this call changed:
+ *   this helper        0
+ *   vu0_resize_own     size (1628, one nop)
+ *   vu0_resize_line    size (1620)
+ *   vu0_resize_copy    size (1620)
+ * func_L15_004DEF50.
+ */
+static __inline__ vu0_q vu0_resize_own_line(vu0_q v, f32 length) {
+    vu0_q out, r, product, weight, sum, scale;
+    vu0_q saved[2];
+    s32 bits, word, acc, q;
+
+    weight = vu0_ones();
+    product = vu0_mul(v, v);
+    __asm__("vadday.x ACC, %1, %1y" : "=l"(acc) : "j"(product));
+    __asm__("vmaddz.x %0, %1, %2z" : "=j"(sum) : "j"(weight), "j"(product), "l"(acc));
+    __asm__("mfc1 %0, %1" : "=r"(word) : "f"(length)); __asm__("qmtc2 %1, %0" : "=j"(scale) : "r"(word)); r = v; __asm__("vrsqrt Q, %1x, %2x" : "=h"(q) : "j"(scale), "j"(sum));
+    saved[0] = sum;
+    __asm__("qmfc2.ni %0, %1" : "=r"(bits) : "j"(sum));
+    if (bits) {
+        __asm__("vwaitq" : : );
+        __asm__("vmulq.xyz %0, %0, Q" : "=j"(out), "=h"(q) : "0"(r), "h"(q));
+    } else {
+        __asm__("vsub.xyz %0, $vf0, $vf0" : "=j"(out) : "0"(v));
+    }
+    return out;
+}
+
 #endif /* VU0_H */

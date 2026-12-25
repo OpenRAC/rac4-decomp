@@ -121,7 +121,7 @@ extern void func_0051C258(Hero *, s32);
 extern void func_0051FB80(Hero *, f32);
 extern s32 func_005206C0(Hero *, f32, f32, f32);
 extern s32 func_005225D0(Hero *);
-extern void func_00522E38(Hero *, s32, s32, s32, f32);
+extern void func_00522E38(Hero *, s32, s32, f32, s32);
 extern void func_005241C0(Hero *, vu0_q *, vu0_q *, f32);
 extern s32 func_00548DA0(s32, s32);
 
@@ -216,15 +216,15 @@ void func_0052BAF8(Hero *hero) {
                         frames = 13;
                     }
                     if (sequence == 6) {
-                        func_00522E38(hero, sequence, D_00220BC0, 0, frames);
+                        func_00522E38(hero, sequence, D_00220BC0, frames, 0);
                     } else {
-                        func_00522E38(hero, sequence, 0, 0, frames);
+                        func_00522E38(hero, sequence, 0, frames, 0);
                     }
                     hero->f640 = at_most(at_least(share_of(fabs_asm(hero->f17A4), D_0021DDF4.value, 3.3161256f, hero->f25C4), 0.55f), 2.5f);
                 }
             } else if (hero->f17A4 == 0.0f && !hero->f265A) {
                 if (hero->f2EF0->f54 != func_00512650(hero, 0)) {
-                    func_00522E38(hero, func_00512650(hero, 0), 0, 0, 7.0f);
+                    func_00522E38(hero, func_00512650(hero, 0), 0, 7.0f, 0);
                 }
             }
         }

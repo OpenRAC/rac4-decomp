@@ -155,7 +155,7 @@ extern s32 func_004776D8(Moby *);
 extern s32 func_0048F878(s32, s32, s32, s32);
 extern s32 func_004E1F90(s32, s32, Moby *);
 extern Hero *func_00510BE8(s32);
-extern void func_00522E38(Hero *, s32, s32, s32, f32);
+extern void func_00522E38(Hero *, s32, s32, f32, s32);
 extern Hero *func_L00_00508518(void);
 extern s32 func_L00_005A00F8(void);
 extern Hero *func_L00_006A9190(s32);
@@ -575,17 +575,17 @@ void func_L01_0047FC20(Moby *moby) {
         moved = vu0_resize_copy(way, vars->speed);
         set_vec(&step, &moved);
         if ((hero->anim_flags & 2) && hero->body->anim == 0x1B) {
-            func_00522E38(hero, 0x1C, 0, 0, 7.0f);
+            func_00522E38(hero, 0x1C, 0, 7.0f, 0);
         }
         if (hero->body->anim != 0x1B && hero->anim_busy == 0) {
             if (hero->body->anim == 0x1D && fabs_asm(vars->speed) == 0.0f) {
-                func_00522E38(hero, 0x1C, 0, 0, 14.0f);
+                func_00522E38(hero, 0x1C, 0, 14.0f, 0);
             } else if (hero->body->anim == 0x1C && 0.0f < vars->speed) {
-                func_00522E38(hero, 0x1D, 0, 0, 14.0f);
+                func_00522E38(hero, 0x1D, 0, 14.0f, 0);
             } else if (hero->body->anim == 0x1D && 0.0370000042f < vars->speed) {
-                func_00522E38(hero, 0x1E, 0, 0, 14.0f);
+                func_00522E38(hero, 0x1E, 0, 14.0f, 0);
             } else if (hero->body->anim == 0x1E && vars->speed < 0.0246666688f) {
-                func_00522E38(hero, 0x1D, 0, 0, 16.0f);
+                func_00522E38(hero, 0x1D, 0, 16.0f, 0);
             }
         }
         z = vec_z(hero->position);

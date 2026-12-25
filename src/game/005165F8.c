@@ -22,7 +22,7 @@ extern s32 D_00220CF0[];
 extern Info *func_00548D28(s32, s32);
 extern void func_00514A58(u8 *);
 extern s32 func_00472590(s32, s32);
-extern void func_00522E38(u8 *, s32, s32, s32, f32);
+extern void func_00522E38(u8 *, s32, s32, f32, s32);
 extern void func_0046F220(void *, void *, s32);
 extern void *func_0046F100(u8 *, s32, s32, s32, f32, s32, s32);
 
@@ -80,7 +80,7 @@ void func_005165F8(u8 *p, s32 w) {
     if ((*(s32 *)(p + 0x25D4) == 0 || *(s32 *)(p + 0x25D4) == 6) && p[0x2660] == 0 && p[0x2ECD] == 0 &&
         *(s32 *)(p + 0x2318) != 2 && *(s32 *)(p + 0x2318) != 13 && *(s32 *)(p + 0x2318) != 6) {
         *(s32 *)(p + 0x2DD4) = a;
-        func_00522E38(p, a, k, 0, (f32)c);
+        func_00522E38(p, a, k, (f32)c, 0);
         *(s32 *)(p + 0x7F4) = 1;
         return;
     }

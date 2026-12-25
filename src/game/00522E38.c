@@ -60,7 +60,7 @@ extern s32 func_00523090(u8 *arg0, s32 arg1);
 extern s32 D_00220CF8[2];
 
 /* Switches the object's animation to sequence arg1 at frame arg2, blending over `time` frames. */
-void func_00522E38(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 time)
+void func_00522E38(u8 *arg0, s32 arg1, s32 arg2, f32 time, s32 arg3)
 {
     Anim *anim;
     Node *node;

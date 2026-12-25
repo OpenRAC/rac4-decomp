@@ -125,7 +125,7 @@ extern f32 func_00473FE8(vu0_q, s32, s32, f32, f32);
 extern f32 func_004758E8(f32 *, f32 *, f32, f32, f32, f32);
 extern f32 func_00475D18(f32 *, f32, f32, s32);
 extern s32 func_0048F878(s32, s32, s32, s32);
-extern void func_00522E38(void *, s32, s32, s32, f32);
+extern void func_00522E38(void *, s32, s32, f32, s32);
 extern void func_L01_004D0880(void *, s32, s32, s32, s32, s32, f32);
 extern void func_L01_004D0978(void *, s32);
 extern s32 func_L01_004D0A00(void *);
@@ -536,22 +536,22 @@ void func_L01_004D0BF8(Object *object) {
             set_vec(&step, &moved);
             if (player->f648 & 2) {
                 if (player->f2EF0->f54 == 0x1B) {
-                    func_00522E38(player, 0x1C, 0, 0, 7.0f);
+                    func_00522E38(player, 0x1C, 0, 7.0f, 0);
                 }
             }
             if (player->f2EF0->f54 != 0x1B && player->f64C == 0) {
                 if (player->f2EF0->f54 == 0x1D && fabs_asm(vars->f40) == 0.0f) {
-                    func_00522E38(player, 0x1C, 0, 0, 14.0f);
+                    func_00522E38(player, 0x1C, 0, 14.0f, 0);
                 } else if (player->f2EF0->f54 == 0x1C) {
                     if (vars->f40 > 0.0f && vars->f0 != 1.0f) {
-                        func_00522E38(player, 0x1D, 0, 0, 14.0f);
+                        func_00522E38(player, 0x1D, 0, 14.0f, 0);
                     }
                 } else if (player->f2EF0->f54 == 0x1D && vars->f40 > 0.037000004f) {
-                    func_00522E38(player, 0x1E, 0, 0, 14.0f);
+                    func_00522E38(player, 0x1E, 0, 14.0f, 0);
                 } else if (player->f2EF0->f54 == 0x1E && vars->f40 < 0.024666669f) {
-                    func_00522E38(player, 0x1D, 0, 0, 16.0f);
+                    func_00522E38(player, 0x1D, 0, 16.0f, 0);
                 } else if (vars->f0 == 1.0f) {
-                    func_00522E38(player, 0x1C, 0, 0, 14.0f);
+                    func_00522E38(player, 0x1C, 0, 14.0f, 0);
                 }
             }
             z = vec_z(player->fA0.v);
@@ -683,22 +683,22 @@ void func_L01_004D0BF8(Object *object) {
             set_vec(&step, &moved);
             if (player->f648 & 2) {
                 if (player->f2EF0->f54 == 0x1B) {
-                    func_00522E38(player, 0x1C, 0, 0, 7.0f);
+                    func_00522E38(player, 0x1C, 0, 7.0f, 0);
                 }
             }
             if (player->f2EF0->f54 != 0x1B && player->f64C == 0) {
                 if (player->f2EF0->f54 == 0x1D && fabs_asm(vars->f40) == 0.0f) {
-                    func_00522E38(player, 0x1C, 0, 0, 14.0f);
+                    func_00522E38(player, 0x1C, 0, 14.0f, 0);
                 } else if (player->f2EF0->f54 == 0x1C) {
                     if (vars->f40 > 0.0f && vars->f0 > -1.0f) {
-                        func_00522E38(player, 0x1D, 0, 0, 14.0f);
+                        func_00522E38(player, 0x1D, 0, 14.0f, 0);
                     }
                 } else if (player->f2EF0->f54 == 0x1D && vars->f40 > 0.037000004f) {
-                    func_00522E38(player, 0x1E, 0, 0, 14.0f);
+                    func_00522E38(player, 0x1E, 0, 14.0f, 0);
                 } else if (player->f2EF0->f54 == 0x1E && vars->f40 < 0.024666669f) {
-                    func_00522E38(player, 0x1D, 0, 0, 16.0f);
+                    func_00522E38(player, 0x1D, 0, 16.0f, 0);
                 } else if (vars->f0 == -1.0f) {
-                    func_00522E38(player, 0x1C, 0, 0, 14.0f);
+                    func_00522E38(player, 0x1C, 0, 14.0f, 0);
                 }
             }
             z = vec_z(player->fA0.v);
