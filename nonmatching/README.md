@@ -268,7 +268,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_L10_003EE518`](shared/func_L10_003EE518.c) | shared | 768 | BYTES 544/764 (159 words differ) |
 | [`func_L10_004D46D8`](shared/func_L10_004D46D8.c) | shared | 376 | BYTES 270/372 (81 words differ) |
 | [`func_0011A370`](core/func_0011A370.c) | core | 172 | SIZE ours 168 / disc 172 |
-| [`func_0012D4E8`](core/func_0012D4E8.c) | core | 64 | SIZE ours 56 / retail 64 |
 | [`func_0012E370`](core/func_0012E370.c) | core | 124 | SIZE ours 160 / retail 124 (@ee29, MMIO EE timer; excluded by policy) |
 | [`func_00150B78`](core/func_00150B78.c) | core | 592 | SIZE ours 588 / disc 592 |
 | [`func_00161AE8`](core/func_00161AE8.c) | core | 180 | not recorded |
@@ -304,7 +303,6 @@ Best attempts at functions that do not match yet. They are not built; see
 | [`func_0051E1B8`](game/func_0051E1B8.c) | game | 3200 | SIZE ours 3200 / disc 3196 |
 | [`func_00521818`](game/func_00521818.c) | game | 1688 | SIZE ours 1636 / disc 1688 |
 | [`func_00523B40`](game/func_00523B40.c) | game | 1664 | SIZE ours 1700 / disc 1664 |
-| [`func_00527458`](game/func_00527458.c) | game | 40 | SIZE ours 8 / retail 40 |
 | [`func_01EBDA08`](net/func_01EBDA08.c) | net | 668 | SIZE ours 648 / disc 668 |
 | [`func_01EC4D48`](net/func_01EC4D48.c) | net | 168 | SIZE ours 172 / disc 168 |
 | [`func_01EC4E30`](net/func_01EC4E30.c) | net | 576 | SIZE ours 568 / disc 576 |

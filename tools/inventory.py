@@ -49,7 +49,11 @@ function it stripped, its last word. An entry is a remnant when, in its program:
   - the code before it is finished: going back over earlier remnants, there is a `jr $ra` and
     its delay slot, a `j` and its delay slot, or the start of the section;
   - nothing reaches it: no branch or jump lands on one of its words, and no word of the
-    program (code or data) holds one of their addresses.
+    program's data holds one of their addresses. (A word of code does not count: `and $v0, $v0, $s4`
+    is 0x00541024, `sll $v1, $s3, 1` is 0x00131840.)
+Such words can also stand right in front of a function, with no return between them: single instructions,
+each alone in its 8 bytes. Where a call or a pointer in the data goes to the word behind them and nothing
+reaches them, they are a remnant and the function starts where the call or pointer says (lone_words()).
 A stack restore (`addiu $sp, $sp, N`) opens no function, unless a call goes there, whatever seems to point at it: an entry
 that starts with some, or has one on its own between zero words, is cut there (after_restores(),
 stray_restores()): the restores are a remnant, the code after them is the function.
@@ -99,22 +103,34 @@ def restores(ws):
     return k
 
 
+def lone_words(ws, wanted):
+    """How many of the first words of WS are single instructions that removed functions left, each alone in
+    its 8 bytes (then a zero word or fill), in front of a word whose index is in WANTED (0: none)."""
+    k = 0
+    while k + 2 < len(ws) and ws[k] not in (0, FILL) and not has_delay_slot(ws[k]) and ws[k + 1] in (0, FILL):
+        k += 2
+        if k in wanted:
+            return k
+    return 0
+
+
 def split(w, base, extra=()):
     """rac1-decomp's split(): [(word index, word count)] of each entry of a code section."""
     n = len(w)
     starts = {0} | {(a - base) // 4 for a in extra if base <= a < base + 4 * n}
+    called = set()
     for i, x in enumerate(w):
-        if x >> 26 == 3:
-            t = ((x & 0x3FFFFFF) << 2) | (base & 0xF0000000)
-            if base <= t < base + 4 * n:
-                starts.add((t - base) // 4)
-        elif is_branch_link(x):
+        if x >> 26 == 3 or is_branch_link(x):
             t = branch_target(x, base + 4 * i)
             if base <= t < base + 4 * n:
-                starts.add((t - base) // 4)
+                called.add((t - base) // 4)
+    starts |= called
+    for i, x in enumerate(w):
         if (x == JR_RA or x >> 26 == 2) and i + 2 < n:
             j = i + 2
-            while j < n and w[j] == 0:
+            # A called address among the zero words is the start: ps2eeas puts two nops in
+            # front of a divide that is a function's first instruction, inside the function.
+            while j < n and w[j] == 0 and j not in called:
                 j += 1
             if x == JR_RA or (j < n and is_frame_opener(w[j])):
                 starts.add(j)
@@ -187,6 +203,7 @@ class Section:
         self.w = words(data)            # as stored
         self.code = dnas_blocks.instructions(base, self.w)
         self.others = others            # every other loaded section's words (pointers in data)
+        self.data = others              # those of them that hold no code (program_sections())
         self.vtable = set()             # function pointers of the lvl.* dispatch tables
         self.entry = None               # the program's entry point, when it is in this section
 
@@ -260,6 +277,8 @@ class Section:
             raw = merged
         self.protected = set(extra)
         raw = self.joined(raw, pointed)
+        # a pointer in the data (not in the code, where an instruction can look like one) or a call
+        used = called | self.vtable | {x for ws in self.data for x in ws if lo <= x < hi and not x & 3}
         out = []
         for a, n in raw:
             ws = w[a:a + n]
@@ -285,10 +304,14 @@ class Section:
                 result.append((addr, 4, "remnant"))
                 result.append((addr + 8, size - 8, "function"))
                 continue
-            if self.is_remnant(addr, ws, result, reached, pointed):
+            if self.is_remnant(addr, ws, result, reached, used):
                 kind = "remnant"
                 size = 4 * code_words_plain(ws)
             lead = 0 if kind == "remnant" or addr in proven or addr in called else restores(ws)
+            if not lead and kind != "remnant" and addr not in proven:
+                lead = lone_words(ws, {i for i in range(2, len(ws), 2) if addr + 4 * i in used})
+                if lead and not self.is_remnant(addr, ws[:lead], result, reached, used):
+                    lead = 0
             if lead and not any(has_delay_slot(x) for x in ws):
                 kind, size = "remnant", 4 * code_words_plain(ws)
             elif lead:                  # a function does not start by closing a stack frame
@@ -473,6 +496,7 @@ def program_sections(program, path, code_names):
         if name in code_names:
             others = [words(d) for n, _, d in secs if n != name]
             sec = Section(program, name, base, b, others)
+            sec.data = [words(d) for n, _, d in secs if n != name and not n.endswith("text")]
             for n, _, d in secs:
                 if n.startswith("lvl."):
                     sec.vtable |= set(words(d))

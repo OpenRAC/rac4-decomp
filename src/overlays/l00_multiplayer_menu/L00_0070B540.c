@@ -96,8 +96,8 @@ extern Session *D_002233A4;
 extern Slots *D_0021DFE8;
 extern Local D_003B1738[];
 extern Config D_172160;
-s32 D_00220A94 = 0;
-s32 D_00220A98 = 0;
+s32 D_00220A94 = -1;
+s32 D_00220A98 = -1;
 
 static inline u8 is_local(s32 id) {
     Flag r;

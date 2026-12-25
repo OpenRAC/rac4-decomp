@@ -24,7 +24,7 @@ extern void func_0044D538(void *, s32);
 extern void func_0044D2B8(void *, s32, s32, s32);
 extern void func_0044D9E8(void *, s32, const void *, const void *, const void *, s32, s32);
 
-void func_00450970(void *unused, const vu0_q *place, s32 count, u32 rim_color, u32 middle_color, u32 rim_color2, u32 middle_color2, s32 texture, f32 zoom, f32 angle, s32 texture2) STACK_ARGS;
+void func_00450970(void *unused, const vu0_q *place, s32 count, f32 zoom, f32 angle, u32 rim_color, u32 middle_color, u32 rim_color2, u32 middle_color2, s32 texture, s32 texture2) STACK_ARGS;
 
 /* The smaller one of two numbers. */
 static __inline__ s32 smaller(s32 a, s32 b) {
@@ -63,7 +63,7 @@ static __inline__ void euler_rows(vu0_q *rows, const f32 *angle) {
 
 /* Draws a disc of count segments at a place, seen through the screen: two layers with a texture and two colours each,
  * the first stretched from the middle of the disc on the screen by zoom. angle turns the disc round its axis. */
-void func_00450970(void *unused, const vu0_q *place, s32 count, u32 rim_color, u32 middle_color, u32 rim_color2, u32 middle_color2, s32 texture, f32 zoom, f32 angle, s32 texture2) {
+void func_00450970(void *unused, const vu0_q *place, s32 count, f32 zoom, f32 angle, u32 rim_color, u32 middle_color, u32 rim_color2, u32 middle_color2, s32 texture, s32 texture2) {
     vu0_q frame[4];
     vu0_q turn[3];
     vu0_q world[4];

@@ -1,0 +1,347 @@
+/* cflags: @divpad -mvu0-use-vf0-vf8 */
+#include "common.h"
+#include "vu0.h"
+
+/* The object that holds the weapon. */
+typedef struct {
+    u8 pad00[0x10];
+    vu0_q position;
+} Holder;
+
+/* The weapon's own variables. */
+typedef struct {
+    u8 pad000[0x5F0];
+    Holder *f5F0;
+} Vars;
+
+typedef struct {
+    u8 pad00[0x10];
+    vu0_q position;
+    u8 pad20[0x32 - 0x20];
+    s16 f32_; /* how far off it is still drawn */
+    u8 pad34[0xAC - 0x34];
+    Vars *vars;
+    u8 padB0[0x10];
+    vu0_q basis[3];
+} Moby;
+
+/* A step of the glow along a blade. */
+typedef struct {
+    f32 f0; /* place along the blade, 0 to 1 */
+    f32 f4; /* brightness */
+    f32 f8; /* length */
+    f32 fC; /* width */
+} Key;
+
+/* A view: the matrix of its camera comes first. */
+typedef struct {
+    vu0_q rows[4];
+    u8 pad40[0x470 - 0x40];
+} Axes;
+
+/* The points of the blade's edge, in the space of its bone. */
+extern vu0_q D_0021C8C0[];
+vu0_q *D_002217A8 = D_0021C8C0;
+
+/* The sheet that is drawn next: four corners, their colours and texture coordinates. */
+extern vu0_q *D_00222B10;
+extern struct {
+    s32 *colors;
+    void *texcoords;
+} D_00222B14;
+extern s32 D_00222B28[2];
+
+/* The frame counter. */
+extern s32 D_0021DDB8;
+
+/* The number of the view that is drawn, the place of its camera, and all views. */
+extern s32 D_0021DD9C;
+extern vu0_q D_002301C0;
+extern Axes D_00230450[];
+
+/* The steps of the glow. */
+extern Key D_003A6C60[];
+
+/* The corners of a sheet of one by one. */
+extern vu0_q D_003AC880[];
+
+/* Texture coordinates, eight for each entry. */
+extern u8 D_003AC8C0[];
+
+/* -1 for a point that is too far off or out of view. */
+extern s32 func_00452D98(void *, vu0_q *, f32, f32);
+
+/* The place, or the matrix, of one of an object's bones. */
+extern void func_0046C978(Moby *, s32, vu0_q *);
+extern void func_0046C880(void *, s32, vu0_q *);
+
+/* The sheet's settings, its texture, a copy of memory, and the drawing itself. */
+extern void func_0044D2B8(void *, s32, s32, s32);
+extern void func_0044D538(void *, s32);
+extern void func_00453718(void *, const void *, u32);
+extern void func_0044DAB0(void *, s32);
+
+/* The mix of two colours, the mix of two numbers, and a random number between two. */
+extern s32 func_00453C68(s32, s32, f32);
+extern f32 func_004756D0(f32, f32, f32);
+extern f32 func_004725D8(f32, f32);
+
+/* Entry i of a table of texture coordinates. */
+static __inline__ const u8 *entry(const u8 *table, s32 i) {
+    return table + i * 0x20;
+}
+
+/* Length of a vector. */
+static __inline__ f32 length_of(vu0_q v) {
+    vu0_q saved[2];
+
+    return vu0_read_x(vu0_sqrt(vu0_sum_xyz(vu0_mul(v, v), vu0_ones()), saved));
+}
+
+/* The four corners' colour. */
+static __inline__ void set_colors(s32 color) {
+    D_00222B14.colors[0] = color;
+    D_00222B14.colors[1] = color;
+    D_00222B14.colors[2] = color;
+    D_00222B14.colors[3] = color;
+}
+
+/* The difference of two vectors, by address and by value. */
+static __inline__ void difference_to(vu0_q *out, const vu0_q *a, const vu0_q *b) {
+    *out = vu0_sub_xyz(*a, *b);
+}
+
+static __inline__ vu0_q difference_of(vu0_q a, vu0_q b) {
+    vu0_q r;
+
+    difference_to(&r, &a, &b);
+    return r;
+}
+
+/* The way from one point to another, the second by address or by value. */
+static __inline__ vu0_q way_to(vu0_q from, const vu0_q *to) {
+    return vu0_sub_xyz(*to, from);
+}
+
+static __inline__ vu0_q way_between(vu0_q from, vu0_q to) {
+    return vu0_sub_xyz(to, from);
+}
+
+/* The four rows of a matrix. */
+static __inline__ void set_rows(vu0_q *m, vu0_q x, vu0_q y, vu0_q z, vu0_q w) {
+    m[0] = x;
+    m[1] = y;
+    m[2] = z;
+    m[3] = w;
+}
+
+/* Cross product of a and b with the caller's ACC variable; w comes from b. */
+static __inline__ vu0_q cross_at(const vu0_q *a, const vu0_q *b, s32 *acc) {
+    return vu0_cross_acc(*b, *a, *b, *acc);
+}
+
+/*
+ * Makes the matrix of a sprite that faces the camera: three axes and the centre.
+ *   line   from the point to the camera, the first axis
+ *   row    a row of the camera's matrix, the side is at right angles to it
+ *   depth  how far the sprite is moved towards the camera
+ */
+static __inline__ void face(vu0_q line, vu0_q row, const vu0_q *at, f32 width, f32 height, f32 depth, vu0_q *m) {
+    vu0_q view, side, up, right, high, base;
+    s32 acc;
+
+    view = line;
+
+    side = cross_at(&row, &view, &acc);
+    up = cross_at(&view, &side, &acc);
+    right = vu0_resize_at_open(&side, width);
+    high = vu0_resize_at_acc(&up, height, &acc);
+    base = vu0_resize_at_acc2(&line, depth, &acc);
+    base = vu0_add_xyz(base, *at);
+    base = vu0_set_w(base, vu0_w_const(0x3F80));
+    set_rows(m, view, right, high, base);
+}
+
+/*
+ * A corner turned by the four rows of a sheet. The first row comes by value: it is read again for each corner, the
+ * others through the pointer.
+ */
+static __inline__ void turn(vu0_q *out, vu0_q v, vu0_q first, const vu0_q *rows) {
+    vu0_q turned[1];
+    s32 acc;
+
+    turned[0] = vu0_turn4_row(v, first, rows[1], rows[2], rows[3], acc);
+    *out = turned[0];
+}
+
+/* A corner of a sheet of one by one. */
+static __inline__ vu0_q corner(s32 index) {
+    return D_003AC880[index];
+}
+
+/* The point at v turned and moved by m. */
+static __inline__ void put_at(vu0_q *out, const vu0_q *v, const vu0_q *m) {
+    vu0_q r[1];
+
+    r[0] = vu0_turn4_slot(*v, m, r);
+    *out = r[0];
+}
+
+/* Draws a sprite that faces the camera. */
+static __inline__ void draw_sprite(const vu0_q *at, f32 width, f32 height, f32 depth) {
+    vu0_q m[4];
+    vu0_q eye, row;
+    s32 i;
+
+    eye = way_between(*at, D_002301C0);
+    row = D_00230450[D_0021DD9C].rows[0];
+    face(eye, row, at, width, height, depth, m);
+    for (i = 0; i < 4; i++) {
+        const vu0_q *rows = m;
+
+        turn(&D_00222B10[i], corner(i), rows[0], rows);
+    }
+    func_0044DAB0(&D_00222B10, 1);
+}
+
+/* Copies a vector by address. */
+static __inline__ void set_vec(vu0_q *out, const vu0_q *v) {
+    *out = *v;
+}
+
+/*
+ * Draws a strip between two points, turned to the camera. side is half of its width, across the strip and the line to
+ * the camera; lift moves it towards the camera, so that it stands in front of the blade.
+ */
+static __inline__ void draw_strip(const vu0_q *from, const vu0_q *to, f32 width, f32 height) {
+    vu0_q saved[2];
+    vu0_q eye, along;
+    vu0_q t, lift, side, near_side, far_side;
+
+    eye = way_to(*from, &D_002301C0);
+    along = vu0_sub_xyz(*to, *from);
+    near_side = vu0_cross_xyz(along, eye, along);
+    t = vu0_resize_in(near_side, width, saved);
+    side = t;
+    set_vec(&t, &eye);
+    lift = vu0_resize_copy_in(t, -height, saved);
+    far_side = vu0_sub_xyz(lift, side);
+    near_side = side;
+    near_side = vu0_add_xyz(near_side, lift);
+    D_00222B10[0] = vu0_add_xyz(*from, near_side);
+    D_00222B10[1] = vu0_add_xyz(*from, far_side);
+    D_00222B10[2] = vu0_add_xyz(*to, near_side);
+    D_00222B10[3] = vu0_add_xyz(*to, far_side);
+    func_0044DAB0(&D_00222B10, 1);
+}
+
+/* The third row of a matrix. */
+static __inline__ vu0_q third(const vu0_q *axes) {
+    return axes[2];
+}
+
+/* Copies the texture coordinates of the one or the other end of the strip. */
+static __inline__ void set_texture(const u8 *table, u8 odd) {
+    if (odd) {
+        func_00453718(D_00222B14.texcoords, entry(table, 4), 0x20);
+    } else {
+        func_00453718(D_00222B14.texcoords, entry(table, 3), 0x20);
+    }
+}
+
+/*
+ * Draws the glowing edges of an object's two blades, the flares at their roots and those of its holder. Nothing is
+ * drawn out of range, and the glow fades over the last ten units.
+ */
+void func_L01_0045C960(Moby *moby) {
+    Vars *vars = moby->vars;
+    vu0_q base;
+    vu0_q tip;
+    vu0_q point;
+    f32 range, distance, near;
+    f32 fade;
+    s32 i, j;
+    s32 color;
+
+    if (func_00452D98(D_00222B28, &vars->f5F0->position, moby->f32_, 4.0f) == -1) {
+        return;
+    }
+    distance = length_of(vu0_sub_xyz(moby->position, D_002301C0));
+
+    /* How bright the glow is at this distance. */
+    range = moby->f32_;
+    near = range - 10.0f;
+    if (distance < near) {
+        fade = 1.0f;
+    } else {
+        if (distance > range - 0.0f) {
+            return;
+        }
+        fade = 1.0f - (distance - near) / 10.0f;
+    }
+
+    for (i = 0; i < 2; i++) {
+        s32 k = 0;
+        s32 n = 0;
+        f32 at, part;
+        f32 length, size, height;
+
+        func_0046C978(moby, i + 1, &base);
+        at = (D_0021DDB8 + i * 4) % 16 * 0.125f;
+        /* The edge starts a little below the bone. */
+        base = difference_of(base, vu0_scale_xyz(third(moby->basis), vu0_const_x(0x3E4CCCCD)));
+        if (at > 1.0f) {
+            at -= 1.0f;
+            n = 1;
+        }
+        at *= 0.7f;
+        func_0044D538(&D_00222B10, 0x3F);
+        func_0044D2B8(&D_00222B10, 0, 1, 1);
+        while (at < 1.0f) {
+            const u8 *table = D_003AC8C0;
+            s32 odd = n & 1;
+            const Key *key, *next;
+
+            while (D_003A6C60[k + 1].f0 < at) {
+                k++;
+            }
+            key = &D_003A6C60[k];
+            next = &D_003A6C60[k + 1];
+            part = (at - key->f0) / (next->f0 - key->f0);
+            length = func_004756D0(key->f8, next->f8, part) * 3.0f;
+            size = func_004756D0(key->fC, next->fC, part) * 1.25f;
+            color = func_00453C68(0x80000000, 0x80204080, func_004756D0(key->f4, next->f4, part) * fade);
+            set_colors(color);
+            set_texture(table, odd);
+            tip = difference_of(base, vu0_scale_xyz(third(moby->basis), vu0_float_x(length)));
+            draw_strip(&base, &tip, size, 0.1f);
+            n++;
+            at += 0.7f;
+        }
+        size = 0.8f;
+        color = ((s32)(func_004725D8(32.0f, 64.0f) * fade) << 24) + 0x102040;
+        at = func_004725D8(size, 1.0f);
+        height = func_004725D8(size, 1.0f);
+        point = difference_of(base, vu0_scale_xyz(third(moby->basis), vu0_float_x(height + -0.3f)));
+        func_0044D538(&D_00222B10, 0xC);
+        set_colors(color);
+        func_00453718(D_00222B14.texcoords, entry(D_003AC8C0, 4), 0x20);
+        draw_sprite(&point, at, height, -0.5f);
+    }
+
+    /* The flares of the holder. */
+    {
+        vu0_q bone[4];
+
+        func_0046C880(vars->f5F0, 8, bone);
+        func_0044D538(&D_00222B10, 0xB);
+        func_0044D2B8(&D_00222B10, 0, 1, 1);
+        color = func_00453C68(0x80000000, 0x80102040, fade);
+        set_colors(color);
+        func_00453718(D_00222B14.texcoords, entry(D_003AC8C0, 4), 0x20);
+        for (j = 0; j < 6; j++) {
+            put_at(&point, &D_002217A8[j], bone);
+            draw_sprite(&point, 0.4f, 0.3f, 0.1f);
+        }
+    }
+}

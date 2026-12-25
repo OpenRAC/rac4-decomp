@@ -1,0 +1,35 @@
+#include "common.h"
+#include "asm_func.h"
+
+/* The vector $4 thrown back by the plane with the normal $5 (of any length): $4 as it is when it already leads away.
+ * Hand-written: its vector registers start at $vf15, where compiled code starts at $vf1, it takes the sign of the product
+ * in $at, which no compiled function uses across instructions, and pairs its branch and its return with nops. */
+ASM_FUNC(func_004FE0E0,
+    "    qmtc2.ni $4, $vf15\n"
+    "    qmtc2.ni $5, $vf16\n"
+    "    vsub.xyz $vf15, $vf0, $vf15\n"
+    "    vaddw.xyz $vf17, $vf0, $vf0w\n"
+    "    vmul.xyz $vf18, $vf16, $vf16\n"
+    "    vadday.x ACC, $vf18, $vf18y\n"
+    "    vmaddz.x $vf18, $vf17, $vf18z\n"
+    "    vrsqrt Q, $vf0w, $vf18x\n"
+    "    vwaitq\n"
+    "    vmulq.xyz $vf16, $vf16, Q\n"
+    "    vmul.xyz $vf18, $vf15, $vf16\n"
+    "    vadday.x ACC, $vf18, $vf18y\n"
+    "    vmaddz.x $vf18, $vf17, $vf18z\n"
+    "    qmfc2.ni $1, $vf18\n"
+    "    dsll32 $1, $1, 0\n"
+    "    vmulx.xyz $vf16, $vf16, $vf18x\n"
+    "    bltz $1, 1f\n"
+    "    nop\n"
+    "    vsub.xyz $vf16, $vf16, $vf15\n"
+    "    vadd.xyz $vf16, $vf16, $vf16\n"
+    "    vadd.xyz $vf15, $vf15, $vf16\n"
+    "    qmfc2.ni $2, $vf15\n"
+    "    jr $31\n"
+    "    nop\n"
+    "1:\n"
+    "    jr $31\n"
+    "    por $2, $0, $4\n"
+);

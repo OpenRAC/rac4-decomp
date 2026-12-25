@@ -1,9 +1,9 @@
 {
-  "address_aliases": 448,
+  "address_aliases": 447,
   "hardcoded_addresses": 16,
   "private_paths": 1,
   "shared_us_places": 0,
   "unlisted_pal_places": 1,
   "unlisted_us_places": 1,
-  "volatile": 57
+  "volatile": 54
 }

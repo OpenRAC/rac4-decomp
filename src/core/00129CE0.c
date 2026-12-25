@@ -5,7 +5,8 @@
  * time.
  * Hand-written: it works in $8 to $11 and $25 though $2 and $3 are free, its loops are unrolled by hand round
  * cache instructions, and neither starts on an 8-byte boundary, where the compiler puts them. rac3's func_00121F38
- * is the same routine and is assembly there. */
+ * is the same routine and is assembly there. Behind the return stands a second jr without a delay slot of its own: the
+ * object file ends there, as only a hand-written one can. */
 ASM_FUNC(func_00129CE0,
     "    lui $25, 0xFFFF\n"
     "    ori $25, $25, 0xFFC0\n"
@@ -54,4 +55,5 @@ ASM_FUNC(func_00129CE0,
     ".L00129CE0_done:\n"
     "    jr $31\n"
     "    nop\n"
+    "    jr $31\n"
 );

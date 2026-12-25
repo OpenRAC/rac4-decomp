@@ -131,6 +131,14 @@ class FramedCopiesTests(unittest.TestCase):
             self.assertEqual(len(entries), 2)
 
 
+class WholeFindsTests(unittest.TestCase):
+    def test_a_find_inside_a_longer_one_makes_no_boundary(self):
+        self.assertEqual(catalogue.whole_finds({(0, 64), (12, 64), (64, 80)}), {0, 64, 80})
+
+    def test_the_longer_of_two_at_one_start_counts(self):
+        self.assertEqual(catalogue.whole_finds({(8, 16), (8, 40)}), {8, 40})
+
+
 class CopiesTests(unittest.TestCase):
     def test_without_a_catalogue_the_copies_pair_by_address(self):
         self.assertEqual(catalogue.copies_of([(0, 8), (0, 16), (1, 40), (1, 24)], []),

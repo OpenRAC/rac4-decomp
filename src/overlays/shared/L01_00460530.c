@@ -218,7 +218,7 @@ extern void func_L01_0059A898(Moby *, f32, f32, f32);
 extern s32 func_004534D0(void *);
 extern f32 func_00473FE8(vu0_q, f32, f32, s32, s32);
 extern f32 func_004757A0(f32 *, f32, f32);
-extern void func_L00_005E8F44(Moby *);
+extern void func_L01_00460400(Moby *);
 extern void func_0051FCA8(Hero *, s32, s32);
 extern u8 *func_00453EB0(s16);
 extern void func_004E1AE8(s32);
@@ -881,7 +881,7 @@ void func_L01_00460530(Moby *wrench)
             drift_of(&step, &hero->f190);
             reached = 0;
             add_to(&wrench->f10, &step);
-            func_L00_005E8F44(wrench);
+            func_L01_00460400(wrench);
             diff_of(&v, &hero->f22D0, &wrench->f10);
             pv->f64 += 0.00025f;
             pv->f60 += pv->f64;

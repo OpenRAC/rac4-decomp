@@ -49,6 +49,26 @@ class RestoreTests(unittest.TestCase):
         self.assertEqual(cut(words), [(0, 24, "function"), (6, 8, "function")])
 
 
+class LoneWordTests(unittest.TestCase):
+    STORE = 0xACC30000              # sw $v1, 0($a2)
+
+    def test_lone_words_before_a_function_that_a_pointer_names(self):
+        self.assertEqual(cut([LI_V0, NOP, JR_RA, NOP, self.STORE, NOP, self.STORE, inv.FILL, JR_RA, LI_V0], data=[BASE + 32]),
+                         [(0, 16, "function"), (4, 12, "remnant"), (8, 8, "function")])
+
+    def test_without_a_pointer_they_stay(self):
+        self.assertEqual(cut([LI_V0, NOP, JR_RA, NOP, self.STORE, NOP, JR_RA, LI_V0]), [(0, 16, "function"), (4, 16, "function")])
+
+    def test_a_function_that_is_used_itself_stays_whole(self):
+        self.assertEqual(cut([LI_V0, NOP, JR_RA, NOP, self.STORE, NOP, JR_RA, LI_V0], data=[BASE + 16, BASE + 24]),
+                         [(0, 16, "function"), (4, 16, "function")])
+
+    def test_an_instruction_that_looks_like_an_address_reaches_nothing(self):
+        address = BASE + 24         # as an instruction: no jump, no branch
+        self.assertEqual(cut([address, JR_RA, NOP, NOP, self.STORE, NOP, self.STORE, NOP]),
+                         [(0, 12, "function"), (4, 12, "remnant")])
+
+
 class UnreachedTests(unittest.TestCase):
     def test_a_frame_opener_behind_a_loop_starts_a_function(self):
         loop = [OPEN, BEQZ_A0 | 2, NOP, JR_RA, CLOSE, 0x1000FFFB, LI_V0]

@@ -292,19 +292,31 @@ def callback_copies(sec, data, entries, extra, proven):
     return result
 
 
+def whole_finds(spans):
+    """The starts and ends of SPANS, {(start, end)} of the found functions, without those that lie inside a
+    longer one: with its immediates masked, a short function's code can look like the end of another."""
+    out, last = set(), 0
+    for a, b in sorted(spans, key=lambda s: (s[0], -s[1])):
+        if b > last:
+            out |= {a, b}
+            last = b
+    return out
+
+
 def level_places(number, fb_masked, resident=(), framed=()):
     """[(address, bytes, remnant)] of one level's functions."""
     sec = inv.program_sections(levels.dirname(number), levels.elf_path(number), [".text"])[0]
     base, w = sec.base, sec.w
     # frontbin's functions found in the level: their starts and ends become boundaries
     m = struct.pack("<%dI" % len(w), *map(mask, w))
-    extra = set()
+    spans = set()
     for size, fm in fb_masked:
         i = m.find(fm)
         while i >= 0 and i % 4:
             i = m.find(fm, i + 1)
         if i >= 0:
-            extra |= {base + i, base + i + size}
+            spans.add((base + i, base + i + size))
+    extra = whole_finds(spans)
     proven = inv.proven_extents("level_%02d" % number).get(".text", {})
     entries = sec.entries(extra, proven=proven)
     data = struct.pack("<%dI" % len(w), *w)
