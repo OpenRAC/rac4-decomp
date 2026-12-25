@@ -1,0 +1,9 @@
+#include "common.h"
+#include "names/core.h"
+
+extern void func_00158C60(s32, s32, void *, s32, s32);
+
+/* Queues sound command 0x06 with one word, passing on the completion callback and its argument. */
+void snd_queue_command_06(s32 value, s32 callback, s32 callback_arg) {
+    func_00158C60(6, 4, &value, callback, callback_arg);
+}

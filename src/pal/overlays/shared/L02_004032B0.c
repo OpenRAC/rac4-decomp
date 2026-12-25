@@ -1,6 +1,7 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/resident_data.h"
 
 /* What the falling object keeps: its size, its speed and the frames until it starts. */
 typedef struct {
@@ -39,13 +40,13 @@ typedef struct {
     f32 f24;
 } Kind;
 
-extern s32 *D_0021DE2C;
+extern s32 *hero_count_ptr;
 /* A count of frames. */
 typedef struct {
     s32 n;
 } Count;
 
-extern Count D_0021DE98;
+extern Count current_level;
 extern vu0_q D_00229CE0[4];
 extern Player D_00230380[];
 extern Kind D_L02_0039D600[];
@@ -162,7 +163,7 @@ Moby *func_L02_004032B0(s32 kind, s32 at_once, f32 height, f32 size, f32 scale) 
     near = func_00472EB8(0.0f, 1.0f);
     far = 1.2f - near * near;
     near = 1.0f - near * near;
-    moby->position = D_00230380[func_00472E40(*D_0021DE2C)].position;
+    moby->position = D_00230380[func_00472E40(*hero_count_ptr)].position;
     heading = func_00454208(vec_x(D_00229CE0[0]), vec_y(D_00229CE0[0]));
     t = vu0_lane_z(D_00229CE0[0]);
     if (t > 0.8f) {
@@ -197,7 +198,7 @@ Moby *func_L02_004032B0(s32 kind, s32 at_once, f32 height, f32 size, f32 scale) 
         wait = (s32)(rest * 0.05f);
         vars->fE = wait;
         vars->fE = to_wait(wait);
-        if ((D_0021DE98.n - 1) % 20 == 11 && (at_once || func_00472EB8(0.0f, 1.0f) < 0.05f)) {
+        if ((current_level.n - 1) % 20 == 11 && (at_once || func_00472EB8(0.0f, 1.0f) < 0.05f)) {
             vars->fE = vars->fE > 25 ? 25 : vars->fE;
         }
     } else {

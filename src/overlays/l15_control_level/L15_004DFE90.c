@@ -1,5 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf15 */
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 typedef struct {
     vu0_q pos;
@@ -20,9 +22,9 @@ typedef struct {
 
 extern Spark D_0039AE50[];
 extern s32 func_L15_004D72D8(s32);
-extern void func_L15_004D72A0(s32);
+extern void spark_pool_free(s32);
 extern void func_L01_0055CC10(Spark *, s32, s32, f32, f32, f32);
-extern s32 func_004534D0(s32 *);
+extern s32 timer_tick(s32 *);
 
 /* Fades and draws one spark that is in the air, lifts it, and frees it when its time is over. */
 static __inline__ void step(Spark *p, s32 i) {
@@ -40,8 +42,8 @@ static __inline__ void step(Spark *p, s32 i) {
         z = vu0_lane_by(p->pos, 2) + p->f10;
         p->f10 += p->f14;
         p->pos = vu0_set_z(p->pos, vu0_float_x(z));
-        if (func_004534D0(&p->f24) != 0) {
-            func_L15_004D72A0(i);
+        if (timer_tick(&p->f24) != 0) {
+            spark_pool_free(i);
         }
     }
 }

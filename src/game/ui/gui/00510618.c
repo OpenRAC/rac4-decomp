@@ -1,0 +1,22 @@
+#include "common.h"
+#include "names/game_data.h"
+
+extern s32 func_005015B0(s32 arg0, s32 arg1);
+extern s32 gui_element_type;
+s32 gui_sprite_type = 0;
+
+/* Returns 1 when type_id is the sprite widget's type, the base widget type or one the root check
+   accepts. */
+s32 func_00510618(s32 widget, s32 type_id) {
+    s32 result;
+
+    if (type_id != gui_sprite_type) {
+        if (gui_element_type == type_id) {
+            result = 1;
+        } else {
+            result = func_005015B0(widget, type_id);
+        }
+        return result & 0xFF;
+    }
+    return 1;
+}

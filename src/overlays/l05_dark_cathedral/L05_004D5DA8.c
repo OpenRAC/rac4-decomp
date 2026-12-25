@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad00[0x24];
@@ -39,13 +40,13 @@ typedef struct Moby {
     f32 angle[4];
 } Moby;
 
-extern Moby *func_0046B930(s32, s32);
-extern f32 func_00472690(void);
-extern f32 func_004539F0(f32, f32);
-extern void func_00453718(void *, const void *, s32);
-extern void func_00473A88(void *, s32, s32);
+extern Moby *moby_spawn(s32, s32);
+extern f32 rand_angle(void);
+extern f32 math_atan2(f32, f32);
+extern void copy_aligned(void *, const void *, s32);
+extern void moby_set_state(void *, s32, s32);
 extern void func_00476C38(void *);
-extern void func_004706F0(Moby *);
+extern void moby_update_bounds(Moby *);
 
 s32 D_00222158 = 0x50;
 typedef struct {
@@ -54,6 +55,7 @@ typedef struct {
 FloatSetting D_0022216C = {2.0f};
 u32 D_00222190[2] = {0x70606060, 0x506070};
 
+/* Returns the length of a vector as a quadword. */
 static __inline__ vu0_q length_xyz(vu0_q v) {
     vu0_q saved[2];
     vu0_q product = vu0_square(v);
@@ -62,6 +64,7 @@ static __inline__ vu0_q length_xyz(vu0_q v) {
     return saved[1];
 }
 
+/* Returns the horizontal length of a vector. */
 static __inline__ f32 length_xy(vu0_q v) {
     vu0_q saved[2];
     vu0_q root = vu0_sqrt_slot_x(vu0_sum_xy(vu0_mul(v, v)), &saved[0]);
@@ -70,6 +73,7 @@ static __inline__ f32 length_xy(vu0_q v) {
     return vu0_read_x(root);
 }
 
+/* Builds the moby's three axes from three Euler angles. */
 static __inline__ void euler_basis(Moby *part, const f32 *angle) {
     f32 sc[2];
     s32 vf15;
@@ -95,8 +99,8 @@ static __inline__ void euler_basis(Moby *part, const f32 *angle) {
 
 /* Spawns an orb that flies along a direction, turned to face it; a negative damage marks one aimed at the hero. */
 Moby *func_L05_004D5DA8(void *owner, vu0_q *position, vu0_q *velocity, f32 damage, s32 aimed) {
-    Moby *moby = func_0046B930(0x1D37, 0x50);
-    Orb *orb;
+    Moby *moby = moby_spawn(0x1D37, 0x50);
+    Orb *shell;
 
     if (moby != 0) {
         moby->update_dist = 0xFF;
@@ -104,25 +108,25 @@ Moby *func_L05_004D5DA8(void *owner, vu0_q *position, vu0_q *velocity, f32 damag
         moby->f31 = 1;
         moby->owner = owner;
         moby->state = 0;
-        orb = moby->vars;
+        shell = moby->vars;
         func_00476C38(moby);
         moby->position = *position;
-        orb->velocity = *velocity;
-        vu0_store_x(&orb->speed, length_xyz(*velocity));
-        orb->damage = damage;
+        shell->velocity = *velocity;
+        vu0_store_x(&shell->speed, length_xyz(*velocity));
+        shell->damage = damage;
         if (aimed) {
-            orb->damage = -damage;
+            shell->damage = -damage;
         }
-        func_00473A88(moby, 1, -1);
-        orb->timer = D_00222158;
+        moby_set_state(moby, 1, -1);
+        shell->timer = D_00222158;
         moby->flags |= 0x100;
-        moby->angle[0] = func_00472690();
-        moby->angle[2] = func_004539F0(vec_x(*velocity), vec_y(*velocity));
-        moby->angle[1] = -func_004539F0(length_xy(*velocity), vu0_lane_z(*velocity));
+        moby->angle[0] = rand_angle();
+        moby->angle[2] = math_atan2(vec_x(*velocity), vec_y(*velocity));
+        moby->angle[1] = -math_atan2(length_xy(*velocity), vu0_lane_z(*velocity));
         euler_basis(moby, moby->angle);
         moby->scale = moby->f24->scale * D_0022216C.value;
-        func_00453718(orb->trail, D_00222190, 0x10);
-        func_004706F0(moby);
+        copy_aligned(shell->trail, D_00222190, 0x10);
+        moby_update_bounds(moby);
     }
     return moby;
 }

@@ -1,5 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf8 */
 #include "common.h"
+#include "names/core.h"
+#include "names/game.h"
+#include "names/game_data.h"
+#include "names/resident_data.h"
 
 typedef struct {
     s32 first;
@@ -40,37 +44,37 @@ extern s32 D_00221E0C;
 extern s32 D_00221E10;
 extern s32 D_00221E28;
 extern s32 D_0021DAD8;
-extern s32 D_0021EDC4;
+extern s32 pending_game_state;
 extern u8 D_0021DD84;
 extern s32 D_0023AB00[];
 extern MovieQueue D_0023A800;
-extern s32 D_00171948[];
+extern s32 memcard_state[];
 extern u8 D_00171D38[];
 extern DiscTable D_001C2040;
-extern DisplayState D_00237000;
+extern DisplayState level_load_state;
 extern CacheEntry D_00237D40[];
 
-extern void func_00453608(void *, s32, s32);
-extern void func_0045C960(MovieQueue *);
+extern void fill_words(void *, s32, s32);
+extern void popup_queue_flush(MovieQueue *);
 extern s32 func_0047F768(s32, s32);
 extern void func_004E7830(s32);
 extern void func_004577B0(void);
 extern void func_004E7708(void);
 extern void func_00126E20(s32);
 extern void func_004E4C50(s32);
-extern void func_00466310(void);
+extern void memcard_update(void);
 extern s32 func_00159488(s32);
 extern s32 func_001593C8(s32, s32, s32, void *);
 extern void func_004E4CD8(s32, s32, s32, s32, s32, s32);
 extern s32 func_004E4D38(s32, s32);
 extern s32 func_004EEEB0(s32, s32, s32 (*)(s32, s32), s32, s32);
 extern s32 func_004E2AF8(s32);
-extern s32 func_0045C7B0(MovieQueue *, s32 *, s32 *);
-extern void func_00139940(void (*)(void));
+extern s32 popup_queue_pop(MovieQueue *, s32 *, s32 *);
+extern void sceGsSyncVCallback(void (*)(void));
 extern void func_001599A8(void);
 extern void func_00131A08(s32, s32);
 extern void func_004E49D0(void);
-extern void func_0046F738(void);
+extern void joint_pool_update_poses(void);
 extern void func_004E7638(void);
 extern s32 func_0047F568(s32, s32, s32, s32, s32);
 extern void func_00499D30(void);
@@ -93,9 +97,9 @@ void func_004E5070(s32 playBuffer, s32 playSize, s32 streamBuffer, s32 streamSiz
     s32 index;
     u8 *options;
 
-    func_00453608(D_00171FC8, 0x400, 0x18);
+    fill_words(D_00171FC8, 0x400, 0x18);
     if (D_00221E04 == 0) {
-        func_0045C960(&D_0023A800);
+        popup_queue_flush(&D_0023A800);
         func_0047F768(0, 0);
         return;
     }
@@ -124,8 +128,8 @@ void func_004E5070(s32 playBuffer, s32 playSize, s32 streamBuffer, s32 streamSiz
     func_004E7830(1);
     func_00126E20(0);
     func_004E4C50(1);
-    while (D_00171948[0x1C4 / 4] >= 3 || D_00171948[0x1CC / 4] >= 0) {
-        func_00466310();
+    while (memcard_state[0x1C4 / 4] >= 3 || memcard_state[0x1CC / 4] >= 0) {
+        memcard_update();
     }
     nextFlag = -1;
     nextMovie = 0;
@@ -138,11 +142,11 @@ void func_004E5070(s32 playBuffer, s32 playSize, s32 streamBuffer, s32 streamSiz
             func_00159488(0);
             func_001593C8(D_00221E08->first + D_001C2040.base, 16, subtitles, readMode);
             func_00159488(0);
-            D_00237000.fB8 = subtitles;
+            level_load_state.fB8 = subtitles;
         } else {
-            D_00237000.fB8 = 0;
+            level_load_state.fB8 = 0;
         }
-        D_00237000.f74 = 0;
+        level_load_state.f74 = 0;
         func_004E4CD8(buffer, size, stream, streamLength, work, workLength);
         result = func_004EEEB0(D_00221E00, D_00221E04, func_004E4D38, D_00221E0C, D_00221E10);
         {
@@ -155,7 +159,7 @@ void func_004E5070(s32 playBuffer, s32 playSize, s32 streamBuffer, s32 streamSiz
             }
             if (result != 0 && !(D_0021DAD8 & 0x40)) {
                 queue->f64 = 1;
-                func_0045C960(queue);
+                popup_queue_flush(queue);
             }
         }
         if (D_0023A800.f0 != 0) {
@@ -191,7 +195,7 @@ void func_004E5070(s32 playBuffer, s32 playSize, s32 streamBuffer, s32 streamSiz
         } else if (D_0023A800.count == 0) {
             quit = 1;
         } else {
-            func_0045C7B0(&D_0023A800, &nextMovie, &nextFlag);
+            popup_queue_pop(&D_0023A800, &nextMovie, &nextFlag);
             if (nextFlag == 0) {
                 D_00221E10 = nextMovie == 0x18;
                 index = func_004E2AF8(nextMovie);
@@ -204,17 +208,17 @@ void func_004E5070(s32 playBuffer, s32 playSize, s32 streamBuffer, s32 streamSiz
         }
     } while (!quit);
     func_00159488(0);
-    func_00139940(func_001599A8);
+    sceGsSyncVCallback(func_001599A8);
     func_00131A08(0, 0);
     func_004E49D0();
     D_00237D40[1].key = 0;
-    func_0046F738();
+    joint_pool_update_poses();
     func_004E7638();
     if (result == 0 && nextFlag == 1) {
         func_0047F568(2, 2, nextMovie, 0, 0);
     } else {
         func_0047F768(0, 0);
-        if (D_0021EDC4 == 3) {
+        if (pending_game_state == 3) {
             func_00499D30();
         }
     }

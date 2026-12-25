@@ -1,6 +1,7 @@
 #include "common.h"
+#include "names/level_08.h"
 
-extern u8 *D_00222694;
+extern u8 *moby_list;
 extern void func_L00_005DD4A0(void *);
 
 // Clears the back-links of a linked object's children, recurses into the first, then releases it.
@@ -15,14 +16,14 @@ void func_L08_0049FCB0(void *arg0) {
     do {
         idx = *p;
         if (idx != none) {
-            **(s32 **)(D_00222694 + (idx << 8) + 0xAC) = none;
+            **(s32 **)(moby_list + (idx << 8) + 0xAC) = none;
         }
         i--;
         p++;
     } while (i >= 0);
     next = links[0];
     if (next != -1) {
-        func_L08_0049FCB0(D_00222694 + (next << 8));
+        func_L08_0049FCB0(moby_list + (next << 8));
     }
     func_L00_005DD4A0(arg0);
 }

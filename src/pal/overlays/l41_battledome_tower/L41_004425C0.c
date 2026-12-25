@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Player {
     u8 pad0[0x25CC];
@@ -45,17 +47,17 @@ typedef struct Slots {
     u8 group[10];
 } Slots;
 
-extern s32 D_0021DE40;
+extern s32 game_frame_count;
 extern s32 D_0021E714;
 extern Player *D_00344C38[];
 extern Slots D_0036D600;
 
-extern f32 func_00454158(f32);
+extern f32 math_sin(f32);
 extern f32 func_00454328(f32, f32);
 extern f32 func_00475FB0(f32, f32, f32);
 extern f32 func_004767E0(f32 *, f32, f32 *, f32, f32, f32, s32);
-extern f32 func_00477FA8(f32);
-extern void func_004E2A48(s32);
+extern f32 angle_wrap(f32);
+extern void sound_stop_handle(s32);
 extern s32 func_004E2F98(s32, s32, Moby *, s32);
 extern f32 func_L00_005667C8(f32);
 extern void func_L00_006ACEE0(Moby *, s32);
@@ -75,7 +77,7 @@ static __inline__ f32 clamped(f32 x) {
 static __inline__ void change_sound(Moby *moby, Vars *vars, s32 kind) {
     if (!func_L01_0062B6C0(kind, moby)) {
         if (vars->sound != -1) {
-            func_004E2A48(vars->sound);
+            sound_stop_handle(vars->sound);
         }
         vars->sound = func_004E2F98(kind, 4, moby, 0x253A);
     }
@@ -84,7 +86,7 @@ static __inline__ void change_sound(Moby *moby, Vars *vars, s32 kind) {
 /* Stops the sound of the platform. */
 static __inline__ void stop_sound(Vars *vars) {
     if (vars->sound != -1) {
-        func_004E2A48(vars->sound);
+        sound_stop_handle(vars->sound);
     }
     vars->sound = -1;
 }
@@ -188,6 +190,6 @@ void func_L41_004425C0(Moby *moby) {
         moby->pos = vu0_set_z(moby->pos, vu0_load_x(vars->height));
     }
     sway = func_L00_005667C8(part) * 0.9f + 0.1f;
-    height = func_00454158(func_00477FA8(D_0021DE40 / period));
+    height = math_sin(angle_wrap(game_frame_count / period));
     moby->pos = vu0_set_z(moby->pos, vu0_float_x(vec_z(moby->pos) + height * sway * 0.1f));
 }

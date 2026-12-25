@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf2 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
 
 typedef struct Moby Moby;
 
@@ -33,13 +35,13 @@ struct Moby {
     Moby *target;
 };
 
-extern s32 D_00222B28;
+extern s32 draw_camera;
 extern s32 func_L01_004302D0(Moby *);
 extern void func_L01_00430050(Moby *, Vars *);
 extern void func_L01_00430D08(Moby *, Vars *);
 extern s32 func_00452D98(void *, vu0_q *, f32, f32);
-extern void func_00473A88(Moby *, s32, s32);
-extern void func_0046BDD0(Moby *);
+extern void moby_set_state(Moby *, s32, s32);
+extern void moby_delete(Moby *);
 
 /* a divided by b; a call of its own, so that -ffast-math does not fold a constant b into the next factor. */
 static __inline__ f32 ratio(f32 a, f32 b) {
@@ -64,17 +66,17 @@ void func_L01_0042F2F0(Moby *moby) {
     f32 radius;
 
     if (func_L01_004302D0(moby)) {
-        func_0046BDD0(moby);
+        moby_delete(moby);
         return;
     }
     vars = moby->vars;
     moby->pos = moby->target->pos;
     radius = (vars->f1C > vars->f18 ? vars->f1C : vars->f18) * 0.5f;
     raise_point(&point, moby->target->pos, vars->f1C * 0.5f);
-    visible = func_00452D98(&D_00222B28, &point, moby->target->f32_, radius) != -1;
+    visible = func_00452D98(&draw_camera, &point, moby->target->f32_, radius) != -1;
     target = moby->target;
     if (target == 0 || target->state == 0xFE || target->state == 0xFD || (target->flags & 2)) {
-        func_0046BDD0(moby);
+        moby_delete(moby);
         return;
     }
     for (j = 0; j < vars->count; j++) {
@@ -92,7 +94,7 @@ void func_L01_0042F2F0(Moby *moby) {
         vars->progress += 0.05000000447f;
         if (vars->progress >= 1.0f) {
             vars->progress = 0.0f;
-            func_00473A88(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         } else if (visible) {
             func_L01_00430050(moby, vars);
             return;
@@ -117,7 +119,7 @@ void func_L01_0042F2F0(Moby *moby) {
 
             }
             vars->progress = 0.0f;
-            func_00473A88(moby, 3, -1);
+            moby_set_state(moby, 3, -1);
             goto state3;
         }
         progress = vars->progress;
@@ -148,7 +150,7 @@ void func_L01_0042F2F0(Moby *moby) {
     state3:
         vars->progress += 0.05000000447f;
         if (vars->progress >= 1.0f) {
-            func_0046BDD0(moby);
+            moby_delete(moby);
             return;
         }
         if (visible) {

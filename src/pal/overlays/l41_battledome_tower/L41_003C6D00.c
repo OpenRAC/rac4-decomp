@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -69,19 +70,19 @@ vu0_q *D_00220DB0 = &D_00220DA0;
 vu0_q *D_00220DD0__pal = &D_00220DC0;
 vu0_q *D_00220DF0 = &D_00220DE0__pal;
 
-extern void func_00511F00(Moby *, Hero **);
+extern void hero_find_moby_owner(Moby *, Hero **);
 extern s32 func_00523BD8(Hero *, s32, s32, AnimEvent *);
 extern Moby *func_0041ACB8(u32, u32);
 extern s32 func_00453D80(u8 *);
 extern void func_005176C8(Hero *, s32);
 extern s32 func_00547E88(u32);
-extern s32 func_00520E68(Hero *, s32, s32);
+extern s32 hero_play_sound(Hero *, s32, s32);
 extern void func_004EA3C8(Hero *, void *, Vars *, f32, f32, s32, f32, f32, s32);
 extern s32 func_L41_005F7338(Hero *, s32, s32);
 extern void func_0041A4F0(vu0_q *, Moby *, vu0_q *);
 extern void func_004783C0(Moby *, short *, short);
 extern void func_0046C6B0(Moby *);
-extern s32 func_00453D20(s16 *);
+extern s32 timer_tick_short(s16 *);
 extern s32 func_L00_006D1E70(Hero *);
 extern Moby *func_0041A7F8(Moby *, Hero *, vu0_q *, vu0_q *, s32, u32);
 
@@ -107,7 +108,7 @@ void func_L41_003C6D00(Moby *moby) {
     }
     vars = (Vars *)moby->fAC;
     if (moby->f20 == 0) {
-        func_00511F00(moby, &vars->f2C);
+        hero_find_moby_owner(moby, &vars->f2C);
     }
     hero = vars->f2C;
     if (hero == 0) {
@@ -159,7 +160,7 @@ void func_L41_003C6D00(Moby *moby) {
     if (vars->f26 == 0) {
         if ((H32(0x25CC) != 0x22 && H8(0x265A) != 0 && H32(0x38C) == 0xe) || (H32(0x25CC) == 0x22 && H32(0x370) == 0xd) ||
             (moby->f20 == 3 && H8(0x265A) == 0 && H32(0x25CC) != 0x22)) {
-            func_00520E68(hero, 0x10, 0);
+            hero_play_sound(hero, 0x10, 0);
             moby->f20 = 4;
         }
     }
@@ -229,7 +230,7 @@ void func_L41_003C6D00(Moby *moby) {
         }
         break;
     }
-    func_00453D20(&vars->f24);
+    timer_tick_short(&vars->f24);
     if (vars->f20 != 0) {
         vars->f20->f10 = vars->f10;
     } else if (vars->f24 == 0) {

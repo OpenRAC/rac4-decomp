@@ -1,5 +1,6 @@
 #include "dreadzone_station_target.h"
 #include "vu0.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     DreadzoneTargetVars base;
@@ -20,7 +21,7 @@ typedef struct {
     f32 yaw;
 } SpinningTarget;
 
-extern s32 D_0021DE40;
+extern s32 game_frame_count;
 extern f32 func_L01_004E6DB8(DreadzoneTarget *object);
 extern u32 func_00454480(u32 from, u32 to, f32 blend);
 extern f32 func_00454328(f32 angle, f32 step);
@@ -53,7 +54,7 @@ void func_L01_004E6BF0(void *arg)
         to = 0x1F00004F;
     }
 
-    blend = fabs_asm(1.0f - (f32)(D_0021DE40 % 50) / 25.0f);
+    blend = fabs_asm(1.0f - (f32)(game_frame_count % 50) / 25.0f);
     color = func_00454480(from, to, blend);
     currentMode = object->mode;
     object->color = color;

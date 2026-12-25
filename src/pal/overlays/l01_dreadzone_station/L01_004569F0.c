@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/pal/game.h"
 
 typedef struct {
     u8 pad00[0xA0];
@@ -35,7 +36,7 @@ typedef struct {
 } Moby;
 
 extern f32 func_00454208(f32, f32);
-extern f32 func_00454410(f32, f32);
+extern f32 angle_distance(f32, f32);
 extern f32 func_004767E0__pal(f32 *pos, f32 target, f32 *vel, f32 step, f32 accel, f32 maxSpeed, s32 mode);
 extern Player *func_L00_00508A18(void);
 
@@ -121,7 +122,7 @@ s32 func_L01_004569F0(Moby *moby, s32 up) {
     }
     if (!up) {
         vars->angle = vars->player->yaw;
-        if (func_00454410(yaw_to_target(vars), vars->angle) < 0.01f) {
+        if (angle_distance(yaw_to_target(vars), vars->angle) < 0.01f) {
             return 1;
         }
         func_004767E0__pal(&vars->angle, yaw_to_target(vars), &vars->speed, 0.0050265486f, 0.0050265486f, 0.18849558f, 0);
@@ -135,11 +136,11 @@ s32 func_L01_004569F0(Moby *moby, s32 up) {
             m[3] = vu0_vf0;
             vars->player->aim = m[0];
             vars->player->yaw = vars->angle;
-            return func_00454410(yaw_to_target(vars), vars->angle) < 0.01f;
+            return angle_distance(yaw_to_target(vars), vars->angle) < 0.01f;
         }
     } else {
         vars->angle = vars->player->pitch;
-        if (func_00454410(pitch_to_target(vars), vars->angle) < 0.01f) {
+        if (angle_distance(pitch_to_target(vars), vars->angle) < 0.01f) {
             return 1;
         }
         func_004767E0__pal(&vars->angle, pitch_to_target(vars), &vars->speed, 0.0050265486f, 0.0050265486f, 0.18849558f, 0);
@@ -153,7 +154,7 @@ s32 func_L01_004569F0(Moby *moby, s32 up) {
             m[3] = vu0_vf0;
             vars->player->aim = m[0];
             vars->player->pitch = vars->angle;
-            return func_00454410(pitch_to_target(vars), vars->angle) < 0.01f;
+            return angle_distance(pitch_to_target(vars), vars->angle) < 0.01f;
         }
     }
 }

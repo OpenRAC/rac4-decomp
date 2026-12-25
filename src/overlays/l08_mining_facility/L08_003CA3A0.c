@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     s16 f0;
@@ -15,9 +16,9 @@ typedef struct {
     Vars *fAC;
 } Object;
 
-extern s32 func_004534D0(s32 *);
-extern s32 func_00472590(s32, s32);
-extern f32 func_004725D8(f32, f32);
+extern s32 timer_tick(s32 *);
+extern s32 rand_int(s32, s32);
+extern f32 rand_range(f32, f32);
 extern s32 func_0047BDC0(vu0_q, f32, f32 *);
 extern u8 *func_00494FC8(vu0_q *, vu0_q *, s32, s32, u32, u32, f32, f32, f32, s32);
 
@@ -38,21 +39,21 @@ void func_L08_003CA3A0(Object *self) {
     }
     vars = self->fAC;
     ways[2] = vu0_pack(vu0_pair_const(0, 0), vu0_pair_const(0x3D4CCCCD, 0));
-    if (func_004534D0(&vars->f4) == 0) {
+    if (timer_tick(&vars->f4) == 0) {
         return;
     }
     kind = 6;
-    if (vars->f2 != 0 && func_00472590(0, 10) == 0) {
+    if (vars->f2 != 0 && rand_int(0, 10) == 0) {
         kind = 5;
     }
-    if (func_00472590(0, 40) == 0) {
+    if (rand_int(0, 40) == 0) {
         u8 *spark;
 
         for (i = 0; i < 10; i++) {
-            vu0_q factor = vu0_float_x(func_00472590(1, 5));
+            vu0_q factor = vu0_float_x(rand_int(1, 5));
 
             ways[1] = vu0_scale_xyz(ways[2], factor);
-            spark = func_00494FC8(&self->f10, &ways[1], func_004725D8(40.0f, 100.0f), 3, 0x60204080, 0x00204080, 1000000.0f,
+            spark = func_00494FC8(&self->f10, &ways[1], rand_range(40.0f, 100.0f), 3, 0x60204080, 0x00204080, 1000000.0f,
                                  1000000.0f, -10.0f, 7);
             if (spark != NULL) {
                 spark[3] = 0x48;
@@ -60,7 +61,7 @@ void func_L08_003CA3A0(Object *self) {
             }
         }
     }
-    puff = func_00494FC8(&self->f10, &ways[2], func_004725D8(80.0f, 200.0f), 3, 0x50102020, 0x00303030, 500000.0f, 3000000.0f,
+    puff = func_00494FC8(&self->f10, &ways[2], rand_range(80.0f, 200.0f), 3, 0x50102020, 0x00303030, 500000.0f, 3000000.0f,
                          -10.0f, kind);
     if (puff != NULL) {
         puff[3] = 0x44;

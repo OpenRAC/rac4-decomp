@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf5 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 typedef struct {
     vu0_q start;
@@ -43,21 +45,24 @@ extern TextureTable D_00295318;
 
 extern s32 func_0046C590(void *, s32);
 extern void func_00472798(vu0_q *, f32, f32);
-extern f32 func_00472630(f32, f32);
-extern f32 func_004725D8(f32, f32);
-extern s32 func_00472590(s32, s32);
-extern u8 *func_L00_00617B48(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern f32 rand_range_signed(f32, f32);
+extern f32 rand_range(f32, f32);
+extern s32 rand_int(s32, s32);
+extern u8 *particle_type_61_spawn(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern vu0_q func_00477B90(f32);
 
+/* Returns v with its w set to 1. */
 static __inline__ vu0_q with_w_one(vu0_q v) {
     __asm__("vmove.w %0, $vf0" : "+j"(v));
     return v;
 }
 
+/* Stores v at out. */
 static __inline__ void copy(vu0_q *out, vu0_q v) {
     *out = v;
 }
 
+/* Returns whether the two points are closer than range. */
 static __inline__ s32 within(vu0_q a, vu0_q b, f32 range) {
     vu0_q saved[1];
     s32 near;
@@ -115,11 +120,11 @@ s32 func_L07_004B77D8(Moby *moby) {
 
                             for (k = 0; k < count; k++, shape++) {
                                 vu0_q start = shape->start;
-                                vu0_q raw = shape->end;
-                                vu0_q end = raw;
+                                vu0_q shape_end = shape->end;
+                                vu0_q end = shape_end;
                                 f32 radius = vec_w(start);
 
-                                if (vec_w(raw) == 0.0f) {
+                                if (vec_w(shape_end) == 0.0f) {
                                     vu0_q offset;
                                     vu0_q pos;
                                     vu0_q drift;
@@ -129,14 +134,14 @@ s32 func_L07_004B77D8(Moby *moby) {
                                     pos = with_w_one(pos);
                                     func_00472798(&offset, 0.0f, radius);
                                     pos = vu0_add_xyz(pos, offset);
-                                    n = func_00472630(2.0f, 5.0f);
-                                    size = func_004725D8(0.8f, 1.3f) * radius;
+                                    n = rand_range_signed(2.0f, 5.0f);
+                                    size = rand_range(0.8f, 1.3f) * radius;
                                     drift = player->f2EF4->f250;
                                     drift = resize_limited(&drift, 0.3f, 1.0f);
-                                    func_L00_00617B48(&pos, &drift, func_00472590(20, 30), 0x102080, n, 0x7F, 0x7F,
+                                    particle_type_61_spawn(&pos, &drift, rand_int(20, 30), 0x102080, n, 0x7F, 0x7F,
                                                       size * 210000.0f, 0.02f * 210000.0f, -0.00083333335f, 1);
                                     n *= -2;
-                                    particle = func_L00_00617B48(&pos, &drift, func_00472590(20, 30), 0x102080, n, 0x30, 0x30,
+                                    particle = particle_type_61_spawn(&pos, &drift, rand_int(20, 30), 0x102080, n, 0x30, 0x30,
                                                                  size * 6.0f * 210000.0f, 0.04f * 210000.0f, -0.00083333335f, 0);
                                     if (particle != 0) {
                                         particle[2] = D_00295318.fD4[0];
@@ -151,20 +156,20 @@ s32 func_L07_004B77D8(Moby *moby) {
 
                                     from = with_w_one(start);
                                     to = with_w_one(end);
-                                    t = func_004725D8(0.0f, 1.0f);
+                                    t = rand_range(0.0f, 1.0f);
 
                                     pos = vu0_lerp_xyz(from, to, vu0_float_x(t));
                                     jitter = func_00477B90(radius * 0.4f);
                                     pos = vu0_add_xyz(pos, jitter);
-                                    n = func_00472630(2.0f, 5.0f);
-                                    size = func_004725D8(0.8f, 1.3f) * radius;
+                                    n = rand_range_signed(2.0f, 5.0f);
+                                    size = rand_range(0.8f, 1.3f) * radius;
                                     func_00472798(&offset, 0.0f, radius * 0.4f);
                                     drift = player->f2EF4->f250;
                                     drift = resize_limited(&drift, 0.3f, 1.0f);
-                                    func_L00_00617B48(&pos, &drift, func_00472590(20, 30), 0x102080, n, 0x7F, 0x7F,
+                                    particle_type_61_spawn(&pos, &drift, rand_int(20, 30), 0x102080, n, 0x7F, 0x7F,
                                                       size * 210000.0f, 0.02f * 210000.0f, -0.00083333335f, 1);
                                     n *= -2;
-                                    particle = func_L00_00617B48(&pos, &drift, func_00472590(20, 30), 0x102080, n, 0x30, 0x30,
+                                    particle = particle_type_61_spawn(&pos, &drift, rand_int(20, 30), 0x102080, n, 0x30, 0x30,
                                                                  size * 6.0f * 210000.0f, 0.04f * 210000.0f, -0.00083333335f, 0);
                                     if (particle != 0) {
                                         particle[2] = D_00295318.fD4[0];
@@ -184,11 +189,11 @@ s32 func_L07_004B77D8(Moby *moby) {
 
                         for (k = 0; k < count; k++, shape++) {
                             vu0_q start = shape->start;
-                            vu0_q raw = shape->end;
-                            vu0_q end = raw;
+                            vu0_q shape_end = shape->end;
+                            vu0_q end = shape_end;
                             f32 radius = vec_w(start);
 
-                            if (vec_w(raw) == 0.0f) {
+                            if (vec_w(shape_end) == 0.0f) {
                                 vu0_q offset;
                                 vu0_q pos;
                                 vu0_q drift;
@@ -199,8 +204,8 @@ s32 func_L07_004B77D8(Moby *moby) {
                                 pos = with_w_one(pos);
                                 func_00472798(&offset, 0.0f, radius);
                                 pos = vu0_add_xyz(pos, offset);
-                                n = func_00472630(2.0f, 5.0f);
-                                size = func_004725D8(0.8f, 1.3f) * radius;
+                                n = rand_range_signed(2.0f, 5.0f);
+                                size = rand_range(0.8f, 1.3f) * radius;
                                 func_00472798(&offset, 0.0f, radius * 0.4f);
                                 way = (vu0_q *)D_00222450;
                                 if (player->f2EF4 != 0) {
@@ -208,10 +213,10 @@ s32 func_L07_004B77D8(Moby *moby) {
                                 }
                                 drift = *way;
                                 drift = resize_limited(&drift, 0.3f, 1.0f);
-                                func_L00_00617B48(&pos, &drift, func_00472590(20, 30), 0x102080, n, 0x7F, 0x7F,
+                                particle_type_61_spawn(&pos, &drift, rand_int(20, 30), 0x102080, n, 0x7F, 0x7F,
                                                   size * 210000.0f, 0.02f * 210000.0f, -0.00083333335f, 1);
                                 n *= -2;
-                                particle = func_L00_00617B48(&pos, &drift, func_00472590(20, 30), 0x102080, n, 0x30, 0x30,
+                                particle = particle_type_61_spawn(&pos, &drift, rand_int(20, 30), 0x102080, n, 0x30, 0x30,
                                                              size * 6.0f * 210000.0f, 0.04f * 210000.0f, -0.00083333335f, 0);
                                 if (particle != 0) {
                                     particle[2] = D_00295318.fD4[0];
@@ -227,13 +232,13 @@ s32 func_L07_004B77D8(Moby *moby) {
 
                                 from = with_w_one(start);
                                 to = with_w_one(end);
-                                t = func_004725D8(0.0f, 1.0f);
+                                t = rand_range(0.0f, 1.0f);
 
                                 pos = vu0_lerp_xyz(from, to, vu0_float_x(t));
                                 jitter = func_00477B90(radius * 0.4f);
                                 pos = vu0_add_xyz(pos, jitter);
-                                n = func_00472630(2.0f, 5.0f);
-                                size = func_004725D8(0.8f, 1.3f) * radius;
+                                n = rand_range_signed(2.0f, 5.0f);
+                                size = rand_range(0.8f, 1.3f) * radius;
                                 func_00472798(&offset, 0.0f, radius * 0.4f);
                                 way = (vu0_q *)D_00222450;
                                 if (player->f2EF4 != 0) {
@@ -241,10 +246,10 @@ s32 func_L07_004B77D8(Moby *moby) {
                                 }
                                 drift = *way;
                                 drift = resize_limited(&drift, 0.3f, 1.0f);
-                                func_L00_00617B48(&pos, &drift, func_00472590(20, 30), 0x102080, n, 0x7F, 0x7F,
+                                particle_type_61_spawn(&pos, &drift, rand_int(20, 30), 0x102080, n, 0x7F, 0x7F,
                                                   size * 210000.0f, 0.02f * 210000.0f, -0.00083333335f, 1);
                                 n *= -2;
-                                particle = func_L00_00617B48(&pos, &drift, func_00472590(20, 30), 0x102080, n, 0x30, 0x30,
+                                particle = particle_type_61_spawn(&pos, &drift, rand_int(20, 30), 0x102080, n, 0x30, 0x30,
                                                              size * 6.0f * 210000.0f, 0.04f * 210000.0f, -0.00083333335f, 0);
                                 if (particle != 0) {
                                     particle[2] = D_00295318.fD4[0];

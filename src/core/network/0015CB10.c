@@ -1,0 +1,13 @@
+/* cflags: -G0 */
+#include "common.h"
+#include "names/resident_data.h"
+
+extern u8 online_session_state[];
+
+/* Stores two values at offsets 0xBC and 0xC0 of the network state. */
+void func_0015CB10(s32 first, s32 second) {
+    u8 *state = online_session_state;
+
+    *(s32 *)(state + 0xBC) = first;
+    *(s32 *)(state + 0xC0) = second;
+}

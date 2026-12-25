@@ -14,12 +14,14 @@ typedef solver_s128 s128; typedef solver_u128 u128;
 #define M2C_R5900_PROT3W(a) __builtin_prot3w((u128)(a))
 typedef char m2c_fpr_width[(sizeof(f32)==4)?1:-1];
 
-s128 func_L01_00495378(void *arg0) {
-    void *temp_3;
+/* Returns the point the bot is after: pvars +0x4B0 when the word at +0x320 (its enemy) is 0,
+   else the vector at +0x310. */
+s128 func_L01_00495378(void *moby) {
+    void *vars;
 
-    temp_3 = M2C_FIELD(arg0, void **, 0xAC);
-    if (M2C_FIELD(temp_3, s32 *, 0x320) == 0) {
-        return M2C_FIELD(temp_3, s128 *, 0x4B0);
+    vars = M2C_FIELD(moby, void **, 0xAC);
+    if (M2C_FIELD(vars, s32 *, 0x320) == 0) {
+        return M2C_FIELD(vars, s128 *, 0x4B0);
     }
-    return M2C_FIELD(temp_3, s128 *, 0x310);
+    return M2C_FIELD(vars, s128 *, 0x310);
 }

@@ -1,5 +1,8 @@
 #include "common.h"
 #include "pal/l01_0046DD08.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     s32 f00;
@@ -25,8 +28,8 @@ typedef struct {
 extern s32 func_0045D6C0(s32 id);
 extern s32 func_0054C100(s32 id, s32 *value);
 extern s32 func_L01_005969A0(void *object, s32 to, s32 from);
-extern s32 D_0021DE98;
-extern s32 D_0021EC58;
+extern s32 current_level;
+extern s32 current_mission;
 extern ClassPair D_L01_003BADC8[];
 extern Rule D_L01_003BAE20[];
 s32 D_0021E8A4 = 0;
@@ -39,7 +42,7 @@ void func_L01_0056B7C8(SceneObject *object)
     s32 i;
     s32 t;
 
-    callback = func_0046D428(0x20A3, 0x10, 0x1C);
+    callback = class_vtable_get(0x20A3, 0x10, 0x1C);
     if (callback != NULL && callback->condition != NULL && callback->condition() != 0)
         return;
     if (object->classId == 0x2726 || object->classId == 0x2727)
@@ -51,8 +54,8 @@ void func_L01_0056B7C8(SceneObject *object)
         Rule *rule = &D_L01_003BAE20[i];
         if ((s16)object->classId == D_L01_003BADC8[rule->f00].f00) {
             t = rule->f04;
-            if (D_0021E8A4 == 0 && D_0021E8A8 == 1 ? D_0021DE98 - 0x14 == t : D_0021DE98 == t) {
-                if (rule->f08 == 0 || func_0054C100(rule->f08, NULL) == D_0021EC58) {
+            if (D_0021E8A4 == 0 && D_0021E8A8 == 1 ? current_level - 0x14 == t : current_level == t) {
+                if (rule->f08 == 0 || func_0054C100(rule->f08, NULL) == current_mission) {
                     found = 1;
                     break;
                 }

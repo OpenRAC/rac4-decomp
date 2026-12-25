@@ -3,9 +3,11 @@
 
 extern u8 D_00223BE8[];
 
-int func_L01_00457088(int a1, int a2, u32 *a3) {
-    if (a2 != 15)
+/* For callback kind 15, writes 16 through the size pointer and returns this class's table;
+   returns 0 for any other kind. */
+int func_L01_00457088(int a1, int kind, u32 *size) {
+    if (kind != 15)
         return 0;
-    *a3 = 16;
+    *size = 16;
     return (u32)D_00223BE8;
 }

@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
@@ -49,13 +52,13 @@ typedef struct {
 } Moby;
 
 typedef struct { s32 n; } Count;
-extern Count D_0021DDB8;
+extern Count game_frame_count;
 extern void func_L01_004C4560(Moby *);
 extern s32 func_L01_005AC9D0(Moby *, s32);
-extern f32 func_004539F0(f32, f32);
-extern void func_L01_0056D620(void *, Moby *);
+extern f32 math_atan2(f32, f32);
+extern void moby_list_add(void *, Moby *);
 extern void func_L01_0056D280(Moby *, s32, void *, void *, void *);
-extern void func_00473A88(Moby *, s32, s32);
+extern void moby_set_state(Moby *, s32, s32);
 
 
 /* Copies the object's state from the source into it, aims its velocity along the source's facing and sets state 1. */
@@ -77,7 +80,7 @@ void func_L01_004C4738(Moby *moby, s32 arg1, Moby *src) {
     moby->f74 = 0;
     func_L01_004C4560(moby);
     if (func_L01_005AC9D0(moby, 3)) {
-        f32 angle = func_004539F0(vec_x(src->fC0), vec_y(src->fC0));
+        f32 angle = math_atan2(vec_x(src->fC0), vec_y(src->fC0));
         f32 pair[2];
         s32 vf15;
 
@@ -88,14 +91,14 @@ void func_L01_004C4738(Moby *moby, s32 arg1, Moby *src) {
         vars->f2F4 = 7.0f;
         vars->f2D8 = vars->f2D4 = 0.00083333335f;
         vars->f2F8 = 0;
-        vars->f2A4 = D_0021DDB8.n;
+        vars->f2A4 = game_frame_count.n;
         vars->f2B4 = 0;
     }
     vars->f2FC = srcVars->f2FC;
     for (i = 0; i < 16; i++) {
         vars->table[i] = srcVars->table[i];
     }
-    func_L01_0056D620((u8 *)srcVars->f320 + 0xD0, moby);
+    moby_list_add((u8 *)srcVars->f320 + 0xD0, moby);
     func_L01_0056D280(moby, 0, 0, 0, srcVars->f320);
-    func_00473A88(moby, 1, -1);
+    moby_set_state(moby, 1, -1);
 }

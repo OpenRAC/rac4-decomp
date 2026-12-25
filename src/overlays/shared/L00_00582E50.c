@@ -1,15 +1,16 @@
 /* cflags: @divpad -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 extern s32 D_00223120[2];
 extern u8 *D_00276718[];
 extern vu0_q func_0047ACC0(vu0_q, s32);
-extern f32 func_004725D8(f32, f32);
-extern f32 func_00472690(void);
-extern vu0_q func_004FE850(void *, f32, f32, f32);
+extern f32 rand_range(f32, f32);
+extern f32 rand_angle(void);
+extern vu0_q vector_from_angles(void *, f32, f32, f32);
 extern vu0_q func_L00_005EC1D0(f32, f32);
-extern s32 func_00472590(s32, s32);
+extern s32 rand_int(s32, s32);
 extern u8 *func_00494078(vu0_q *, vu0_q *, s32, s32, f32, f32, s32, s32, s32, s32, s32);
 extern void func_00472798(vu0_q *, f32, f32);
 extern void func_00494B40(vu0_q *, vu0_q *, s32, f32);
@@ -29,22 +30,22 @@ void func_L00_00582E50(Object *blast)
 
     func_0047ACC0(blast->position, 1);
     for (i = 2; i >= 0; i--) {
-        f32 pitch = func_004725D8(-0.9599311f, -1.3962634f);
-        f32 yaw = func_00472690();
+        f32 pitch = rand_range(-0.9599311f, -1.3962634f);
+        f32 yaw = rand_angle();
         f32 size;
         vu0_q offset;
         s32 color;
         u8 *particle;
 
-        velocity = func_004FE850(D_00223120, func_004725D8(0.0f, 0.5f) * 0.016666668f, yaw, pitch);
-        size = func_004725D8(0.65f, 0.85f) * 210000.0f;
+        velocity = vector_from_angles(D_00223120, rand_range(0.0f, 0.5f) * 0.016666668f, yaw, pitch);
+        size = rand_range(0.65f, 0.85f) * 210000.0f;
         offset = func_L00_005EC1D0(0.0f, 0.3f);
         position = vu0_add_xyz(blast->position, offset);
         color = 0x28323232;
         if (level >= 2) {
             color = (color & 0xFF000000) | 0x204080;
         }
-        particle = func_00494078(&position, &velocity, color, 0x08101010, size, 0.5f, func_00472590(15, 25), 1, 1, -1, 1);
+        particle = func_00494078(&position, &velocity, color, 0x08101010, size, 0.5f, rand_int(15, 25), 1, 1, -1, 1);
         if (particle != 0) {
             particle[2] = D_00276718[0x5B][1];
             if (level == 2) {

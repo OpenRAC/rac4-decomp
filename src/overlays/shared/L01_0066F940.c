@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "pal/category_record.h"
+#include "names/game.h"
 
 typedef union {
     vu0_q aligned[11];
@@ -39,7 +40,7 @@ typedef struct {
 
 s32 D_L00_00220668[4] = {0, 2, 3, -1};
 extern s32 D_L00_00223A10[4];
-extern void func_0046C880(void *, s32, vu0_q *);
+extern void moby_joint_world_matrix(void *, s32, vu0_q *);
 
 /* Refresh four joint matrices and the fixed reference matrix. */
 void func_L01_0066F940(Owner *p, Object *obj)
@@ -49,7 +50,7 @@ void func_L01_0066F940(Owner *p, Object *obj)
     Matrix *m;
     if (!obj) obj = p->parent;
     if (p->selection) {
-        Descriptor desc = *(Descriptor *)func_00548D28(p->selection, 0);
+        Descriptor desc = *(Descriptor *)weapon_def_get(p->selection, 0);
         if (desc.fields.index != D_L00_00220668[0]) {
             D_L00_00220668[0] = desc.fields.index;
         }
@@ -64,8 +65,8 @@ void func_L01_0066F940(Owner *p, Object *obj)
         s32 active = D_L00_00223A10[i];
         m = &p->matrices[i];
         if (!active) p->origin = m->origin;
-        func_0046C880(p->parent, D_L00_00220668[i], (vu0_q *)m);
+        moby_joint_world_matrix(p->parent, D_L00_00220668[i], (vu0_q *)m);
     }
     p->origin = 0;
-    func_0046C880(p->parent, 5, (vu0_q *)&p->matrices[4]);
+    moby_joint_world_matrix(p->parent, 5, (vu0_q *)&p->matrices[4]);
 }

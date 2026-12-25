@@ -1,0 +1,185 @@
+/* cflags: @ee29 -O2 -G8 -fno-strict-aliasing */
+#include "common.h"
+#include "names/core.h"
+#include "names/levels.h"
+
+/* Adapted from OpenRAC/rac3-decomp 5ba01ef347dc45bc973e5e06170416cf52729c35,
+ * src/levels/39_multiplayer_menu/Type1.c (func_L39_004C43D8). */
+/* Best: ee29check.sh 155 diff, but all of it is one shifted instruction: retail loads arg0->f50
+ * (lw $v0,0x50($s1)) after the first stores to p and leaves jalr with a nop delay slot; ours hoists
+ * the load above the stores into the jalr delay. Everything else lines up (gotos fail/cleanup
+ * are the original error-macro shape). Tried p->f0->f50, an s32 field with a cast (worse). */
+typedef struct {
+    char _p0[0x50];
+    u64 (*f50)(void);
+} Type2;
+typedef struct {
+    Type2 *f0;
+    char _p4[0x10 - 0x4];
+    s32 *f10;
+    s32 f14;
+    s32 f18;
+    s32 f1C;
+    u64 f20;
+    s32 f28;
+    s32 f2C;
+    s32 f30;
+    char _p34[0x38 - 0x34];
+    u64 f38;
+    s32 f40;
+    s32 f44;
+    s32 f48;
+    char f4C[0x78 - 0x4C];
+    s32 f78;
+    s32 f7C;
+    s32 f80;
+    s32 f84;
+    s32 f88;
+    s32 f8C;
+    s32 f90;
+    s32 f94;
+    s32 f98;
+    s32 f9C;
+    s32 fA0;
+    s32 fA4;
+    s32 fA8;
+    s32 fAC;
+    s32 fB0;
+    char _pB4[0xD8 - 0xB4];
+    s32 fD8;
+    s32 fDC;
+    void *fE0;
+    char _pE4[0xF8 - 0xE4];
+    char fF8[0x100 - 0xF8];
+    s32 f100;
+    s32 f104;
+    s32 f108;
+    s32 f10C;
+    s32 f110;
+    s32 f114;
+    s32 f118;
+    char _p11C[0x120 - 0x11C];
+} Type3;
+typedef struct {
+    char _p0[0x8];
+    s32 f8;
+} Type4;
+
+extern char D_00528600[];
+extern char D_00528630[];
+extern char D_004ACB00[];
+extern char D_004ACB30[];
+extern char D_004ACB40[];
+extern char D_004ACB50[];
+extern char D_004ACB60[];
+extern Type4 *func_L00_00507D60(void);
+extern void ERR_put_error(s32, s32, s32, void *, s32);
+extern void *sk_new(void *);
+extern void *crypto_malloc(s32);
+extern void * libc_memset(void *, s32, s32);
+extern s32 ssl_cert_new(void);
+extern s32 func_L00_004F8888(void *, void *);
+extern s32 ssl_dispatch_store_new(void);
+extern s32 ssl_get_ex_data_x509_store_ctx_idx(void);
+extern void ssl_create_cipher_list(Type2 *, s32 **, s32 *, char *);
+extern s32 func_L00_0051A970(char *);
+extern s32 ssl_test_algorithms(s32);
+extern void crypto_new_ex_data(s32, Type3 *, void *);
+extern void SSL_CTX_free(Type3 *);
+
+/* Creates an SSL context for a method: defaults, session cache, certificate container, cipher
+   list and digests. Returns it, or null after reporting an error. */
+Type3 *ssl_ctx_new(Type2 *method) {
+    Type3 *ctx;
+    s32 g;
+
+    g = func_L00_00507D60()->f8;
+    if (method == 0) {
+        ERR_put_error(0x14, 0xA8, 0xC4, 0, 0);
+        return 0;
+    }
+    ctx = crypto_malloc(sizeof(Type3));
+    if (ctx == 0) {
+        goto fail;
+    }
+    libc_memset(ctx, 0, sizeof(Type3));
+    ctx->f30 = 2;
+    ctx->f20 = 0x5000;
+    ctx->f0 = method;
+    ctx->f18 = 0;
+    ctx->f28 = 0;
+    ctx->f2C = 0;
+    ctx->f38 = ctx->f0->f50();
+    ctx->f40 = 0;
+    ctx->f44 = 0;
+    ctx->f48 = 0;
+    libc_memset(ctx->f4C, 0, sizeof(ctx->f4C));
+    ctx->f7C = 0;
+    ctx->f80 = 0;
+    ctx->f84 = 0;
+    ctx->f88 = 0;
+    ctx->f8C = 0;
+    ctx->f90 = 0;
+    ctx->f94 = 0;
+    ctx->f98 = 0;
+    ctx->f9C = 0;
+    ctx->fA4 = 0;
+    ctx->fAC = 0;
+    ctx->fB0 = 0;
+    ctx->f78 = 1;
+    ctx->fA8 = -1;
+    if ((ctx->fA0 = ssl_cert_new()) == 0) {
+        goto fail;
+    }
+    ctx->fD8 = 0;
+    ctx->fDC = 0;
+    if ((ctx->f1C = func_L00_004F8888(D_00528600, D_00528630)) == 0) {
+        goto fail;
+    }
+    if ((ctx->f18 = ssl_dispatch_store_new()) != 0) {
+        if (ssl_get_ex_data_x509_store_ctx_idx() < 0) {
+            ERR_put_error(0x14, 0xA8, 0x10D, 0, 0);
+            goto fail;
+        }
+    }
+    ssl_create_cipher_list(ctx->f0, &ctx->f10, &ctx->f14, D_004ACB00);
+    if (ctx->f10 == 0 || *ctx->f10 <= 0) {
+        ERR_put_error(0x14, 0xA8, 0xA1, 0, 0);
+        goto cleanup;
+    }
+    if ((ctx->f100 = func_L00_0051A970(D_004ACB30)) == 0) {
+        ERR_put_error(0x14, 0xA8, 0xF1, 0, 0);
+        goto cleanup;
+    }
+    if ((ctx->f104 = func_L00_0051A970(D_004ACB40)) == 0) {
+        ERR_put_error(0x14, 0xA8, 0xF2, 0, 0);
+        goto cleanup;
+    }
+    if ((ctx->f108 = func_L00_0051A970(D_004ACB50)) == 0) {
+        ERR_put_error(0x14, 0xA8, 0xF3, 0, 0);
+        goto cleanup;
+    }
+    if (ssl_test_algorithms(2)) {
+        if ((ctx->f10C = func_L00_0051A970(D_004ACB60)) == 0) {
+            ERR_put_error(0x14, 0xA8, 0x44E, 0, 0);
+            goto cleanup;
+        }
+    } else {
+        ctx->f10C = 0;
+    }
+    if ((ctx->fE0 = sk_new(0)) == 0) {
+        goto fail;
+    }
+    crypto_new_ex_data(g, ctx, ctx->fF8);
+    ctx->f118 = 0x1000;
+    ctx->f114 = 0x4000;
+    ctx->f110 = 0;
+    return ctx;
+fail:
+    ERR_put_error(0x14, 0xA8, 0x21, 0, 0);
+cleanup:
+    if (ctx != 0) {
+        SSL_CTX_free(ctx);
+    }
+    return 0;
+}

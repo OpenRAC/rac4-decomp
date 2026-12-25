@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct { u32 f0, f4; } Colors;
 typedef struct { u8 pad0[0x24]; f32 f24; } Class;
@@ -47,9 +48,9 @@ extern struct { s32 value; } D_0021E824;
 extern f32 D_003AB5A8[];
 extern Colors D_003BDC08[];
 extern Player *func_0053CC88(void *);
-extern Moby *func_0046B930(s32, s32);
+extern Moby *moby_spawn(s32, s32);
 extern s32 func_L00_006F5670(s32);
-extern void func_00473A88(Moby *, s32, s32);
+extern void moby_set_state(Moby *, s32, s32);
 extern void func_L01_004D9BD0(Moby *);
 
 /* The length of a vector. */
@@ -68,7 +69,7 @@ Moby *func_L01_004DA0E0(void *owner, Moby *target, s32 team) {
     vu0_q centre;
     vu0_q step;
 
-    if (player == 0 || (moby = func_0046B930(0x276E, 0x30)) == 0) {
+    if (player == 0 || (moby = moby_spawn(0x276E, 0x30)) == 0) {
         return 0;
     }
     vars = moby->vars;
@@ -101,7 +102,7 @@ Moby *func_L01_004DA0E0(void *owner, Moby *target, s32 team) {
     }
     vars->f18 = D_003BDC08[team].f4 & 0xFFFFFF;
     vars->f1C = func_L00_006F5670(team) | 0xFF000000;
-    func_00473A88(moby, 1, -1);
+    moby_set_state(moby, 1, -1);
     player->f2B0->f10 = player->f270;
     player->f210 = player->f270;
     func_L01_004D9BD0(moby);

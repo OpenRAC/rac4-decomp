@@ -9,7 +9,8 @@ struct Type1 {
 };
 /* Store the byte argument and clear the 0x20 bit in a separate byte field. */
 
-void func_L01_00591C70(Type1 *arg0, s8 arg1) {
-    arg0->f67 = arg1;
-    arg0->fBE = (u8) (arg0->fBE & 0xDF);
+/* Stores a byte at moby +0x67 and clears bit 0x20 of byte +0xBE. */
+void func_L01_00591C70(Type1 *moby, s8 value) {
+    moby->f67 = value;
+    moby->fBE = (u8) (moby->fBE & 0xDF);
 }

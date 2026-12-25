@@ -1,6 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf5 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef struct Moby Moby;
 typedef struct {
@@ -28,28 +31,28 @@ struct Moby {
 };
 
 
-extern s32 D_0021DE10;
+extern s32 current_level;
 extern s32 D_0021EA58;
 extern HitSlot D_0023EFC0[];
 extern s32 D_00222620[2];
 extern s32 D_00222650[2];
 
-extern s32 func_L01_005A01A8(f32 *, s32, s32, f32);
-extern Hit *func_00474DD0(Moby *, s32, s32);
-extern f32 func_004725D8(f32, f32);
-extern vu0_q func_004FE080(vu0_q, f32);
+extern s32 color_pulse_step(f32 *, s32, s32, f32);
+extern Hit *moby_damage_get(Moby *, s32, s32);
+extern f32 rand_range(f32, f32);
+extern vu0_q vector_limit_length(vu0_q, f32);
 extern void func_0046C1D8(Moby *, s32 *, s32 *);
 extern void func_0047B320(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32);
-extern s32 func_0041B500(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32,
+extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
 extern void func_00472798(vu0_q *, f32, f32);
-extern s32 func_00472590(s32, s32);
+extern s32 rand_int(s32, s32);
 extern void func_0044E100(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
 extern void func_L00_005F08A0(Moby *);
-extern s32 func_004E1F90(s32, s32, Moby *);
-extern void func_0046BDD0(Moby *);
+extern s32 sound_play_moby(s32, s32, Moby *);
+extern void moby_delete(Moby *);
 
-/* Lets the object glow while D_0021DE10 is 14 and D_0021EA58 is 3. When something hits it, it breaks: pieces thrown along
+/* Lets the object glow while `current_level` is 14 and D_0021EA58 is 3. When something hits it, it breaks: pieces thrown along
    the hit, an explosion, three sparks and a sound, and the object is removed. */
 void func_L14_00495168(Moby *moby)
 {
@@ -59,13 +62,13 @@ void func_L14_00495168(Moby *moby)
         moby->pulse = 0.0f;
         moby->state = 1;
     }
-    if (D_0021DE10 == 0xE && D_0021EA58 == 3) {
-        moby->color = func_L01_005A01A8(&moby->pulse, 0xFF102010, 0xFF40C040, 0.04363323f);
+    if (current_level == 0xE && D_0021EA58 == 3) {
+        moby->color = color_pulse_step(&moby->pulse, 0xFF102010, 0xFF40C040, 0.04363323f);
     }
     if (moby->slot == 0xFF || (&D_0023EFC0[0] + moby->slot)->moby != moby) {
         hit = 0;
     } else {
-        hit = func_00474DD0(moby, 0x0FFFFFFF, 0);
+        hit = moby_damage_get(moby, 0x0FFFFFFF, 0);
     }
     if (hit != 0) {
         f32 speed;
@@ -75,29 +78,29 @@ void func_L14_00495168(Moby *moby)
 
         speed = (f32)hit->damage * 4.0f;
         spread = speed * 0.25f;
-        speed = func_004725D8(speed - spread, speed + spread);
-        direction = func_004FE080(vu0_resize_at(&hit->velocity, speed * 0.016666668f), 0.28333336f);
+        speed = rand_range(speed - spread, speed + spread);
+        direction = vector_limit_length(vu0_resize_at(&hit->velocity, speed * 0.016666668f), 0.28333336f);
         func_0046C1D8(moby, &first, &second);
         func_0047B320(moby, first, direction, 7.0f, 12.0f, 0.0f, 0.0f, 0xFF, 0xB4, 0, 0, -1.0f, -1.0f, 1.0f, 1.0f, 0x23, 0, 3, 0, 0);
-        func_0041B500(moby->position, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->scale * 17.0f, 0.0f, 0.0f, 2.0f, 0, 0, 0, 0, 0, 0, 0x80800,
+        explosion_spawn(moby->position, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->scale * 17.0f, 0.0f, 0.0f, 2.0f, 0, 0, 0, 0, 0, 0, 0x80800,
                       0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, *(vu0_q *)D_00222650);
         func_00472798(&from, moby->scale * 17.0f, moby->scale * 17.0f);
         func_00472798(&to, moby->scale * 17.0f, moby->scale * 17.0f);
         from = vu0_add_xyz(from, moby->position);
         to = vu0_add_xyz(to, moby->position);
-        func_0044E100(D_00222620, &from, &to, func_00472590(0xF, 0x19), func_00472590(2, 5), 0, 0, 0, 0, 0x7F7F2000);
+        func_0044E100(D_00222620, &from, &to, rand_int(0xF, 0x19), rand_int(2, 5), 0, 0, 0, 0, 0x7F7F2000);
         func_00472798(&from, moby->scale * 17.0f, moby->scale * 17.0f);
         func_00472798(&to, moby->scale * 17.0f, moby->scale * 17.0f);
         from = vu0_add_xyz(from, moby->position);
         to = vu0_add_xyz(to, moby->position);
-        func_0044E100(D_00222620, &from, &to, func_00472590(0xF, 0x19), func_00472590(2, 5), 0, 0, 0, 0, 0x7F7F2000);
+        func_0044E100(D_00222620, &from, &to, rand_int(0xF, 0x19), rand_int(2, 5), 0, 0, 0, 0, 0x7F7F2000);
         func_00472798(&from, moby->scale * 17.0f, moby->scale * 17.0f);
         func_00472798(&to, moby->scale * 17.0f, moby->scale * 17.0f);
         from = vu0_add_xyz(from, moby->position);
         to = vu0_add_xyz(to, moby->position);
-        func_0044E100(D_00222620, &from, &to, func_00472590(0xF, 0x19), func_00472590(2, 5), 0, 0, 0, 0, 0x7F7F2000);
+        func_0044E100(D_00222620, &from, &to, rand_int(0xF, 0x19), rand_int(2, 5), 0, 0, 0, 0, 0x7F7F2000);
         func_L00_005F08A0(moby);
-        func_004E1F90(0, 0, moby);
-        func_0046BDD0(moby);
+        sound_play_moby(0, 0, moby);
+        moby_delete(moby);
     }
 }

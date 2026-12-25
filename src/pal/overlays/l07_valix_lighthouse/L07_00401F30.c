@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf5 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     u8 pad0[0x2C];
@@ -24,9 +25,9 @@ typedef struct {
 } HitSlot;
 
 extern HitSlot D_002424C0[];
-extern Hit *func_004756A8__pal(Moby *, s32, s32);
+extern Hit *moby_damage_get(Moby *, s32, s32);
 extern f32 func_00472EB8(f32, f32);
-extern vu0_q func_004FF0F0(vu0_q, f32);
+extern vu0_q vector_limit_length(vu0_q, f32);
 extern void func_0046CAB8(Moby *, s32 *, s32 *);
 extern void func_0047BC58(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
 extern void func_0047BFE0(Moby *, s32, vu0_q, s32, s32, f32, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32);
@@ -43,7 +44,7 @@ void func_L07_00401F30(Moby *moby) {
     if (moby->f2C == 0xFF || (&D_002424C0[0] + moby->f2C)->moby != moby) {
         hit = 0;
     } else {
-        hit = func_004756A8__pal(moby, 0x0FFFFFFF, 0);
+        hit = moby_damage_get(moby, 0x0FFFFFFF, 0);
     }
     if (hit != 0) {
         f32 t;
@@ -53,7 +54,7 @@ void func_L07_00401F30(Moby *moby) {
         t = (f32)hit->damage * 8.0f;
         spread = t * 0.25f;
         t = func_00472EB8(t - spread, t + spread);
-        direction = func_004FF0F0(vu0_resize_copy(hit->velocity, t * 0.020000001f), 0.28000003f);
+        direction = vector_limit_length(vu0_resize_copy(hit->velocity, t * 0.020000001f), 0.28000003f);
         func_0046CAB8(moby, &first, &second);
         if (hit->flags & 0x88000) {
             func_0047BFE0(moby, first, direction, 1, 0x1E, moby->f70 * 4.0f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f,

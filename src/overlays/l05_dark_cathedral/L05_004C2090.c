@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_05.h"
 
 typedef struct {
     u8 pad0[0x30];
@@ -21,7 +23,7 @@ typedef struct {
     f32 f8;
     u8 fC;
     u8 padD[3];
-    f32 f10;
+    f32 progress;
     u8 pad14[4];
     u8 f18;
     u8 pad19[7];
@@ -29,7 +31,7 @@ typedef struct {
     Wave *wave;
     s32 timer;
     u8 f2C;
-    u8 f2D;
+    u8 finished;
     u8 step;
     u8 random;
 } Vars;
@@ -67,16 +69,17 @@ typedef struct {
 } __attribute__((aligned(16))) Extra;
 
 extern Paths *D_00222A18;
-extern Cuboid *D_00222BA0;
-extern s32 func_004534D0(s32 *);
-extern s32 func_00472590(s32, s32);
-extern f32 func_00473C78(f32);
+extern Cuboid *level_cuboids;
+extern s32 timer_tick(s32 *);
+extern s32 rand_int(s32, s32);
+extern f32 math_ease_cosine(f32);
 extern s32 func_L01_0056B748(void *);
 extern void func_L01_0056F298(void *, void *, vu0_q, vu0_q *, s32, Extra *);
 
+/* Marks the spawner finished: clears its group and wave and rearms the timer at 120 frames. */
 static __inline__ void finish(Vars *vars) {
     vars->f2C = 0;
-    vars->f2D = 1;
+    vars->finished = 1;
     vars->group = 0;
     vars->wave = 0;
     vars->f18 = 1;
@@ -84,14 +87,14 @@ static __inline__ void finish(Vars *vars) {
 }
 
 /* Sends out a wave: whenever its timer runs out it picks the next or a random place of its path and spawns there, until the wave is used up. */
-s32 func_L05_004C2090(Moby *moby) {
-    Vars *vars = moby->vars;
+s32 func_L05_004C2090(Moby *spawner) {
+    Vars *vars = spawner->vars;
 
     if (func_L01_0056B748(vars->wave)) {
         finish(vars);
         return 1;
     }
-    if (moby->state == 2 && func_004534D0(&vars->timer)) {
+    if (spawner->state == 2 && timer_tick(&vars->timer)) {
         Extra extra;
         Vector turn;
         vu0_q place;
@@ -100,17 +103,17 @@ s32 func_L05_004C2090(Moby *moby) {
         s32 i;
 
         if (vars->random) {
-            vars->step = func_00472590(0, D_00222A18->paths[vars->path].count - 1);
+            vars->step = rand_int(0, D_00222A18->paths[vars->path].count - 1);
         } else {
             vars->step = (vars->step + 1) % D_00222A18->paths[vars->path].count;
         }
-        cuboid = &D_00222BA0[D_00222A18->paths[vars->path].places[vars->step]];
+        cuboid = &level_cuboids[D_00222A18->paths[vars->path].places[vars->step]];
         extra.f0 = vars->f4;
         extra.f4 = vars->f8;
         extra.fD = 0;
         extra.fC = vars->fC;
         place = cuboid->rows[3];
-        rise = func_00473C78(vars->f10) * -6.0f;
+        rise = math_ease_cosine(vars->progress) * -6.0f;
         turn.q = cuboid->inverse[3];
         place = vu0_add_z(place, vu0_float_x(rise));
         func_L01_0056F298(vars->group, vars->wave, place, &turn.q, 1, &extra);

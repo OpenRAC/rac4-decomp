@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf14 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad00[0x8];
@@ -27,9 +28,9 @@ extern Moby *D_00222614;
 extern vu0_q *D_00222410;
 extern u32 *D_00222414;
 extern f32 (*D_00222418)[2];
-extern void func_0044D2B8(void *, s32, s32, s32);
-extern void func_0044D538(void *, s32);
-extern void func_0044D938(void *, s32, s32, s32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void gs_set_texture(void *, s32);
+extern void draw_buffers_submit(void *, s32, s32, s32);
 extern void func_004FE1F0(vu0_q *, f32);
 
 static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
@@ -66,10 +67,8 @@ static __inline__ void set_uv(s32 i, f32 u, f32 v) {
     D_00222418[i][1] = v;
 }
 
-/*
- * Draws the light of a lamp as three strips from its four corners to a square
- * around the point that it is turned to.
- */
+/* Draws a lamp's light as three strips from the four corners of its source to a square around
+   the point it is turned to, reaching out while the phase goes from 3 to 4. */
 void func_L07_003CA740(Moby *moby) {
     vu0_q corner[4];
     vu0_q rows[3];
@@ -152,8 +151,8 @@ void func_L07_003CA740(Moby *moby) {
         if (vars->phase < 3.0f) {
             return;
         }
-        func_0044D2B8(&D_00222410, 1, 1, 1);
-        func_0044D538(&D_00222410, 0x16);
+        gs_set_blend_mode(&D_00222410, 1, 1, 1);
+        gs_set_texture(&D_00222410, 0x16);
         /* FAKEMATCH: the loop note keeps the set-up of the last loop behind these stores (sched1 lifts it among them). */
         do {
             set_color(0);
@@ -182,7 +181,7 @@ void func_L07_003CA740(Moby *moby) {
             D_00222410[5] = *(third + j);
             D_00222410[6] = *(corner + i);
             D_00222410[7] = *(corner + j);
-            func_0044D938(&D_00222410, 8, 1, 1);
+            draw_buffers_submit(&D_00222410, 8, 1, 1);
         }
     }
 }

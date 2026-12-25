@@ -1,6 +1,8 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_00.h"
 
 typedef struct {
     u8 pad0[0xF];
@@ -72,16 +74,16 @@ typedef struct {
 } Hero;
 
 extern struct { s32 v; } D_0021E708;
-extern vu0_q D_0023EB60[];
-extern vu0_q D_00248380[];
+extern vu0_q coll_hit_point[];
+extern vu0_q shadow_offset[];
 extern const f32 D_00220630[2];
 extern const f32 D_00220640[2];
 extern s32 D_00223120;
 extern vu0_q func_004FE4E8(void *, vu0_q, vu0_q, s32, f32, f32, s32);
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, void *, s32);
-extern f32 func_00453B10(f32, f32);
-extern f32 func_00453B58(f32, f32);
-extern f32 func_004539F0(f32, f32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
+extern f32 angle_add(f32, f32);
+extern f32 angle_sub(f32, f32);
+extern f32 math_atan2(f32, f32);
 extern void func_L00_005E3688(Moby *, vu0_q *);
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -189,7 +191,7 @@ void func_L00_006B1C60(Hero *hero) {
 
         hero->f2EF0->f36 |= 0x40;
         hero->f2EF0->f77 = hero->f2F10 + 2;
-        down = &D_00248380[hero->f2EF0->f77];
+        down = &shadow_offset[hero->f2EF0->f77];
         if (vu0_read_x(dot(*down, *down)) < 0.001f) {
             *down = vu0_scale_xyz(hero->f2EF0->fE0, back);
         }
@@ -197,9 +199,9 @@ void func_L00_006B1C60(Hero *hero) {
         *down = func_004FE4E8(&D_00223120, *down, vu0_scale_xyz(hero->f2EF0->fE0, back), 0, 0.15f, 0.0043633236f, 1);
         from = vu0_scale_xyz(*(vu0_q *)hero->f2EF0->f0, vu0_const_x(0x3A800000));
         to = vu0_add_xyz(from, vu0_scale_xyz(*down, vu0_const_x(0x41800000)));
-        if (func_00441088(&from, &to, 0x22, 0, 0)) {
+        if (coll_test_line(&from, &to, 0x22, 0, 0)) {
             hit = 1;
-            vu0_store_x(&hero->f2EF0->f78, dot(vu0_sub_xyz(hero->f2EF0->f10, D_0023EB60[0]), *down));
+            vu0_store_x(&hero->f2EF0->f78, dot(vu0_sub_xyz(hero->f2EF0->f10, coll_hit_point[0]), *down));
             hero->f2EF0->f7C = hero->f2EF0->f0[3] * 0.000244140625f;
         } else {
             hero->f2EF0->f34 &= ~0x400;
@@ -213,7 +215,7 @@ void func_L00_006B1C60(Hero *hero) {
         if (held != 0 && held->f24->fF != 0) {
             copy_flags(hero, held);
             if (hit) {
-                vu0_store_x(&held->f78, dot(vu0_sub_xyz(held->f10, D_0023EB60[0]), *down));
+                vu0_store_x(&held->f78, dot(vu0_sub_xyz(held->f10, coll_hit_point[0]), *down));
                 held->f7C = held->f0[3] * 0.00048828125f;
             } else {
                 held->f78 = 0.0f;
@@ -224,7 +226,7 @@ void func_L00_006B1C60(Hero *hero) {
                 if (held != 0) {
                     copy_flags(hero, held);
                     if (hit) {
-                        vu0_store_x(&held->f78, dot(vu0_sub_xyz(held->f10, D_0023EB60[0]), *down));
+                        vu0_store_x(&held->f78, dot(vu0_sub_xyz(held->f10, coll_hit_point[0]), *down));
                         held->f7C = held->f0[3] * 0.00048828125f;
                         held->f7C = held->f7C < hero->f2EF0->f7C ? hero->f2EF0->f7C : held->f7C;
                     } else {
@@ -237,7 +239,7 @@ void func_L00_006B1C60(Hero *hero) {
                 if (held != 0) {
                     copy_flags(hero, held);
                     if (hit) {
-                        vu0_store_x(&held->f78, dot(vu0_sub_xyz(held->f10, D_0023EB60[0]), *down));
+                        vu0_store_x(&held->f78, dot(vu0_sub_xyz(held->f10, coll_hit_point[0]), *down));
                         held->f7C = held->f0[3] * 0.00048828125f;
                         held->f7C = held->f7C < hero->f2EF0->f7C ? hero->f2EF0->f7C : held->f7C;
                     } else {
@@ -258,14 +260,14 @@ void func_L00_006B1C60(Hero *hero) {
         if (hero->f2FE != 0 || hero->f25D4 == 4) {
             target = 1.56f;
         }
-        step = func_00453B58(target, hero->f1480);
+        step = angle_sub(target, hero->f1480);
         step = MIN(step, 0.052f);
         step = MAX(step, -0.052f);
-        hero->f1480 = func_00453B10(hero->f1480, step);
+        hero->f1480 = angle_add(hero->f1480, step);
         func_L00_005E3688(hero->f2EF0, &light);
-        yaw = func_004539F0(vec_x(light), vec_y(light));
+        yaw = math_atan2(vec_x(light), vec_y(light));
         light = vu0_set_xyz(light, direction_of(yaw, hero->f1480));
-        D_00248380[hero->f2EF0->f77] = light;
+        shadow_offset[hero->f2EF0->f77] = light;
         ground = hero->f2C8;
         if (ground < 1.0f) {
             if (hero->f2E0 >= 1.0f) {
@@ -294,7 +296,7 @@ void func_L00_006B1C60(Hero *hero) {
             size = hero->f2EF0->f0[3] * 0.0009765625f;
             from = hero->fA0;
             from = vu0_add_z(from, vu0_float_x(size));
-            turn = func_00453B10(yaw, D_00220640[hero->f148C]);
+            turn = angle_add(yaw, D_00220640[hero->f148C]);
             lanes = vu0_call_c60(turn, vf15);
             sc[0] = vec_x(lanes);
             sc[1] = vec_x(__builtin_prot3w(lanes));
@@ -306,8 +308,8 @@ void func_L00_006B1C60(Hero *hero) {
             from = vu0_add_xyz(from, vu0_join(vu0_xy_mixed(x, y), vu0_z_float_q(z)));
             to = vu0_resize_at(&light, (vec_z(from) - ground + 0.4f) / -vec_z(light));
             to = vu0_add_xyz(from, to);
-            if (func_00441088(&from, &to, 0x22, 0, 0)) {
-                hero->f1498[hero->f148C] = vu0_lane_z(D_0023EB60[0]);
+            if (coll_test_line(&from, &to, 0x22, 0, 0)) {
+                hero->f1498[hero->f148C] = vu0_lane_z(coll_hit_point[0]);
             } else {
                 hero->f1498[hero->f148C] = ground;
             }

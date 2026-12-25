@@ -1,12 +1,14 @@
 #include "common.h"
 
-s32 func_L01_0046C198(const u8 *object)
+/* Returns 1 if bit 7 of the byte at +0x217 is set and bits 32 to 47 of the doubleword at +0x228
+   are all clear. */
+s32 func_L01_0046C198(const u8 *moby)
 {
-    s32 result = 0;
-    if ((object[0x217] & 0x80) != 0) {
-        result = 1;
-        if ((*(const u64 *)(object + 0x228) & 0x0000FFFF00000000UL) != 0)
-            result = 0;
+    s32 is_set = 0;
+    if ((moby[0x217] & 0x80) != 0) {
+        is_set = 1;
+        if ((*(const u64 *)(moby + 0x228) & 0x0000FFFF00000000UL) != 0)
+            is_set = 0;
     }
-    return result;
+    return is_set;
 }

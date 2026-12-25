@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct Moby Moby;
 
@@ -39,10 +40,10 @@ extern Moby *D_00222914;
 extern s32 D_00222960;
 extern s16 *D_00288D20[];
 
-extern void func_00473A88(Moby *, s32, s32);
-extern s32 func_00480FB8(Moby *, s32, s32, s32, s32, s32, f32);
-extern s32 func_00483340(Moby *);
-extern void func_00486E68(Moby *);
+extern void moby_set_state(Moby *, s32, s32);
+extern s32 moby_start_action(Moby *, s32, s32, s32, s32, s32, f32);
+extern s32 moby_get_action(Moby *);
+extern void moby_motion_update(Moby *);
 extern void func_004888E0(Moby *, f32, f32, f32, f32, f32, f32, f32);
 extern void func_00488980(Moby *, f32, f32, f32);
 extern void func_L00_005FA0C0(Moby *, s32, s32);
@@ -153,7 +154,7 @@ void func_L10_004D3778(Moby *moby) {
             follow(moby, vars);
         }
         if (vars->f440 != 0) {
-            func_00473A88(moby, 3, 2);
+            moby_set_state(moby, 3, 2);
         }
         break;
     case 2:
@@ -163,7 +164,7 @@ void func_L10_004D3778(Moby *moby) {
             follow(moby, vars);
         }
         if (vars->f440 == 0) {
-            func_00473A88(moby, 2, 1);
+            moby_set_state(moby, 2, 1);
         }
         break;
     }
@@ -191,8 +192,8 @@ void func_L10_004D3778(Moby *moby) {
             func_L01_005AB4A0(moby, vars->f430, speed * 0.016666668f);
         }
         if (func_L10_004D43D0(moby) != 0) {
-            func_00473A88(moby, 3, -1);
-            func_00480FB8(moby, 1, 0, 0, 0, 0, 20.0f);
+            moby_set_state(moby, 3, -1);
+            moby_start_action(moby, 1, 0, 0, 0, 0, 20.0f);
         }
         break;
     }
@@ -206,11 +207,11 @@ void func_L10_004D3778(Moby *moby) {
         }
         heading = ((f32 *)&vars->f430)[3];
         if (func_L10_004D43D0(moby) == 0) {
-            func_00473A88(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         } else {
             vars->f430 = func_L10_004D43D0(moby)->f10;
-            if (func_00483340(moby) == 0) {
-                func_00473A88(moby, 4, -1);
+            if (moby_get_action(moby) == 0) {
+                moby_set_state(moby, 4, -1);
             }
         }
         for (i = 0; i >= 0; i--) {
@@ -225,7 +226,7 @@ void func_L10_004D3778(Moby *moby) {
 
         speed = 15.0f;
         if (func_L10_004D43D0(moby) == 0) {
-            func_00473A88(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         } else {
             f32 square = distance2(moby->f10, func_L10_004D43D0(moby)->f10);
 
@@ -254,7 +255,7 @@ void func_L10_004D3778(Moby *moby) {
         break;
     }
     if (moby->f20 != 1) {
-        func_00486E68(moby);
+        moby_motion_update(moby);
         if ((u8)sunk(moby, vars->f134)) {
             moby->f10 = vu0_set_z(moby->f10, vu0_float_x(vars->f134 + 0.5f));
         }

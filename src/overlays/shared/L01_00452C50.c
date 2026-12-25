@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     vu0_q f0;
@@ -25,12 +26,12 @@ typedef struct {
     vu0_q fE0;
 } Moby;
 
-extern Moby *func_0046B930(s32, s32);
-extern f32 func_00473FE8(vu0_q, s32, s32, f32, f32);
+extern Moby *moby_spawn(s32, s32);
+extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
 
 /* Makes a shell object for its owner, flying along the given direction, and finds the ground below it. */
 Moby *func_L01_00452C50(void *owner, vu0_q place, vu0_q dir) {
-    Moby *moby = func_0046B930(0x210B, 0x40);
+    Moby *moby = moby_spawn(0x210B, 0x40);
     Vars *vars;
     vu0_q xy;
 
@@ -49,6 +50,6 @@ Moby *func_L01_00452C50(void *owner, vu0_q place, vu0_q dir) {
     vars->f10 = 1;
     vars->f0 = moby->f10;
     vars->f1C = owner;
-    vars->f18 = func_00473FE8(moby->f10, 0, 0, 0.5f, 32.0f);
+    vars->f18 = collision_ground_height(moby->f10, 0, 0, 0.5f, 32.0f);
     return moby;
 }

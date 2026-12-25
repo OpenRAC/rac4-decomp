@@ -3,6 +3,8 @@
 extern void func_L06_004BF570(void);
 void *D_00221E50[2] = {(void *)func_L06_004BF570, NULL};
 
+/* For selector 21, stores 4 in out and returns the address of a two-entry handler table;
+   otherwise returns 0. */
 s32 func_L06_004BF1E8(s32 unused, s32 selector, u32 *out) {
     if (selector == 21) {
         *out = 4;

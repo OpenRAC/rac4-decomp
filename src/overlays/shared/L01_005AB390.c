@@ -4,9 +4,10 @@
 extern f32 func_L00_005BCEC8(f32, f32);
 extern void func_L00_005F53C8(u8 *, vu0_q, s32, f32, f32);
 
-/* Forward arg0+0x10 and planar angle to arg1 into func_L00_005F53C8 with mode 0. */
-void func_L01_005AB390(u8 *arg0, vu0_q arg1) {
-    vu0_q v = *(vu0_q *)(arg0 + 0x10);
+/* Calls func_L00_005F53C8 for the object at its own position with mode 0 and the yaw towards
+   face_point. */
+void func_L01_005AB390(u8 *moby, vu0_q face_point) {
+    vu0_q position = *(vu0_q *)(moby + 0x10);
 
-    func_L00_005F53C8(arg0, v, 0, 0.0f, func_L00_005BCEC8(vec_x(arg1) - vec_x(v), vec_y(arg1) - vec_y(v)));
+    func_L00_005F53C8(moby, position, 0, 0.0f, func_L00_005BCEC8(vec_x(face_point) - vec_x(position), vec_y(face_point) - vec_y(position)));
 }

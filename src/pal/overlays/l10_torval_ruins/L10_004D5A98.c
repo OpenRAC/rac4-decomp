@@ -49,11 +49,11 @@ typedef struct {
     u8 f3F8;
     u8 f3F9;
     u8 pad3FA[2];
-    s32 f3FC;
+    s32 path;
     u8 pad400[0x30];
-    vu0_q f430;
+    vu0_q goal;
     u8 pad440[4];
-    s32 f444;
+    s32 direction;
     u8 pad448[4];
     s32 f44C;
 } Vars;
@@ -61,8 +61,8 @@ typedef struct {
 typedef struct Moby {
     u8 pad0[0x10];
     vu0_q position;
-    u8 f20;
-    u8 f21;
+    u8 state;
+    u8 group;
     u8 pad22[0xE];
     u8 f30;
     u8 pad31;
@@ -100,7 +100,9 @@ extern f32 func_L10_004D6118(Moby *, vu0_q);
 extern void func_00474368(Moby *, s32, s32);
 extern void func_L10_004D5F10(Moby *, s32);
 
-/* Sets up a turret's blocks in its variables, links it to its owner and picks up the targets of its group. */
+/* Sets up a ship that flies along a path: fills its movement, damage and weapon blocks, places
+   its goal on its path, picks a direction of 1 or -1 (or takes a group mate's) and sets its
+   first state. */
 void func_L10_004D5A98(Moby *moby) {
     Vars *vars = moby->vars;
     Sub50 *s50;
@@ -108,9 +110,9 @@ void func_L10_004D5A98(Moby *moby) {
     Sub200 *s200;
     Sub290 *s290;
     Sub3A0 *s3A0;
-    Moby *owner;
+    Moby *path;
     s16 *p;
-    f32 dist;
+    f32 progress;
     s32 value;
 
     if (D_0021E714 == 0 && (value = D_0021E718) == 1) {
@@ -152,24 +154,24 @@ void func_L10_004D5A98(Moby *moby) {
     s3A0->x8 |= 4;
     moby->flags |= 0x10;
     func_L01_0056CA60((u8 *)vars + 0x3D8);
-    if (!(vars->f444 = func_00472E40(2))) {
-        vars->f444 = -1;
+    if (!(vars->direction = func_00472E40(2))) {
+        vars->direction = -1;
     }
-    owner = D_00294440[vars->f3FC];
-    if (owner != 0) {
-        func_L10_004D59E8(owner);
-        dist = func_L10_004D6118(owner, moby->position);
-        vars->f430 = vu0_set_w(vars->f430, vu0_w_float(dist));
-        for (p = D_00288DA0[moby->f21];
-             moby->f21 != 0xFF && moby->f21 <= D_002229E0 && p != 0 && (p[-1] >= 0 || p == D_00288DA0[moby->f21]);
+    path = D_00294440[vars->path];
+    if (path != 0) {
+        func_L10_004D59E8(path);
+        progress = func_L10_004D6118(path, moby->position);
+        vars->goal = vu0_set_w(vars->goal, vu0_w_float(progress));
+        for (p = D_00288DA0[moby->group];
+             moby->group != 0xFF && moby->group <= D_002229E0 && p != 0 && (p[-1] >= 0 || p == D_00288DA0[moby->group]);
              p++) {
-            Moby *member = (Moby *)((s32)D_00222994 + ((*p & 0x7FFF) << 8));
+            Moby *mate = (Moby *)((s32)D_00222994 + ((*p & 0x7FFF) << 8));
 
-            if (member == 0) {
+            if (mate == 0) {
                 break;
             }
-            if (member->cls == 0x209A && member->f20 != 0 && member != moby && moby->vars->f444 != 0) {
-                vars->f444 = moby->vars->f444;
+            if (mate->cls == 0x209A && mate->state != 0 && mate != moby && moby->vars->direction != 0) {
+                vars->direction = moby->vars->direction;
             }
         }
     }

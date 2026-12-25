@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 /* What a lightning rod keeps for itself. */
 typedef struct {
@@ -31,20 +32,20 @@ extern u8 D_0039CA10[];
 extern s32 D_00222520;
 extern s32 D_0022249C;
 
-extern s32 func_00472560(s32);
-extern s32 func_00472590(s32, s32);
-extern f32 func_004725D8(f32, f32);
+extern s32 rand_below(s32);
+extern s32 rand_int(s32, s32);
+extern f32 rand_range(f32, f32);
 extern void func_L11_00408458(Moby *, Moby *, void *);
 extern s32 func_0047BDC0(vu0_q, f32, f32 *);
 extern void func_0044E100(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
-extern s32 func_004E1F90(s32, s32, Moby *);
-extern s32 func_004534D0(s32 *);
-extern void func_004493E8(void *, void (*)(Moby *), Moby *);
+extern s32 sound_play_moby(s32, s32, Moby *);
+extern s32 timer_tick(s32 *);
+extern void callback_list_append(void *, void (*)(Moby *), Moby *);
 extern void func_L11_00408108(Moby *);
 
 /* True one time in a number of times. */
 static __inline__ s32 one_in(s32 times) {
-    return func_00472560(times) == 0;
+    return rand_below(times) == 0;
 }
 
 /* Whether lightning strikes a rod now: only when it is on the screen, and then every other time. */
@@ -62,8 +63,8 @@ void func_L11_00407CF8(Moby *self) {
     Vars *vars = self->vars;
     s32 i;
 
-    if (D_002233C8[0] == -1.0f && func_00472560(3) == 0 && vars->crackle <= 0 && vars->ends[0] != -1 && vars->ends[1] != -1) {
-        vars->crackle = func_00472590(20, 40) * 60.0f;
+    if (D_002233C8[0] == -1.0f && rand_below(3) == 0 && vars->crackle <= 0 && vars->ends[0] != -1 && vars->ends[1] != -1) {
+        vars->crackle = rand_int(20, 40) * 60.0f;
         func_L11_00408458(D_00294140[vars->ends[0]], D_00294140[vars->ends[1]], D_0039CA10);
     }
     if (is_struck(self) & 0xFF) {
@@ -90,27 +91,27 @@ void func_L11_00407CF8(Moby *self) {
         vars->struck = 0;
         vars->flash = 30;
         vars->glow = 180;
-        vars->crackle = func_00472590(20, 40) * 60.0f;
+        vars->crackle = rand_int(20, 40) * 60.0f;
         if (vars->power > 10) {
             s32 blue = 0x7F7F5050;
 
             for (i = 0; i < 5; i++) {
-                if (vars->near[i] != -1 && func_00472560(2)) {
+                if (vars->near[i] != -1 && rand_below(2)) {
                     Moby *next = &D_00222714[vars->near[i]];
                     Vars *other = next->vars;
 
                     if (other->glow == 0 && D_0022258C < 0.95f) {
                         other->struck = 1;
-                        other->power = vars->power - func_00472590(40, 60);
-                        func_0044E100(&D_00222520, &self->position, &next->position, func_004725D8(0.5f, 1.0f) * 60.0f, 2, 1,
+                        other->power = vars->power - rand_int(40, 60);
+                        func_0044E100(&D_00222520, &self->position, &next->position, rand_range(0.5f, 1.0f) * 60.0f, 2, 1,
                                       D_0039CA10, 0, 0, blue);
-                        func_004E1F90(0, 0, self);
+                        sound_play_moby(0, 0, self);
                     }
                 }
             }
         }
     }
-    func_004534D0(&vars->glow);
-    func_004534D0(&vars->crackle);
-    func_004493E8(&D_0022249C, func_L11_00408108, self);
+    timer_tick(&vars->glow);
+    timer_tick(&vars->crackle);
+    callback_list_append(&D_0022249C, func_L11_00408108, self);
 }

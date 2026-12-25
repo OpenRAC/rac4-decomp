@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -42,22 +44,22 @@ typedef struct {
     Moby *owner;
 } Sound;
 
-extern s32 func_004E1978(Moby *, s16);
-extern s32 func_004E2038(s32, s32, Moby *, s32);
-extern f32 func_00473FE8(vu0_q, s32, s32, f32, f32);
-extern f32 func_004757A0(f32 *, f32, f32);
-extern void func_004742D8(Moby *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
-extern f32 func_004539F0(f32, f32);
-extern f32 func_00472630(f32, f32);
-extern f32 func_004725D8(f32, f32);
-extern f32 func_00453B10(f32, f32);
-extern vu0_q func_004FE850(void *, f32, f32, f32);
+extern s32 sound_is_playing_on_moby(Moby *, s16);
+extern s32 sound_play_class_on_moby(s32, s32, Moby *, s32);
+extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
+extern void moby_damage_sphere(Moby *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
+extern f32 math_atan2(f32, f32);
+extern f32 rand_range_signed(f32, f32);
+extern f32 rand_range(f32, f32);
+extern f32 angle_add(f32, f32);
+extern vu0_q vector_from_angles(void *, f32, f32, f32);
 extern Particle *func_00492368(vu0_q *, f32, f32, f32, f32, s32, vu0_q *, s32, s32);
-extern s32 func_00472590(s32, s32);
-extern Sound *func_00453EB0(s16);
-extern void func_004E1AE8(s32);
-extern void func_0046BDD0(Moby *);
-extern vu0_q D_002301C0;
+extern s32 rand_int(s32, s32);
+extern Sound *sound_from_handle(s16);
+extern void sound_stop_handle(s32);
+extern void moby_delete(Moby *);
+extern vu0_q camera_position;
 extern s32 D_002239D0;
 extern u8 *D_00298958[];
 
@@ -77,32 +79,32 @@ void func_L01_004E4550(Moby *moby) {
 
     moby->age++;
     vars = moby->vars;
-    if (moby->f67 && !func_004E1978(moby, vars->sound))
-        vars->sound = func_004E2038(39, 4, moby, 0x20BE);
+    if (moby->f67 && !sound_is_playing_on_moby(moby, vars->sound))
+        vars->sound = sound_play_class_on_moby(39, 4, moby, 0x20BE);
     sign = 1;
     radius = 0.75f;
     {
-        f32 ground = func_00473FE8(moby->position, 0, 0, 0.5f, 32.0f);
+        f32 ground = collision_ground_height(moby->position, 0, 0, 0.5f, 32.0f);
         height = vu0_lane_z(moby->position);
-        func_004757A0(&height, ground, 0.083333336f);
+        math_approach(&height, ground, 0.083333336f);
     }
     moby->position = vu0_set_z(moby->position, vu0_load_x(height));
-    func_004742D8(moby, moby->position, 1, 0, radius, (f32)vars->damage, 1.0f, 1, 0);
+    moby_damage_sphere(moby, moby->position, 1, 0, radius, (f32)vars->damage, 1.0f, 1, 0);
     here = moby->position;
-    camera = D_002301C0;
-    heading = func_004539F0(vec_x(camera) - vec_x(here), vec_y(camera) - vec_y(here));
+    camera = camera_position;
+    heading = math_atan2(vec_x(camera) - vec_x(here), vec_y(camera) - vec_y(here));
     for (i = 0; i < 1; i++) {
         sign = -sign;
-        first = vec_x(here) + func_00472630(0.0f, 0.2625f);
+        first = vec_x(here) + rand_range_signed(0.0f, 0.2625f);
         point = vu0_set_x(point, vu0_float_x(first));
-        rnd = vec_y(here) + func_00472630(0.0f, 0.2625f);
+        rnd = vec_y(here) + rand_range_signed(0.0f, 0.2625f);
         point = vu0_set_y(point, vu0_float_x(rnd));
-        rnd = vec_z(here) + func_00472630(0.0f, 0.2625f);
+        rnd = vec_z(here) + rand_range_signed(0.0f, 0.2625f);
         point = vu0_set_z(point, vu0_float_x(rnd));
-        speed = func_004725D8(radius * 1.5f * (1.0f / 60.0f), radius * 15.0f * (1.0f / 60.0f));
-        tilt = func_00472630(0.0f, 1.3962634f);
-        yaw = func_00453B10(heading, func_00472630(0.0f, 1.5707964f));
-        velocity = func_004FE850(&D_002239D0, speed, yaw, tilt);
+        speed = rand_range(radius * 1.5f * (1.0f / 60.0f), radius * 15.0f * (1.0f / 60.0f));
+        tilt = rand_range_signed(0.0f, 1.3962634f);
+        yaw = angle_add(heading, rand_range_signed(0.0f, 1.5707964f));
+        velocity = vector_from_angles(&D_002239D0, speed, yaw, tilt);
         particle = func_00492368(&point, 0.0f, 1.0f, 1.01f, radius * 2.5f * 210000.0f, sign, &velocity,
                                  0x70804020, 0);
         if (particle) {
@@ -113,7 +115,7 @@ void func_L01_004E4550(Moby *moby) {
             particle->style = 0x48;
             particle->count = 10;
             particle->layer = 100;
-            size = func_00472590(1, 10);
+            size = rand_int(1, 10);
             particle->spin = vu0_set_w(particle->spin, vu0_w_float(size));
             *(s32 *)(data + 4) = 3;
             data[0xA] = 0x7F;
@@ -122,11 +124,11 @@ void func_L01_004E4550(Moby *moby) {
         }
     }
     if (moby->age >= 0x169) {
-        Sound *sound = func_00453EB0(vars->sound);
+        Sound *sound = sound_from_handle(vars->sound);
         if (sound && moby == sound->owner && sound->f10) {
-            func_004E1AE8(vars->sound);
+            sound_stop_handle(vars->sound);
             vars->sound = -1;
         }
-        func_0046BDD0(moby);
+        moby_delete(moby);
     }
 }

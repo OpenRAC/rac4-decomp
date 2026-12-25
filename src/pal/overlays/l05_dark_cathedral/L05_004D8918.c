@@ -1,6 +1,10 @@
 /* cflags: @divpad -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_05.h"
+#include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
 
 /* A number of 60 Hz frames in 50 Hz frames. */
 #define PAL_FRAMES(n) (((n) * 5 + 2) / 6)
@@ -22,28 +26,28 @@ typedef struct {
     u8 pad83[2];
     u8 f85;
     u8 pad86[0x288 - 0x86];
-    u8 f288;
-    u8 f289;
+    u8 blast_damage;
+    u8 shot_damage;
     u8 pad28A[0x310 - 0x28A];
-    vu0_q aim;
-    s32 f320;
+    vu0_q aim_point;
+    s32 target;
     u8 pad324[0x530 - 0x324];
-    Moby *f530;
+    Moby *gun;
     u8 pad534[4];
     s32 f538;
     s32 f53C;
     u8 pad540[8];
-    u8 f548;
-    u8 f549;
-    u8 f54A;
+    u8 volley_count;
+    u8 variant;
+    u8 fight_started;
     u8 pad54B;
     s32 f54C;
     u8 pad550[0x564 - 0x550];
-    s32 f564;
-    s32 f568;
-    s32 f56C;
+    s32 attack_line_countdown;
+    s32 burst_line_countdown;
+    s32 voice_timer;
     s32 f570;
-    s32 f574;
+    s32 hero_death_counted;
 } Vars;
 
 struct Moby {
@@ -60,10 +64,10 @@ struct Moby {
     u8 anim;
     u8 animFlags;
     u8 pad56[0x69 - 0x56];
-    u8 f69;
+    u8 mode;
     u16 timer;
     u8 pad6C[0x98 - 0x6C];
-    s32 f98;
+    s32 collision;
     u8 pad9C[0xAC - 0x9C];
     Vars *vars;
     u8 padB0[0xBE - 0xB0];
@@ -117,7 +121,7 @@ typedef struct {
 } Shake;
 
 extern s32 D_0021DE3C;
-extern s32 D_0021DE40;
+extern s32 game_frame_count;
 extern s32 D_0021E714;
 extern s32 D_0021E718;
 extern s32 D_0021EADC;
@@ -128,11 +132,11 @@ extern s32 D_00223C20;
 extern vu0_q D_0022D200;
 extern Shake D_0022D2C0;
 extern u8 *D_00295998[];
-extern Player *D_00363038[];
+extern Player *hero_list[];
 
 extern f32 func_00454208(f32, f32);
 extern f32 func_00454328(f32, f32);
-extern f32 func_00454410(f32, f32);
+extern f32 angle_distance(f32, f32);
 extern s32 func_0045DFC8(s16, s16, s16, s32, f32, f32, f32, f32);
 extern void func_0046C6B0(void *);
 extern f32 func_0046C940(void *);
@@ -150,12 +154,12 @@ extern Particle *func_00492E68(vu0_q *, f32, f32, f32, f32, s32, vu0_q *, u32, s
 extern s32 func_004E2EF0(s32, s32, void *);
 extern vu0_q func_004FF8C0(void *, f32, f32, f32);
 extern Target *func_L00_00508A18(void);
-extern s32 func_L00_005F0BD8(void *, f32);
+extern s32 anim_passed_frame_mp(void *, f32);
 extern void func_L00_00621910(s32, s32, s32);
 extern void func_L00_00621A00(s32);
-extern void func_L01_0042E140(void *, vu0_q *, f32, f32, f32, f32, f32, s32, u8, u8, s16, s16, s32);
+extern void moby_1c9e_spawn(void *, vu0_q *, f32, f32, f32, f32, f32, s32, u8, u8, s16, s16, s32);
 extern void *func_L01_00487120(void *, void *, vu0_q *, f32, f32, f32, s32, f32);
-extern s32 func_L01_004E0D60(void *, vu0_q *, vu0_q *, s32, f32);
+extern s32 blast_projectile_spawn(void *, vu0_q *, vu0_q *, s32, f32);
 extern s32 func_L01_0056F988(void *);
 extern void func_L01_005713D8(void *);
 extern void func_L01_00572880(s16, s32);
@@ -319,31 +323,31 @@ void func_L05_004D8918(Moby *moby) {
     }
     if (D_0021DE3C == 2) {
         moby->flags |= 0x41;
-        if (vars->f530 != 0) {
-            vars->f530->flags |= 0x41;
+        if (vars->gun != 0) {
+            vars->gun->flags |= 0x41;
         }
         return;
     }
-    switch (moby->f69) {
+    switch (moby->mode) {
     case 0:
-        moby->f98 = 0;
+        moby->collision = 0;
         if (func_L05_004DD738(moby)) {
-            vars->f54A = 1;
+            vars->fight_started = 1;
             func_L00_00621910(0, 0x400, 1);
             func_L00_00621A00(30128);
-            moby->f98 = moby->class->f10;
+            moby->collision = moby->class->f10;
             func_00474368(moby, 4, 1);
             if (vars->f570 == 0) {
-                vars->f56C = 2250;
+                vars->voice_timer = 2250;
                 func_00472E40(1);
-                switch (vars->f549 & 3) {
+                switch (vars->variant & 3) {
                 case 0:
                 case 1:
                     func_0045DFC8(0x2AF5, 0x449, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
                     break;
                 case 2:
                     func_0045DFC8(0x2AF6, 0x44A, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
-                    vars->f568 = 15;
+                    vars->burst_line_countdown = 15;
                     break;
                 case 3:
                     func_0045DFC8(0x2AF7, 0x44B, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
@@ -356,13 +360,13 @@ void func_L05_004D8918(Moby *moby) {
             if (vars->f538 != -1) {
                 func_00474368(moby, 2, -1);
             }
-        } else if (vars->f54C != -1 && func_L01_00653A20(D_00222C14 + (vars->f54C << 8)) && D_0021DE40 < 30) {
+        } else if (vars->f54C != -1 && func_L01_00653A20(D_00222C14 + (vars->f54C << 8)) && game_frame_count < 30) {
             func_L05_004DD1E0(moby, 0);
             vars->f80 = 1;
         }
         break;
     case 1:
-        if (vars->f320 == 0 && moby->state != 2 && moby->state != 3 && moby->state != 19) {
+        if (vars->target == 0 && moby->state != 2 && moby->state != 3 && moby->state != 19) {
             vars->f570 = 1;
             func_00474368(moby, 19, -1);
         }
@@ -401,7 +405,7 @@ void func_L05_004D8918(Moby *moby) {
         vars->flags |= 0x400;
         vars->f80 = 0;
         vars->f82 = 0;
-        moby->f98 = 0;
+        moby->collision = 0;
         animate(moby, 24, 5);
         if (func_L01_005AFA00(moby, vars->f53C, 0.20000002f) || moby->timer > 1000) {
             func_L05_004DD1E0(moby, 0);
@@ -412,36 +416,36 @@ void func_L05_004D8918(Moby *moby) {
     case 19:
         vars->f85 = 2;
         animate(moby, 0, 8);
-        if (vars->f320 != 0) {
-            moby->f98 = moby->class->f10;
+        if (vars->target != 0) {
+            moby->collision = moby->class->f10;
             func_00474368(moby, 4, 1);
             vars->f570 = 0;
         }
-        if (D_00363038[0]->health <= 0.0f && vars->f574 == 0) {
-            if (D_0021E714 == 0 && D_0021E718 == 1 && D_00363038[1]->health <= 0.0f) {
-                if (vars->f549 >= 2) {
+        if (hero_list[0]->health <= 0.0f && vars->hero_death_counted == 0) {
+            if (D_0021E714 == 0 && D_0021E718 == 1 && hero_list[1]->health <= 0.0f) {
+                if (vars->variant >= 2) {
                     D_00223C20++;
                 }
-                vars->f574 = 1;
+                vars->hero_death_counted = 1;
             } else if (D_0021E714 != 0 || D_0021E718 != 1) {
-                if (vars->f549 >= 2) {
+                if (vars->variant >= 2) {
                     D_00223C20++;
                 }
-                vars->f574 = 1;
+                vars->hero_death_counted = 1;
             }
         }
         break;
     case 4: {
         s32 ready = 0;
 
-        func_00481810(moby, vars->aim, 0.20000002f);
-        if (distance2_xy(moby->position, vars->aim) < 256.0f) {
-            if (func_00454410(moby->yaw, angle_to(moby->position, vars->aim)) < 0.34906584f) {
+        func_00481810(moby, vars->aim_point, 0.20000002f);
+        if (distance2_xy(moby->position, vars->aim_point) < 256.0f) {
+            if (angle_distance(moby->yaw, angle_to(moby->position, vars->aim_point)) < 0.34906584f) {
                 ready = 1;
             }
         }
         if ((u8)ready) {
-            if (vars->f549 == 0 || vars->f549 == 2) {
+            if (vars->variant == 0 || vars->variant == 2) {
                 animate(moby, 8, 8);
                 func_00474368(moby, 9, -1);
             } else {
@@ -476,16 +480,16 @@ void func_L05_004D8918(Moby *moby) {
 
         vars->f85 = 2;
         if (first_frame(moby)) {
-            if (--vars->f564 <= 0 && moby->state != 3) {
+            if (--vars->attack_line_countdown <= 0 && moby->state != 3) {
                 func_0045DFC8(0x2AFA, 0x44E, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
-                vars->f564 = 10;
-                if (vars->f56C < 500) {
-                    vars->f56C = 500;
+                vars->attack_line_countdown = 10;
+                if (vars->voice_timer < 500) {
+                    vars->voice_timer = 500;
                 }
             }
         }
         if (moby->animFlags & 2) {
-            if (vars->f549 == 1 || vars->f549 == 3) {
+            if (vars->variant == 1 || vars->variant == 3) {
                 animate(moby, 24, 8);
                 func_00474368(moby, 11, -1);
             } else {
@@ -499,7 +503,7 @@ void func_L05_004D8918(Moby *moby) {
         side = 1;
         for (i = 0; i < 5; i++) {
             vu0_q start, velocity;
-            Particle *p;
+            Particle *particle;
             f32 offset, speed, pitch;
 
             side = -side;
@@ -515,31 +519,31 @@ void func_L05_004D8918(Moby *moby) {
             speed = func_00472EB8(size * 0.5f * 0.020000001f, size * 0.020000001f);
             pitch = func_00472F10(0.0f, 1.3962634f);
             velocity = func_004FF8C0(D_002238D0, speed, func_00454328(yaw, func_00472F10(0.0f, 1.5707964f)), pitch);
-            p = func_00492E68(&start, 0.0f, 1.0f, 1.01f, size * 210000.0f, side, &velocity, 0x307F7F7F, 0);
-            if (p != 0) {
-                ParticleVars *pv;
+            particle = func_00492E68(&start, 0.0f, 1.0f, 1.01f, size * 210000.0f, side, &velocity, 0x307F7F7F, 0);
+            if (particle != 0) {
+                ParticleVars *particle_vars;
                 vu0_q spread;
 
-                p->render = 0x48;
-                *(s16 *)&p->alpha = PAL_FRAMES(func_00472E70(10, 20));
-                pv = (ParticleVars *)p->vars;
-                p->f9 = 100;
+                particle->render = 0x48;
+                *(s16 *)&particle->alpha = PAL_FRAMES(func_00472E70(10, 20));
+                particle_vars = (ParticleVars *)particle->vars;
+                particle->f9 = 100;
                 spread = vu0_w_float(PAL_FRAMES(func_00472E70(1, 10)));
-                p->velocity = vu0_set_w(p->velocity, spread);
-                pv->f4 = 3;
-                pv->fA = 0x7F;
-                pv->fB = p->alpha;
-                p->texture = *D_00295998[91];
+                particle->velocity = vu0_set_w(particle->velocity, spread);
+                particle_vars->f4 = 3;
+                particle_vars->fA = 0x7F;
+                particle_vars->fB = particle->alpha;
+                particle->texture = *D_00295998[91];
             }
         }
-        if (func_L00_005F0BD8(moby, 43.0f)) {
+        if (anim_passed_frame_mp(moby, 43.0f)) {
             vu0_q point;
 
             func_0046D258(moby, 2, &point);
-            func_L01_0042E140(moby, &point, 3.0f, 3.5f, 0.0f, 1.5f, 1.4f, 0, 0x7F, 0x30, 100, 75, 0);
+            moby_1c9e_spawn(moby, &point, 3.0f, 3.5f, 0.0f, 1.5f, 1.4f, 0, 0x7F, 0x30, 100, 75, 0);
             func_004E2EF0(11, 0, moby);
         }
-        if (func_L00_005F0BD8(moby, 44.0f)) {
+        if (anim_passed_frame_mp(moby, 44.0f)) {
             vu0_q point;
 
             D_0022D2C0.f40 = 0.1f;
@@ -556,7 +560,7 @@ void func_L05_004D8918(Moby *moby) {
             f32 frame = func_0046C940(moby);
 
             if (frame > 11.0f && frame < 38.0f) {
-                func_L01_005AF720(moby, vars->aim);
+                func_L01_005AF720(moby, vars->aim_point);
             }
         }
         break;
@@ -565,17 +569,17 @@ void func_L05_004D8918(Moby *moby) {
         vars->f85 = 2;
         moby->f48 = 1.5f;
         if (first_frame(moby)) {
-            if (--vars->f568 <= 0 && moby->state != 3) {
+            if (--vars->burst_line_countdown <= 0 && moby->state != 3) {
                 func_0045DFC8(0x2AF6, 0x44A, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
-                vars->f568 = 15;
-                if (vars->f56C < 500) {
-                    vars->f56C = 500;
+                vars->burst_line_countdown = 15;
+                if (vars->voice_timer < 500) {
+                    vars->voice_timer = 500;
                 }
             }
         }
         func_L05_004DD680(moby);
         if (moby->timer > 100) {
-            if (vars->f549 == 0 || vars->f549 == 2) {
+            if (vars->variant == 0 || vars->variant == 2) {
                 func_00474368(moby, 15, -1);
                 animate(moby, 1, 8);
             } else {
@@ -583,7 +587,7 @@ void func_L05_004D8918(Moby *moby) {
                 func_00474368(moby, 11, -1);
             }
         }
-        if (func_L00_005F0BD8(moby, 3.0f)) {
+        if (anim_passed_frame_mp(moby, 3.0f)) {
             vu0_q muzzle, direction, left;
             Target *target;
 
@@ -592,16 +596,16 @@ void func_L05_004D8918(Moby *moby) {
             target = func_L00_00508A18();
             unit_direction(&left, func_00454328(angle_to(moby->position, target->position), -0.08726646f), vu0_pair_const(0, 0));
             direction = vu0_resize_at(&left, func_00472EB8(10.0f, 15.0f) * 0.020000001f);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
             func_0046D258(moby, 4, &muzzle);
             target = func_L00_00508A18();
             unit_direction(&left, func_00454328(angle_to(moby->position, target->position), 0.08726646f), vu0_pair_const(0, 0));
             direction = vu0_resize_at(&left, func_00472EB8(10.0f, 15.0f) * 0.020000001f);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
         }
-        if (func_L00_005F0BD8(moby, 14.0f)) {
+        if (anim_passed_frame_mp(moby, 14.0f)) {
             vu0_q muzzle, direction, left;
             Target *target;
 
@@ -610,16 +614,16 @@ void func_L05_004D8918(Moby *moby) {
             target = func_L00_00508A18();
             unit_direction(&left, func_00454328(angle_to(moby->position, target->position), -0.08726646f), vu0_pair_const(0, 0));
             direction = vu0_resize_at(&left, func_00472EB8(10.0f, 15.0f) * 0.020000001f);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
             func_0046D258(moby, 6, &muzzle);
             target = func_L00_00508A18();
             unit_direction(&left, func_00454328(angle_to(moby->position, target->position), 0.08726646f), vu0_pair_const(0, 0));
             direction = vu0_resize_at(&left, func_00472EB8(10.0f, 15.0f) * 0.020000001f);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
         }
-        if (func_L00_005F0BD8(moby, 25.0f)) {
+        if (anim_passed_frame_mp(moby, 25.0f)) {
             vu0_q muzzle, direction, left;
             Target *target;
 
@@ -628,19 +632,19 @@ void func_L05_004D8918(Moby *moby) {
             target = func_L00_00508A18();
             unit_direction(&left, func_00454328(angle_to(moby->position, target->position), -0.08726646f), vu0_pair_const(0, 0));
             direction = vu0_resize_at(&left, func_00472EB8(10.0f, 15.0f) * 0.020000001f);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
             func_0046D258(moby, 8, &muzzle);
             target = func_L00_00508A18();
             unit_direction(&left, func_00454328(angle_to(moby->position, target->position), 0.08726646f), vu0_pair_const(0, 0));
             direction = vu0_resize_at(&left, func_00472EB8(10.0f, 15.0f) * 0.020000001f);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
         }
         break;
     case 11:
         vars->f85 = 2;
-        func_L01_005AF998(moby, vars->aim);
+        func_L01_005AF998(moby, vars->aim_point);
         if (moby->timer > 8) {
             animate(moby, 20, 8);
             moby->animFlags |= 0x10;
@@ -649,7 +653,7 @@ void func_L05_004D8918(Moby *moby) {
         break;
     case 12:
         vars->f85 = 2;
-        func_L01_005AF998(moby, vars->aim);
+        func_L01_005AF998(moby, vars->aim_point);
         if (moby->animFlags & 2) {
             animate(moby, 21, 8);
             moby->animFlags &= ~0x10;
@@ -658,18 +662,18 @@ void func_L05_004D8918(Moby *moby) {
         break;
     case 13:
         vars->f85 = 2;
-        func_L01_005AF998(moby, vars->aim);
+        func_L01_005AF998(moby, vars->aim_point);
         if (moby->timer > 250 && (moby->animFlags & 2)) {
             animate(moby, 22, 8);
             moby->animFlags |= 0x10;
             func_00474368(moby, 14, -1);
         }
-        if (func_L00_005F0BD8(moby, 2.0f)) {
+        if (anim_passed_frame_mp(moby, 2.0f)) {
             vu0_q start, path;
             f32 pitch;
 
             func_0046D258(moby, 10, &start);
-            path = vu0_sub_xyz(vars->aim, start);
+            path = vu0_sub_xyz(vars->aim_point, start);
             pitch = func_00454208(length_xy(path), vu0_lane_z(path));
             level(&path);
             turn(&path, &path, &moby->up, -1.3089969f);
@@ -677,7 +681,7 @@ void func_L05_004D8918(Moby *moby) {
             path = vu0_resize_at(&path, 0.16000001f);
             func_L05_004D3930(&start, &path, 0, 0, 0);
             func_0046D258(moby, 9, &start);
-            path = vu0_sub_xyz(vars->aim, start);
+            path = vu0_sub_xyz(vars->aim_point, start);
             pitch = func_00454208(length_xy(path), vu0_lane_z(path));
             level(&path);
             turn(&path, &path, &moby->up, 1.3089969f);
@@ -702,12 +706,12 @@ void func_L05_004D8918(Moby *moby) {
             animate(moby, 2, 8);
             func_00474368(moby, 16, -1);
         }
-        if (func_00454410(moby->yaw, angle_from(vars->aim, moby->position)) > 1.3962634f) {
-            vars->f548 = 0;
+        if (angle_distance(moby->yaw, angle_from(vars->aim_point, moby->position)) > 1.3962634f) {
+            vars->volley_count = 0;
             func_00474368(moby, 10, -1);
             animate(moby, 3, 8);
         }
-        if (func_L00_005F0BD8(moby, 3.0f)) {
+        if (anim_passed_frame_mp(moby, 3.0f)) {
             vu0_q muzzle, direction, left;
             Target *target;
 
@@ -716,16 +720,16 @@ void func_L05_004D8918(Moby *moby) {
             target = func_L00_00508A18();
             unit_direction(&left, func_00454328(angle_to(moby->position, target->position), -0.08726646f), vu0_pair_const(0, 0));
             direction = vu0_resize_at(&left, func_00472EB8(10.0f, 15.0f) * 0.020000001f);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
             func_0046D258(moby, 4, &muzzle);
             target = func_L00_00508A18();
             unit_direction(&left, func_00454328(angle_to(moby->position, target->position), 0.08726646f), vu0_pair_const(0, 0));
             direction = vu0_resize_at(&left, func_00472EB8(10.0f, 15.0f) * 0.020000001f);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
         }
-        if (func_L00_005F0BD8(moby, 14.0f)) {
+        if (anim_passed_frame_mp(moby, 14.0f)) {
             vu0_q muzzle, direction, left;
             Target *target;
 
@@ -734,16 +738,16 @@ void func_L05_004D8918(Moby *moby) {
             target = func_L00_00508A18();
             unit_direction(&left, func_00454328(angle_to(moby->position, target->position), -0.08726646f), vu0_pair_const(0, 0));
             direction = vu0_resize_at(&left, func_00472EB8(10.0f, 15.0f) * 0.020000001f);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
             func_0046D258(moby, 6, &muzzle);
             target = func_L00_00508A18();
             unit_direction(&left, func_00454328(angle_to(moby->position, target->position), 0.08726646f), vu0_pair_const(0, 0));
             direction = vu0_resize_at(&left, func_00472EB8(10.0f, 15.0f) * 0.020000001f);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
         }
-        if (func_L00_005F0BD8(moby, 25.0f)) {
+        if (anim_passed_frame_mp(moby, 25.0f)) {
             vu0_q muzzle, direction, left;
             Target *target;
 
@@ -752,29 +756,29 @@ void func_L05_004D8918(Moby *moby) {
             target = func_L00_00508A18();
             unit_direction(&left, func_00454328(angle_to(moby->position, target->position), -0.08726646f), vu0_pair_const(0, 0));
             direction = vu0_resize_at(&left, func_00472EB8(10.0f, 15.0f) * 0.020000001f);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
             func_0046D258(moby, 8, &muzzle);
             target = func_L00_00508A18();
             unit_direction(&left, func_00454328(angle_to(moby->position, target->position), 0.08726646f), vu0_pair_const(0, 0));
             direction = vu0_resize_at(&left, func_00472EB8(10.0f, 15.0f) * 0.020000001f);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
         }
         break;
     case 16:
         vars->f85 = 2;
         func_L05_004DD680(moby);
-        if (func_L00_005F0BD8(moby, 1.0f)) {
+        if (anim_passed_frame_mp(moby, 1.0f)) {
             vu0_q start, path;
 
-            func_0046D258(vars->f530, 0, &start);
-            path = vu0_sub_xyz(vars->aim, start);
+            func_0046D258(vars->gun, 0, &start);
+            path = vu0_sub_xyz(vars->aim_point, start);
             path = vu0_resize_at(&path, 1.0000001f);
-            func_L01_004E0D60(moby, &path, &start, 0, vars->f288);
-            vars->f548++;
+            blast_projectile_spawn(moby, &path, &start, 0, vars->blast_damage);
+            vars->volley_count++;
         }
-        if (func_L00_005F0BD8(moby, 3.0f)) {
+        if (anim_passed_frame_mp(moby, 3.0f)) {
             vu0_q muzzle, direction, left;
             Target *target;
 
@@ -783,16 +787,16 @@ void func_L05_004D8918(Moby *moby) {
             target = func_L00_00508A18();
             unit_direction(&left, func_00454328(angle_to(moby->position, target->position), -0.08726646f), vu0_pair_const(0, 0));
             direction = vu0_resize_at(&left, func_00472EB8(10.0f, 15.0f) * 0.020000001f);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
             func_0046D258(moby, 4, &muzzle);
             target = func_L00_00508A18();
             unit_direction(&left, func_00454328(angle_to(moby->position, target->position), 0.08726646f), vu0_pair_const(0, 0));
             direction = vu0_resize_at(&left, func_00472EB8(10.0f, 15.0f) * 0.020000001f);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
         }
-        if (func_L00_005F0BD8(moby, 14.0f)) {
+        if (anim_passed_frame_mp(moby, 14.0f)) {
             vu0_q muzzle, direction, left;
             Target *target;
 
@@ -801,16 +805,16 @@ void func_L05_004D8918(Moby *moby) {
             target = func_L00_00508A18();
             unit_direction(&left, func_00454328(angle_to(moby->position, target->position), -0.08726646f), vu0_pair_const(0, 0));
             direction = vu0_resize_at(&left, func_00472EB8(10.0f, 15.0f) * 0.020000001f);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
             func_0046D258(moby, 6, &muzzle);
             target = func_L00_00508A18();
             unit_direction(&left, func_00454328(angle_to(moby->position, target->position), 0.08726646f), vu0_pair_const(0, 0));
             direction = vu0_resize_at(&left, func_00472EB8(10.0f, 15.0f) * 0.020000001f);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
         }
-        if (func_L00_005F0BD8(moby, 25.0f)) {
+        if (anim_passed_frame_mp(moby, 25.0f)) {
             vu0_q muzzle, direction, left;
             Target *target;
 
@@ -819,17 +823,17 @@ void func_L05_004D8918(Moby *moby) {
             target = func_L00_00508A18();
             unit_direction(&left, func_00454328(angle_to(moby->position, target->position), -0.08726646f), vu0_pair_const(0, 0));
             direction = vu0_resize_at(&left, func_00472EB8(10.0f, 15.0f) * 0.020000001f);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
             func_0046D258(moby, 8, &muzzle);
             target = func_L00_00508A18();
             unit_direction(&left, func_00454328(angle_to(moby->position, target->position), 0.08726646f), vu0_pair_const(0, 0));
             direction = vu0_resize_at(&left, func_00472EB8(10.0f, 15.0f) * 0.020000001f);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
-            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->f289);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
+            func_L05_004D7900(moby, &muzzle, &direction, 0, vars->shot_damage);
         }
-        if (((moby->animFlags & 2) && vars->f548 >= 8) || func_00454410(moby->yaw, angle_from(vars->aim, moby->position)) > 1.3962634f) {
-            vars->f548 = 0;
+        if (((moby->animFlags & 2) && vars->volley_count >= 8) || angle_distance(moby->yaw, angle_from(vars->aim_point, moby->position)) > 1.3962634f) {
+            vars->volley_count = 0;
             func_00474368(moby, 10, -1);
             animate(moby, 3, 8);
         }
@@ -859,8 +863,8 @@ void func_L05_004D8918(Moby *moby) {
             func_L01_005713D8(moby);
             func_L01_005ACCA0(moby);
             moby->flags &= ~0x41;
-            func_0046C6B0(vars->f530);
-            vars->f530 = 0;
+            func_0046C6B0(vars->gun);
+            vars->gun = 0;
             func_L00_00621910(0, 0x400, 0);
             func_00474368(moby, 18, 2);
             D_0021EADC = 1;

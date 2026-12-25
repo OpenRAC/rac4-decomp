@@ -1,6 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf5 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Moby Moby;
 typedef struct {
@@ -28,19 +31,19 @@ struct Moby {
 };
 
 
-extern s32 D_0021DE98;
+extern s32 current_level;
 extern s32 D_0021EAD8;
 extern HitSlot D_0023F040[];
 extern s32 D_002226A0[2];
 extern s32 D_002226D0[2];
 
-extern s32 func_L01_005A4520(f32 *, s32, s32, f32);
-extern Hit *func_004756A8__pal(Moby *, s32, s32);
+extern s32 color_pulse_step(f32 *, s32, s32, f32);
+extern Hit *moby_damage_get(Moby *, s32, s32);
 extern f32 func_00472EB8(f32, f32);
-extern vu0_q func_004FF0F0(vu0_q, f32);
+extern vu0_q vector_limit_length(vu0_q, f32);
 extern void func_0046CAB8(Moby *, s32 *, s32 *);
 extern void func_0047BC58(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32);
-extern s32 func_0041B550(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32,
+extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
 extern void func_00473078(vu0_q *, f32, f32);
 extern s32 func_00472E70(s32, s32);
@@ -49,7 +52,7 @@ extern void func_L00_005F32B0(Moby *);
 extern s32 func_004E2EF0(s32, s32, Moby *);
 extern void func_0046C6B0(Moby *);
 
-/* Lets the object glow while D_0021DE98 is 14 and D_0021EAD8 is 3. When something hits it, it breaks: pieces thrown along
+/* Lets the object glow while `current_level` is 14 and D_0021EAD8 is 3. When something hits it, it breaks: pieces thrown along
    the hit, an explosion, three sparks and a sound, and the object is removed. */
 void func_L14_004966F8(Moby *moby)
 {
@@ -59,13 +62,13 @@ void func_L14_004966F8(Moby *moby)
         moby->pulse = 0.0f;
         moby->state = 1;
     }
-    if (D_0021DE98 == 0xE && D_0021EAD8 == 3) {
-        moby->color = func_L01_005A4520(&moby->pulse, 0xFF102010, 0xFF40C040, 0.36969435f);
+    if (current_level == 0xE && D_0021EAD8 == 3) {
+        moby->color = color_pulse_step(&moby->pulse, 0xFF102010, 0xFF40C040, 0.36969435f);
     }
     if (moby->slot == 0xFF || (&D_0023F040[0] + moby->slot)->moby != moby) {
         hit = 0;
     } else {
-        hit = func_004756A8__pal(moby, 0x0FFFFFFF, 0);
+        hit = moby_damage_get(moby, 0x0FFFFFFF, 0);
     }
     if (hit != 0) {
         f32 speed;
@@ -76,10 +79,10 @@ void func_L14_004966F8(Moby *moby)
         speed = (f32)hit->damage * 4.0f;
         spread = speed * 0.25f;
         speed = func_00472EB8(speed - spread, speed + spread);
-        direction = func_004FF0F0(vu0_resize_at(&hit->velocity, speed * 0.020000001f), 0.34000003f);
+        direction = vector_limit_length(vu0_resize_at(&hit->velocity, speed * 0.020000001f), 0.34000003f);
         func_0046CAB8(moby, &first, &second);
         func_0047BC58(moby, first, direction, 7.0f, 12.0f, 0.0f, 0.0f, 0xFF, 0xB4, 0, 0, -1.0f, -1.0f, 1.0f, 1.0f, 0x23, 0, 3, 0, 0);
-        func_0041B550(moby->position, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->scale * 17.0f, 0.0f, 0.0f, 2.0f, 0, 0, 0, 0, 0, 0, 0x80800,
+        explosion_spawn(moby->position, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->scale * 17.0f, 0.0f, 0.0f, 2.0f, 0, 0, 0, 0, 0, 0, 0x80800,
                       0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, *(vu0_q *)D_002226D0);
         func_00473078(&from, moby->scale * 17.0f, moby->scale * 17.0f);
         func_00473078(&to, moby->scale * 17.0f, moby->scale * 17.0f);

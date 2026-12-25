@@ -1,5 +1,6 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
+#include "names/core.h"
 
 typedef struct {
     s32 sequence;
@@ -11,11 +12,11 @@ typedef struct {
 extern s32 D_0016FC40;
 extern RingPoolState D_001BB840;
 extern u8 D_001BB040[];
-extern s32 func_0012D420(void);
-extern s32 func_0012D470(void);
+extern s32 disable_interrupts(void);
+extern s32 enable_interrupts(void);
 extern void func_00129918();
-extern s32 func_00129B18(s32, s32, s32, s32, s32, s32);
-extern s32 func_00129620(s32);
+extern s32 sceSifSendCmd(s32, s32, s32, s32, s32, s32);
+extern s32 sif_get_sreg(s32);
 extern void func_0012EC70();
 extern void func_00155CE8();
 extern void func_00155BC8(s32 mode);
@@ -30,7 +31,7 @@ void func_00155AE0(s32 mode) {
         return;
     }
     D_0016FC40 = 1;
-    func_0012D420();
+    disable_interrupts();
     /* Use the uncached alias for the 32 shared packets. */
     D_001BB840.packets = (void *)((u32)D_001BB040 | 0x20000000);
     D_001BB840.capacity = 32;
@@ -38,12 +39,12 @@ void func_00155AE0(s32 mode) {
     D_001BB840.reserved0C = 0;
     D_001BB840.reserved10 = 0;
     func_00129918(0x80000018, func_00155CE8, &D_001BB840);
-    func_0012D470();
+    enable_interrupts();
     packet = (s32 *)(D_001BB040 + 64);
     packet[4] = 1;
     packet[5] = 1;
-    func_00129B18(0x80000001, (s32)packet, 24, 0, 0, 0);
-    while (func_00129620(1) == 0) {
+    sceSifSendCmd(0x80000001, (s32)packet, 24, 0, 0, 0);
+    while (sif_get_sreg(1) == 0) {
     }
     func_0012EC70(0x80000014, func_00155BC8, 0);
 }

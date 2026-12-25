@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/level_01.h"
+#include "names/pal/levels.h"
 
 typedef struct Vars Vars;
 
@@ -59,7 +61,7 @@ typedef struct {
 
 extern Word D_0021EE54;
 extern s32 D_00221318;
-extern Moby *D_L01_00247900[];
+extern Moby *sphere_hit_mobys[];
 
 extern void func_00449A28(void *, void (*)(Moby *), Moby *);
 extern s32 func_00454480(s32, s32, f32);
@@ -67,7 +69,7 @@ extern void func_0046C6B0(Moby *);
 extern void *func_0046DD08(s32, s32, s32);
 extern void func_00474368(Moby *, s32, s32);
 extern s32 func_0053E038(Moby *);
-extern s32 func_L00_005A81B0(vu0_q *, f32, s32, Moby *, void *);
+extern s32 coll_test_sphere(vu0_q *, f32, s32, Moby *, void *);
 extern s32 func_L00_005EAAE0(Moby *);
 extern void func_L01_004DC8F8(Moby *);
 extern void func_L01_004DC968(Moby *);
@@ -107,22 +109,22 @@ void func_L01_004DBB70(Moby *moby) {
             if (vars->f8 > 1.0f) {
                 vars->f8 = 1.0f;
                 if (D_0021EE54.f0 == 1) {
-                    count = func_L00_005A81B0(&vars->f0->f270, vars->f14 + 0.5f, 1, vars->f4, 0);
+                    count = coll_test_sphere(&vars->f0->f270, vars->f14 + 0.5f, 1, vars->f4, 0);
                 } else {
-                    count = func_L00_005A81B0(&vars->f0->f270, vars->f14, 1, vars->f4, 0);
+                    count = coll_test_sphere(&vars->f0->f270, vars->f14, 1, vars->f4, 0);
                 }
                 if (count != 0) {
                     for (i = 0; i < count; i++) {
-                        if (func_0053E038(D_L01_00247900[i])) {
+                        if (func_0053E038(sphere_hit_mobys[i])) {
                             break;
                         }
-                        if (D_L01_00247900[i]->fBC == 0x2039 || D_L01_00247900[i]->fBC == 0x205E ||
-                            D_L01_00247900[i]->fBC == 0x2722 || D_L01_00247900[i]->fBC == 0x2737) {
+                        if (sphere_hit_mobys[i]->fBC == 0x2039 || sphere_hit_mobys[i]->fBC == 0x205E ||
+                            sphere_hit_mobys[i]->fBC == 0x2722 || sphere_hit_mobys[i]->fBC == 0x2737) {
                             break;
                         }
-                        if (func_L00_005EAAE0(D_L01_00247900[i]) && !func_0046DD08(D_L01_00247900[i]->fBC, 7, 0xC) &&
-                            (D_L01_00247900[i]->f24 == 0 ||
-                             (D_L01_00247900[i]->f24->f46 != 0 && D_L01_00247900[i]->f24->f46 != 0x16))) {
+                        if (func_L00_005EAAE0(sphere_hit_mobys[i]) && !func_0046DD08(sphere_hit_mobys[i]->fBC, 7, 0xC) &&
+                            (sphere_hit_mobys[i]->f24 == 0 ||
+                             (sphere_hit_mobys[i]->f24->f46 != 0 && sphere_hit_mobys[i]->f24->f46 != 0x16))) {
                             break;
                         }
                     }

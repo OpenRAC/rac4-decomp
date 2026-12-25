@@ -1,6 +1,10 @@
 /* cflags: @divpad -mvu0-use-vf0-vf7 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_15.h"
+#include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
 
 /*
  * The colours and the texture corners of the quad that is drawn.
@@ -14,13 +18,13 @@ typedef struct {
     u8 pad0[0x108];
     u8 *bones;
     u8 pad10C[0x1B4 - 0x10C];
-    f32 f1B4;
+    f32 power;
     u8 pad1B8[0x2B0 - 0x1B8];
     vu0_q f2B0;
     vu0_q f2C0;
 } Vars;
 
-extern s32 D_0021DE40;
+extern s32 game_frame_count;
 
 /*
  * The quad that is drawn: its four points, then its colours and texture corners.
@@ -48,14 +52,14 @@ extern vu0_q D_0039A950;
 extern vu0_q D_0039A960;
 
 /* The shape of the beams, 16 numbers for each of the four that are drawn. */
-extern f32 D_0039ABD0[];
-extern f32 D_0039AA50[];
-extern f32 D_0039AD50[];
+extern f32 wave_band_scrolls[];
+extern f32 wave_band_phases[];
+extern f32 wave_band_phase_speeds[];
 
-s32 D_002221E0 = 0;
+s32 beam_gun_frame = 0;
 
 extern s32 func_001633D8(void);
-extern void func_0044D960(
+extern void gs_set_blend_mode(
     void *context,
     s32 a1,
     s32 a2,
@@ -63,12 +67,12 @@ extern void func_0044D960(
 );
 extern void func_0044DBE0(void *context, s32 texture);
 extern void func_0044E158(void *p, s32 flags);
-extern void func_00453F30(
+extern void copy_aligned(
     s32 *to,
     void *from,
     s32 bytes
 );
-extern f32 func_00454158(f32);
+extern f32 math_sin(f32);
 extern s32 func_00454480(
     s32 from,
     s32 to,
@@ -83,7 +87,7 @@ extern f32 func_00472EB8(
     f32 low,
     f32 high
 );
-extern vu0_q func_00475FC0(
+extern vu0_q vector_lerp(
     vu0_q from,
     vu0_q to,
     f32 part
@@ -91,7 +95,7 @@ extern vu0_q func_00475FC0(
 extern void func_L15_004E0840(u8 *, s32, f32);
 extern void func_L15_004E1250(u8 *, s32);
 extern void func_L15_004E1A60(vu0_q);
-extern void func_L15_004E2628(
+extern void wave_band_draw(
     vu0_q start,
     vu0_q end,
     s32 points,
@@ -171,100 +175,100 @@ static __inline__ u8 *entry(u8 *table, s32 i) {
  * set, as on the disc: the first four stores put an unset $s7 into the colours of the quad, which are set again later.
  */
 void func_L15_004E28E8(u8 *moby) {
-    vu0_q v0;
-    vu0_q v1;
-    Vars *pv = *(Vars **)(moby + 0xAC);
-    f32 glow, width, len, size;
+    vu0_q left_point;
+    vu0_q right_point;
+    Vars *pvars = *(Vars **)(moby + 0xAC);
+    f32 pulse, width, push, scale;
     s32 colour;
     s32 vf15;
 
     if (moby[0x69] == 3) {
-        func_0046D258(pv->bones, 8, &v0);
-        func_0046D258(pv->bones, 9, &v1);
-        if (!(D_002221E0 & 7)) {
-            func_L15_004E0840(moby, 0, pv->f1B4);
-            func_L15_004E0840(moby, 1, pv->f1B4);
+        func_0046D258(pvars->bones, 8, &left_point);
+        func_0046D258(pvars->bones, 9, &right_point);
+        if (!(beam_gun_frame & 7)) {
+            func_L15_004E0840(moby, 0, pvars->power);
+            func_L15_004E0840(moby, 1, pvars->power);
         }
-        func_L15_004E2628(v1, pv->f2C0, 0x66, 0x10,
-                          D_0039ABD0, D_0039AA50, D_0039AD50, 0xA0FF1F7F, 0.75f);
-        func_L15_004E2628(v0, pv->f2B0, 0x66, 0x10,
-                          D_0039ABD0 + 16, D_0039AA50 + 16, D_0039AD50 + 16, 0xA0FF1F7F, 0.75f);
-        func_L15_004E2628(v1, pv->f2C0, 0x66, 0x10,
-                          D_0039ABD0 + 32, D_0039AA50 + 32, D_0039AD50 + 32, 0xA0FF7F7F, 0.525f);
-        func_L15_004E2628(v0, pv->f2B0, 0x66, 0x10,
-                          D_0039ABD0 + 48, D_0039AA50 + 48, D_0039AD50 + 48, 0xA0FF7F7F, 0.525f);
+        wave_band_draw(right_point, pvars->f2C0, 0x66, 0x10,
+                          wave_band_scrolls, wave_band_phases, wave_band_phase_speeds, 0xA0FF1F7F, 0.75f);
+        wave_band_draw(left_point, pvars->f2B0, 0x66, 0x10,
+                          wave_band_scrolls + 16, wave_band_phases + 16, wave_band_phase_speeds + 16, 0xA0FF1F7F, 0.75f);
+        wave_band_draw(right_point, pvars->f2C0, 0x66, 0x10,
+                          wave_band_scrolls + 32, wave_band_phases + 32, wave_band_phase_speeds + 32, 0xA0FF7F7F, 0.525f);
+        wave_band_draw(left_point, pvars->f2B0, 0x66, 0x10,
+                          wave_band_scrolls + 48, wave_band_phases + 48, wave_band_phase_speeds + 48, 0xA0FF7F7F, 0.525f);
     } else {
-        func_0046D258(moby, 3, &v1);
-        func_0046D258(moby, 2, &v0);
-        func_L15_004E2628(v1, pv->f2C0, 0x66, 0x10,
-                          D_0039ABD0, D_0039AA50, D_0039AD50, 0xA0FF0000, 0.5f);
-        func_L15_004E2628(v0, pv->f2B0, 0x66, 0x10,
-                          D_0039ABD0 + 16, D_0039AA50 + 16, D_0039AD50 + 16, 0xA0FF0000, 0.5f);
-        func_L15_004E2628(v1, pv->f2C0, 0x66, 0x10,
-                          D_0039ABD0 + 32, D_0039AA50 + 32, D_0039AD50 + 32, 0xFFFF7F7F, 0.35f);
-        func_L15_004E2628(v0, pv->f2B0, 0x66, 0x10,
-                          D_0039ABD0 + 48, D_0039AA50 + 48, D_0039AD50 + 48, 0xFFFF7F7F, 0.35f);
+        func_0046D258(moby, 3, &right_point);
+        func_0046D258(moby, 2, &left_point);
+        wave_band_draw(right_point, pvars->f2C0, 0x66, 0x10,
+                          wave_band_scrolls, wave_band_phases, wave_band_phase_speeds, 0xA0FF0000, 0.5f);
+        wave_band_draw(left_point, pvars->f2B0, 0x66, 0x10,
+                          wave_band_scrolls + 16, wave_band_phases + 16, wave_band_phase_speeds + 16, 0xA0FF0000, 0.5f);
+        wave_band_draw(right_point, pvars->f2C0, 0x66, 0x10,
+                          wave_band_scrolls + 32, wave_band_phases + 32, wave_band_phase_speeds + 32, 0xFFFF7F7F, 0.35f);
+        wave_band_draw(left_point, pvars->f2B0, 0x66, 0x10,
+                          wave_band_scrolls + 48, wave_band_phases + 48, wave_band_phase_speeds + 48, 0xFFFF7F7F, 0.35f);
     }
     func_L15_004E1250(moby, 0);
     func_L15_004E1250(moby, 1);
     func_L15_004E1250(moby, 0);
     func_L15_004E1250(moby, 1);
-    D_002221E0++;
+    beam_gun_frame++;
     if (func_001633D8() & 1) {
-        if (D_002221E0 & 1) {
+        if (beam_gun_frame & 1) {
             f32 t = func_00472EB8(0.0f, 1.0f);
 
-            func_L15_004E1A60(func_00475FC0(v1, pv->f2C0, t));
+            func_L15_004E1A60(vector_lerp(right_point, pvars->f2C0, t));
         } else {
             f32 t = func_00472EB8(0.0f, 1.0f);
 
-            func_L15_004E1A60(func_00475FC0(v0, pv->f2B0, t));
+            func_L15_004E1A60(vector_lerp(left_point, pvars->f2B0, t));
         }
     }
-    func_00475FC0(v0, v1, 0.5f);
+    vector_lerp(left_point, right_point, 0.5f);
     if (moby[0x69] == 3) {
         vu0_q pair;
         f32 sc[2];
 
-        func_0046D258(pv->bones, 8, &v0);
-        func_0046D258(pv->bones, 9, &v1);
+        func_0046D258(pvars->bones, 8, &left_point);
+        func_0046D258(pvars->bones, 9, &right_point);
         pair = vu0_call_c60(*(f32 *)(moby + 0xF8), vf15);
         sc[0] = vec_x(pair);
         sc[1] = vec_x(__builtin_prot3w(pair));
-        func_00475FC0(v0, v1, 0.5f);
+        vector_lerp(left_point, right_point, 0.5f);
     } else {
         vu0_q pair;
         f32 sc[2];
 
-        func_0046D258(moby, 2, &v0);
-        func_0046D258(moby, 3, &v1);
+        func_0046D258(moby, 2, &left_point);
+        func_0046D258(moby, 3, &right_point);
         pair = vu0_call_c60(*(f32 *)(moby + 0xF8), vf15);
         sc[0] = vec_x(pair);
         sc[1] = vec_x(__builtin_prot3w(pair));
-        func_00475FC0(v0, v1, 0.5f);
+        vector_lerp(left_point, right_point, 0.5f);
     }
 
-    glow = func_00454158((f32)(D_0021DE40 % 8) / 8.0f * 2.0f * 3.14159265f - 3.14159265f) * 0.5f + 0.5f;
-    width = (glow * 0.5f + 0.5f + 0.5f) * 0.75f;
-    func_0044D960(&D_00222590, 1, 1, 1);
+    pulse = math_sin((f32)(game_frame_count % 8) / 8.0f * 2.0f * 3.14159265f - 3.14159265f) * 0.5f + 0.5f;
+    width = (pulse * 0.5f + 0.5f + 0.5f) * 0.75f;
+    gs_set_blend_mode(&D_00222590, 1, 1, 1);
     func_0044DBE0(&D_00222590, 0x4B);
     D_L15_00222594.f0[0] = colour;
     D_L15_00222594.f0[1] = colour;
     D_L15_00222594.f0[2] = colour;
     D_L15_00222594.f0[3] = colour;
-    func_00453F30(D_L15_00222594.f4, entry(D_003AAEA0, 3), 0x20);
+    copy_aligned(D_L15_00222594.f4, entry(D_003AAEA0, 3), 0x20);
     if (moby[0x69] == 3) {
-        len = 0.25f;
-        colour = func_00454480(0x7FFF1F7F, 0xFFFF1F7F, glow);
-        size = 1.5f;
+        push = 0.25f;
+        colour = func_00454480(0x7FFF1F7F, 0xFFFF1F7F, pulse);
+        scale = 1.5f;
     } else {
-        len = 0.0f;
-        colour = func_00454480(0x7FFF2F2F, 0xFFFF2F2F, glow);
-        size = 1.0f;
+        push = 0.0f;
+        colour = func_00454480(0x7FFF2F2F, 0xFFFF2F2F, pulse);
+        scale = 1.0f;
     }
-    draw_quad(&v0, len, vu0_float_x(width * size));
-    draw_quad(&v1, len, vu0_float_x(width * size));
-    DRAW_ENDS(pv, vu0_lit_x(0.75f));
+    draw_quad(&left_point, push, vu0_float_x(width * scale));
+    draw_quad(&right_point, push, vu0_float_x(width * scale));
+    DRAW_ENDS(pvars, vu0_lit_x(0.75f));
     if (moby[0x69] == 3) {
         draw_quad(&D_0039A950, 0.0f, vu0_float_x(width));
         draw_quad(&D_0039A930, 0.0f, vu0_float_x(width));
@@ -277,9 +281,9 @@ void func_L15_004E28E8(u8 *moby) {
     D_L15_00222594.f0[1] = colour;
     D_L15_00222594.f0[2] = colour;
     D_L15_00222594.f0[3] = colour;
-    draw_quad(&v0, len, vu0_float_x(width * 0.8f * size));
-    draw_quad(&v1, len, vu0_float_x(width * 0.8f * size));
-    DRAW_ENDS(pv, vu0_lit_x(0.6f));
+    draw_quad(&left_point, push, vu0_float_x(width * 0.8f * scale));
+    draw_quad(&right_point, push, vu0_float_x(width * 0.8f * scale));
+    DRAW_ENDS(pvars, vu0_lit_x(0.6f));
     if (moby[0x69] == 3) {
         draw_quad(&D_0039A950, 0.0f, vu0_float_x(width * 0.8f));
         draw_quad(&D_0039A930, 0.0f, vu0_float_x(width * 0.8f));

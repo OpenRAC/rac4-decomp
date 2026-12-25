@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf9 -fno-rerun-loop-opt */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/game_data.h"
 
 typedef struct {
     vu0_q v[4];
@@ -13,12 +15,12 @@ typedef struct {
 } Quad;
 
 extern s32 D_00221270;
-extern vu0_q D_00229BC0[];
+extern vu0_q camera_position[];
 
 extern u64 func_00448F98(s32, s32);
 extern void func_004295B8(vu0_q *, s32);
 extern void func_004FB980(Quad *);
-extern void func_0044DB58(void *, Quad *, vu0_q *, s32);
+extern void gfx_draw_textured_quad(void *, Quad *, vu0_q *, s32);
 
 /* A vector scaled to length 1; a zero vector stays zero. */
 static __inline__ vu0_q unit(vu0_q v) {
@@ -110,7 +112,7 @@ void func_004295E0(s32 unused, s32 alpha, vu0_q *points, s32 count) {
     glow.uv[6] = 0.33f;
     glow.uv[7] = 1.0f;
     {
-        vu0_q eye = D_00229BC0[0], from = points[0], to = points[1], at = from;
+        vu0_q eye = camera_position[0], from = points[0], to = points[1], at = from;
         vu0_q along, side;
 
         along = unit(vu0_sub_xyz(to, at));
@@ -132,7 +134,7 @@ void func_004295E0(s32 unused, s32 alpha, vu0_q *points, s32 count) {
         corners(&core.v[2], &core.v[3], &low);
         corners(&glow.v[2], &glow.v[3], &high);
         {
-            vu0_q eye = D_00229BC0[0], from = points[i], to = points[i + 1], at = from;
+            vu0_q eye = camera_position[0], from = points[i], to = points[i + 1], at = from;
             vu0_q along, side;
 
             along = unit(vu0_sub_xyz(to, at));
@@ -151,8 +153,8 @@ void func_004295E0(s32 unused, s32 alpha, vu0_q *points, s32 count) {
         core.color[2] = 0x7F7F7F7F;
         glow.color[3] = red;
         glow.color[2] = red;
-        func_0044DB58(&D_00221270, &core, 0, 0);
-        func_0044DB58(&D_00221270, &glow, 0, 0);
+        gfx_draw_textured_quad(&D_00221270, &core, 0, 0);
+        gfx_draw_textured_quad(&D_00221270, &glow, 0, 0);
         u = i * step;
         end = u + step;
         if (u >= 1.0f) {

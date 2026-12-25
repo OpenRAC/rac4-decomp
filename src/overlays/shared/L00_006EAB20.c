@@ -1,18 +1,20 @@
 #include "common.h"
+#include "names/level_00.h"
+#include "names/resident_data.h"
 
-extern s32 *D_0021DDA4;
-extern u8 D_00346BE0[];
+extern s32 *hero_count_ptr;
+extern u8 hero_list[];
 
 // Invoke the +0xC callback of every active entry's +0x14 object.
 void func_L00_006EAB20(void) {
     s32 i = 0;
-    if (*D_0021DDA4 > 0) {
-        u8 *entry = D_00346BE0;
+    if (*hero_count_ptr > 0) {
+        u8 *entry = hero_list;
         do {
             u8 *handler = *(u8 **)(entry + 0x14);
             ((void (*)(void *))( *(s32 *)(handler + 0xC) ))(entry);
             i++;
             entry += 0x31F0;
-        } while (i < *D_0021DDA4);
+        } while (i < *hero_count_ptr);
     }
 }

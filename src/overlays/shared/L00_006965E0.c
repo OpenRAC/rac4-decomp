@@ -1,4 +1,8 @@
 #include "common.h"
+#include "names/game.h"
+#include "names/level_00.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad0[0x20];
@@ -34,28 +38,28 @@ typedef struct {
     s32 f14;
 } Counters;
 
-extern Loader D_001711A8;
+extern Loader level_asset_load;
 extern LevelData D_0023FF00;
-extern Counters D_0023EB40;
-extern Moby *D_00222454;
-extern Moby *D_0022246C;
+extern Counters collision_hit;
+extern Moby *moby_array;
+extern Moby *moby_pool_end;
 extern Moby *D_00222470;
 extern Moby *D_0021EA8C;
 extern s32 D_0021EA88;
 extern u8 D_0024DCE0[];
 extern u8 D_00269CE0[];
 extern u8 D_004C8F48[];
-extern s32 D_00269DA0[];
+extern s32 moby_group_lists[];
 extern void func_L00_005D5E70(void);
 extern void func_L00_005D5CE0(void *);
-extern void func_0046BDD0(void *);
-extern void func_0046F0D0(void);
+extern void moby_delete(void *);
+extern void anim_layer_pool_clear(void);
 extern void func_0046F6F8(void);
 extern void func_00453630(void *, s32);
-extern void func_L00_005D2BE8(void *, s32 *, s32);
-extern void func_L00_005D3228(void *, void *, s32 *, s32, Moby *);
+extern void level_mobys_spawn(void *, s32 *, s32);
+extern void moby_pvars_load(void *, void *, s32 *, s32, Moby *);
 extern void func_L00_005D3318(void *, void *, s32 *);
-extern void func_L00_005D3380(void *, void *);
+extern void pvar_relocate_pointers(void *, void *);
 extern void func_L00_005D33D8(void *, s32 *, s32 *);
 extern void func_L00_005D3540(void *, void *, s32 *);
 
@@ -75,10 +79,10 @@ void func_L00_006965E0(s32 clear) {
     sp0 = 0;
     first = data + *(s32 *)(data + 0x14);
     second = data + *(s32 *)(data + 0x18);
-    if (D_001711A8.f0 >= 0 && D_001711A8.f18 != 0) {
+    if (level_asset_load.f0 >= 0 && level_asset_load.f18 != 0) {
         func_L00_005D5E70();
     }
-    load = &D_001711A8;
+    load = &level_asset_load;
     swap = load->f20;
     load->f20 = load->f1C;
     load->f17 = 0;
@@ -89,28 +93,28 @@ void func_L00_006965E0(s32 clear) {
         func_L00_005D5CE0((void *)load->f1C);
     }
     if (clear != 0) {
-        for (moby = D_00222454; moby < D_0021EA8C; moby++) {
+        for (moby = moby_array; moby < D_0021EA8C; moby++) {
             if (!(moby->state & 0x80)) {
-                func_0046BDD0(moby);
+                moby_delete(moby);
             }
         }
-        for (moby = D_0022246C; moby->state != 0xFF; moby++) {
+        for (moby = moby_pool_end; moby->state != 0xFF; moby++) {
             if (!(moby->state & 0x80)) {
-                func_0046BDD0(moby);
+                moby_delete(moby);
             }
         }
-        func_0046F0D0();
+        anim_layer_pool_clear();
         func_0046F6F8();
-        D_0023EB40.f10 = 0;
-        D_0023EB40.f14 = 0;
+        collision_hit.f10 = 0;
+        collision_hit.f14 = 0;
         func_00453630(D_0024DCE0, 0x1C000);
         func_00453630(D_00269CE0, 0xC0);
     }
-    D_001711A8.f17 = 0;
-    if (D_001711A8.f19 != 0) {
-        D_001711A8.f19 = 0;
-        D_001711A8.f17 = 1;
-        func_L00_005D2BE8(data + *(s32 *)(data + 4), &sp0, 1);
+    level_asset_load.f17 = 0;
+    if (level_asset_load.f19 != 0) {
+        level_asset_load.f19 = 0;
+        level_asset_load.f17 = 1;
+        level_mobys_spawn(data + *(s32 *)(data + 4), &sp0, 1);
     }
     D_0021EA8C = (Moby *)(D_0021EA88 + (*(s32 *)(data + *(s32 *)(data + 4)) << 8));
     func_00453630(D_0021EA8C, (u8 *)D_00222470 - (u8 *)D_0021EA8C);
@@ -121,18 +125,18 @@ void func_L00_006965E0(s32 clear) {
         }
     }
     sp4 = D_0023FF00.f60;
-    func_L00_005D3228(first, second, &sp4, D_0021EA88, D_0021EA8C);
+    moby_pvars_load(first, second, &sp4, D_0021EA88, D_0021EA8C);
     func_L00_005D3318(data + *(s32 *)(data + 0x10), first, &sp0);
-    func_L00_005D3380(data + *(s32 *)(data + 0x1C), first);
+    pvar_relocate_pointers(data + *(s32 *)(data + 0x1C), first);
     sp4 = D_0023FF00.f74;
     for (i = 0; i < 0x110; i++) {
         if (D_004C8F48[i] == 0) {
-            D_00269DA0[i] = 0;
+            moby_group_lists[i] = 0;
         }
     }
     func_L00_005D33D8(data + *(s32 *)(data + 8), &sp4, &sp0);
     sp4 = D_0023FF00.f78;
     func_L00_005D3540(data + *(s32 *)(data + 0xC), first, &sp4);
-    D_001711A8.f0 = D_001711A8.f4;
-    D_001711A8.f4 = -1;
+    level_asset_load.f0 = level_asset_load.f4;
+    level_asset_load.f4 = -1;
 }

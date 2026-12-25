@@ -3,9 +3,11 @@
 
 extern u8 D_00223C70[];
 
-int func_L01_0047DDE0(int a1, int a2, u32 *a3) {
-    if (a2 != 15)
+/* For selector 15, stores 16 in the size output and returns the table at D_00223C70, probably a
+   class interface; otherwise returns 0. */
+int func_L01_0047DDE0(int a1, int selector, u32 *size_out) {
+    if (selector != 15)
         return 0;
-    *a3 = 16;
+    *size_out = 16;
     return (u32)D_00223C70;
 }

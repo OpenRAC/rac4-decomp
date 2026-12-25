@@ -1,7 +1,10 @@
 /* Adapted from independently verified project NTSC-U resident subtitle updater 0045D168; this proof is frontbin only. */
-/* Adapted from the PAL subtitle update in merged src/pal/game/0045D968.c.
+/* Adapted from the PAL subtitle update in merged src/pal/game/ui/hud/0045D968.c.
  * NTSC-U uses eight duration ticks per character rather than the PAL rate. */
 #include "common.h"
+#include "names/core.h"
+#include "names/frontbin.h"
+#include "names/resident_data.h"
 typedef struct Type001F1480 {
     u16 f0;
     u8 pad2[2];
@@ -9,7 +12,7 @@ typedef struct Type001F1480 {
     u32 f8;
 } Type001F1480;
 
-extern Type001F1480 D_001F1400[];
+extern Type001F1480 message_records[];
 extern u8 *D_003365B8[];
 enum { PLAYER_SLOT_COUNT = 10 };
 
@@ -51,13 +54,13 @@ typedef struct {
     u8 pad[0x18];
 } Slot;
 
-extern State D_0023F080[];
-extern Queue D_0023F0A8;
+extern State help_message_state[];
+extern Queue help_message_queue;
 extern Options D_00171D38;
-extern s32 D_0021DDB4, D_0021DE10;
+extern s32 game_state, current_level;
 extern u32 D_0021DA70;
 
-extern Message *D_00221384;
+extern Message *help_message_table;
 extern Slot D_003D7B48[];
 
 extern s32 func_FB_00452B88(s16 *);
@@ -72,7 +75,7 @@ extern void func_FB_004899B0(s32, s32, s32, s32 *, s32 *, s32);
 extern u32 func_FB_00488E10(s32, s32, s32, void *, u32);
 extern s32 func_FB_004890B0(f32, f32, void *, u32);
 extern s32 func_FB_00489120(s32, s32, f32, f32);
-extern s32 func_0011AB04(char *);
+extern s32 libc_strlen(char *);
 extern s32 func_FB_0045DE00(void);
 extern s32 func_FB_0047A5B8(s32, s32, s32);
 extern s32 func_FB_0045D750(void);
@@ -81,14 +84,14 @@ extern void func_FB_0045D4B8(void);
 extern void func_FB_0045D560(void);
 
 static inline void updateRecord(s32 record) {
-    Type001F1480 *base = D_001F1400;
+    Type001F1480 *base = message_records;
     Type001F1480 *rec = base + record;
     u32 current;
 
     if (rec->f0 <= 0xFFFE) rec->f0++;
     current = D_0021DA70;
     if (rec->f4 < current) rec->f4 = current;
-    rec->f8 = rec->f8 | (1 << ((D_0021DE10 - 1) % 20)) | 0x80000000;
+    rec->f8 = rec->f8 | (1 << ((current_level - 1) % 20)) | 0x80000000;
 }
 
 
@@ -99,56 +102,56 @@ extern s32 D_002214D0;
 /* Process the next frontend message and its sound and subtitle timers. */
 void func_FB_0045C7E8(void)
 {
-    if (!D_0023F080[0].active) {
-        if (func_FB_00452B88(&D_0023F080[0].wait)) {
-            D_0023F080[0].active = 1;
+    if (!help_message_state[0].active) {
+        if (func_FB_00452B88(&help_message_state[0].wait)) {
+            help_message_state[0].active = 1;
         }
         return;
     }
-    if (D_0021DDB4 != 0 && D_0021DDB4 != 4) return;
+    if (game_state != 0 && game_state != 4) return;
     if (!D_00171D38.sound) func_FB_0045D878();
-    D_0023F080[0].age++;
-    switch (D_0023F080[0].mode) {
+    help_message_state[0].age++;
+    switch (help_message_state[0].mode) {
     case 0:
-        if (D_0023F080[0].pending) {
+        if (help_message_state[0].pending) {
             func_FB_0045D860(2);
             return;
         }
         while (!func_FB_0045DE00()) {
             s32 index = func_FB_0045DDC8();
-            if (D_0023F0A8.events[index].id == -1 || (D_0023F080[0].index = func_FB_0045D9E0(D_0023F0A8.events[index].id)) == -1) {
+            if (help_message_queue.events[index].id == -1 || (help_message_state[0].index = func_FB_0045D9E0(help_message_queue.events[index].id)) == -1) {
                 func_FB_0045DD90();
                 continue;
             }
 
-            D_0023F080[0].id = D_0023F0A8.events[index].id;
-            D_0023F080[0].record = D_0023F0A8.events[index].record;
-            D_0023F080[0].line = -1;
-            if (!D_00171D38.layout && D_00221384[D_0023F080[0].index].single != -1) {
-                D_0023F080[0].line = func_FB_0045D9E0(D_00221384[D_0023F080[0].index].single);
-                if (func_FB_0045D6A0(D_0023F0A8.events[index].id)) {
-                    func_FB_0045D8D0(D_0023F0A8.events[index].id);
-                } else if (D_0023F080[0].line != -1) {
-                    func_FB_0045D8D0(D_00221384[D_0023F080[0].index].single);
+            help_message_state[0].id = help_message_queue.events[index].id;
+            help_message_state[0].record = help_message_queue.events[index].record;
+            help_message_state[0].line = -1;
+            if (!D_00171D38.layout && help_message_table[help_message_state[0].index].single != -1) {
+                help_message_state[0].line = func_FB_0045D9E0(help_message_table[help_message_state[0].index].single);
+                if (func_FB_0045D6A0(help_message_queue.events[index].id)) {
+                    func_FB_0045D8D0(help_message_queue.events[index].id);
+                } else if (help_message_state[0].line != -1) {
+                    func_FB_0045D8D0(help_message_table[help_message_state[0].index].single);
                 }
             }
-            if (D_0023F080[0].line == -1 && D_0021EDC4 == 0 && D_0021EDC8 == 1 && D_00221384[D_0023F080[0].index].special != -1) {
-                D_0023F080[0].line = func_FB_0045D9E0(D_00221384[D_0023F080[0].index].special);
-                if (func_FB_0045D6A0(D_0023F0A8.events[index].id)) {
-                    func_FB_0045D8D0(D_0023F0A8.events[index].id);
-                } else if (D_0023F080[0].line != -1) {
-                    func_FB_0045D8D0(D_00221384[D_0023F080[0].index].special);
+            if (help_message_state[0].line == -1 && D_0021EDC4 == 0 && D_0021EDC8 == 1 && help_message_table[help_message_state[0].index].special != -1) {
+                help_message_state[0].line = func_FB_0045D9E0(help_message_table[help_message_state[0].index].special);
+                if (func_FB_0045D6A0(help_message_queue.events[index].id)) {
+                    func_FB_0045D8D0(help_message_queue.events[index].id);
+                } else if (help_message_state[0].line != -1) {
+                    func_FB_0045D8D0(help_message_table[help_message_state[0].index].special);
                 }
             }
-            if (D_0023F080[0].line == -1 && D_00221384[D_0023F080[0].index].normal != -1) {
-                D_0023F080[0].line = func_FB_0045D9E0(D_00221384[D_0023F080[0].index].normal);
-                if (func_FB_0045D6A0(D_0023F0A8.events[index].id)) {
-                    func_FB_0045D8D0(D_0023F0A8.events[index].id);
-                } else if (D_0023F080[0].line != -1) {
-                    func_FB_0045D8D0(D_00221384[D_0023F080[0].index].normal);
+            if (help_message_state[0].line == -1 && help_message_table[help_message_state[0].index].normal != -1) {
+                help_message_state[0].line = func_FB_0045D9E0(help_message_table[help_message_state[0].index].normal);
+                if (func_FB_0045D6A0(help_message_queue.events[index].id)) {
+                    func_FB_0045D8D0(help_message_queue.events[index].id);
+                } else if (help_message_state[0].line != -1) {
+                    func_FB_0045D8D0(help_message_table[help_message_state[0].index].normal);
                 }
             }
-            if (D_0023F080[0].line != -1) {
+            if (help_message_state[0].line != -1) {
                 s32 i;
                 u8 *player;
                 for (i = 0, player = D_003365B8[0]; i < PLAYER_SLOT_COUNT; player = D_003365B8[++i]) {
@@ -160,32 +163,32 @@ void func_FB_0045C7E8(void)
             }
             func_FB_0045D878();
             if (D_00171D38.sound) {
-                u16 sound = D_00221384[D_0023F080[0].index].sound;
+                u16 sound = help_message_table[help_message_state[0].index].sound;
                 if ((s16)sound != -1 &&
-                    (D_00221384[D_0023F080[0].index].id != 0x3337 || D_00171D38.layout)) {
+                    (help_message_table[help_message_state[0].index].id != 0x3337 || D_00171D38.layout)) {
                     s32 id = sound & 0x7FFF;
                     u32 flag = ((u32)sound << 16) >> 31;
-                    void *source = D_0023F0A8.events[index].source;
+                    void *source = help_message_queue.events[index].source;
                     s32 available, size;
 
                     func_FB_004899B0((s32)&D_002214D0, id, 2, &available, &size, 0);
                     if (available) {
-                        D_0023F080[0].handle = func_FB_00488E10((s32)&D_002214D0, id, 2, source, flag);
-                        if (D_0023F080[0].handle != 0xFFFFFFFFu && source) {
-                            func_FB_004890B0(D_0023F0A8.events[index].x, D_0023F0A8.events[index].y, &D_002214D0, D_0023F080[0].handle);
-                            func_FB_00489120((s32)&D_002214D0, D_0023F080[0].handle, D_0023F0A8.events[index].nearDist, D_0023F0A8.events[index].farDist);
+                        help_message_state[0].handle = func_FB_00488E10((s32)&D_002214D0, id, 2, source, flag);
+                        if (help_message_state[0].handle != 0xFFFFFFFFu && source) {
+                            func_FB_004890B0(help_message_queue.events[index].x, help_message_queue.events[index].y, &D_002214D0, help_message_state[0].handle);
+                            func_FB_00489120((s32)&D_002214D0, help_message_state[0].handle, help_message_queue.events[index].nearDist, help_message_queue.events[index].farDist);
                         }
                     }
                 }
             }
-            if (D_0023F080[0].record >= 0) {
-                updateRecord(D_0023F080[0].record);
+            if (help_message_state[0].record >= 0) {
+                updateRecord(help_message_state[0].record);
             }
             func_FB_0045DD90();
-            if ((D_00171D38.text && D_0023F080[0].line != -1) || D_0023F080[0].handle != 0xFFFFFFFFu) {
-                if (D_0023F080[0].line != -1) {
-                    u32 length = func_0011AB04(D_00221384[D_0023F080[0].line].text);
-                    D_0023F080[0].duration = length << 3;
+            if ((D_00171D38.text && help_message_state[0].line != -1) || help_message_state[0].handle != 0xFFFFFFFFu) {
+                if (help_message_state[0].line != -1) {
+                    u32 length = libc_strlen(help_message_table[help_message_state[0].line].text);
+                    help_message_state[0].duration = length << 3;
                 }
                 func_FB_0045D860(1);
                 return;
@@ -193,11 +196,11 @@ void func_FB_0045C7E8(void)
         }
         break;
     case 1:
-        if (D_0023F080[0].line != -1) func_FB_0047A5B8(0, 17, 0);
+        if (help_message_state[0].line != -1) func_FB_0047A5B8(0, 17, 0);
         if (func_FB_0045D750() || func_FB_0045D7E0()) func_FB_0045D4B8();
         break;
     case 2:
-        if (!D_0023F080[0].pending || func_FB_00452B88(&D_0023F080[0].delay)) {
+        if (!help_message_state[0].pending || func_FB_00452B88(&help_message_state[0].delay)) {
             func_FB_0045D860(0);
             func_FB_0045D560();
         }

@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     s32 pad0;
@@ -35,7 +36,7 @@ extern vu0_q func_004FF8C0(void *, f32, f32, f32);
 extern Particle *func_00492E68(vu0_q *, f32, f32, f32, f32, s32, vu0_q *, s32, s32);
 extern s32 func_00472E70(s32, s32);
 extern s32 func_00472E40(s32);
-extern u8 *func_00492678(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32);
+extern u8 *particle_spawn_smoke_puff(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32);
 
 
 /* Puffs one flame particle at a random spot within radius of point, thrown along the direction
@@ -83,7 +84,7 @@ void func_L15_00503470(vu0_q point, f32 radius) {
         particle->sprite = *D_00295704[0];
     }
     velocity = vu0_scale_xyz(velocity, vu0_const_x(0x40C00000));
-    particle = (Particle *)func_00492678(&position, &velocity, 0x40606570, 0x202020, 0x32, 0x2A0,
+    particle = (Particle *)particle_spawn_smoke_puff(&position, &velocity, 0x40606570, 0x202020, 0x32, 0x2A0,
                          (s32)((func_00472E40(2) + 1680.0001f) * 0.4f), 0);
     if (particle != NULL) {
         particle->mode = 0xF4;

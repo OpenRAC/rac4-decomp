@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/game.h"
+#include "names/level_41.h"
+#include "names/resident_data.h"
 
 typedef struct {
     s32 slots[8];
@@ -10,7 +13,7 @@ typedef struct {
 } TowerSlots;
 
 extern TowerSlots D_0036D600;
-extern void *func_0046D428(s32 object_class, s32 selector, s32 unused);
+extern void *class_vtable_get(s32 object_class, s32 selector, s32 unused);
 
 typedef struct {
     u8 pad0[4];
@@ -22,8 +25,8 @@ typedef struct {
     u8 *state;
 } TowerObject;
 
-extern s8 *D_0021DFF0;
-extern u8 *D_00222794;
+extern s8 *match_rules;
+extern u8 *moby_array_start;
 
 static ActionHook *D_L41_00220F44 = 0;
 
@@ -40,10 +43,10 @@ s32 func_L41_003E3060(TowerObject *object)
         return 1;
     }
     if (D_L41_00220F44 == 0) {
-        D_L41_00220F44 = func_0046D428(0x1C2F, 0, 8);
+        D_L41_00220F44 = class_vtable_get(0x1C2F, 0, 8);
     }
     if (D_L41_00220F44 && D_L41_00220F44->accept) {
-        count = D_0021DFF0[0x36];
+        count = match_rules[0x36];
         if (count <= 0) {
             count = 1;
         }
@@ -75,7 +78,7 @@ s32 func_L41_003E3060(TowerObject *object)
             if (index == -1) {
                 continue;
             }
-            entry = (u8 *)(((u32)index << 8) + (u32)D_00222794);
+            entry = (u8 *)(((u32)index << 8) + (u32)moby_array_start);
             /* The game reads the status before guarding the callback argument. */
             if (entry[0x20] == 0xFE) {
                 continue;

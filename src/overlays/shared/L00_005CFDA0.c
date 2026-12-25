@@ -1,6 +1,10 @@
 /* cflags: -G16 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_00.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef int Quad __attribute__((mode(TI)));
 
@@ -173,7 +177,7 @@ typedef struct {
 } State244200;
 
 extern u8 D_001170D0[];
-extern LoadState D_001711A8;
+extern LoadState level_asset_load;
 extern Disc D_001C2040;
 extern ClassTextures D_001DFC60;
 extern s32 D_001DFCF0[];
@@ -185,8 +189,8 @@ extern s32 *D_0021DA80[1];
 extern s32 D_0021DD64;
 extern s32 D_0021DD68;
 extern s32 D_0021DD6C;
-extern s32 D_0021DE10;
-extern s32 D_0021E6B4;
+extern s32 current_level;
+extern s32 is_multiplayer;
 extern s32 D_0021E96C;
 extern s32 D_0021E970;
 u8 D_0021E980[16] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
@@ -195,10 +199,10 @@ extern Moby *D_0021EA80;
 extern Moby *D_0021EA84;
 extern s32 D_002221CC;
 extern s32 D_002222E8[1];
-extern Sound *D_002222EC[1];
-extern s32 D_002222FC;
+extern Sound *sound_defs[1];
+extern s32 occlusion_enabled;
 extern s32 D_00222300;
-extern s32 D_00222390;
+extern s32 light_volumes;
 extern s32 D_00222394;
 extern s32 D_00222398;
 extern Quad D_002223B0;
@@ -206,19 +210,19 @@ extern Quad D_002223C0;
 extern Quad D_002223D0;
 extern Quad D_002223E0;
 extern s32 D_002223F0;
-extern Moby *D_00222454;
+extern Moby *moby_array;
 extern s32 D_00222458;
 extern s32 D_00222460;
-extern Moby *D_0022246C;
+extern Moby *moby_pool_end;
 extern s32 D_00222D64;
 extern s32 D_00222D80;
-extern s32 D_00222D94;
+extern s32 tfrag_count;
 extern s32 D_00222D98;
 extern s32 D_00222E1C;
 extern s32 D_00222EF8;
 extern Slots D_0023FF00;
 extern State244200 D_00244200;
-extern Chunk D_00247700;
+extern Chunk chunk_state;
 extern u64 D_00247760[][3];
 extern u64 D_002478E0[];
 extern u64 D_002478F8[];
@@ -229,10 +233,10 @@ extern s32 D_0024BDF0[];
 extern s32 D_0024C5F0[];
 extern s32 D_0024CD70[][4];
 extern s32 D_0026C560[];
-extern s32 D_00329960[];
+extern s32 shrub_classes[];
 extern s32 D_00329AE0[];
 extern s32 D_0032B500[];
-extern s32 D_0032C400[];
+extern s32 tie_classes[];
 extern s32 D_00330F00[];
 
 extern void func_00126E20(s32);
@@ -240,8 +244,8 @@ extern void func_0015ADA8(void);
 extern void func_00161CF0(void);
 extern void func_001634A8(s32);
 extern u32 func_00163808(s32, u32, u32, u32, u32, s32, s32);
-extern void func_00453608(void *, s32, s32);
-extern void func_00453718(void *, const void *, u32);
+extern void fill_words(void *, s32, s32);
+extern void copy_aligned(void *, const void *, u32);
 extern void func_004537D0(void *, const void *, s32);
 extern s32 func_0045CB50(void);
 extern void func_00461570(u8 *, s32, u8 *, s32);
@@ -253,10 +257,10 @@ extern void func_00462A78(s32, s32, s32, u8 *);
 extern void func_004631B8(s32, u8 *, u8 *, s32);
 extern void func_004632E0(s32, u8 *);
 extern s32 func_00469C40(s32, s32);
-extern void func_0046EDD8(Moby *);
-extern s32 func_0046F7A8(Moby *);
-extern void func_004706F0(Moby *);
-extern s32 func_0048C5C0(s32, s32, s32);
+extern void moby_update_pose(Moby *);
+extern s32 joint_pool_alloc(Moby *);
+extern void moby_update_bounds(Moby *);
+extern s32 nav_graph_load(s32, s32, s32);
 extern void func_004E7450(u8 *);
 extern void func_L00_00596838(s32);
 extern void func_L00_005AB588(Moby *);
@@ -265,17 +269,17 @@ extern void func_L00_005CC580(s32);
 extern void func_L00_005CE480(s32, u8 *, u8 *, s32);
 extern void func_L00_005CE860(s32, u8 *, u8 *, s16 *, s32);
 extern void func_L00_005CF0D0(s32);
-extern void func_L00_005CF1D0(u8 *, s32, u8 *);
+extern void moby_class_size_report(u8 *, s32, u8 *);
 extern void func_L00_005CF348(u8 *, s32);
 extern void func_L00_005CF440(void);
-extern void func_L00_005CF580(s32);
-extern void func_L00_005CF6B8(s32, s32);
-extern s32 func_L00_005CFD88(s32, s32, s32);
+extern void chunk_visibility_update(s32);
+extern void chunk_switch(s32, s32);
+extern s32 align_up_end(s32, s32, s32);
 extern void func_L00_005D3E88(void);
 extern void func_L00_005D3EB0(void);
-extern s32 func_L00_005D41D8(s32, s32, s32);
-extern s32 func_L00_005D4570(s32, s32, s32);
-extern void func_L00_005D5B50(void);
+extern s32 level_gameplay_load(s32, s32, s32);
+extern s32 level_load_scenery(s32, s32, s32);
+extern void moby_assign_occlusion_bits(void);
 extern void func_L00_005DB640(void);
 extern void func_L00_00664CB8(void);
 extern void func_L00_00664CF8(void);
@@ -287,7 +291,7 @@ extern void func_L00_006965E0(s32);
 /* Runs the two idle steps when the game asks for them. */
 static __inline__ void keep_alive(void)
 {
-    if (D_0021E6B4 == 1) {
+    if (is_multiplayer == 1) {
         func_00161CF0();
         func_0015ADA8();
     }
@@ -298,7 +302,7 @@ static __inline__ s64 is_online_level(void)
 {
     s32 r = 0;
 
-    if (D_0021DE10 == 0 || D_0021DE10 >= 0x28) {
+    if (current_level == 0 || current_level >= 0x28) {
         r = 1;
     }
     return r;
@@ -325,7 +329,7 @@ s32 func_L00_005CFDA0(s32 load, s32 resume)
     if (load) {
         func_00462320();
         do {
-            func_00453718(D_0021DA28, (void *)D_0021DA24, 0x70);
+            copy_aligned(D_0021DA28, (void *)D_0021DA24, 0x70);
         } while (0);
     }
     header = D_0023FF00.fC;
@@ -336,12 +340,12 @@ s32 func_L00_005CFDA0(s32 load, s32 resume)
     dest = D_0023FF00.f20;
     if (load) {
         func_L00_00670478();
-        D_00247700.f0 = 0;
+        chunk_state.f0 = 0;
         func_004537D0(header, (void *)(archive[4] + base), archive[5]);
         func_00462A78(archive[6] + base, header[0], header[0x84 / 4], bytes + header[1]);
         if (!is_online_level()) {
             D_0023FF00.f24 = dest;
-            func_00453718((void *)dest, (void *)(base + archive[0x68 / 4]), archive[0x6C / 4]);
+            copy_aligned((void *)dest, (void *)(base + archive[0x68 / 4]), archive[0x6C / 4]);
             dest = (dest + archive[0x6C / 4] + 0xF) & ~0xF;
         } else {
             D_0023FF00.f24 = 0;
@@ -401,15 +405,15 @@ s32 func_L00_005CFDA0(s32 load, s32 resume)
         keep_alive();
         D_0023FF00.f28 = dest + header[0x8 / 4];
         func_004632E0(D_0023FF00.f28, bytes + header[0x34 / 4]);
-        D_00247700.f8 = D_0023FF00.f28;
+        chunk_state.f8 = D_0023FF00.f28;
         if (header[0xC / 4] != 0) {
             s32 data = dest + header[0xC / 4];
 
             D_0023FF00.f2C = data;
-            D_002222FC = data;
+            occlusion_enabled = data;
         } else {
             D_0023FF00.f2C = 0;
-            D_002222FC = 0;
+            occlusion_enabled = 0;
         }
         if (header[0x10 / 4] != 0) {
             s32 data = dest + header[0x10 / 4];
@@ -427,7 +431,7 @@ s32 func_L00_005CFDA0(s32 load, s32 resume)
             D_0023FF00.f34 = data;
             func_L00_005CF0D0(data);
         }
-        D_00247700.f4 = D_0023FF00.f34;
+        chunk_state.f4 = D_0023FF00.f34;
         keep_alive();
         {
             ClassEntry *entry;
@@ -468,14 +472,14 @@ s32 func_L00_005CFDA0(s32 load, s32 resume)
                     }
                     func_004631B8(model, 0, D_0021E980, entry->id);
                     D_0024C5F0[D_00222458 - 1] = 0xFFFC0000;
-                    func_00453608(D_0024CD70[D_00222458 - 1], -1, 0x10);
+                    fill_words(D_0024CD70[D_00222458 - 1], -1, 0x10);
                 } else {
                     func_004631B8(model, bytes + header[0x3C / 4], entry->f10, entry->id);
                 }
             }
         }
         D_0023FF00.f44 = (s32)D_00248800[0];
-        func_L00_005CF1D0(bytes + header[0x1C / 4], header[0x18 / 4], bytes + header[0x24 / 4]);
+        moby_class_size_report(bytes + header[0x1C / 4], header[0x18 / 4], bytes + header[0x24 / 4]);
         D_0026C560[0] = 0;
         {
             u16 *ids = (u16 *)(bytes + header[0xAC / 4]);
@@ -497,7 +501,7 @@ s32 func_L00_005CFDA0(s32 load, s32 resume)
                 func_00461CD8(D_001DFC60.f4, D_001DFC60.fC);
                 D_00248800[slot] = (MobyClass *)D_001DFC60.f4;
                 D_0024C5F0[slot] = 0xFFFC0000;
-                func_00453608(D_0024CD70[slot], -1, 0x10);
+                fill_words(D_0024CD70[slot], -1, 0x10);
                 if (D_0023FF00.fB4 != 0) {
                     D_001DFC60.f2C = D_001DFC60.fC;
                     func_00461CD8(D_001DFC60.f24, D_001DFC60.f2C);
@@ -513,8 +517,8 @@ s32 func_L00_005CFDA0(s32 load, s32 resume)
                 func_L00_005CE480(dest + entry->offset, bytes + header[0x44 / 4], entry->f10, entry->id);
             }
         }
-        if (D_0032C400[0] != 0) {
-            D_0023FF00.f48 = D_0032C400[0];
+        if (tie_classes[0] != 0) {
+            D_0023FF00.f48 = tie_classes[0];
         }
         func_L00_005CF348(bytes + header[0x24 / 4], header[0x20 / 4]);
         keep_alive();
@@ -526,8 +530,8 @@ s32 func_L00_005CFDA0(s32 load, s32 resume)
                 func_L00_005CE860(dest + entry->offset, bytes + header[0x4C / 4], entry->f10, entry->f20, entry->id);
             }
         }
-        if (D_00329960[0] != 0) {
-            D_0023FF00.f4C = D_00329960[0];
+        if (shrub_classes[0] != 0) {
+            D_0023FF00.f4C = shrub_classes[0];
         }
         keep_alive();
         {
@@ -564,25 +568,25 @@ s32 func_L00_005CFDA0(s32 load, s32 resume)
             s16 *data = (s16 *)(dest + header[0x78 / 4]);
             s32 first = (s32)data + 0x10;
 
-            D_00222390 = first;
+            light_volumes = first;
             D_00222394 = data[0];
             D_00222398 = first + *(s32 *)&data[4];
         } else {
             D_00222394 = 0;
-            D_00222390 = 0;
+            light_volumes = 0;
             D_00222398 = 0;
         }
         keep_alive();
         dest = (dest + size + 0x3F) & ~0x3Fu;
-        if (D_00222D94 != D_00247700.f18) {
+        if (tfrag_count != chunk_state.f18) {
             s32 length;
 
-            D_00247700.f10 = dest;
+            chunk_state.f10 = dest;
             length = header[0x30 / 4] * 16;
             dest += length;
-            func_004537D0((void *)D_00247700.f10, bytes + header[0x34 / 4], length);
-            D_00247700.f14 = dest;
-            dest = (dest + D_00247700.f18 * 2 + 0x7F) & ~0x3Fu;
+            func_004537D0((void *)chunk_state.f10, bytes + header[0x34 / 4], length);
+            chunk_state.f14 = dest;
+            dest = (dest + chunk_state.f18 * 2 + 0x7F) & ~0x3Fu;
             func_L00_005CF440();
         }
         {
@@ -595,19 +599,19 @@ s32 func_L00_005CFDA0(s32 load, s32 resume)
             s32 i;
 
             D_002222E8[0] = count;
-            D_002222EC[0] = (Sound *)dest;
+            sound_defs[0] = (Sound *)dest;
             length = count * 32;
-            func_00453718((void *)dest, sounds, length);
+            copy_aligned((void *)dest, sounds, length);
             span++;
             dest += length;
             map = start + span->offset;
             for (i = 0; i < D_002222E8[0]; i++) {
-                if (D_002222EC[0][i].f1A >= span->count) {
-                    D_002222EC[0][i].f1A = -1;
+                if (sound_defs[0][i].f1A >= span->count) {
+                    sound_defs[0][i].f1A = -1;
                 } else {
-                    D_002222EC[0][i].f1A = *(u16 *)(D_002222EC[0][i].f1A * 4 + (s32)map);
+                    sound_defs[0][i].f1A = *(u16 *)(sound_defs[0][i].f1A * 4 + (s32)map);
                 }
-                D_002222EC[0][i].f1C = 3;
+                sound_defs[0][i].f1C = 3;
             }
         }
         D_0023FF00.fA4 = (dest + 0xF) & ~0xFu;
@@ -619,7 +623,7 @@ s32 func_L00_005CFDA0(s32 load, s32 resume)
             s32 i;
             s32 group;
 
-            func_00453718((void *)D_0023FF00.fA4, remap, remap->size);
+            copy_aligned((void *)D_0023FF00.fA4, remap, remap->size);
             data = D_0023FF00.fA4;
             D_0021DA80[0] = (s32 *)(data + remap->lists);
             for (i = 0; i < remap->listCount; i++) {
@@ -674,35 +678,35 @@ s32 func_L00_005CFDA0(s32 load, s32 resume)
                 s32 next;
 
                 D_0023FF00.f5C = dest;
-                next = func_L00_005CFD88(first, 0x10, dest);
+                next = align_up_end(first, 0x10, dest);
                 D_0023FF00.f64 = next;
-                if (D_001711A8.f15 != 0) {
-                    s32 last = func_L00_005CFD88(second, 0x10, next);
+                if (level_asset_load.f15 != 0) {
+                    s32 last = align_up_end(second, 0x10, next);
 
                     D_0023FF00.f68 = last;
-                    D_0023FF00.f7C = func_L00_005CFD88(second, 0x10, last);
+                    D_0023FF00.f7C = align_up_end(second, 0x10, last);
                 } else {
                     D_0023FF00.f68 = 0;
-                    D_0023FF00.f7C = func_L00_005CFD88(second, 0x10, next);
+                    D_0023FF00.f7C = align_up_end(second, 0x10, next);
                 }
             }
-            D_001711A8.f1C = D_0023FF00.f64;
-            if (D_001711A8.f15 != 0) {
-                D_001711A8.f20 = D_0023FF00.f68;
+            level_asset_load.f1C = D_0023FF00.f64;
+            if (level_asset_load.f15 != 0) {
+                level_asset_load.f20 = D_0023FF00.f68;
             } else {
-                D_001711A8.f20 = D_0023FF00.f64;
+                level_asset_load.f20 = D_0023FF00.f64;
             }
         }
     }
     keep_alive();
     used = 0;
-    if (D_001711A8.f14 != 0) {
+    if (level_asset_load.f14 != 0) {
         Moby *moby;
 
-        D_001711A8.f14 = 0;
+        level_asset_load.f14 = 0;
         func_L00_006965E0(1);
-        func_00453718(D_0021EA80, (void *)D_0023FF00.f90, D_0021E96C);
-        func_00453718((void *)D_0023FF00.f94, (void *)D_0023FF00.f98, D_0021E970);
+        copy_aligned(D_0021EA80, (void *)D_0023FF00.f90, D_0021E96C);
+        copy_aligned((void *)D_0023FF00.f94, (void *)D_0023FF00.f98, D_0021E970);
         func_004E7450(D_001170D0);
         for (moby = D_0021EA80; moby < D_0021EA84; moby++) {
             moby->fA4 = 0xFF;
@@ -710,13 +714,13 @@ s32 func_L00_005CFDA0(s32 load, s32 resume)
             moby->fA6 = 0xFF;
             moby->fA7 = 0xFF;
             if (moby->f57 != 0) {
-                func_0046F7A8(moby);
+                joint_pool_alloc(moby);
                 if (moby->f58 != 0) {
-                    func_0046EDD8(moby);
+                    moby_update_pose(moby);
                 }
             }
             if (moby->f24 != 0) {
-                func_004706F0(moby);
+                moby_update_bounds(moby);
             }
         }
     } else {
@@ -728,34 +732,34 @@ s32 func_L00_005CFDA0(s32 load, s32 resume)
         s32 unpacked;
 
         if (load) {
-            func_00453608((void *)low, 0, high - low);
+            fill_words((void *)low, 0, high - low);
             packed = low;
             data = high - ((archive[0x64 / 4] + 0xFF) & ~0xFF);
-            func_00453718((void *)data, (void *)(base + archive[0x60 / 4]), archive[0x64 / 4]);
+            copy_aligned((void *)data, (void *)(base + archive[0x60 / 4]), archive[0x64 / 4]);
             unpacked = func_00469C40(base + archive[0x58 / 4], packed);
             if (!is_online_level() && D_0021DD64 >= 0 && !func_L00_005CC578()) {
                 s32 *banks = D_0021DA2C;
 
                 if (banks[0] > 0 && banks[1] > 0) {
-                    D_001711A8.f19 = 1;
+                    level_asset_load.f19 = 1;
                     func_00469C40((s32)banks + banks[0] - (D_001C2040.fD010[D_0021DD64].sector << 11), D_0023FF00.f5C);
                 } else {
-                    D_001711A8.f19 = 0;
+                    level_asset_load.f19 = 0;
                 }
                 if (banks[2] > 0 && banks[3] > 0) {
-                    D_001711A8.f1A = 1;
-                    func_00469C40((s32)D_0021DA2C + banks[2] - (D_001C2040.fD010[D_0021DD64].sector << 11), D_001711A8.f20);
+                    level_asset_load.f1A = 1;
+                    func_00469C40((s32)D_0021DA2C + banks[2] - (D_001C2040.fD010[D_0021DD64].sector << 11), level_asset_load.f20);
                 } else {
-                    D_001711A8.f1A = 0;
+                    level_asset_load.f1A = 0;
                 }
             }
-            D_0023FF00.f54 = func_L00_005D4570(low, unpacked, D_0023FF00.f7C);
+            D_0023FF00.f54 = level_load_scenery(low, unpacked, D_0023FF00.f7C);
             used = 1;
-            if (D_0021DE10 == 0x29 || D_0021DE10 == 0x3D) {
-                func_L00_005CF6B8(1, 0);
+            if (current_level == 0x29 || current_level == 0x3D) {
+                chunk_switch(1, 0);
             }
             unpacked = func_00469C40(data, low);
-            D_0023FF00.fA8 = D_0023FF00.f58 = func_L00_005D41D8(low, unpacked, D_0023FF00.f54);
+            D_0023FF00.fA8 = D_0023FF00.f58 = level_gameplay_load(low, unpacked, D_0023FF00.f54);
         } else {
             used = 1;
             packed = low + (D_001C2040.fD810.size << 11);
@@ -764,7 +768,7 @@ s32 func_L00_005CFDA0(s32 load, s32 resume)
             func_00126E20(0);
             unpacked = func_00469C40(low, packed);
             func_00126E20(0);
-            D_0023FF00.f54 = func_L00_005D4570(packed, unpacked, D_0023FF00.f7C);
+            D_0023FF00.f54 = level_load_scenery(packed, unpacked, D_0023FF00.f7C);
             data = (s32)D_0023FF00.fC;
             packed = data + (D_001C2040.fCC08.size << 11);
             func_001634A8(1);
@@ -772,45 +776,45 @@ s32 func_L00_005CFDA0(s32 load, s32 resume)
             func_00126E20(0);
             unpacked = func_00469C40(data, packed);
             func_00126E20(0);
-            D_0023FF00.fA8 = D_0023FF00.f58 = func_L00_005D41D8(packed, unpacked, D_0023FF00.f54);
+            D_0023FF00.fA8 = D_0023FF00.f58 = level_gameplay_load(packed, unpacked, D_0023FF00.f54);
             D_0021DD6C = D_0021EA58;
-            func_L00_00696490(D_001711A8.f0, 0);
+            func_L00_00696490(level_asset_load.f0, 0);
         }
         if (!func_L00_005CC578()) {
             if (saved != 0) {
                 func_00469C40(saved, packed);
-                D_0023FF00.fA8 = func_0048C5C0(packed, D_0023FF00.f58, D_0023FF00.fAC);
+                D_0023FF00.fA8 = nav_graph_load(packed, D_0023FF00.f58, D_0023FF00.fAC);
             } else {
                 D_0023FF00.fA8 = D_0023FF00.f58;
             }
         }
         func_L00_005D3E88();
-        if (D_001711A8.f13 != 0) {
-            D_001711A8.f13 = 0;
+        if (level_asset_load.f13 != 0) {
+            level_asset_load.f13 = 0;
             if (!func_L00_005CC578()) {
                 func_L00_006965E0(0);
             }
-        } else if (D_0021E6B4 == 0 && !func_L00_005CC578()) {
+        } else if (is_multiplayer == 0 && !func_L00_005CC578()) {
             if (D_0021DD64 >= 0) {
                 func_L00_005DB640();
-                func_L00_005CF6B8(D_0021DD68, 0);
-                D_001711A8.f4 = D_0021DD64;
+                chunk_switch(D_0021DD68, 0);
+                level_asset_load.f4 = D_0021DD64;
                 D_0021EA58 = D_0021DD6C;
                 func_L00_006965E0(0);
-                D_001711A8.f4 = -1;
+                level_asset_load.f4 = -1;
                 D_0021DD64 = -1;
             } else {
                 func_L00_006965E0(0);
             }
         }
     }
-    if (D_0021DE10 != 0) {
+    if (current_level != 0) {
         func_L00_005D3EB0();
     }
-    func_L00_005D5B50();
+    moby_assign_occlusion_bits();
     keep_alive();
-    if (D_00222D94 != D_00247700.f18) {
-        func_L00_005CF580(D_00247700.f0);
+    if (tfrag_count != chunk_state.f18) {
+        chunk_visibility_update(chunk_state.f0);
     }
     keep_alive();
     if (resume) {
@@ -822,14 +826,14 @@ s32 func_L00_005CFDA0(s32 load, s32 resume)
     if (func_0045CB50()) {
         Moby *moby;
 
-        for (moby = D_00222454; moby != D_0022246C; moby++) {
+        for (moby = moby_array; moby != moby_pool_end; moby++) {
             func_L00_005AB588(moby);
         }
     }
     {
         Moby *moby;
 
-        for (moby = D_00222454; moby != D_0022246C; moby++) {
+        for (moby = moby_array; moby != moby_pool_end; moby++) {
             func_L00_00693238(moby);
         }
     }

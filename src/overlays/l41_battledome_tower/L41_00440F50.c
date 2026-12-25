@@ -3,11 +3,12 @@
 
 extern void *D_00385F68;
 
-/* For selector eight, store 40 and return the PAL data address. */
-int func_L41_00440F50(int a1, int a2, u32 *a3)
+/* For data id 12 stores 40 through the third argument and returns the address of the block at
+   D_00385F68; returns 0 for any other id. */
+int func_L41_00440F50(int a1, int data_id, u32 *size_out)
 {
-    if (a2 != 12)
+    if (data_id != 12)
         return 0;
-    *a3 = 40;
+    *size_out = 40;
     return (unsigned int)&D_00385F68;
 }

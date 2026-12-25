@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf5 -G16 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     f32 u, v;
@@ -15,10 +17,10 @@ typedef struct {
 
 extern Ctx D_L00_00222350;
 extern vu0_q *D_00222A20;
-extern s32 D_0021DE98;
-extern s32 D_0021DE40;
+extern s32 current_level;
+extern s32 game_frame_count;
 extern u8 D_004B1210[];
-extern void func_0044D960(void *, s32, s32, s32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void func_0044DBE0(void *context, s32 texture);
 extern void func_0044E158(void *context, s32 flags);
 
@@ -54,9 +56,9 @@ void func_L13_004599A8(u8 *self) {
     m[1] = source[1];
     m[2] = source[2];
     vu0_store_axis(&m[3]);
-    func_0044D960(&D_L00_00222350, 1, 1, 1);
+    gs_set_blend_mode(&D_L00_00222350, 1, 1, 1);
     func_0044DBE0(&D_L00_00222350, 13);
-    if (D_0021DE98 == 13 || D_0021DE98 == 33 || D_0021DE98 == 53 || D_0021DE98 == 73) {
+    if (current_level == 13 || current_level == 33 || current_level == 53 || current_level == 73) {
         set_colors(0xB0151515);
     } else {
         set_colors(0x90151515);
@@ -70,7 +72,7 @@ void func_L13_004599A8(u8 *self) {
     D_L00_00222350.v[2] = vu0_add_xyz(vu0_copy(edge), side);
     D_L00_00222350.v[3] = vu0_sub_xyz(edge, side);
     period = 150;
-    scroll = (f32)(D_0021DE40 % period) / period;
+    scroll = (f32)(game_frame_count % period) / period;
     draw_pattern(3, scroll, 0.0f);
     draw_pattern(4, -scroll, 0.0f);
 }

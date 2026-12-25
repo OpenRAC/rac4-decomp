@@ -1,9 +1,10 @@
 /* cflags: @divpad -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
-extern f32 func_00495778(vu0_q, vu0_q, f32);
-extern f32 func_00495840(vu0_q *, const vu0_q *, const vu0_q *, const vu0_q *);
+extern f32 distance_ignoring_small_height(vu0_q, vu0_q, f32);
+extern f32 segment_nearest_point_xy(vu0_q *, const vu0_q *, const vu0_q *, const vu0_q *);
 
 /* Dot product of two directions, with the caller's accumulator. */
 #define DOT(a, b) __extension__({ vu0_q s_[1]; s_[0] = vu0_sum_acc(vu0_mul(a, b), vu0_ones(), acc); vu0_read_x(s_[0]); })
@@ -60,7 +61,7 @@ f32 func_00495B90(vu0_q *nearest, const vu0_q *position, const vu0_q *a, const v
             near = 1;
         }
         if ((u8)near) {
-            f32 result = func_00495840(nearest, position, a, b);
+            f32 result = segment_nearest_point_xy(nearest, position, a, b);
             f32 part = distance_level(nearest, a) / distance_level(b, a);
 
             *nearest = vu0_lerp_xyz(*a, *b, vu0_float_x(part));
@@ -105,5 +106,5 @@ f32 func_00495B90(vu0_q *nearest, const vu0_q *position, const vu0_q *a, const v
             *nearest = *b;
         }
     }
-    return func_00495778(*position, *nearest, 0.0f);
+    return distance_ignoring_small_height(*position, *nearest, 0.0f);
 }

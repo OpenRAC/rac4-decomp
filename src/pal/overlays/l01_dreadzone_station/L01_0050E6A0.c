@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
 
 typedef struct Moby Moby;
 
@@ -62,25 +64,25 @@ extern s32 D_00222C50[2];
 extern vu0_q D_00242480;
 extern u8 *D_00298AB4[];
 
-extern void func_0041B550(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern void explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                           s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, void *, s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern void func_00449A28(void *, void (*)(Moby *), Moby *);
 extern s32 func_00453CE8(s32 *);
 extern f32 func_00454328(f32, f32);
 extern void func_0046C6B0(Moby *);
-extern void func_00470FD0(Moby *);
+extern void moby_update_bounds(Moby *);
 extern s32 func_00472E70(s32, s32);
 extern void func_00473078(vu0_q *, f32, f32);
 extern void func_00474368(Moby *, s32, s32);
-extern f32 func_004748C0(vu0_q, s32, s32, f32, f32);
-extern void func_00475520(Moby *, f32, f32);
-extern void func_00477AD0(void *, s32);
+extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
+extern void shadow_blob_add(Moby *, f32, f32);
+extern void moby_update_tint(void *, s32);
 extern s32 func_004E2EF0(s32, s32, Moby *);
 extern s32 func_004E2F98(s32, s32, Moby *, s32);
 extern vu0_q func_004FF150__pal(vu0_q, vu0_q);
 extern u8 *func_L00_0061AB40(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-extern Moby *func_L01_0042E140(Moby *, vu0_q *, f32, f32, s32, f32, f32, f32, u8, u8, s16, s16, vu0_q *);
+extern Moby *moby_1c9e_spawn(Moby *, vu0_q *, f32, f32, s32, f32, f32, f32, u8, u8, s16, s16, vu0_q *);
 extern void *func_L01_00487120(void *, vu0_q *, vu0_q *, s32, f32, f32, f32, f32);
 extern void func_L01_0050E3D8(Moby *, s32);
 extern void func_L01_0050E420(Moby *, vu0_q, vu0_q);
@@ -159,8 +161,8 @@ void func_L01_0050E6A0(Moby *moby) {
     Vars *vars = moby->fAC;
     f32 height;
 
-    func_00475520(moby, 0.5f, 0.0f);
-    func_00477AD0(moby, 0);
+    shadow_blob_add(moby, 0.5f, 0.0f);
+    moby_update_tint(moby, 0);
     if (moby->f31 != 0) {
         vu0_q offset;
         vu0_q place;
@@ -193,10 +195,10 @@ void func_L01_0050E6A0(Moby *moby) {
 
             if (owner && owner->f618) {
                 owner->f618->f98 = 0;
-                func_00470FD0(owner->f618);
+                moby_update_bounds(owner->f618);
             }
         }
-        if (func_004416B0(&moby->f10, &next, 0, moby, 0)) {
+        if (coll_test_line(&moby->f10, &next, 0, moby, 0)) {
             if (vars->f70) {
                 if (vars->f90) {
                     if (vars->f98 == 0) {
@@ -223,10 +225,10 @@ void func_L01_0050E6A0(Moby *moby) {
 
             if (owner && owner->f618) {
                 owner->f618->f98 = owner->f618->f24->f10;
-                func_00470FD0(owner->f618);
+                moby_update_bounds(owner->f618);
             }
         }
-        height = func_004748C0(moby->f10, 0, 0, 0.5f, 32.0f) + 0.16f;
+        height = collision_ground_height(moby->f10, 0, 0, 0.5f, 32.0f) + 0.16f;
         if ((u8)is_below(moby, height)) {
             moby->f10 = vu0_set_z(moby->f10, vu0_float_x(height));
         }
@@ -238,11 +240,11 @@ void func_L01_0050E6A0(Moby *moby) {
     }
     case 1:
         if (vars->f70) {
-            func_0041B550(moby->f10, 0, 25, 20, 20, 20, 45, 2, 0.8f, 0.0f, 5.0f, 1.0f,
+            explosion_spawn(moby->f10, 0, 25, 20, 20, 20, 45, 2, 0.8f, 0.0f, 5.0f, 1.0f,
                           0, 1, 0, 0, 0, 0, 1, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF,
                           0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, *(vu0_q *)D_00222C50);
         } else {
-            func_L01_0042E140(moby->fB8, &moby->f10, 1.0f, 2.0f, 0x100, (u8)vars->f8C, 1.0f, 14.6f, 0x7F, 0, 100, 150, NULL);
+            moby_1c9e_spawn(moby->fB8, &moby->f10, 1.0f, 2.0f, 0x100, (u8)vars->f8C, 1.0f, 14.6f, 0x7F, 0, 100, 150, NULL);
             func_L01_0050E420(moby, moby->fC0[0], moby->fC0[2]);
         }
         if (vars->f90 == 0) {
@@ -265,7 +267,7 @@ void func_L01_0050E6A0(Moby *moby) {
             *(vu0_q *)moby->fF0 = *(vu0_q *)D_00222C50;
             euler_rows(moby, moby->fF0);
         }
-        height = func_004748C0(moby->f10, 0, 0, 0.5f, 32.0f) + 0.16f;
+        height = collision_ground_height(moby->f10, 0, 0, 0.5f, 32.0f) + 0.16f;
         if ((u8)is_below(moby, height)) {
             moby->f10 = vu0_set_z(moby->f10, vu0_float_x(height));
         } else {

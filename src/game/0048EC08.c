@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/game.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
-extern s32 func_0048E670(s32, u8 *, s32);
+extern s32 nav_graph_find_containing_node(s32, u8 *, s32);
 
 /* Copies a position into a path's start and looks up the node that it stands at, beginning at the node the start had (the low half of the
  * vector's last word). The do-while(0) ends the statements in front of the store: the store may not be moved up over the mask. */
@@ -25,7 +26,7 @@ void func_0048EC08(u8 *arg0, u8 *arg1) {
         __asm__("" : "+r"(place) : "r"(near));
     } while (0);
     *(u128 *)arg0 = place;
-    node = func_0048E670(near, arg1, flags);
+    node = nav_graph_find_containing_node(near, arg1, flags);
     tmp = *(u128 *)arg0;
     *(s32 *)((u8 *)&tmp + 0xC) = node;
     *(u128 *)arg0 = tmp;

@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
 
 typedef struct Classes {
     s32 id[4];
@@ -40,13 +41,13 @@ extern Classes D_00221930;
 extern u8 D_002239D0[8];
 f32 D_00221910 = 15.0f;
 void func_004EA1C8(vu0_q *, vu0_q *, s32);
-void func_0046C978(Moby *, s32, vu0_q *);
-Moby *func_00479D28(vu0_q, vu0_q, f32, f32, f32, vu0_q *, s32, s32, s32, f32, f32, s32, Classes *, s32, s32, s32, s32);
-void func_00476D60(vu0_q *, f32 *);
-f32 func_00472630(f32, f32);
-f32 func_00453B10(f32, f32);
-f32 func_004725D8(f32, f32);
-vu0_q func_004FE850(void *, f32, f32, f32);
+void moby_joint_world_position(Moby *, s32, vu0_q *);
+Moby *target_find_aim(vu0_q, vu0_q, f32, f32, f32, vu0_q *, s32, s32, s32, f32, f32, s32, Classes *, s32, s32, s32, s32);
+void matrix_get_euler_angles(vu0_q *, f32 *);
+f32 rand_range_signed(f32, f32);
+f32 angle_add(f32, f32);
+f32 rand_range(f32, f32);
+vu0_q vector_from_angles(void *, f32, f32, f32);
 
 /* A vector scaled to length 1; a zero vector stays zero. */
 static __inline__ vu0_q unit_of(vu0_q v) {
@@ -80,16 +81,16 @@ void func_L01_0046F8D0(Moby *moby) {
     vu0_q hit;
 
     func_004EA1C8(&moby->pos, &up, vars->fA0);
-    func_0046C978(moby, 0, &muzzle);
+    moby_joint_world_position(moby, 0, &muzzle);
     if (vars->f64 == 0) {
         Classes skip = D_00221930;
 
         if (D_002202D0 != 0) {
-            vars->f64 = func_00479D28(muzzle, moby->fC0, 6.2831855f, 6.2831855f, 35.0f, &hit, 0, 0, 0, 0.0f, 0.0f, 0, &skip, 1, -1, 0, 0);
+            vars->f64 = target_find_aim(muzzle, moby->fC0, 6.2831855f, 6.2831855f, 35.0f, &hit, 0, 0, 0, 0.0f, 0.0f, 0, &skip, 1, -1, 0, 0);
         } else if (vars->fA4 != 0) {
-            vars->f64 = func_00479D28(muzzle, moby->fC0, 6.2831855f, 6.2831855f, 25.0f, &hit, 0, 0, 0, 0.0f, 0.0f, 0, &skip, 1, -1, 0, 0);
+            vars->f64 = target_find_aim(muzzle, moby->fC0, 6.2831855f, 6.2831855f, 25.0f, &hit, 0, 0, 0, 0.0f, 0.0f, 0, &skip, 1, -1, 0, 0);
         } else {
-            vars->f64 = func_00479D28(muzzle, moby->fC0, 6.2831855f, 6.2831855f, D_00221910, &hit, 0, 0, 0, 0.0f, 0.0f, 0, &skip, 1, -1, 0, 0);
+            vars->f64 = target_find_aim(muzzle, moby->fC0, 6.2831855f, 6.2831855f, D_00221910, &hit, 0, 0, 0, 0.0f, 0.0f, 0, &skip, 1, -1, 0, 0);
         }
         if (vars->f64 != 0) {
             moby->f20 = 4;
@@ -103,10 +104,10 @@ void func_L01_0046F8D0(Moby *moby) {
             f32 yaw, pitch;
 
             look_along(matrix, vars->f30, vu0_zero_r());
-            func_00476D60(matrix, angles);
-            yaw = func_00453B10(angles[2], func_00472630(0.7853982f, 1.5707964f));
-            pitch = func_004725D8(-0.1f, 0.45f);
-            vars->f20 = func_004FE850(D_002239D0, 1.0f, yaw, pitch);
+            matrix_get_euler_angles(matrix, angles);
+            yaw = angle_add(angles[2], rand_range_signed(0.7853982f, 1.5707964f));
+            pitch = rand_range(-0.1f, 0.45f);
+            vars->f20 = vector_from_angles(D_002239D0, 1.0f, yaw, pitch);
         }
         vars->f4C = 0;
         vars->f54 = 0;

@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_05.h"
+#include "names/levels.h"
 
 typedef struct {
     u8 pad00[0x24];
@@ -96,28 +99,28 @@ typedef struct {
     Moby *members[4];
 } Squad;
 
-extern s32 func_0041B500(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                           s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
-extern s32 func_00453508(s16 *);
-extern f32 func_00453B10(f32, f32);
-extern void func_0046BDD0(Moby *);
-extern f32 func_004725D8(f32, f32);
-extern f32 func_00472630(f32, f32);
-extern void func_00474488(Moby *, Damage *);
-extern void func_00474C48(Moby *, f32, f32);
-extern u8 *func_00474DD0(Moby *, s32, s32);
-extern f32 func_004757A0(f32 *, f32, f32);
+extern s32 timer_tick_short(s16 *);
+extern f32 angle_add(f32, f32);
+extern void moby_delete(Moby *);
+extern f32 rand_range(f32, f32);
+extern f32 rand_range_signed(f32, f32);
+extern void moby_damage_queue(Moby *, Damage *);
+extern void shadow_blob_add(Moby *, f32, f32);
+extern u8 *moby_damage_get(Moby *, s32, s32);
+extern f32 math_approach(f32 *, f32, f32);
 extern Health *func_00476690(Moby *);
 extern s32 func_004776D8(Moby *);
 extern vu0_q func_0047ACC0(vu0_q, s32);
 extern Squad *func_0047D4E8(void);
-extern s32 func_004E1F90(s32, s32, void *);
+extern s32 sound_play_moby(s32, s32, void *);
 extern void func_004EA168(vu0_q *, vu0_q *, f32);
 extern void func_004EA8B0(s32);
 extern void func_004EA8D0(s32, vu0_q *, s32, s32);
 extern void func_004EDD90(vu0_q *, vu0_q *, s32);
 extern s16 func_004EDE40(s32);
-extern s32 func_L00_005A7230(vu0_q *, s32, Moby *, vu0_q *, f32);
+extern s32 coll_test_sphere(vu0_q *, s32, Moby *, vu0_q *, f32);
 extern s32 func_L01_006369E8(Move *, s32);
 extern s32 func_L01_0063B370(s32);
 
@@ -130,11 +133,11 @@ extern s32 D_0021E6E8;
 extern s32 D_0021E6EC;
 extern s32 D_0022014C[2];
 extern Options D_00222080;
-extern s32 D_00222950[2];
+extern s32 zero_vector[2];
 extern Player *D_0021E678;
 extern Slot D_0023F300[];
 extern Moby *D_00244740[];
-extern Player *D_00363038[];
+extern Player *hero_list[];
 
 /*
  * v scaled to length 1.
@@ -220,7 +223,7 @@ static __inline__ u8 *struck(Moby *moby, s32 mask, s32 keep) {
     if (moby->f2C == 0xFF || (&D_0023F300[0] + moby->f2C)->moby != moby) {
         return 0;
     }
-    return func_00474DD0(moby, mask, keep);
+    return moby_damage_get(moby, mask, keep);
 }
 
 /*
@@ -252,11 +255,11 @@ static __inline__ vu0_q part_along(vu0_q axis, const vu0_q *v) {
  * The hero to hunt: the first, the second, or the first living member of the squad.
  */
 static __inline__ Moby *pick_target(s32 kind) {
-    Moby *target = D_00363038[0]->moby;
+    Moby *target = hero_list[0]->moby;
 
     if (kind != 0) {
         if (D_0021E694 == 0 && D_0021E698 == 1) {
-            target = D_00363038[1]->moby;
+            target = hero_list[1]->moby;
         } else {
             f32 least = 0.0f;
             s32 i;
@@ -289,7 +292,7 @@ void func_L05_004D21E8(Moby *moby) {
     if (func_004EDE40(0)) {
         func_004EDD90(&moby->position, &moby->position, 0);
     }
-    func_004757A0(&bomb->f34, 2.0f, 0.033333335f);
+    math_approach(&bomb->f34, 2.0f, 0.033333335f);
     moby->scale = moby->f24->scale * bomb->f34;
     switch (moby->state) {
     case 0: {
@@ -328,14 +331,14 @@ void func_L05_004D21E8(Moby *moby) {
         /* The bounce may not send it up too fast. */
         bomb->velocity = min_z(bomb->velocity, vu0_const_x(0x3E19999A));
 
-        moby->angle[0] = func_00453B10(moby->angle[0], 0.034906585f);
-        moby->angle[1] = func_00453B10(moby->angle[1], 0.034906585f);
-        moby->angle[2] = func_00453B10(moby->angle[2], 0.034906585f);
+        moby->angle[0] = angle_add(moby->angle[0], 0.034906585f);
+        moby->angle[1] = angle_add(moby->angle[1], 0.034906585f);
+        moby->angle[2] = angle_add(moby->angle[2], 0.034906585f);
         if (result > 0) {
             vu0_q side;
             f32 angle;
 
-            count = func_L00_005A7230(&moby->position, 1, D_0021E678->moby, 0, 7.0f);
+            count = coll_test_sphere(&moby->position, 1, D_0021E678->moby, 0, 7.0f);
             if (count != 0) {
                 f32 best = 10000.0f;
                 s32 found = -1;
@@ -359,7 +362,7 @@ void func_L05_004D21E8(Moby *moby) {
                         found = i;
                     }
                 }
-                if (found >= 0 || D_00363038[0]->moby != 0) {
+                if (found >= 0 || hero_list[0]->moby != 0) {
                     Moby *target = pick_target(bomb->f30);
                     Health *health = func_00476690(target);
                     vu0_q point = target->position;
@@ -384,12 +387,12 @@ void func_L05_004D21E8(Moby *moby) {
             side = vu0_set_z(side, vu0_const_x(0));
             side = vu0_cross_xyz(side, normal, side);
             side = unit_of(side);
-            angle = func_00472630(0.0f, 0.5235988f);
+            angle = rand_range_signed(0.0f, 0.5235988f);
             if (fabs_asm(angle) < 0.00001f) {
                 turn(&side, normal, -angle);
             }
-            bomb->spin = quat_from_axis(side, -func_004725D8(0.052359883f, 0.104719765f));
-            func_004E1F90(0, 0, moby);
+            bomb->spin = quat_from_axis(side, -rand_range(0.052359883f, 0.104719765f));
+            sound_play_moby(0, 0, moby);
         }
         {
             Damage damage;
@@ -412,7 +415,7 @@ void func_L05_004D21E8(Moby *moby) {
                 range = 1.0f;
             }
             hit = struck(moby, 0x800, 0);
-            if (func_00453508(&bomb->life) || (result > 0 && (surface == 1 || surface == 2))) {
+            if (timer_tick_short(&bomb->life) || (result > 0 && (surface == 1 || surface == 2))) {
                 burst = 1;
             } else if (hit != 0) {
                 burst = 1;
@@ -420,7 +423,7 @@ void func_L05_004D21E8(Moby *moby) {
                 Moby *target = pick_target(bomb->f30);
                 s32 hits;
 
-                hits = func_L00_005A7230(&moby->position, 1, moby->owner, 0, range);
+                hits = coll_test_sphere(&moby->position, 1, moby->owner, 0, range);
                 for (i = 0; i < hits; i++) {
                     Moby *other = D_00244740[i];
 
@@ -445,7 +448,7 @@ void func_L05_004D21E8(Moby *moby) {
                                 damage.damage *= 0.5f;
                             }
                         }
-                        func_00474488(other, &damage);
+                        moby_damage_queue(other, &damage);
                         burst = 1;
                         break;
                     }
@@ -457,22 +460,22 @@ void func_L05_004D21E8(Moby *moby) {
             }
         }
         if (burst) {
-            func_004E1F90(1, 0, moby);
+            sound_play_moby(1, 0, moby);
             scale = 0.6f;
             if (bomb->heavy != 0) scale = 1.2f;
             if (bomb->f2C != 0 && bomb->heavy != 0) scale = 1.0f;
-            func_0041B500(moby->position, 0, 6, 5, 6, 8, 10, 0, scale, 0.0f, 0.0f, 0.0f,
+            explosion_spawn(moby->position, 0, 6, 5, 6, 8, 10, 0, scale, 0.0f, 0.0f, 0.0f,
                           0, 0, 0, 0, 0, 0, 0, D_0022014C[0], 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
-                          0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, *(vu0_q *)D_00222950);
+                          0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, *(vu0_q *)zero_vector);
             func_004EA8B0(bomb->curve);
-            func_0046BDD0(moby);
+            moby_delete(moby);
             return;
         }
         break;
     }
     case 2:
         func_004EA8B0(bomb->curve);
-        func_0046BDD0(moby);
+        moby_delete(moby);
         return;
     }
     scale = D_00222068;
@@ -480,6 +483,6 @@ void func_L05_004D21E8(Moby *moby) {
         scale = D_00222078;
     }
     if (D_0021E6E8 == 0 && D_0021E6EC == 0) {
-        func_00474C48(moby, scale, 0.0f);
+        shadow_blob_add(moby, scale, 0.0f);
     }
 }

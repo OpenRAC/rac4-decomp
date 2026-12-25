@@ -1,9 +1,11 @@
 #include "common.h"
+#include "names/game.h"
+#include "names/level_01.h"
 
 struct Obj;
 extern void *func_0046B4E0(u8 *);
 extern s32 func_00472518(s32, s32, void *);
-extern void func_00473A88(struct Obj *, u8, s32);
+extern void moby_set_state(struct Obj *, u8, s32);
 
 typedef struct {
     f32 f0;
@@ -16,7 +18,7 @@ typedef struct {
     f32 fA8;
 } Type2;
 
-extern Type2 *D_003660F8[];
+extern Type2 *hero_pointers[];
 
 /* Clamp the threshold on entry, then notify matching objects below it. */
 void func_L01_004AE678(u8 *object)
@@ -32,12 +34,12 @@ void func_L01_004AE678(u8 *object)
         value = 0.0f;
         if (inner->f0 < value)
             inner->f0 = value;
-        func_00473A88((struct Obj *)object, 1, -1);
+        moby_set_state((struct Obj *)object, 1, -1);
         break;
     case 1: {
         s32 no_key = -1;
-        Type2 *entry = D_003660F8[0];
-        Type2 **slot = D_003660F8;
+        Type2 *entry = hero_pointers[0];
+        Type2 **slot = hero_pointers;
 
         i = 9;
         do {

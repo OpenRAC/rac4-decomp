@@ -1,6 +1,8 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf12 -G16 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_04.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -17,14 +19,14 @@ typedef struct {
     u8 pad0[0x1B0];
     vu0_q f1B0[4];
     u8 pad1F0[0x2B0 - 0x1F0];
-    Object *f2B0;
+    Object *body;
     u8 pad2B4[4];
-    void *f2B8;
-    void *f2BC;
+    void *driver;
+    void *passenger;
     u8 pad2C0[0x2D8 - 0x2C0];
-    s32 f2D8;
+    s32 flags;
     u8 pad2DC[4];
-    u8 f2E0;
+    u8 airborne;
     u8 pad2E1;
     s16 f2E2;
     u8 pad2E4[4];
@@ -33,15 +35,15 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x2D0];
-    Vehicle *f2D0;
+    Vehicle *vehicle;
     u8 pad2D4[2];
     u8 f2D6;
     u8 pad2D7[9];
-    f32 f2E0[4];
+    f32 spring_angle[4];
     u8 pad2F0[0x308 - 0x2F0];
     s16 f308;
     u8 pad30A[2];
-    f32 f30C;
+    f32 ride_offset;
     u8 f310;
     u8 pad311;
     u8 f312;
@@ -50,13 +52,13 @@ typedef struct {
     u8 pad316[4];
     s16 f31A;
     u8 pad31C[0x336 - 0x31C];
-    u8 f336;
+    u8 grounded_corners;
     u8 f337;
     u8 pad338[0x390 - 0x338];
-    vu0_q f390[4];
+    vu0_q corner_push[4];
     vu0_q f3D0;
     vu0_q f3E0;
-    f32 f3F0[4];
+    f32 spring_height[4];
     u8 pad400[0x720 - 0x400];
     f32 f720;
     u8 f724;
@@ -75,13 +77,13 @@ extern Hit D_0023EF40;
 extern vu0_q D_0023EF60;
 extern vu0_q D_0023EF80[];
 extern u8 D_002234D0[8];
-extern f32 D_002237C0[4];
+extern f32 hover_spring_lengths[4];
 extern vu0_q D_003A4680[];
 f32 D_00221B48[4] = { -0.5f, -0.5f, -0.5f, -0.5f };
-f32 D_00221B58[4] = { 0.54f, 0.54f, 0.23f, 0.23f };
+f32 hover_spring_rest[4] = { 0.54f, 0.54f, 0.23f, 0.23f };
 vu0_q *D_00221B18 = D_003A4680;
 extern vu0_q func_004FF558(void *, vu0_q, vu0_q, s32, s32, f32, f32);
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, void *, s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern s32 func_00445AB0(void);
 extern f32 func_L00_00699630(void *, vu0_q, vu0_q, s32);
 extern f32 func_00475FB0(f32, f32, f32);
@@ -176,59 +178,59 @@ static __inline__ s32 is_below(f32 a, f32 b) {
 }
 
 /* Presses the four springs of a vehicle: probes the ground under each corner and gathers their push and height. */
-void func_L04_0049A638(Vars *o) {
+void func_L04_0049A638(Vars *vars) {
     vu0_q bottom, top, normal, side, work;
     vu0_q *axes;
     s32 coasting;
     Vehicle *vehicle;
     Object *body;
-    s32 local;
+    s32 is_local;
     f32 total;
     vu0_q drift;
-    s16 skipped;
+    s16 rejected_corners;
     s32 acc;
     vu0_q above;
     vu0_q below;
     s32 i;
 
-    coasting = o->f312;
-    vehicle = o->f2D0;
-    body = vehicle->f2B0;
+    coasting = vars->f312;
+    vehicle = vars->vehicle;
+    body = vehicle->body;
     total = 0.0f;
-    local = (vehicle->f2D8 >> 2) & 1;
+    is_local = (vehicle->flags >> 2) & 1;
     axes = body->fC0;
     drift = vu0_scale_xyz(up_axis(), vu0_const_x(0xBB449BA6));
-    o->f3E0 = func_004FF558(D_002234D0, up_axis(), axes[2], 1, 0, 0.5f, 0.0f);
-    if (o->f310 != 0) {
+    vars->f3E0 = func_004FF558(D_002234D0, up_axis(), axes[2], 1, 0, 0.5f, 0.0f);
+    if (vars->f310 != 0) {
         /* FAKEMATCH: do while (0), final.c aligns the label behind a loop note (the nop at 00498E4C). */
         do {
-            body->f10 = vu0_add_z(body->f10, vu0_load_x(o->f30C));
+            body->f10 = vu0_add_z(body->f10, vu0_load_x(vars->ride_offset));
         } while (0);
-        o->f310 = 0;
+        vars->f310 = 0;
     }
-    o->f312 = 0;
-    o->f313 &= 0xF0;
-    vehicle->f2E0 = 1;
-    o->f336 = 0;
-    o->f724 = 0;
-    if (local) {
-        vehicle->f2D8 |= 0x800;
+    vars->f312 = 0;
+    vars->f313 &= 0xF0;
+    vehicle->airborne = 1;
+    vars->grounded_corners = 0;
+    vars->f724 = 0;
+    if (is_local) {
+        vehicle->flags |= 0x800;
     }
-    skipped = 0;
+    rejected_corners = 0;
     for (i = 0; i < 4; i++) {
         vu0_q *rows = body->fC0;
 
-        below = o->f3E0;
-        below = vu0_scale_xyz(below, vu0_load_x(D_002237C0[i]));
+        below = vars->f3E0;
+        below = vu0_scale_xyz(below, vu0_load_x(hover_spring_lengths[i]));
         work = D_00221B18[i];
-        work = vu0_set_z(work, vu0_load_x(D_00221B58[i]));
+        work = vu0_set_z(work, vu0_load_x(hover_spring_rest[i]));
         top = vu0_turn_point_acc(work, read_from(body->fC0), rows[1], rows[2], read_from(&body->f10), acc);
         bottom = top;
         sub_vector(&bottom, below);
-        set_vector(&above, o->f3E0);
+        set_vector(&above, vars->f3E0);
         above = vu0_scale_xyz(above, one_x());
         add_vector(&top, above);
-        if (func_004416B0(&top, &bottom, 0xC26, body, 0)) {
+        if (coll_test_line(&top, &bottom, 0xC26, body, 0)) {
             s32 surface;
             s32 kind;
             f32 gap;
@@ -239,30 +241,30 @@ void func_L04_0049A638(Vars *o) {
             vu0_q push;
             vu0_q face;
 
-            o->f336++;
-            o->f313 |= 1 << i;
+            vars->grounded_corners++;
+            vars->f313 |= 1 << i;
             surface = func_00445AB0();
             kind = -1;
             if (D_0023EF40.f18 != 0) {
                 kind = D_0023EF40.f18->fBC;
-                if (local && kind != 0x1981 && kind != 0x261F && kind != 0x20E8 && kind != 0x20E9 && kind != 0x2075
+                if (is_local && kind != 0x1981 && kind != 0x261F && kind != 0x20E8 && kind != 0x20E9 && kind != 0x2075
                     && kind != 0x2554) {
-                    vehicle->f2D8 &= 0xFFFFF7FF;
+                    vehicle->flags &= 0xFFFFF7FF;
                 }
             }
             if (surface == 14) {
                 /* FAKEMATCH: do while (0), flow.c counts i once more inside a loop, which gives it $s6 in front of
                  * the pointer into f2E0. */
                 do {
-                    o->f724 |= 1 << i;
+                    vars->f724 |= 1 << i;
                 } while (0);
-                o->f720 = raised_at(&D_0023EF60, 0.12f);
+                vars->f720 = raised_at(&D_0023EF60, 0.12f);
             }
             if (body->f67 == 9 || vehicle->f2E8 > 0.0f) {
                 if (surface == 13 || surface == 3 || surface == 11) {
                     if (D_0023EF40.f18 == 0 || kind != 0x10C4) {
-                        skipped++;
-                        o->f336--;
+                        rejected_corners++;
+                        vars->grounded_corners--;
                         continue;
                     }
                 }
@@ -273,22 +275,22 @@ void func_L04_0049A638(Vars *o) {
             if (vec_z(face) < 0.7f) {
                 continue;
             }
-            vehicle->f2E0 = 0;
+            vehicle->airborne = 0;
             work = way_from(&D_0023EF60, top);
             gap = length(work) - 1.0f;
             gap = settle(body, gap);
             /* FAKEMATCH: do while (0), its loop notes are a barrier for sched.c: load and subtraction stay in front
              * of the turn. */
             do {
-                rest = D_00221B58[i];
+                rest = hover_spring_rest[i];
                 height = rest - gap;
             } while (0);
             push = turned(face, vehicle->f1B0);
             if (vec_z(face) > 0.0f) {
                 push = vu0_scale_y(push, vu0_float_x(1.0f - vec_z(face) * vec_z(face) * 0.6f));
             }
-            depth = D_002237C0[i] - gap;
-            ratio = depth / D_002237C0[i];
+            depth = hover_spring_lengths[i] - gap;
+            ratio = depth / hover_spring_lengths[i];
             /* FAKEMATCH: two equal arms. The disc keeps the compare (slti $a0, $s6, 2 in front of the divide) and
              * schedules what follows as a block of its own; jump2 merges the arms after the second scheduling pass. */
             if (i < 2) {
@@ -296,20 +298,20 @@ void func_L04_0049A638(Vars *o) {
             } else {
                 depth *= 0.0175f;
             }
-            if (o->f312 != 0 && i >= 2 && o->f31A >= 0x26) {
+            if (vars->f312 != 0 && i >= 2 && vars->f31A >= 0x26) {
                 depth *= 0.5f;
             }
             push = vu0_scale_xyz(push, vu0_float_x(depth));
             work = push;
-            add_vector(&o->f390[i], work);
+            add_vector(&vars->corner_push[i], work);
             /* FAKEMATCH: do while (0), flow.c counts depth and ratio once more inside a loop; without it the
              * constant 0.12 loses $f24. */
             do {
                 depth *= ratio * (ratio * 0.2f);
             } while (0);
             work = vu0_scale_xyz(up_axis(), vu0_float_x(depth));
-            add_vector(&o->f3D0, work);
-            o->f3F0[i] = height;
+            add_vector(&vars->f3D0, work);
+            vars->spring_height[i] = height;
             if (i >= 2) {
                 vu0_q *up;
                 vu0_q *way;
@@ -330,47 +332,47 @@ void func_L04_0049A638(Vars *o) {
                 gap = func_00475FB0(gap, gap * 0.75f, depth);
                 gap = gap > 0.34906584f ? 0.34906584f : gap;
                 gap = gap < -0.34906584f ? -0.34906584f : gap;
-                func_00476080(&o->f2E0[i], gap, 0.041887905f);
+                func_00476080(&vars->spring_angle[i], gap, 0.041887905f);
             }
         } else {
             if (coasting == 0 || vehicle->f2E2 >= 0x9) {
-                add_vector(&o->f390[i], drift);
+                add_vector(&vars->corner_push[i], drift);
             }
-            func_00476080(&o->f3F0[i], D_00221B48[i], 0.080000006f);
+            func_00476080(&vars->spring_height[i], D_00221B48[i], 0.080000006f);
             if (i >= 2 && vehicle->f2E2 >= 0xd) {
-                func_00476080(&o->f2E0[i], 0.0f, 0.03141593f);
+                func_00476080(&vars->spring_angle[i], 0.0f, 0.03141593f);
             }
         }
-        total += (D_002237C0[i] - o->f3F0[i]) / D_002237C0[i];
+        total += (hover_spring_lengths[i] - vars->spring_height[i]) / hover_spring_lengths[i];
     }
-    if (skipped >= 2 && o->f336 == 0) {
-        o->f314 |= 8;
+    if (rejected_corners >= 2 && vars->grounded_corners == 0) {
+        vars->f314 |= 8;
         if (body->f67 != 9 && body->f67 != 10) {
-            if (vehicle->f2B8 != 0) {
-                func_00519010(vehicle->f2B8);
+            if (vehicle->driver != 0) {
+                func_00519010(vehicle->driver);
             }
-            if (vehicle->f2BC != 0) {
-                func_00519010(vehicle->f2BC);
+            if (vehicle->passenger != 0) {
+                func_00519010(vehicle->passenger);
             }
-            if (local) {
+            if (is_local) {
                 func_0053E0A0(vehicle, 0xFFFFFFFF, 0xD, -1);
             }
         } else {
-            o->f2D6 = 0x96;
+            vars->f2D6 = 0x96;
         }
     }
-    if (local && o->f336 < 3 && o->f337 != 0) {
-        vehicle->f2D8 &= 0xFFFFF7FF;
+    if (is_local && vars->grounded_corners < 3 && vars->f337 != 0) {
+        vehicle->flags &= 0xFFFFF7FF;
     }
-    if (coasting && vehicle->f2E0 != 0 && vehicle->f2E2 < 0x25) {
-        o->f312 = 1;
+    if (coasting && vehicle->airborne != 0 && vehicle->f2E2 < 0x25) {
+        vars->f312 = 1;
     }
-    if (o->f308 == 0) {
-        o->f310 = 1;
-        func_00476080(&o->f30C, (1.0f - total * 0.25f) * -0.4f, 0.040000003f);
+    if (vars->f308 == 0) {
+        vars->f310 = 1;
+        func_00476080(&vars->ride_offset, (1.0f - total * 0.25f) * -0.4f, 0.040000003f);
         /* FAKEMATCH: do while (0), final.c aligns the label behind a loop note (the nop at 00499734). */
         do {
-            lower(&body->f10, vu0_load_x(o->f30C));
+            lower(&body->f10, vu0_load_x(vars->ride_offset));
         } while (0);
     }
 }

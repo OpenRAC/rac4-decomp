@@ -2,14 +2,18 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
+#include "names/level_14.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
-extern s32 D_0021DDB8;
+extern s32 game_frame_count;
 extern s32 D_00222628[2];
 extern u8 D_0039BDC0[];
-f32 D_00223618 = 0.0f;
+f32 spinning_shell_heading_l14 = 0.0f;
 extern s32 func_00452D98(void *, vu0_q *, f32, f32);
-extern f32 func_00453B10(f32, f32);
-extern void func_L00_005B8420(void *, vu0_q *, void *, s32, f32);
+extern f32 angle_add(f32, f32);
+extern void round_shell_draw(void *, vu0_q *, void *, s32, f32);
 
 /* One row of a matrix. */
 static __inline__ vu0_q make_row(f32 x, f32 y, f32 z) {
@@ -62,27 +66,28 @@ static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
     return vu0_join(xy, zw);
 }
 
+/* Scales the xyz of a matrix row in place. */
 static __inline__ void scale_row(vu0_q *row, vu0_q by) {
     *row = vu0_scale_xyz(*row, by);
 }
 
 /* Draws a turning model at a fixed place while it is in view, a little flattened, and turns it on. */
-void func_L14_003D2AC8(s32 offset) {
+void func_L14_003D2AC8(s32 frame_offset) {
     vu0_q matrix[4];
     f32 angle[4];
     vu0_q place = join(vu0_xy_const(0x434BB5C3, 0x445ABF5C), vu0_z_const(0x43B695C3));
-    vu0_q wide;
+    vu0_q side_scale;
 
     if (func_00452D98(D_00222628, &place, 128.0f, 10.0f) != -1) {
         vu0_store_unit(&matrix[3]);
-        set_heading(angle, D_00223618);
+        set_heading(angle, spinning_shell_heading_l14);
         euler_basis(matrix, angle);
         matrix[3] = place;
-        wide = vu0_const_x(0x41280000);
-        scale_row(&matrix[0], wide);
-        scale_row(&matrix[1], wide);
+        side_scale = vu0_const_x(0x41280000);
+        scale_row(&matrix[0], side_scale);
+        scale_row(&matrix[1], side_scale);
         scale_row(&matrix[2], vu0_const_x(0x41180000));
-        func_L00_005B8420(D_00222628, matrix, D_0039BDC0, 6, (f32)((offset + D_0021DDB8) % 60) / 60.0f);
-        D_00223618 = func_00453B10(0.0f, D_00223618);
+        round_shell_draw(D_00222628, matrix, D_0039BDC0, 6, (f32)((frame_offset + game_frame_count) % 60) / 60.0f);
+        spinning_shell_heading_l14 = angle_add(0.0f, spinning_shell_heading_l14);
     }
 }

@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf7 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     s32 unk0[4];
@@ -57,19 +60,19 @@ typedef struct {
     vu0_q position;
 } Hit;
 
-extern u8 D_00222B9C[4];
+extern u8 draw_callbacks[4];
 extern Hit D_L01_00242440;
 
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, void *, void *);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, void *);
 extern void func_00449A28(void *, void (*)(void *), void *);
 extern void func_0046C6B0(void *);
 extern void func_00474368(void *, s32, s32);
 extern void func_00474B88(void *, void *, s32, f32, vu0_q);
-extern void func_00474BB0(void *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
+extern void moby_damage_sphere(void *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
 extern void *func_00476ED0(void *);
 extern void func_004EF038(s32);
 extern void func_004EF188(void);
-extern s32 func_L00_005A81B0(vu0_q *, s32, void *, void *, f32);
+extern s32 coll_test_sphere(vu0_q *, s32, void *, void *, f32);
 extern void func_L01_0044EDD0(vu0_q *, f32, s32, s32, s32, s32, s32);
 extern void func_L01_0044ED90(void *);
 
@@ -107,7 +110,7 @@ static __inline__ void turn_about(vu0_q *out, vu0_q in, vu0_q axis, f32 angle) {
 /* Damages everything within a radius of a point. */
 static __inline__ void blast(vu0_q *position, s32 flags, void *skip, void *damage, f32 radius) {
     func_004EF038(-1);
-    func_L00_005A81B0(position, flags, skip, damage, radius);
+    coll_test_sphere(position, flags, skip, damage, radius);
     func_004EF188();
 }
 
@@ -129,7 +132,7 @@ void func_L01_0044DF98(Moby *moby) {
             Object *object;
 
             if (++vars->age >= 0x3A) {
-                func_00474BB0(moby, moby->position, vars->damage_flags, 0, 0.6f, vars->damage, 0.0f, 1, 0);
+                moby_damage_sphere(moby, moby->position, vars->damage_flags, 0, 0.6f, vars->damage, 0.0f, 1, 0);
                 func_00474368(moby, 1, -1);
                 return;
             }
@@ -156,7 +159,7 @@ void func_L01_0044DF98(Moby *moby) {
             if (ridden) {
                 object->moby->target = 0;
             }
-            if (func_004416B0(&moby->position, &next.position, 0, moby, &hit)) {
+            if (coll_test_line(&moby->position, &next.position, 0, moby, &hit)) {
                 hit.flags = 0x800;
                 blast(&D_L01_00242440.position, 0, moby, &hit, 1.0f);
                 func_00474368(moby, 1, -1);
@@ -178,5 +181,5 @@ void func_L01_0044DF98(Moby *moby) {
     }
     turn_about(&moby->up, moby->up, moby->along, 0.0f);
     turn_about(&moby->side, moby->side, moby->along, 0.0f);
-    func_00449A28(D_00222B9C, func_L01_0044ED90, moby);
+    func_00449A28(draw_callbacks, func_L01_0044ED90, moby);
 }

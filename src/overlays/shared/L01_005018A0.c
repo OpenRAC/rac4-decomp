@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
 
 typedef struct Moby Moby;
 typedef struct Vars {
@@ -30,12 +32,12 @@ typedef struct Player {
     s32 f2EF4;
 } Player;
 
-extern Player *D_003660F8[];
+extern Player *hero_pointers[];
 Data *func_0047BBD8(Moby *);
 void func_L00_005F1778(Moby *, vu0_q *, s32);
-f32 func_00473FE8(vu0_q, s32, s32, f32, f32);
-f32 func_004539F0(f32, f32);
-f32 func_00453B58(f32, f32);
+f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
+f32 math_atan2(f32, f32);
+f32 angle_sub(f32, f32);
 
 /* Stores a vector. */
 static __inline__ void set_to(vu0_q *out, vu0_q v) {
@@ -103,9 +105,9 @@ s32 func_L01_005018A0(Moby *moby, f32 *blend, vu0_q *out) {
         *blend = 0.5f;
     }
     func_L00_005F1778(data->f10, &target, 0);
-    for (i = 0, player = D_003660F8[0]; i < 10; player = D_003660F8[++i]) {
+    for (i = 0, player = hero_pointers[0]; i < 10; player = hero_pointers[++i]) {
         if (player != 0 && player->f2EF0 == data->f10 && player->f2EF4 == 0) {
-            f32 height = func_00473FE8(target, 0, 0, 0.5f, 32.0f);
+            f32 height = collision_ground_height(target, 0, 0, 0.5f, 32.0f);
 
             if (height > 0.0f) {
                 target = vu0_set_z(target, vu0_float_x(height + 0.1f));
@@ -114,8 +116,8 @@ s32 func_L01_005018A0(Moby *moby, f32 *blend, vu0_q *out) {
         }
     }
     delta = vu0_sub_xyz(target, moby->pos);
-    heading = func_004539F0(vec_x(delta), vec_y(delta));
-    heading = func_00453B58(vars->f1D8->fF8, heading);
+    heading = math_atan2(vec_x(delta), vec_y(delta));
+    heading = angle_sub(vars->f1D8->fF8, heading);
     up[0] = vu0_rotated_axis();
     turn_about(&turned, delta, up[0], heading);
     *out = vu0_add_xyz(moby->pos, turned);

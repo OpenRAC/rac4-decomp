@@ -3,26 +3,27 @@
 extern s32 func_004B8F68(void *p);
 extern s64 func_L01_004B8360(u8 *object);
 
-// Returns 0.0 when the second check fails; otherwise 1.0, or 1 minus a ratio of two state words.
-f32 func_L01_004B9048(u8 *a0) {
-    u8 *s1;
-    s32 t;
-    f32 var;
+/* Returns the fraction left as 1 minus the float at pvar 0x280 over the total at pvar 0x284; 1.0
+   when the total is 0 or the first check matches, and 0.0 when func_004B8F68 returns nonzero. */
+f32 func_L01_004B9048(u8 *moby) {
+    u8 *pvars;
+    s32 total;
+    f32 fraction;
 
-    s1 = *(u8 **)(a0 + 0xAC);
-    if (func_L01_004B8360(a0) != 0) {
+    pvars = *(u8 **)(moby + 0xAC);
+    if (func_L01_004B8360(moby) != 0) {
         goto block_6;
     }
-    if (func_004B8F68(a0) != 0) {
+    if (func_004B8F68(moby) != 0) {
         return 0.0f;
     }
-    t = *(s32 *)(s1 + 0x284);
-    if (t != 0) {
+    total = *(s32 *)(pvars + 0x284);
+    if (total != 0) {
         goto compute;
     }
 block_6:
     return 1.0f;
 compute:
-    var = 1.0f - (*(f32 *)(s1 + 0x280) / (f32)t);
-    return var;
+    fraction = 1.0f - (*(f32 *)(pvars + 0x280) / (f32)total);
+    return fraction;
 }

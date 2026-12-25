@@ -1,0 +1,28 @@
+/* cflags: -G0 */
+/* C adapted from rac3-decomp func_003B1A38 (NTSC-U func_003B1898, commit 403f30a9) */
+#include "common.h"
+#include "names/game.h"
+
+typedef struct { s32 data; s32 tags; s32 block_count; u8 pC[0xC]; s32 size; u8 p1C[0x24]; s32 sema; u8 p44[4]; long total_bytes; s32 time_stamps; s32 time_stamp_max; } ViBuf;
+typedef struct { s32 w0; s32 w4; s32 w8; s32 pad[5]; } Type2;
+extern s32 func_00126BA0();
+extern s32 vi_buf_reset();
+/* Sets up the video input ring over its data, tag list and time stamp queue, creates its
+   semaphore, resets it and returns 1. */
+s32 vi_buf_create(ViBuf *vi_buf, s32 data, s32 tags, s32 block_count, s32 time_stamps, s32 time_stamp_max)
+{  Type2 *param;
+  Type2 sema_param;
+  vi_buf->data = data;
+  vi_buf->block_count = block_count;
+  vi_buf->time_stamps = time_stamps;
+  vi_buf->time_stamp_max = time_stamp_max;
+  sema_param.w8 = 1;
+  vi_buf->tags = (tags & 0xFFFFFFF) | 0x20000000;
+  sema_param.w4 = 1;
+  param = &sema_param;
+  vi_buf->size = block_count << 11;
+  vi_buf->sema = func_00126BA0(param);
+  ((s32 (*)(void *))vi_buf_reset)(vi_buf);
+  vi_buf->total_bytes = 0;
+  return 1;
+}

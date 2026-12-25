@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad00[0x56C];
@@ -7,7 +8,7 @@ typedef struct {
     u8 pad01[0x5C0 - 0x574];
 } Entry;
 
-extern Entry D_001EE600[];
+extern Entry main_pad[];
 extern void func_0015EEF0(s32 arg);
 extern void func_0015EEF8(s32 arg);
 extern void func_L00_00702E10(void);
@@ -21,7 +22,7 @@ void func_L00_006A98C0(void) {
     func_0015EEF8(0);
     func_L00_00702E10();
 
-    p = D_001EE600;
+    p = main_pad;
     end = (s32)p + 0x2E00;
     do {
         p->f56C = 0;

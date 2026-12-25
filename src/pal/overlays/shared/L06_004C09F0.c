@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/game.h"
 
 typedef unsigned int Quadword __attribute__((mode(TI)));
 
@@ -23,9 +24,9 @@ extern void func_00474368(u8 *, s32, s32);
 extern s32 func_00453D50(u16 *);
 extern s32 func_L06_004C0C20(void);
 extern Hero *func_00511CC0(s32);
-extern s32 func_0047C378(Quadword, s32);
+extern s32 area_contains_point(Quadword, s32);
 extern s32 func_0046BE78(void **, Hero *, Row *);
-extern void func_00520F80(void *, void *, void *, s32, s32, s32, s32, s32);
+extern void hero_teleport(void *, void *, void *, s32, s32, s32, s32, s32);
 
 /* When exactly one player is in the region, move that player to a
  * recent position of the other player if still inside on the next update. */
@@ -60,7 +61,7 @@ void func_L06_004C09F0(u8 *moby)
             break;
         mask = 0;
         for (i = 0; i < PLAYER_COUNT; i++) {
-            if (func_0047C378(func_00511CC0(i)->position, v->region))
+            if (area_contains_point(func_00511CC0(i)->position, v->region))
                 mask |= 1 << i;
         }
         if (mask == 0 || mask == 3)
@@ -72,13 +73,13 @@ void func_L06_004C09F0(u8 *moby)
         func_00474368(moby, 3, -1);
         break;
     case 3:
-        if (func_L06_004C0C20() || !func_0047C378(v->from->position, v->region)) {
+        if (func_L06_004C0C20() || !area_contains_point(v->from->position, v->region)) {
             func_00474368(moby, 2, -1);
             break;
         }
         v->busy = 1;
         if (func_0046BE78(&out, v->to, NULL)) {
-            func_00520F80(v->from, out, (u8 *)out + 0x10, -1, 1, 1, 0, 1);
+            hero_teleport(v->from, out, (u8 *)out + 0x10, -1, 1, 1, 0, 1);
             v->timer = (s32)(v->seconds * 50.0f);
             func_00474368(moby, 1, -1);
         }

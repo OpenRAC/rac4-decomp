@@ -1,6 +1,8 @@
 #include "pal/particle_table.h"
 #include "pal/l01_callback_head.h"
 #include "pal/object_callback.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct Tgt {
     u8 pad0[0x20];
@@ -33,7 +35,7 @@ extern E D_00222C50;
 extern void func_L01_0046E3A8(void *);
 
 extern s32 func_00453CE8(s32 *p);
-extern f32 func_00454140(f32 x);
+extern f32 math_cos(f32 x);
 extern void func_00461A80(s32 x);
 extern void func_0046C6B0(void *p);
 extern void func_0046D258(Tgt *t, s32 a, f32 *out);
@@ -112,8 +114,8 @@ void func_L01_0046D5B8(Moby *m) {
         }
         break;
     }
-    func_00454140((1.0f - (f32)v->x4 / 100.0f) * 6.2831855f - 3.1415927f);
+    math_cos((1.0f - (f32)v->x4 / 100.0f) * 6.2831855f - 3.1415927f);
     func_L01_0046DD60(m);
     func_L01_0046E148(m);
-    func_00449A28(&D_00222B9C, func_L01_0046E3A8, m);
+    func_00449A28(&draw_callbacks, func_L01_0046E3A8, m);
 }

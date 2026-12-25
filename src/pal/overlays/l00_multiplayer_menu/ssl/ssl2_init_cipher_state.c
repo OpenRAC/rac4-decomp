@@ -1,0 +1,106 @@
+/* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
+#include "common.h"
+#include "pal/menu_buffer_handle.h"
+#include "names/pal/levels.h"
+
+typedef struct {
+    u8 pad0[0x64];
+    u8 *readKey;
+    u8 *writeKey;
+    u8 pad6C[0xA4 - 0x6C];
+    s32 length;
+    u8 data[1];
+} KeyBlock;
+
+typedef struct {
+    u8 pad0[8];
+    u8 iv[0xAC - 8];
+    void *cipher;
+} Session;
+
+typedef struct {
+    s32 type;
+    PalMenuBufferHandle *digest;
+    u8 *context;
+} Direction;
+
+typedef struct Type1 {
+    u8 pad0[0x50];
+    KeyBlock *block;
+    u8 pad54[0x68 - 0x54];
+    Direction read;
+    Direction write;
+    void (*release)(PalMenuBufferHandle *);
+    u8 pad84[0xB0 - 0x84];
+    Session *session;
+} Type1;
+
+extern s32 func_L00_005066D0(void *, void **, void **);
+extern void func_L00_00502400(u8 *, s32);
+extern s32 ERR_put_error(s32, s32, s32, s32, s32);
+extern void *evp_md_ctx_new(void);
+extern s32 func_L00_00519990(void *, void *);
+extern s32 func_L00_0051A6E0(void *);
+extern void *err_free_strings(void);
+extern s32 func_L00_0051A258(u8 *);
+extern void func_L00_0051ACB8(PalMenuBufferHandle *);
+extern s32 func_L00_0051A6F8(void *);
+extern void func_L00_004FDD40(Type1 *);
+extern s32 func_L00_0051A3D0(u8 *, s32, s32, s32);
+extern s32 err_get_error_values(u8 *, s32, s32, s32);
+
+/* Creates the cipher and digest contexts, derives the key material and sets up the read and
+   write keys for the client or server side. Returns 1, or 0 on error. */
+s32 ssl2_init_cipher_state(Type1 *ssl, s32 client)
+{
+    void *enc;
+    void *md;
+    Direction *pair[2];
+    s32 i;
+    u8 *write;
+    u8 *read;
+    s32 size;
+
+    if (!func_L00_005066D0(ssl->session->cipher, &enc, &md)) {
+        func_L00_00502400((u8 *)ssl, 1);
+        ERR_put_error(0x14, 0x7C, 0xCE, 0, 0);
+        return 0;
+    }
+    pair[0] = &ssl->read;
+    pair[1] = &ssl->write;
+    for (i = 0; i < 2; i++) {
+        if (!pair[i]->digest && !(pair[i]->digest = evp_md_ctx_new())) {
+            goto error;
+        }
+        if (!func_L00_00519990(pair[i]->digest, md)) {
+            goto error;
+        }
+        pair[i]->type = func_L00_0051A6E0(md);
+        if (!pair[i]->context && !(pair[i]->context = err_free_strings())) {
+            goto error;
+        }
+        if (!func_L00_0051A258(pair[i]->context)) {
+            goto error;
+        }
+    }
+
+    ssl->release = func_L00_0051ACB8;
+    write = ssl->write.context;
+    read = ssl->read.context;
+    size = func_L00_0051A6F8(enc);
+    ssl->block->length = size * 2;
+    func_L00_004FDD40(ssl);
+    if (!func_L00_0051A3D0(write, (s32)enc, (s32)(ssl->block->data + (client ? size : 0)), (s32)ssl->session->iv)) {
+        goto error;
+    }
+    if (!err_get_error_values(read, (s32)enc, (s32)(ssl->block->data + (client ? 0 : size)), (s32)ssl->session->iv)) {
+        goto error;
+    }
+    ssl->block->readKey = ssl->block->data + (client ? 0 : size);
+    ssl->block->writeKey = ssl->block->data + (client ? size : 0);
+    return 1;
+
+error:
+    ERR_put_error(0x14, 0x7C, 0x21, 0, 0);
+    return 0;
+}

@@ -1,0 +1,30 @@
+#include "common.h"
+#include "names/game.h"
+#include "names/game_data.h"
+extern u8 *nav_graph;
+extern void copy_aligned(void *, const void *, u32);
+extern void *nav_graph_alloc(u32, u8 **, const u8 *);
+static inline s32 count(void)
+{
+    return *(s32 *)(nav_graph + 0x3024);
+}
+static inline u8 *values(void)
+{
+    return (u8 *)*(u32 *)(nav_graph + 0x3028);
+}
+/* Reads the count and 8-byte gate records into newly allocated memory. Returns 1 when the memory
+   does not suffice, else 0. */
+s32 nav_graph_load_gates(const u8 *source, u8 **cursor, const u8 *end)
+{
+    s32 i;
+    copy_aligned(nav_graph + 0x3024, source, 4);
+    source += 4;
+    *(u32 *)(nav_graph + 0x3028) = (u32)nav_graph_alloc((u32)count() << 3, cursor, end);
+    if (!values())
+        return 1;
+    for (i = 0; i < count(); i++) {
+        copy_aligned(values() + ((u32)i << 3), source, 8);
+        source += 8;
+    }
+    return 0;
+}

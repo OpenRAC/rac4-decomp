@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf9 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -13,9 +14,9 @@ extern vu0_q *D_00222410;
 extern s32 *D_00222414;
 extern f32 *D_00222418;
 extern vu0_q D_00391A70[];
-extern void func_0044D2B8(void *, s32, s32, s32);
-extern void func_0044D538(void *, s32);
-extern void func_0044D938(void *, s32, s32, s32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void gs_set_texture(void *, s32);
+extern void draw_buffers_submit(void *, s32, s32, s32);
 
 /* One row of a matrix from three floats, with 0 in w. */
 static __inline__ vu0_q make_row(f32 x, f32 y, f32 z) {
@@ -74,8 +75,8 @@ void func_L07_004075F0(Moby *moby) {
     f32 pitch = 0.0f;
     f32 yaw;
 
-    func_0044D2B8(&D_00222410, 1, 1, 1);
-    func_0044D538(&D_00222410, 0xD);
+    gs_set_blend_mode(&D_00222410, 1, 1, 1);
+    gs_set_texture(&D_00222410, 0xD);
     D_00222414[0] = 0xFF000000;
     D_00222414[1] = 0xFF000000;
     D_00222414[2] = 0x80000000;
@@ -112,6 +113,6 @@ void func_L07_004075F0(Moby *moby) {
             p = vu0_add_y(p, vu0_const_x(0));
             D_00222410[j] = vu0_add_z(p, vu0_const_x(0));
         }
-        func_0044D938(&D_00222410, 4, 1, 1);
+        draw_buffers_submit(&D_00222410, 4, 1, 1);
     }
 }

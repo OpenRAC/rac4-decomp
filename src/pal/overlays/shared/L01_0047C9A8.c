@@ -1,8 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/resident_data.h"
 
-extern s32 D_0021DE98[2];
+extern s32 current_level[2];
 extern u8 *D_00298A58[];
 extern void func_00473078(vu0_q *, f32, f32);
 extern f32 func_00472EB8(f32, f32);
@@ -35,7 +36,7 @@ void func_L01_0047C9A8(vu0_q position, vu0_q direction)
         size = func_00472EB8(0.08f, 0.25f);
         life = (func_00472E70(70, 120) * 5 + 2) / 6;
         spin = func_00472E70(-2, 2);
-        switch (D_0021DE98[0]) {
+        switch (current_level[0]) {
         case 6:
         case 0x1A:
         case 0x2E:

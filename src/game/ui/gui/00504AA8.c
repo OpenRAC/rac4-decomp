@@ -1,0 +1,65 @@
+#include "common.h"
+#include "names/game.h"
+#include "names/game_data.h"
+typedef struct Object Object;
+typedef struct {
+    char pad[0xC];
+    u32 (*getType)(Object *);
+    s32 pad10;
+    s32 (*isType)(Object *, u32);
+} VTable;
+struct Object {
+    char pad[8];
+    VTable *vtable;
+};
+
+typedef struct {
+    s32 pad;
+    char *table;
+} Manager;
+extern Manager gui_manager[];
+extern u32 D_00220AB8;
+extern Manager *func_005010E0(void);
+extern Object *func_005005E8(void *, u32);
+typedef s32 (*Callback)(Object *, f32);
+extern Callback gui_handlers_find_float_small(void *, u32);
+static inline Manager *getManager(void)
+{
+    Manager *p = gui_manager;
+    if (p->table)
+        return p;
+    return func_005010E0();
+}
+static inline Object *valid(Object *p)
+{
+    if (p && p->vtable->isType(p, D_00220AB8))
+        return p;
+    return 0;
+}
+static inline Object *getTyped(u32 id)
+{
+    Manager *m = getManager();
+    char *state = m->table;
+    void *table = 0;
+    if (state)
+        table = *(void **)(state + (*(s32 *)(state + 0x14) << 2));
+    return valid(func_005005E8(table, id));
+}
+extern char D_00336718[];
+static inline Callback handler(u32 kind)
+{
+    return gui_handlers_find_float_small(D_00336718, kind);
+}
+/* Passes a float to the handler registered for the element's type in the table at D_00336718;
+   returns its result, or 0. */
+s32 func_00504AA8(u32 element_id, f32 amount)
+{
+    s32 result = 0;
+    Object *element = getTyped(element_id);
+    if (element) {
+        Callback callback = handler(element->vtable->getType(element));
+        if (callback)
+            result = callback(element, amount);
+    }
+    return result;
+}

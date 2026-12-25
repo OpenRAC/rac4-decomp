@@ -1,9 +1,10 @@
 /* cflags: -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 extern void func_L01_0056E120(const vu0_q *, vu0_q *);
-extern f32 func_00473FE8(vu0_q, s32, s32, f32, f32);
+extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
 
 /* Picks a random point in a box, on its top, and puts it on the ground below unless that is not wanted. */
 void func_L01_0056E4B0(const vu0_q *m, vu0_q *out, s32 keep) {
@@ -26,7 +27,7 @@ void func_L01_0056E4B0(const vu0_q *m, vu0_q *out, s32 keep) {
             *out = vu0_copy_z(*out, high);
         }
         if (keep == 0) {
-            f32 ground = func_00473FE8(*out, 0, 0, 0.0f, 32.0f);
+            f32 ground = collision_ground_height(*out, 0, 0, 0.0f, 32.0f);
 
             *out = vu0_set_z(*out, vu0_float_x(ground));
         }

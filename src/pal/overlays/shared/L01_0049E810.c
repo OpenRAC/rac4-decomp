@@ -1,6 +1,10 @@
 /* cflags: @divpad -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
+#include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Moby Moby;
 
@@ -141,11 +145,11 @@ typedef struct Line {
     u8 padE[2];
 } Line;
 
-extern s32 D_0021DE40;
+extern s32 game_frame_count;
 extern s32 D_0021DE3C;
-extern s32 D_0021DE98;
+extern s32 current_level;
 extern s32 D_0021F218;
-extern Player *D_0021EE38;
+extern Player *current_hero;
 extern u8 D_002215D0;
 extern Line *D_00221484;
 extern u8 D_00221318;
@@ -156,22 +160,22 @@ extern s32 D_L01_0024AE3C[];
 
 extern Squad *func_0047DE20(void);
 extern s32 func_L01_004A38C8(Moby *);
-extern void func_L01_005A9D80(void);
+extern void squad_update(void);
 extern s32 func_L00_005A1078(void);
 extern s32 func_00481888(Moby *);
 extern void func_L01_004A3EB0(Moby *);
 extern s32 func_004892E0(Moby *);
-extern s32 func_L01_005B2560(Moby *);
+extern s32 moby_handle_hit(Moby *);
 extern s32 func_004E2EF0(s32, u32, void *);
 extern void func_L01_004A97E0(Moby *, f32);
 extern f32 func_00472EB8(f32, f32);
 extern void func_L01_004A6488(Moby *, f32);
 extern void func_L01_005A7B30(Moby *, s32, s32, s32, s32);
 extern s32 func_0047DBE0(s32);
-extern void func_004E2938(s32, Moby *);
+extern void sound_stop_by_index(s32, Moby *);
 extern s32 func_00483D08(Moby *);
 extern s32 func_L01_00598028(Moby *, f32, f32, f32);
-extern void func_00477AD0(Moby *, s32);
+extern void moby_update_tint(Moby *, s32);
 extern void func_L01_005AC970(Moby *, s32, s32);
 extern void func_L01_004A6770(Moby *);
 extern s32 func_0047DDE8(s32);
@@ -199,10 +203,10 @@ extern s32 func_00483D30(Moby *);
 extern s32 func_L01_004A7770(Moby *);
 extern void func_0047D970(Moby *, s32);
 extern s32 func_L01_005A9B08(s32);
-extern s32 func_0045EB78(s32);
+extern s32 message_index_find(s32);
 extern s32 func_L01_005BB5A0(void *, s32, s32 *);
 extern s32 func_0045E0A0(s16);
-extern f32 func_00454158(f32);
+extern f32 math_sin(f32);
 extern s32 func_00454480(s32, s32, f32);
 extern void func_L01_004A7058(Moby *);
 extern void func_00449A28(void *, void *, Moby *);
@@ -233,7 +237,7 @@ static __inline__ f32 dot(vu0_q a, vu0_q b) {
 
 /* A value that swings between 0 and 1. */
 static __inline__ f32 swing(s32 period) {
-    f32 wave = func_00454158(D_0021DE40 % period / (f32)period * 6.2831855f - 3.1415927f);
+    f32 wave = math_sin(game_frame_count % period / (f32)period * 6.2831855f - 3.1415927f);
 
     return (wave + 1.0f) * 0.5f + 0.0f;
 }
@@ -254,7 +258,7 @@ static __inline__ s32 is_lost(Moby *moby, const Vars *vars, s32 far) {
 
     lost.on = 0;
     if ((vars->f100 > 50 || (func_00476ED0(moby)->f4 & 0x400) || ground_distance(moby->pos, vars->f6F0) > 1600.0f || far) &&
-        !vars->f670 && D_0021DE40 > 500 && !func_L00_005A1078() && moby->state != 24 && func_00476ED0(moby) != NULL &&
+        !vars->f670 && game_frame_count > 500 && !func_L00_005A1078() && moby->state != 24 && func_00476ED0(moby) != NULL &&
         !(func_00476ED0(moby)->f4 & 0x100) && vars->f6DC == 0 && func_L01_005A9B08(vars->slot)) {
         lost.on = 1;
     }
@@ -269,7 +273,7 @@ s32 func_L01_0049E810(Moby *moby) {
     s32 far;
     s32 speaking;
 
-    if (D_0021DE40 == 0) {
+    if (game_frame_count == 0) {
         return 0;
     }
     if (moby->state == 0 && !func_L01_004A38C8(moby)) {
@@ -291,7 +295,7 @@ s32 func_L01_0049E810(Moby *moby) {
         vars->shadow->f31 = 1;
     }
     if (moby->state == 25) {
-        func_L01_005A9D80();
+        squad_update();
         return 1;
     }
     if (func_L00_005A1078()) {
@@ -311,7 +315,7 @@ s32 func_L01_0049E810(Moby *moby) {
     if (vars->f2A3) {
         vars->f2A3--;
     }
-    if (D_0021DE98 == 11 && D_0021F218 == 2) {
+    if (current_level == 11 && D_0021F218 == 2) {
         if (!func_004892E0(moby)) {
             vars->fE0 &= ~0x2000;
         } else {
@@ -319,7 +323,7 @@ s32 func_L01_0049E810(Moby *moby) {
         }
     }
     before = vars->health;
-    func_L01_005B2560(moby);
+    moby_handle_hit(moby);
     if (vars->health < before) {
         func_004E2EF0(21, 0, moby);
         if (vars->health > 0.0f) {
@@ -346,17 +350,17 @@ s32 func_L01_0049E810(Moby *moby) {
     }
     if (moby->state != 18 && vars->f730 != -1) {
         vars->f730 = -1;
-        func_004E2938(15, moby);
+        sound_stop_by_index(15, moby);
     } else if (vars->f73C != -1 && (moby->state != 15 || func_00483D08(moby) != 6)) {
         vars->f73C = -1;
-        func_004E2938(16, moby);
+        sound_stop_by_index(16, moby);
     }
     func_L01_00598028(moby, 24.0f, -1.0f, 0.0f);
-    func_00477AD0(moby, 0);
+    moby_update_tint(moby, 0);
     if (moby->f69 != 5) {
         func_L01_005AC970(moby, 3, -1);
     }
-    func_L01_005A9D80();
+    squad_update();
     func_L01_004A6770(moby);
     if (vars->f683 != func_0047DDE8(vars->slot)) {
         func_L01_004A4A40(moby, func_0047DDE8(vars->slot));
@@ -372,10 +376,10 @@ s32 func_L01_0049E810(Moby *moby) {
         func_00489328(moby, 1.2f, 1.0f, 2.0f, 3.0f);
         func_00489398(moby, 0.028f, 0.028f, 0.6f, 0.6f, 0.6f, 0.6f, 0.6f);
     }
-    if (vars->f679 == 1 && !vars->f682 && !func_L00_005A1078() && D_0021DE40 > 100) {
+    if (vars->f679 == 1 && !vars->f682 && !func_L00_005A1078() && game_frame_count > 100) {
         func_L01_004A92C8(moby);
     }
-    if ((D_0021DE40 & 15) == (phase_of(moby) & 15)) {
+    if ((game_frame_count & 15) == (phase_of(moby) & 15)) {
         func_L01_004A9490(moby, squad->f1C);
     }
     moby->pos = vu0_sub_z(moby->pos, vu0_load_x(vars->f760));
@@ -443,8 +447,8 @@ s32 func_L01_0049E810(Moby *moby) {
             reach += 3.2f;
         }
         run.on = 0;
-        if (vars->f6A6 > 0 || ground_distance(vars->place, vars->f6F0) > reach * reach || D_0021EE38->f25D4 == 14 ||
-            D_0021EE38->f25CC == 0x83 || (vars->f1C8 >= 0 && ((vars->fF8 >> vars->f1C8) & 1)) ||
+        if (vars->f6A6 > 0 || ground_distance(vars->place, vars->f6F0) > reach * reach || current_hero->f25D4 == 14 ||
+            current_hero->f25CC == 0x83 || (vars->f1C8 >= 0 && ((vars->fF8 >> vars->f1C8) & 1)) ||
             (func_00476ED0(moby)->f4 & 0x400)) {
             run.on = 1;
         }
@@ -452,12 +456,12 @@ s32 func_L01_0049E810(Moby *moby) {
         if (run.on && moby->f69 < 3 && ground_distance(moby->pos, vars->place) < 1.0f) {
             vars->run = 0;
         }
-        if (D_0021EE38->f25CC == 0x98 || D_0021EE38->f25CC == 0x31 || squad->f1F0) {
+        if (current_hero->f25CC == 0x98 || current_hero->f25CC == 0x31 || squad->f1F0) {
             vars->run = 1;
         }
     }
-    if (D_0021DE98 == 1) {
-        Moby *ride = D_0021EE38->f2EC;
+    if (current_level == 1) {
+        Moby *ride = current_hero->f2EC;
 
         if (ride != NULL && ride->class_id == 0x2643) {
             const vu0_q *axes;
@@ -478,7 +482,7 @@ s32 func_L01_0049E810(Moby *moby) {
             vars->run = 1;
         }
     }
-    if ((D_0021DE40 & 31) == (phase_of(moby) & 31) && vars->health > 0.0f && vars->health < vars->max_health * 0.45f &&
+    if ((game_frame_count & 31) == (phase_of(moby) & 31) && vars->health > 0.0f && vars->health < vars->max_health * 0.45f &&
         !func_00483D08(moby) && !func_00483D30(moby) && !func_L01_004A7770(moby) && !vars->f320 && vars->f3B8 == 3) {
         func_0047D970(moby, 0);
     }
@@ -496,7 +500,7 @@ s32 func_L01_0049E810(Moby *moby) {
     }
     speaking = 0;
     if (vars->line != -1) {
-        s32 index = func_0045EB78(vars->line);
+        s32 index = message_index_find(vars->line);
 
         if (index >= 0) {
             s32 playing;
@@ -519,7 +523,7 @@ s32 func_L01_0049E810(Moby *moby) {
     }
     if (vars->f689) {
         func_L01_004A6128(moby, 0.5f);
-        if ((D_0021DE40 & 63) == (phase_of(moby) & 63) && func_00472E40(4)) {
+        if ((game_frame_count & 63) == (phase_of(moby) & 63) && func_00472E40(4)) {
             func_L01_004A6488(moby, func_00472EB8(0.25f, 0.75f));
         }
         if (moby->fBE & 4) {
@@ -530,7 +534,7 @@ s32 func_L01_0049E810(Moby *moby) {
                 motion->f4 = 100;
                 motion->f0 = motion->f4;
             }
-            func_L00_005EAF80(moby, 0, 0x800, D_0021EE38->pos, 1000.0f);
+            func_L00_005EAF80(moby, 0, 0x800, current_hero->pos, 1000.0f);
         }
     }
     return 1;

@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0x20];
@@ -22,7 +23,7 @@ typedef struct {
     f32 pitch;
     u8 pad46C[4];
     Target *target;
-    s32 f474;
+    s32 target_f4A0;
 } Vars;
 
 typedef struct {
@@ -33,8 +34,8 @@ typedef struct {
 } Moby4F2820;
 
 extern Limits *func_L05_004F2B90(Moby4F2820 *);
-extern f32 func_004539F0(f32, f32);
-extern f32 func_00453B58(f32, f32);
+extern f32 math_atan2(f32, f32);
+extern f32 angle_sub(f32, f32);
 
 static __inline__ f32 lane_x(vu0_q v) {
     f32 x;
@@ -56,18 +57,19 @@ static __inline__ vu0_q length_xy(vu0_q v) {
     return vu0_sqrt(vu0_sum_xy(vu0_square(v)), saved);
 }
 
-/* Measures the target's distance and the yaw and pitch towards it, limited per the current limits. */
+/* Stores the distance, yaw and pitch from the object to its target, the two angles passed
+   through `angle_sub` against the heading of the target's path. */
 void func_L05_004F2820(Moby4F2820 *moby) {
     vu0_q delta;
     Vars *vars = moby->vars;
-    Limits *limits;
+    Limits *path_heading;
     f32 y;
 
-    vars->f474 = vars->target->f4A0;
-    limits = func_L05_004F2B90(moby);
+    vars->target_f4A0 = vars->target->f4A0;
+    path_heading = func_L05_004F2B90(moby);
     delta = vu0_sub_xyz(moby->position, vars->target->position);
     vu0_store_x(&vars->distance, length_xyz(delta));
     y = vec_y(delta);
-    vars->yaw = func_00453B58(func_004539F0(lane_x(delta), y), limits->f20);
-    vars->pitch = func_00453B58(func_004539F0(vu0_read_x(length_xy(delta)), vec_z(delta)), limits->f24);
+    vars->yaw = angle_sub(math_atan2(lane_x(delta), y), path_heading->f20);
+    vars->pitch = angle_sub(math_atan2(vu0_read_x(length_xy(delta)), vec_z(delta)), path_heading->f24);
 }

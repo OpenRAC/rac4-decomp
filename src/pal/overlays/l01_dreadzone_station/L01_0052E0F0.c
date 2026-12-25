@@ -1,6 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf8 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     vu0_q v[4];
@@ -10,19 +13,19 @@ typedef struct {
 } Quad;
 
 extern s32 D_002204F8;
-extern u8 D_00222C10[4];
-extern vu0_q D_002302C0[5];
-extern void func_0044D960(void *, s32, s32, s32);
+extern u8 quad_corners[4];
+extern vu0_q camera_position[5];
+extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void func_0044DBE0(void *, s32);
-extern void func_0044E200(void *, Quad *, vu0_q *, s32);
-extern void func_L01_0052E318(void);
+extern void gfx_draw_textured_quad(void *, Quad *, vu0_q *, s32);
+extern void camera_spark_draw(void);
 extern void func_L01_0055DDB0(Quad *, s32, s32, s32);
 
 /* Puts one corner of the picture into the view. */
 static __inline__ void place(vu0_q *v, vu0_q *corner, vu0_q size, vu0_q pos) {
     *corner = vu0_scale_xyz(*corner, size);
     *corner = vu0_set_y(*corner, vu0_float_x(vu0_read_y(*corner) * 1.3f));
-    *corner = vu0_turn(*corner, &D_002302C0[2]);
+    *corner = vu0_turn(*corner, &camera_position[2]);
     *v = vu0_add_xyz(pos, *corner);
     *v = vu0_set_w(*v, vu0_w_bits(0x3F800000));
 }
@@ -41,7 +44,7 @@ void func_L01_0052E0F0(void) {
 
     for (n = 3; n != -1; n--) {
     }
-    func_0044DBE0(D_00222C10, 0x1C);
+    func_0044DBE0(quad_corners, 0x1C);
     func_L01_0055DDB0(&quad, 0x1C, 1, 0x40);
     quad.color[0] = quad.color[1] = quad.color[2] = quad.color[3] = 0x50106010;
     ahead = vu0_pair_const_q(0x3DCCCCCD, 0);
@@ -54,8 +57,8 @@ void func_L01_0052E0F0(void) {
     corner[1] = vu0_join(right, bottom);
     corner[2] = vu0_join(left, top);
     corner[3] = vu0_join(left, bottom);
-    turned = vu0_turn(offset, &D_002302C0[2]);
-    pos = D_002302C0[0];
+    turned = vu0_turn(offset, &camera_position[2]);
+    pos = camera_position[0];
     pos = vu0_add_xyz(pos, turned);
     for (i = 0; i < 4; i++) {
         place(&quad.v[i], &corner[i], vu0_const_x(0x3D088889), pos);
@@ -63,7 +66,7 @@ void func_L01_0052E0F0(void) {
     quad.uv[2][1] = quad.uv[0][1] = 0.0f;
     quad.uv[3][1] = quad.uv[1][1] = 10.0f;
     D_002204F8 |= 1;
-    func_0044D960(D_00222C10, 1, 1, 1);
-    func_0044E200(D_00222C10, &quad, 0, 0);
-    func_L01_0052E318();
+    gs_set_blend_mode(quad_corners, 1, 1, 1);
+    gfx_draw_textured_quad(quad_corners, &quad, 0, 0);
+    camera_spark_draw();
 }

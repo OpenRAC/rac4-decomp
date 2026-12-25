@@ -21,9 +21,9 @@ typedef struct Type3 {
 void func_L02_00488618(void *a0, Type3 *a1)
 {
     if (a1->f40 != 0) {
-        Type2 *p = a1->f40->fAC;
-        p->f30 += 1.0f;
-        a1->f5C = p->f30;
+        Type2 *vars = a1->f40->fAC;
+        vars->f30 += 1.0f;
+        a1->f5C = vars->f30;
     } else {
         a1->f5C = 0.0f;
     }

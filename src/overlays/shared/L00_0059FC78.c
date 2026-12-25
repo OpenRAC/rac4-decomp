@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/level_00.h"
 
 typedef struct {
     vu0_q size[3];
@@ -22,7 +23,7 @@ typedef struct {
     s32 index;
 } Volume;
 
-extern Shape *D_002224E0;
+extern Shape *sound_occluder_shapes;
 extern Pill *D_002224FC;
 extern Shape *D_00222504;
 extern Shape *D_0022250C;
@@ -100,7 +101,7 @@ static __inline__ s32 is_in_radius(vu0_q squares, const Pill *pill) {
 s32 func_L00_0059FC78(vu0_q p, Volume *volume, f32 radius) {
     switch (volume->kind) {
     case 3: {
-        Shape *shape = &D_002224E0[volume->index];
+        Shape *shape = &sound_occluder_shapes[volume->index];
 
         return clip_flags(to_shape(p, &shape->center, shape->inverse)) == 0;
     }

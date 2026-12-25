@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/level_00.h"
 
-s32 D_00220468 = 1;
+s32 gui_element_type_level = 1;
 
-/* Returns D_00220468. */
+/* Returns `gui_element_type_level`. */
 s32 func_L00_006A4A18(void) {
-    return D_00220468;
+    return gui_element_type_level;
 }

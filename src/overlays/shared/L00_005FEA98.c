@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/level_00.h"
+#include "names/resident_data.h"
 
 extern void func_L00_005E0158(void *);
 extern void func_L00_005E0808(void *);
@@ -9,9 +11,9 @@ extern void func_L00_006959E8(void);
 extern void func_L00_00695A20(void);
 extern void func_L00_006A9E98(void);
 extern void *D_00222478;
-extern void *D_00222474;
+extern void *moby_active_list;
 extern s32 D_1170D0[];
-extern s32 D_0021DE10;
+extern s32 current_level;
 
 /* Startup helper: runs setup calls, then walks two object lists. */
 void func_L00_005FEA98(void) {
@@ -20,16 +22,16 @@ void func_L00_005FEA98(void) {
     void (*fn)(void *);
 
     func_L00_00678CD0(D_1170D0);
-    x = D_0021DE10;
+    x = current_level;
     x = (x != 0 && x < 0x28) ? 0 : 1;
     if (x == 0) {
         func_L00_006A9E98();
     }
     func_L00_006959E8();
-    D_00222474 = (void *)func_L00_005E3940(&D_00222478);
+    moby_active_list = (void *)func_L00_005E3940(&D_00222478);
     func_L00_00695A20();
 
-    o = (u8 *)D_00222474;
+    o = (u8 *)moby_active_list;
     while (o != 0) {
         if (*(u16 *)(o + 0x34) & 0x40) {
             o = *(u8 **)(o + 0x28);
@@ -48,7 +50,7 @@ void func_L00_005FEA98(void) {
         o = *(u8 **)(o + 0x28);
     }
 
-    o = (u8 *)D_00222474;
+    o = (u8 *)moby_active_list;
     while (o != 0) {
         if (*(s8 *)(o + 0x20) >= 0) {
             fn = *(void (**)(void *))(o + 0xA8);

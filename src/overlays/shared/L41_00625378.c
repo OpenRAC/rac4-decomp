@@ -1,13 +1,14 @@
 /* cflags: -mno-split-addresses */
 #include "common.h"
+#include "names/resident_data.h"
 
-extern s32 D_0021DFF0;
+extern s32 match_rules;
 
-// Counts how many of the 20 flag bits stored at offset 0x3C of the object pointed to by D_0021DFF0 are set.
+// Counts how many of the 20 flag bits stored at offset 0x3C of the object pointed to by `match_rules` are set.
 s32 func_L41_00625378(void) {
     s32 count = 0;
     s32 i = 0;
-    s32 base = D_0021DFF0;
+    s32 base = match_rules;
     s32 flags = *(s32 *)(base + 0x3C);
 
     do {

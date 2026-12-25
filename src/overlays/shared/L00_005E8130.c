@@ -10,10 +10,11 @@ typedef struct Parent {
     Child *child;
 } Parent;
 
-s32 func_L00_005E8130(const Parent *parent)
+/* Returns 1 if the object has a record at +0x98 whose word at +8 is nonzero, else 0. */
+s32 func_L00_005E8130(const Parent *object)
 {
-    if (parent->child != NULL) {
-        if (parent->child->flag != 0) {
+    if (object->child != NULL) {
+        if (object->child->flag != 0) {
             return 1;
         }
     }

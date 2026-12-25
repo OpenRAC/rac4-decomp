@@ -8,6 +8,7 @@ s32 func_006AB210(s32);
 s32 func_006AB328(s32);
 s32 func_006AB440(s32);
 
+/* Calls six routines, giving each one of the ids 1 to 6 in order. */
 void func_L00_006AABA8(void) {
     func_006AAEC8(1);
     func_006AAFE0(2);

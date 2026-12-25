@@ -3,9 +3,9 @@
 extern char D_002213F0;
 
 /* Return the data address and size only for selector zero. */
-void *func_L01_00433820(long a1, long a2, int *a3)
+void *func_L01_00433820(long a1, long selector, int *out_size)
 {
-    if (a2) return 0;
-    *a3 = 16;
+    if (selector) return 0;
+    *out_size = 16;
     return &D_002213F0;
 }

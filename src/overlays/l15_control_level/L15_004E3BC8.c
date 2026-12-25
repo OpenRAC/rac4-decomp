@@ -2,6 +2,9 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef struct Moby Moby;
 
@@ -17,13 +20,13 @@ struct Moby {
     Vars *vars;
 };
 
-extern s32 D_0021DDB8;
+extern s32 game_frame_count;
 extern s32 D_002224A8;
 extern u8 D_003AAAD0[];
-extern void func_0044F938(void *, vu0_q *, s32, f32, u32, s32, s32, f32, f32);
-extern void func_0046C880(Moby *, s32, vu0_q *);
-extern s32 func_00472560(s32);
-extern void func_L00_005B8420(void *, vu0_q *, void *, s32, f32);
+extern void draw_sphere(void *, vu0_q *, s32, f32, u32, s32, s32, f32, f32);
+extern void moby_joint_world_matrix(Moby *, s32, vu0_q *);
+extern s32 rand_below(s32);
+extern void round_shell_draw(void *, vu0_q *, void *, s32, f32);
 
 /* A row of a matrix from its three numbers. */
 static __inline__ vu0_q row_of(f32 x, f32 y, f32 z) {
@@ -79,7 +82,7 @@ void func_L15_004E3BC8(Moby *moby) {
     vu0_q ten;
     s32 acc;
 
-    func_0046C880(vars->body, vars->left ? 9 : 8, m);
+    moby_joint_world_matrix(vars->body, vars->left ? 9 : 8, m);
     if (vars->left) {
         depth = -20.0f;
         reach = 19.3f;
@@ -88,7 +91,7 @@ void func_L15_004E3BC8(Moby *moby) {
         reach = -19.3f;
     }
     angle[0] = -1.62f;
-    angle[1] = (f32)(D_0021DDB8 % 60) * 6.0f * 0.017453292f;
+    angle[1] = (f32)(game_frame_count % 60) * 6.0f * 0.017453292f;
     angle[2] = 0.0f;
     angle[3] = 0.0f;
     vu0_store_unit(&turn[3]);
@@ -108,11 +111,11 @@ void func_L15_004E3BC8(Moby *moby) {
     away = vu0_join(vu0_xy_const(0, 0), vu0_z_float(reach));
     away = vu0_turn4_row(away, m[0], m[1], m[2], m[3], acc);
     move_by(&m[3], away);
-    pulse = -(f32)(D_0021DDB8 % 20) / 20.0f;
+    pulse = -(f32)(game_frame_count % 20) / 20.0f;
     ten = vu0_const_x(0x41200000);
     m[0] = vu0_scale_xyz(m[0], ten);
     m[1] = vu0_scale_xyz(m[1], ten);
     m[2] = vu0_scale_xyz(m[2], vu0_float_x(depth));
-    func_0044F938(&D_002224A8, m, 43, pulse, func_00472560(5) == 0 ? 0xFF123030 : 0xFF082020, 4, 0, 0.3f, 2.0f);
-    func_L00_005B8420(&D_002224A8, m, D_003AAAD0, 4, 0.0f);
+    draw_sphere(&D_002224A8, m, 43, pulse, rand_below(5) == 0 ? 0xFF123030 : 0xFF082020, 4, 0, 0.3f, 2.0f);
+    round_shell_draw(&D_002224A8, m, D_003AAAD0, 4, 0.0f);
 }

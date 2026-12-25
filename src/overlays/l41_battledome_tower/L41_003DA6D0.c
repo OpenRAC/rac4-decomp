@@ -1,6 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf3 -G16 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef struct Moby Moby;
 typedef struct Vars Vars;
@@ -70,32 +73,32 @@ typedef struct {
     f32 bonus[1];
 } Scores;
 
-extern s32 D_0021DDB8;
+extern s32 game_frame_count;
 extern s32 D_002204B0;
 extern Scores D_0036D600;
 extern Entry D_0023F980[];
 extern vu0_q D_002225D0;
-extern s32 D_00172378[];
-extern s32 func_00472560(s32);
+extern s32 level_game_time[];
+extern s32 rand_below(s32);
 extern s32 func_L41_003D9D70(Moby *);
 extern s32 func_L41_003DC898(Moby *);
 extern void func_L41_003D9CC8(Moby *, s32);
 extern s32 func_L01_004D5698(Moby *, s32);
 extern void func_L00_005AD688(Moby *, u8 *);
-extern Hit *func_00474DD0(Moby *, s32, s32);
-extern void func_00482888(Moby *, f32 *, Hit *);
+extern Hit *moby_damage_get(Moby *, s32, s32);
+extern void moby_resolve_hit_damage(Moby *, f32 *, Hit *);
 extern Guber *func_00510EE0(Moby *);
 extern void func_00477650(Moby *, u8 *);
 extern s32 func_0047BDC0(vu0_q, f32, f32 *);
-extern s32 func_0041B500(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32,
+extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
 extern void func_0047B320(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32,
                           s32, s32);
-extern s32 func_004E1F90(s32, s32, Moby *);
-extern s32 func_004E2338(s16, const vu0_q *);
-extern void func_00473A88(Moby *, s32, s32);
+extern s32 sound_play_moby(s32, s32, Moby *);
+extern s32 sound_set_offset(s16, const vu0_q *);
+extern void moby_set_state(Moby *, s32, s32);
 extern s32 func_L41_003D9D98(Moby *);
-extern void func_L41_003D9D10(Moby *);
+extern void node_turret_send_destroyed(Moby *);
 
 /* Whether two points are farther apart than a reach. */
 static __inline__ s32 farther_than(vu0_q a, vu0_q b, f32 reach) {
@@ -128,10 +131,10 @@ s32 func_L41_003DA6D0(Moby *turret, s32 skip) {
     if (target->f4 != 0) {
         return 0;
     }
-    now = D_0021DDB8;
+    now = game_frame_count;
     if (vars->next_check < now && (now & 7) == (((s32)turret >> 8) & 7)) {
-        next = func_00472560(15) + 0x1E;
-        vars->next_check = D_0021DDB8 + next;
+        next = rand_below(15) + 0x1E;
+        vars->next_check = game_frame_count + next;
         if (func_L41_003D9D70(turret) == 0) {
             if (vars->target.f0 != D_002204B0) {
                 next = func_L41_003DC898(turret);
@@ -153,9 +156,9 @@ s32 func_L41_003DA6D0(Moby *turret, s32 skip) {
     if (turret->link == 0xFF || (&D_0023F980[turret->link])->owner != turret) {
         hit = 0;
     } else {
-        hit = func_00474DD0(turret, 0x800, 0);
+        hit = moby_damage_get(turret, 0x800, 0);
     }
-    func_00482888(turret, &damage, hit);
+    moby_resolve_hit_damage(turret, &damage, hit);
     if (hit != 0) {
     if (vars->team >= 0 && vars->team != 10) {
         reduction = D_0036D600.bonus[vars->team] * 0.7f;
@@ -185,24 +188,24 @@ s32 func_L41_003DA6D0(Moby *turret, s32 skip) {
             if (func_0047BDC0(vu0_set_w(turret->position, vu0_w_const(0x4060)), turret->draw, 0) != -1) {
                 s32 sound;
                 vu0_q offset;
-                func_0041B500(turret->position, 0, 5, 5, 5, 5, 5, 0, 0.75f, 0.0f, 0.0f, 2.0f, 0, 1, 1, 0, 1, 1, 0x80800,
+                explosion_spawn(turret->position, 0, 5, 5, 5, 5, 5, 0, 0.75f, 0.0f, 0.0f, 2.0f, 0, 1, 1, 0, 1, 1, 0x80800,
                               0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0,
                               0, D_002225D0);
                 func_0047B320(turret, 0x1F, D_002225D0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f,
                               1.0f, 0, 3, 0, 0);
                 if (vars->guarded != 0) {
-                    sound = func_004E1F90(1, 0, turret);
+                    sound = sound_play_moby(1, 0, turret);
                 } else {
-                    sound = func_004E1F90(5, 0, turret);
+                    sound = sound_play_moby(5, 0, turret);
                 }
                 { vu0_q xy = vu0_xy_const(0, 0); vu0_q zw = vu0_z_const(0x3F800000);
                 offset = vu0_join(xy, zw); }
-                func_004E2338(sound, &offset);
+                sound_set_offset(sound, &offset);
             }
-            func_00473A88(turret, 8, -1);
-            vars->wake = D_00172378[0];
+            moby_set_state(turret, 8, -1);
+            vars->wake = level_game_time[0];
             if (func_L41_003D9D98(turret) == 0) {
-                func_L41_003D9D10(turret);
+                node_turret_send_destroyed(turret);
             }
         }
     }

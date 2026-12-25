@@ -1,0 +1,27 @@
+#include "common.h"
+
+extern s32 func_0053F550(void *object);
+
+s64 func_L00_006F0BE0(u8 *hero) {
+    s64 result;
+    s32 v;
+    s32 state;
+
+    if (*(s32 *)(hero + 0x2EE0) != 0)
+        return 0;
+    result = 0;
+    if (!(*(f32 *)(hero + 0x2E20) <= 0.0f)) {
+        state = *(s32 *)(hero + 0x25CC);
+        if (state == 0x39 || state == 0x68 || state == 0x6A || state == 0x76 ||
+            state == 0x7A || state == 0x7B || state == 0x7E || state == 0x7F ||
+            state == 0x94)
+            goto done;
+        if (state == 0x99)
+            goto done;
+        if (func_0053F550(hero) != 0)
+            goto done;
+        v = !*(u32 *)(hero + 0x2EF4); result = v;
+    }
+done:
+    return result;
+}

@@ -1,0 +1,12 @@
+/* cflags: @ee296 -O2 -G0 -falign-jumps=1 */
+#include "common.h"
+#include "names/net.h"
+#include "names/resident_data.h"
+extern s32 dme_runtime[];
+
+s32 func_01EA9ED8(s32, s32);
+
+/* Releases one level of the runtime lock. */
+void dme_unlock(void) {
+    func_01EA9ED8(dme_runtime[0] + 0x28, 0);
+}

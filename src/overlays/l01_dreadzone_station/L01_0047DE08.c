@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels.h"
 
 typedef struct {
     s32 f0;
@@ -29,7 +30,7 @@ f32 D_00221A60[2] = {1.0f, 0.0f};
 f32 D_00221A68[2] = {6.0f, 0.0f};
 f32 D_00221A70[2] = {4.0f, 0.0f};
 extern s32 func_L01_00513E78();
-extern s32 func_L01_00588B08(void *object);
+extern s32 moby_pool_release(void *object);
 
 /* Initialize the object's parameters on its first update. */
 void func_L01_0047DE08(Obj *self) {
@@ -45,7 +46,7 @@ void func_L01_0047DE08(Obj *self) {
         p->f8 = D_00221A70;
         p->f0 = 0;
         p->f20 = D_00221A54.v;
-        func_L01_00588B08(self);
+        moby_pool_release(self);
     }
     func_L01_00513E78(self);
 }

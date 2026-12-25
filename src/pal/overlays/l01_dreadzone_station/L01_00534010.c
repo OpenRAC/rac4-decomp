@@ -1,6 +1,8 @@
 /* cflags: -G16 -mvu0-use-vf0-vf8 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct {
     vu0_q *m;
@@ -45,12 +47,12 @@ typedef struct {
 } Scene;
 
 extern s32 D_002204F8;
-extern Scene D_0023F700;
+extern Scene scripted_scene;
 extern Defs D_00298A58;
-extern DrawContext D_00222C10;
+extern DrawContext quad_corners;
 extern f32 func_00472EB8(f32 low, f32 high);
 extern s32 func_00472E70(s32, s32);
-extern void func_0044D960(void *, s32, s32, s32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void func_0046D160(void *, s32, vu0_q *);
 extern void *func_00495C00(vu0_q *, vu0_q *, s32, s32, u32, u32, f32, f32, f32, s32);
 extern void *func_L00_0061AB40(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
@@ -91,10 +93,10 @@ void func_L01_00534010(void *object)
     vu0_q center;
     s32 acc;
 
-    if (D_0023F700.f70 == 0xB) {
-        emitter = D_0023F700.f1F8;
+    if (scripted_scene.f70 == 0xB) {
+        emitter = scripted_scene.f1F8;
     } else {
-        emitter = D_0023F700.f1F0;
+        emitter = scripted_scene.f1F0;
     }
     if (emitter != 0) {
         f32 side;
@@ -120,7 +122,7 @@ void func_L01_00534010(void *object)
                 D_002204F8 |= 1;
                 tmp[0] = vu0_turn4_acc(vel, m.m, &acc);
                 vel = tmp[0];
-                func_0044D960(&D_00222C10, 1, 1, 1);
+                gs_set_blend_mode(&quad_corners, 1, 1, 1);
                 part = func_L00_0061AB40(&pos, &vel, func_00472E70(0xF, 0x28), 0xFF404050, 0x1E, 0xFF, 0xFF,
                                          105000.0f, 0.0f, 0.0f, 2);
                 if (part != 0) {

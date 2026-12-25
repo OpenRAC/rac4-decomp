@@ -1,0 +1,23 @@
+/* cflags: @ee296 @eeas -O2 -G0 */
+/* Ported from rac3-decomp's func_L39_004D8E10 (src/levels/39_multiplayer_menu/L39_004D7740.c, GPL-3.0), the same code in both games. */
+#include "common.h"
+#include "dnas.h"
+#include "names/levels.h"
+
+/* the library's driver: driver(block, k1, k2, k3) (include/dnas.h) */
+extern void func_L00_004F9150(s32, s32, s32, u32);
+
+extern s32 dnas_header_compare(u8 *left, u8 *right, u32 length);
+extern u8 D_00498AF4[];
+
+/* Compare the header token with the saved session token. Return zero for a
+ * match or -1. */
+s32 func_L00_00514C10(s32 header) {
+    u8 *token = (u8 *)header + 4;
+    s32 ret;
+
+    DNAS_BEGIN(func_L00_00514C10, 0, func_L00_004F9150);
+    ret = dnas_header_compare(token, D_00498AF4, 0x20) ? -1 : 0;
+    DNAS_END(func_L00_00514C10, 0, func_L00_004F9150);
+    return ret;
+}

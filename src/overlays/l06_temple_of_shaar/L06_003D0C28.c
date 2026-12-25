@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad00[0x5D];
@@ -25,10 +26,10 @@ extern struct {
 } D_00222414;
 extern vu0_q D_003A52E0[4];
 extern u8 D_003A5320[];
-extern void func_0044D2B8(void *, s32, s32, s32);
-extern void func_0044D538(void *, s32);
-extern void func_0044DAB0(void *, s32);
-extern void func_00453718(void *, const void *, u32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void gs_set_texture(void *, s32);
+extern void draw_buffers_submit_quad(void *, s32);
+extern void copy_aligned(void *, const void *, u32);
 
 static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
     return pcpyld_asm(zw, xy);
@@ -48,7 +49,8 @@ static __inline__ const u8 *entry(const u8 *table, s32 i) {
     return table + i * 0x20;
 }
 
-/* Draws the flat glow in front of an object. */
+/* Draws a flat textured glow square across the moby's front direction, in the color and texture
+   from its private data. */
 void func_L06_003D0C28(Moby *moby) {
     Vars *vars = moby->vars;
     vu0_q up[1];
@@ -76,13 +78,13 @@ void func_L06_003D0C28(Moby *moby) {
         up[0] = vu0_turn4(D_003A52E0[i], matrix);
         out[i] = up[0];
     }
-    func_00453718(D_00222414.texcoords, entry(D_003A5320, 3), 0x20);
+    copy_aligned(D_00222414.texcoords, entry(D_003A5320, 3), 0x20);
     color = vars->color;
     D_00222414.colors[0] = color;
     D_00222414.colors[1] = color;
     D_00222414.colors[2] = color;
     D_00222414.colors[3] = color;
-    func_0044D538(&D_00222410, vars->texture);
-    func_0044D2B8(&D_00222410, 2, 1, 1);
-    func_0044DAB0(&D_00222410, 1);
+    gs_set_texture(&D_00222410, vars->texture);
+    gs_set_blend_mode(&D_00222410, 2, 1, 1);
+    draw_buffers_submit_quad(&D_00222410, 1);
 }

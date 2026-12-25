@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     s32 total;
@@ -8,14 +11,14 @@ typedef struct {
 } Vars;
 
 #include "pal/player_slots.h"
-extern s32 D_0021DE98;
-extern s32 D_0021EC58;
+extern s32 current_level;
+extern s32 current_mission;
 extern u8 D_003BC150[];
 extern void func_L00_00654088(s32, s32);
 extern s32 func_L01_0062B6C0(s32, u8 *);
 extern s16 func_004E2EF0(s32, s32, u8 *);
 extern u8 *func_L00_005C6790(void);
-extern void func_00453F30(void *, const void *, s32);
+extern void copy_aligned(void *, const void *, s32);
 extern s32 func_00453CE8(s32 *);
 
 // First call: func_L00_00654088(i, -1) for each present player. Then a countdown in
@@ -38,7 +41,7 @@ void func_L01_004ABE88(u8 *moby) {
     if (first) {
         u8 *q;
 
-        for (i = 0, q = D_003660F8[0]; i < 10; q = D_003660F8[++i]) {
+        for (i = 0, q = hero_pointers[0]; i < 10; q = hero_pointers[++i]) {
             if (q != NULL) {
                 func_L00_00654088(i, -1);
             }
@@ -54,8 +57,8 @@ void func_L01_004ABE88(u8 *moby) {
         if (ov != NULL) {
             ov[8] = 0x11;
         }
-        func_00453F30(D_003BC150 + 0x1240, D_003BC150 + 0xED4, 0x124);
-        if ((D_0021DE98 == 1 || D_0021DE98 == 0x15) && D_0021EC58 == 0x24) {
+        copy_aligned(D_003BC150 + 0x1240, D_003BC150 + 0xED4, 0x124);
+        if ((current_level == 1 || current_level == 0x15) && current_mission == 0x24) {
             D_003BC150[0x1294] = 0x80;
             D_003BC150[0x1295] = 0;
         } else {
@@ -69,7 +72,7 @@ void func_L01_004ABE88(u8 *moby) {
         vars->timer = (vars->total * 5 + 2) / 6;
     } else if (func_00453CE8(&vars->timer)) {
         vars->timer = -1;
-        for (j = 0, p = D_003660F8[0]; j < 10; p = D_003660F8[++j]) {
+        for (j = 0, p = hero_pointers[0]; j < 10; p = hero_pointers[++j]) {
             if (p != NULL) {
                 if (vars->dmg > 0) {
                     *(f32 *)(p + 0x2E20) -= (f32)vars->dmg;

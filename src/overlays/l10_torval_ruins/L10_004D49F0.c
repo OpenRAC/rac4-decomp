@@ -25,9 +25,9 @@ typedef struct Vars {
         struct {
             f32 x, y, z, w;
         } f;
-    } target;
+    } goal;
     u8 pad440[4];
-    s32 f444;
+    s32 direction;
 } Vars;
 
 extern Path *D_002943C0[];
@@ -36,6 +36,7 @@ extern Moby *func_L10_004D43D0(Moby *);
 extern f32 func_L10_004D46D8(Path *, vu0_q);
 extern s32 func_L10_004D4850(Moby *, f32);
 
+/* Squared length of the xyz of a vector. */
 static __inline__ f32 length_sq(vu0_q v) {
     vu0_q saved[1];
 
@@ -58,58 +59,58 @@ void func_L10_004D49F0(Moby *moby) {
     Vars *vars = moby->vars;
     Path *path = D_002943C0[vars->path];
     vu0_q point;
-    f32 along;
+    f32 progress;
 
     if (path == 0) {
         return;
     }
     {
-        s32 i = (s32)vu0_lane_w(vars->target.q);
+        s32 i = (s32)vu0_lane_w(vars->goal.q);
         s32 next = next_of(path, i);
 
-        along = func_L10_004D4678(POINT(path, i), vu0_sub_xyz(POINT(path, next), POINT(path, i)), moby->position,
+        progress = func_L10_004D4678(POINT(path, i), vu0_sub_xyz(POINT(path, next), POINT(path, i)), moby->position,
                                   vec_w(POINT(path, i)));
-        vars->target.q = vu0_set_w(vars->target.q, vu0_w_float((f32)i + along));
+        vars->goal.q = vu0_set_w(vars->goal.q, vu0_w_float((f32)i + progress));
     }
     if (func_L10_004D43D0(moby)) {
-        vars->f444 = func_L10_004D4850(moby, func_L10_004D46D8(path, func_L10_004D43D0(moby)->position));
+        vars->direction = func_L10_004D4850(moby, func_L10_004D46D8(path, func_L10_004D43D0(moby)->position));
     }
-    if (vars->f444 > 0) {
+    if (vars->direction > 0) {
         s32 i;
 
-        along = vu0_load_f(&vars->target.f.w);
-        i = next_of(path, (s32)along);
+        progress = vu0_load_f(&vars->goal.f.w);
+        i = next_of(path, (s32)progress);
         point = POINT(path, i);
         if (length_sq(vu0_sub_xyz(moby->position, point)) <= 9.0f) {
-            along = i;
+            progress = i;
             point = POINT(path, next_of(path, i));
         }
-        vars->target.q = point;
-        vars->target.q = vu0_set_w(vars->target.q, vu0_w_float(along));
+        vars->goal.q = point;
+        vars->goal.q = vu0_set_w(vars->goal.q, vu0_w_float(progress));
     } else {
         s32 i;
 
-        along = vu0_load_f(&vars->target.f.w);
-        i = (s32)along;
+        progress = vu0_load_f(&vars->goal.f.w);
+        i = (s32)progress;
         if (i >= path->count) {
             i = path->count - 1;
         }
         point = POINT(path, i);
         if (length_sq(vu0_sub_xyz(moby->position, point)) <= 9.0f) {
             i = previous_of(path, i);
-            along = i;
+            progress = i;
             point = POINT(path, i);
         }
-        vars->target.q = point;
-        vars->target.q = vu0_set_w(vars->target.q, vu0_w_float(along));
+        vars->goal.q = point;
+        vars->goal.q = vu0_set_w(vars->goal.q, vu0_w_float(progress));
     }
     {
-        vu0_q way = vu0_sub_xyz(vars->target.q, moby->position);
+        vu0_q to_goal = vu0_sub_xyz(vars->goal.q, moby->position);
         vu0_q step;
 
-        vu0_resize_into(step, way, 100.0f);
-        vars->target.q = vu0_set_xy(vars->target.q, vu0_add_xyz(moby->position, step));
+        vu0_resize_into(step, to_goal, 100.0f);
+        vars->goal.q = vu0_set_xy(vars->goal.q, vu0_add_xyz(moby->position, step));
     }
-    along = func_L10_004D46D8(path, moby->position);
-    vars->target.q = vu0_set_w(vars->target.q, vu0_w_float(along));
+    progress = func_L10_004D46D8(path, moby->position);
+    vars->goal.q = vu0_set_w(vars->goal.q, vu0_w_float(progress));
 }

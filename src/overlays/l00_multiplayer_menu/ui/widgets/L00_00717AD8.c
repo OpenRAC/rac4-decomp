@@ -1,0 +1,14 @@
+#include "common.h"
+/* Ported from rac3-decomp's func_L39_00685AE0 (src/levels/39_multiplayer_menu/L39_00684488.c, GPL-3.0), the same code in both games. */
+
+/* Forbids every character of the string through the field's method. */
+void func_L00_00717AD8(u8 *field, u8 *chars) {
+    u8 *p;
+    if (chars != 0 && *chars != 0) {
+        p = chars;
+        do {
+            (*(void (**)(u8 *, s32))(*(u8 **)(field + 0x58) + 0xFC))(field, *p);
+            p++;
+        } while (chars != 0 && *p != 0);
+    }
+}

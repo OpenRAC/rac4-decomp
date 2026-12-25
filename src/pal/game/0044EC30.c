@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef union {
     vu0_q q;
@@ -16,7 +17,7 @@ extern u8 *D_00270A18[];
 
 extern void func_0044E878(void *);
 extern void func_00449A28(void *, void (*)(void *), void *);
-extern s32 func_0047EDF8(Moby *, vu0_q *, s32, s32);
+extern s32 moby_get_random_surface_points(Moby *, vu0_q *, s32, s32);
 extern s32 func_00472E70(s32, s32);
 extern f32 func_00472EB8(f32, f32);
 extern u8 *func_00494418(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
@@ -51,7 +52,7 @@ void func_0044EC30(void *unused, Moby *moby, s32 kind, s32 flags, f32 density) {
     }
     for (k = 31; k != -1; k--) {
     }
-    if (func_0047EDF8(moby, points, count, flags)) {
+    if (moby_get_random_surface_points(moby, points, count, flags)) {
         for (i = 0; i < count; i++) {
             s32 life = to_pal_frames(to_pal_frames(func_00472E70(10, 40)));
             s32 spin;

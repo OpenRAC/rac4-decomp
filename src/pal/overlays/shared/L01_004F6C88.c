@@ -1,6 +1,7 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 /* The parts of a moby read here: its place, the object it belongs to and its axes. */
 typedef struct Moby {
@@ -45,10 +46,10 @@ typedef struct {
 
 extern s32 func_00453D80(void *);
 extern void func_00474368(Moby *, s32, s32);
-extern f32 func_004748C0(vu0_q, s32, s32, f32, f32);
+extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
 extern f32 func_00475FB0(f32, f32, f32);
 extern s32 func_004E2EF0(s32, s32, Moby *);
-extern vu0_q func_004FF0F0(vu0_q, f32);
+extern vu0_q vector_limit_length(vu0_q, f32);
 extern f32 func_L01_004F5008(vu0_q, s32 *, f32);
 extern s32 func_L01_004F5108(Vars *, s32, s32 *);
 extern void func_L01_004F52B0(Moby *, Vars *, vu0_q *);
@@ -72,7 +73,7 @@ static __inline__ vu0_q flat(vu0_q v) {
 
 /* How far the body runs ahead of its feet: its velocity on the ground, scaled, two and a half units at most. */
 static __inline__ vu0_q lead_of(const vu0_q *v, f32 scale) {
-    return func_004FF0F0(vu0_scale_xyz(flat(*v), vu0_float_x(scale)), 2.5f);
+    return vector_limit_length(vu0_scale_xyz(flat(*v), vu0_float_x(scale)), 2.5f);
 }
 
 static __inline__ s32 below(f32 a, f32 b) {
@@ -99,9 +100,9 @@ void func_L01_004F6C88(Moby *moby, Vars *vars) {
     vu0_q wanted;
     s32 kind;
     s32 i;
-    f32 share;
-    f32 rest;
-    f32 length;
+    f32 fall_ratio;
+    f32 rest_drop;
+    f32 spread;
     f32 drop;
     f32 high;
     f32 ground;
@@ -116,33 +117,33 @@ void func_L01_004F6C88(Moby *moby, Vars *vars) {
             *velocity = vu0_max_z(*velocity, vu0_float_x(vars->fallSpeed * half(vars->fallFrames)));
         }
     }
-    share = fabs_asm(vu0_lane_z(*velocity)) / vars->fallSpeed;
-    share = least(share, 1.0f);
-    rest = vars->height + vars->lift - 0.03f;
+    fall_ratio = fabs_asm(vu0_lane_z(*velocity)) / vars->fallSpeed;
+    fall_ratio = least(fall_ratio, 1.0f);
+    rest_drop = vars->height + vars->lift - 0.03f;
     if (vu0_lane_z(*velocity) > 0.0f) {
-        share *= share;
-        length = func_00475FB0(2.0f, 3.5f, share);
-        drop = func_00475FB0(1.5f, rest, share);
+        fall_ratio *= fall_ratio;
+        spread = func_00475FB0(2.0f, 3.5f, fall_ratio);
+        drop = func_00475FB0(1.5f, rest_drop, fall_ratio);
         drift = *velocity;
-        drift = lead_of(&drift, share * -5.0f);
+        drift = lead_of(&drift, fall_ratio * -5.0f);
     } else {
-        ground = func_004748C0(moby->position, 0, 0, 0.5f, 8.0f);
+        ground = collision_ground_height(moby->position, 0, 0, 0.5f, 8.0f);
         if (vu0_lane_z(moby->position) - ground < 1.5f) {
             vars->fallFrames = 1;
             func_00474368(moby, 2, -1);
         }
-        share *= 1.5f;
-        share = least(share, 1.0f);
-        share *= share;
-        length = func_00475FB0(2.0f, 3.5f, share);
-        drop = func_00475FB0(1.5f, rest, share);
+        fall_ratio *= 1.5f;
+        fall_ratio = least(fall_ratio, 1.0f);
+        fall_ratio *= fall_ratio;
+        spread = func_00475FB0(2.0f, 3.5f, fall_ratio);
+        drop = func_00475FB0(1.5f, rest_drop, fall_ratio);
         drift = *velocity;
-        drift = lead_of(&drift, share * 7.0f);
+        drift = lead_of(&drift, fall_ratio * 7.0f);
     }
     ones = vu0_ones();
     for (i = 0; i < 4; i++) {
         way = flat(*(vars->offsets + i));
-        way = vu0_resize_word_by(&way, length, &ones);
+        way = vu0_resize_word_by(&way, spread, &ones);
         way = vu0_set_z(way, vu0_load_x_spilled(-drop));
         point = vu0_add_xyz(vu0_turn_point(way, moby->basis, moby->position), drift);
         landed = vars->landed[i];
@@ -160,7 +161,7 @@ void func_L01_004F6C88(Moby *moby, Vars *vars) {
             vars->ground[i] = -1;
         }
         step = vu0_sub_xyz(way, *(vars->feet + i));
-        reach = func_004FF0F0(vu0_scale_lit(step, 0.6f), 0.90000004f);
+        reach = vector_limit_length(vu0_scale_lit(step, 0.6f), 0.90000004f);
         high = fabs_asm(vec_z(step));
         reach = vu0_add_z(reach, vu0_float_x(vu0_lane_z(*velocity)));
         reach = vu0_max_z(reach, vu0_float_x(-high));

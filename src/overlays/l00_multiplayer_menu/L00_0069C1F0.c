@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/level_00.h"
 
 typedef struct Object Object;
 typedef struct Vtable {
@@ -15,27 +16,28 @@ typedef struct {
     s32 f0;
     void *context;
 } Manager;
-extern Manager D_00223148[];
+extern Manager gui_manager_level[];
 extern Manager *func_005010E0(void);
 extern Object *func_005005E8(void *, s32);
-extern u32 D_00220468;
+extern u32 gui_element_type_level;
 static inline Object *resolve(s32 handle)
 {
     Manager *m;
     Object *obj;
     void *world;
-    if (D_00223148[0].context)
-        m = D_00223148;
+    if (gui_manager_level[0].context)
+        m = gui_manager_level;
     else
         m = func_005010E0();
     world = 0;
     if (m->context)
         world = *(void **)((u32)m->context + ((u32) * (s32 *)((char *)m->context + 0x14) << 2));
     obj = func_005005E8(world, handle);
-    if (obj && obj->vtable->supports(obj, D_00220468))
+    if (obj && obj->vtable->supports(obj, gui_element_type_level))
         return obj;
     return 0;
 }
+/* Returns the float at +0x14 of the object the handle resolves to, or 255 when there is none. */
 f32 func_L00_0069C1F0(s32 handle)
 {
     f32 result = 255.0f;

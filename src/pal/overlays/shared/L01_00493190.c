@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/levels.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
@@ -35,7 +36,7 @@ typedef struct {
 } Obj00493190;
 
 extern void func_L01_00598028(void *, f32, f32, f32);
-extern s32 func_L01_005B2560(void *);
+extern s32 moby_handle_hit(void *);
 extern void func_L00_005F15B8(s32 arg0);
 extern s32 func_L01_005A5EB0(void *);
 extern s32 func_00453CE8(s32 *);
@@ -55,7 +56,7 @@ s32 func_L01_00493190(Obj00493190 *obj)
     }
     data->f498 = 0;
     func_L01_00598028(obj, 32.0f, -1.0f, 0.0f);
-    func_L01_005B2560(obj);
+    moby_handle_hit(obj);
     func_L00_005F15B8((s32)obj);
     func_L01_005A5EB0(obj);
     if (data->f60 != 0) {

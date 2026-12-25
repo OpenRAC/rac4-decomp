@@ -2,10 +2,12 @@
 #include "common.h"
 extern u8 D_003ABFA0[];
 extern u8 D_003ABFC0[];
-void *func_L01_004FFC88(s32 arg0, s32 arg1, u32 *arg2) {
-    switch (arg1) {
-    case 14: *arg2 = 0x1C; return D_003ABFA0;
-    case 8: *arg2 = 0x24; return D_003ABFC0;
+/* Returns a moby class's interface table for id 14 or 8 (probably) and stores its size in bytes,
+   or returns 0 for other ids. */
+void *func_L01_004FFC88(s32 arg0, s32 id, u32 *size) {
+    switch (id) {
+    case 14: *size = 0x1C; return D_003ABFA0;
+    case 8: *size = 0x24; return D_003ABFC0;
     }
     return 0;
 }

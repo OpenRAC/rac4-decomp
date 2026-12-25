@@ -1,7 +1,8 @@
 /* cflags: -mno-split-addresses */
 #include "common.h"
+#include "names/levels.h"
 
-extern void func_L02_0047EB30(s32, s32, f32, f32);
+extern void moby_lightning_ring_draw(s32, s32, f32, f32);
 extern s32 D_222590[];
 extern s32 D_22259C[];
 extern s32 D_223730[];
@@ -13,6 +14,6 @@ extern s32 D_223734;
 void func_L02_0047EAB8(s32 object) {
     D_223730[0] = D_222590[0];
     D_223734 = D_22259C[0];
-    func_L02_0047EB30(object, 8, 2.5f, 0.0f);
-    func_L02_0047EB30(object, 6, 1.2f, 0.52359879f);
+    moby_lightning_ring_draw(object, 8, 2.5f, 0.0f);
+    moby_lightning_ring_draw(object, 6, 1.2f, 0.52359879f);
 }

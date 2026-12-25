@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf5 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0x24];
@@ -36,11 +37,11 @@ typedef struct {
 
 extern HitSlot D_0023ED80[];
 extern f32 D_0022248C;
-extern Hit *func_00474DD0(Moby *, s32, s32);
-extern f32 func_004725D8(f32, f32);
-extern vu0_q func_004FE080(vu0_q, f32);
+extern Hit *moby_damage_get(Moby *, s32, s32);
+extern f32 rand_range(f32, f32);
+extern vu0_q vector_limit_length(vu0_q, f32);
 extern void func_0046C1D8(Moby *, s32 *, s32 *);
-extern void func_004706F0(Moby *);
+extern void moby_update_bounds(Moby *);
 extern void func_0047B320(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
 extern void func_0047B6A8(Moby *, s32, vu0_q, s32, s32, f32, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32);
 extern void func_L00_005F08A0(Moby *);
@@ -58,7 +59,7 @@ void func_L07_00401920(Moby *moby) {
     if (moby->f2C == 0xFF || (&D_0023ED80[0] + moby->f2C)->moby != moby) {
         hit = 0;
     } else {
-        hit = func_00474DD0(moby, 0x0FFFFFFF, 0);
+        hit = moby_damage_get(moby, 0x0FFFFFFF, 0);
     }
     if (hit != 0) {
         f32 t;
@@ -68,8 +69,8 @@ void func_L07_00401920(Moby *moby) {
 
         t = (f32)hit->damage * 5.0f;
         spread = t * 0.25f;
-        t = func_004725D8(t - spread, t + spread);
-        direction = func_004FE080(vu0_resize_copy(hit->velocity, t * 0.016666668f), 0.20000002f);
+        t = rand_range(t - spread, t + spread);
+        direction = vector_limit_length(vu0_resize_copy(hit->velocity, t * 0.016666668f), 0.20000002f);
         func_0046C1D8(moby, &first, &second);
         if (D_0022248C < 0.9f) {
             func_0047B6A8(moby, first, direction, 1, 0x1E, moby->f70 * 5.0f, 2.0f, 4.0f, 2.0f, 4.0f, 0xFF, -1.0f, -1.0f,
@@ -83,7 +84,7 @@ void func_L07_00401920(Moby *moby) {
         moby->f31 = 1;
         moby->f34 = 0;
         moby->f70 *= ratio;
-        func_004706F0(moby);
+        moby_update_bounds(moby);
         moby->f20 = 1;
     }
 }

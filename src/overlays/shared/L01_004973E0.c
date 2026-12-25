@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 /* Turns a vector from the axes of an object into those of the world. */
 static __inline__ void turn(vu0_q *v, const vu0_q *m) {
@@ -23,16 +25,16 @@ u8 D_00221CB8[4] = { 1, 3, 6, 9 };
 
 extern s32 D_00222B50;
 
-extern s32 func_0041B500(vu0_q, s32, s32, s32, s32, s32, s32, s32,
+extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32,
                          f32, f32, f32, f32,
                          s32, s32, s32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, vu0_q);
-extern s32 func_00453C68(s32, s32, f32);
-extern s32 func_00472560(s32);
-extern s32 func_00472590(s32, s32);
-extern f32 func_004725D8(f32, f32);
-extern u8 *func_L00_00617B48(vu0_q *, vu0_q *, s32, s32, s32, s32, s32,
+extern s32 color_mix(s32, s32, f32);
+extern s32 rand_below(s32);
+extern s32 rand_int(s32, s32);
+extern f32 rand_range(f32, f32);
+extern u8 *particle_type_61_spawn(vu0_q *, vu0_q *, s32, s32, s32, s32, s32,
                              f32, f32, f32, s32);
 
 /*
@@ -59,21 +61,21 @@ void func_L01_004973E0(Moby *moby) {
         f32 side;
         f32 up;
 
-        position = vu0_add_xyz(start, vu0_scale_xyz(moby->fC0[0], vu0_float_x(-func_004725D8(0.0f, 1.0f))));
-        side = func_004725D8(-1.0f, 1.0f);
-        up = func_004725D8(-1.0f, 1.0f);
+        position = vu0_add_xyz(start, vu0_scale_xyz(moby->fC0[0], vu0_float_x(-rand_range(0.0f, 1.0f))));
+        side = rand_range(-1.0f, 1.0f);
+        up = rand_range(-1.0f, 1.0f);
         velocity = aimed(side, up);
         turn(&velocity, moby->fC0);
-        velocity = vu0_resize_at(&velocity, func_004725D8(1.0f / 30.0f, 1.0f / 15.0f));
-        life = func_00472590(0xA, 0x1E);
+        velocity = vu0_resize_at(&velocity, rand_range(1.0f / 30.0f, 1.0f / 15.0f));
+        life = rand_int(0xA, 0x1E);
         dir = -1;
-        size = func_004725D8(73500.0f, 147000.0f);
-        colour = func_00453C68(0x102080, 0x204080, func_004725D8(0.0f, 1.0f));
-        if (func_00472560(2)) {
+        size = rand_range(73500.0f, 147000.0f);
+        colour = color_mix(0x102080, 0x204080, rand_range(0.0f, 1.0f));
+        if (rand_below(2)) {
             dir = 1;
         }
-        func_L00_00617B48(&position, &velocity, life, colour, dir, 0x80, 0, size, size * 0.6f, 0.0f, D_00221CB8[func_00472560(4)]);
+        particle_type_61_spawn(&position, &velocity, life, colour, dir, 0x80, 0, size, size * 0.6f, 0.0f, D_00221CB8[rand_below(4)]);
     }
-    func_0041B500(start, 0, 0, 0, 0, 0, 0, 0, 0.2f, 0.0f, 0.0f, 2.0f, 0, 0, 0, 0, 1, 0, 0x80800, 0,
+    explosion_spawn(start, 0, 0, 0, 0, 0, 0, 0, 0.2f, 0.0f, 0.0f, 2.0f, 0, 0, 0, 0, 1, 0, 0x80800, 0,
                   0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, *(vu0_q *)&D_00222B50);
 }

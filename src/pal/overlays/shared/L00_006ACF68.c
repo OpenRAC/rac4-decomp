@@ -1,7 +1,8 @@
 /* cflags: -O2 -G8 */
 #include "common.h"
+#include "names/pal/level_00.h"
 
-extern s32 D_0021EE54;
+extern s32 is_multiplayer;
 extern u32 D_L00_002449C0[];
 
 // Clears the first table slot that holds the supplied value.
@@ -9,7 +10,7 @@ void func_L00_006ACF68(u32 value)
 {
     s32 i;
 
-    if (D_0021EE54 != 1) {
+    if (is_multiplayer != 1) {
         return;
     }
     i = 0;

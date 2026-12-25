@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 /* What the sequence keeps for itself: lists and numbers of the objects it handles. */
 typedef struct {
@@ -64,15 +66,15 @@ extern Moby *D_00244900[];
 /* The players. */
 extern Player *D_00362E38[];
 
-extern void func_0046BDD0(void *);
-extern void func_004706F0(Moby *);
-extern void func_00473A88(Moby *, s32, s32);
-extern f32 func_00473FE8(vu0_q, s32, s32, f32, f32);
+extern void moby_delete(void *);
+extern void moby_update_bounds(Moby *);
+extern void moby_set_state(Moby *, s32, s32);
+extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
 extern Squad *func_0047D4E8(void);
-extern s32 func_004E2118(s32, s32, void *, void *, s32);
-extern void func_0051FDC0(Player *, void *, void *, s32, s32, s32, s32, s32);
+extern s32 sound_play_class_at(s32, s32, void *, void *, s32);
+extern void hero_teleport(Player *, void *, void *, s32, s32, s32, s32, s32);
 extern s32 func_L01_00524350(s32);
-extern void func_L01_0056FE70(s32, s32, s32);
+extern void message_request_if_not_shown(s32, s32, s32);
 extern void func_L10_004DC590(Moby *, f32);
 
 /* Says once for each state that it is new. */
@@ -108,11 +110,11 @@ void func_L10_004DBF38(Moby *moby) {
         D_00222914[0][vars->ship].f32 = 0xFF;
         D_00222914[0][vars->ship].f30 = 0xFF;
         D_00222914[0][vars->ship].f98 = 0;
-        func_00473A88(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
         return;
     }
     if (D_0021EA5C == 1 && moby->state < 3) {
-        func_00473A88(moby, 3, -1);
+        moby_set_state(moby, 3, -1);
     }
     switch (moby->state) {
     case 1: {
@@ -133,7 +135,7 @@ void func_L10_004DBF38(Moby *moby) {
             }
         }
         if (ready) {
-            func_00473A88(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         }
         break;
     }
@@ -144,24 +146,24 @@ void func_L10_004DBF38(Moby *moby) {
         break;
     case 3:
         if (func_L01_00524350(vars->f4)) {
-            func_00473A88(moby, 4, -1);
+            moby_set_state(moby, 4, -1);
         }
         break;
     case 4:
-        func_L01_0056FE70(0x27F0, 0x177, 2);
+        message_request_if_not_shown(0x27F0, 0x177, 2);
         if (first(moby)) {
             Player *player;
 
             for (i = 0; i < D_0021E704; i++) {
                 if (D_00244900[i]->fBC != 0x23F7) {
-                    func_0046BDD0(D_00244900[i]);
+                    moby_delete(D_00244900[i]);
                 }
             }
             for (i = 0, player = D_00362E38[0]; i < 10; i++, player = D_00362E38[i]) {
                 if (player != NULL) {
                     vu0_q place = stage();
 
-                    func_0051FDC0(player, &place, &player->fB0, -1, 1, 1, 0, 1);
+                    hero_teleport(player, &place, &player->fB0, -1, 1, 1, 0, 1);
                 }
             }
             for (i = 0; i < 4; i++) {
@@ -185,14 +187,14 @@ void func_L10_004DBF38(Moby *moby) {
                 }
                 if (member->state != 0xFE) {
                     if (member->state != 0xFD) {
-                        func_0046BDD0(member);
+                        moby_delete(member);
                     }
                 }
             }
             D_00222914[0][vars->fC].fBE |= 4;
         }
         if (func_L01_00524350(vars->f18)) {
-            func_00473A88(moby, 5, -1);
+            moby_set_state(moby, 5, -1);
         }
         break;
     case 5:
@@ -202,7 +204,7 @@ void func_L10_004DBF38(Moby *moby) {
             D_00222914[0][vars->fC].f98 = 0;
         }
         if (func_L01_00524350(vars->f1C)) {
-            func_00473A88(moby, 6, -1);
+            moby_set_state(moby, 6, -1);
         }
         break;
     case 6: {
@@ -212,15 +214,15 @@ void func_L10_004DBF38(Moby *moby) {
 
         if (first(moby)) {
             ship->position = vu0_set_w(ship->position, vu0_w_bits(0));
-            func_004E2118(0, 0x130, ship, &ship->position, ship->fBC);
+            sound_play_class_at(0, 0x130, ship, &ship->position, ship->fBC);
         }
         up = ship->basis[2];
         speed = vu0_lane_w(ship->position) + 0.0011111111f;
         way = vu0_resize_copy(up, speed);
         ship->position = vu0_add_xyz(ship->position, way);
         ship->position = vu0_set_w(ship->position, vu0_w_float(speed));
-        func_L10_004DC590(ship, func_00473FE8(ship->position, 0, 0, 0.5f, 32.0f));
-        func_004706F0(ship);
+        func_L10_004DC590(ship, collision_ground_height(ship->position, 0, 0, 0.5f, 32.0f));
+        moby_update_bounds(ship);
         break;
     }
     }

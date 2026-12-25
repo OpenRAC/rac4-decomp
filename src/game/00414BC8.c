@@ -1,5 +1,7 @@
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 typedef int u128 __attribute__((mode(TI)));
 typedef struct {
@@ -37,15 +39,15 @@ struct Vars {
     u8 fade;
 };
 
-extern Moby *func_0046B930(s32, s32);
+extern Moby *moby_spawn(s32, s32);
 extern void func_00476C38(Moby *);
 extern void func_004700B0(Moby *, s32, s32, s32);
-extern f32 func_00472690(void);
+extern f32 rand_angle(void);
 extern u128 func_0047ACC0(u128, s32);
-extern void func_0047AF68(void *, u128, void *);
-extern void func_00476D60(void *, void *);
-extern void func_004706F0(Moby *);
-extern s32 D_0021DDB8;
+extern void matrix_turn_half_away(void *, u128, void *);
+extern void matrix_get_euler_angles(void *, void *);
+extern void moby_update_bounds(Moby *);
+extern s32 game_frame_count;
 extern s32 D_0021EE28;
 
 /* Spawns a coloured ring effect at a point, facing the given rotation or the local gravity. */
@@ -55,13 +57,13 @@ Moby *func_00414BC8(Vec4 *pos, Vec4 *rotation, s32 colour, f32 scale, f32 reach)
     struct Vars *vars;
     s32 blue;
 
-    moby = func_0046B930(0x307, 0x20);
+    moby = moby_spawn(0x307, 0x20);
     if (moby != 0) {
         vars = moby->vars;
         func_00476C38(moby);
         blue = (colour >> 16) & 0xFF;
         func_004700B0(moby, colour & 0xFF, (colour >> 8) & 0xFF, blue);
-        vars->colour = D_0021DDB8;
+        vars->colour = game_frame_count;
         vars->z = vu0_lane_z(*(vu0_q *)pos);
         vars->scale = scale;
         vars->reach = reach;
@@ -74,12 +76,12 @@ Moby *func_00414BC8(Vec4 *pos, Vec4 *rotation, s32 colour, f32 scale, f32 reach)
             moby->rotation = *(u128 *)rotation;
         } else if (D_0021EE28 != 0) {
             u128 up = func_0047ACC0(moby->position, 0);
-            func_0047AF68(moby->matrix, up, basis);
-            func_00476D60(moby->matrix, &moby->rotation);
+            matrix_turn_half_away(moby->matrix, up, basis);
+            matrix_get_euler_angles(moby->matrix, &moby->rotation);
         } else {
-            *(f32 *)((u8 *)moby + 0xF8) = func_00472690();
+            *(f32 *)((u8 *)moby + 0xF8) = rand_angle();
         }
-        func_004706F0(moby);
+        moby_update_bounds(moby);
     }
     return moby;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/level_01.h"
 
 typedef struct {
     s32 f0;
@@ -9,7 +10,7 @@ typedef struct {
     u8 rest[0x30];
 } Type1;
 
-extern u8 D_00222B28;
+extern u8 draw_camera;
 extern u8 D_003AB1A0[];
 extern void func_004512D0(u8 *, void *, s32, u8 *, s32);
 
@@ -18,7 +19,7 @@ void func_L01_004C8878(Type1 *entry, const s32 *first, const s32 *second)
 {
     s32 remaining;
 
-    func_004512D0(&D_00222B28, entry, 2, D_003AB1A0, 1);
+    func_004512D0(&draw_camera, entry, 2, D_003AB1A0, 1);
     for (remaining = 1; remaining >= 0; remaining--) {
         entry->f8 = 0;
         entry->fC = 0;

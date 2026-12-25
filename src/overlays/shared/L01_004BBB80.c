@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 typedef struct {
     u8 pad00[4];
@@ -41,27 +43,27 @@ struct Moby {
 
 extern s32 D_00222B50[2];
 
-extern s32 func_0041B500(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32,
+extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
 extern void func_0047B6A8(Moby *, s32, vu0_q, s32, s32, f32, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32);
 extern void func_004729D8(Moby *);
 extern void func_004FC6F0(Moby *, s32);
-extern void func_004E19D8(s32, Moby *);
-extern s32 func_004E1F90(s32, s32, Moby *);
-extern Hook *func_0046D428(s32, s32, s32);
+extern void sound_stop_by_index(s32, Moby *);
+extern s32 sound_play_moby(s32, s32, Moby *);
+extern Hook *class_vtable_get(s32, s32, s32);
 extern void func_L01_0056E9D0(s32, Moby *);
 extern void func_L01_0056E7F8(Moby *);
 extern void func_L01_005A8928(Moby *);
-extern void func_0046BDD0(void *);
-extern s32 func_L01_00588B08(Moby *);
-extern void func_00473A88(Moby *, s32, s32);
+extern void moby_delete(void *);
+extern s32 moby_pool_release(Moby *);
+extern void moby_set_state(Moby *, s32, s32);
 
 /* Breaks the object up: bursts of particles and light, its hooks and carried object are released, then it is removed, or put in state 9 when it can respawn. */
 void func_L01_004BBB80(Moby *moby) {
     Vars *vars = moby->vars;
     Hook *hook;
 
-    func_0041B500(vu0_add_z(moby->pos, vu0_load_x(vars->f104)), 0, 0xF, 0xF, 0xF, 0xF, 0x1E, 3, 1.0f, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0,
+    explosion_spawn(vu0_add_z(moby->pos, vu0_load_x(vars->f104)), 0, 0xF, 0xF, 0xF, 0xF, 0x1E, 3, 1.0f, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0,
                   0, 0, 0x80800, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF,
                   0x3064FF, 0, 0, 0, *(vu0_q *)D_00222B50);
     moby->f74 = 0xF;
@@ -69,9 +71,9 @@ void func_L01_004BBB80(Moby *moby) {
                   0xB4, 0, 0);
     func_004729D8(moby);
     func_004FC6F0(moby, 0);
-    func_004E19D8(1, moby);
-    func_004E1F90(3, 0, moby);
-    hook = func_0046D428(0x20ED, 0x12, 8);
+    sound_stop_by_index(1, moby);
+    sound_play_moby(3, 0, moby);
+    hook = class_vtable_get(0x20ED, 0x12, 8);
     if (hook != 0) {
         hook->f4();
     }
@@ -82,14 +84,14 @@ void func_L01_004BBB80(Moby *moby) {
     func_L01_005A8928(moby);
     if (vars->f2C0 != 0 && vars->f2C0->owner == moby) {
         vars->f2C0->f98 = 0;
-        func_0046BDD0(vars->f2C0);
+        moby_delete(vars->f2C0);
         vars->f2C0 = 0;
     }
     if (vars->f258 != 0) {
-        func_0046BDD0(moby);
+        moby_delete(moby);
     } else {
         vars->f283 = 0;
-        func_L01_00588B08(moby);
-        func_00473A88(moby, 9, -1);
+        moby_pool_release(moby);
+        moby_set_state(moby, 9, -1);
     }
 }

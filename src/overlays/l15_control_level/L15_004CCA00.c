@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -21,7 +22,7 @@ typedef struct {
 } Record;
 
 extern void func_004742B0(void *, void *, s32, vu0_q, f32);
-extern s32 func_00441088(void *, void *, s32, void *, void *);
+extern s32 coll_test_line(void *, void *, s32, void *, void *);
 
 /* Runs a damage line round an object's rim in 32 steps. */
 void func_L15_004CCA00(Moby *moby) {
@@ -57,7 +58,7 @@ void func_L15_004CCA00(Moby *moby) {
             line.to = vu0_set_xyz(line.to, vu0_pack(vu0_pair_floats(pair[1] * radius, pair[0] * radius), vu0_pair_const(0, 0)));
         }
         line.to = vu0_add_xyz(line.to, moby->position);
-        func_00441088(&line.from, &line.to, 0, 0, &record);
+        coll_test_line(&line.from, &line.to, 0, 0, &record);
         line.from = line.to;
     }
 }

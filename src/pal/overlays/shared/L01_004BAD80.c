@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf2 -G16 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct {
     vu0_q velocity;
@@ -35,7 +37,7 @@ typedef struct {
     u8 pad1C[0x20];
 } Hit;
 
-extern Hit D_00239840;
+extern Hit trace_result;
 extern Hero *D_003367B8[];
 extern u8 *D_00298A58[];
 extern vu0_q D_L00_00222390;
@@ -47,9 +49,9 @@ extern s32 func_00472E70(s32, s32);
 extern u8 *func_L00_0061AB40(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void func_004EF038(s32);
 extern void func_004EF188(void);
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, Moby *, void *);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, void *);
 extern void func_00474368(Moby *, s32, s32);
-extern s32 func_0041B550(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
+extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
 extern void func_0046C6B0(Moby *);
 extern s32 func_00453D50(s16 *);
 extern f32 func_00454328(f32, f32);
@@ -67,10 +69,10 @@ static __inline__ s32 is_target(Hit *hit) {
     return (u8)valid;
 }
 
-/* Looks for something between two points; the result is in D_00239840. */
+/* Looks for something between two points; the result is in `trace_result`. */
 static __inline__ s32 trace(vu0_q *from, vu0_q *to, s32 flags, Moby *owner, void *damage) {
     func_004EF038(-1);
-    return func_004416B0(from, to, flags, owner, damage);
+    return coll_test_line(from, to, flags, owner, damage);
 }
 
 /* Moves a point by a vector. */
@@ -113,25 +115,25 @@ void func_L01_004BAD80(Moby *moby) {
     }
     hit = trace(&previous, &moby->position, 0, moby->owner, damage);
     if (hit != 0) {
-        if (is_target(&D_00239840) && is_ready(D_00239840.moby)) {
-            func_00474368(D_00239840.moby, 4, -1);
+        if (is_target(&trace_result) && is_ready(trace_result.moby)) {
+            func_00474368(trace_result.moby, 4, -1);
         }
     }
     func_004EF188();
     if (hit != 0) {
-        if (D_00239840.moby != 0 && D_00239840.moby->kind == 0x23F7) {
+        if (trace_result.moby != 0 && trace_result.moby->kind == 0x23F7) {
             Hero *hero;
             s32 j;
 
             for (j = 0, hero = D_003367B8[0]; j < 10; j++, hero = D_003367B8[j]) {
-                if (hero != 0 && hero->moby == D_00239840.moby) {
+                if (hero != 0 && hero->moby == trace_result.moby) {
                     hero->f412 = 0x21;
                 }
             }
         }
         /* The disc looks at the moby once more here and does nothing with the answer. */
-        is_target(&D_00239840);
-        func_0041B550(moby->position, 0, 0x19, 0xA, 0x14, 0x14, 5, 1, 0.5f, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0,
+        is_target(&trace_result);
+        explosion_spawn(moby->position, 0, 0x19, 0xA, 0x14, 0x14, 5, 1, 0.5f, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0,
                       0x80800, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF,
                       0x3064FF, 0, 0, 0, D_L00_00222390);
         func_0046C6B0(moby);

@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad0[0x20];
@@ -37,20 +40,20 @@ typedef struct {
     u8 pad18[0x18];
 } Damage;
 
-extern s32 D_0021DDB8;
+extern s32 game_frame_count;
 extern vu0_q D_00221A00[];
 extern vu0_q D_00221A20[];
 vu0_q *D_00221A10 = D_00221A00;
 vu0_q *D_00221A30 = D_00221A20;
 
-extern s32 func_00453508(s16 *);
+extern s32 timer_tick_short(s16 *);
 extern s32 func_00453568(void *);
-extern void func_0046BDD0(void *);
-extern f32 func_004725D8(f32, f32);
-extern f32 func_00472690(void);
-extern void func_00473A88(void *, s32, s32);
-extern void func_00474488(Moby *, Damage *);
-extern s32 func_004E1F90(s32, s32, void *);
+extern void moby_delete(void *);
+extern f32 rand_range(f32, f32);
+extern f32 rand_angle(void);
+extern void moby_set_state(void *, s32, s32);
+extern void moby_damage_queue(Moby *, Damage *);
+extern s32 sound_play_moby(s32, s32, void *);
 extern vu0_q func_004FE0E0(vu0_q, vu0_q);
 extern Moby **func_L00_004F72B0(void);
 extern s32 func_L00_005C8890(void);
@@ -60,7 +63,7 @@ extern void func_L01_00474E58(void);
 extern vu0_q func_L01_00474E70(void);
 extern void func_L01_0047B168(Moby *, Damage *, vu0_q);
 extern void func_L01_0047B2F0(Moby *);
-extern void func_L01_0047B6E0(Moby *);
+extern void moby_throw_sparks(Moby *);
 extern void func_L01_0047B8C0(Moby *, vu0_q);
 extern void func_L01_0047D780(Moby *);
 
@@ -97,22 +100,22 @@ void func_L01_0047D7E0(Moby *moby) {
         vars->f2D = 0;
         vars->f30 = 0;
         vars->f22 = 0xF;
-        func_00473A88(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
     case 1:
         if (!func_00453568(&vars->f22)) {
             func_L01_0047D780(moby);
             break;
         }
-        func_00473A88(moby, 2, -1);
+        moby_set_state(moby, 2, -1);
     case 2:
         if (first(moby)) {
             vars->f20 = 0x28;
         }
-        if (!func_00453508(&vars->f20)) {
+        if (!timer_tick_short(&vars->f20)) {
             func_L01_0047D780(moby);
             break;
         }
-        func_00473A88(moby, 3, -1);
+        moby_set_state(moby, 3, -1);
     case 3: {
         vu0_q way = func_004FE0E0(vu0_scale_xyz(unit_of(*D_00221A30), vu0_lit_x(-1.0f)), *D_00221A10);
 
@@ -123,16 +126,16 @@ void func_L01_0047D7E0(Moby *moby) {
             vars->f2F = 0xF;
             vars->f2D = 7;
             vars->f2E = 4;
-            vars->f24 = func_00472690();
-            vars->f28 = func_004725D8(3.5f, 6.0f);
+            vars->f24 = rand_angle();
+            vars->f28 = rand_range(3.5f, 6.0f);
             func_L01_0047B2F0(moby);
             func_L01_0047B8C0(moby, way);
-            func_L01_0047B6E0(moby);
+            moby_throw_sparks(moby);
             if (vars->f31 < 7) {
-                func_004E1F90(0, 0, moby);
+                sound_play_moby(0, 0, moby);
             }
             if (vars->f31 < 7) {
-                func_004E1F90(1, 0, moby);
+                sound_play_moby(1, 0, moby);
             }
         }
         func_00453568(&vars->f22);
@@ -144,8 +147,8 @@ void func_L01_0047D7E0(Moby *moby) {
             vars->f2D = vars->f2E = vars->f2E + 1;
         }
         func_L01_0047D780(moby);
-        if (func_00453508(&vars->f20)) {
-            func_00473A88(moby, 4, -1);
+        if (timer_tick_short(&vars->f20)) {
+            moby_set_state(moby, 4, -1);
         }
         break;
     }
@@ -156,8 +159,8 @@ void func_L01_0047D7E0(Moby *moby) {
         func_00453568(&vars->f23);
         func_00453568(&vars->f2F);
         func_L01_0047D780(moby);
-        if (func_00453508(&vars->f20)) {
-            func_00473A88(moby, 5, -1);
+        if (timer_tick_short(&vars->f20)) {
+            moby_set_state(moby, 5, -1);
         }
         break;
     case 5:
@@ -166,11 +169,11 @@ void func_L01_0047D7E0(Moby *moby) {
         }
         func_00453568(&vars->f23);
         func_00453568(&vars->f2F);
-        if (func_00453508(&vars->f20)) {
+        if (timer_tick_short(&vars->f20)) {
             if (vars->f2C) {
-                func_00473A88(moby, 6, -1);
+                moby_set_state(moby, 6, -1);
             } else {
-                func_00473A88(moby, 7, -1);
+                moby_set_state(moby, 7, -1);
             }
         } else {
             func_L01_0047D780(moby);
@@ -180,13 +183,13 @@ void func_L01_0047D7E0(Moby *moby) {
         if (first(moby)) {
             vars->f20 = 0x1E;
         }
-        if (!func_00453508(&vars->f20)) {
+        if (!timer_tick_short(&vars->f20)) {
             func_L01_0047D780(moby);
             break;
         }
-        func_00473A88(moby, 7, -1);
+        moby_set_state(moby, 7, -1);
     case 7:
-        func_0046BDD0(moby);
+        moby_delete(moby);
         break;
     case 8: {
         f32 reach;
@@ -194,11 +197,11 @@ void func_L01_0047D7E0(Moby *moby) {
         if (func_L00_005C8890()) {
             break;
         }
-        if (D_0021DDB8 < func_L00_005D6FC8()) {
+        if (game_frame_count < func_L00_005D6FC8()) {
             func_L01_00474E58();
             break;
         }
-        reach = ((f32)D_0021DDB8 - (f32)(func_L00_005D6FC8() + 0x46)) / 35.0f;
+        reach = ((f32)game_frame_count - (f32)(func_L00_005D6FC8() + 0x46)) / 35.0f;
         if (reach <= 0.0f) {
             break;
         } else {
@@ -230,7 +233,7 @@ void func_L01_0047D7E0(Moby *moby) {
                         other->class_id == 0x2606 || other->class_id == 0x260B || other->class_id == 0x260C) {
                         damage.flags &= ~0x2000000;
                     }
-                    func_00474488(other, &damage);
+                    moby_damage_queue(other, &damage);
                     list[i] = 0;
                 }
             }

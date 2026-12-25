@@ -1,5 +1,6 @@
 /* cflags: -mvu0-use-vf0-vf12 */
 #include "common.h"
+#include "names/game.h"
 
 typedef struct {
     s32 v[3];
@@ -36,7 +37,7 @@ s16 D_00222116 = 0;
 s32 D_0022211C = -1;
 extern Three D_00222148;
 extern Four D_00222158;
-extern s32 func_00472560(s32);
+extern s32 rand_below(s32);
 
 /* Picks the next attack at random among the three (four for kind 3) on offer, using every one
    once before any repeats and not the same twice in a row while it can. */
@@ -80,9 +81,9 @@ s32 func_L15_004E3500(Obj *obj) {
     tries = 1;
     do {
         if (obj->kind == 3) {
-            pick = func_00472560(4);
+            pick = rand_below(4);
         } else {
-            pick = func_00472560(3);
+            pick = rand_below(3);
         }
         attack = obj->kind == 3 ? four.v[pick] : three.v[pick];
         if (tries < 15 && (D_00222108[pick] != 0 || state->last == attack)) {
@@ -110,5 +111,5 @@ s32 func_L15_004E3500(Obj *obj) {
         state->last = attack;
         return attack;
     } while (tries++ < 20);
-    return three.v[func_00472560(3)];
+    return three.v[rand_below(3)];
 }

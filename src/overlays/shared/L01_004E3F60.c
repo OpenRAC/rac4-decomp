@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/level_01.h"
+#include "names/resident_data.h"
 
 extern s32 func_L00_005C9F50(s32);
 extern s32 func_L00_005E6560();
@@ -8,10 +10,10 @@ extern u8 func_L01_004E4358(void *arg0);
 extern s32 func_L01_00585BB0(u8 *object);
 extern s32 func_L01_00585D40(void *arg0);
 extern void func_L01_00591BD8(u8 *object, s32 new_state, s32 param);
-extern s32 D_0021DE10;
+extern s32 current_level;
 extern u32 D_0021DA70;
-extern s32 D_0021EBD8;
-extern s32 D_222D14;
+extern s32 current_mission;
+extern s32 moby_array_short;
 extern s32 D_222D60;
 extern s32 D_28BFE0[];
 
@@ -72,15 +74,15 @@ void func_L01_004E3F60(u8 *object) {
             r = func_L00_005C9F50(0x255C);
             func_L00_00764E68(0, r, linked->f76 - linked->f75, linked->f76);
         }
-    } else if ((D_0021DE10 == 0xE || D_0021DE10 == 0x22) && D_0021EBD8 == 3) {
+    } else if ((current_level == 0xE || current_level == 0x22) && current_mission == 3) {
         total = 0;
         count = 0;
         for (idx = linked->f50; idx >= 0; idx = node->f50) {
-            node = *(Type1 **)(D_222D14 + (idx << 8) + 0xAC);
+            node = *(Type1 **)(moby_array_short + (idx << 8) + 0xAC);
             for (i = 0; i < 1; i++) {
                 if (node->f6C[i] != -1) {
                     total++;
-                    if (func_L00_005E6560(D_222D14 + (node->f6C[i] << 8)) == 0) {
+                    if (func_L00_005E6560(moby_array_short + (node->f6C[i] << 8)) == 0) {
                         count++;
                     }
                 }
@@ -93,7 +95,7 @@ void func_L01_004E3F60(u8 *object) {
                         if (ent[-1] < 0 && ent != (s16 *)D_28BFE0[node->f70[j]]) {
                             break;
                         }
-                        r = D_222D14 + ((*(u16 *)ent & 0x7FFF) << 8);
+                        r = moby_array_short + ((*(u16 *)ent & 0x7FFF) << 8);
                         if (r == 0) {
                             break;
                         }
@@ -116,7 +118,7 @@ void func_L01_004E3F60(u8 *object) {
                 if (p->f4 < D_0021DA70) {
                     p->f4 = D_0021DA70;
                 }
-                p->f8 = p->f8 | (1 << ((D_0021DE10 - 1) % 20)) | 0x80000000;
+                p->f8 = p->f8 | (1 << ((current_level - 1) % 20)) | 0x80000000;
             }
             func_L00_00764E68(0, func_L00_005C9F50(0x34B5), linked->f75, linked->f76);
         }

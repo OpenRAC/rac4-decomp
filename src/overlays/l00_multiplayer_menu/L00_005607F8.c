@@ -1,7 +1,8 @@
 /* cflags: @ee296 @eeas -O2 -G0 */
 #include "common.h"
+#include "names/levels.h"
 
-extern s32 func_L00_00565110(s32, s32, s32);
+extern s32 dnas_offset_not_listed_mp(s32, s32, s32);
 
 /* Cycle left a byte, mask and shuffle each word before end, except at the offsets from base that the list names; return zero. */
 s32 func_L00_005607F8(s32 word, s32 end, s32 base, s32 count, s32 skip)
@@ -10,7 +11,7 @@ s32 func_L00_005607F8(s32 word, s32 end, s32 base, s32 count, s32 skip)
     s32 mixed;
 
     for (; word < end; word += 4) {
-        if (func_L00_00565110(word - base, count, skip) > 0) {
+        if (dnas_offset_not_listed_mp(word - base, count, skip) > 0) {
             value = *(u32 *)word;
             mixed = ((value << 8) & 0xFFFFFF00) | (value >> 24);
             mixed ^= 0xA95128C3;

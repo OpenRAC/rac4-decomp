@@ -1,6 +1,7 @@
 /* cflags: -fno-rerun-loop-opt -fno-gcse @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     vu0_q velocity;
@@ -40,7 +41,7 @@ extern vu0_q func_004784B8(f32);
 extern u8 *func_00492AC8(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32, s32, f32);
 extern u8 *func_00493A18(vu0_q *, vu0_q *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern Player *func_00511CC0(s32);
-extern Player *func_00511CF0(s32);
+extern Player *hero_get_by_index(s32);
 
 /* The length of a vector. */
 static __inline__ f32 length_of(vu0_q v) {
@@ -73,7 +74,7 @@ static __inline__ void move_by(vu0_q *point, vu0_q *step) {
  * widens it at the test (`andi`); a plain u8, s8, s16, s32 or s64 variable loses one or both. */
 void func_00436A78(Moby *moby, vu0_q to, vu0_q from) {
     Vars *vars = moby->vars;
-    Player *player = func_00511CF0(vars->owner);
+    Player *player = hero_get_by_index(vars->owner);
     vu0_q point;
     vu0_q velocity;
     vu0_q dir;

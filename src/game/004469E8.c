@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/game_data.h"
 
 typedef struct S4469E8_A {
     u8 pad0[0x22];
@@ -19,18 +20,21 @@ typedef struct S4469E8_B {
 } S4469E8_B;
 
 extern S4469E8_A D_00235940;
-extern S4469E8_B D_00235CD8;
+extern S4469E8_B timed_entries;
 
-s32 func_004469E8(s32 arg0, s32 *arg1, s32 *arg2) {
+/* Writes the selected entry index and the position advance past the current offset to the two
+   outputs, and returns whether the entry word at +4 plus that position is at most its word at
+   +8. Returns 0 for an index outside the table. */
+s32 func_004469E8(s32 advance, s32 *index_out, s32 *position_out) {
     s32 idx;
     s32 val;
 
-    *arg1 = D_00235940.unk22;
-    val = D_00235940.unk24 + arg0;
-    *arg2 = val;
-    idx = *arg1;
-    if (idx >= 0 && idx < D_00235CD8.count) {
-        return D_00235CD8.items[idx].unk4 + val <= D_00235CD8.items[idx].unk8;
+    *index_out = D_00235940.unk22;
+    val = D_00235940.unk24 + advance;
+    *position_out = val;
+    idx = *index_out;
+    if (idx >= 0 && idx < timed_entries.count) {
+        return timed_entries.items[idx].unk4 + val <= timed_entries.items[idx].unk8;
     }
     return 0;
 }

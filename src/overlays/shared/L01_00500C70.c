@@ -1,6 +1,7 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0xF8];
@@ -29,10 +30,10 @@ typedef struct {
 
 extern Link *func_0047BBD8(void *);
 extern void func_L00_005F1778(void *, void *, s32);
-extern f32 func_004539F0(f32, f32);
-extern f32 func_00453B58(f32, f32);
-extern f32 func_00453B10(f32, f32);
-extern f32 func_004756D0(f32, f32, f32);
+extern f32 math_atan2(f32, f32);
+extern f32 angle_sub(f32, f32);
+extern f32 angle_add(f32, f32);
+extern f32 lerp_float(f32, f32, f32);
 extern vu0_q func_004FE028(vu0_q, f32);
 
 /* The length of a vector's x and y. */
@@ -76,22 +77,22 @@ void func_L01_00500C70(Moby *moby) {
     host = func_0047BBD8(vars->f1D8)->host;
     func_L00_005F1778(host, &center, 0);
     away = vu0_to_quad(vu0_sub_xyz(moby->position, center));
-    angle = func_004539F0(vec_x(away), vec_y(away));
-    vars->f1DC += vec_x(vu0_call_c88(func_00453B58(angle, host->fF8) * 0.5f, vf15)) * 0.2f;
+    angle = math_atan2(vec_x(away), vec_y(away));
+    vars->f1DC += vec_x(vu0_call_c88(angle_sub(angle, host->fF8) * 0.5f, vf15)) * 0.2f;
     vars->f1DC = vars->f1DC < 1.0f ? vars->f1DC : 1.0f;
     vars->f1DC = vars->f1DC > -1.0f ? vars->f1DC : -1.0f;
     side = 1.0f;
     if (vars->f1DC < 0.0f) {
         side = -1.0f;
     }
-    goal = func_00453B10(host->fF8, side * 0.6981317f);
-    turn = func_00453B58(goal, angle);
+    goal = angle_add(host->fF8, side * 0.6981317f);
+    turn = angle_sub(goal, angle);
     radius = 12.0f;
     if (fabs_asm(turn) > 0.08726646f) {
-        radius = func_004756D0(length_xy(away), 12.0f, 0.08726646f / fabs_asm(turn));
+        radius = lerp_float(length_xy(away), 12.0f, 0.08726646f / fabs_asm(turn));
         turn = turn < 0.08726646f ? turn : 0.08726646f;
         turn = turn > -0.08726646f ? turn : -0.08726646f;
-        goal = func_00453B10(angle, turn);
+        goal = angle_add(angle, turn);
     }
     way = vu0_add_xyz(center, flat(goal, radius));
     way = vu0_sub_xyz(way, moby->position);

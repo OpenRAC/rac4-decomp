@@ -1,5 +1,6 @@
 /* cflags: -mvu0-use-vf0-vf10 */
 #include "common.h"
+#include "names/resident_data.h"
 
 typedef struct {
     char _p0[0x10];
@@ -12,8 +13,8 @@ typedef struct {
     u8 f104[10];
 } Unk21DFE8;
 
-extern Unk172160 D_00172160;
-extern Unk21DFE8 *D_0021DFE8;
+extern Unk172160 online_session_state;
+extern Unk21DFE8 *match_setup;
 typedef struct {
     s32 r0[4];
     s32 r1[4];
@@ -45,7 +46,7 @@ typedef struct {
 
 extern Saved D_00171D50;
 extern Slots D_001DFAB0;
-extern u8 D_001711D0[][4];
+extern u8 control_layout[][4];
 
 /* Copies each local player's saved settings into the slot of its controller, with the byte that belongs to the player's place in the game. */
 void func_0045CC28(void) {
@@ -54,12 +55,12 @@ void func_0045CC28(void) {
     s32 n;
     s32 slot;
     s32 k;
-    s32 count = D_00172160.f14;
+    s32 count = online_session_state.f14;
 
     for (i = 0; i < count; i++) {
         n = -1;
         for (j = 0; j < 10; j++) {
-            if (D_0021DFE8->f104[j] == D_00172160.f10) {
+            if (match_setup->f104[j] == online_session_state.f10) {
                 n++;
                 if (n == i) {
                     slot = j;
@@ -78,7 +79,7 @@ void func_0045CC28(void) {
             D_001DFAB0.r6[k] = D_00171D50.r6[i];
             D_001DFAB0.r7[k] = D_00171D50.r7[i];
             D_001DFAB0.r8[k] = D_00171D50.r8[i];
-            D_001DFAB0.f120[k] = D_001711D0[slot][0];
+            D_001DFAB0.f120[k] = control_layout[slot][0];
             D_001DFAB0.f128[k] = D_00171D50.f9C[k];
         }
     }

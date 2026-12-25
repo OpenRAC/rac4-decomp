@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct Moby Moby;
 
@@ -57,10 +58,10 @@ extern s32 func_00453CE8(s32 *);
 extern f32 func_00454208(f32, f32);
 extern s32 func_00472E40(s32);
 extern void func_00474368(Moby *, s32, s32);
-extern f32 func_004744E8(f32, f32, f32);
+extern f32 math_lerp_cosine(f32, f32, f32);
 extern void func_00474B88(Damage *, Moby *, s32, vu0_q, f32);
-extern void func_00474D60(Moby *, Damage *);
-extern void func_004E2938(s32, Moby *);
+extern void moby_damage_queue(Moby *, Damage *);
+extern void sound_stop_by_index(s32, Moby *);
 extern s32 func_004E2EF0(s32, s32, Moby *);
 extern void func_L00_0061C958(Moby *);
 extern void func_L01_00595F50(Moby *, s32);
@@ -191,7 +192,7 @@ void func_L02_0047F830(Moby *moby) {
                     } else {
                         func_00474B88(&damage, moby, 1, *(vu0_q *)D_002226D0, 1.0f);
                     }
-                    func_00474D60(player->f2EF0, &damage);
+                    moby_damage_queue(player->f2EF0, &damage);
                 }
             }
         }
@@ -208,7 +209,7 @@ void func_L02_0047F830(Moby *moby) {
         break;
     case 2:
         if (first(moby)) {
-            func_004E2938(0, moby);
+            sound_stop_by_index(0, moby);
         }
         if (func_L01_005A5078(moby, 0, 0) == 0) {
             func_L01_005A89C0(moby);
@@ -267,10 +268,10 @@ void func_L02_0047F830(Moby *moby) {
                     vars->f100 = 1.0f / 100.0f;
                 }
                 done = vars->fFC * vars->f100;
-                z = func_004744E8(vu0_lane_z(spot_at(vars->fF4)->f30), vu0_lane_z(vars->f110), done);
+                z = math_lerp_cosine(vu0_lane_z(spot_at(vars->fF4)->f30), vu0_lane_z(vars->f110), done);
                 moby->f10 = vu0_set_z(moby->f10, vu0_float_x(z));
                 if (func_00453CE8(&vars->fFC)) {
-                    func_004E2938(2, moby);
+                    sound_stop_by_index(2, moby);
                     func_L01_00595F50(moby, 2);
                 }
                 break;
@@ -296,10 +297,10 @@ void func_L02_0047F830(Moby *moby) {
                     vars->f100 = 1.0f / 100.0f;
                 }
                 done = vars->fFC * vars->f100;
-                z = func_004744E8(vu0_lane_z(vars->f110), vu0_lane_z(spot_at(vars->fF4)->f30), done);
+                z = math_lerp_cosine(vu0_lane_z(vars->f110), vu0_lane_z(spot_at(vars->fF4)->f30), done);
                 moby->f10 = vu0_set_z(moby->f10, vu0_float_x(z));
                 if (func_00453CE8(&vars->fFC)) {
-                    func_004E2938(2, moby);
+                    sound_stop_by_index(2, moby);
                     func_L01_00595F50(moby, 0);
                 }
                 break;

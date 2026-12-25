@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -42,16 +43,16 @@ typedef struct {
 extern HitSlot D_0023F400[];
 extern s32 D_00222A50[2];
 extern f32 D_00222A8C;
-extern s32 func_0041B550(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32,
+extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, Moby *, Record *);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, Record *);
 extern void func_0046C6B0(void *);
 extern void func_0046CAB8(Moby *, s32 *, s32 *);
 extern f32 func_00472EB8(f32, f32);
-extern Hit *func_004756A8__pal(Moby *, s32, s32);
+extern Hit *moby_damage_get(Moby *, s32, s32);
 extern void func_0047BC58(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32);
 extern s32 func_004E2EF0(s32, s32, void *);
-extern vu0_q func_004FF0F0(vu0_q, f32);
+extern vu0_q vector_limit_length(vu0_q, f32);
 extern void func_L00_005F32B0(Moby *);
 extern vu0_q func_L01_005A32E0(void *, vu0_q, f32, f32, f32);
 
@@ -76,7 +77,7 @@ void func_L05_003E5880(Moby *moby) {
     if (moby->slot == 0xFF || (&D_0023F400[0] + moby->slot)->moby != moby) {
         hit = 0;
     } else {
-        hit = func_004756A8__pal(moby, 0x0FFFFFFF, 0);
+        hit = moby_damage_get(moby, 0x0FFFFFFF, 0);
     }
     if (hit != 0) {
         f32 speed = hit->damage * 12.0f;
@@ -85,7 +86,7 @@ void func_L05_003E5880(Moby *moby) {
         s32 first, second;
 
         speed = func_00472EB8(speed - spread, speed + spread);
-        velocity = func_004FF0F0(vu0_resize_copy(hit->velocity, speed * 0.020000001f), 0.34000003f);
+        velocity = vector_limit_length(vu0_resize_copy(hit->velocity, speed * 0.020000001f), 0.34000003f);
         func_0046CAB8(moby, &first, &second);
         func_0047BC58(moby, first, velocity, 5.0f, 9.0f, 5.0f, 9.0f, 0xFF, 0xB4, 0, 0, 24.0f, -1.0f, 1.0f, 1.0f, 0x23, 0, 3, 0, 0);
         func_L00_005F32B0(moby);
@@ -107,7 +108,7 @@ void func_L05_003E5880(Moby *moby) {
             end = vu0_scale_xyz(moby->axes[2], vu0_float_x(moby->scale * 50.0f));
             set(&end, -vec_x(end), -vec_y(end), -vec_z(end));
             end = vu0_add_xyz(end, moby->position);
-            func_004416B0(&moby->position, &end, 9, moby, &record);
+            coll_test_line(&moby->position, &end, 9, moby, &record);
             if (D_00222A8C < 0.9f) {
                 point = func_L01_005A32E0(moby, point, 0.0f, 0.0f, moby->scale * 23.0f);
                 {
@@ -116,7 +117,7 @@ void func_L05_003E5880(Moby *moby) {
                         return point;
                     }
 
-                    func_0041B550(place(), 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->scale * 0.8f, 0.0f, 0.0f, 2.0f,
+                    explosion_spawn(place(), 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->scale * 0.8f, 0.0f, 0.0f, 2.0f,
                                   0, 0, 0, 0, 0, 0, 0x80800, 0, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080,
                                   0x808080, 0x808080, 0x808080, 0, 0, 0, *(vu0_q *)D_00222A50);
                 }

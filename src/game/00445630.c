@@ -1,5 +1,7 @@
 /* cflags: -O2 -G8 */
 #include "common.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 struct Flags {
     u8 pad0[0x1A0];
@@ -46,23 +48,23 @@ extern u8 D_002214D0;
 extern State D_00235940;
 extern char D_0023A800[];
 extern s16 D_0020694C[];
-extern s32 D_001D3F40[];
+extern s32 screen_info[];
 extern s32 D_00236FD8[];
 extern u8 D_00171DF5[];
 extern Table D_001C2040;
 extern f32 D_002211D0;
 s32 D_0021EB28 = -1;
 
-extern s32 func_0045C990(char *);
+extern s32 popup_queue_show_next(char *);
 extern void func_004455F8(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void func_00446880(s32, s32, s32, s32, s32, s32, s32, s32, s32 *, s32, s32);
 extern void func_001634A8(s32);
 extern u32 func_00163808(s32, u32, u32, u32, u32, s32, s32);
-extern u32 func_0048A120(s32, s32, s32, void *, u32);
+extern u32 voice_stream_play(s32, s32, s32, void *, u32);
 extern void func_00446988(void);
-extern s32 func_004534D0(s32 *);
-extern f32 func_004757A0(f32 *, f32, f32);
-/* This wrapper returns the status from func_004534D0 unchanged. */
+extern s32 timer_tick(s32 *);
+extern f32 math_approach(f32 *, f32, f32);
+/* This wrapper returns the status from `timer_tick` unchanged. */
 extern s32 func_00446A50(void);
 extern void func_00446A70(void);
 extern s32 func_0048A230(s32, s32, s32 *);
@@ -85,7 +87,7 @@ void func_00445630(void)
         D_00235940.changed = 0;
         break;
     case 1:
-        if (!func_0045C990(D_0023A800))
+        if (!popup_queue_show_next(D_0023A800))
             D_00235940.phase = 2;
         break;
     case 2:
@@ -165,7 +167,7 @@ void func_00445630(void)
         func_004455F8(values, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         func_00446880(0, 0x38AA, 0x38AA, 36, 0, 110, 0, 1, values, 6, index++);
         D_00236FD8[0] = index;
-        D_00235940.position = D_001D3F40[0];
+        D_00235940.position = screen_info[0];
         D_00235940.speed = 0.10869565f;
         D_00235940.index = -1;
         D_00235940.previous = -1;
@@ -183,7 +185,7 @@ void func_00445630(void)
         func_00163808(0, D_00235940.buffers[2], D_001C2040.intro[D_00171DF5[0]].offset + D_001C2040.base,
                       D_001C2040.intro[D_00171DF5[0]].size, 0, 0, 0);
         D_00235940.phase = 3;
-        D_0021EB28 = func_0048A120((s32)&D_002214D0, 10, 6, NULL, 4);
+        D_0021EB28 = voice_stream_play((s32)&D_002214D0, 10, 6, NULL, 4);
         break;
     case 3:
         if (!D_0020694C[0]) {
@@ -198,7 +200,7 @@ void func_00445630(void)
         D_00235940.phase = 5;
         break;
     case 5:
-        if (!D_0020694C[0] && func_004534D0(&D_00235940.delay)) {
+        if (!D_0020694C[0] && timer_tick(&D_00235940.delay)) {
             D_00235940.changed = 1;
             D_00235940.current ^= 1;
             if (++D_00235940.page >= 9)
@@ -210,7 +212,7 @@ void func_00445630(void)
         }
         break;
     case 6:
-        func_004757A0(&D_002211D0, 0.0f, 0.06666667f);
+        math_approach(&D_002211D0, 0.0f, 0.06666667f);
         if (func_00446A50()) {
             func_00446A70();
             if (D_00235940.phase != 7 && D_00235940.step % 3 == 2)

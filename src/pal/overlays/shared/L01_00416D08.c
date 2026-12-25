@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     vu0_q f0;
@@ -64,7 +65,7 @@ typedef struct {
 extern Trail D_003A6320;
 
 extern void func_00432E90(Trail *, s32);
-extern s32 func_0054BCF0(s32, s32, s32);
+extern s32 alpha_mod_installed_count(s32, s32, s32);
 extern s16 func_0054BD48(s32, s32);
 extern f32 func_005499E0(s32, s32, s32, s32);
 extern Level *func_L00_007051E8(s32);
@@ -126,7 +127,7 @@ void func_L01_00416D08(Moby *moby, vu0_q forward) {
             *(f32 *)(piece + 0x70) *= func_00472EB8(0.75f, 1.25f);
         }
     }
-    upgrades = func_0054BCF0(vars->owner->inventory, 5, 5);
+    upgrades = alpha_mod_installed_count(vars->owner->inventory, 5, 5);
     if (upgrades > 0) {
         s32 flags = 0x801;
         f32 size;

@@ -1,6 +1,10 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
+#include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Moby Moby;
 typedef struct Player Player;
@@ -131,28 +135,28 @@ typedef struct {
 typedef struct {
     s32 *count;
 } Players;
-extern Players D_0021DE2C;
+extern Players hero_count_ptr;
 extern Player D_00339500[];
 typedef struct {
     s32 value;
 } Mode;
 extern Mode D_0021EE54;
-extern Player *D_0021EE38;
+extern Player *current_hero;
 extern Player *D_003367B8[];
 extern s32 D_00223220[2];
 extern s32 D_L00_00222390[2];
-extern View D_00230380[];
+extern View cameras[];
 extern vu0_q D_L00_0022CAC0;
 extern u8 *D_00298A58[];
 extern s32 D_00221318;
-extern Moby *D_L01_00247900[];
-extern Hit D_00239840;
+extern Moby *sphere_hit_mobys[];
+extern Hit trace_result;
 extern s32 D_00220C20;
 extern u32 D_00220C28;
-extern f32 D_L01_00220A40;
-extern Stats D_0020B500[];
+extern f32 damage_bonus_per_mod;
+extern Stats hero_stats[];
 
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, void *, s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern void func_00449A28(void *, void (*)(Moby *), Moby *);
 extern void func_00453CB8(vu0_q *, vu0_q *, vu0_q *);
 extern s32 func_00453CE8(s32 *);
@@ -166,10 +170,10 @@ extern f32 func_00472F10(f32, f32);
 extern f32 func_00472F70(void);
 extern void func_00474368(Moby *, s32, s32);
 extern void func_00474B88(Damage *, Moby *, s32, vu0_q, f32);
-extern void func_00474D60(Moby *, Damage *);
+extern void moby_damage_queue(Moby *, Damage *);
 extern f32 *func_00476F70(Moby *);
 extern s32 func_0047C6F8(vu0_q, f32, f32 *);
-extern s32 func_0047F640(s32);
+extern s32 color_cycle_get(s32);
 extern u8 *func_00493E80(vu0_q *, s32, f32, f32, u32, s32, s32, vu0_q, f32, s32);
 extern u8 *func_00494D98(vu0_q *, s32, f32, f32, u32, s32, s32, vu0_q *, s32, s32, s32, s32);
 extern void func_004EB0F8(vu0_q *, vu0_q *, s32);
@@ -178,23 +182,23 @@ extern void func_004EF188(void);
 extern Guber *func_005123A0(Moby *);
 extern f32 func_005499E0(s32, s32, s32, s32);
 extern Item *func_0054A290__pal(s32, s32);
-extern s32 func_0054BCF0(s32, s32, s32);
+extern s32 alpha_mod_installed_count(s32, s32, s32);
 extern s32 func_0054BD48(s32, s32);
-extern s32 func_L00_005A81B0(vu0_q *, f32, s32, Moby *, void *);
+extern s32 coll_test_sphere(vu0_q *, f32, s32, Moby *, void *);
 extern s32 func_L00_005EAAE0(Moby *);
 extern void func_L00_005F4188(Moby *, vu0_q *, s32);
 extern u8 *func_L00_0061AB40(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern Level *func_L00_007051E8(s32);
 extern void func_L01_003E80B0(Moby *);
-extern void func_L01_003E8260(vu0_q, vu0_q, s32);
+extern void blast_near_hero_burst(vu0_q, vu0_q, s32);
 extern void func_L01_003E83D8(vu0_q);
-extern void func_L01_003E85D0(Moby *, vu0_q, vu0_q);
+extern void explosive_shot_burst_spawn(Moby *, vu0_q, vu0_q);
 extern void func_L01_003E8840(Moby *, vu0_q *);
-extern void func_L01_003EA400(Moby *);
+extern void blast_screen_flash_draw(Moby *);
 extern void func_L01_003EA540(Moby *);
-extern void func_L01_005D7178(f32, f32, f32, f32, vu0_q *, vu0_q *, s32, u32, u32, s32, s32);
+extern void particle_spawn_trail_type_77(f32, f32, f32, f32, vu0_q *, vu0_q *, s32, u32, u32, s32, s32);
 extern f32 func_L01_0063FFE0(Player *, s32, f32, f32, f32);
-extern vu0_q func_L01_00657C70(void *, vu0_q, vu0_q, s32);
+extern vu0_q quaternion_half_turn_between(void *, vu0_q, vu0_q, s32);
 
 /* The distance between two points. */
 static __inline__ f32 distance(vu0_q a, vu0_q b) {
@@ -284,7 +288,7 @@ static __inline__ s32 find_targets(s32 index, vu0_q *position, Moby *moby, f32 r
         index = -1;
     }
     func_004EF038(index);
-    count = func_L00_005A81B0(position, range, 0, moby, NULL);
+    count = coll_test_sphere(position, range, 0, moby, NULL);
     func_004EF188();
     return count;
 }
@@ -308,13 +312,13 @@ static __inline__ void set_push(Damage *hit, vu0_q push) {
 /* Counts a hit or a miss of a weapon for one of the first two players. */
 static __inline__ void count_hit(s32 index, s32 weapon) {
     if (index < 2) {
-        D_0020B500[index].hits[weapon]++;
+        hero_stats[index].hits[weapon]++;
     }
 }
 
 static __inline__ void count_miss(s32 index, s32 weapon) {
     if (index < 2) {
-        D_0020B500[index].misses[weapon]++;
+        hero_stats[index].misses[weapon]++;
     }
 }
 
@@ -343,7 +347,7 @@ void func_L01_003E8E40(Moby *moby) {
             Player *other;
 
             seen = D_00339500;
-            for (j = 0, other = seen; j < *D_0021DE2C.count; j++, other = &seen[j]) {
+            for (j = 0, other = seen; j < *hero_count_ptr.count; j++, other = &seen[j]) {
                 if (vars->owner == other) {
                     vars->near = 3;
                 } else if (vars->near != 3 && (D_0021EE54.value == 1 || is_far(other, moby))) {
@@ -357,7 +361,7 @@ void func_L01_003E8E40(Moby *moby) {
             Player *other;
 
             seen = D_00339500;
-            for (j = 0, other = seen; j < *D_0021DE2C.count; j++, other = &seen[j]) {
+            for (j = 0, other = seen; j < *hero_count_ptr.count; j++, other = &seen[j]) {
                 if (vars->owner == other) {
                     vars->near = 3;
                 } else if (vars->near != 3 && is_close(other, moby)) {
@@ -382,7 +386,7 @@ void func_L01_003E8E40(Moby *moby) {
             if (vars->near == 1 && vars->small == 0) {
                 func_L01_003E8840(moby, pos);
             }
-            func_L01_003E85D0(moby, 0, vars->up);
+            explosive_shot_burst_spawn(moby, 0, vars->up);
             pieces = vars->near == 1 ? 7 : 3;
             for (j = 0; j < pieces; j++) {
                 vu0_q *rows = moby->rows;
@@ -395,14 +399,14 @@ void func_L01_003E8E40(Moby *moby) {
                 place = vu0_add_xyz(place, vu0_scale_xyz(rows[1], vu0_float_x(along)));
                 func_L01_003E83D8(place);
             }
-            side = func_L01_00657C70(D_00223220, vars->up, vu0_pack(vu0_pair_const(0, 0), vu0_pair_const(0x3F800000, 0)), 1);
+            side = quaternion_half_turn_between(D_00223220, vars->up, vu0_pack(vu0_pair_const(0, 0), vu0_pair_const(0x3F800000, 0)), 1);
             spin = vu0_axis_quat(vars->up, func_00472F70() * 0.5f);
             vars->turn = quat_mul(side, spin);
             if (vars->near == 1) {
-                func_L01_003E8260(moby->position, vars->turn, vars->kind == 2);
+                blast_near_hero_burst(moby->position, vars->turn, vars->kind == 2);
             }
-            yaw = func_00454208(vec_x(D_00230380[0].position) - vec_x(moby->position),
-                                vec_y(D_00230380[0].position) - vec_y(moby->position));
+            yaw = func_00454208(vec_x(cameras[0].position) - vec_x(moby->position),
+                                vec_y(cameras[0].position) - vec_y(moby->position));
             sparks = vars->near == 1 ? 75 : 25;
             if (vars->small) {
                 sparks = 0;
@@ -418,22 +422,22 @@ void func_L01_003E8E40(Moby *moby) {
                 lift = func_00472EB8(0.0f, 14.0f) * 0.020000001f;
                 streak = vu0_set_z(streak, vu0_float_x(lift));
                 if (vars->kind == 2) {
-                    bright = func_0047F640(0x3F);
+                    bright = color_cycle_get(0x3F);
                     fade = bright & 0xFFFFFF;
                 }
                 size = func_00472EB8(0.8f, 1.2f);
                 width = vars->near == 1 ? 2.5f : 3.5f;
-                func_L01_005D7178(0.04f, size, 2.7f, width, pos, &streak, 25, bright, fade, frames(func_00472E70(25, 35)), 0);
+                particle_spawn_trail_type_77(0.04f, size, 2.7f, width, pos, &streak, 25, bright, fade, frames(func_00472E70(25, 35)), 0);
             }
             glow = 0xBF204060;
             white = 0xC0FFFFFF;
             dark = 0x46787878;
             dim = 0x2D787878;
             if (vars->kind == 2) {
-                glow = func_0047F640(0xBF);
-                white = func_0047F640(0xE0);
-                dark = func_0047F640(0x46);
-                dim = func_0047F640(0x2D);
+                glow = color_cycle_get(0xBF);
+                white = color_cycle_get(0xE0);
+                dark = color_cycle_get(0x46);
+                dim = color_cycle_get(0x2D);
             }
             func_00493E80(pos, 0x1C, 23.1f, 0.1f, glow, 2, 1, *(vu0_q *)D_L00_00222390, 0.0f, 1);
             func_00493E80(pos, 0x1C, 16.5f, 0.1f, glow, 2, -1, *(vu0_q *)D_L00_00222390, 0.0f, 1);
@@ -451,8 +455,8 @@ void func_L01_003E8E40(Moby *moby) {
                 s32 color;
                 u8 *spark;
 
-                yaw = func_00454208(vec_x(D_0021EE38->position) - vec_x(D_L00_0022CAC0),
-                                    vec_y(D_0021EE38->position) - vec_y(D_L00_0022CAC0));
+                yaw = func_00454208(vec_x(current_hero->position) - vec_x(D_L00_0022CAC0),
+                                    vec_y(current_hero->position) - vec_y(D_L00_0022CAC0));
                 func_00472F10(1.0f, 2.0f);
                 func_004EB0F8(pos, &up, 0);
                 up = resize_limited(&up, -0.65f, 1.0f);
@@ -471,7 +475,7 @@ void func_L01_003E8E40(Moby *moby) {
                 }
                 color = 0x4080FF;
                 if (vars->kind == 2) {
-                    color = func_0047F640(0);
+                    color = color_cycle_get(0);
                 }
                 spark = func_L00_0061AB40(&spot.q, &drift, frames(func_00472E70(20, 40)), color, func_00472E70(-2, -4), 0x70, 0,
                                             vars->near == 1 ? 168000.0f : 294000.0f,
@@ -481,14 +485,14 @@ void func_L01_003E8E40(Moby *moby) {
                 }
             }
         }
-        func_00449A28(&D_00221318, func_L01_003EA400, moby);
+        func_00449A28(&D_00221318, blast_screen_flash_draw, moby);
         for (i = 0, seen = D_003367B8[0]; i < 10; i++, seen = D_003367B8[i]) {            if (seen != NULL && seen->local && vars->small == 0 && distance(seen->position, moby->position) < 15.0f) {
-                D_00230380[seen->cls->view(seen)].f20 = 0.45f;
-                D_00230380[seen->cls->view(seen)].f28 = 33;
-                D_00230380[seen->cls->view(seen)].f2C = 0;
-                D_00230380[seen->cls->view(seen)].f40 = 0.15f;
-                D_00230380[seen->cls->view(seen)].f48 = 21;
-                D_00230380[seen->cls->view(seen)].f2C = 0;
+                cameras[seen->cls->view(seen)].f20 = 0.45f;
+                cameras[seen->cls->view(seen)].f28 = 33;
+                cameras[seen->cls->view(seen)].f2C = 0;
+                cameras[seen->cls->view(seen)].f40 = 0.15f;
+                cameras[seen->cls->view(seen)].f48 = 21;
+                cameras[seen->cls->view(seen)].f2C = 0;
             }
         }
     }
@@ -500,7 +504,7 @@ void func_L01_003E8E40(Moby *moby) {
         center.q = vu0_resize_at(&vars->way, (1.0f - vars->time / 17.0f) * 10.0f);
         center.q = vu0_add_xyz(center.q, moby->position);
         radius = 7.0f;
-        bonus = func_0054BCF0(vars->owner->inventory, 7, 5);
+        bonus = alpha_mod_installed_count(vars->owner->inventory, 7, 5);
         if (bonus > 0) {
             Level level = *func_L00_007051E8(5);
 
@@ -518,28 +522,28 @@ void func_L01_003E8E40(Moby *moby) {
             count = 0;
         }
         for (i = 0; i < count; i++) {
-            if (func_00476F70(D_L01_00247900[i]) || (D_L01_00247900[i]->flags & 0x4000)) {
-                if (((vars->owner != NULL && D_L01_00247900[i] != vars->owner->moby) || D_L01_00247900[i]->cls == 0x1068) &&
-                    D_L01_00247900[i]->cls != 0xA5A) {
+            if (func_00476F70(sphere_hit_mobys[i]) || (sphere_hit_mobys[i]->flags & 0x4000)) {
+                if (((vars->owner != NULL && sphere_hit_mobys[i] != vars->owner->moby) || sphere_hit_mobys[i]->cls == 0x1068) &&
+                    sphere_hit_mobys[i]->cls != 0xA5A) {
                     vu0_q place;
                     vu0_q back;
                     Vec from;
                     vu0_q away;
 
-                    func_L00_005F4188(D_L01_00247900[i], &place, 0);
+                    func_L00_005F4188(sphere_hit_mobys[i], &place, 0);
                     back = vars->way;
                     vu0_normalize(&back);
                     from.q = vu0_sub_xyz(moby->position, back);
-                    if (D_L01_00247900[i]->cls != 0x1E41 && D_L01_00247900[i]->cls != 0x20C4 &&
-                        fabs_asm(vec_z(moby->position) - vu0_lane_z(D_L01_00247900[i]->position)) > 4.0f) {
+                    if (sphere_hit_mobys[i]->cls != 0x1E41 && sphere_hit_mobys[i]->cls != 0x20C4 &&
+                        fabs_asm(vec_z(moby->position) - vu0_lane_z(sphere_hit_mobys[i]->position)) > 4.0f) {
                         continue;
                     }
-                    if (D_L01_00247900[i]->cls != 0x20C4 && D_L01_00247900[i]->cls != 0x2008) {
-                        s32 open = func_L00_005EAAE0(D_L01_00247900[i]) != 0;
-                        s32 hit = func_004416B0(&from.q, &place, 2, NULL, 0) != 0;
+                    if (sphere_hit_mobys[i]->cls != 0x20C4 && sphere_hit_mobys[i]->cls != 0x2008) {
+                        s32 open = func_L00_005EAAE0(sphere_hit_mobys[i]) != 0;
+                        s32 hit = coll_test_line(&from.q, &place, 2, NULL, 0) != 0;
 
-                        if (hit && D_00239840.moby == D_L01_00247900[i]) {
-                            place = D_00239840.position;
+                        if (hit && trace_result.moby == sphere_hit_mobys[i]) {
+                            place = trace_result.position;
                             hit = 0;
                         }
                         if (!open && hit) {
@@ -558,10 +562,10 @@ void func_L01_003E8E40(Moby *moby) {
                             damage = func_005499E0(vars->owner->inventory, 7, 1, 1);
                         }
                         if (D_0021EE54.value == 1) {
-                            Guber *guber = guber_of(D_L01_00247900[i]);
+                            Guber *guber = guber_of(sphere_hit_mobys[i]);
 
                             if (guber != NULL && guber->f2F0 == 0 &&
-                                vu0_lane_z(D_L01_00247900[i]->position) - vu0_lane_z(moby->position) > 0.5f) {
+                                vu0_lane_z(sphere_hit_mobys[i]->position) - vu0_lane_z(moby->position) > 0.5f) {
                                 damage *= 0.2f;
                             }
                         }
@@ -580,7 +584,7 @@ void func_L01_003E8E40(Moby *moby) {
                             if (D_0021EE54.value == 1) {
                                 event.level = 3;
                             }
-                            event.cls = D_L01_00247900[i]->cls;
+                            event.cls = sphere_hit_mobys[i]->cls;
                             event.f28 = vars->f38;
                             if (func_0054BD48(vars->owner->inventory, 7) == 3) {
                                 event.flags |= 0x800000;
@@ -597,16 +601,16 @@ void func_L01_003E8E40(Moby *moby) {
                             if (func_0054BD48(vars->owner->inventory, 7) == 5) {
                                 event.flags |= 0x400;
                             }
-                            power = func_0054BCF0(vars->owner->inventory, 7, 4);
+                            power = alpha_mod_installed_count(vars->owner->inventory, 7, 4);
                             if (power > 0) {
                                 event.flags |= 0x20;
                                 event.level += power;
-                                event.direction = vu0_scale_xyz(event.direction, vu0_float_x(power * D_L01_00220A40 + 1.0f));
+                                event.direction = vu0_scale_xyz(event.direction, vu0_float_x(power * damage_bonus_per_mod + 1.0f));
                             }
                             if (vars->kind) {
                                 event.flags |= 0x2000000;
                             }
-                            func_00474D60(D_L01_00247900[i], &event);
+                            moby_damage_queue(sphere_hit_mobys[i], &event);
                         }
                     }
                 }

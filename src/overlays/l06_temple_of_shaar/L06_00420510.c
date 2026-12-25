@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf7 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 p0[0x10];
@@ -11,7 +12,7 @@ typedef struct {
     vu0_q basis[3];
 } Moby;
 
-extern f32 func_004725D8(f32, f32);
+extern f32 rand_range(f32, f32);
 extern Moby *func_L06_003D0A50(Moby *, vu0_q, vu0_q, s32, s32, f32, f32, vu0_q);
 
 /* Joins two halves of a vector. */
@@ -24,17 +25,17 @@ static __inline__ vu0_q place(vu0_q v, Moby *moby) {
     f32 at, side, up, r;
 
     at = vu0_lane_x(moby->pos);
-    r = func_004725D8(-0.1f, 0.1f);
+    r = rand_range(-0.1f, 0.1f);
     at += moby->scale * 0.0f;
     at += r * moby->scale;
     v = vu0_set_x(v, vu0_float_x(at));
     side = vu0_lane_y(moby->pos);
-    r = func_004725D8(-6.0f, 6.0f);
+    r = rand_range(-6.0f, 6.0f);
     side += moby->scale * 7.0f;
     side += r * moby->scale;
     v = vu0_set_y(v, vu0_float_x(side));
     up = vu0_lane_z(moby->pos);
-    r = func_004725D8(-0.8f, 0.8f);
+    r = rand_range(-0.8f, 0.8f);
     up += moby->scale * 22.0f;
     up += r * moby->scale;
     v = vu0_set_z(v, vu0_float_x(up));
@@ -53,7 +54,7 @@ void func_L06_00420510(Moby *moby) {
         for (spoke = 0; spoke < 2; spoke++) {
             basis = moby->basis;
             if (ring != 0 || !(spoke & 1)) {
-                shell = (f32)ring + func_004725D8(0.0f, 1.0f);
+                shell = (f32)ring + rand_range(0.0f, 1.0f);
                 angle = ((f32)spoke + shell / 3.0f) * 0.25f * 6.2831855f;
                 {
                     f32 pair[2];
@@ -66,12 +67,12 @@ void func_L06_00420510(Moby *moby) {
                 }
                 velocity = vu0_set_y(velocity, vu0_float_x(vec_y(velocity) * 0.25f));
                 velocity = vu0_set_z(velocity, vu0_float_x(((f32)ring - 0.5f) * 0.25f));
-                velocity = vu0_resize_at(&velocity, func_004725D8(1.0f, 3.0f) * 0.016666668f);
+                velocity = vu0_resize_at(&velocity, rand_range(1.0f, 3.0f) * 0.016666668f);
                 velocity = vu0_turn(velocity, moby->basis);
                 pos = place(pos, moby);
-                size = func_004725D8(0.45f, 1.25f);
-                life = func_004725D8(0.45f, 1.55f);
-                dir = vu0_resize_at(&basis[1], func_004725D8(4.5f, 5.5f) * 0.016666668f);
+                size = rand_range(0.45f, 1.25f);
+                life = rand_range(0.45f, 1.55f);
+                dir = vu0_resize_at(&basis[1], rand_range(4.5f, 5.5f) * 0.016666668f);
                 func_L06_003D0A50(moby, pos, velocity, 0x64, 0x65, size, life, dir);
             }
         }

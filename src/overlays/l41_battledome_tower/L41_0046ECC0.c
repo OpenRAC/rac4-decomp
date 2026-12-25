@@ -3,11 +3,12 @@
 
 extern void *D_00386F20;
 
-/* For selector eight, store 208 and return the PAL data address. */
-int func_L41_0046ECC0(int a1, int a2, u32 *a3)
+/* Returns the address of a 208-byte block and stores its size only for selector 6; otherwise
+   returns 0. */
+int func_L41_0046ECC0(int a1, int selector, u32 *out_size)
 {
-    if (a2 != 6)
+    if (selector != 6)
         return 0;
-    *a3 = 208;
+    *out_size = 208;
     return (unsigned int)&D_00386F20;
 }

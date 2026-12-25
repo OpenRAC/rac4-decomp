@@ -1,6 +1,10 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf10 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef struct {
     vu0_q v[4];
@@ -17,14 +21,14 @@ typedef struct {
     u8 pad1E0[0x290];
 } View;
 
-extern s32 D_0021DD9C;
-extern u8 D_00222B10[4];
-extern View D_00230280[];
-extern vu0_q D_003B7B70[4];
-extern s32 func_00472560(s32);
-extern f32 func_004725D8(f32, f32);
-extern void func_0044DB58(void *, Quad *, s32, s32);
-extern void func_0044DE80(void *, s32, u64, s32);
+extern s32 current_view;
+extern u8 quad_corners[4];
+extern View cameras[];
+extern vu0_q refraction_quad_corners[4];
+extern s32 rand_below(s32);
+extern f32 rand_range(f32, f32);
+extern void gfx_draw_textured_quad(void *, Quad *, s32, s32);
+extern void gs_set_register_cached(void *, s32, u64, s32);
 extern void func_L01_00549EE0(vu0_q, f32 *, f32 *);
 extern void func_L01_0055B1C0(Quad *, s32, s32, s32);
 
@@ -95,7 +99,7 @@ static __inline__ f32 clamp(f32 x) {
 
 /* Draws an upright quad that faces the view and shows what is behind it on the screen, which bends the picture: size,
  * a shift to the side, roll, and how much its texture shakes. With shrink the texture is taken from the inner 0.8. */
-void func_L01_00405D60(vu0_q *point, s32 texture, s32 shrink, s32 unused, f32 size, f32 shift, f32 roll, f32 unused2, f32 jitter) {
+void distortion_quad_draw(vu0_q *point, s32 texture, s32 shrink, s32 unused, f32 size, f32 shift, f32 roll, f32 unused2, f32 jitter) {
     Quad quad;
     vu0_q basis[4];
     vu0_q along, side, up, center;
@@ -122,8 +126,8 @@ void func_L01_00405D60(vu0_q *point, s32 texture, s32 shrink, s32 unused, f32 si
         vu0_q above, eye, from, upward;
 
         from = *point;
-        above = D_00230280[D_0021DD9C].up;
-        eye = D_00230280[D_0021DD9C].pos;
+        above = cameras[current_view].up;
+        eye = cameras[current_view].pos;
         upward = unit(above);
         center = *point;
         along = unit(minus(eye, &from));
@@ -144,11 +148,11 @@ void func_L01_00405D60(vu0_q *point, s32 texture, s32 shrink, s32 unused, f32 si
     }
     basis[3] = vu0_add_xyz(basis[3], vu0_scale_xyz(basis[0], vu0_float_x(shift)));
     for (i = 0; i < 4; i++) {
-        quad.v[i] = vu0_scale_xyz(D_003B7B70[i], vu0_float_x(size));
+        quad.v[i] = vu0_scale_xyz(refraction_quad_corners[i], vu0_float_x(size));
         quad.v[i] = turn(quad.v[i], basis, &acc);
     }
-    func_0044DE80(D_00222B10, 0x47, 0x31001, 0);
-    func_0044DB58(D_00222B10, &quad, 0, 0);
+    gs_set_register_cached(quad_corners, 0x47, 0x31001, 0);
+    gfx_draw_textured_quad(quad_corners, &quad, 0, 0);
     if (shrink) {
         vu0_q total = quad.v[0];
         vu0_q middle;
@@ -163,11 +167,11 @@ void func_L01_00405D60(vu0_q *point, s32 texture, s32 shrink, s32 unused, f32 si
             place = vu0_scale_xyz(place, vu0_const_x(0x3F4CCCCD));
             place = vu0_add_xyz(middle, place);
             func_L01_00549EE0(place, &quad.uv[k][0], &quad.uv[k][1]);
-            if (func_00472560(1) == 0) {
+            if (rand_below(1) == 0) {
                 f32 low = -jitter;
 
-                quad.uv[k][0] += func_004725D8(low, jitter);
-                quad.uv[k][1] += func_004725D8(low, jitter);
+                quad.uv[k][0] += rand_range(low, jitter);
+                quad.uv[k][1] += rand_range(low, jitter);
             }
             quad.uv[k][0] = clamp(quad.uv[k][0]);
             quad.uv[k][1] = clamp(quad.uv[k][1]);
@@ -175,11 +179,11 @@ void func_L01_00405D60(vu0_q *point, s32 texture, s32 shrink, s32 unused, f32 si
     } else {
         for (l = 0; l < 4; l++) {
             func_L01_00549EE0(quad.v[l], &quad.uv[l][0], &quad.uv[l][1]);
-            if (func_00472560(1) == 0) {
+            if (rand_below(1) == 0) {
                 f32 low = -jitter;
 
-                quad.uv[l][0] += func_004725D8(low, jitter);
-                quad.uv[l][1] += func_004725D8(low, jitter);
+                quad.uv[l][0] += rand_range(low, jitter);
+                quad.uv[l][1] += rand_range(low, jitter);
             }
             quad.uv[l][0] = clamp(quad.uv[l][0]);
             quad.uv[l][1] = clamp(quad.uv[l][1]);
@@ -187,7 +191,7 @@ void func_L01_00405D60(vu0_q *point, s32 texture, s32 shrink, s32 unused, f32 si
     }
     func_L01_0055B1C0(&quad, -1, 1, 0x80);
     quad.tag = 0x8000000054UL;
-    func_0044DE80(D_00222B10, 0x47, 0x33001, 0);
-    func_0044DB58(D_00222B10, &quad, 0, 0);
-    func_0044DE80(D_00222B10, 0x47, 0x5360B, 0);
+    gs_set_register_cached(quad_corners, 0x47, 0x33001, 0);
+    gfx_draw_textured_quad(quad_corners, &quad, 0, 0);
+    gs_set_register_cached(quad_corners, 0x47, 0x5360B, 0);
 }

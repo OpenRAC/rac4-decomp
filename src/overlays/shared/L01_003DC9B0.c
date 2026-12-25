@@ -1,6 +1,8 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad0[0x24];
@@ -30,14 +32,14 @@ typedef struct {
     vu0_q fF0;
 } Moby;
 
-extern void func_0046BDD0(void *);
-extern s32 func_004756A8(s32, s32, f32);
-extern f32 func_004756D0(f32, f32, f32);
-extern void func_00476D60(void *, void *);
+extern void moby_delete(void *);
+extern s32 lerp_int(s32, s32, f32);
+extern f32 lerp_float(f32, f32, f32);
+extern void matrix_get_euler_angles(void *, void *);
 extern vu0_q func_0047ACC0(vu0_q, s32);
-extern void func_0047AF68(void *, vu0_q, void *);
+extern void matrix_turn_half_away(void *, vu0_q, void *);
 
-extern s32 D_0021DDB8;
+extern s32 game_frame_count;
 extern s32 D_0021E878;
 
 /* Grow a puff over about a second: its size and height follow its age, it fades in at the start and out at the end, and then it is deleted. */
@@ -45,7 +47,7 @@ void func_L01_003DC9B0(Moby *moby)
 {
     f32 basis[12];
     Vars *vars = moby->fAC;
-    f32 time = D_0021DDB8 - vars->fC;
+    f32 time = game_frame_count - vars->fC;
     f32 length = ((s32)moby >> 8) % 20 + 60;
     f32 age = time / length;
     f32 fade;
@@ -59,33 +61,33 @@ void func_L01_003DC9B0(Moby *moby)
         z = vars->f8 + (age * 7.0f - drop * age) - age * 4.0f;
         moby->f10 = vu0_set_z(moby->f10, vu0_float_x(z));
     } else if (age < 0.33333299f) {
-        moby->f70 = moby->f24->f24 * func_004756D0(vars->f0, vars->f4, age * 3.0f);
+        moby->f70 = moby->f24->f24 * lerp_float(vars->f0, vars->f4, age * 3.0f);
     } else {
         f32 rest = (age - 0.33333299f) * 1.5f;
         f32 z;
 
-        moby->f70 = moby->f24->f24 * func_004756D0(vars->f4, vars->f4 + vars->f4, rest);
-        z = vars->f8 + func_004756D0(0.0f, moby->f70 / moby->f24->f24 * -0.75f, rest);
+        moby->f70 = moby->f24->f24 * lerp_float(vars->f4, vars->f4 + vars->f4, rest);
+        z = vars->f8 + lerp_float(0.0f, moby->f70 / moby->f24->f24 * -0.75f, rest);
         moby->f10 = vu0_set_z(moby->f10, vu0_float_x(z));
     }
     if (age < 0.1f) {
         fade = 10.0f;
         fade *= age;
         fade = fade < 0.0f ? 0.0f : fade;
-        moby->f23 = func_004756A8(0, 0x80, fade);
+        moby->f23 = lerp_int(0, 0x80, fade);
     } else if (age > 0.9f) {
         fade = 1.0f;
         fade -= age;
         fade *= 10.0f;
         fade = fade < 0.0f ? 0.0f : fade;
-        moby->f23 = func_004756A8(0, 0x80, fade);
+        moby->f23 = lerp_int(0, 0x80, fade);
     } else {
         moby->f23 = 0x80;
     }
     if (D_0021E878) {
-        func_0047AF68(moby->fC0, func_0047ACC0(moby->f10, 0), basis);
-        func_00476D60(moby->fC0, &moby->fF0);
+        matrix_turn_half_away(moby->fC0, func_0047ACC0(moby->f10, 0), basis);
+        matrix_get_euler_angles(moby->fC0, &moby->fF0);
     }
     if (age >= 1.0f)
-        func_0046BDD0(moby);
+        moby_delete(moby);
 }

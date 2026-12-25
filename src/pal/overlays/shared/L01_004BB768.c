@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf3 @divpad -G16 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct {
     vu0_q velocity;
@@ -43,9 +45,9 @@ typedef struct {
     u8 *f1A4;
 } Sprites;
 
-extern Hit D_00239840;
+extern Hit trace_result;
 extern vu0_q D_00239860[];
-extern vu0_q D_00239880[];
+extern vu0_q coll_normal[];
 extern Sprites D_00298A58;
 extern s32 D_00223220[2];
 extern s32 D_L01_00222B98;
@@ -55,7 +57,7 @@ s32 D_L01_00221F90[3] = { 14, 40, 8 };
 extern void func_L01_00596FA8(void *, Moby *, s32, f32);
 extern void func_004EF038(s32);
 extern void func_004EF188(void);
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, void *, void *);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, void *);
 extern void func_00474368(Moby *, s32, s32);
 extern f32 func_00472EB8(f32, f32);
 extern f32 func_00472F70(void);
@@ -101,10 +103,10 @@ static __inline__ s32 trace(vu0_q *from, vu0_q *to, s32 mode, Moby *ignore, void
     s32 hit;
 
     func_004EF038(team);
-    hit = func_004416B0(from, to, mode, ignore, record);
+    hit = coll_test_line(from, to, mode, ignore, record);
     if (hit != 0) {
-        if (is_pod(D_00239840.f18) && in_state(D_00239840.f18, 3)) {
-            func_00474368(D_00239840.f18, 4, -1);
+        if (is_pod(trace_result.f18) && in_state(trace_result.f18, 3)) {
+            func_00474368(trace_result.f18, 4, -1);
         }
     }
     func_004EF188();
@@ -126,7 +128,7 @@ void func_L01_004BB768(Moby *moby) {
     if (trace(&previous, &moby->position, 0, moby->owner, &record, -1)) {
         vu0_q drift, start;
 
-        vu0_resize_at(D_00239880, 0.10000001f);
+        vu0_resize_at(coll_normal, 0.10000001f);
         reach = vu0_const_x(0x41200000);
         for (n = 0; n < 48; n++) {
             f32 turn, x;

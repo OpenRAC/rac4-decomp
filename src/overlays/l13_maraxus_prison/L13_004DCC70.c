@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0xC];
@@ -29,8 +30,8 @@ typedef struct {
 } Cuboid;
 
 extern struct { Cuboid *f0; } D_002229A0;
-extern void func_00473A88(Moby *, s32, s32);
-extern void func_004706F0(Moby *);
+extern void moby_set_state(Moby *, s32, s32);
+extern void moby_update_bounds(Moby *);
 
 /* Sets a lift up: puts it at its lower cuboid and keeps the height up to the other one. */
 s32 func_L13_004DCC70(Moby *moby) {
@@ -38,14 +39,14 @@ s32 func_L13_004DCC70(Moby *moby) {
     Cuboid *low;
     f32 height;
 
-    func_00473A88(moby, 1, -1);
+    moby_set_state(moby, 1, -1);
     moby->f6E = -1;
     if (vars->fC != 0 && vars->f10 != 0) {
         low = D_002229A0.f0 + vars->fC;
         moby->f10 = low->f30.q;
         height = vu0_lane_z(low->f30.q);
         vars->f24 = (vars->f10 + D_002229A0.f0)->f30.f[2] - height;
-        func_004706F0(moby);
+        moby_update_bounds(moby);
         moby->f31 = 0;
         moby->f34 |= 0x105;
     }

@@ -1,5 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf14 */
 #include "common.h"
+#include "names/level_41.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad0[0x14];
@@ -103,10 +105,10 @@ typedef struct {
 
 extern Table D_0036D600;
 extern s32 D_002234B8;
-extern u8 *D_00222794;
-extern u8 *D_002227B0;
-extern Net D_00172160;
-extern s32 D_0021DE10;
+extern u8 *moby_array_start;
+extern u8 *moby_array_end;
+extern Net online_session_state;
+extern s32 current_level;
 
 extern void func_L41_0061F7F0(void);
 extern void func_L41_00625590(void);
@@ -149,7 +151,7 @@ void func_L41_0061E808(s32 time_limit, Team *team, s32 scores, Spawns *spawns) {
     }
     if (D_0036D600.f68 <= 0) {
         D_0036D600.f68 = 0;
-        for (moby = D_00222794; moby != D_002227B0; moby += 0x100) {
+        for (moby = moby_array_start; moby != moby_array_end; moby += 0x100) {
             if (*(s16 *)(moby + 0xBC) == 0x2075)
                 D_0036D600.f68++;
         }
@@ -208,7 +210,7 @@ void func_L41_0061E808(s32 time_limit, Team *team, s32 scores, Spawns *spawns) {
             D_0036D600.f56C[i] = 0;
         }
     }
-    D_00172160.f190 = 0;
+    online_session_state.f190 = 0;
     D_0036D600.f658 = team;
     D_0036D600.f65C = scores;
     D_0036D600.f74 = 0;
@@ -241,7 +243,7 @@ void func_L41_0061E808(s32 time_limit, Team *team, s32 scores, Spawns *spawns) {
             if (D_0036D600.f660->f0[i] != -1)
                 n++;
         }
-        if ((u32)(D_0021DE10 - 0x29) <= 0xE)
+        if ((u32)(current_level - 0x29) <= 0xE)
             min_candidates = 4;
         third = (s32)((f32)n * 0.33f);
         if (third >= min_candidates)

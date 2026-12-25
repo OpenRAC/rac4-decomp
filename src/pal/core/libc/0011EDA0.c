@@ -1,0 +1,14 @@
+/* cflags: -fno-opt-stack */
+#include "common.h"
+#include "names/pal/core.h"
+#include "names/pal/resident_data.h"
+
+extern s32 libc_impure_ptr[];
+extern char *libc_findenv_r(s32 context, char *name, s32 *offset);
+
+char *func_0011EDA0__pal(char *name)
+{
+    s32 offset;
+
+    return libc_findenv_r(libc_impure_ptr[0], name, &offset);
+}

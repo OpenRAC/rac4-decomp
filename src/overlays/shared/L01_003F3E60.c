@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     vu0_q q;
@@ -38,8 +39,8 @@ typedef struct Moby {
     Vars *vars;
 } Moby;
 
-extern f32 func_00472630(f32, f32);
-extern vu0_q func_004756E0(vu0_q, vu0_q, f32);
+extern f32 rand_range_signed(f32, f32);
+extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
 extern Moby *func_L01_003F1AB0(Moby *, Player *, const vu0_q *, const vu0_q *, f32, s32, s32, s32, s32, s32);
 
 /* The cross product of two vectors. */
@@ -74,9 +75,9 @@ void func_L01_003F3E60(Moby *moby) {
         up.q = vu0_join(xy, vu0_pair_const_q(0x3F800000, 0));
         if (vars->player != 0) {
             way.q = cross(up.q, vars->direction);
-            way.q = func_004756E0(way.q, vu0_neg_xyz(vars->direction), 0.25f);
+            way.q = vector_lerp(way.q, vu0_neg_xyz(vars->direction), 0.25f);
             vu0_normalize(&way.q);
-            rise = func_00472630(0.0f, 0.1f);
+            rise = rand_range_signed(0.0f, 0.1f);
             way.q = vu0_add_z(way.q, vu0_float_x(rise));
             vu0_normalize(&way.q);
             way.q = vu0_scale_xyz(way.q, vu0_load_x(vars->speed));
@@ -84,9 +85,9 @@ void func_L01_003F3E60(Moby *moby) {
                                       0, 0, 0, vars->level + 1), vars);
 
             way.q = vu0_neg_xyz(cross(up.q, vars->direction));
-            way.q = func_004756E0(way.q, vu0_neg_xyz(vars->direction), 0.25f);
+            way.q = vector_lerp(way.q, vu0_neg_xyz(vars->direction), 0.25f);
             vu0_normalize(&way.q);
-            rise = func_00472630(0.0f, 0.1f);
+            rise = rand_range_signed(0.0f, 0.1f);
             way.q = vu0_add_z(way.q, vu0_float_x(rise));
             vu0_normalize(&way.q);
             way.q = vu0_scale_xyz(way.q, vu0_load_x(vars->speed));

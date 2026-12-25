@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf7 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0x23];
@@ -46,11 +47,11 @@ typedef struct {
 } Smoke;
 
 extern u8 *D_00298958[];
-extern void func_0046C880(Moby *, s32, vu0_q *);
-extern void func_0046C978(Moby *, s32, vu0_q *);
-extern s32 func_00472590(s32, s32);
-extern f32 func_004725D8(f32, f32);
-extern f32 func_00472630(f32, f32);
+extern void moby_joint_world_matrix(Moby *, s32, vu0_q *);
+extern void moby_joint_world_position(Moby *, s32, vu0_q *);
+extern s32 rand_int(s32, s32);
+extern f32 rand_range(f32, f32);
+extern f32 rand_range_signed(f32, f32);
 extern Smoke *func_00492368(vu0_q *, f32, f32, f32, f32, s32, vu0_q *, u32, s32);
 
 typedef struct { u8 value; } Byte;
@@ -66,18 +67,18 @@ void func_L01_0048C2C0(Owner *owner, f32 scale) {
     s32 i;
 
     if (vars->f170->f31 && vars->f170->alpha) {
-        func_0046C880(vars->f170, 12, bone);
+        moby_joint_world_matrix(vars->f170, 12, bone);
         for (i = 0; i < 10; i++) {
             Smoke *smoke;
 
-            func_0046C978(vars->f170, 12, &position);
-            offset = vu0_set_z(offset, vu0_float_x(func_00472630(scale * -0.4f, scale * 0.4f)));
-            offset = vu0_set_x(offset, vu0_float_x(func_00472630(scale * -0.4f, scale * 0.4f)));
+            moby_joint_world_position(vars->f170, 12, &position);
+            offset = vu0_set_z(offset, vu0_float_x(rand_range_signed(scale * -0.4f, scale * 0.4f)));
+            offset = vu0_set_x(offset, vu0_float_x(rand_range_signed(scale * -0.4f, scale * 0.4f)));
             offset = vu0_set_y(offset, vu0_const_x(0));
             offset = vu0_turn(offset, vars->f170->rows);
             position = vu0_add_xyz(position, offset);
-            func_004725D8(scale * 0.5f * (1.0f / 60.0f), scale * (1.0f / 60.0f));
-            func_00472630(0.0f, 1.3962634f);
+            rand_range(scale * 0.5f * (1.0f / 60.0f), scale * (1.0f / 60.0f));
+            rand_range_signed(0.0f, 1.3962634f);
             { vu0_q xy = vu0_xy_const(0, 0x3DCCCCCD); vu0_q zw = vu0_z_const(0); drift = vu0_join(xy, zw); }
             turned[0] = vu0_turn4(drift, bone); drift = turned[0];
             smoke = func_00492368(&position, 0.0f, 1.0f, 1.01f, scale * 210000.0f, -1, &drift, 0x307F7F7F, 0);
@@ -88,8 +89,8 @@ void func_L01_0048C2C0(Owner *owner, f32 scale) {
                 u32 level;
 
                 smoke->render = 0x48; smoke->color = 0x40404040; smoke->kind = 0x34;
-                smoke->life = func_00472590(5, 10);
-                weight = func_00472590(1, 5);
+                smoke->life = rand_int(5, 10);
+                weight = rand_int(1, 5);
                 smoke->drift = vu0_set_w(smoke->drift, vu0_w_float(weight));
                 puff->age = 3;
                 alpha.value = vars->f170->alpha;

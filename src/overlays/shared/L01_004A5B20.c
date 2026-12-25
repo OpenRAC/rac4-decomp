@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
 
 typedef struct Moby {
     u8 pad0[0x10];
@@ -36,11 +38,11 @@ typedef struct {
     s32 f8;
 } Info;
 
-extern Hit D_00242340;
+extern Hit trace_result;
 
-extern f32 func_004539F0(f32, f32);
-extern f32 func_00453B58(f32, f32);
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, void *, s32);
+extern f32 math_atan2(f32, f32);
+extern f32 angle_sub(f32, f32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern Info *func_0048F440(Moby *);
 
 /* Where the object goes to stand behind its target: beside it, on the ground there.
@@ -74,9 +76,9 @@ void func_L01_004A5B20(Moby *moby, Moby **target, vu0_q *out) {
         *out = vu0_add_xyz((*target)->f10, step);
         other = *target;
         if (other->fBC == 0x2073) {
-            f32 angle = func_004539F0(vec_x(*out) - vec_x(other->f10), vec_y(*out) - vec_y(other->f10));
+            f32 angle = math_atan2(vec_x(*out) - vec_x(other->f10), vec_y(*out) - vec_y(other->f10));
 
-            if (func_00453B58(other->fF8, angle) > 0.0f) {
+            if (angle_sub(other->fF8, angle) > 0.0f) {
                 step = vu0_scale_xyz(vu0_neg_xyz((*target)->fD0), vu0_lit_x(2.2f));
             } else {
                 step = vu0_scale_xyz((*target)->fD0, vu0_lit_x(2.2f));
@@ -87,19 +89,19 @@ void func_L01_004A5B20(Moby *moby, Moby **target, vu0_q *out) {
         high = *out;
         low = vu0_sub_z(low, vu0_lit_x(3.0f));
         high = vu0_add_z(high, vu0_const_x(0x40400000));
-        if (!func_00441088(from, to, 0, moby, 0)) {
+        if (!coll_test_line(from, to, 0, moby, 0)) {
             return;
         }
-        *out = vu0_set_z(*out, vu0_float_x(vu0_lane_z(*(const vu0_q *)&D_00242340.f20)));
-        *out = vu0_set_w(*out, vu0_w_float(-vu0_lane_z(*(const vu0_q *)&D_00242340.f20)));
-        if (D_00242340.f18 == NULL || tries >= 4) {
+        *out = vu0_set_z(*out, vu0_float_x(vu0_lane_z(*(const vu0_q *)&trace_result.f20)));
+        *out = vu0_set_w(*out, vu0_w_float(-vu0_lane_z(*(const vu0_q *)&trace_result.f20)));
+        if (trace_result.f18 == NULL || tries >= 4) {
             return;
         }
-        info = func_0048F440(D_00242340.f18);
-        if (info == NULL || info->f8 != 1 || D_00242340.f18->f67) {
+        info = func_0048F440(trace_result.f18);
+        if (info == NULL || info->f8 != 1 || trace_result.f18->f67) {
             return;
         }
         tries++;
-        *target = D_00242340.f18;
+        *target = trace_result.f18;
     }
 }

@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf5 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/level_01.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 pad0[0x20];
@@ -31,8 +33,8 @@ typedef struct {
     vu0_q position;
 } Player;
 
-extern s32 *D_0021DE2C;
-extern s32 D_00222B9C[2];
+extern s32 *hero_count_ptr;
+extern s32 draw_callbacks[2];
 f32 D_L01_00221274 = 4.0f;
 
 extern void func_L01_006B9310(Moby *, s32, s32);
@@ -117,7 +119,7 @@ void func_L01_00428410(Moby *moby)
         if (moby->visible != 0) {
             func_L01_00428998(moby);
         }
-        for (i = 0; i < *D_0021DE2C; i++) {
+        for (i = 0; i < *hero_count_ptr; i++) {
             Player *player = func_00511CC0(i);
 
             if (player != 0 && (u8)in_reach(player, moby)) {
@@ -145,7 +147,7 @@ void func_L01_00428410(Moby *moby)
         }
         break;
     case 3:
-        func_00449A28(D_00222B9C, func_L01_00428BD0, moby);
+        func_00449A28(draw_callbacks, func_L01_00428BD0, moby);
         moby->flags |= 0x41;
         break;
     }

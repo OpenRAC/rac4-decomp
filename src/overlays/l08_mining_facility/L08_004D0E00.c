@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf11 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_08.h"
 
 typedef struct {
     vu0_q last;
@@ -30,9 +32,9 @@ typedef struct {
     u8 pad20[0xE0];
 } Path;
 
-extern Path *D_00222694;
+extern Path *moby_list;
 
-extern void func_0046C978(Moby *, s32, vu0_q *);
+extern void moby_joint_world_position(Moby *, s32, vu0_q *);
 
 /* A node as it stands behind the start of vars: the rows of the chains are 0x1E0 apart, the nodes in a row 0x20. */
 typedef struct {
@@ -59,9 +61,9 @@ void func_L08_004D0E00(Moby *moby) {
     for (i = 0; i < 3; i++) {
         for (j = 0; j < vars->chains[i].count; j++) {
             if (j == 0) {
-                func_0046C978(moby, i + 2, vars->chains[i].nodes[0].point);
+                moby_joint_world_position(moby, i + 2, vars->chains[i].nodes[0].point);
             } else if (j == 1) {
-                *vars->chains[i].nodes[1].point = D_00222694[vars->path].pos;
+                *vars->chains[i].nodes[1].point = moby_list[vars->path].pos;
                 *vars->chains[i].nodes[1].point = vu0_sub_z(*vars->chains[i].nodes[1].point, vu0_lit_x(1.7f));
                 *vars->chains[i].nodes[1].point = vu0_add_z(*vars->chains[i].nodes[1].point, vu0_lit_x(2.8f));
             }

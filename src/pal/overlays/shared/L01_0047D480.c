@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf8 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 /* What the object keeps for itself: the timer goes from 0 to 12. */
 typedef struct {
@@ -33,10 +34,10 @@ extern struct {
 
 extern vu0_q D_003CFFF0[4]; /* The corners of a unit square. */
 extern u8 D_004B1210[]; /* The table of texture coordinates, 0x20 bytes an entry. */
-extern void func_0044D960(void *, s32, s32, s32); /* Sets the blend mode of a quad. */
+extern void gs_set_blend_mode(void *, s32, s32, s32); /* Sets the blend mode of a quad. */
 extern void func_0044DBE0(void *, s32); /* Sets the texture of a quad. */
 extern void func_0044E158(void *, s32); /* Draws a quad. */
-extern void func_00453F30(void *, const void *, u32); /* Copies bytes. */
+extern void copy_aligned(void *, const void *, u32); /* Copies bytes. */
 extern s32 func_00454480(s32, s32, f32); /* A colour between two others. */
 
 /* Two pairs of words as a quadword. */
@@ -130,8 +131,8 @@ void func_L01_0047D480(Moby *moby) {
     vu0_q place = along(&moby->position, D_L01_00221AE0, vu0_const_x(0x3E99999A));
 
     func_0044DBE0(&D_L00_00222350, 0x27);
-    func_00453F30(D_L00_00222354.texcoords, entry(D_004B1210, 3), 0x20);
-    func_0044D960(&D_L00_00222350, 1, 1, 1);
+    copy_aligned(D_L00_00222354.texcoords, entry(D_004B1210, 3), 0x20);
+    gs_set_blend_mode(&D_L00_00222350, 1, 1, 1);
     draw_sheet(&place, D_L01_00221AC0, 0.0f, func_00454480(0xFF0000FF, 0xFF, fade));
     draw_sheet(&place, D_L01_00221AC0, 0.0f, func_00454480(0xFF0000FF, 0xFF, fade));
 }

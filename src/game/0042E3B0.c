@@ -1,6 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf5 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/core.h"
+#include "names/game.h"
+#include "names/game_data.h"
 
 typedef struct Moby Moby;
 
@@ -128,7 +131,7 @@ typedef struct {
     vu0_q fA0;
 } Hero;
 
-extern s32 D_0021EDD4[1];
+extern s32 is_online_game[1];
 s32 D_002210CC = 0;
 s32 D_002210D0 = 0;
 s32 D_002210D4 = 0;
@@ -137,16 +140,16 @@ extern s32 D_00228120[];
 extern s32 D_002283E0[];
 extern s32 D_002286A0[];
 extern s32 D_00228960[];
-extern void *func_0011A518(void *, s32, u32);
+extern void *libc_memset(void *, s32, u32);
 extern s32 func_001633D0(void);
 extern void func_0042EDD8(Moby *, s32);
 extern void func_0042F0C0(Moby *, s32);
 extern void func_0042F520(Moby *);
-extern f32 func_004539F0(f32, f32);
-extern Moby *func_0046B930(s32, s32);
-extern void func_004706F0(Moby *);
-extern s32 func_00472560(s32);
-extern void func_00473A88(Moby *, s32, s32);
+extern f32 math_atan2(f32, f32);
+extern Moby *moby_spawn(s32, s32);
+extern void moby_update_bounds(Moby *);
+extern s32 rand_below(s32);
+extern void moby_set_state(Moby *, s32, s32);
 extern Motion *func_004765F0(Moby *);
 extern Target *func_00476690(Moby *);
 extern s16 func_0047BC10(void *);
@@ -164,7 +167,7 @@ extern s32 func_00510CA8(Moby *);
 
 /* The angle from one point to another over the ground. */
 static __inline__ f32 yaw_to(vu0_q from, vu0_q to) {
-    return func_004539F0(vec_x(to) - vec_x(from), vec_y(to) - vec_y(from));
+    return math_atan2(vec_x(to) - vec_x(from), vec_y(to) - vec_y(from));
 }
 
 /* Turns a vehicle's wreck into one that can be ridden: a kind (at random for a kind above 3), its place and sizes, what
@@ -195,7 +198,7 @@ Moby *func_0042E3B0(Moby *from, s32 time, u32 kind) {
         oclass = 0x10E;
         break;
     }
-    moby = func_0046B930(oclass, 0x2E0);
+    moby = moby_spawn(oclass, 0x2E0);
     if (moby != 0) {
         moby->f30 = 0xFF;
         moby->f32_ = 0x40;
@@ -203,7 +206,7 @@ Moby *func_0042E3B0(Moby *from, s32 time, u32 kind) {
         vars = moby->fAC;
         moby->f10 = from->f10;
         moby->fB4 = from->fB4;
-        if (func_00472560(2)) {
+        if (rand_below(2)) {
             moby->fF0.q = from->fF0.q;
         } else {
             moby->fF0.f[2] = yaw_to(func_00510C00()->fA0, moby->f10);
@@ -260,16 +263,16 @@ Moby *func_0042E3B0(Moby *from, s32 time, u32 kind) {
             vu0_q way = vu0_resize_copy(vu0_sub_xyz(moby->f10, target->f18->f10), 15.0f);
 
             vars->f2D0 = vu0_add_xyz(moby->f10, way);
-            func_00473A88(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         } else {
             if (moby->fBC == 0x1BC3) {
                 func_0042F520(moby);
             }
-            func_00473A88(moby, 0, -1);
+            moby_set_state(moby, 0, -1);
         }
         if (oclass == 0x2692) {
             if (D_002210CC == 0) {
-                func_0011A518(D_00228120, 0, 4);
+                libc_memset(D_00228120, 0, 4);
                 D_002210CC = 1;
             }
             func_004844E0(moby, D_00228120, 0);
@@ -286,11 +289,11 @@ Moby *func_0042E3B0(Moby *from, s32 time, u32 kind) {
             if (moby->f24->f5C->f18->f4 != 0) {
                 moby->f24->f5C->f18->f4[3] = 0.02877f;
             }
-            func_00473A88(moby, 6, -1);
+            moby_set_state(moby, 6, -1);
         }
         if (oclass == 0xE7D) {
             if (D_002210D0 == 0) {
-                func_0011A518(D_002283E0, 0, 4);
+                libc_memset(D_002283E0, 0, 4);
                 D_002210D0 = 1;
             }
             func_004844E0(moby, D_002283E0, 0);
@@ -303,23 +306,23 @@ Moby *func_0042E3B0(Moby *from, s32 time, u32 kind) {
                 moby->f24->f50->f18->f4[3] = 0.02877f;
             }
             func_0042EDD8(moby, 0);
-            func_00473A88(moby, 11, -1);
+            moby_set_state(moby, 11, -1);
         }
         if (oclass == 0x10E) {
             if (D_002210D4 == 0) {
-                func_0011A518(D_002286A0, 0, 4);
+                libc_memset(D_002286A0, 0, 4);
                 D_002210D4 = 1;
             }
             func_004844E0(moby, D_002286A0, 0);
             moby->f70 = moby->f24->f24;
-            if (D_0021EDD4[0] != 1) {
+            if (is_online_game[0] != 1) {
                 func_0042F0C0(moby, 0);
             }
-            func_00473A88(moby, 3, -1);
+            moby_set_state(moby, 3, -1);
         }
         if (oclass == 0x1BC3) {
             if (D_002210D8 == 0) {
-                func_0011A518(D_00228960, 0, 4);
+                libc_memset(D_00228960, 0, 4);
                 D_002210D8 = 1;
             }
             func_004844E0(moby, D_00228960, 0);
@@ -329,10 +332,10 @@ Moby *func_0042E3B0(Moby *from, s32 time, u32 kind) {
                 moby->f70 = moby->f24->f24 * 1.25f;
                 moby->f74 |= 3;
             }
-            if (D_0021EDD4[0] != 1) {
+            if (is_online_game[0] != 1) {
                 func_0042F0C0(moby, 0);
             }
-            func_00473A88(moby, 3, -1);
+            moby_set_state(moby, 3, -1);
         }
         if (!func_00510CA8(vars->f2A0)) {
             from->f34 |= 0x41;
@@ -348,7 +351,7 @@ Moby *func_0042E3B0(Moby *from, s32 time, u32 kind) {
             motion->f5C->f98 = 0;
             func_004E1A58(motion->f5C, 1);
         }
-        func_004706F0(moby);
+        moby_update_bounds(moby);
     }
     return moby;
 }

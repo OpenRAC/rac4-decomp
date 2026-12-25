@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -44,9 +46,9 @@ typedef struct {
 
 extern s32 func_004E28D8(Moby *, s16);
 extern s32 func_004E2F98(s32, s32, Moby *, s32);
-extern f32 func_004748C0(vu0_q, s32, s32, f32, f32);
+extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
 extern f32 func_00476080(f32 *, f32, f32);
-extern void func_00474BB0(Moby *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
+extern void moby_damage_sphere(Moby *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
 extern f32 func_00454208(f32, f32);
 extern f32 func_00472F10(f32, f32);
 extern f32 func_00472EB8(f32, f32);
@@ -54,10 +56,10 @@ extern f32 func_00454328(f32, f32);
 extern vu0_q func_004FF8C0(void *, f32, f32, f32);
 extern Particle *func_00492E68(vu0_q *, f32, f32, f32, f32, s32, vu0_q *, s32, s32);
 extern s32 func_00472E70(s32, s32);
-extern Sound *func_004546C8(s16);
-extern void func_004E2A48(s32);
+extern Sound *sound_from_handle(s16);
+extern void sound_stop_handle(s32);
 extern void func_0046C6B0(Moby *);
-extern vu0_q D_002302C0;
+extern vu0_q camera_position;
 extern s32 D_00223AD0;
 extern u8 *D_00298A58[];
 
@@ -82,14 +84,14 @@ void func_L01_004E64F0(Moby *moby) {
     sign = 1;
     radius = 0.75f;
     {
-        f32 ground = func_004748C0(moby->position, 0, 0, 0.5f, 32.0f);
+        f32 ground = collision_ground_height(moby->position, 0, 0, 0.5f, 32.0f);
         height = vu0_lane_z(moby->position);
         func_00476080(&height, ground, 5.0f * (1.2f / 60.0f));
     }
     moby->position = vu0_set_z(moby->position, vu0_load_x(height));
-    func_00474BB0(moby, moby->position, 1, 0, radius, (f32)vars->damage, 1.0f, 1, 0);
+    moby_damage_sphere(moby, moby->position, 1, 0, radius, (f32)vars->damage, 1.0f, 1, 0);
     here = moby->position;
-    camera = D_002302C0;
+    camera = camera_position;
     heading = func_00454208(vec_x(camera) - vec_x(here), vec_y(camera) - vec_y(here));
     for (i = 0; i < 1; i++) {
         sign = -sign;
@@ -122,9 +124,9 @@ void func_L01_004E64F0(Moby *moby) {
         }
     }
     if (moby->age >= 0x12D) {
-        Sound *sound = func_004546C8(vars->sound);
+        Sound *sound = sound_from_handle(vars->sound);
         if (sound && moby == sound->owner && sound->f10) {
-            func_004E2A48(vars->sound);
+            sound_stop_handle(vars->sound);
             vars->sound = -1;
         }
         func_0046C6B0(moby);

@@ -3,6 +3,7 @@
 
 s32 func_005E1090();
 
+/* Calls func_005E1090. */
 void func_L00_005E4298(void) {
     func_005E1090();
 }

@@ -1,5 +1,6 @@
 /* cflags: -fmove-all-movables */
 #include "common.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 unknown0[0x1A];
@@ -25,7 +26,7 @@ s32 D_0021EA80__pal = 0;
 extern Root *D_00248900[];
 extern u8 D_00249450[];
 extern u32 *D_00206C40[];
-extern s32 D_00171228[];
+extern s32 level_asset_load[];
 extern void func_004648E0(s32, void *, void *, s32, s32);
 
 void func_L00_005D83B0(u8 *arg0)
@@ -45,10 +46,10 @@ void func_L00_005D83B0(u8 *arg0)
         func_004648E0(key, record->offsetA == 0 ? 0 : arg0 + record->offsetA,
                       record->offsetB == 0 ? 0 : arg0 + record->offsetB, record->fC, 1);
         root = D_00248900[D_00249450[key]];
-        if (D_00206C40[D_00171228[1]] != 0 && D_00206C40[D_00171228[1]][index] != 0) {
+        if (D_00206C40[level_asset_load[1]] != 0 && D_00206C40[level_asset_load[1]][index] != 0) {
             for (j = 0; j < root->fD; j++) {
                 root->f28[j].f1C = 3;
-                root->f28[j].f1A = *(u16 *)(D_00206C40[D_00171228[1]][index] + j * 4);
+                root->f28[j].f1A = *(u16 *)(D_00206C40[level_asset_load[1]][index] + j * 4);
             }
         }
         record++;

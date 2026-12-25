@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     vu0_q half;
@@ -23,14 +24,14 @@ typedef struct {
 
 extern u8 *D_002989A4[];
 extern Particle *func_00490968(s32);
-extern s32 func_00472560(s32);
+extern s32 rand_below(s32);
 
 /* Spawns a flickering orange streak from one point to another. */
 Particle *func_L01_005C3278(vu0_q *position, vu0_q *end) {
     Particle *p = func_00490968(0x13);
 
     if (p != 0) {
-        s32 color = (func_00472560(6) * 6 + 0x40) | 0x78404000;
+        s32 color = (rand_below(6) * 6 + 0x40) | 0x78404000;
 
         p->kind = 0x22;
         p->render = 0x48;

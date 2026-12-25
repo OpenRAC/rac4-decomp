@@ -1,6 +1,7 @@
 #include "common.h"
+#include "names/resident_data.h"
 
-extern s32 *D_0021DDA4;
+extern s32 *hero_count_ptr;
 extern void func_0061E400(s32);
 extern void func_0061E4C8(s32, s32);
 
@@ -8,10 +9,10 @@ extern void func_0061E4C8(s32, s32);
 void func_L00_0061E110(void) {
     s32 i = 0;
     func_0061E400(0);
-    if (*D_0021DDA4 > 0) {
+    if (*hero_count_ptr > 0) {
         do {
             func_0061E4C8(i, 1);
             i++;
-        } while (i < *D_0021DDA4);
+        } while (i < *hero_count_ptr);
     }
 }

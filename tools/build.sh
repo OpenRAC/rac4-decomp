@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.."
 export WINEDEBUG=-all
 rm -rf build/obj && mkdir -p build/obj
 # OBJ_CACHE keeps every object in a folder named after all that tools/cc.sh compiles with apart
-# from the C files: tools/, include/, src/'s other files, .crow/, requirements.txt and
+# from the C files: tools/, include/ (a file's names/ headers go into its own key), src/'s other files, .crow/, requirements.txt and
 # OBJ_CACHE_SALT (what lies outside the repository, as the toolchain's commits). An object is
 # taken back when its file, path and that folder are unchanged; anything else is compiled again.
 # Each object is written whole (a temporary name renamed into place: builds at once share the
@@ -19,7 +19,8 @@ rm -rf build/obj && mkdir -p build/obj
 if [ -n "${OBJ_CACHE:-}" ]; then
     inputs=$({
         printf '%s\n' "${OBJ_CACHE_SALT:-}"
-        git ls-files -z -- tools include .crow requirements.txt | xargs -0 sha256sum
+        git ls-files -z -- tools include .crow requirements.txt \
+            | grep -zvE '^include/(names/|bytematch_names\.h$)' | xargs -0 sha256sum
         git ls-files -z -- src | grep -zv '\.c$' | xargs -0 -r sha256sum
     } | sha256sum | cut -c1-24)
     export OBJ_DIR=$OBJ_CACHE/$inputs
@@ -30,7 +31,10 @@ one() {
     f=$1
     o=build/obj/$(echo "${f#src/}" | tr '/' '_' | sed 's/\.c$/.o/')
     if [ -n "${OBJ_DIR:-}" ]; then
-        key=$({ printf '%s\n' "$f"; cat "$f"; } | sha256sum | cut -c1-40)
+        # with the headers of include/names/ that it includes: a new name recompiles only their users
+        names=$(sed -n 's|^#include "\(names/.*\.h\)"|include/\1|p' "$f")
+        # shellcheck disable=SC2086
+        key=$({ printf '%s\n' "$f"; cat "$f" $names; } | sha256sum | cut -c1-40)
         if cp "$OBJ_DIR/$key.o" "$o" 2> /dev/null; then
             touch "$OBJ_DIR/$key.o"
             echo "$f" >> build/obj/.from-cache

@@ -1,5 +1,9 @@
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
+#include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Player Player;
 
@@ -98,9 +102,9 @@ extern void func_00449A28(void *, void (*)(Moby *), Moby *);
 extern void func_L01_0051A100(Moby *);
 extern void func_L01_00519280(Moby *);
 extern void func_L01_00519BC8(Moby *);
-extern void func_00520F80(Player *, void *, void *, s32, s32, s32, s32, s32);
+extern void hero_teleport(Player *, void *, void *, s32, s32, s32, s32, s32);
 extern s32 func_0047C138(s32, s32, s32);
-extern void func_L01_005DBDA8(s32, s32);
+extern void water_start_ripple_patch(s32, s32);
 extern void func_L01_00522D40(s32, vu0_q, vu0_q *, s32, s32, s32);
 extern void func_L01_00522BE0(s32, vu0_q);
 extern void func_L01_00522C48(s32, void *);
@@ -113,10 +117,10 @@ extern void func_L01_005DBE80(s32, s32);
 extern s32 func_00453CE8(s32 *);
 extern s32 func_L01_0062B6C0(s32, void *);
 extern s32 func_004E2EF0(s32, s32, Moby *);
-extern s32 func_0046B540(void);
+extern s32 challenge_pick_next(void);
 extern void func_L01_005AC970(void *, s32, s32);
 extern s32 func_00472DF8(void *, s32, s32);
-extern void func_0048AF50(void *, f32);
+extern void sound_stream_update_all(void *, f32);
 extern s32 func_0048ABD8(void *, s32, s32, s32, s32);
 extern void func_L00_005F11F8(Moby *, f32 *, f32 *, f32, f32, f32);
 extern Hook *func_0046DD08(s32, s32, s32);
@@ -124,21 +128,21 @@ extern void func_004E29B8(Moby *, s32);
 extern void func_0045D258(s32, s32, s32);
 extern void func_00474368(Moby *, s32, s32);
 
-extern u32 D_00171C88[];
+extern u32 tip_seen_bits[];
 extern s16 D_001DFCCA[];
 extern s32 D_0021DE3C;
 extern f32 D_0021DE8C;
-extern s32 D_0021DE98;
+extern s32 current_level;
 extern s32 D_0021E724;
 extern s32 D_0021EE54;
 extern s32 D_0021EE58;
 extern u8 D_L01_0021EB90;
 extern s32 D_L01_00222B70[2];
-extern s32 D_00222B9C;
+extern s32 draw_callbacks;
 extern s32 D_00221388;
 extern s32 D_002215D0;
 extern s16 D_L01_00223EE4;
-extern View D_00230380[];
+extern View cameras[];
 extern vu0_q D_L01_0023F730[4];
 extern s32 D_00266580[];
 extern Player *D_003367B8[];
@@ -147,7 +151,7 @@ extern s16 D_003BAD20[];
 
 /* Whether an item has been taken. */
 static __inline__ s32 is_taken(u32 id) {
-    return D_00171C88[id >> 5] & (1 << (id & 0x1F));
+    return tip_seen_bits[id >> 5] & (1 << (id & 0x1F));
 }
 
 /* Shows the object. */
@@ -178,7 +182,7 @@ static __inline__ s32 state_begins(Moby *moby) {
 
 /* The number of the level's first item. */
 static __inline__ s16 first_item(void) {
-    return D_003BAD20[D_0021EE54 == 0 && D_0021EE58 == 1 ? D_0021DE98 - 20 : D_0021DE98];
+    return D_003BAD20[D_0021EE54 == 0 && D_0021EE58 == 1 ? current_level - 20 : current_level];
 }
 
 /* The quadword of two pairs of floats. */
@@ -256,19 +260,19 @@ static __inline__ void wait(Moby *moby, Vars *vars) {
     f32 turn[4];
     vu0_q place;
 
-    if (is_visible(moby) && (D_0021DE98 == 1 || D_0021DE98 == 0x15))
+    if (is_visible(moby) && (current_level == 1 || current_level == 0x15))
         func_L01_005DC070(moby, 14, -1);
     moby->color = -1;
     if (is_visible(moby) && func_004535C0(&D_00221388, &moby->position, 128.0f, 10.0f) != -1) {
-        if (D_0021DE98 == 1 || D_0021DE98 == 0x15)
-            func_00449A28(&D_00222B9C, func_L01_00519BC8, moby);
+        if (current_level == 1 || current_level == 0x15)
+            func_00449A28(&draw_callbacks, func_L01_00519BC8, moby);
         func_L01_0051A100(moby);
     }
     if (vars->timer > 0) {
         set_turn(turn, 0.0f, 0.0f, 1.07f);
         set_place(&place, vu0_xy_const(0x435B7333, 0x43BD170A), vu0_z_const(0x42FBF0A4));
         if (vars->timer >= 0x7A)
-            func_00520F80(vars->player, &place, turn, -1, 1, 1, 0, 1);
+            hero_teleport(vars->player, &place, turn, -1, 1, 1, 0, 1);
         {
             s32 i;
             Player *player;
@@ -277,7 +281,7 @@ static __inline__ void wait(Moby *moby, Vars *vars) {
                 if (player != 0) {
                     func_0047C138(player->index, 2, 0);
                     player->f3BA = 12;
-                    func_L01_005DBDA8(player->index, 12);
+                    water_start_ripple_patch(player->index, 12);
                 }
             }
         }
@@ -285,7 +289,7 @@ static __inline__ void wait(Moby *moby, Vars *vars) {
             if (vars->timer == 0x79) {
                 f32 turn2[4];
                 vu0_q place2;
-                View *view = D_00230380;
+                View *view = cameras;
 
                 place2 = join(vu0_xy_const(0x435D8000, 0x43C2CCCD), vu0_z_const(0x43088000));
                 set_turn(turn2, 0.0f, 0.51f, -1.7f);
@@ -320,7 +324,7 @@ static __inline__ void wait(Moby *moby, Vars *vars) {
                 func_00453CE8(&vars->timer);
             }
         }
-        func_00449A28(&D_00222B9C, func_L01_00519280, moby);
+        func_00449A28(&draw_callbacks, func_L01_00519280, moby);
     } else {
         if (D_L01_00223EE4 == 1) {
             if (func_L01_0054FCC0(0.1f))
@@ -338,7 +342,7 @@ static __inline__ void wait(Moby *moby, Vars *vars) {
             }
         }
         vars->timer = -0x50;
-        func_00449A28(&D_00222B9C, func_L01_00519280, moby);
+        func_00449A28(&draw_callbacks, func_L01_00519280, moby);
     }
     if (state_begins(moby))
         show(moby);
@@ -347,7 +351,7 @@ static __inline__ void wait(Moby *moby, Vars *vars) {
     if (is_visible(moby) && !func_L01_0062B6C0(0, moby))
         func_004E2EF0(0, 4, moby);
     if (vars->area != -1 && vars->timer <= 0) {
-        if (func_0046B540() == -1)
+        if (challenge_pick_next() == -1)
             func_L01_005AC970(moby, 0x11, -1);
         {
             s32 i;
@@ -364,14 +368,14 @@ static __inline__ void wait(Moby *moby, Vars *vars) {
                         for (j = 0, other = D_003367B8[0]; j < 10; other = D_003367B8[++j]) {
                             if (other != 0) {
                                 other->f3BA = 12;
-                                func_L01_005DBDA8(other->index, 12);
+                                water_start_ripple_patch(other->index, 12);
                                 other->methods->f3C(other, 0x71, 1, 0, 1);
                                 D_003D7DC8[other->index].f04 = 0;
                             }
                         }
                         vars->timer = 0x89;
                         func_L01_005BB1E0(&D_002215D0, 6, 0, 300, 0, 0);
-                        func_0048AF50(&D_002215D0, D_0021DE8C);
+                        sound_stream_update_all(&D_002215D0, D_0021DE8C);
                         func_0048ABD8(&D_002215D0, 8, 6, 0, 0);
                         vars->player = player;
                     }

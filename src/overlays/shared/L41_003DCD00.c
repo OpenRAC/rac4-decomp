@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/resident_data.h"
 
 extern void func_L00_005E77D0(void *, s32, s32);
 extern s32 func_L00_0066D220(s32, s32, void *);
@@ -17,7 +18,7 @@ void func_L41_003DCD00(u8 *object, s32 *msg) {
         func_L00_006EC390(msg, &local, 4);
         h = func_L00_006A91D0(local);
         *(s32 *)(target + 0x8) = 1;
-        *(s32 *)(target + 0x5C) = D_00172378;
+        *(s32 *)(target + 0x5C) = level_game_time;
         *(s32 *)(target + 0xC) = h;
         func_L00_0066D220(0, 0, object);
         func_L00_005E77D0(object, 2, -1);

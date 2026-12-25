@@ -14,10 +14,10 @@ typedef struct Type1 {
 
 extern void func_L01_00591BD8(Type1 *arg0, s32 arg1, s32 arg2);
 
-void func_L01_0050C1F0(Type1 *arg0, s32 arg1) {
-    if (arg0->fAC->f90 != 0 && arg1 == 1) {
-        func_L01_00591BD8(arg0, 2, -1);
+void func_L01_0050C1F0(Type1 *moby, s32 new_state) {
+    if (moby->fAC->f90 != 0 && new_state == 1) {
+        func_L01_00591BD8(moby, 2, -1);
     } else {
-        func_L01_00591BD8(arg0, arg1, -1);
+        func_L01_00591BD8(moby, new_state, -1);
     }
 }

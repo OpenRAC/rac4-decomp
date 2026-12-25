@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0000[0x26E4];
@@ -36,7 +37,7 @@ typedef struct {
 } Item;
 
 extern f32 func_00548478(s32, s32, s32, s32);
-extern Item *func_00548D28(s32, s32);
+extern Item *weapon_def_get(s32, s32);
 extern s32 func_0054A7E0(s32, s32);
 
 /* Fills in the damage that a hero's moby deals with weapon 10: its push, amount and level, and a flag for the weapon's
@@ -51,7 +52,7 @@ void func_L01_0047B168(Moby *moby, Damage *damage, vu0_q push) {
     damage->velocity = vu0_set_w(damage->velocity, vu0_w_bits(0x45AFDF66));
     damage->count = 1;
     damage->kind = 3;
-    damage->level = func_00548D28(5, 0)->level;
+    damage->level = weapon_def_get(5, 0)->level;
     damage->class_id = moby->class_id;
     if (func_0054A7E0(vars->hero->id, 10) == 3) {
         damage->flags |= 0x800000;

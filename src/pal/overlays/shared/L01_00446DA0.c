@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -34,7 +36,7 @@ typedef struct {
 } Moby_446DA0;
 
 extern s32 D_00222B98;
-extern u8 D_00230380[];
+extern u8 cameras[];
 extern s32 D_0021DE3C;
 
 extern s32 func_L01_00447100(Moby_446DA0 *);
@@ -43,9 +45,9 @@ extern void func_00474368(void *, s32, s32);
 extern s32 func_00453CE8(s32 *);
 extern void func_00449A28(void *, void (*)(), void *);
 extern s32 func_004E28D8(void *, s32);
-extern s32 func_004E3078(s32, s32, void *, void *, s32);
+extern s32 sound_play_class_at(s32, s32, void *, void *, s32);
 extern s32 func_004E2EF0(s32, u32, void *);
-extern void func_004E2A48(s32);
+extern void sound_stop_handle(s32);
 
 void func_L01_00446DA0(Moby_446DA0 *m) {
     Vars_446DA0 *p;
@@ -142,12 +144,12 @@ void func_L01_00446DA0(Moby_446DA0 *m) {
             }
         }
         if (D_0021DE3C == 1) {
-            p->x14 = func_004E3078(0, 4, m, D_00230380, 0x20DC);
+            p->x14 = sound_play_class_at(0, 4, m, cameras, 0x20DC);
         } else {
             p->x14 = func_004E2EF0(0, 4, m);
         }
     } else if (p->x14 != -1) {
-        func_004E2A48(p->x14);
+        sound_stop_handle(p->x14);
         p->x14 = -1;
     }
 }

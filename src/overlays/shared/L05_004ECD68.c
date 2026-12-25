@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad0[0xAC];
@@ -15,7 +16,7 @@ typedef struct {
 extern void func_L01_00591BD8(u8 *object, s32 new_state, s32 param);
 extern s32 func_L05_004DBBB0(Type1 *);
 extern Type1 *D_222B14;
-extern s32 D_0021DDB8;
+extern s32 game_frame_count;
 
 /* For state 0, clear the flag of each linked row and hand the object to state 1; for state 1, mark the matching rows. */
 void func_L05_004ECD68(u8 *arg0) {
@@ -27,7 +28,7 @@ void func_L05_004ECD68(u8 *arg0) {
     switch (arg0[0x20]) {
     case 0:
         arg0[0x30] = 0xFF;
-        if (D_0021DDB8 < 0xF) {
+        if (game_frame_count < 0xF) {
             return;
         }
         for (i = 0; i < 4; i++) {

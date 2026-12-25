@@ -1,0 +1,104 @@
+#include "common.h"
+#include "names/pal/levels.h"
+
+typedef struct Item {
+    s32 type;
+    u32 id;
+    s32 msg;
+    char text[0x34];
+} Item;
+
+typedef struct ItemList {
+    Item b;
+    s32 msg2;
+    s32 count;
+    const char **opts;
+    s32 x4C;
+} ItemList;
+
+typedef struct Desc {
+    Item b;
+    s32 x40;
+    s32 count;
+    Item *items[96];
+} Desc;
+
+typedef struct Menu {
+    u8 pad0[0x58];
+    void *x58;
+    u8 pad5C[0x23C - 0x5C];
+    s32 x23C;
+    s32 x240;
+    u8 pad244[0x24C - 0x244];
+    void *x24C;
+    u8 pad250[0x268 - 0x250];
+    s32 x268;
+    s32 x26C;
+    u8 pad270[0x278 - 0x270];
+    f32 x278;
+    f32 x27C;
+} Menu;
+
+extern void *mp_screen_new(void *);
+extern void mp_widget_desc_set(Item *, u32, s32, char *);
+extern void func_L00_0071EE50(Menu *, Desc *);
+extern const char *func_0045E850(s32 id);
+extern const char *func_L00_006F9340(s32);
+extern s32 func_L00_00764660(void);
+extern s32 *func_L00_00764668(void);
+extern u8 D_004C07B8[];
+
+static inline void item_init(Item *it, u32 id, s32 msg, char *text)
+{
+    it->type = -1;
+    mp_widget_desc_set(it, id, msg, text);
+}
+
+static inline void list_init(ItemList *p, u32 id, s32 msg, char *text, s32 msg2, s32 count, const char **opts)
+{
+    item_init(&p->b, id, msg, text);
+    p->msg2 = msg2;
+    p->b.type = 2;
+    p->count = count;
+    p->opts = opts;
+    p->x4C = 0;
+}
+
+// Build a menu with two option lists (ten fixed entries, then a counted list) and set its layout fields.
+Menu *mp_two_list_screen_construct(Menu *menu)
+{
+    mp_screen_new(menu);
+    menu->x240 = 0x53000000;
+    menu->x23C = 0x24;
+    menu->x24C = (u8 *)menu + 0x280;
+    menu->x58 = D_004C07B8;
+    {
+        const char *fixed_options[10] = {
+            func_L00_006F9340(0), func_L00_006F9340(1), func_L00_006F9340(2),
+            func_L00_006F9340(3), func_L00_006F9340(4), func_L00_006F9340(5),
+            func_L00_006F9340(6), func_L00_006F9340(7), func_L00_006F9340(8),
+            func_L00_006F9340(9)
+        };
+        ItemList fixed_list;
+        ItemList counted_list;
+        Desc desc;
+        Desc *desc_ptr;
+
+        list_init(&fixed_list, 0x10, menu->x240 | 0x1A, (char *)func_0045E850(0x1631), menu->x240 | 0x18, 10, fixed_options);
+        list_init(&counted_list, 0xD, menu->x240 | 0x19, (char *)func_0045E850(0x1632), menu->x240 | 0x17,
+                  func_L00_00764660(), (const char **)func_L00_00764668());
+
+        desc_ptr = &desc;
+        item_init(&desc_ptr->b, 0xFFFFFFFF, 0, 0);
+        desc_ptr->x40 = -1;
+        desc.count = 2;
+        desc.items[0] = &fixed_list.b;
+        desc.items[1] = &counted_list.b;
+        func_L00_0071EE50(menu, desc_ptr);
+    }
+    menu->x26C = 2;
+    menu->x278 = 0.5f;
+    menu->x27C = 0.5f;
+    menu->x268 = 0;
+    return menu;
+}

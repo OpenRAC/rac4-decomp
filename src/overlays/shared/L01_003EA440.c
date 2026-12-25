@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     vu0_q pos;
@@ -16,7 +17,7 @@ typedef struct {
 extern u8 D_00222B50[8];
 extern TextureType D_00298958[];
 extern vu0_q func_L00_005EC1D0(f32, f32);
-extern s32 func_00472560(s32);
+extern s32 rand_below(s32);
 extern s32 func_L01_00677E70(s32);
 extern u8 *func_00493888(vu0_q *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
@@ -47,7 +48,7 @@ void func_L01_003EA440(u8 *gun) {
     for (i = 0; i < count; i++) {
         noise = func_L00_005EC1D0(0.0f, 0.15f);
         jitter = vu0_add_xyz(pos[0], noise);
-        spin = func_00472560(0xFF);
+        spin = rand_below(0xFF);
         func_00493888(&jitter, D_00222B50, 4, 0x808080, spin, 127, 127, size * 210000.0f, size * 210000.0f, 0.0f, 1);
         flame = func_00493888(pos, D_00222B50, 4, 0x203080, spin, 16, 16, 262500.0f, 262500.0f, 0.0f, 1);
         if (flame != 0) {

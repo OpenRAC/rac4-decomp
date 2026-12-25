@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 typedef struct {
     f32 height;
@@ -28,16 +30,16 @@ extern struct {
     Uv *uv;
 } D_00222414;
 extern Moby *D_00222614;
-extern s32 D_0021DDB8[1];
+extern s32 game_frame_count[1];
 extern Uv D_003A5320[];
-extern void func_0044D538(void *, s32);
-extern void func_0044D2B8(void *, s32, s32, s32);
-extern void func_00453718(void *, const void *, u32);
-extern void func_0044DAB0(void *, s32);
+extern void gs_set_texture(void *, s32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void copy_aligned(void *, const void *, u32);
+extern void draw_buffers_submit_quad(void *, s32);
 
 /* The four picture corners of the table from `first` on into the quad. */
 static __inline__ void load(const Uv *table, s32 first) {
-    func_00453718(D_00222414.uv, table + first, 0x20);
+    copy_aligned(D_00222414.uv, table + first, 0x20);
 }
 
 /* The same corners moved by (du, dv). */
@@ -62,8 +64,8 @@ void func_L06_00401460(Moby *moby) {
     vu0_q corner;
 
     up = vu0_join(vu0_pair_const(0, 0), vu0_pair_mixed((fmax_asm(vars->open, theirs->open) - 1.0f) * -11.0f, 0.0f));
-    func_0044D538(&D_00222410, 0x20);
-    func_0044D2B8(&D_00222410, 1, 1, 1);
+    gs_set_texture(&D_00222410, 0x20);
+    gs_set_blend_mode(&D_00222410, 1, 1, 1);
     D_00222414.colors[0] = 0xB8051215;
     D_00222414.colors[1] = 0xB8051215;
     D_00222414.colors[2] = 0xB8051215;
@@ -76,9 +78,9 @@ void func_L06_00401460(Moby *moby) {
     D_00222410[2] = corner;
     D_00222410[3] = vu0_add_xyz(corner, up);
     period = 180;
-    shift = (f32)(D_0021DDB8[0] % period) / (f32)period;
+    shift = (f32)(game_frame_count[0] % period) / (f32)period;
     scroll(D_003A5320, 12, shift, 0.0f);
-    func_0044DAB0(&D_00222410, 1);
+    draw_buffers_submit_quad(&D_00222410, 1);
     scroll(D_003A5320, 16, -shift, 0.0f);
-    func_0044DAB0(&D_00222410, 1);
+    draw_buffers_submit_quad(&D_00222410, 1);
 }

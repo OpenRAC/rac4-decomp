@@ -1,9 +1,10 @@
 #include "common.h"
 
-s64 func_L01_004E3748(u8 *object) {
+/* Returns whether the moby's type byte at +0x69 is 2 and it is in state 0x18. */
+s64 func_L01_004E3748(u8 *moby) {
     s64 result = 0;
-    if (*(u8 *)(object + 0x69) == 0x2) {
-        s32 t = *(u8 *)(object + 0x20) == 0x18;
+    if (*(u8 *)(moby + 0x69) == 0x2) {
+        s32 t = *(u8 *)(moby + 0x20) == 0x18;
         result = t;
     }
     return result;

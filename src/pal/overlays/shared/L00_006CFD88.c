@@ -1,5 +1,6 @@
 /* cflags: -G0 -mno-split-addresses @divpad */
 #include "common.h"
+#include "names/pal/game.h"
 
 typedef struct {
     u8 pad0[0x48];
@@ -32,12 +33,12 @@ typedef struct {
 extern u8 D_0022057A;
 extern void func_0046F008(void *);
 extern f32 func_0046C940(void *);
-extern void func_0046EDD8(void *);
+extern void moby_update_pose(void *);
 extern void func_L00_006CBE80(u8 *player);
 
 // Copies frame, scale * rate and angle into the player's moby, runs func_0046F008 on it and reads them
 // back, stores the new progress from func_0046C940 and its increase (or half the scale), then calls
-// func_0046EDD8 on the moby unless busy and locked are 0, D_0022057A is set and target is negative.
+// `moby_update_pose` on the moby unless busy and locked are 0, D_0022057A is set and target is negative.
 void func_L00_006CFD88(Player *player) {
     Moby *moby = player->moby;
     f32 prev;
@@ -60,6 +61,6 @@ void func_L00_006CFD88(Player *player) {
         player->delta = player->scale * 0.5f;
     }
     if (player->busy != 0 || D_0022057A == 0 || player->target >= 0 || player->locked != 0) {
-        func_0046EDD8(moby);
+        moby_update_pose(moby);
     }
 }

@@ -1,6 +1,7 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0x98];
@@ -18,7 +19,7 @@ typedef struct {
     vu0_q way;
 } Moby;
 
-extern void func_00473A88(Moby *, s32, s32);
+extern void moby_set_state(Moby *, s32, s32);
 extern void func_L14_003E9D38(Moby *);
 
 /* Moves the object along its axis. */
@@ -50,7 +51,7 @@ void func_L14_003E9B40(Moby *moby) {
             slide(moby, step);
         } else {
             vars->speed = 0.0f;
-            func_00473A88(moby, 3, -1);
+            moby_set_state(moby, 3, -1);
         }
         break;
     case 2:
@@ -67,7 +68,7 @@ void func_L14_003E9B40(Moby *moby) {
             slide(moby, -step);
         } else {
             vars->speed = 0.0f;
-            func_00473A88(moby, 3, -1);
+            moby_set_state(moby, 3, -1);
         }
         break;
     }

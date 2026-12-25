@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/game.h"
 
 typedef struct Guber Guber;
 typedef struct {
@@ -19,7 +20,7 @@ extern Lists D_00343EA0;
 extern u8 *D_00343ED8[];
 extern s32 D_004B49E0[];
 extern s32 D_002233A0;
-extern s32 func_00511318(s32, s32, s32);
+extern s32 guber_make_id(s32, s32, s32);
 extern void func_00511450(Guber *, s32);
 
 /* Take a guber of the given type off its free list, put it on the used list, give it a new UID
@@ -48,7 +49,7 @@ Guber *func_L00_006AA1F0(s32 type, s32 creator, s32 owner)
             (*used_head)->prev = guber;
         }
         *used_head = guber;
-        guber->uid = func_00511318(type, creator, ((u8 *)guber - D_00343ED8[type]) / D_004B49E0[type]);
+        guber->uid = guber_make_id(type, creator, ((u8 *)guber - D_00343ED8[type]) / D_004B49E0[type]);
         guber->state = 1;
         guber->owner = owner;
         guber->vt->init(guber);

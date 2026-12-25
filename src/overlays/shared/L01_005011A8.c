@@ -1,10 +1,11 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/level_01.h"
 
 typedef struct {
     u8 pad0[0x160];
-    vu0_q f160;
+    vu0_q velocity;
 } Vars;
 
 typedef struct {
@@ -17,9 +18,9 @@ typedef struct {
     u8 padB0[0x100 - 0xB0];
 } Moby;
 
-extern Moby *D_00222D14;
+extern Moby *moby_array;
 extern s32 D_00222D60;
-extern s16 *D_0028BFE0[];
+extern s16 *moby_group_lists[];
 
 static __inline__ f32 left(f32 a, f32 b) {
     return 2.0f - a / b;
@@ -51,13 +52,13 @@ static __inline__ f32 dot(vu0_q a, vu0_q b) {
 /* Turns an object's velocity away from the others of its group that it is heading for, keeping its speed. */
 void func_L01_005011A8(Moby *moby) {
     Vars *vars = moby->vars;
-    f32 speed = length_xy(vars->f160);
-    s16 *p = D_0028BFE0[moby->group];
-    vu0_q push = vu0_zero();
+    f32 speed = length_xy(vars->velocity);
+    s16 *member = moby_group_lists[moby->group];
+    vu0_q separation = vu0_zero();
 
-    for (; moby->group != 0xFF && D_00222D60 >= moby->group && p != 0 &&
-           (p[-1] >= 0 || p == D_0028BFE0[moby->group]); p++) {
-        Moby *other = &D_00222D14[*p & 0x7FFF];
+    for (; moby->group != 0xFF && D_00222D60 >= moby->group && member != 0 &&
+           (member[-1] >= 0 || member == moby_group_lists[moby->group]); member++) {
+        Moby *other = &moby_array[*member & 0x7FFF];
         vu0_q to;
         f32 distance;
 
@@ -72,15 +73,15 @@ void func_L01_005011A8(Moby *moby) {
             distance = length2_xy(to);
             if (distance < 324.0f) {
                 vu0_unit_xy(dir);
-                if (dot(to, vars->f160) > 0.5f) {
+                if (dot(to, vars->velocity) > 0.5f) {
                     f32 size = left(distance, 162.0f);
 
                     size = size < 1.0f ? size : 1.0f;
                     size = size > 0.0f ? size : 0.0f;
-                    push = vu0_sub_xyz(push, vu0_resize_copy(to, size * 0.5f));
+                    separation = vu0_sub_xyz(separation, vu0_resize_copy(to, size * 0.5f));
                 }
             }
         }
     }
-    vars->f160 = vu0_resize_copy_xy(vu0_add_xyz(vars->f160, push), speed);
+    vars->velocity = vu0_resize_copy_xy(vu0_add_xyz(vars->velocity, separation), speed);
 }

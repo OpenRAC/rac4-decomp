@@ -1,6 +1,10 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_00.h"
+#include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     vu0_q place;
@@ -58,12 +62,12 @@ extern f32 D_002212D0;
 extern s32 D_002215D0;
 extern u32 D_0021F3D4;
 extern s32 D_0021DB58;
-extern Player *D_003367B8[];
+extern Player *hero_by_player[];
 extern Pad *D_0021DE54;
 extern s32 D_00171DB8[];
 extern f32 D_0021DE8C;
-extern s32 *D_0021DE2C;
-extern void func_0045D158(void *);
+extern s32 *hero_count_ptr;
+extern void popup_queue_flush(void *);
 extern s32 func_0045D188(void *);
 extern void func_004800B0(s32, s32);
 extern void func_004E64B8(void);
@@ -80,13 +84,13 @@ extern void func_00464648(void);
 extern s32 func_004645B0(s32);
 extern s32 func_L00_0067A728(void);
 extern void func_0046F6B8(Moby *);
-extern void func_00470FD0(Moby *);
-extern void func_L00_005EB688(Moby *);
+extern void moby_update_bounds(Moby *);
+extern void moby_update_ground_shadow(Moby *);
 extern void func_L00_0059A318(void);
 extern void func_004E17B8(void);
 extern void func_00163598(f32);
-extern void func_L00_005CE628(void);
-extern void func_L00_005E0D20(void);
+extern void point_lights_update(void);
+extern void shadow_offset_update(void);
 extern void func_L00_00679650(void);
 extern s32 func_004985B0(s32);
 extern s32 func_004985D0(s32);
@@ -124,7 +128,7 @@ void func_L00_0067A910(void) {
         return;
     }
     if (D_00237100.length == 0) {
-        func_0045D158(D_0023A900);
+        popup_queue_flush(D_0023A900);
         D_00237100.done = 1;
         func_004800B0(0, 0);
         return;
@@ -159,7 +163,7 @@ void func_L00_0067A910(void) {
         s32 i;
         Player *player;
 
-        for (i = 0, player = D_003367B8[0]; i < 10; player = D_003367B8[++i]) {
+        for (i = 0, player = hero_by_player[0]; i < 10; player = hero_by_player[++i]) {
             if (player && player->pad) {
                 buttons |= player->pad->buttons;
                 found = 1;
@@ -181,7 +185,7 @@ void func_L00_0067A910(void) {
     if (skip) {
         D_0021DB58 &= ~0x80;
         D_0023A900[0x64] = 1;
-        func_0045D158(D_0023A900);
+        popup_queue_flush(D_0023A900);
         D_00237100.done = 1;
         func_004800B0(0, 0);
     } else if (over) {
@@ -221,7 +225,7 @@ void func_L00_0067A910(void) {
             copy_axes(moby->matrix, D_00237100.matrix);
             moby->f56 = 0xFF;
             moby->flags |= 0x100;
-            func_00470FD0(moby);
+            moby_update_bounds(moby);
             if (moby->f66) {
                 if (D_00237100.part != 0 && D_00237100.time < 16) {
                     f32 distance = length_of(vu0_sub_xyz(moby->place, moby->last));
@@ -238,15 +242,15 @@ void func_L00_0067A910(void) {
                 }
             }
             if (moby->f76) {
-                func_L00_005EB688(moby);
+                moby_update_ground_shadow(moby);
             }
         }
     }
     func_L00_0059A318();
     func_004E17B8();
     func_00163598(D_0021DE8C);
-    func_L00_005CE628();
-    func_L00_005E0D20();
+    point_lights_update();
+    shadow_offset_update();
     func_L00_00679650();
     ready = 1;
     if (func_004985B0(0) != 3 && func_004985D0(0) != 3) {
@@ -256,7 +260,7 @@ void func_L00_0067A910(void) {
         s32 i;
 
         func_L00_006212B0();
-        for (i = 0; i < *D_0021DE2C; i++) {
+        for (i = 0; i < *hero_count_ptr; i++) {
             func_00497580__pal(i);
         }
         func_00497580__pal(4);

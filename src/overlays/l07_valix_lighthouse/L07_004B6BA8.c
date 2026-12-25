@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -21,7 +22,7 @@ s32 D_0022203C = 0x80;
 s32 D_00222038 = 0x60004080;
 f32 D_00222030 = 1.5f;
 f32 D_0022202C = 1.0f;
-extern s32 func_00453C68(s32, s32, f32);
+extern s32 color_mix(s32, s32, f32);
 extern void func_0047B110(vu0_q, s32, f32, f32);
 
 /* A vector scaled to length 1; a zero vector stays zero. */
@@ -54,6 +55,6 @@ void func_L07_004B6BA8(Moby *moby) {
     view = unit_of(view);
     facing = dot(view, vu0_scale_xyz(moby->fC0[2], vu0_const_x(0xBF800000)));
     if (D_00222034 < facing) {
-        func_0047B110(position, func_00453C68(D_0022203C, D_00222038, facing * facing), D_00222030, D_0022202C);
+        func_0047B110(position, color_mix(D_0022203C, D_00222038, facing * facing), D_00222030, D_0022202C);
     }
 }

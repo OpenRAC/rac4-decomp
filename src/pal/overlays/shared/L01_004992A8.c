@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     s32 field0, count;
@@ -29,9 +32,9 @@ typedef struct {
 } Moby;
 
 typedef struct { s32 frame; } Clock;
-extern Clock D_0021DE40;
-extern Moby *D_00222E14;
-extern u8 *func_00510BE8(s32);
+extern Clock game_frame_count;
+extern Moby *moby_array;
+extern u8 *local_hero_get(s32);
 extern u8 *func_00476690(Moby *);
 extern s32 func_00472818(Moby *);
 
@@ -41,8 +44,8 @@ s32 func_L01_004992A8(u8 *moby)
     State *s = *(State **)(moby + 0xAC);
 
     if (s->failed) return 0;
-    if (s->reset && (*(f32 *)(func_00510BE8(0) + 0x2E20) < s->previous[0] ||
-                     *(f32 *)(func_00510BE8(1) + 0x2E20) < s->previous[1])) {
+    if (s->reset && (*(f32 *)(local_hero_get(0) + 0x2E20) < s->previous[0] ||
+                     *(f32 *)(local_hero_get(1) + 0x2E20) < s->previous[1])) {
         s32 i;
         s->count = 0;
         for (i = 0; i < 64; i++) s->records[i] = -1;
@@ -65,7 +68,7 @@ s32 func_L01_004992A8(u8 *moby)
         s->count = 0;
         for (k = 0; k < 64; k++) {
             if (s->records[k] != -1) {
-                if (D_0021DE40.frame - s->records[k] > (s32)(s->seconds * 50.0f)) {
+                if (game_frame_count.frame - s->records[k] > (s32)(s->seconds * 50.0f)) {
                     s->records[k] = -1;
                     s->ids[k] = 0;
                 } else {
@@ -98,7 +101,7 @@ s32 func_L01_004992A8(u8 *moby)
         s->count = 0;
         for (i = 0; i < 64; i++) {
             if (s->records[i] != -1) {
-                if (D_0021DE40.frame - s->records[i] > 12) s->records[i] = -1;
+                if (game_frame_count.frame - s->records[i] > 12) s->records[i] = -1;
                 else s->count++;
             }
         }
@@ -111,14 +114,14 @@ s32 func_L01_004992A8(u8 *moby)
         if (count >= s->required) return 1;
     } else if (s->slot != -1) {
         if (s->kind) {
-            u8 *info = func_00476690(&D_00222E14[s->slot]);
+            u8 *info = func_00476690(&moby_array[s->slot]);
             if (info && info[0x46] && info[0x46] != 255 && info[0x46] != s->kind) {
                 s->failed = 1;
                 return 0;
             }
         }
-        if (s->count || func_00472818(&D_00222E14[s->slot])) return 1;
-        if (D_00222E14[s->slot].type == 0x20B5 && D_00222E14[s->slot].state == 3) return 1;
+        if (s->count || func_00472818(&moby_array[s->slot])) return 1;
+        if (moby_array[s->slot].type == 0x20B5 && moby_array[s->slot].state == 3) return 1;
     } else if (s->threshold) {
         if (s->count >= s->threshold) return 1;
     } else {

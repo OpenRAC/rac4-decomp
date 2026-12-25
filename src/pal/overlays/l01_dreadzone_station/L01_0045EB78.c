@@ -1,6 +1,10 @@
 /* cflags: @divpad -G16 -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
+#include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Moby Moby;
 typedef struct Player Player;
@@ -102,34 +106,34 @@ extern s16 func_004E2EF0(s32, s32, Moby *);
 extern f32 func_00472F70(void);
 extern void func_L01_00690518(Player *, vu0_q *, s32, f32);
 extern void func_00474B88(void *, Moby *, s32, vu0_q, f32);
-extern s32 func_L00_005A81B0(vu0_q *, s32, Moby *, vu0_q *, f32);
+extern s32 coll_test_sphere(vu0_q *, s32, Moby *, vu0_q *, f32);
 extern s32 func_00526318(Player *);
-extern void func_L01_005DBDA8(s32, s32);
+extern void water_start_ripple_patch(s32, s32);
 extern s32 func_00453CE8(s32 *);
 extern void func_L01_0045FA00(Moby *);
 extern void func_L01_0045FB68(Moby *);
-extern void func_L01_0045FCD0(Moby *, f32);
+extern void teleporter_speck_spawn(Moby *, f32);
 extern void func_L01_0045F878(Player *, f32);
 extern void func_L01_0045F978(Player *);
 extern void func_L01_0045F7F8();
 extern s32 func_00449B28(s32, s32);
-extern void func_00520F80(Player *, vu0_q *, f32 *, s32, s32, s32, s32, s32);
+extern void hero_teleport(Player *, vu0_q *, f32 *, s32, s32, s32, s32, s32);
 extern f32 func_00476080(f32 *, f32, f32);
 extern void func_00449A28(void *, void (*)(), Moby *);
-extern void func_L00_005D1D58(s32, s32);
-extern f32 func_00454158(f32);
+extern void chunk_switch(s32, s32);
+extern f32 math_sin(f32);
 extern s32 func_00454480(s32, s32, f32);
 
 extern s32 D_0021DE3C;
-extern s32 D_0021DE98;
+extern s32 current_level;
 extern s32 D_0021F218;
 extern s32 D_0021EC5C;
-extern Fade D_00230380;
+extern Fade cameras;
 extern Slot D_003B6FB8[];
-extern Player *D_003660F8[];
-extern Moby *D_00222E14;
+extern Player *hero_pointers[];
+extern Moby *moby_array;
 extern vu0_q D_00222C50;
-extern s32 D_00222B9C;
+extern s32 draw_callbacks;
 extern f32 D_00222B60;
 
 static __inline__ f32 distance_xy(vu0_q a, vu0_q b, vu0_q *saved) {
@@ -150,7 +154,7 @@ static __inline__ s32 first_time(Moby *moby) {
 
 static __inline__ void hold(Vars *vars) {
     vars->player->f3BA = 4;
-    func_L01_005DBDA8(vars->player->index, 5);
+    water_start_ripple_patch(vars->player->index, 5);
 }
 
 static __inline__ void fade_out(Vars *vars) {
@@ -165,9 +169,9 @@ static __inline__ void flash(Vars *vars) {
     if (vars->f28 < 0 && vars->f2C < 0) {
         D_00222B60 = 0.6f;
     }
-    D_00230380.f20 = 0.1f;
-    D_00230380.f28 = 0x21;
-    D_00230380.f2C = 0;
+    cameras.f20 = 0.1f;
+    cameras.f28 = 0x21;
+    cameras.f2C = 0;
 }
 
 /* The caller passes the address of the copy on, as the disc does. */
@@ -193,7 +197,7 @@ void func_L01_0045EB78(Moby *moby) {
         if (vars->next != -1) {
             Player *player;
             s32 i;
-            for (i = 0, player = D_003660F8[0]; i < 10; player = D_003660F8[++i]) {
+            for (i = 0, player = hero_pointers[0]; i < 10; player = hero_pointers[++i]) {
                 if (player != NULL && player->vehicle == moby && player->f2FE == 0 && player->state != 0x14) {
                     if (distance_xy(moby->pos, player->pos, saved) < 1.5f && player->state != 0x7D) {
                         func_0047C138(i, 0xC, 0x255B);
@@ -209,7 +213,7 @@ void func_L01_0045EB78(Moby *moby) {
                             vars->f68 = 1.0f;
                             func_L01_00690518(player, &moby->pos, 0, moby->rot[2]);
                             func_00474B88(way, moby, 0x800, D_00222C50, 20.0f);
-                            func_L00_005A81B0(&moby->pos, 0x800, player->moby, way, 1.5f);
+                            coll_test_sphere(&moby->pos, 0x800, player->moby, way, 1.5f);
                             vars->player = player;
                             vars->f54 = 5;
                             func_00474368(moby, 2, -1);
@@ -242,9 +246,9 @@ void func_L01_0045EB78(Moby *moby) {
                 }
             }
             for (i = 0; i < (90 - vars->f50) / 8; i++) {
-                func_L01_0045FCD0(moby, 1.0f);
+                teleporter_speck_spawn(moby, 1.0f);
             }
-            func_L01_0045FCD0(moby, 1.0f);
+            teleporter_speck_spawn(moby, 1.0f);
             func_L01_0045F878(vars->player, vars->f50 / 60.0f);
             if (vars->f50 == 0) {
                 flash(vars);
@@ -261,7 +265,7 @@ void func_L01_0045EB78(Moby *moby) {
         fade_out(vars);
         if (vars->f50 != 0) {
             s32 i;
-            for (i = 0; i < (vars->f50 - 8) / 8; i++) func_L01_0045FCD0(moby, vars->f50 / 80.0f);
+            for (i = 0; i < (vars->f50 - 8) / 8; i++) teleporter_speck_spawn(moby, vars->f50 / 80.0f);
             vars->player->methods->f3C(vars->player, 0, 1, 0, 1);
             vars->player->f2662 = 1;
             func_00453CE8(&vars->f50);
@@ -269,22 +273,22 @@ void func_L01_0045EB78(Moby *moby) {
             vars->player->f2662 = 1;
             if (vars->f28 >= 0 || vars->f2C >= 0) {
                 func_00474368(moby, 6, -1);
-                /* Nothing depends on this in the build; the disc keeps the test of D_0021DE98 only. */
-                if ((D_0021DE98 == 1 || D_0021DE98 == 0x15) && (D_0021F218 == 0x10 || D_0021F218 == 0x19)) {
+                /* Nothing depends on this in the build; the disc keeps the test of `current_level` only. */
+                if ((current_level == 1 || current_level == 0x15) && (D_0021F218 == 0x10 || D_0021F218 == 0x19)) {
                     break;
                 }
             } else {
-                Moby *other = &D_00222E14[vars->next];
+                Moby *other = &moby_array[vars->next];
                 Vars *there;
                 vu0_q pos;
                 if (vars->other != -1) {
-                    other = &D_00222E14[vars->other];
+                    other = &moby_array[vars->other];
                 }
                 there = other->vars;
                 copy_vec(&pos, &other->pos);
                 func_00449B28(0xD, 0);
                 pos = vu0_add_z(pos, vu0_const_x(0x3E4CCCCD));
-                func_00520F80(vars->player, &pos, other->rot, 0, 1, 1, 0, 1);
+                hero_teleport(vars->player, &pos, other->rot, 0, 1, 1, 0, 1);
                 vars->f24 = 1.95f;
                 func_004E2EF0(1, 0, other);
                 there->f24 = 0.0f;
@@ -315,7 +319,7 @@ void func_L01_0045EB78(Moby *moby) {
                     }
                 }
                 for (i = 0; i < (90 - vars->f50) / 8; i++) {
-                    func_L01_0045FCD0(moby, 1.0f);
+                    teleporter_speck_spawn(moby, 1.0f);
                 }
                 if (vars->f50 == 0) {
                     func_L01_0045F978(vars->player);
@@ -344,7 +348,7 @@ void func_L01_0045EB78(Moby *moby) {
             vars->f24 = 0.0f;
             func_004E2EF0(1, 0, moby);
         }
-        func_00449A28(&D_00222B9C, func_L01_0045F7F8, moby);
+        func_00449A28(&draw_callbacks, func_L01_0045F7F8, moby);
         break;
     case 6:
         hold(vars);
@@ -360,7 +364,7 @@ void func_L01_0045EB78(Moby *moby) {
             vars->f30 -= 0.02f;
             vars->player->f2662 = 1;
             if (vars->f30 <= -0.2f) {
-                Moby *other = &D_00222E14[vars->next];
+                Moby *other = &moby_array[vars->next];
                 vu0_q pos;
                 other->vars->player = vars->player;
                 other->state = 7;
@@ -368,22 +372,22 @@ void func_L01_0045EB78(Moby *moby) {
                 vars->f24 = 1.95f;
                 if (vars->f34 >= 0) {
                     if (vars->f28 >= 0) {
-                        func_L00_005D1D58(vars->f28, vars->f34);
+                        chunk_switch(vars->f28, vars->f34);
                     }
                 } else if (vars->f28 >= 0) {
-                    func_L00_005D1D58(vars->f28, 0);
+                    chunk_switch(vars->f28, 0);
                 }
                 copy_vec(&pos, &other->pos);
                 pos = vu0_add_z(pos, vu0_const_x(0x3E4CCCCD));
-                func_00520F80(vars->player, &pos, other->rot, -1, 1, 1, 0, 1);
+                hero_teleport(vars->player, &pos, other->rot, -1, 1, 1, 0, 1);
                 func_00474368(moby, 1, -1);
             }
-            func_00449A28(&D_00222B9C, func_L01_0045F7F8, moby);
+            func_00449A28(&draw_callbacks, func_L01_0045F7F8, moby);
         }
         break;
     }
     if (func_00453CE8(&vars->f3C)) {
         vars->f3C = 50;
     }
-    moby->color = func_00454480(0x80B0B0B0, 0x80505050, func_00454158(vars->f3C * 6.2831855f / 50.0f) * 0.5f + 0.5f);
+    moby->color = func_00454480(0x80B0B0B0, 0x80505050, math_sin(vars->f3C * 6.2831855f / 50.0f) * 0.5f + 0.5f);
 }

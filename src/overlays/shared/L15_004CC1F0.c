@@ -1,8 +1,9 @@
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
-extern f32 func_004539F0(f32, f32);
-extern f32 func_00453BF8(f32, f32);
+extern f32 math_atan2(f32, f32);
+extern f32 angle_distance(f32, f32);
 extern u8 *D_00222694;
 extern s32 D_002226E0;
 extern s16 *D_00288B20[];
@@ -32,7 +33,7 @@ u8 *func_L15_004CC1F0(s32 index, const vu0_q *pos, f32 angle)
                 f32 qy = vec_y(qv);
                 f32 dx = ex - qx;
                 f32 dy = ey - qy;
-                f32 delta = func_00453BF8(func_004539F0(dx, dy), angle);
+                f32 delta = angle_distance(math_atan2(dx, dy), angle);
 
                 delta = __builtin_fabsf(delta - 1.5707963705062866f);
                 if (delta < bestDelta) {

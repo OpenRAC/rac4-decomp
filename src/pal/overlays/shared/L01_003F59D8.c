@@ -1,6 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0_acc.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
+#include "names/pal/levels.h"
 
 typedef struct Moby Moby;
 typedef struct Player Player;
@@ -83,7 +86,7 @@ typedef struct {
 extern vu0_q D_L01_00220F60; /* 0.09, -0.07, -0.07, 0 */
 vu0_q *D_L01_00220F70 = &D_L01_00220F60;
 
-extern void *D_00222B9C;
+extern void *draw_callbacks;
 extern u8 D_L01_002206F5;
 extern u8 D_00220648[4];
 extern s16 D_L01_003A4D50[];
@@ -91,7 +94,7 @@ extern s16 D_L01_003A4D50[];
 extern s32 func_00436E98(s32);
 extern s32 func_00439330(void *, void *);
 extern void func_00439550(s32, void *);
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, void *, s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern void func_00449A28(void *, void (*)(Moby *), Moby *);
 extern s32 func_00453CE8(s32 *);
 extern void func_0046D258(Moby *, s32, vu0_q *);
@@ -100,11 +103,11 @@ extern void func_00474260(Moby *, s32, s32, s32, f32);
 extern void func_00474368(Moby *, s32, s32);
 extern s32 func_004902C0(void *);
 extern s32 func_004E2EF0(s32, s32, Moby *);
-extern void func_00511F00(Moby *, Player **);
+extern void hero_find_moby_owner(Moby *, Player **);
 extern void func_005176C8(Player *, s32);
 extern s32 func_00523B98(Player *, s32, s32, s32);
 extern s32 func_00523BD8(Player *, s32, s32, Event *);
-extern s32 func_L00_006CDC58(Player *, s32, s32);
+extern s32 hero_action_history_has(Player *, s32, s32);
 extern s32 func_L00_006CF328(Player *, s32);
 extern s32 func_L01_003F5548(Moby *, vu0_q);
 extern void func_L01_003F5F58(Moby *);
@@ -164,7 +167,7 @@ void func_L01_003F59D8(Moby *moby) {
     s32 busy;
 
     if (moby->state == 0) {
-        func_00511F00(moby, &vars->player);
+        hero_find_moby_owner(moby, &vars->player);
         vars->rumble = -1;
         if (vars->player != 0) {
             func_004E2EF0(0, 0, moby);
@@ -189,7 +192,7 @@ void func_L01_003F59D8(Moby *moby) {
     }
     vars->aimed = aimed;
     if (aimed != 0 && player->vehicle == 0) {
-        func_00449A28(&D_00222B9C, func_L01_003F5F58, moby);
+        func_00449A28(&draw_callbacks, func_L01_003F5F58, moby);
     }
     switch (moby->state) {
     case 0:
@@ -211,14 +214,14 @@ void func_L01_003F59D8(Moby *moby) {
         if (hook != 0) {
             hook->run(0);
         }
-        if (func_004416B0(&from.q, &to.q, 0x82, 0, 0) != 0) {
+        if (coll_test_line(&from.q, &to.q, 0x82, 0, 0) != 0) {
             clear = 0;
         }
         if (hook != 0) {
             hook->run(1);
         }
         busy = 0;
-        if (func_L00_006CDC58(player, 0x2B, 10) != 0 || func_L00_006CDC58(player, 0x2C, 10) != 0) {
+        if (hero_action_history_has(player, 0x2B, 10) != 0 || hero_action_history_has(player, 0x2C, 10) != 0) {
             busy = 1;
         }
         if (func_00436E98(player->index) != 0 || vars->ground == 0 || clear == 0 || busy != 0) {

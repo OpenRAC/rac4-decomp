@@ -8,7 +8,9 @@ typedef struct Type1 {
 } Type1;
 extern Type1 D_00330148[];
 
-void func_L01_005EB228(s32 idx, s32 val) {
-    D_00330148[idx].f0C = val;
-    D_00330148[idx].f10 = 0;
+/* Stores value in the word at +0xC of record index of D_00330148 (0xB8-byte records) and clears the
+   word after it. */
+void func_L01_005EB228(s32 index, s32 value) {
+    D_00330148[index].f0C = value;
+    D_00330148[index].f10 = 0;
 }

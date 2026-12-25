@@ -186,7 +186,7 @@
         "a2": "unused by this implementation"
       },
       "evidence": [
-        "src/pal/game/004E88B8.c",
+        "src/pal/game/render/004E88B8.c",
         "PAL 0044E554-0044E590 forwards the original full-width value in both branches"
       ],
       "notes": "A 64-bit saved register alone is insufficient evidence of a 64-bit argument. Here the value is actually stored as an eight-byte packet field."
@@ -197,7 +197,7 @@
       "source_alias": "func_004E7B88",
       "evidence": [
         "config/pal/map.tsv maps func_004E7B88 to PAL 004E8AB0",
-        "src/game/004E7B88.c",
+        "src/game/render/004E7B88.c",
         "PAL direct callers ignore v0 before replacing it"
       ],
       "notes": "A cursor left in v0 at the end is not evidence of a returned pointer. Use the existing void contract. Source names outside src/pal can be US-address aliases."
@@ -222,7 +222,7 @@
         "v0": "32-bit status"
       },
       "evidence": [
-        "src/pal/game/005062D0.c"
+        "src/pal/game/ui/gui/gui_element_set_text.c"
       ],
       "notes": "The pointer is forwarded to the selected text callback. Preserve it as a pointer rather than an integer. A failed resolution or absent callback returns zero."
     },

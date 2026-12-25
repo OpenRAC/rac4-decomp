@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 unk0[0x59E];
@@ -6,12 +7,12 @@ typedef struct {
 } Globals_0038EAC0;
 
 extern s32 D_0021E824;
-extern s8 *D_0021DFF0;
+extern s8 *match_rules;
 extern Globals_0038EAC0 D_0038EAC0;
 
 // Returns 0 only while D_0021E824 is 1, the record at +0xAC of the object has
 // a kind other than 10 with byte +5 set, the per-kind byte at D_0038EAC0+0x59E
-// is not 1, and both flags (+0x23, +0xA) of the D_0021DFF0 block are clear;
+// is not 1, and both flags (+0x23, +0xA) of the `match_rules` block are clear;
 // otherwise returns 1.
 s32 func_L02_004C28D0(u8 *object) {
     s32 mode = D_0021E824;
@@ -27,7 +28,7 @@ s32 func_L02_004C28D0(u8 *object) {
         return 1;
     }
     if (record[5] != 0) {
-        if (D_0038EAC0.kindState[kind] == mode || D_0021DFF0[0x23] != 0 || D_0021DFF0[0xA] != 0) {
+        if (D_0038EAC0.kindState[kind] == mode || match_rules[0x23] != 0 || match_rules[0xA] != 0) {
             return 1;
         }
         result = 0;

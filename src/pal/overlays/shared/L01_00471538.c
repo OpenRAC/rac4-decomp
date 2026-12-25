@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf3 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     u8 pad0[0x26E4];
@@ -51,7 +52,7 @@ extern void func_0046D258(Moby *, s32, vu0_q *);
 extern void func_004EB0F8(vu0_q *, vu0_q *, Player *);
 extern f32 func_00549AE8__pal(s32);
 extern f32 func_00549AB8(s32);
-extern s32 func_0054BCF0(s32, s32, s32);
+extern s32 alpha_mod_installed_count(s32, s32, s32);
 extern s32 func_0054BD48(s32, s32);
 extern f32 func_005499E0(s32, s32, s32, s32);
 extern Lead *func_00476F70(Moby *);
@@ -92,7 +93,7 @@ void func_L01_00471538(Moby *moby)
         vu0_q toward;
 
         delay = func_00549AE8__pal(9);
-        delay += delay / 10.0f * func_0054BCF0(vars->owner->f26E4, 9, 1);
+        delay += delay / 10.0f * alpha_mod_installed_count(vars->owner->f26E4, 9, 1);
         speed = func_00549AB8(9);
         aim = vars->target->position;
         lead = func_00476F70(vars->target);

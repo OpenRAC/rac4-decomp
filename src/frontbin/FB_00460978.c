@@ -1,6 +1,7 @@
-/* Adapted for US frontbin from VP's PAL src/pal/game/FB_00461A78.c at ec89788b. */
+/* Adapted for US frontbin from VP's PAL src/pal/frontbin/FB_00461A78.c at ec89788b. */
 #include "common.h"
 #include "vu0.h"
+#include "names/core.h"
 
 typedef struct TexImage {
     s32 pad0[2];
@@ -42,7 +43,7 @@ extern void func_001634A8(s32 repeat);
 extern u32 func_00163808(s32 a0, u32 a1, u32 a2, u32 a3, u32 a4, s32 a5, s32 a6);
 extern void func_00138E08(void *, s16, s16, s16, s32, s32, s16, s16);
 extern void func_00126E20(s32);
-extern int func_00139130(u64 *p1, u64 *p2);
+extern int sceGsExecLoadImage(u64 *p1, u64 *p2);
 extern void func_00131A08(s32, s32);
 extern void func_FB_00461E68(void *, s32, u8 *, s32);
 
@@ -100,7 +101,7 @@ void func_FB_00460978(s32 id, s32 which)
         func_00138E08(gs, cbp8, 1, 0, 0, 0, 16, 16);
         func_00126E20(0);
         tbp8 = tbp >> 8;
-        func_00139130(gs, (u64 *)clut);
+        sceGsExecLoadImage(gs, (u64 *)clut);
         cbp += 0x400;
         offp++;
         func_00131A08(0, 0);
@@ -111,7 +112,7 @@ void func_FB_00460978(s32 id, s32 which)
         }
         func_00138E08(gs, tbp8, tbw, 0x1B, 0, 0, img->width, img->height);
         func_00126E20(0);
-        func_00139130(gs, (u64 *)img->pixels);
+        sceGsExecLoadImage(gs, (u64 *)img->pixels);
         func_00131A08(0, 0);
         tex0 = (u64)tbp8 | ((u64)tbw << 14) | ((u64)0x1B << 20) | ((u64)lw << 26) | ((u64)lw << 30)
              | ((u64)1 << 34) | ((u64)cbp8 << 37) | ((u64)4 << 61);

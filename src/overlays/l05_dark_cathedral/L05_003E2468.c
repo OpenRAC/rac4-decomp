@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_05.h"
+#include "names/levels.h"
 
 typedef struct {
     s32 f00;
@@ -23,13 +26,14 @@ extern struct {
 } D_00222914;
 extern s32 D_00222928;
 extern vu0_q D_003A7710[4];
-extern u8 D_003A7750[];
-extern void func_0044D2B8(void *, s32, s32, s32);
-extern void func_0044D538(void *, s32);
-extern void func_0044DAB0(void *, s32);
-extern void func_00453718(void *, const void *, u32);
-extern void func_L01_00555028(void *, const vu0_q *, s32, s32, f32, f32, s32, f32, s32, s32);
+extern u8 quad_uv_table[];
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void gs_set_texture(void *, s32);
+extern void draw_buffers_submit_quad(void *, s32);
+extern void copy_aligned(void *, const void *, u32);
+extern void draw_disc_rim_band(void *, const vu0_q *, s32, s32, f32, f32, s32, f32, s32, s32);
 
+/* Builds a quadword from a low pair (x, y) and a high pair (z, w). */
 static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
     return pcpyld_asm(zw, xy);
 }
@@ -92,15 +96,15 @@ void func_L05_003E2468(Moby *moby) {
     vu0_q place;
     vu0_q xy, zero, k;
 
-    func_0044D2B8(&D_00222910, 1, 1, 1);
-    func_0044D538(&D_00222910, 0x16);
+    gs_set_blend_mode(&D_00222910, 1, 1, 1);
+    gs_set_texture(&D_00222910, 0x16);
     set_rows(rows, moby->basis);
     rows[3] = moby->position;
     k = vu0_const_x(0x3FCCCCCD);
     rows[0] = vu0_scale_xyz(rows[0], k);
     rows[1] = vu0_scale_xyz(rows[1], k);
     rows[2] = vu0_scale_xyz(rows[2], vu0_const_x(0x43160000));
-    func_L01_00555028(&D_00222928, rows, 0x70404040, 0, 0.0f, 0.0f, 0x10, 1.0f, 0, 1);
+    draw_disc_rim_band(&D_00222928, rows, 0x70404040, 0, 0.0f, 0.0f, 0x10, 1.0f, 0, 1);
     if (moby->vars->f04 >= 1.0f) {
         place = vec_x(moby->position) < 475.0f
                     ? on_wall(vu0_xy_const(0x43EEDC29, 0x440C0000))
@@ -108,12 +112,12 @@ void func_L05_003E2468(Moby *moby) {
         xy = vu0_xy_const(0, 0x3F800000);
         zero = vu0_z_const(0);
         place_sheet(&place, join(xy, zero), zero);
-        func_0044D538(&D_00222910, 0x2C);
+        gs_set_texture(&D_00222910, 0x2C);
         D_00222914.colors[0] = 0xFF808080;
         D_00222914.colors[1] = 0xFF808080;
         D_00222914.colors[2] = 0xFF808080;
         D_00222914.colors[3] = 0xFF808080;
-        func_00453718(D_00222914.texcoords, entry(D_003A7750, 3), 0x20);
-        func_0044DAB0(&D_00222910, 1);
+        copy_aligned(D_00222914.texcoords, entry(quad_uv_table, 3), 0x20);
+        draw_buffers_submit_quad(&D_00222910, 1);
     }
 }

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal/difficulty.h"
+#include "names/resident_data.h"
 
 extern void *func_00476690(void *object);
 
@@ -14,7 +15,7 @@ void func_L01_005917F0(u8 *moby, s32 arg1)
     f32 scale = 1.0f;
     Type1 *p;
 
-    switch (D_0021DF64) {
+    switch (game_difficulty) {
     case 0:
     case 1:
         if (arg1 >= 11) {

@@ -7,21 +7,22 @@ typedef int u128 __attribute__((mode(TI)));
 
 char *D_00221810 = 0;
 
-/* Create the object for arg1, store it in the owner struct, then fill in its default values and flags. */
-void func_L01_00462DA8(void *arg0, s32 arg1) {
-    char *s0;
-    char *v0;
+/* Creates a moby with func_005869E0, stores it at pvars +0x24 and sets it up: position copied
+   through the pointer D_00221810, draw values 0xFF, mode bits 0x1 and 0x2 cleared. */
+void func_L01_00462DA8(void *moby, s32 class_id) {
+    char *pvars;
+    char *child;
 
-    s0 = *(char **)((char *)arg0 + 0xAC);
-    v0 = (char *)func_005869E0(arg1, 0x80);
-    *(char **)((char *)s0 + 0x24) = v0;
-    if (v0 != NULL) {
-        func_005A12A8(v0, 0);
-        *(u128 *)((char *)*(char **)((char *)s0 + 0x24) + 0x10) = *(u128 *)D_00221810;
-        *(u8 *)((char *)*(char **)((char *)s0 + 0x24) + 0x30) = 0xFF;
-        *(u16 *)((char *)*(char **)((char *)s0 + 0x24) + 0x32) = 0xFF;
-        *(u16 *)((char *)*(char **)((char *)s0 + 0x24) + 0x34) &= 0xFFFD;
-        *(u16 *)((char *)*(char **)((char *)s0 + 0x24) + 0x34) &= 0xFFFE;
-        *(char *)((char *)*(char **)((char *)s0 + 0x24) + 0x31) = 1;
+    pvars = *(char **)((char *)moby + 0xAC);
+    child = (char *)func_005869E0(class_id, 0x80);
+    *(char **)((char *)pvars + 0x24) = child;
+    if (child != NULL) {
+        func_005A12A8(child, 0);
+        *(u128 *)((char *)*(char **)((char *)pvars + 0x24) + 0x10) = *(u128 *)D_00221810;
+        *(u8 *)((char *)*(char **)((char *)pvars + 0x24) + 0x30) = 0xFF;
+        *(u16 *)((char *)*(char **)((char *)pvars + 0x24) + 0x32) = 0xFF;
+        *(u16 *)((char *)*(char **)((char *)pvars + 0x24) + 0x34) &= 0xFFFD;
+        *(u16 *)((char *)*(char **)((char *)pvars + 0x24) + 0x34) &= 0xFFFE;
+        *(char *)((char *)*(char **)((char *)pvars + 0x24) + 0x31) = 1;
     }
 }

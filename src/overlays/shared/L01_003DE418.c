@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
 
 typedef struct {
     u8 pad0[0x30];
@@ -35,8 +37,8 @@ typedef struct {
     u8 f67;
 } Moby;
 
-extern Slot D_00230280[];
-extern f32 func_00453BF8(f32, f32);
+extern Slot cameras[];
+extern f32 angle_distance(f32, f32);
 
 /* How far v reaches along the unit vector n. */
 static __inline__ f32 reach(vu0_q v, vu0_q n) {
@@ -50,7 +52,7 @@ static __inline__ f32 reach(vu0_q v, vu0_q n) {
 /* Keeps an object on the mark that its camera slot points to, in the plane of the view: far out when the mark is too
    near the eye or the view turns away, and at a fixed place when there is no mark. */
 void func_L01_003DE418(Moby *self) {
-    Slot *slot = &D_00230280[self->f67];
+    Slot *slot = &cameras[self->f67];
     vu0_q gap, flat;
 
     if (slot->f50 != NULL) {
@@ -70,7 +72,7 @@ void func_L01_003DE418(Moby *self) {
             vu0_q saved[2];
 
             hide.on = 0;
-            if (vu0_read_x(vu0_sqrt(vu0_sum_lo_xyz(vu0_square(flat), vu0_ones()), saved)) < 0.1f || func_00453BF8(slot->f1A8, slot->f18) < 2.3561945f || slot->f260 < 0.0016666668f) {
+            if (vu0_read_x(vu0_sqrt(vu0_sum_lo_xyz(vu0_square(flat), vu0_ones()), saved)) < 0.1f || angle_distance(slot->f1A8, slot->f18) < 2.3561945f || slot->f260 < 0.0016666668f) {
                 hide.on = 1;
             }
             if (hide.on) {

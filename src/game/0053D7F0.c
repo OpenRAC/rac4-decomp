@@ -1,6 +1,9 @@
 /* cflags: -ffast-math -mvu0-use-vf0-vf4 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/game_data.h"
+#include "names/resident_data.h"
 
 struct Player;
 
@@ -25,25 +28,25 @@ typedef struct {
     u8 pad220[0x290 - 0x220];
     vu0_q f290;
     vu0_q f2A0;
-    Moby *f2B0;
+    Moby *moby;
     u8 pad2B4[4];
-    struct Player *f2B8;
-    struct Player *f2BC;
+    struct Player *driver;
+    struct Player *passenger;
     u8 pad2C0[8];
     s32 f2C8;
     u8 pad2CC[0x2D8 - 0x2CC];
     s32 f2D8;
     u8 pad2DC[0x2E4 - 0x2DC];
-    s16 f2E4;
-    f32 f2E8;
-    f32 f2EC;
+    s16 uid;
+    f32 health;
+    f32 max_health;
     u8 pad2F0[4];
     s32 f2F4;
     s32 f2F8;
     u8 pad2FC[4];
     s32 f300;
     u8 pad304[0x314 - 0x304];
-    s32 f314;
+    s32 last_damage_time;
     u8 pad318[0x324 - 0x318];
     Type4 *f324;
     struct Player *f328;
@@ -81,27 +84,27 @@ typedef struct {
     s32 f254;
 } Type1;
 
-s32 D_00220DA0 = 0;
+s32 vehicle_count = 0;
 s32 D_00220DB0 = 0x9C4;
 s32 D_00220DB4 = 0x1F4;
-extern Vehicle D_00345CC0[];
-extern Type1 D_00172160;
-extern f32 D_0022135C[2];
-extern s32 D_0021EDD4[1];
+extern Vehicle vehicle_list[];
+extern Type1 online_session_state;
+extern f32 level_death_height[2];
+extern s32 is_online_game[1];
 
 extern void func_0053CB20(void *, void *, s32);
 extern Player *func_00510C58(u32);
 extern Vehicle *func_0053E0D8(s32);
-extern void func_00476F88(Moby *, s32, s32, s32);
-extern s32 func_0047D850(Moby *, vu0_q *, s32, s32);
-extern s32 func_00472560(s32);
-extern f32 func_004725D8(f32, f32);
+extern void moby_set_tint(Moby *, s32, s32, s32);
+extern s32 moby_get_random_volume_points(Moby *, vu0_q *, s32, s32);
+extern s32 rand_below(s32);
+extern f32 rand_range(f32, f32);
 extern void func_00491AC0(vu0_q *, vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32);
 extern void func_0053CCF0(Vehicle *, u32, u16, s32);
 extern void func_0053D6E0(s32, s32);
 extern s32 func_0053EF90(Vehicle *, Player *);
 extern s32 func_0053F258(Vehicle *, Player *);
-extern s32 func_0045D950(s32, s32, s32);
+extern s32 message_request_once(s32, s32, s32);
 extern void func_0053CF60(Vehicle *, Player *, s32, s32);
 extern void func_0053D450(Vehicle *, Player *, s32, s32);
 extern void func_0053D1D0(Vehicle *, Player *);
@@ -114,15 +117,16 @@ static __inline__ void set_w(vu0_q *v, f32 w) {
 }
 
 static __inline__ u8 is_active(Vehicle *vehicle) {
-    return vehicle->f2B0->f67;
+    return vehicle->moby->f67;
 }
 
 static __inline__ s32 is_below(Moby *moby) {
-    return vu0_lane_z(moby->f10) < D_0022135C[0];
+    return vu0_lane_z(moby->f10) < level_death_height[0];
 }
 
-/* Handles an event of a vehicle, by type. */
-void func_0053D7F0(s32 unused, Event *event) {
+/* Handles a network event of a vehicle by its type: joining its id to the vehicle, damage and
+   repair, wrecking, and drivers and passengers claiming, taking and leaving seats. */
+void vehicle_handle_event(s32 unused, Event *event) {
     u32 value;
     vu0_q velocity;
     vu0_q change;
@@ -137,9 +141,9 @@ void func_0053D7F0(s32 unused, Event *event) {
     switch (event->f0 & 0xF) {
     case 8: {
         s32 i;
-        for (i = 0; i < D_00220DA0; i++) {
-            Vehicle *p = &D_00345CC0[i];
-            if (p->f2E4 == value) {
+        for (i = 0; i < vehicle_count; i++) {
+            Vehicle *p = &vehicle_list[i];
+            if (p->uid == value) {
                 p->f0 = id;
                 return;
             }
@@ -150,16 +154,16 @@ void func_0053D7F0(s32 unused, Event *event) {
         vehicle = func_0053E0D8(id);
         type = vehicle->f324;
         if (vehicle != 0) {
-            if (vehicle->f2B0 != 0) {
+            if (vehicle->moby != 0) {
                 f32 health = value;
-                if (health < vehicle->f2E8) {
-                    func_00476F88(vehicle->f2B0, 1, 0, 0);
+                if (health < vehicle->health) {
+                    moby_set_tint(vehicle->moby, 1, 0, 0);
                     if (type->f98 != 0) {
-                        type->f98(vehicle->f2B0);
+                        type->f98(vehicle->moby);
                     }
-                    vehicle->f2E8 = health;
-                    if (vehicle->f314 < event->f4) {
-                        vehicle->f314 = event->f4;
+                    vehicle->health = health;
+                    if (vehicle->last_damage_time < event->f4) {
+                        vehicle->last_damage_time = event->f4;
                     }
                 }
             }
@@ -167,50 +171,50 @@ void func_0053D7F0(s32 unused, Event *event) {
         break;
     case 15:
         vehicle = func_0053E0D8(id);
-        if (vehicle != 0 && vehicle->f2B0 != 0) {
+        if (vehicle != 0 && vehicle->moby != 0) {
             f32 health = value * 0.01f;
-            health = health > vehicle->f2EC ? vehicle->f2EC : health;
-            if (vehicle->f2E8 < health) {
+            health = health > vehicle->max_health ? vehicle->max_health : health;
+            if (vehicle->health < health) {
                 vu0_q *points = (vu0_q *)0x70000000;
-                func_00476F88(vehicle->f2B0, 1, -1, 0);
-                if (func_0047D850(vehicle->f2B0, points, 200, -1) != 0) {
-                    s32 time = func_00472560(10);
+                moby_set_tint(vehicle->moby, 1, -1, 0);
+                if (moby_get_random_volume_points(vehicle->moby, points, 200, -1) != 0) {
+                    s32 time = rand_below(10);
                     s32 i;
                     for (i = 0; i < 200; i++) {
-                        vu0_q offset = vu0_sub_xyz(points[i], vehicle->f2B0->f10);
-                        velocity = vu0_resize_at(&offset, func_004725D8(2.0f, 4.0f) * 0.016666668f);
+                        vu0_q offset = vu0_sub_xyz(points[i], vehicle->moby->f10);
+                        velocity = vu0_resize_at(&offset, rand_range(2.0f, 4.0f) * 0.016666668f);
                         change = vu0_scale_xyz(velocity, vu0_const_x(0x3E800000));
                         change = vu0_add_z(change, vu0_const_x(0xBD088889));
-                        set_w(&velocity, func_004725D8(0.05f, 0.15f));
+                        set_w(&velocity, rand_range(0.05f, 0.15f));
                         set_w(&change, vec_w(velocity) * 2.0f);
                         if ((i & 7) == 7) {
-                            time = func_00472560(10);
+                            time = rand_below(10);
                         }
                         func_00491AC0(&points[i], &velocity, &change, -1, 0xFFFFFF, time + 5, time + 20, time + 10, 0x10019);
                     }
                 }
-                vehicle->f2E8 = health;
+                vehicle->health = health;
             }
         }
         break;
     case 13:
         vehicle = func_0053E0D8(id);
-        if (vehicle != 0 && vehicle->f2B0 != 0 && vehicle->f2B0->f67 == 0) {
-            vehicle->f2B0->f67 = 11;
+        if (vehicle != 0 && vehicle->moby != 0 && vehicle->moby->f67 == 0) {
+            vehicle->moby->f67 = 11;
             vehicle->f2C8 = 180;
         }
         break;
     case 6:
-        if (D_00172160.f250 != 0) {
+        if (online_session_state.f250 != 0) {
             vehicle = func_0053E0D8(id);
             if (!is_active(vehicle)) {
                 s32 time;
-                u8 below = is_below(vehicle->f2B0);
+                u8 below = is_below(vehicle->moby);
 
                 if (below) {
-                    time = D_00172160.f218 + D_00220DB4;
+                    time = online_session_state.f218 + D_00220DB4;
                 } else {
-                    time = D_00172160.f218 + D_00220DB0;
+                    time = online_session_state.f218 + D_00220DB0;
                 }
                 func_0053CCF0(vehicle, time, 7, -1);
             }
@@ -218,29 +222,29 @@ void func_0053D7F0(s32 unused, Event *event) {
         break;
     case 7:
         vehicle = func_0053E0D8(id);
-        if (vehicle != 0 && vehicle->f2B0 != 0 && vehicle->f2B0->f67 == 0) {
-            vehicle->f2B0->f67 = 9;
+        if (vehicle != 0 && vehicle->moby != 0 && vehicle->moby->f67 == 0) {
+            vehicle->moby->f67 = 9;
             vehicle->f2C8 = value;
         }
         break;
     case 12:
-        if (D_00172160.f250 != 0) {
+        if (online_session_state.f250 != 0) {
             func_0053D6E0(2, id);
             vehicle = func_0053E0D8(id);
             vehicle->f300 = 0;
         }
         break;
     case 11:
-        if (D_00172160.f250 != 0) {
+        if (online_session_state.f250 != 0) {
             func_0053D6E0(1, id);
             vehicle = func_0053E0D8(id);
             vehicle->f2F8 = 0;
         }
         break;
     case 0:
-        if (player != 0 && D_00172160.f250 != 0) {
+        if (player != 0 && online_session_state.f250 != 0) {
             vehicle = func_0053E0D8(id);
-            if (vehicle->f2F8 <= 0 && vehicle->f2B8 == 0) {
+            if (vehicle->f2F8 <= 0 && vehicle->driver == 0) {
                 vehicle->f2F8 = 300;
                 func_0053CCF0(vehicle, value, 9, *player->f2F28);
             }
@@ -252,14 +256,14 @@ void func_0053D7F0(s32 unused, Event *event) {
             if ((player->f2F18 == 1 || player->f2F18 == 4) && func_0053EF90(vehicle, player)) {
                 func_0053CCF0(vehicle, value, 2, -1);
             } else {
-                func_0053CCF0(vehicle, value, 11, D_00172160.f254);
+                func_0053CCF0(vehicle, value, 11, online_session_state.f254);
             }
         }
         break;
     case 1:
-        if (player != 0 && D_00172160.f250 != 0) {
+        if (player != 0 && online_session_state.f250 != 0) {
             vehicle = func_0053E0D8(id);
-            if (vehicle->f300 <= 0 && vehicle->f2BC == 0) {
+            if (vehicle->f300 <= 0 && vehicle->passenger == 0) {
                 vehicle->f300 = 300;
                 func_0053CCF0(vehicle, value, 10, *player->f2F28);
             }
@@ -271,7 +275,7 @@ void func_0053D7F0(s32 unused, Event *event) {
             if ((player->f2F18 == 2 || player->f2F18 == 3) && func_0053F258(vehicle, player)) {
                 func_0053CCF0(vehicle, value, 3, -1);
             } else {
-                func_0053CCF0(vehicle, value, 12, D_00172160.f254);
+                func_0053CCF0(vehicle, value, 12, online_session_state.f254);
             }
         }
         break;
@@ -279,12 +283,12 @@ void func_0053D7F0(s32 unused, Event *event) {
         if (player != 0) {
             func_0053D6E0(1, id);
             vehicle = func_0053E0D8(id);
-            if (D_0021EDD4[0] == 1 && player->f266D != 0 && vehicle != 0 && vehicle->f324 != 0 && vehicle->f324->f34 != 0) {
-                func_0045D950(0x333E, 0x789, 2);
+            if (is_online_game[0] == 1 && player->f266D != 0 && vehicle != 0 && vehicle->f324 != 0 && vehicle->f324->f34 != 0) {
+                message_request_once(0x333E, 0x789, 2);
             }
             vehicle->f2F8 = 0;
-            if (vehicle != 0 && vehicle->f2B8 == 0) {
-                if (player == vehicle->f2BC) {
+            if (vehicle != 0 && vehicle->driver == 0) {
+                if (player == vehicle->passenger) {
                     func_0053CF60(vehicle, player, 0, 0);
                     vehicle->f328 = player;
                 }
@@ -298,13 +302,13 @@ void func_0053D7F0(s32 unused, Event *event) {
             vehicle = func_0053E0D8(id);
             if (vehicle != 0) {
                 vehicle->f300 = 0;
-                if (vehicle->f2BC == 0) {
-                    if (vehicle->f2B8 == player) {
+                if (vehicle->passenger == 0) {
+                    if (vehicle->driver == player) {
                         if (player->f266D != 0) {
                             func_0043A118(player->f14->f4C(player), 30, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
                             vehicle->f2F4 = 30;
-                            vehicle->f290 = vehicle->f2B0->f10;
-                            vehicle->f2A0 = vu0_sub_xyz(vehicle->f210, vehicle->f2B0->f10);
+                            vehicle->f290 = vehicle->moby->f10;
+                            vehicle->f2A0 = vu0_sub_xyz(vehicle->f210, vehicle->moby->f10);
                             vehicle->f2D8 |= 2;
                         }
                         func_0053D450(vehicle, player, 0, 0);

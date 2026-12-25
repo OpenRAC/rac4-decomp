@@ -1,5 +1,7 @@
 /* cflags: -G0 -Wuninitialized */
 #include "common.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
 typedef s32 M2C_UNK; typedef s8 M2C_UNK8; typedef s16 M2C_UNK16;
 typedef s32 M2C_UNK32; typedef s64 M2C_UNK64;
 typedef int solver_s128 __attribute__((mode(TI)));
@@ -13,49 +15,51 @@ typedef solver_s128 s128; typedef solver_u128 u128;
 #define M2C_R5900_PEXTUW(a,b) __builtin_pextuw((u128)(a),(u128)(b))
 #define M2C_R5900_PROT3W(a) __builtin_prot3w((u128)(a))
 
-s32 func_0047C378(s128, s32);                       /* extern */
-s32 func_L01_00596438(s32, M2C_UNK, M2C_UNK);       /* extern */
+s32 area_contains_point(s128, s32);                       /* extern */
+s32 moby_group_count(s32, M2C_UNK, M2C_UNK);       /* extern */
 M2C_UNK func_L06_004C6DA0(void *);                  /* extern */
 M2C_UNK func_L13_0046E750(void *);                  /* extern */
 M2C_UNK func_L13_0046E7E0(void *);                  /* extern */
 extern void *D_00362DB8[];
 
-void func_L13_0046E630(void *arg0) {
-    s32 temp_4;
-    s32 temp_5;
-    s32 var_17;
-    u8 temp_3;
-    void **var_16;
-    void *temp_19;
-    void *var_3;
+/* Updates a trigger moby: in state 1 it reacts to each of ten players inside the area named in
+   its pvars, and in state 2 it waits for the check on the id at pvars +0x1C to return 0. */
+void func_L13_0046E630(void *moby) {
+    s32 wait_id;
+    s32 area;
+    s32 players_left;
+    u8 state;
+    void **player_slot;
+    void *vars;
+    void *player;
 
-    temp_3 = M2C_FIELD(arg0, u8 *, 0x20);
-    temp_19 = M2C_FIELD(arg0, void **, 0xAC);
-    switch (temp_3) {                               /* irregular */
+    state = M2C_FIELD(moby, u8 *, 0x20);
+    vars = M2C_FIELD(moby, void **, 0xAC);
+    switch (state) {                               /* irregular */
     case 0:
-        func_L06_004C6DA0(arg0);
+        func_L06_004C6DA0(moby);
         return;
     case 1:
-        var_17 = 9;
-        var_3 = D_00362DB8[0];
-        var_16 = D_00362DB8;
+        players_left = 9;
+        player = D_00362DB8[0];
+        player_slot = D_00362DB8;
         do {
-            if (var_3 != NULL) {
-                temp_5 = M2C_FIELD(temp_19, s32 *, 0x18);
-                if ((temp_5 >= 0) && (func_0047C378(M2C_FIELD(var_3, s128 *, 0xA0), temp_5) != 0)) {
-                    func_L13_0046E750(arg0);
+            if (player != NULL) {
+                area = M2C_FIELD(vars, s32 *, 0x18);
+                if ((area >= 0) && (area_contains_point(M2C_FIELD(player, s128 *, 0xA0), area) != 0)) {
+                    func_L13_0046E750(moby);
                 }
             }
-            var_16 = (void **)((unsigned char *)(var_16) + (4));
-            var_17 = var_17 - 1;
-            var_3 = *var_16;
-        } while (var_17 >= 0);
+            player_slot = (void **)((unsigned char *)(player_slot) + (4));
+            players_left = players_left - 1;
+            player = *player_slot;
+        } while (players_left >= 0);
         break;
     case 2:
-        temp_4 = M2C_FIELD(temp_19, s32 *, 0x1C);
-        if (temp_4 >= 0) {
-            if (func_L01_00596438(temp_4, -1, 0) == 0) {
-                func_L13_0046E7E0(arg0);
+        wait_id = M2C_FIELD(vars, s32 *, 0x1C);
+        if (wait_id >= 0) {
+            if (moby_group_count(wait_id, -1, 0) == 0) {
+                func_L13_0046E7E0(moby);
             }
         }
         break;

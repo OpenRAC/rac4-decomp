@@ -5,6 +5,7 @@ s32 func_L01_0052E4F0();
 extern s32 D_0023C170_[];
 #define D_0023C170 (D_0023C170_[0])
 
+/* Runs the routine for the current mode in D_0023C170: 0 or 1. */
 void func_L15_00500430(void) {
     switch (D_0023C170) {
     case 0:

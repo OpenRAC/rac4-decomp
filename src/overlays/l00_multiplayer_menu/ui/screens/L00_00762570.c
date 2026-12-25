@@ -1,0 +1,11 @@
+#include "common.h"
+#include "names/levels.h"
+
+extern u8 D_004C01F8[];
+s32 mp_screen_destroy();
+
+/* Restores this screen's method table D_004C01F8 and runs the shared menu destructor. */
+s64 func_L00_00762570(char * menu) {
+    *(s32 *)(menu+88) = (s32)D_004C01F8;
+    return mp_screen_destroy(menu);
+}

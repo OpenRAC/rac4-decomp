@@ -1,0 +1,18 @@
+/* cflags: @stackargs */
+#include "common.h"
+#include "stack_args.h"
+#include "names/levels.h"
+
+extern void *func_L00_00508570(s32);
+extern void func_L00_00616470(void *, s32, s32, s32, f32, s32, s32, f32, s32, s32, s32, f32, u8, s32);
+
+void *particle_spawn_class_59(s32 a0, s32 a1, s32 a2, f32 f0, s32 a3, s32 a4, f32 f1, s32 a5, s32 a6, s32 a7, f32 f2, u8 a8, s32 a9) STACK_ARGS;
+
+/* Allocate an effect of class 0x59 and initialize it from the parameters; returns it or null. */
+void *particle_spawn_class_59(s32 a0, s32 a1, s32 a2, f32 f0, s32 a3, s32 a4, f32 f1, s32 a5, s32 a6, s32 a7, f32 f2, u8 a8, s32 a9) {
+    void *ptr = func_L00_00508570(0x59);
+    if (ptr != 0) {
+        func_L00_00616470(ptr, a0, a1, a2, f0, a3, a4, f1, a5, a6, a7, f2, a8, a9);
+    }
+    return ptr;
+}

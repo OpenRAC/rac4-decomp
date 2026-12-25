@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "pal/effect_0041B550.h"
+#include "names/pal/game.h"
 
 typedef union {
     vu0_q q;
@@ -68,7 +69,7 @@ void func_L01_00498BF0(Moby *moby) {
         func_L00_0061AB40(&from.q, &way.q, life, color, side, 0x80, 0, D_L01_00221D68[func_00472E40(4)],
             size, grow, 0.0f);
     }
-    func_0041B550(pos, 0, 0, 0, 0, 0, 0, 0, 0.2f, 0.0f, 0.0f, 2.0f,
+    explosion_spawn(pos, 0, 0, 0, 0, 0, 0, 0, 0.2f, 0.0f, 0.0f, 2.0f,
         0, 0, 0, 0, 1, 0, 0x80800, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF,
         0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, D_00222C50);
 }

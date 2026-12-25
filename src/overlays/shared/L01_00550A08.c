@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
 
 typedef struct {
     vu0_q sphere;
@@ -17,13 +18,13 @@ typedef struct {
 extern s32 D_00222B20[2];
 extern s32 D_00222B50[2];
 extern Hit D_00242360;
-extern void func_00441088(vu0_q *, vu0_q *, s32, void *, s32);
+extern void coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern void func_0044E100(void *, vu0_q *, vu0_q *, s32, s32, s32, s32, void *, s32, s32);
 extern void func_0044E7C8(void *, void *, vu0_q, s32, s32, s32, s32, f32);
 extern s32 func_00453568(u8 *);
-extern s32 func_00472590(s32, s32);
-extern f32 func_004725D8(f32, f32);
-extern void func_0047E4C8(void *, vu0_q *, s32, s32);
+extern s32 rand_int(s32, s32);
+extern f32 rand_range(f32, f32);
+extern void moby_get_random_surface_points(void *, vu0_q *, s32, s32);
 extern void func_L01_00552758(void *, vu0_q, vu0_q, f32, s32, s32, s32, s32);
 
 /* The dot product of two vectors. */
@@ -64,7 +65,7 @@ void func_L01_00550A08(void *unused, Moby *moby, u8 *timer, s32 color, s32 low, 
 
             vu0_q lift;
 
-            *timer = func_00472590(low, high);
+            *timer = rand_int(low, high);
             sphere = moby->sphere;
             sphere = vu0_scale_xyz(sphere, vu0_lit_x(0.0009765625f));
             sphere = scale_w(sphere, vu0_lit_x(0.0009765625f));
@@ -82,7 +83,7 @@ void func_L01_00550A08(void *unused, Moby *moby, u8 *timer, s32 color, s32 low, 
                 axis[0] = way;
                 up = way;
             }
-            func_0047E4C8(moby, points, 3, -1);
+            moby_get_random_surface_points(moby, points, 3, -1);
             for (i = 0; i < 3; i++) {
                 vu0_q from;
                 vu0_q to;
@@ -92,14 +93,14 @@ void func_L01_00550A08(void *unused, Moby *moby, u8 *timer, s32 color, s32 low, 
                 way = points[i];
                 way = vu0_sub_xyz(way, sphere);
                 from = way;
-                length = vec_w(sphere) * func_004725D8(1.0f, 2.0f);
+                length = vec_w(sphere) * rand_range(1.0f, 2.0f);
                 from = vu0_resize_copy(from, length);
                 to = vu0_scale_xyz(up, vu0_float_x(dot3(from, up)));
                 from = vu0_sub_xyz(from, to);
                 to = vu0_scale(up, vu0_float_x(-vec_w(sphere) * 3.0f));
                 from = vu0_add_xyz(from, vu0_add_xyz(moby->position, vu0_scale_xyz(up, lift)));
                 to = vu0_add_xyz(to, moby->position);
-                func_00441088(&from, &to, 0x82, moby, 0);
+                coll_test_line(&from, &to, 0x82, moby, 0);
                 from = D_00242360.point;
                 normal = unit_of(D_00242360.normal);
                 func_0044E100(D_00222B20, &points[i], &from, *timer - 2, 2, 1, color, moby, 0, next);

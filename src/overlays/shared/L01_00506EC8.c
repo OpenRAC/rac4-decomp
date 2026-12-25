@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/game.h"
 
 void func_L01_00506D68(void *object);
 void func_L01_005ABD28(void *object, f32 x, f32 y);
 void func_L01_00506E10(void);
-void func_00480FB8(
+void moby_start_action(
     void *object,
     s32 mode,
     void (*callback)(void),
@@ -12,25 +13,27 @@ void func_00480FB8(
     s32 arg5,
     f32 value
 );
-void func_00473A88(void *object, s32 state, s32 arg);
+void moby_set_state(void *object, s32 state, s32 arg);
 
-void func_L01_00506EC8(void *object, s32 flag, f32 *vector)
+/* For message 0: prepares the moby, sends it off at the vector's x and y speed (per second,
+   divided by 60), starts action 2 and sets state 10. */
+void func_L01_00506EC8(void *moby, s32 message, f32 *velocity)
 {
     f32 scale;
 
-    if (flag == 0) {
-        func_L01_00506D68(object);
+    if (message == 0) {
+        func_L01_00506D68(moby);
 
         scale = 0.0166666675f;
 
         func_L01_005ABD28(
-            object,
-            vector[0] * scale,
-            vector[1] * scale
+            moby,
+            velocity[0] * scale,
+            velocity[1] * scale
         );
 
-        func_00480FB8(
-            object,
+        moby_start_action(
+            moby,
             2,
             func_L01_00506E10,
             0,
@@ -39,6 +42,6 @@ void func_L01_00506EC8(void *object, s32 flag, f32 *vector)
             0.0f
         );
 
-        func_00473A88(object, 0xA, 3);
+        moby_set_state(moby, 0xA, 3);
     }
 }

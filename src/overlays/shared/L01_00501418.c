@@ -22,35 +22,37 @@ int func_L01_005014F8(Type1 *, Type2 *);
 extern Type2 *D_0028D220[];
 extern Type2 *D_00222D38;
 
-void func_L01_00501418(Type1 *arg0) {
-    Type3 *s2 = arg0->fAC;
-    Type2 *e;
-    Type2 **p;
+/* Keeps the current target while it stays valid, otherwise takes the first listed candidate that
+   qualifies and is seen in about the same direction. */
+void func_L01_00501418(Type1 *moby) {
+    Type3 *vars = moby->fAC;
+    Type2 *candidate;
+    Type2 **entry;
 
-    Type2 *cur = s2->f1FC;
-    if (cur != 0) {
-        if (cur->f20 == 0xFE) goto clear;
-        if (cur->f20 == 0xFD) goto clear;
-        if (!func_L01_005014F8(arg0, cur)) {
+    Type2 *target = vars->f1FC;
+    if (target != 0) {
+        if (target->f20 == 0xFE) goto clear;
+        if (target->f20 == 0xFD) goto clear;
+        if (!func_L01_005014F8(moby, target)) {
         clear:
-            s2->f1FC = 0;
+            vars->f1FC = 0;
         }
-        if (s2->f1FC != 0) {
+        if (vars->f1FC != 0) {
             return;
         }
     }
-    p = D_0028D220;
-    e = *p;
-    if (e != 0) {
+    entry = D_0028D220;
+    candidate = *entry;
+    if (candidate != 0) {
         do {
-            if ((e->f28 != 0 || e == D_00222D38) && func_00596F28(e)) {
-                if (func_L01_005014F8(arg0, e)) {
-                    s2->f1FC = e;
+            if ((candidate->f28 != 0 || candidate == D_00222D38) && func_00596F28(candidate)) {
+                if (func_L01_005014F8(moby, candidate)) {
+                    vars->f1FC = candidate;
                     break;
                 }
             }
-            p++;
-            e = *p;
-        } while (e != 0);
+            entry++;
+            candidate = *entry;
+        } while (candidate != 0);
     }
 }

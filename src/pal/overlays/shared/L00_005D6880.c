@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/pal/core.h"
+#include "names/pal/levels.h"
 
 extern u8 D_00240000[];
 extern u8 D_00171DB8[];
@@ -16,16 +18,16 @@ void func_L00_005D4B40(u8 *);
 void func_L00_005D4ED0(void *, void *);
 void func_L00_005D4FA0(u8 *, s32 *);
 void func_L00_005D50B8(u8 *, s32 *);
-void *func_0011A518(void *, s32, unsigned int);
-void func_L00_005D51C0(u8 *, u8 *, s32 *);
-void func_L00_005D5290(u8 *, s32 *, s32);
+void *libc_memset(void *, s32, unsigned int);
+void moby_pool_init(u8 *, u8 *, s32 *);
+void level_mobys_spawn(u8 *, s32 *, s32);
 void func_L00_005D55C8(s32 *);
 void func_L00_005D5710(u8 *, u8 *, s32 *);
 void func_L00_005D57E8(u8 *, u8 *, s32 *);
-void func_L00_005D58D0(u8 *, u8 *, s32 *, s32, s32);
-s32 func_L00_005D2428(s32, s32, s32);
+void moby_pvars_load(u8 *, u8 *, s32 *, s32, s32);
+s32 align_up_end(s32, s32, s32);
 void func_L00_005D59C0(u8 *, u8 *, s32 *);
-void func_L00_005D5A28(u8 *, u8 *);
+void pvar_relocate_pointers(u8 *, u8 *);
 void func_L00_005BDCB8(u8 *, s32, s32);
 void func_L00_005D5A80(u8 *, s32 *, s32 *);
 void func_L00_005D5BE8(u8 *, u8 *, s32 *);
@@ -80,36 +82,36 @@ s32 func_L00_005D6880(u8 *h, s32 unused, s32 cur) {
     }
     *(s32 *)(level() + 0x8C) = pos;
     if (*(s32 *)(h + 0x30) != 0) {
-        func_0011A518(buf, 0, 0x80);
-        func_L00_005D51C0(h + *(s32 *)(h + 0x30), buf, &pos);
+        libc_memset(buf, 0, 0x80);
+        moby_pool_init(h + *(s32 *)(h + 0x30), buf, &pos);
         *(s32 *)(level() + 0x8C) = pos;
-        func_L00_005D5290(h + *(s32 *)(h + 0x30), &aux, 0);
+        level_mobys_spawn(h + *(s32 *)(h + 0x30), &aux, 0);
         func_L00_005D55C8(&pos);
     }
     if (*(s32 *)(h + 0x40) != 0 && *(s32 *)(h + 0x44) != 0) {
         func_L00_005D5710(a, b, &pos);
         func_L00_005D57E8(a, b, &pos);
         *(s32 *)(level() + 0x94) = pos;
-        func_L00_005D58D0(a, b, &pos, 0, 0);
+        moby_pvars_load(a, b, &pos, 0, 0);
         size = pos;
         *(s32 *)(level() + 0x98) = size;
         end = size;
         size -= *(s32 *)(level() + 0x94);
         D_0021E9F0 = size;
-        pos = func_L00_005D2428(size, 1, end);
+        pos = align_up_end(size, 1, end);
     }
     if (*(s32 *)(h + 0x3C) != 0) {
         func_L00_005D59C0(h + *(s32 *)(h + 0x3C), a, &aux);
     }
     if (*(s32 *)(h + 0x48) != 0) {
-        func_L00_005D5A28(h + *(s32 *)(h + 0x48), a);
+        pvar_relocate_pointers(h + *(s32 *)(h + 0x48), a);
     }
     *(s32 *)(level() + 0x60) = pos;
-    pos = func_L00_005D2428(D_0021E9C8, 0x10, pos);
+    pos = align_up_end(D_0021E9C8, 0x10, pos);
     *(s32 *)(level() + 0x74) = pos;
-    pos = func_L00_005D2428(D_0021E9CC, 0x10, pos);
+    pos = align_up_end(D_0021E9CC, 0x10, pos);
     *(s32 *)(level() + 0x78) = pos;
-    pos = func_L00_005D2428(D_0021E9D0, 0x10, pos);
+    pos = align_up_end(D_0021E9D0, 0x10, pos);
     func_L00_005BDCB8(D_004C9208, 0, 0x110);
     if (*(s32 *)(h + 0x34) != 0) {
         func_L00_005D5A80(h + *(s32 *)(h + 0x34), &pos, &aux);

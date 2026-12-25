@@ -1,39 +1,40 @@
 #include "common.h"
 #include "pal/card_state_001719C8.h"
+#include "names/pal/frontbin.h"
 
 s32 D_FB_0021E26C[1] = {0};
-s32 D_FB_0021E270 = 7;
-s32 D_FB_0021E274 = 0;
+s32 frontend_banner_state = 7;
+s32 frontend_banner_timer = 0;
 extern void func_FB_00454410(s32);
 
 static inline void advanceBanner(s32 state)
 {
-    D_FB_0021E274 = 0;
-    D_FB_0021E270 = state;
+    frontend_banner_timer = 0;
+    frontend_banner_state = state;
 }
 
 /* Advance the frontend banner and request the pending card operation. */
 void func_FB_00438A90(void)
 {
     u8 buf[0x20];
-    s32 v;
+    s32 brightness;
 
-    if (D_FB_0021E274 < 0x7D) {
-        v = (D_FB_0021E274 - 12) * 0xE0 / 50;
+    if (frontend_banner_timer < 0x7D) {
+        brightness = (frontend_banner_timer - 12) * 0xE0 / 50;
     } else {
-        v = (0xEE - D_FB_0021E274) * 0xE0 / 50;
+        brightness = (0xEE - frontend_banner_timer) * 0xE0 / 50;
     }
-    if (v < 0) {
-        v = 0;
+    if (brightness < 0) {
+        brightness = 0;
     }
-    D_FB_0021E274++;
-    if (v > 0xE0) {
-        v = 0xE0;
+    frontend_banner_timer++;
+    if (brightness > 0xE0) {
+        brightness = 0xE0;
     }
-    v = 0x80000000 | (v << 16) | (v << 8) | v;
+    brightness = 0x80000000 | (brightness << 16) | (brightness << 8) | brightness;
     func_FB_00454410(1);
 
-    switch (D_FB_0021E270) {
+    switch (frontend_banner_state) {
     case 7:
         advanceBanner(8);
         break;

@@ -1,5 +1,7 @@
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad00[0x30];
@@ -20,13 +22,13 @@ typedef struct {
 
 extern void func_0047AAE8(Object *);
 extern s32 func_0043FB38(Object *, vu0_q *, s32);
-extern void func_0046C448(Object *, vu0_q *, vu0_q *, s32);
+extern void moby_get_bangle_points(Object *, vu0_q *, vu0_q *, s32);
 extern s32 func_0043E328(Object *);
-extern s32 func_00453508(s16 *);
+extern s32 timer_tick_short(s16 *);
 extern s32 func_0043E908(void *);
 extern s32 func_0043E910(void *);
 extern s32 func_0043E500(Object *);
-extern s32 D_0021DE10;
+extern s32 current_level;
 
 /* Run the selected update and end the effect outside the world bounds. */
 s32 func_0043E130(Object *object)
@@ -50,11 +52,11 @@ s32 func_0043E130(Object *object)
         if (!state->mode)
             state->count = func_0043FB38(object, scratch, 32);
         else
-            func_0046C448(object, &extra, scratch, state->index);
+            moby_get_bangle_points(object, &extra, scratch, state->index);
         state->scratch = scratch;
         done = func_0043E328(object);
-        if (D_0021DE10 != 0x256B && D_0021DE10 != 0x256C) {
-            if (state->done || func_00453508(&state->timer))
+        if (current_level != 0x256B && current_level != 0x256C) {
+            if (state->done || timer_tick_short(&state->timer))
                 done = 1;
         }
         state->scratch = 0;
@@ -69,7 +71,7 @@ s32 func_0043E130(Object *object)
     case 1:
     case 3:
         done = func_0043E500(object);
-        if (func_00453508(&state->timer))
+        if (timer_tick_short(&state->timer))
             done = 1;
         break;
     }

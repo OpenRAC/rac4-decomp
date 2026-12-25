@@ -1,15 +1,18 @@
 #include "common.h"
+#include "names/core.h"
+#include "names/level_00.h"
+#include "names/resident_data.h"
 
 extern s32 D_00171D38[];
-extern u8 D_00172160[];
+extern u8 online_session_state[];
 extern s8 D_0023BE91[];
-extern s32 D_0021DDB4;
+extern s32 game_state;
 extern s32 D_0021DF60;
 s32 D_0021E1D8 = 0;
 s32 D_0021E1DC = 0;
-extern s32 D_0021E6B4;
-extern s32 D_0022218C;
-extern s32 func_00138D70(s32);
+extern s32 is_multiplayer;
+extern s32 level_frame_count;
+extern s32 sce_gs_sync_v(s32);
 extern void func_00161CF0(void);
 extern void func_00162720(void);
 extern void func_0015BBF8(void);
@@ -29,7 +32,7 @@ void func_L00_00595A20(void) {
     if (D_00171D38[0] == 2) {
         D_0021E1D8 = 2;
         D_0021E1DC = 0;
-    } else if (D_0021E6B4 == 1 && D_0021DF60 == 0x1E) {
+    } else if (is_multiplayer == 1 && D_0021DF60 == 0x1E) {
         D_0021E1D8 = 2;
         D_0021E1DC = 0;
     } else if (D_0021E1D8 == 0) {
@@ -53,26 +56,26 @@ void func_L00_00595A20(void) {
     }
     D_0021E1DC++;
     if (D_0021E1D8 == 0) {
-        func_00138D70(0);
-        D_0022218C++;
+        sce_gs_sync_v(0);
+        level_frame_count++;
     } else if (D_0021E1D8 == 1) {
-        D_0022218C++;
+        level_frame_count++;
     } else if (D_0021E1D8 == 2) {
         done = 0;
         if (lim < timer) {
             D_0021E1DC = 0;
         }
-        if (D_0021DDB4 == 0) {
+        if (game_state == 0) {
             func_00490878();
             if (D_00171D38[0] != 2) {
                 if (D_0021DF60 == 0x1E) {
-                    D_00172160[0x1680] = 1;
+                    online_session_state[0x1680] = 1;
                     func_00162720();
                     func_0015BBF8();
                 }
                 func_L00_00676090();
                 done = 1;
-                D_00172160[0x1680] = 0;
+                online_session_state[0x1680] = 0;
                 func_L00_0059A0B0();
                 if (D_0021DF60 == 0x1E) {
                     s32 end = D_00171D38[0] != 0 ? 0x5352 : 0x456E;
@@ -92,7 +95,7 @@ void func_L00_00595A20(void) {
                     }
                 }
             }
-        } else if (D_0021DDB4 == 2) {
+        } else if (game_state == 2) {
             if (D_0023BE91[0] == 0) {
                 func_00490878();
                 func_L00_006772A0();
@@ -102,13 +105,13 @@ void func_L00_00595A20(void) {
             func_L00_0059A0B0();
         }
         if (D_00171D38[0] == 2 && timer < (s32)((u32)lim >> 1)) {
-            func_00138D70(0);
+            sce_gs_sync_v(0);
         }
-        func_00138D70(0);
-        D_0022218C++;
+        sce_gs_sync_v(0);
+        level_frame_count++;
     } else if (D_0021E1D8 == 3) {
-        func_00138D70(0);
-        func_00138D70(0);
-        D_0022218C++;
+        sce_gs_sync_v(0);
+        sce_gs_sync_v(0);
+        level_frame_count++;
     }
 }

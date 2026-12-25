@@ -2,6 +2,8 @@
 #include "common.h"
 #include "vu0.h"
 #include "pal/l05_0038D700.h"
+#include "names/pal/game.h"
+#include "names/pal/level_05.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -52,9 +54,9 @@ typedef struct {
 
 extern u8 *func_0046C1F0(s32 classId, s32 privateSize);
 extern void func_L01_00656A28(vu0_q *matrix);
-extern void func_00470FD0(void *object);
+extern void moby_update_bounds(void *object);
 
-/* Spawns a class 0x20BA child at self's position and basis, sized from priv->f11C (minimum 1.755), and records it in the first free slot of D_0038D700. */
+/* Spawns a class 0x20BA child at self's position and basis, sized from priv->f11C (minimum 1.755), and records it in the first free slot of `collision_toggle_mobys`. */
 void func_L05_003E6DC8(Type1 *self)
 {
     Type2 *priv = self->fAC;
@@ -96,10 +98,10 @@ void func_L05_003E6DC8(Type1 *self)
                 : "r"((s64)*(s32 *)&k));
     }
     for (i = 0; i < 64; i++) {
-        if (D_0038D700[i] == NULL) {
-            D_0038D700[i] = priv->f124;
+        if (collision_toggle_mobys[i] == NULL) {
+            collision_toggle_mobys[i] = priv->f124;
             break;
         }
     }
-    func_00470FD0(priv->f124);
+    moby_update_bounds(priv->f124);
 }

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/pal/game.h"
+#include "names/pal/resident_data.h"
 
 typedef struct E12 {
     u8 pad0[8];
@@ -51,7 +53,7 @@ typedef struct Inf {
 
 extern Obj D_0032FE98[];
 extern Ent D_003300F0[];
-extern Row D_001F8878[];
+extern Row level_progress[];
 extern s32 D_00222CA0;
 s32 D_0021F2A4 = 0;
 u8 D_0021F2A8 = 0;
@@ -61,7 +63,7 @@ u8 D_0021F2AB = 0;
 
 static inline Row *row(s32 lv)
 {
-    return &D_001F8878[(lv - 1) % 20];
+    return &level_progress[(lv - 1) % 20];
 }
 
 static inline void setfl(Obj *p)
@@ -85,27 +87,27 @@ extern s32 func_004A2798(s32 *, s32);
 extern s32 func_00506000(s32, s32);
 extern s32 func_L00_006A0DB8__pal(s32, s32);
 extern s32 func_L00_006A0BE8(s32, s32);
-extern s32 func_00507270(u32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern s32 func_005060D8(u32, s32);
+extern s32 gui_text_box_set_options(u32, s32, s32, s32, s32, s32, s32, s32, s32);
+extern s32 gui_element_set_shadow(u32, s32);
 extern s32 func_005074A0(u32, s32, s32, f32);
 extern void func_004A1F78(List *, s32);
 extern s32 func_004C0140(void);
 
-// Rebuilds the per-entry flags of D_003300F0 (one 12-byte entry per arena slot, n = func_004BFBC0()),
+// Rebuilds the per-entry flags of D_003300F0 (one 12-byte entry per arena slot, count = func_004BFBC0()),
 // fills the list at D_0032FE98[func_00506BB8()].list, then refreshes widget 0x13 of D_00222CA0
 // and restores the list selection from D_0021F2A4 / the pending flags D_0021F2A8..D_0021F2AB.
 void func_L04_005B4B98(void)
 {
-    Obj *o;
-    s32 n;
+    Obj *menu;
+    s32 count;
     s32 i;
     s32 f;
 
     i = 0;
-    o = &D_0032FE98[func_00506BB8()];
-    func_004A1EA8(&o->list);
-    n = func_004BFBC0();
-    for (; i < n; i++) {
+    menu = &D_0032FE98[func_00506BB8()];
+    func_004A1EA8(&menu->list);
+    count = func_004BFBC0();
+    for (; i < count; i++) {
         s32 off = i * 12;
         s32 done = D_003300F0[i].done;
         s32 id;
@@ -137,7 +139,7 @@ void func_L04_005B4B98(void)
                 s32 j;
                 for (j = 0; j < 8; j++) {
                     Inf *p = func_0054BF00(func_0054C070(id, j));
-                    s32 g = ((E12 *)((id - 1) % 20 * 0x304 + j * 12 + (u8 *)D_001F8878))->x8;
+                    s32 g = ((E12 *)((id - 1) % 20 * 0x304 + j * 12 + (u8 *)level_progress))->x8;
                     if (((g >> 1) & 1) && p->x14 == 0 && !((g >> 2) & 1)) {
                         D_003300F0[i].b2 = 1;
                         break;
@@ -159,7 +161,7 @@ void func_L04_005B4B98(void)
         }
         if (((id != 0xE || (row(14)->x300 & 1)) && (id != 0x22 || (row(34)->x300 & 1)))
             || func_0045D348() != 0) {
-            List *l = &o->list;
+            List *l = &menu->list;
             Ent *e = &D_003300F0[i];
             Item *it;
             s32 k;
@@ -192,25 +194,25 @@ void func_L04_005B4B98(void)
             }
         }
     }
-    func_00507270(func_004A2798(&D_00222CA0, 0x13), 1, 1, 1, 0, 0, 0, 0, 0);
-    func_005060D8(func_004A2798(&D_00222CA0, 0x13), 1);
+    gui_text_box_set_options(func_004A2798(&D_00222CA0, 0x13), 1, 1, 1, 0, 0, 0, 0, 0);
+    gui_element_set_shadow(func_004A2798(&D_00222CA0, 0x13), 1);
     func_005074A0(func_004A2798(&D_00222CA0, 0x13), 0xB4, 10, 0.00031f);
     if (D_0021F2A8 != 0) {
         if (D_0021F2A9 != 0) {
             D_0021F2A8 = 0;
             D_0021F2A9 = 0;
-            func_004A1F78(&o->list, D_0021F2A4);
+            func_004A1F78(&menu->list, D_0021F2A4);
         } else if (D_0021F2AA != 0) {
-            func_004A1F78(&o->list, func_004C0140());
+            func_004A1F78(&menu->list, func_004C0140());
             D_0021F2AA = 0;
         }
     } else {
         s32 v = func_004C0140();
-        func_004A1F78(&o->list, v);
+        func_004A1F78(&menu->list, v);
     }
     if (D_0021F2AB != 0) {
         D_0021F2AB = 0;
-        func_004A1F78(&o->list, D_0021F2A4);
+        func_004A1F78(&menu->list, D_0021F2A4);
     }
-    setfl(o);
+    setfl(menu);
 }

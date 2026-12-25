@@ -1,6 +1,8 @@
 #include "common.h"
+#include "names/core.h"
+#include "names/resident_data.h"
 
-extern void func_0011A518(void *, s32, s32);
+extern void libc_memset(void *, s32, s32);
 
 typedef struct {
     s32 unk0;
@@ -39,15 +41,15 @@ typedef struct {
     u8 pad41[0x1E0 - 0x42];
 } Type1;
 
-extern Type1 D_001DFD70[];
+extern Type1 mp_profiles[];
 
 /* Clears each of the 15 table entries with the helper, then fills in the default field values. */
 void func_00159C60(void) {
-    Type1 *p = D_001DFD70;
+    Type1 *p = mp_profiles;
     Type1 *end = p + 8;
 
     do {
-        func_0011A518(p, 0, 0x1E0);
+        libc_memset(p, 0, 0x1E0);
         p->unk4 = 1;
         p->unk5 = 1;
         p->unk8 = 0x32;

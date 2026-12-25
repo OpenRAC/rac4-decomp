@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf6 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct {
     f32 f0;
@@ -59,14 +61,14 @@ typedef struct {
 } Textures;
 
 extern u8 D_00222B98[4];
-extern u8 D_00222B9C[4];
-extern vu0_q D_002302C0[];
+extern u8 draw_callbacks[4];
+extern vu0_q camera_position[];
 extern Textures D_00298A58;
 
 extern f32 func_00454328(f32, f32);
 extern f32 func_00472EB8(f32, f32);
 extern f32 func_00472F70(void);
-extern s32 func_00453D20(s16 *);
+extern s32 timer_tick_short(s16 *);
 extern void func_00449A28(void *, void (*)(Moby *), Moby *);
 extern void func_00473078(vu0_q *, f32, f32);
 extern f32 func_00472F10(f32, f32);
@@ -195,7 +197,7 @@ void func_L01_005050C0(Moby *moby) {
             vars->fD10[j] = func_00472EB8(0.0174532942f, 0.052359879f);
             vars->f2C = 2.0f;
             flat = heading(moby->fF8);
-            view = unit_of(vu0_sub_xyz(D_002302C0[0], moby->f10));
+            view = unit_of(vu0_sub_xyz(camera_position[0], moby->f10));
             cross_to(&vars->fC50[j], &view, &flat);
             set_length(&vars->fC50[j], vars->f2C);
             angle = func_00472F70();
@@ -213,14 +215,14 @@ void func_L01_005050C0(Moby *moby) {
         vars->f1A = 1;
         break;
     case 2:
-        if (func_00453D20(&vars->f20)) {
+        if (timer_tick_short(&vars->f20)) {
             moby->f20 = 3;
             vars->f20 = (vars->f14 * 5 + 2) / 6;
             func_L01_00503EE0(moby);
         }
         break;
     case 3:
-        if (func_00453D20(&vars->f20)) {
+        if (timer_tick_short(&vars->f20)) {
             if (vars->f16 != 0) {
                 moby->f20 = 2;
                 vars->f20 = 4;
@@ -311,7 +313,7 @@ void func_L01_005050C0(Moby *moby) {
             *(u32 *)(ray + 4) = 0x7FFFFFFF;
         }
     }
-    func_00449A28(D_00222B9C, func_L01_00504B40, moby);
+    func_00449A28(draw_callbacks, func_L01_00504B40, moby);
     if (vars->fD74 != 0) {
         vu0_q gap = vu0_sub_xyz(vars->fD50, moby->f10);
 

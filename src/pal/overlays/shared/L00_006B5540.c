@@ -1,6 +1,8 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_00.h"
 
 typedef struct {
     u8 pad0[0xF];
@@ -72,13 +74,13 @@ typedef struct {
 } Hero;
 
 extern struct { s32 v; } D_L00_0021E788;
-extern vu0_q D_00239860[];
-extern vu0_q D_L00_00248480[];
+extern vu0_q coll_hit_point[];
+extern vu0_q shadow_offset[];
 extern const f32 D_L00_002206E0[2];
 extern const f32 D_L00_002206F0[2];
 extern s32 D_00223220;
 extern vu0_q func_004FF558(void *, vu0_q, vu0_q, s32, f32, f32, s32);
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, void *, s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern f32 func_00454328(f32, f32);
 extern f32 func_00454370(f32, f32);
 extern f32 func_00454208(f32, f32);
@@ -189,7 +191,7 @@ void func_L00_006B5540(Hero *hero) {
 
         hero->f2EF0->f36 |= 0x40;
         hero->f2EF0->f77 = hero->f2F10 + 2;
-        down = &D_L00_00248480[hero->f2EF0->f77];
+        down = &shadow_offset[hero->f2EF0->f77];
         if (vu0_read_x(dot(*down, *down)) < 0.001f) {
             *down = vu0_scale_xyz(hero->f2EF0->fE0, back);
         }
@@ -197,9 +199,9 @@ void func_L00_006B5540(Hero *hero) {
         *down = func_004FF558(&D_00223220, *down, vu0_scale_xyz(hero->f2EF0->fE0, back), 0, 0.110597596f, 0.005235988f, 1);
         from = vu0_scale_xyz(*(vu0_q *)hero->f2EF0->f0, vu0_const_x(0x3A800000));
         to = vu0_add_xyz(from, vu0_scale_xyz(*down, vu0_const_x(0x41800000)));
-        if (func_004416B0(&from, &to, 0x22, 0, 0)) {
+        if (coll_test_line(&from, &to, 0x22, 0, 0)) {
             hit = 1;
-            vu0_store_x(&hero->f2EF0->f78, dot(vu0_sub_xyz(hero->f2EF0->f10, D_00239860[0]), *down));
+            vu0_store_x(&hero->f2EF0->f78, dot(vu0_sub_xyz(hero->f2EF0->f10, coll_hit_point[0]), *down));
             hero->f2EF0->f7C = hero->f2EF0->f0[3] * 0.000244140625f;
         } else {
             hero->f2EF0->f34 &= ~0x400;
@@ -213,7 +215,7 @@ void func_L00_006B5540(Hero *hero) {
         if (held != 0 && held->f24->fF != 0) {
             copy_flags(hero, held);
             if (hit) {
-                vu0_store_x(&held->f78, dot(vu0_sub_xyz(held->f10, D_00239860[0]), *down));
+                vu0_store_x(&held->f78, dot(vu0_sub_xyz(held->f10, coll_hit_point[0]), *down));
                 held->f7C = held->f0[3] * 0.00048828125f;
             } else {
                 held->f78 = 0.0f;
@@ -224,7 +226,7 @@ void func_L00_006B5540(Hero *hero) {
                 if (held != 0) {
                     copy_flags(hero, held);
                     if (hit) {
-                        vu0_store_x(&held->f78, dot(vu0_sub_xyz(held->f10, D_00239860[0]), *down));
+                        vu0_store_x(&held->f78, dot(vu0_sub_xyz(held->f10, coll_hit_point[0]), *down));
                         held->f7C = held->f0[3] * 0.00048828125f;
                         held->f7C = held->f7C < hero->f2EF0->f7C ? hero->f2EF0->f7C : held->f7C;
                     } else {
@@ -237,7 +239,7 @@ void func_L00_006B5540(Hero *hero) {
                 if (held != 0) {
                     copy_flags(hero, held);
                     if (hit) {
-                        vu0_store_x(&held->f78, dot(vu0_sub_xyz(held->f10, D_00239860[0]), *down));
+                        vu0_store_x(&held->f78, dot(vu0_sub_xyz(held->f10, coll_hit_point[0]), *down));
                         held->f7C = held->f0[3] * 0.00048828125f;
                         held->f7C = held->f7C < hero->f2EF0->f7C ? hero->f2EF0->f7C : held->f7C;
                     } else {
@@ -265,7 +267,7 @@ void func_L00_006B5540(Hero *hero) {
         func_L00_005E6028(hero->f2EF0, &light);
         yaw = func_00454208(vec_x(light), vec_y(light));
         light = vu0_set_xyz(light, direction_of(yaw, hero->f1480));
-        D_L00_00248480[hero->f2EF0->f77] = light;
+        shadow_offset[hero->f2EF0->f77] = light;
         ground = hero->f2C8;
         if (ground < 1.0f) {
             if (hero->f2E0 >= 1.0f) {
@@ -306,8 +308,8 @@ void func_L00_006B5540(Hero *hero) {
             from = vu0_add_xyz(from, vu0_join(vu0_xy_mixed(x, y), vu0_z_float_q(z)));
             to = vu0_resize_at(&light, (vec_z(from) - ground + 0.4f) / -vec_z(light));
             to = vu0_add_xyz(from, to);
-            if (func_004416B0(&from, &to, 0x22, 0, 0)) {
-                hero->f1498[hero->f148C] = vu0_lane_z(D_00239860[0]);
+            if (coll_test_line(&from, &to, 0x22, 0, 0)) {
+                hero->f1498[hero->f148C] = vu0_lane_z(coll_hit_point[0]);
             } else {
                 hero->f1498[hero->f148C] = ground;
             }

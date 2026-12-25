@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
 
 typedef struct Moby Moby;
 typedef struct Player Player;
@@ -63,19 +66,19 @@ typedef struct {
     vu0_q q;
 } Point;
 
-extern View D_00230280[];
+extern View cameras[];
 extern u8 *D_00298958[];
 extern u8 D_003A6970[];
 extern s32 func_00438D38(void *, void *);
-extern f32 func_00453B10(f32, f32);
-extern s32 func_00472590(s32, s32);
-extern f32 func_004725D8(f32, f32);
-extern s32 func_0047ED10(s32);
-extern s32 func_004E2038(s32, s32, Moby *, s32);
-extern void *func_00548D28(s32, s32);
-extern s32 func_0054A788(s32, s32, s32);
+extern f32 angle_add(f32, f32);
+extern s32 rand_int(s32, s32);
+extern f32 rand_range(f32, f32);
+extern s32 color_cycle_get(s32);
+extern s32 sound_play_class_on_moby(s32, s32, Moby *, s32);
+extern void *weapon_def_get(s32, s32);
+extern s32 alpha_mod_installed_count(s32, s32, s32);
 extern s32 func_0054A7E0(s32, s32);
-extern u8 *func_L00_00617B48(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern u8 *particle_type_61_spawn(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 extern void func_L01_0044E808(Moby *, vu0_q, vu0_q);
 extern s32 func_L01_00677E70(Player *);
 
@@ -103,11 +106,11 @@ static __inline__ vu0_q unit_of(vu0_q v) {
 
 /* The view of a player. */
 static __inline__ View *view_of(Player *player) {
-    return &D_00230280[player->f14->f4C(player)];
+    return &cameras[player->f14->f4C(player)];
 }
 
 /* An angle turned by a step. */
-static __inline__ void angle_by(f32 *a, f32 b) { *a = func_00453B10(*a, b); }
+static __inline__ void angle_by(f32 *a, f32 b) { *a = angle_add(*a, b); }
 
 /* A vector scaled to a length; a zero vector stays zero. */
 static __inline__ vu0_q resized(const vu0_q *v, f32 length) {
@@ -120,7 +123,7 @@ static __inline__ vu0_q resized(const vu0_q *v, f32 length) {
 static __inline__ u8 is_there(u8 *part) { return part != 0; }
 
 /* One of the four textures of the ring. */
-static __inline__ u8 any_texture(void) { return D_00298958[0x1A0 / 4][func_00472590(0, 3)]; }
+static __inline__ u8 any_texture(void) { return D_00298958[0x1A0 / 4][rand_int(0, 3)]; }
 
 /* Gives a new particle its texture. */
 static __inline__ void dress(u8 *part) {
@@ -150,13 +153,13 @@ void func_L01_00450900(Moby *moby, vu0_q position, vu0_q direction) {
     color = 0x204080;
     vars->f374 = func_00438D38(D_003A6970, vars->player->f2F00);
     func_L01_0044E808(moby, position, direction);
-    func_004E2038(0, 0, moby, 0x210B);
+    sound_play_class_on_moby(0, 0, moby, 0x210B);
     vars->f360 = position;
     if (func_0054A7E0(vars->player->f26E4, 15) == 3) {
         color = 0x804020;
     }
     if (vars->f37E == 2) {
-        color = func_0047ED10(0);
+        color = color_cycle_get(0);
     }
     count = func_L01_00677E70(vars->player) * 10;
     for (i = 0; i < count; i++) {
@@ -166,15 +169,15 @@ void func_L01_00450900(Moby *moby, vu0_q position, vu0_q direction) {
         side.q = vu0_add_xyz(position, side.q);
         angle_by(&angle, 0.12217305f);
         for (j = 0; j < 2; j++) {
-            s32 life = func_00472590(12, 18);
-            s32 fade = func_00472590(-1, -3);
-            u8 *part = func_L00_00617B48(&side.q, &speed, life, color, fade, 0x70, 0, 0, 147000.0f,
-                                         func_004725D8(1.4f, 1.6f) * 210000.0f, -0.00027777778f);
+            s32 life = rand_int(12, 18);
+            s32 fade = rand_int(-1, -3);
+            u8 *part = particle_type_61_spawn(&side.q, &speed, life, color, fade, 0x70, 0, 0, 147000.0f,
+                                         rand_range(1.4f, 1.6f) * 210000.0f, -0.00027777778f);
             dress(part);
         }
     }
-    func_00548D28(15, 0);
-    func_0054A788(vars->player->f26E4, 15, 4);
+    weapon_def_get(15, 0);
+    alpha_mod_installed_count(vars->player->f26E4, 15, 4);
     vars->f32A = 18;
     vars->f370 = 2.0f;
 }

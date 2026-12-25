@@ -1,6 +1,7 @@
 /* cflags: @divpad -G16 -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -46,7 +47,7 @@ extern f32 func_00472EB8(f32, f32);
 extern s32 func_00472E70(s32, s32);
 extern s32 func_00472E40(s32);
 extern s32 func_00454480(s32, s32, f32);
-extern s32 func_00475F88(s32, s32, f32);
+extern s32 lerp_int(s32, s32, f32);
 extern f32 func_00475FB0(f32, f32, f32);
 extern s32 func_L00_0060C1A0(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
 
@@ -95,14 +96,14 @@ void func_L10_004DE118(Moby *moby, f32 height) {
     vu0_q place;
     vu0_q drift;
     vu0_q slowing;
-    vu0_q centre;
+    vu0_q smoke_origin;
     vu0_q ground;
     f32 strength;
     s32 count;
     s32 i, j;
 
-    centre = vu0_add_xyz(vu0_turn_xyz(pack(vu0_xy_const(0, 0), vu0_z_const(0xBF800000)), moby->basis), moby->position);
-    ground = vu0_set_z(centre, vu0_float_x(height));
+    smoke_origin = vu0_add_xyz(vu0_turn_xyz(pack(vu0_xy_const(0, 0), vu0_z_const(0xBF800000)), moby->basis), moby->position);
+    ground = vu0_set_z(smoke_origin, vu0_float_x(height));
     for (j = 0; j < D_00222378; j++) {
         s32 rise = (func_00472E70(D_002223A8[0], D_002223B8[0]) * 5 + 2) / 6;
         s32 stay = (func_00472E70(D_002223A8[1], D_002223B8[1]) * 5 + 2) / 6;
@@ -115,7 +116,7 @@ void func_L10_004DE118(Moby *moby, f32 height) {
         fall += 40;
         angle = func_00472F70();
         flat_direction(&position, angle, func_00472EB8(0.0f, D_0022237C));
-        position = vu0_add_xyz(position, centre);
+        position = vu0_add_xyz(position, smoke_origin);
         angle = func_00472F70();
         flat_direction(&velocity, angle, func_00472EB8(0.0f, D_L10_00222380));
         set_height(&velocity, -func_00472EB8(D_00222384, D_00222388));
@@ -126,8 +127,8 @@ void func_L10_004DE118(Moby *moby, f32 height) {
         func_L00_0060C1A0(&position, &velocity, &drag, color, D_002223A4, rise, stay, fall,
                           func_00472E40(D_002223C8) == 0 ? D_002223C4 | 0x10000 : D_002223C4);
     }
-    strength = (D_002223D0 - fabs_asm(vu0_lane_z(centre) - vu0_lane_z(ground))) / D_002223D0;
-    count = func_00475F88(0, D_002223CC, strength);
+    strength = (D_002223D0 - fabs_asm(vu0_lane_z(smoke_origin) - vu0_lane_z(ground))) / D_002223D0;
+    count = lerp_int(0, D_002223CC, strength);
     if (strength > 0.0f && strength < 1.0f) {
         for (i = 0; i < count; i++) {
             vu0_q *at, *way, *slow;

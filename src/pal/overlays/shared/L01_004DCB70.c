@@ -1,6 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf6 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
@@ -100,12 +103,12 @@ typedef struct Colors {
     u32 f4;
 } Colors;
 
-extern Sound *func_004546C8(s16);
+extern Sound *sound_from_handle(s16);
 extern s32 func_00454480(s32, s32, f32);
 extern Hook *func_0046DD08(s32, s32, s32);
 extern s32 func_00472DF8(void *, s32, s32);
 extern void func_00477680__pal(vu0_q *, vu0_q *);
-extern void func_004E2A48(s16);
+extern void sound_stop_handle(s16);
 extern s32 func_004E2EF0(s32, s32, Moby *);
 extern void func_004FF260(vu0_q *, f32);
 extern Vehicle *func_0053E008(s32);
@@ -115,13 +118,13 @@ extern void func_L01_005AC970(Moby *, s32, s32);
 extern void func_L01_004DD5C8(Moby *);
 extern s32 func_L01_004DDB60(Moby *);
 extern s32 func_L01_004DDBD8(Moby *, Moby *);
-extern void func_L01_004DDCD8(Moby *);
+extern void vehicle_pad_update(Moby *);
 extern void func_L01_005A45A0(Moby *, f32 *, s32, s32, f32);
 extern s32 func_L02_006619D0(void);
 extern Vehicle *func_L01_006B3F70(Moby *);
 extern Profile D_001721E0;
-extern s32 D_0021DE40;
-extern s8 *D_0021E078;
+extern s32 game_frame_count;
+extern s8 *match_rules;
 extern s32 D_0021EE54;
 extern s32 D_221280;
 extern Moby *D_002214F4;
@@ -135,7 +138,7 @@ f32 D_L01_0022230C = 4.0f;
 /* Whether a sound still plays for an object. */
 static __inline__ s32 sound_alive(Moby *moby, s16 handle) {
     s32 alive = 0;
-    Sound *sound = func_004546C8(handle);
+    Sound *sound = sound_from_handle(handle);
 
     if (sound != 0 && moby == sound->f1C) {
         if (sound->f10) {
@@ -192,27 +195,27 @@ void func_L01_004DCB70(Moby *moby) {
                         if (D_0021EE54 == 1) {
                             switch (hook->f0) {
                             case 0:
-                                if (D_0021E078[0] == 0) {
+                                if (match_rules[0] == 0) {
                                     spawn = NULL;
                                 }
                                 break;
                             case 1:
-                                if (D_0021E078[1] == 0) {
+                                if (match_rules[1] == 0) {
                                     spawn = NULL;
                                 }
                                 break;
                             case 3:
-                                if (D_0021E078[4] == 0) {
+                                if (match_rules[4] == 0) {
                                     spawn = NULL;
                                 }
                                 break;
                             case 5:
-                                if (D_0021E078[3] == 0) {
+                                if (match_rules[3] == 0) {
                                     spawn = NULL;
                                 }
                                 break;
                             case 6:
-                                if (D_0021E078[2] == 0) {
+                                if (match_rules[2] == 0) {
                                     spawn = NULL;
                                 }
                                 break;
@@ -321,7 +324,7 @@ void func_L01_004DCB70(Moby *moby) {
         }
     }
 
-    if (D_0021DE40 % 20 == 0 && D_0021EE54 == 1) {
+    if (game_frame_count % 20 == 0 && D_0021EE54 == 1) {
         Vehicle *vehicle;
         s32 i;
 
@@ -335,7 +338,7 @@ void func_L01_004DCB70(Moby *moby) {
         }
     }
 
-    if ((D_0021DE40 + 5) % 30 == 0) {
+    if ((game_frame_count + 5) % 30 == 0) {
         if (func_L01_004DDB60(moby)) {
             Vehicle *vehicle;
             s32 i;
@@ -379,13 +382,13 @@ void func_L01_004DCB70(Moby *moby) {
     }
     if (vars->f6) {
         if (!sound_alive(moby, vars->f54)) {
-            func_004E2A48(vars->f54);
+            sound_stop_handle(vars->f54);
             vars->f54 = func_004E2EF0(1, 4, moby);
         }
     } else {
-        func_004E2A48(vars->f54);
+        sound_stop_handle(vars->f54);
     }
-    func_L01_004DDCD8(moby);
+    vehicle_pad_update(moby);
     if (vars->f5 == 0) {
         u32 inner;
         u32 outer;

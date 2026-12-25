@@ -1,0 +1,38 @@
+/* cflags: @ee29 -O2 -G8 -fno-strict-aliasing */
+#include "common.h"
+#include "names/levels.h"
+
+/* Adapted from OpenRAC/rac3-decomp 5ba01ef347dc45bc973e5e06170416cf52729c35,
+ * src/levels/39_multiplayer_menu/Type1.c (func_L39_004C5000). */
+typedef struct S_004C4F48B { s32 pad[0x28]; void *fA0; } S_004C4F48B;
+typedef struct Type2 {
+    s32 pad0[0x21];
+    void *f84;
+    s32 pad1[0x15];
+    S_004C4F48B *fDC;
+} Type2;
+
+extern s32 func_L00_00528670(void *, void *);
+
+/* Installs a private key on the connection, first giving it its own certificate container if it
+   shares the context's. Returns 1 on success. */
+s32 ssl_use_private_key(Type2 *ssl, void *pkey) {
+    void *cert;
+    if (pkey == 0) {
+        ERR_put_error(0x14, 0xCA, 0x23, 0, 0);
+        return 0;
+    }
+    if (ssl->f84 == 0 || ssl->f84 == ssl->fDC->fA0) {
+        cert = ssl_cert_new();
+        if (cert == 0) {
+            ERR_put_error(0x14, 0xCA, 0x21, 0, 0);
+            return 0;
+        }
+        if (ssl->f84 != 0) {
+            ssl_cert_free(ssl->f84);
+        }
+        ssl->f84 = cert;
+        return func_L00_00528670(cert, pkey);
+    }
+    return func_L00_00528670(ssl->f84, pkey);
+}

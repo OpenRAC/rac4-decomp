@@ -3,6 +3,8 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/pal/game.h"
+#include "names/pal/resident_data.h"
 
 /* A skeleton: the rows of its turn and its kind. */
 typedef struct {
@@ -62,10 +64,10 @@ f32 D_00220CA4 = 2.0f;
 extern s16 D_L41_0037FCF0[4][4];
 extern vu0_q D_L41_0022CE00[];
 extern u64 func_004495D8(s32, s32);
-extern void func_0044E200(void *, Quad *, s32, s32);
+extern void gfx_draw_textured_quad(void *, Quad *, s32, s32);
 extern void func_0044E528(void *, s32, u64, s32);
 extern f32 func_00454448(f32, f32);
-extern s32 func_00475F88(s32, s32, f32);
+extern s32 lerp_int(s32, s32, f32);
 
 /* The square being drawn: its corners, their colours and its texture. */
 typedef struct {
@@ -75,14 +77,14 @@ typedef struct {
 } Square;
 
 extern Square D_L41_00222690;
-extern s32 D_0021DE40;
+extern s32 game_frame_count;
 extern vu0_q D_L41_0022CE20[];
 extern u8 D_L41_00388940[];
 extern vu0_q D_L41_00388900[];
-extern void func_0044D960(void *, s32, s32, s32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void func_0044DBE0(void *, s32);
 extern void func_0044E158(void *, s32);
-extern void func_00453F30(s32, void *, s32);
+extern void copy_aligned(s32, void *, s32);
 
 /* An entry of a table of 0x20 byte entries. */
 static __inline__ u8 *entry(u8 *table, s32 index) {
@@ -209,7 +211,7 @@ void func_L41_003BD380(Moby *moby) {
         u32 color;
 
         if (moby->state == 3) {
-            alpha = func_00475F88(0x40, 0, (f32)moby->count / 8.666667f);
+            alpha = lerp_int(0x40, 0, (f32)moby->count / 8.666667f);
         }
         color = (alpha << 24) | 0x404080;
         size = 0.4f;
@@ -217,12 +219,12 @@ void func_L41_003BD380(Moby *moby) {
             size += (f32)moby->count / 17.0f;
         }
         func_0044DBE0(&D_L41_00222690, 0x59);
-        func_0044D960(&D_L41_00222690, 0, 1, 1);
+        gs_set_blend_mode(&D_L41_00222690, 0, 1, 1);
         set_color(color);
-        func_00453F30(D_L41_00222690.tex, entry(D_L41_00388940, 3), 0x20);
-        draw_square(&vars->position, size, 0.0f, (f32)(D_0021DE40 % 60) * 3.14159274f / 30.0f - 3.14159274f);
-        func_00453F30(D_L41_00222690.tex, entry(D_L41_00388940, 0), 0x20);
-        draw_square(&vars->position, size, 0.0f, -((f32)(D_0021DE40 % 70) * 3.14159274f / 35.0f) - 3.14159274f);
+        copy_aligned(D_L41_00222690.tex, entry(D_L41_00388940, 3), 0x20);
+        draw_square(&vars->position, size, 0.0f, (f32)(game_frame_count % 60) * 3.14159274f / 30.0f - 3.14159274f);
+        copy_aligned(D_L41_00222690.tex, entry(D_L41_00388940, 0), 0x20);
+        draw_square(&vars->position, size, 0.0f, -((f32)(game_frame_count % 70) * 3.14159274f / 35.0f) - 3.14159274f);
     }
     if (moby->state == 1) {
         Quad quad;
@@ -272,7 +274,7 @@ void func_L41_003BD380(Moby *moby) {
                 quad.uv[i][1] = vec_y(away) * 0.5f + 0.5f;
                 quad.uv[i][1] = func_00454448(quad.uv[i][1], 8.0f);
             }
-            func_0044E200(&D_L41_00222690, &quad, 0, 0);
+            gfx_draw_textured_quad(&D_L41_00222690, &quad, 0, 0);
         }
         func_0044E528(&D_L41_00222690, 0x47, 0x5360B, 0);
     }

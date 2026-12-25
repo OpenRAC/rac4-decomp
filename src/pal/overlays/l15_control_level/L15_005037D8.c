@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -25,7 +26,7 @@ extern vu0_q D_0022CA50[];
 extern void func_00449A28(void *, void (*)(Moby *), Moby *);
 extern void func_0046D160(Moby *, s32, vu0_q *);
 extern void func_L01_0052FEC8(Moby *);
-extern void func_L15_00502770(Moby *);
+extern void ship_draw_engine_flames(Moby *);
 extern void func_L15_005024F8(vu0_q, const vu0_q *, f32);
 extern void func_L15_00503470(vu0_q, vu0_q, f32, f32, s32, s32, s32, s32, s32, s32);
 
@@ -67,7 +68,7 @@ void func_L15_005037D8(void) {
     vu0_q first, nozzle, low;
     Moby *left = D_0023C200.f20C, *right = D_0023C200.f210;
     Moby *moby = D_0023C200.f200;
-    s32 i, k, time, acc;
+    s32 i, k, timer, acc;
 
     func_00449A28(D_0022251C, func_L01_0052FEC8, left);
     func_00449A28(D_0022251C, func_L01_0052FEC8, right);
@@ -87,8 +88,8 @@ void func_L15_005037D8(void) {
     nozzle = turned(join(vu0_xy_const(0xC0000000, 0xBFB9999A), low), m, &acc);
     add_position(&nozzle, moby);
     set_vec(&first, &nozzle);
-    time = D_0023C200.f74;
-    if ((time >= 0x8CB && time < 0x971) || (time >= 0x976 && time < 0x980) || (time >= 0x986 && time < 0x98A) || time >= 0xB66) {
+    timer = D_0023C200.f74;
+    if ((timer >= 0x8CB && timer < 0x971) || (timer >= 0x976 && timer < 0x980) || (timer >= 0x986 && timer < 0x98A) || timer >= 0xB66) {
         func_L15_005024F8(first, m, 1.0f);
         nozzle = turned(join(vu0_xy_const(0xC0000000, 0x3FB9999A), vu0_z_const(0xBFA00000)), m, &acc);
         nozzle = vu0_add_xyz(nozzle, moby->position);
@@ -96,7 +97,7 @@ void func_L15_005037D8(void) {
         nozzle = turned(join(vu0_xy_const(0xC0000000, 0), vu0_z_const(0x40900000)), m, &acc);
         nozzle = vu0_add_xyz(nozzle, moby->position);
         func_L15_005024F8(nozzle, m, 1.0f);
-        func_00449A28(D_0022251C, func_L15_00502770, moby);
+        func_00449A28(D_0022251C, ship_draw_engine_flames, moby);
     } else {
         func_L15_005024F8(first, m, 0.3f);
         nozzle = turned(join(vu0_xy_const(0xC0000000, 0x3FB9999A), low), m, &acc);

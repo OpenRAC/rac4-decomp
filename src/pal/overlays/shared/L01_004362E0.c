@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf2 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/level_01.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     u8 pad0[0x14];
@@ -36,8 +38,8 @@ extern void func_L01_00435C88(Object *);
 extern void func_L00_00582E68(Object *);
 extern void func_L01_00436188(void *);
 extern void func_L00_00583760(Object *);
-extern Object *D_L01_00247900[];
-extern s32 func_L00_005A81B0(vu0_q *, f32, s32, Object *, void *);
+extern Object *sphere_hit_mobys[];
+extern s32 coll_test_sphere(vu0_q *, f32, s32, Object *, void *);
 extern void func_L01_005A5140(Object *, s32);
 extern void func_00449A28(void *, void (*)(void *), void *);
 extern s32 func_00453CE8(s32 *);
@@ -120,10 +122,10 @@ void func_L01_004362E0(Object *self) {
         }
         break;
     case 3:
-        count = func_L00_005A81B0(&self->f10, (1.0f - share_of(vars->f1C, 17.0f)) * 6.0f + 2.0f, 0, self, NULL);
+        count = coll_test_sphere(&self->f10, (1.0f - share_of(vars->f1C, 17.0f)) * 6.0f + 2.0f, 0, self, NULL);
         for (i = 0; i < count; i++) {
-            if (is_target(D_L01_00247900[i])) {
-                func_L01_005A5140(D_L01_00247900[i], 500);
+            if (is_target(sphere_hit_mobys[i])) {
+                func_L01_005A5140(sphere_hit_mobys[i], 500);
             }
         }
         func_0046C6B0(self);

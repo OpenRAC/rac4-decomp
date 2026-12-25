@@ -1,11 +1,14 @@
 /* cflags: -G16 */
 #include "common.h"
+#include "names/game.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
-extern f32 func_004725D8(f32 low, f32 high);
+extern f32 rand_range(f32 low, f32 high);
 extern void func_L01_00513E78(void *self);
-extern void func_004493E8(void *list, void *callback, void *arg);
-extern void func_L02_003FFFD8(void *self);
-extern s32 D_0021DDB4;
+extern void callback_list_append(void *list, void *callback, void *arg);
+extern void moby_side_screens_draw(void *self);
+extern s32 game_state;
 extern void *D_0022251C;
 
 extern u8 D_0039D540[];
@@ -40,11 +43,11 @@ void func_L02_003FFE70(u8 *self) {
         FIELD(ext, s32, 0x0) = 0;
         FIELD(ext, s32, 0x20) = D_00220E84;
         for (i = 0; i < 2; i++) {
-            ((f32 *)(ext + 0x30))[i] = func_004725D8(0.01f, 0.14f);
+            ((f32 *)(ext + 0x30))[i] = rand_range(0.01f, 0.14f);
         }
     }
 
-    if (D_0021DDB4 == 2) {
+    if (game_state == 2) {
         self[0x31] = 0;
         *(u16 *)(self + 0x34) |= 1;
     } else {
@@ -55,7 +58,7 @@ void func_L02_003FFE70(u8 *self) {
     func_L01_00513E78(self);
 
     if (self[0x31] != 0) {
-        func_004493E8(&D_0022251C, (void *)func_L02_003FFFD8, self);
+        callback_list_append(&D_0022251C, (void *)moby_side_screens_draw, self);
     }
 
     src = (f32 *)(ext + 0x30);

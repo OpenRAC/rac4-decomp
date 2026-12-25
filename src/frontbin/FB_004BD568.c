@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 typedef struct E12 {
     u8 pad0[8];
@@ -51,7 +53,7 @@ typedef struct Inf {
 
 extern Obj D_0030B158[];
 extern Ent D_0030B3B0[];
-extern Row D_001F87F0[];
+extern Row level_progress[];
 extern s32 D_00221860;
 s32 D_0021F8F4 = 0;
 u8 D_0021F8F8 = 0;
@@ -61,7 +63,7 @@ u8 D_0021F8FB = 0;
 
 static inline Row *row(s32 lv)
 {
-    return &D_001F87F0[(lv - 1) % 20];
+    return &level_progress[(lv - 1) % 20];
 }
 
 static inline void setfl(Obj *p)
@@ -85,27 +87,27 @@ extern s32 func_004A0750(s32 *, s32);
 extern s32 func_00503BF8(s32, s32);
 extern s32 func_00504188(s32, s32);
 extern s32 func_00503FB8(s32, s32);
-extern s32 func_005061D8(u32, s32, s32, s32, s32, s32, s32, s32, s32);
+extern s32 gui_text_box_set_options(u32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern s32 func_00503CD0(u32, s32);
 extern s32 func_00505098(u32, s32, s32, f32);
 extern void func_0049FF30(List *, s32);
 extern s32 func_004BE008(void);
 
-// Rebuilds the per-entry flags of D_0030B3B0 (one 12-byte entry per arena slot, n = func_004BDA88()),
+// Rebuilds the per-entry flags of D_0030B3B0 (one 12-byte entry per arena slot, entry_count = func_004BDA88()),
 // fills the list at D_0030B158[func_005047B0()].list, then refreshes widget 0x13 of D_00221860
 // and restores the list selection from D_0021F8F4 / the pending flags D_0021F8F8..D_0021F8FB.
 void func_FB_004BD568(void)
 {
-    Obj *o;
-    s32 n;
+    Obj *screen;
+    s32 entry_count;
     s32 i;
-    s32 f;
+    s32 flag;
 
     i = 0;
-    o = &D_0030B158[func_005047B0()];
-    func_0049FE60(&o->list);
-    n = func_004BDA88();
-    for (; i < n; i++) {
+    screen = &D_0030B158[func_005047B0()];
+    func_0049FE60(&screen->list);
+    entry_count = func_004BDA88();
+    for (; i < entry_count; i++) {
         s32 off = i * 12;
         s32 done = D_0030B3B0[i].done;
         s32 id;
@@ -125,11 +127,11 @@ void func_FB_004BD568(void)
             a = row(id)->x300;
             a >>= 3;
             a &= 1;
-            f = row(id)->x300;
-            f >>= 2;
-            f &= 1;
-            f ^= 1;
-            e->b2 = f;
+            flag = row(id)->x300;
+            flag >>= 2;
+            flag &= 1;
+            flag ^= 1;
+            e->b2 = flag;
             e->b1 = a;
             e->b0 = b;
             one = 1;
@@ -137,7 +139,7 @@ void func_FB_004BD568(void)
                 s32 j;
                 for (j = 0; j < 8; j++) {
                     Inf *p = func_00549628(func_00549798(id, j));
-                    s32 g = ((E12 *)((id - 1) % 20 * 0x304 + j * 12 + (u8 *)D_001F87F0))->x8;
+                    s32 g = ((E12 *)((id - 1) % 20 * 0x304 + j * 12 + (u8 *)level_progress))->x8;
                     if (((g >> 1) & 1) && p->x14 == 0 && !((g >> 2) & 1)) {
                         D_0030B3B0[i].b2 = 1;
                         break;
@@ -159,7 +161,7 @@ void func_FB_004BD568(void)
         }
         if (((id != 0xE || (row(14)->x300 & 1)) && (id != 0x22 || (row(34)->x300 & 1)))
             || func_0045C1D0() != 0) {
-            List *l = &o->list;
+            List *l = &screen->list;
             Ent *e = &D_0030B3B0[i];
             Item *it;
             s32 k;
@@ -192,25 +194,25 @@ void func_FB_004BD568(void)
             }
         }
     }
-    func_005061D8(func_004A0750(&D_00221860, 0x13), 1, 1, 1, 0, 0, 0, 0, 0);
+    gui_text_box_set_options(func_004A0750(&D_00221860, 0x13), 1, 1, 1, 0, 0, 0, 0, 0);
     func_00503CD0(func_004A0750(&D_00221860, 0x13), 1);
     func_00505098(func_004A0750(&D_00221860, 0x13), 0xB4, 10, 0.00031f);
     if (D_0021F8F8 != 0) {
         if (D_0021F8F9 != 0) {
             D_0021F8F8 = 0;
             D_0021F8F9 = 0;
-            func_0049FF30(&o->list, D_0021F8F4);
+            func_0049FF30(&screen->list, D_0021F8F4);
         } else if (D_0021F8FA != 0) {
-            func_0049FF30(&o->list, func_004BE008());
+            func_0049FF30(&screen->list, func_004BE008());
             D_0021F8FA = 0;
         }
     } else {
         s32 v = func_004BE008();
-        func_0049FF30(&o->list, v);
+        func_0049FF30(&screen->list, v);
     }
     if (D_0021F8FB != 0) {
         D_0021F8FB = 0;
-        func_0049FF30(&o->list, D_0021F8F4);
+        func_0049FF30(&screen->list, D_0021F8F4);
     }
-    setfl(o);
+    setfl(screen);
 }

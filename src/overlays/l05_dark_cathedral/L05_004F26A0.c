@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 typedef struct {
     u8 pad0[0x83];
@@ -25,9 +27,9 @@ typedef struct {
 } Moby;
 
 extern vu0_q func_L05_004F2930(Moby *, f32, f32, f32);
-extern f32 func_004539F0(f32, f32);
-extern f32 func_00475F00(f32 *, f32 *, s32, f32, f32, f32, f32);
-extern void func_L01_005AB720(Moby *, vu0_q, f32);
+extern f32 math_atan2(f32, f32);
+extern f32 angle_approach_accel(f32 *, f32 *, s32, f32, f32, f32, f32);
+extern void moby_motion_move(Moby *, vu0_q, f32);
 
 /* Sets a float by its address. */
 static __inline__ void set_f(f32 *p, f32 value) {
@@ -46,9 +48,9 @@ void func_L05_004F26A0(Moby *moby) {
     way = vu0_sub_xyz(place, moby->f10);
     x = vec_x(vars->f440) - vec_x(place);
     y = vec_y(vars->f440) - vec_y(place);
-    angle = func_004539F0(x, y);
-    func_00475F00(&yaw, &vars->f478, 0, angle, 0.0069813174f, 0.0069813174f, 0.20943953f);
+    angle = math_atan2(x, y);
+    angle_approach_accel(&yaw, &vars->f478, 0, angle, 0.0069813174f, 0.0069813174f, 0.20943953f);
     vars->f83 = 1;
-    func_L01_005AB720(moby, way, yaw);
+    moby_motion_move(moby, way, yaw);
     vars->f83 = 0;
 }

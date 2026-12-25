@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef union {
     vu0_q q;
@@ -15,10 +16,10 @@ extern s32 D_0022121C[2];
 extern u8 *D_00270918[];
 
 extern void func_0044E1D0(void *);
-extern void func_004493E8(void *, void (*)(void *), void *);
-extern s32 func_0047E4C8(Moby *, vu0_q *, s32, s32);
-extern s32 func_00472590(s32, s32);
-extern f32 func_004725D8(f32, f32);
+extern void callback_list_append(void *, void (*)(void *), void *);
+extern s32 moby_get_random_surface_points(Moby *, vu0_q *, s32, s32);
+extern s32 rand_int(s32, s32);
+extern f32 rand_range(f32, f32);
 extern u8 *func_00493888(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
 /* Fills an object with floating sparks; their number follows the volume of its bounding sphere and a density.
@@ -33,7 +34,7 @@ void func_0044E588(void *unused, Moby *moby, s32 kind, s32 flags, f32 density) {
     s32 i, k;
 
     if (density > 0.5f) {
-        func_004493E8(D_0022121C, func_0044E1D0, moby);
+        callback_list_append(D_0022121C, func_0044E1D0, moby);
     }
     sphere.q = moby->sphere;
     radius = sphere.f[3] * 0.0009765625f;
@@ -46,18 +47,18 @@ void func_0044E588(void *unused, Moby *moby, s32 kind, s32 flags, f32 density) {
     }
     for (k = 31; k != -1; k--) {
     }
-    if (func_0047E4C8(moby, points, count, flags)) {
+    if (moby_get_random_surface_points(moby, points, count, flags)) {
         for (i = 0; i < count; i++) {
-            s32 life = func_00472590(10, 40);
+            s32 life = rand_int(10, 40);
             s32 spin;
             u8 *spark;
 
             position = points[i];
             velocity = 0;
-            spin = func_00472590(-2, 4);
-            spark = func_00493888(&position, &velocity, life, 0x402010, spin, 32, 0, 0, 21000.0f, 42000.0f, func_004725D8(-2.0f, -4.0f) * 0.00027777778f);
+            spin = rand_int(-2, 4);
+            spark = func_00493888(&position, &velocity, life, 0x402010, spin, 32, 0, 0, 21000.0f, 42000.0f, rand_range(-2.0f, -4.0f) * 0.00027777778f);
             if (spark != 0) {
-                s32 pick = func_00472590(0, 3);
+                s32 pick = rand_int(0, 3);
 
                 if (pick == 0) {
                     spark[2] = D_00270918[102][0];

@@ -14,10 +14,11 @@ struct Type1 {
 
 s32 func_L01_00591BD8(void *, s32, s32);
 
-void func_L01_00500888(Type1 *arg0) {
-    if (arg0->fAC->f1CC != -1) {
-        func_L01_00591BD8(arg0, 4, 2);
+/* Puts the moby in state 4 when pvar 0x1CC is set and state 5 otherwise, both with animation 2. */
+void func_L01_00500888(Type1 *moby) {
+    if (moby->fAC->f1CC != -1) {
+        func_L01_00591BD8(moby, 4, 2);
         return;
     }
-    func_L01_00591BD8(arg0, 5, 2);
+    func_L01_00591BD8(moby, 5, 2);
 }

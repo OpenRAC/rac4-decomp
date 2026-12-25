@@ -8,34 +8,36 @@ typedef int bool;
 typedef u8 _BYTE; typedef u16 _WORD; typedef u32 _DWORD; typedef u64 _QWORD; typedef unsigned long long _OWORD;
 typedef u8 _BOOL1; typedef u16 _BOOL2; typedef u32 _BOOL4; typedef u64 _BOOL8;
 extern u32 D_00222700;
-int func_L06_00565118(int a1)
+/* Searches the 32-byte entries listed by the block at D_00222700 for one of type 1 whose word at
+   +0xC equals key, and returns its index, or 0xFFFF if there is none. */
+int func_L06_00565118(int key)
 {
-  int v1; // $a1
-  int v2; // $a2
-  unsigned int v3; // $v1
+  int index; // $a1
+  int count; // $a2
+  unsigned int entry; // $v1
 
-  v1 = (s32)(0);
+  index = (s32)(0);
   if ( D_00222700 )
   {
-    v2 = *(int *)(D_00222700 + 12308);
-    v3 = *(_DWORD *)(D_00222700 + 12312);
-    if ( v2 > 0 )
+    count = *(int *)(D_00222700 + 12308);
+    entry = *(_DWORD *)(D_00222700 + 12312);
+    if ( count > 0 )
     {
       do
       {
-        if ( *(_WORD *)v3 == 1 )
+        if ( *(_WORD *)entry == 1 )
         {
-          if ( *(_DWORD *)(v3 + 12) == a1 )
-            return (unsigned __int16)v1;
-          v1 = (int)v1 + 1;
+          if ( *(_DWORD *)(entry + 12) == key )
+            return (unsigned __int16)index;
+          index = (int)index + 1;
         }
         else
         {
-          v1 = (int)v1 + 1;
+          index = (int)index + 1;
         }
-        v3 += 32;
+        entry += 32;
       }
-      while ( v1 < v2 );
+      while ( index < count );
     }
   }
   return 0xFFFF;

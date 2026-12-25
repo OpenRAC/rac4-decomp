@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf3 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -58,15 +59,15 @@ extern s32 D_0022269C[2];
 
 extern s32 func_L13_00458E98(Moby458AE0 *, Data458AE0 *);
 extern void func_004E1A58(void *, s32);
-extern s32 func_004E1F90(s32, s32, void *);
-extern s32 func_004E1978(void *, s16);
+extern s32 sound_play_moby(s32, s32, void *);
+extern s32 sound_is_playing_on_moby(void *, s16);
 extern s32 func_L08_00670C30(s32);
 extern void func_L01_0056FC88(s32, s32);
 extern void func_L08_00670FB8(s32);
 extern void func_L08_006710E8(s32);
-extern void func_00473A88(void *, s32, s32);
-extern f32 func_00453B10(f32, f32);
-extern void func_004493E8(void *, void (*)(void), void *);
+extern void moby_set_state(void *, s32, s32);
+extern f32 angle_add(f32, f32);
+extern void callback_list_append(void *, void (*)(void), void *);
 extern void func_L13_00459110(void);
 extern void func_L13_00458878(void);
 
@@ -118,7 +119,7 @@ void func_L13_00458AE0(Moby458AE0 *moby) {
         if (enter_state(moby)) {
             moby->fBE |= 4;
             func_004E1A58(moby, 1);
-            func_004E1F90(2, 0, moby);
+            sound_play_moby(2, 0, moby);
             moby->f98 = 0;
         }
         data->f14 = 0;
@@ -127,7 +128,7 @@ void func_L13_00458AE0(Moby458AE0 *moby) {
             data->f33 = 0;
         }
         if (!data->f33) {
-            func_00473A88(moby, 3, -1);
+            moby_set_state(moby, 3, -1);
         }
         break;
     case 2:
@@ -136,11 +137,11 @@ void func_L13_00458AE0(Moby458AE0 *moby) {
             moby->fBE &= ~4;
             moby->f98 = moby->f24->f10;
         }
-        if (moby->f6E != -1 && !func_004E1978(moby, moby->f6E)) {
+        if (moby->f6E != -1 && !sound_is_playing_on_moby(moby, moby->f6E)) {
             moby->f6E = -1;
         }
         if (moby->f6E == -1) {
-            moby->f6E = func_004E1F90(1, 4, moby);
+            moby->f6E = sound_play_moby(1, 4, moby);
         }
         data->f14 = data->f40;
         data->f1C += 0.05f;
@@ -156,26 +157,26 @@ void func_L13_00458AE0(Moby458AE0 *moby) {
             func_L08_006710E8(data->f10);
         }
         if (data->f33) {
-            func_00473A88(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
         }
         break;
     case 3:
         if (enter_state(moby)) {
-            func_004E1F90(0, 0, moby);
+            sound_play_moby(0, 0, moby);
         }
         data->f14++;
         data->f1C = 0.0f;
         if (!(data->f14 < data->f40)) {
-            func_00473A88(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         }
         if (data->f33) {
-            func_00473A88(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
         }
         break;
     }
-    data->f20 = func_00453B10(data->f20, 0.0008726647f);
+    data->f20 = angle_add(data->f20, 0.0008726647f);
     if (data->f1C > 0.0f) {
-        func_004493E8(D_0022269C, func_L13_00459110, moby);
-        func_004493E8(D_0022269C, func_L13_00458878, moby);
+        callback_list_append(D_0022269C, func_L13_00459110, moby);
+        callback_list_append(D_0022269C, func_L13_00458878, moby);
     }
 }

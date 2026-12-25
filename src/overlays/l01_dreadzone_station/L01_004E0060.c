@@ -1,6 +1,7 @@
 /* cflags: @divpad -mno-split-addresses -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0_acc.h"
+#include "names/game.h"
 
 typedef struct {
     vu0_q f0;
@@ -30,8 +31,8 @@ typedef struct Moby {
 } Moby;
 
 extern vu0_q D_0021F760[];
-extern Moby *func_0046B930(s32, s32);
-extern void func_00476D60(vu0_q *, f32 *);
+extern Moby *moby_spawn(s32, s32);
+extern void matrix_get_euler_angles(vu0_q *, f32 *);
 
 /* The length of a vector, in x. */
 static __inline__ vu0_q length_of(vu0_q v) {
@@ -70,7 +71,7 @@ static __inline__ void square_z(vu0_q *basis) {
  * do { } while (0): without it the pointer to the variables gets $v0 and the flags $v1.
  */
 Moby *func_L01_004E0060(Moby *moby, s32 arg1, vu0_q place, vu0_q direction, f32 arg4, f32 speed) {
-    Moby *shot = func_0046B930(0x1C6B, 0x40);
+    Moby *shot = moby_spawn(0x1C6B, 0x40);
 
     if (shot != 0) {
         do {
@@ -91,7 +92,7 @@ Moby *func_L01_004E0060(Moby *moby, s32 arg1, vu0_q place, vu0_q direction, f32 
             unit_of(direction);
             square_xy(shot->fC0, D_0021F760[0]);
             square_z(shot->fC0);
-            func_00476D60(shot->fC0, shot->fF0);
+            matrix_get_euler_angles(shot->fC0, shot->fF0);
         } while (0);
     }
     return shot;

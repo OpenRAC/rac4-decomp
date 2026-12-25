@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0x70];
@@ -8,23 +9,27 @@ typedef struct {
 } Moby;
 
 extern s32 D_00222720[2];
-extern f32 func_004725D8(f32, f32);
-extern s32 func_00472590(s32, s32);
+extern f32 rand_range(f32, f32);
+extern s32 rand_int(s32, s32);
 extern void func_L01_00552758(void *, vu0_q, vu0_q, f32, s32, s32, s32, s32);
 extern void func_0044E100(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
 
+/* Adds x to the x lane of a vector. */
 static __inline__ void add_to_x(vu0_q *v, f32 x) {
     *v = vu0_add_x(*v, vu0_float_x(x));
 }
 
+/* Adds y to the y lane of a vector. */
 static __inline__ void add_to_y(vu0_q *v, f32 y) {
     *v = vu0_add_y(*v, vu0_float_x(y));
 }
 
+/* Adds z to the z lane of a vector. */
 static __inline__ void add_to_z(vu0_q *v, f32 z) {
     *v = vu0_add_z(*v, vu0_float_x(z));
 }
 
+/* Adds the xyz of offset to a vector. */
 static __inline__ void add_to(vu0_q *v, vu0_q offset) {
     *v = vu0_add_xyz(*v, offset);
 }
@@ -34,14 +39,14 @@ static __inline__ void add_to(vu0_q *v, vu0_q offset) {
 void func_L10_003ED9C8(Moby *moby, vu0_q from, vu0_q to, s32 flash_from, s32 flash_to, f32 length, f32 spread_x,
                        f32 spread_y, f32 spread_z, f32 variance, f32 size) {
     f32 change;
-    s32 count;
-    s32 parts;
+    s32 spark_life;
+    s32 spark_parts;
 
-    add_to_x(&to, func_004725D8(-spread_x, spread_x));
-    add_to_y(&to, func_004725D8(-spread_y, spread_y));
-    add_to_z(&to, func_004725D8(-spread_z, spread_z));
-    change = func_004725D8(length - length * variance, length + length * variance);
-    to = vu0_resize_at(&to, func_004725D8(moby->scale * (length - change), moby->scale * (length + change)));
+    add_to_x(&to, rand_range(-spread_x, spread_x));
+    add_to_y(&to, rand_range(-spread_y, spread_y));
+    add_to_z(&to, rand_range(-spread_z, spread_z));
+    change = rand_range(length - length * variance, length + length * variance);
+    to = vu0_resize_at(&to, rand_range(moby->scale * (length - change), moby->scale * (length + change)));
     if (flash_from != 0) {
         func_L01_00552758(D_00222720, from, to, size, 0x7F00207F, 0x7F000080, 1, 1);
     }
@@ -49,7 +54,7 @@ void func_L10_003ED9C8(Moby *moby, vu0_q from, vu0_q to, s32 flash_from, s32 fla
     if (flash_to != 0) {
         func_L01_00552758(D_00222720, to, vu0_scale_xyz(vu0_sub_xyz(from, to), vu0_const_x(0x3F400000)), size, 0x7F00207F, 0x7F000080, 1, 1);
     }
-    count = func_00472590(12, 25);
-    parts = func_00472590(2, 3);
-    func_0044E100(D_00222720, &from, &to, count, parts, 0, 0, 0, 0, 0x7F00207F);
+    spark_life = rand_int(12, 25);
+    spark_parts = rand_int(2, 3);
+    func_0044E100(D_00222720, &from, &to, spark_life, spark_parts, 0, 0, 0, 0, 0x7F00207F);
 }

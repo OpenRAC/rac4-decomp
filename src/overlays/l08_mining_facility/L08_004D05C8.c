@@ -1,15 +1,16 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad00[0x20];
     u8 state;
 } Moby;
 
-extern void func_0046C978(Moby *, s32, vu0_q *);
-extern f32 func_004725D8(f32, f32);
-extern s32 func_00472590(s32, s32);
+extern void moby_joint_world_position(Moby *, s32, vu0_q *);
+extern f32 rand_range(f32, f32);
+extern s32 rand_int(s32, s32);
 extern u8 *func_00494FC8(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32);
 extern u8 *D_0029551C[];
 
@@ -22,12 +23,12 @@ void func_L08_004D05C8(Moby *moby) {
     u8 *part;
 
     scale = moby->state == 2 ? 2.0f : 1.0f;
-    func_0046C978(moby, 1, &position);
-    x = func_004725D8(0.0f, 0.1f) * 0.016666668f;
-    y = func_004725D8(0.0f, 0.1f) * 0.016666668f;
-    z = func_004725D8(-1.0f, -5.0f) * 0.016666668f;
+    moby_joint_world_position(moby, 1, &position);
+    x = rand_range(0.0f, 0.1f) * 0.016666668f;
+    y = rand_range(0.0f, 0.1f) * 0.016666668f;
+    z = rand_range(-1.0f, -5.0f) * 0.016666668f;
     velocity = vu0_join(vu0_quad_floats(x, y), vu0_z_and_zero(z));
-    part = func_00494FC8(&position, &velocity, (s32)(scale * 10.0f), func_00472590(-2, 2), 0x7F407FFF, 0x407FFF, 0,
+    part = func_00494FC8(&position, &velocity, (s32)(scale * 10.0f), rand_int(-2, 2), 0x7F407FFF, 0x407FFF, 0,
                          scale * 0.75f * 210000.0f, 52500.0f, -0.0027222224f);
     if (part != 0) {
         part[9] = 0xF2;

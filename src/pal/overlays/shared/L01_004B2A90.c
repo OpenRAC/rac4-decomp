@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     u8 pad0[0x20];
@@ -32,7 +33,7 @@ extern s32 func_00472E40(s32);
 extern s32 func_00472E70(s32, s32);
 extern f32 func_00472EB8(f32, f32);
 extern f32 func_00472F70(void);
-extern u8 *func_L01_005CE368(vu0_q, vu0_q, s32, f32, s32, u8, s32, s32, s32);
+extern u8 *particle_spawn_type_3c(vu0_q, vu0_q, s32, f32, s32, u8, s32, s32, s32);
 
 /* Moves the four sparks of the moby on and now and then throws a new one from a point of a circle around it, along its
  * up axis. place is read before it is set, as on the disc: only its w is left. */
@@ -69,5 +70,5 @@ void func_L01_004B2A90(Moby *moby) {
     count = (func_00472E70(D_L01_00221EF0[0], D_L01_00221EF0[1]) * 5 + 2) / 6;
     size = func_00472EB8(D_L01_00221EE0[0], D_L01_00221EE0[1]);
     color = func_00472E40(2) ? D_L01_00221EE8[0] : D_L01_00221EE8[1];
-    func_L01_005CE368(from, speed, color, size, count, func_00472E40(0xFF), 0, 0x40, 0);
+    particle_spawn_type_3c(from, speed, color, size, count, func_00472E40(0xFF), 0, 0x40, 0);
 }

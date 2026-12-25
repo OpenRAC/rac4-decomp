@@ -15,10 +15,12 @@ typedef struct Type1 {
     Type2 *fAC;
 } Type1;
 
-s32 func_L01_004DE878(Type1 *arg0) {
-    Type2 *p = arg0->fAC;
+/* Returns 1 when pvars+0x70 is not negative, pvars+0x7C is not positive and pvars+0x80 is
+   positive. */
+s32 func_L01_004DE878(Type1 *moby) {
+    Type2 *vars = moby->fAC;
 
-    if (p->f70 >= 0 && p->f7C <= 0 && p->f80 > 0) {
+    if (vars->f70 >= 0 && vars->f7C <= 0 && vars->f80 > 0) {
         return 1;
     }
     return 0;

@@ -16,6 +16,9 @@ extern RewardBonus D_003DDF28[];
 extern RewardRow *func_005479F8(s32, s32);
 extern s32 func_0045C1D0(void);
 
+/* Returns count times the table rate for this type, level and mode, with a per-level bonus from
+   level 10 when func_0045C1D0 says so. When D_0021EDC4 is 1, modes 0 and 1 use the rates 2 and
+   3. */
 f32 func_FB_00547028(s32 type, s32 level, s32 mode, s32 count)
 {
     f32 reward;

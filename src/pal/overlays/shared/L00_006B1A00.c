@@ -1,6 +1,9 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf9 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
 
 /* A matrix. */
 typedef struct {
@@ -132,13 +135,13 @@ vu0_q *D_002205D0 = D_002205C0;
 f32 D_002205E4[1] = {13.0f};
 
 /* The player, the time in frames, the game mode and its flags. */
-extern s32 D_0021DE24;
-extern s32 D_0021DE40;
-extern Mode *D_0021E078;
+extern s32 current_view;
+extern s32 game_frame_count;
+extern Mode *match_rules;
 extern s32 D_0021E734__pal;
 extern s32 D_0021E738;
 extern Options D_00171DB8;
-extern s32 D_001D3FC0[];
+extern s32 screen_info[];
 extern s32 D_00222350;
 extern struct {
     s32 *colors;
@@ -155,17 +158,17 @@ extern Shell D_004CEF40;
 extern Hero *func_005123A0(Obj *);
 extern s32 func_00526388(Hero *);
 extern void func_L00_005F4188(Obj *, vu0_q *, s32);
-extern vu0_q func_00475FC0(vu0_q, vu0_q, f32);
+extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
 extern f32 func_00475FB0(f32, f32, f32);
 extern s32 func_00454480(s32, s32, f32);
-extern s32 func_00475F88(s32, s32, f32);
+extern s32 lerp_int(s32, s32, f32);
 extern void func_L00_005B89A0(void *, void *, s32, s32, s32, s32, f32);
 extern void func_0044EEA8(void *, Obj *, vu0_q, s32, s32, s32, s32, f32);
 extern void func_0044F390(void *, Obj *, vu0_q, s32, f32, s32, s32);
 extern void func_0044E528(void *, s32, s64, s32);
 extern u64 func_004495D8(s32, s32);
-extern void func_0044A728(s32, s32, s32, s32, s32, s32, s32, s32, u64, u64);
-extern void func_L00_005B95A0(void *, void *, void *, s32, f32);
+extern void gfx_draw_sprite(s32, s32, s32, s32, s32, s32, s32, s32, u64, u64);
+extern void round_shell_draw(void *, void *, void *, s32, f32);
 extern s32 func_0046CE70(Obj *, void *);
 extern void func_00473078(vu0_q *, f32, f32);
 extern f32 func_00472F10(f32, f32);
@@ -174,13 +177,13 @@ extern s32 func_00472E70(s32, s32);
 extern u8 *func_L00_0061AB40(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern vu0_q func_004784B8(f32);
 extern void func_0044DBE0(void *, s32);
-extern void func_0044D960(void *, s32, s32, s32);
-extern void func_00453F30(void *, const void *, u32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void copy_aligned(void *, const void *, u32);
 extern void func_0044E158(void *, s32);
 extern s32 func_004535C0(void *, vu0_q *, f32, f32);
 extern void func_0046D258(Obj *, s32, vu0_q *);
-extern void func_L00_005F3040(s32, void *, void *, void *, void *);
-extern f32 func_00454158(f32);
+extern void draw_camera_facing_squares(s32, void *, void *, void *, void *);
+extern f32 math_sin(f32);
 extern void func_0044A2A0(s32, s32, s32, s32);
 
 /* vu0_lerp_xyz whose ACC does not stand in LO: a spark's 50 Hz life is divided by 6 in the same block, and that writes LO. */
@@ -429,17 +432,17 @@ static __inline__ f32 ratio(f32 value, f32 full) {
 
 /* A wave from range down to -range over a period. */
 static __inline__ f32 wave(s32 period, f32 half, f32 range) {
-    return (half - (f32)(D_0021DE40 % period)) / half * range;
+    return (half - (f32)(game_frame_count % period)) / half * range;
 }
 
 /* The same wave, multiplied before the division. */
 static __inline__ f32 wave_scaled(s32 period, f32 half, f32 range) {
-    return (half - (f32)(D_0021DE40 % period)) * range / half;
+    return (half - (f32)(game_frame_count % period)) * range / half;
 }
 
 /* A turn between -pi and pi over a period. */
 static __inline__ f32 spin_angle(s32 period, f32 half) {
-    return (f32)(D_0021DE40 % period) / half * 3.1415927f - 3.1415927f;
+    return (f32)(game_frame_count % period) / half * 3.1415927f - 3.1415927f;
 }
 
 /* The four quarters of the screen frame, mirrored. */
@@ -447,13 +450,13 @@ static __inline__ void draw_frame(s32 width, s32 height, u64 texture) {
     s32 x = (s32)(width * 0.5f);
     s32 y = (s32)(height * 0.5f);
 
-    func_0044A728(0, 0, x, y, 0, 0, 0xFF, 0xFF,
+    gfx_draw_sprite(0, 0, x, y, 0, 0, 0xFF, 0xFF,
                   ((s32)(fabs_asm(wave(120, 60.0f, 0.4f)) * 64.0f) << 24) | 0xFFFFFF, texture);
-    func_0044A728(width, 0, -x, y, 0, 0, 0xFF, 0xFF,
+    gfx_draw_sprite(width, 0, -x, y, 0, 0, 0xFF, 0xFF,
                   ((s32)(fabs_asm(wave(120, 60.0f, 0.4f)) * 64.0f) << 24) | 0xFFFFFF, texture);
-    func_0044A728(0, height, x, -y, 0, 0, 0xFF, 0xFF,
+    gfx_draw_sprite(0, height, x, -y, 0, 0, 0xFF, 0xFF,
                   ((s32)(fabs_asm(wave(120, 60.0f, 0.4f)) * 64.0f) << 24) | 0xFFFFFF, texture);
-    func_0044A728(width, height, -x, -y, 0, 0, 0xFF, 0xFF,
+    gfx_draw_sprite(width, height, -x, -y, 0, 0, 0xFF, 0xFF,
                   ((s32)(fabs_asm(wave(120, 60.0f, 0.4f)) * 64.0f) << 24) | 0xFFFFFF, texture);
 }
 
@@ -483,8 +486,8 @@ static __inline__ s32 owned(const Hero *hero) {
 
 /* Draws what surrounds a player's hero: the aiming cone, the screen frame, the scan shell, the two teleport rings with
  * their sparks and the engine flames. */
-void func_L00_006B1A00(Obj *p) {
-    Hero *hero = func_005123A0(p);
+void hero_draw_effects(Obj *moby) {
+    Hero *hero = func_005123A0(moby);
     vu0_q up;
     vu0_q *lanes, *row;
 
@@ -492,8 +495,8 @@ void func_L00_006B1A00(Obj *p) {
         return;
     }
     /* The aiming cone, or the frame around the screen. */
-    if (D_0021E734__pal == 1 && D_0021E078->f32_ != 0 && hero->f2F14 == 1 && hero->f2ED6 == 0) {
-        if ((hero->f266D != 0 && (D_0021DE24 != hero->f14->f4C(hero) || func_00526388(hero) != 2)) || owned(hero) == 0) {
+    if (D_0021E734__pal == 1 && match_rules->f32_ != 0 && hero->f2F14 == 1 && hero->f2ED6 == 0) {
+        if ((hero->f266D != 0 && (current_view != hero->f14->f4C(hero) || func_00526388(hero) != 2)) || owned(hero) == 0) {
             vu0_q m[4];
             vu0_q pos;
             vu0_q *view;
@@ -508,15 +511,15 @@ void func_L00_006B1A00(Obj *p) {
             charge = charge < 1.0f ? charge : 1.0f;
             charge = charge > 0.0f ? charge : 0.0f;
             view = &D_0022CAC0__pal[2];
-            lanes = p->fC0.r;
+            lanes = moby->fC0.r;
             f = fabs_asm(dot_xyz(view[0], lanes[2]));
-            func_L00_005F4188(p, &pos, 0);
+            func_L00_005F4188(moby, &pos, 0);
             out = &m[2];
             *out = vu0_sub_xyz(pos, view[-2]);
-            m[0] = func_00475FC0(lanes[2], view[2], f);
+            m[0] = vector_lerp(lanes[2], view[2], f);
             m[1] = vu0_cross_xyz(r[2], m[0], r[2]);
             *out = vu0_resize_copy(r[2], 0.3f);
-            if (hero->f266D != 0 && D_0021DE24 == hero->f14->f4C(hero)) {
+            if (hero->f266D != 0 && current_view == hero->f14->f4C(hero)) {
                 vu0_q *k = m;
 
                 row = &m[1];
@@ -533,52 +536,52 @@ void func_L00_006B1A00(Obj *p) {
             }
             k = m;
             m[3] = vu0_add_xyz(pos, k[2]);
-            if (D_0021E078->f34 != 0) {
-                f = ratio(p->f23, 102.4f);
+            if (match_rules->f34 != 0) {
+                f = ratio(moby->f23, 102.4f);
                 f = f < 1.0f ? f : 1.0f;
                 f = f > 0.05f ? f : 0.05f;
                 color = func_00454480(color & 0xFFFFFF, color, f);
             }
-            n = (func_00475F88(60, 15, charge) * 5 + 2) / 6;
+            n = (lerp_int(60, 15, charge) * 5 + 2) / 6;
             scale = vu0_const_x(0x3FC00000);
             m[0] = vu0_scale_xyz(m[0], scale);
             m[1] = vu0_scale_xyz(m[1], scale);
             m[2] = vu0_scale_xyz(m[2], scale);
-            phase = (f32)(D_0021DE40 % n) / (f32)n;
+            phase = (f32)(game_frame_count % n) / (f32)n;
             func_L00_005B89A0(&D_00222368, k, 0x53, color, 4, 0, phase);
-            if (hero->f40C != D_0021DE40) {
-                hero->f40C = D_0021DE40;
+            if (hero->f40C != game_frame_count) {
+                hero->f40C = game_frame_count;
                 color = func_00454480(0xFF608080, 0xFF608080, charge);
-                if (D_0021E078->f34 != 0) {
-                    f = ratio(p->f23, 96.0f);
+                if (match_rules->f34 != 0) {
+                    f = ratio(moby->f23, 96.0f);
                     f = f < 1.0f ? f : 1.0f;
                     f = f > 0.05f ? f : 0.05f;
                     color = func_00454480(0, color, f);
                 }
                 size = func_00475FB0(0.1f, 0.7f, charge);
-                func_0044EEA8(&D_00222360, p, hero->f150, 0xFFFF, color, 2, 3, size);
+                func_0044EEA8(&D_00222360, moby, hero->f150, 0xFFFF, color, 2, 3, size);
             }
         }
     } else if (hero->f40A != 0 && 1.0f < hero->f2FB0 && hero->f2EF4 == 0) {
-        hero->f40C = D_0021DE40;
+        hero->f40C = game_frame_count;
         if (D_00171DB8.fA8[hero->f2F10] != 2 || hero->f266D == 0 || (D_0021E734__pal == 0 && D_0021E738 == 1)) {
-            func_0044F390(&D_00222360, p, vu0_scale_xyz(hero->f150, vu0_const_x(0x3F000000)), 0xFFFF, 0.9f, p->f60, 0);
-        } else if (hero->f3DA == 0 && hero->f266D != 0 && D_0021DE24 == hero->f14->f4C(hero)) {
-            s32 width = D_001D3FC0[0];
-            s32 height = D_001D3FC0[1];
+            func_0044F390(&D_00222360, moby, vu0_scale_xyz(hero->f150, vu0_const_x(0x3F000000)), 0xFFFF, 0.9f, moby->f60, 0);
+        } else if (hero->f3DA == 0 && hero->f266D != 0 && current_view == hero->f14->f4C(hero)) {
+            s32 width = screen_info[0];
+            s32 height = screen_info[1];
 
             func_0044E528(&D_00222350, 0x47, 0x513F1, 0);
             func_0044E528(&D_00222350, 0x42, 0x800000006ALL, 0);
             draw_frame(width, height, func_004495D8(0x42, 1));
             func_0044E528(&D_00222350, 0x42, 0x8000000054LL, 0);
-            func_0044A728(0, 0, width, height, 10, 8, 0x1EC, 0x1B0,
+            gfx_draw_sprite(0, 0, width, height, 10, 8, 0x1EC, 0x1B0,
                           ((s32)(fabs_asm(wave_scaled(120, 60.0f, 0.5f)) * 1794.0f) << 24) | 0x44080,
                           func_004495D8(0x10, 1));
         }
     }
     /* The scan shell. */
     if (hero->f408.frames != 0 && hero->f2FB4 == 3 && hero->f2EF4 == 0) {
-        if (D_00171DB8.fA8[hero->f2F10] != 2 || hero->f266D == 0 || hero->f14->f4C(hero) != D_0021DE24 ||
+        if (D_00171DB8.fA8[hero->f2F10] != 2 || hero->f266D == 0 || hero->f14->f4C(hero) != current_view ||
             (D_0021E734__pal == 0 && D_0021E738 == 1)) {
             vu0_q m[4];
             vu0_q pos;
@@ -586,16 +589,16 @@ void func_L00_006B1A00(Obj *p) {
             f32 f;
             Clock time;
 
-            func_L00_005F4188(p, &pos, 0);
+            func_L00_005F4188(moby, &pos, 0);
             one = vu0_const_x(0x3F800000);
-            row = p->fC0.r;
+            row = moby->fC0.r;
             m[2] = vu0_scale_xyz(row[2], one);
             m[0] = vu0_scale_xyz(row[0], one);
             m[1] = vu0_scale_xyz(row[1], one);
             m[3] = pos;
             time = hero->f408;
             if (time.frames < 25.333334f) {
-                D_004CEF40.f8 = (D_004CEF40.f8 & 0xFFFFFF) + (func_00475F88(0, 0xFF, ratio(time.frames, 25.333334f)) << 24);
+                D_004CEF40.f8 = (D_004CEF40.f8 & 0xFFFFFF) + (lerp_int(0, 0xFF, ratio(time.frames, 25.333334f)) << 24);
             } else if (time.frames < 212.83333f) {
                 s32 i = 4;
 
@@ -615,17 +618,17 @@ void func_L00_006B1A00(Obj *p) {
                         break;
                     }
                 } while (--i > 0);
-                D_004CEF40.f8 = (D_004CEF40.f8 & 0xFFFFFF) + (func_00475F88(0x40, 0xFF, f) << 24);
+                D_004CEF40.f8 = (D_004CEF40.f8 & 0xFFFFFF) + (lerp_int(0x40, 0xFF, f) << 24);
             } else {
                 D_004CEF40.f8 = (D_004CEF40.f8 & 0xFFFFFF) + 0xFF000000;
             }
-            { f32 frames = 30000.0f; f = (f32)(D_0021DE40 % 30000) / frames; }
+            { f32 frames = 30000.0f; f = (f32)(game_frame_count % 30000) / frames; }
             if (D_0021E734__pal != 1 || hero->f1C34 == 0) {
-                func_L00_005B95A0(&D_00222368, m, &D_004CEF40, 0xB, f);
+                round_shell_draw(&D_00222368, m, &D_004CEF40, 0xB, f);
             }
-        } else if (hero->f3DA == 0 && hero->f266D != 0 && D_0021DE24 == hero->f14->f4C(hero)) {
-            s32 width = D_001D3FC0[0];
-            s32 height = D_001D3FC0[1];
+        } else if (hero->f3DA == 0 && hero->f266D != 0 && current_view == hero->f14->f4C(hero)) {
+            s32 width = screen_info[0];
+            s32 height = screen_info[1];
             u64 texture;
 
             func_0044E528(&D_00222350, 0x47, 0x513F1, 0);
@@ -633,7 +636,7 @@ void func_L00_006B1A00(Obj *p) {
             draw_frame(width, height, func_004495D8(0x42, 1));
             func_0044E528(&D_00222350, 0x42, 0x8000000054LL, 0);
             texture = func_004495D8(0x10, 1);
-            func_0044A728(0, 0, width, height, 10, 8, 0x1EC, 0x1B0,
+            gfx_draw_sprite(0, 0, width, height, 10, 8, 0x1EC, 0x1B0,
                           ((s32)((wave_scaled(120, 60.0f, 0.5f) + 0.5f) * 112.0f) << 24) | 0x804020,
                           texture);
         }
@@ -715,10 +718,10 @@ void func_L00_006B1A00(Obj *p) {
         set_low(&up);
         pos = vu0_add_xyz(hero->fF0, up);
         func_0044DBE0(&D_00222350, 0x55);
-        func_0044D960(&D_00222350, 0, 4, 1);
+        gs_set_blend_mode(&D_00222350, 0, 4, 1);
         color = ((hero->f3B2 * 3) << 24) | 0x1040FF;
         set_colors(color);
-        func_00453F30(D_00222354.texcoords, entry(D_004B1210__pal, 3), 0x20);
+        copy_aligned(D_00222354.texcoords, entry(D_004B1210__pal, 3), 0x20);
         draw_quad(&pos, &axis, &facing, D_002205E4[0]);
         turned = spin_angle(240, 120.0f) * 0.5f;
         draw_quad_turned(&pos, &axis, &facing, D_002205E4[0], turned);
@@ -759,10 +762,10 @@ void func_L00_006B1A00(Obj *p) {
         set_height(&up, vu0_const_x(0x3F000000));
         pos = vu0_add_xyz(hero->fA0, up);
         func_0044DBE0(&D_00222350, 0x55);
-        func_0044D960(&D_00222350, 1, 4, 1);
+        gs_set_blend_mode(&D_00222350, 1, 4, 1);
         color = ((hero->f3B2 * 12) << 24) | 0x1040FF;
         set_colors(color);
-        func_00453F30(D_00222354.texcoords, entry(D_004B1210__pal, 3), 0x20);
+        copy_aligned(D_00222354.texcoords, entry(D_004B1210__pal, 3), 0x20);
         draw_quad_kept(&pos, &axis, &facing, D_002205E4[0]);
         turned = spin_angle(240, 120.0f) * 0.5f;
         draw_quad_kept_turned(&pos, &axis, &facing, D_002205E4[0], turned);
@@ -840,30 +843,30 @@ void func_L00_006B1A00(Obj *p) {
     if (hero->f25CC == 0x7D) {
         vu0_q center;
 
-        center = vu0_turn_point(D_002205D0[0], p->fC0.r, p->f10);
-        if (func_004535C0(&D_00222368, &center, p->f32_, 5.0f) != -1) {
+        center = vu0_turn_point(D_002205D0[0], moby->fC0.r, moby->f10);
+        if (func_004535C0(&D_00222368, &center, moby->f32_, 5.0f) != -1) {
             vu0_q m[4];
             vu0_q q[4];
             vu0_q *rows = m;
             f32 scroll, side_mul, len_mul, alpha_mul;
             s32 i, j;
 
-            { f32 frames = 5.0f; scroll = (f32)(D_0021DE40 % 5) / frames; }
+            { f32 frames = 5.0f; scroll = (f32)(game_frame_count % 5) / frames; }
             side_mul = func_00475FB0(0.75f, 1.0f, 1.0f);
             len_mul = func_00475FB0(0.0f, 1.0f, 1.0f);
             alpha_mul = func_00475FB0(0.5f, 1.0f, 1.0f);
-            copy_xyz(rows, p->fC0.r);
+            copy_xyz(rows, moby->fC0.r);
             vu0_store_axis3(rows);
             lanes = m;
             for (i = 0; i < 2; i++) {
-                func_0046D258(p, D_002205B0[i], &m[3]);
-                m[3] = vu0_add_xyz(m[3], vu0_turn(D_002205AC[i], p->fC0.r));
+                func_0046D258(moby, D_002205B0[i], &m[3]);
+                m[3] = vu0_add_xyz(m[3], vu0_turn(D_002205AC[i], moby->fC0.r));
                 for (j = 0; j < 4; j++) {
                     f32 age, length, side;
                     s32 color, alpha, lo;
                     s32 odd = i & 1;
 
-                    { f32 step = (f32)((D_0021DE40 + j * 4) % 17), frames = 17.0f; age = step / frames; }
+                    { f32 step = (f32)((game_frame_count + j * 4) % 17), frames = 17.0f; age = step / frames; }
                     if ((u8)odd) {
                         age += 0.5f;
                         if (1.0f < age) {
@@ -894,10 +897,10 @@ void func_L00_006B1A00(Obj *p) {
     }
     if (hero->f266D != 0) {
         if (hero->f25C0 != 0) {
-            func_L00_005F3040(hero->f25C0, hero->f24E0, hero->f2560, hero->f2580, hero->f25A0);
+            draw_camera_facing_squares(hero->f25C0, hero->f24E0, hero->f2560, hero->f2580, hero->f25A0);
         }
-        if (hero->f14->f4C(hero) == D_0021DE24 && hero->f3DA != 0) {
-            f32 frames = 15.0f; s32 shade = (s32)((func_00454158(hero->f3DA * 3.1415927f / frames) * 0.5f + 0.5f) * 80.0f);
+        if (hero->f14->f4C(hero) == current_view && hero->f3DA != 0) {
+            f32 frames = 15.0f; s32 shade = (s32)((math_sin(hero->f3DA * 3.1415927f / frames) * 0.5f + 0.5f) * 80.0f);
 
             func_0044E528(&D_00222350, 0x47, 0x3360B, 0);
             func_0044E528(&D_00222350, 0x42, 0x8000000044LL, 0);

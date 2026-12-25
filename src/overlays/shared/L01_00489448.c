@@ -1,11 +1,12 @@
 #include "common.h"
+#include "names/levels.h"
 
 typedef void (*Handler)(void *, void *);
 
 extern Handler *func_00588670(s32, s32, s32);
 extern void func_00591BD8(void *, s32, s32);
 extern void func_00626818(void *, s32);
-extern void func_L01_00588B08(void *);
+extern void moby_pool_release(void *);
 extern void func_L01_00593D50(void *, f32, f32, f32);
 extern u8 D_003AA270[];
 
@@ -22,7 +23,7 @@ void func_L01_00489448(u8 *arg0) {
         *(u16 *)(arg0 + 0x34) = (*(u16 *)(arg0 + 0x34) | 0x41) & 0xEFFF;
         func_00626818(arg0, 1);
         *(u16 *)(arg0 + 0x34) |= 2;
-        func_L01_00588B08(arg0);
+        moby_pool_release(arg0);
         break;
     }
     case 1:
@@ -41,7 +42,7 @@ void func_L01_00489448(u8 *arg0) {
             *(u16 *)(arg0 + 0x34) = (*(u16 *)(arg0 + 0x34) | 0x41) & 0xEFFF;
             func_00626818(arg0, 1);
             *(u16 *)(arg0 + 0x34) |= 2;
-            func_L01_00588B08(arg0);
+            moby_pool_release(arg0);
         }
         break;
     }

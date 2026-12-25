@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -39,9 +40,9 @@ typedef struct {
 extern u8 *D_00362DB8[];
 extern s32 func_00472DF8(void *, s32, s32);
 extern void func_L13_003DF2C8(Door *);
-extern Sound *func_004546C8(s16);
+extern Sound *sound_from_handle(s16);
 extern s32 func_004E2EF0(s32, s32, void *);
-extern void func_004E2A48(s32);
+extern void sound_stop_handle(s32);
 extern void func_00474368(void *, s32, s32);
 
 /* A number of 60 Hz frames in 50 Hz frames. */
@@ -52,7 +53,7 @@ static __inline__ s32 frames_50(s32 n) {
 /* Whether the sound behind the handle still belongs to the door and is playing. */
 static __inline__ s32 sound_alive(Door *door, s16 handle) {
     s32 alive = 0;
-    Sound *sound = func_004546C8(handle);
+    Sound *sound = sound_from_handle(handle);
     if (sound != 0 && door == sound->owner) {
         alive = sound->playing != 0;
     }
@@ -79,7 +80,7 @@ static __inline__ void place_door(Door *door, Vars *vars, vu0_q *angle, f32 rati
 /* Stops the door's sound, if it has one. */
 static __inline__ void stop_sound(Vars *vars) {
     if (vars->sound != -1) {
-        func_004E2A48(vars->sound);
+        sound_stop_handle(vars->sound);
     }
     vars->sound = -1;
 }

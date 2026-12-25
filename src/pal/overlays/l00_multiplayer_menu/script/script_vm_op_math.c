@@ -1,0 +1,70 @@
+/* cflags: @ee29 @eeas -O2 -G8 -fno-strict-aliasing */
+/* C adapted from OpenRAC/rac3-decomp func_L39_00516CB8. */
+#include "common.h"
+#include "names/pal/levels.h"
+
+typedef struct {
+    long count;
+    s32 depth;
+} C;
+
+typedef struct {
+    u8 _p0[0x10];
+    u8 *f10;
+    u8 _p14[0x48 - 0x14];
+    long regs[16];
+    s32 fC8;
+    s32 fCC;
+    s32 fD0;
+    s32 fD4;
+    C *fD8;
+} T;
+
+/* Script instruction that stores add, subtract, multiply, divide, modulo, or, and or xor of two
+   operands in a register. Returns 5 on division by zero. */
+s32 script_vm_op_math(T *vm, s32 op, s32 target, s32 operand1, s32 operand2) {
+    long *result;
+    long x, y;
+
+    if (!(target & 0x80)) {
+        return 2;
+    }
+    result = vm->regs + (target & 0xF);
+    x = (operand1 & 0x80) ? *(vm->regs + (operand1 & 0xF)) : operand1;
+    y = (operand2 & 0x80) ? *(vm->regs + (operand2 & 0xF)) : operand2;
+    switch (op) {
+    case 0:
+        *result = x + y;
+        break;
+    case 1:
+        *result = x - y;
+        break;
+    case 2:
+        *result = x * y;
+        break;
+    case 3:
+        if (y == 0) {
+            return 5;
+        }
+        *result = x / y;
+        break;
+    case 4:
+        if (y == 0) {
+            return 5;
+        }
+        *result = x % y;
+        break;
+    case 5:
+        *result = x | y;
+        break;
+    case 6:
+        *result = x & y;
+        break;
+    case 7:
+        *result = x ^ y;
+        break;
+    default:
+        return 2;
+    }
+    return 0;
+}

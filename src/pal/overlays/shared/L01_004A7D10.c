@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct {
     u8 pad0[0x6AE];
@@ -13,13 +15,13 @@ typedef struct {
     Vars *vars;
 } Moby;
 
-extern u8 D_00222B9C[4];
+extern u8 draw_callbacks[4];
 extern vu0_q D_L01_00221DA0;
 extern s32 func_00472E70(s32, s32);
 extern f32 func_00472EB8(f32, f32);
 extern s32 func_00454480(s32, s32, f32);
-extern void func_004778A8(u8 *, s32, s32, void *);
-extern void func_0047EDF8(u8 *, vu0_q *, s32, s32);
+extern void moby_set_tint(u8 *, s32, s32, void *);
+extern void moby_get_random_surface_points(u8 *, vu0_q *, s32, s32);
 extern void func_00449A28(void *, void *, Moby *);
 extern vu0_q func_L01_004AA338(Moby *, s32);
 extern void func_L01_004A77A8(Moby *);
@@ -81,7 +83,7 @@ void func_L01_004A7D10(Moby *moby, u8 *object) {
     for (n = 59; n != -1; n--) {
     }
     if (vars->f6AE == 1) {
-        func_004778A8(object, 1, 0x80808080, 0);
+        moby_set_tint(object, 1, 0x80808080, 0);
         {
             f32 x = moby->x;
             f32 y = moby->y;
@@ -89,7 +91,7 @@ void func_L01_004A7D10(Moby *moby, u8 *object) {
 
             center = pcpyld_asm(vu0_z_float_q(z * 0.0009765625f), vu0_quad_xy(x * 0.0009765625f, y * 0.0009765625f));
         }
-        func_0047EDF8(object, points, 60, -1);
+        moby_get_random_surface_points(object, points, 60, -1);
         for (i = 0; i < 60; i++) {
             vu0_q speed, drag;
             s32 delay = frames_50(func_00472E70(1, 1));
@@ -109,7 +111,7 @@ void func_L01_004A7D10(Moby *moby, u8 *object) {
     } else {
         vu0_q target;
 
-        func_0047EDF8(object, points, 4, -1);
+        moby_get_random_surface_points(object, points, 4, -1);
         target = func_L01_004AA338(moby, 0);
         for (j = 0; j < 4; j++) {
             vu0_q speed, drag;
@@ -134,6 +136,6 @@ void func_L01_004A7D10(Moby *moby, u8 *object) {
             color = func_00454480(0x80800000, 0x80806060, func_00472EB8(0.0f, 1.0f));
             func_L00_0060C1A0(&target, &speed, &drag, color, color, delay, life, fade, 0x1003E);
         }
-        func_00449A28(D_00222B9C, func_L01_004A77A8, moby);
+        func_00449A28(draw_callbacks, func_L01_004A77A8, moby);
     }
 }

@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf8 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 pad0[0x100];
@@ -87,20 +90,20 @@ extern s32 D_L05_00222ABC;
 extern s32 D_L05_00222AC4;
 extern s32 D_L05_00222AC8;
 extern Options D_00171DB8;
-extern s32 D_00171E80[][10];
-extern s32 D_00171EF8[][10];
+extern s32 camera_invert_pitch[][10];
+extern s32 camera_invert_yaw[][10];
 extern s32 D_0021E714;
 extern f32 D_00239860[];
 
 __attribute__((weak)) s32 D_L05_00221878 = 0;
 __attribute__((weak)) s32 D_L05_0022187C = 1;
 
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, Moby *, s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
 extern f32 func_00454328(f32, f32);
 extern f32 func_00475FB0(f32, f32, f32);
-extern f32 func_00476678(f32 *, f32 *, f32, f32, f32, f32, s32);
-extern vu0_q func_004FF0F0(vu0_q, f32);
-extern s32 func_L05_00466A98(Moby *);
+extern f32 angle_spring_step(f32 *, f32 *, f32, f32, f32, f32, s32);
+extern vu0_q vector_limit_length(vu0_q, f32);
+extern s32 hover_ship_move_and_collide(Moby *);
 
 /* A matrix row; its w is 0. */
 static __inline__ vu0_q make_row(f32 x, f32 y, f32 z) {
@@ -250,8 +253,8 @@ s32 func_L05_00467478(Moby *moby) {
     index = vars->f170->f2B8->f2F10;
     flag = D_00171DB8.fA8[index];
     sideways = pad ? -pad->f108 : 0.0f;
-    invert_y = D_00171E80[flag][index] ? 1.0f : -1.0f;
-    invert_x = D_00171EF8[flag][index] ? -1.0f : 1.0f;
+    invert_y = camera_invert_pitch[flag][index] ? 1.0f : -1.0f;
+    invert_x = camera_invert_yaw[flag][index] ? -1.0f : 1.0f;
     vars->f170->f2B8->f2F0 = 0;
     if (!flag) {
         invert_x = 1.0f;
@@ -342,10 +345,10 @@ s32 func_L05_00467478(Moby *moby) {
                 }
             }
         }
-        vars->f2A0 = func_004FF0F0(vars->f2A0, most_speed * 0.020000001f);
+        vars->f2A0 = vector_limit_length(vars->f2A0, most_speed * 0.020000001f);
         vars->f170->f2F0 = length_of(vars->f2A0);
         vars->f170->f250 = vars->f2A0;
-        result = func_L05_00466A98(moby);
+        result = hover_ship_move_and_collide(moby);
         {
             struct {
                 f32 value;
@@ -361,7 +364,7 @@ s32 func_L05_00467478(Moby *moby) {
             turn = tilt.value * ahead;
             turn = turn > 0.7f ? 0.7f : turn;
             turn = turn < -0.7f ? -0.7f : turn;
-            func_00476678(&vars->f2C0[0], &vars->f2B0[0], turn, 0.01008f, 0.28800002f, 0.024434611f, 0);
+            angle_spring_step(&vars->f2C0[0], &vars->f2B0[0], turn, 0.01008f, 0.28800002f, 0.024434611f, 0);
             moby->fF0 = vars->f2C0[0];
             if (pad) {
                 vars->f174 += paced(pad->f104, -0.012f, invert_y);
@@ -373,7 +376,7 @@ s32 func_L05_00467478(Moby *moby) {
             if (fabs_asm(turn) <= 0.001f) {
                 forward = 0.00080000004f;
             }
-            func_00476678(&vars->f2C0[1], &vars->f2B0[1], turn, forward * 1.44f, 0.28800002f, 0.03490659f, 0);
+            angle_spring_step(&vars->f2C0[1], &vars->f2B0[1], turn, forward * 1.44f, 0.28800002f, 0.03490659f, 0);
             vars->f2C0[1] = vars->f2C0[1] > 0.55f ? 0.55f : vars->f2C0[1];
             vars->f2C0[1] = vars->f2C0[1] < -0.5f ? -0.5f : vars->f2C0[1];
             moby->fF4 = func_00454328(moby->fF4, vars->f2C0[1]);
@@ -386,7 +389,7 @@ s32 func_L05_00467478(Moby *moby) {
                 end.v = vu0_sub_xyz(start.v, vu0_pack(vu0_xy_zero(), vu0_zw_const(0x40A00000)));
 
                 vars->f170->f2E0 = 1;
-                if (func_004416B0(&start.v, &end.v, 2, moby, 0)) {
+                if (coll_test_line(&start.v, &end.v, 2, moby, 0)) {
                     f32 *hit = D_00239860;
 
                     vars->f22C = hit[2];

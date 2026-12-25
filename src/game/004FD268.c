@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad00[0x38];
@@ -35,9 +36,9 @@ typedef struct {
     u32 f4;
 } Commands;
 
-extern u8 *func_004FDAA0(u8 *, u8 *, u32);
+extern u8 *text_read_line(u8 *, u8 *, u32);
 extern u8 *func_004FDB48(u8 *, Words *, s32 *);
-extern u8 *func_004FDC78(u8 *, f32 *);
+extern u8 *string_parse_float(u8 *, f32 *);
 
 /* Whether a character can start a name. */
 #define IS_LETTER(c) (((c) >= 'A' && (c) <= 'Z') || ((c) >= 'a' && (c) <= 'z') || (c) == '_')
@@ -80,7 +81,7 @@ s32 func_004FD268(Reader *reader, Words *words, Commands *out) {
         return 0;
     }
     s = reader->f4;
-    reader->f4 = func_004FDAA0(s, line, sizeof(line));
+    reader->f4 = text_read_line(s, line, sizeof(line));
     count = 0;
     while (s < reader->f4) {
         while (*s == ' ') {
@@ -115,7 +116,7 @@ s32 func_004FD268(Reader *reader, Words *words, Commands *out) {
         }
         if (IS_DIGIT(*s) || *s == '.' || *s == '-') {
             number = 0.0f;
-            s = func_004FDC78(s, &number);
+            s = string_parse_float(s, &number);
             kinds[count] = 1;
             values[count] = number;
             count++;

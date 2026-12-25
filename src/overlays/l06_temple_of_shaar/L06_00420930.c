@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0x30];
@@ -11,9 +12,9 @@ typedef struct {
 } Moby;
 
 extern s32 D_00222450;
-extern void func_0046BDD0(Moby *);
+extern void moby_delete(Moby *);
 extern void func_0047B320(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32);
-extern s32 func_004E1F90(s32, s32, Moby *);
+extern s32 sound_play_moby(s32, s32, Moby *);
 extern void func_L00_005F08A0(Moby *);
 extern vu0_q func_L01_0059EF68(Moby *, vu0_q, f32, f32, f32);
 extern void func_L06_00420510(Moby *);
@@ -29,6 +30,6 @@ void func_L06_00420930(Moby *moby) {
     func_L06_00420510(moby);
     func_0047B320(moby, 0xE, *(vu0_q *)&D_00222450, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, 0xB4, 0, 0, -1.0f, -1.0f, 1.0f, 1.0f, 0x23, 0, 3, 0, 0);
     func_L00_005F08A0(moby);
-    func_004E1F90(0, 0, moby);
-    func_0046BDD0(moby);
+    sound_play_moby(0, 0, moby);
+    moby_delete(moby);
 }

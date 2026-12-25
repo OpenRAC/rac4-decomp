@@ -1,7 +1,8 @@
 #include "common.h"
+#include "names/level_01.h"
 
 extern s32 func_L00_005E6560();
-extern s32 D_222D14;
+extern s32 moby_array_short;
 extern s32 D_222D60;
 extern s32 D_28BFE0[];
 
@@ -24,7 +25,7 @@ s32 func_L01_004E4358(u8 *object) {
     count = 0;
     for (i = 0; i < 1; i++) {
         if (linked->f6C[i] != -1) {
-            if (func_L00_005E6560(D_222D14 + (linked->f6C[i] << 8)) == 0) {
+            if (func_L00_005E6560(moby_array_short + (linked->f6C[i] << 8)) == 0) {
                 count++;
             }
         }
@@ -37,7 +38,7 @@ s32 func_L01_004E4358(u8 *object) {
                 if (ent[-1] < 0 && ent != (s16 *)D_28BFE0[linked->f70[j]]) {
                     break;
                 }
-                r = D_222D14 + ((*(u16 *)ent & 0x7FFF) << 8);
+                r = moby_array_short + ((*(u16 *)ent & 0x7FFF) << 8);
                 if (r == 0) {
                     break;
                 }

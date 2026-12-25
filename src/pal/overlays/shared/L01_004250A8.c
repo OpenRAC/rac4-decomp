@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf15 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     vu0_q from;
@@ -12,7 +13,7 @@ typedef struct {
 } Arc;
 
 s32 D_L01_00221238 = 8;
-extern vu0_q func_00474428(vu0_q, vu0_q, vu0_q, vu0_q, f32);
+extern vu0_q vector_cubic_curve(vu0_q, vu0_q, vu0_q, vu0_q, f32);
 extern vu0_q func_004784B8(f32);
 extern s32 func_00472E70(s32, s32);
 extern void func_L01_00425838(u8 *, s32, vu0_q *, s32);
@@ -39,7 +40,7 @@ void func_L01_004250A8(u8 *owner, Arc *arc) {
     for (n = last[0]; n != -1; n--) {
     }
     for (i = 0; i < D_L01_00221238; i++) {
-        points[i] = func_00474428(arc->fromControl, arc->toControl, vu0_add_xyz(arc->from, arc->fromControl),
+        points[i] = vector_cubic_curve(arc->fromControl, arc->toControl, vu0_add_xyz(arc->from, arc->fromControl),
                                   vu0_add_xyz(arc->to, arc->toControl), (f32)i / (D_L01_00221238 - 1));
         jitter = random_offset(1.0f);
         jitter = vu0_resize_at(&jitter, 0.075f);

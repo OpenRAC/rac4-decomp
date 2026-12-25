@@ -5,8 +5,9 @@ extern s32 D_L05_00222678;
 extern u8 D_L05_003A72F0[28];
 extern u8 D_L05_00223C28[16];
 
-/* Return one of the three tables for kind 13, 14 or 15 and store its size. */
-void *func_L05_004F38A0(void *arg0, s32 kind, s32 *size)
+/* Returns the address of the level's table for kind 13, 14 or 15 and writes its size in bytes;
+   returns NULL for any other kind. */
+void *func_L05_004F38A0(void *moby, s32 kind, s32 *size)
 {
     switch (kind) {
     case 14:

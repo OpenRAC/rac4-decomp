@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 pad0[0x70];
@@ -12,7 +13,7 @@ typedef struct {
 
 extern Arena D_0023C200;
 extern u8 *D_00362BF8[];
-extern s32 D_0021DE98;
+extern s32 current_level;
 extern void func_L00_00597628(s32, s32, s32, s32);
 extern void func_L00_00598D18(s32);
 
@@ -32,7 +33,7 @@ void func_L04_004E84C0(void) {
         moby = D_0023C200.mobys[i];
         if (moby != NULL) {
             id = *(s16 *)(moby + 0xBC);
-            if (id == 0x216A || id == 0x2691 || (id == 0x2429 && D_0021DE98 == 0x2574) || id == 0x20FD || id == 0x2703 || id == 0x2505) {
+            if (id == 0x216A || id == 0x2691 || (id == 0x2429 && current_level == 0x2574) || id == 0x20FD || id == 0x2703 || id == 0x2505) {
                 func_L00_00597628(i, 0x7D, 0, 0);
             }
             if (*(s16 *)(moby + 0xBC) == 0x216A || *(s16 *)(moby + 0xBC) == 0x2691) {

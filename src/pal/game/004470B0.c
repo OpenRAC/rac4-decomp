@@ -1,5 +1,6 @@
 #include "common.h"
 #include "pal/global_002215D0.h"
+#include "names/pal/game_data.h"
 
 typedef struct {
     char pad0[0x22];
@@ -29,7 +30,7 @@ typedef struct {
 } Type3;
 
 extern Type1 D_00235A40;
-extern Type3 D_00235DD8;
+extern Type3 timed_entries;
 extern s32 D_0021EBA8;
 extern s32 func_004471A8(void);
 extern s32 func_0048ADB0(void *manager, u32 id, f32 duration);
@@ -40,16 +41,16 @@ void func_004470B0(void) {
     s32 kind;
 
     if (func_004471A8() != 0) {
-        kind = D_00235DD8.f0[D_00235A40.f22].f18;
+        kind = timed_entries.f0[D_00235A40.f22].f18;
         if (kind == 0) {
-            D_00235A40.f2C = D_00235DD8.f0[D_00235A40.f22].f48;
+            D_00235A40.f2C = timed_entries.f0[D_00235A40.f22].f48;
         } else if (kind >= 0) {
             if (kind < 3) {
-                D_00235A40.f2C = D_00235A40.f37C + D_00235A40.f378 * (D_00235DD8.f0[D_00235A40.f22].f1C - 1);
+                D_00235A40.f2C = D_00235A40.f37C + D_00235A40.f378 * (timed_entries.f0[D_00235A40.f22].f1C - 1);
             }
         }
         D_00235A40.f30 = D_00235A40.f2C;
-        if (D_00235A40.f22 >= D_00235DD8.f1300 - 1) {
+        if (D_00235A40.f22 >= timed_entries.f1300 - 1) {
             func_0048ADB0(&D_002215D0__pal, D_0021EBA8, 8.5f);
         }
     } else {

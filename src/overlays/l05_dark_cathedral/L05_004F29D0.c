@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/game.h"
+#include "names/level_05.h"
 
-extern s32 func_00472560(s32);
-extern f32 func_004756D0(f32, f32, f32);
+extern s32 rand_below(s32);
+extern f32 lerp_float(f32, f32, f32);
 
 typedef struct {
     f32 f0;
@@ -14,62 +16,65 @@ typedef struct {
     s32 count;
 } MobList;
 
-extern SlotParams D_003A72C0[];
+extern SlotParams flying_rider_formation_slots[];
 
-void func_L05_004F29D0(void *arg0) {
-    u8 *pvar = *(u8 **)((u8 *)arg0 + 0xAC);
+/* Gives the rider a formation slot from 0 to 3 that no other rider of its encounter holds (a
+   random one if all are taken), then sets its distance, yaw and pitch offsets from that slot's
+   table entry. */
+void func_L05_004F29D0(void *moby) {
+    u8 *vars = *(u8 **)((u8 *)moby + 0xAC);
     s32 pad[12];
-    s32 mask;
-    s32 avail;
-    u8 *group;
-    MobList *ml;
+    s32 free_slots;
+    s32 free_count;
+    u8 *encounter;
+    MobList *members;
     s32 count;
     u8 **list;
     s32 pick;
     s32 i;
     s32 j;
-    SlotParams *sp;
+    SlotParams *slot;
 
     (void)pad;
 
-    if (*(u8 *)(pvar + 0x47E) == 0xFF) {
-        mask = 0xF;
-        avail = 4;
-        group = *(u8 **)(pvar + 0x3C0);
-        if (group != 0) {
-            ml = (MobList *)(group + 0xD0);
-            for (i = 0; i < ml->count; i++) {
-                u8 *mob = ml->mobs[i];
-                if (mob != 0 && mob != (u8 *)arg0 && *(s16 *)(mob + 0xBC) == 0x2123) {
-                    if (*(u8 *)(*(u8 **)(mob + 0xAC) + 0x47E) != 0xFF) {
-                        s32 s = *(u8 *)(*(u8 **)(mob + 0xAC) + 0x47E);
-                        if ((mask >> s) & 1) {
-                            avail--;
-                            mask &= ~(1 << s);
+    if (*(u8 *)(vars + 0x47E) == 0xFF) {
+        free_slots = 0xF;
+        free_count = 4;
+        encounter = *(u8 **)(vars + 0x3C0);
+        if (encounter != 0) {
+            members = (MobList *)(encounter + 0xD0);
+            for (i = 0; i < members->count; i++) {
+                u8 *other = members->mobs[i];
+                if (other != 0 && other != (u8 *)moby && *(s16 *)(other + 0xBC) == 0x2123) {
+                    if (*(u8 *)(*(u8 **)(other + 0xAC) + 0x47E) != 0xFF) {
+                        s32 s = *(u8 *)(*(u8 **)(other + 0xAC) + 0x47E);
+                        if ((free_slots >> s) & 1) {
+                            free_count--;
+                            free_slots &= ~(1 << s);
                         }
                     }
                 }
             }
         }
 
-        if (avail != 0) {
-            pick = func_00472560(avail);
+        if (free_count != 0) {
+            pick = rand_below(free_count);
             for (j = 0; j < 4; j++) {
-                if ((mask >> j) & 1) {
+                if ((free_slots >> j) & 1) {
                     pick--;
                     if (pick < 0) {
-                        *(u8 *)(pvar + 0x47E) = (u8)j;
+                        *(u8 *)(vars + 0x47E) = (u8)j;
                         break;
                     }
                 }
             }
         } else {
-            *(u8 *)(pvar + 0x47E) = (u8)func_00472560(4);
+            *(u8 *)(vars + 0x47E) = (u8)rand_below(4);
         }
     }
 
-    sp = &D_003A72C0[*(u8 *)(pvar + 0x47E)];
-    *(f32 *)(pvar + 0x454) = func_004756D0(12.0f, 15.0f, sp->f8);
-    *(f32 *)(pvar + 0x458) = func_004756D0(-0.5235987901687622f, 0.5235987901687622f, sp->f0);
-    *(f32 *)(pvar + 0x45C) = func_004756D0(0.03490658476948738f, 0.1745329201221466f, sp->f4);
+    slot = &flying_rider_formation_slots[*(u8 *)(vars + 0x47E)];
+    *(f32 *)(vars + 0x454) = lerp_float(12.0f, 15.0f, slot->f8);
+    *(f32 *)(vars + 0x458) = lerp_float(-0.5235987901687622f, 0.5235987901687622f, slot->f0);
+    *(f32 *)(vars + 0x45C) = lerp_float(0.03490658476948738f, 0.1745329201221466f, slot->f4);
 }

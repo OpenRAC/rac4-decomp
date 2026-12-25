@@ -824,7 +824,7 @@ static __inline__ vu0_q vu0_w_const(u16 high) {
  * for a word. The game uses it as `30 - plzcw(n)`, the log2 of a power of two
  * (texture widths and heights). SN cc1 cannot emit a bare plzcw for an int:
  * its only form is __builtin_plzcw on a 128-bit value, which adds `por`
- * copies and a sign extension (nonmatching/game/func_00461570.c). Retail
+ * copies and a sign extension (tried in func_00461570). Retail
  * has 80 `plzcw` in 22 functions, never in a delay slot. rac3-decomp has the
  * same helper.
  */

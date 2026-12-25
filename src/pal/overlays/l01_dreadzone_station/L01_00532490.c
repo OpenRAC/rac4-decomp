@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/level_01.h"
 
 typedef struct Arena {
     u8 pad00[0x74];
@@ -9,7 +10,7 @@ typedef struct Arena {
     u8 *object;
 } Arena;
 
-extern Arena D_0023F700;
+extern Arena scripted_scene;
 extern vu0_q D_L01_0021E3D0;
 extern vu0_q D_L01_0021E3F0;
 vu0_q *D_L01_0021E3E0 = &D_L01_0021E3D0;
@@ -23,11 +24,11 @@ void func_L01_00532490(void) {
     u8 *moby;
     vu0_q *step;
 
-    if (D_0023F700.frame != D_L01_0021E408[0]) {
-        D_L01_0021E408[0] = D_0023F700.frame;
-        moby = D_0023F700.object;
+    if (scripted_scene.frame != D_L01_0021E408[0]) {
+        D_L01_0021E408[0] = scripted_scene.frame;
+        moby = scripted_scene.object;
         *(f32 *)(moby + 0x70) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * 5.0f;
-        step = D_0023F700.frame < (D_L01_0021E404 * 5 + 2) / 6 ? D_L01_0021E3E0 : D_L01_0021E400;
+        step = scripted_scene.frame < (D_L01_0021E404 * 5 + 2) / 6 ? D_L01_0021E3E0 : D_L01_0021E400;
         __asm__("lqc2 $vf1, %0\n\t"
                 "lqc2 $vf2, %1\n\t"
                 "vadd.xyz $vf1, $vf1, $vf2\n\t"

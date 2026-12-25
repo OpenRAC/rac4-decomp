@@ -41,10 +41,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fakematch  # noqa: E402
+import layout  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RATCHETS = "config/ratchets.json"
 SAME_ADDRESSES = "config/same_addresses.txt"
+BYTEMATCH_NAMES = "include/bytematch_names.h"      # generated and never included: its #defines are no aliases
 
 BANNED = {".iso", ".elf", ".bin", ".o", ".a", ".irx", ".vag", ".wad", ".img", ".7z", ".zip", ".pss", ".s"}
 IMAGES = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".svg", ".webp"}
@@ -124,6 +126,12 @@ def stack_args(rel, text):
     if flag == (uses == 1 and bool(STACK_PROTOTYPE.search(COMMENT.sub("", text)))) and (flag or not uses):
         return []
     return ["@stackargs and one prototype with STACK_ARGS go together"]
+
+
+def late_flags(text):
+    """A flags line below the third line, where the build does not read it (tools/build.sh)."""
+    late = any(line.startswith("/* cflags:") for line in text.split("\n")[3:])
+    return ["the cflags line must be one of the first three lines, or the build ignores it"] * late
 
 
 def steering(rel, text):
@@ -282,11 +290,13 @@ def check(root):
                 errors.append(f"{rel}: {why}")
         counts["private_paths"] += len(PRIVATE_PATH.findall(text))
         if rel.startswith(("src/", "include/")):
-            code[rel] = COMMENT.sub(" ", text)
+            plain = layout.address_names(text)
+            code[rel] = COMMENT.sub(" ", plain)
             if ("DNAS_" in text or "dnas_" in text) and rel != DNAS_HEADER:
-                dnas[rel] = text
-            errors += [f"{rel}: {name}" for name in steering(rel, text) + stack_args(rel, text)]
-            counts.update(counted(text))
+                dnas[rel] = plain
+            errors += [f"{rel}: {name}" for name in steering(rel, text) + stack_args(rel, text) + late_flags(text)]
+            if rel != BYTEMATCH_NAMES:
+                counts.update(counted(text))
             fakes += fakematch.rows_of(rel, text)
 
     errors += fakematch.problems(fakes, texts.get(fakematch.TABLE, ""))

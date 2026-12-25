@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct {
     vu0_q f0;
@@ -46,13 +48,13 @@ typedef struct {
 
 extern Hit D_L01_00242440;
 extern s32 D_L00_00222390;
-extern s32 D_00222B9C;
+extern s32 draw_callbacks;
 
 extern f32 func_00472F70(void);
 extern u8 *func_00493A18(vu0_q *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void func_00474B88(Damage *, Moby *, s32, f32, vu0_q);
 extern void func_004EF038(s32);
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, void *, void *);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, void *);
 extern void func_004EF188(void);
 extern void func_00474368(Moby *, s32, s32);
 extern void func_00449A28(void *, void (*)(void *), void *);
@@ -94,7 +96,7 @@ static __inline__ s32 trace(vu0_q *from, vu0_q *to, s32 mode, Moby *ignore, void
     s32 hit;
 
     func_004EF038(team);
-    hit = func_004416B0(from, to, mode, ignore, record);
+    hit = coll_test_line(from, to, mode, ignore, record);
     if (hit != 0) {
         if (is_pod(D_L01_00242440.f18) && in_state(D_L01_00242440.f18, 3)) {
             func_00474368(D_L01_00242440.f18, 4, -1);
@@ -149,7 +151,7 @@ void func_L01_004AC0A8(Moby *beam) {
                 }
             }
         }
-        func_00449A28(&D_00222B9C, func_L01_004AC7D0, beam);
+        func_00449A28(&draw_callbacks, func_L01_004AC7D0, beam);
     } else if (vars->f38 >= 50.0f && vars->f38 < 180.0f) {
         if (is_behind(vars)) {
             vars->f34 += vars->f44;
@@ -183,7 +185,7 @@ void func_L01_004AC0A8(Moby *beam) {
                     vars->f0 = vu0_add_xyz(vars->f0, step);
                 }
             }
-            func_00449A28(&D_00222B9C, func_L01_004AC7D0, beam);
+            func_00449A28(&draw_callbacks, func_L01_004AC7D0, beam);
         }
     } else {
         func_L01_004ACD18(&vars->f10, 0x14);

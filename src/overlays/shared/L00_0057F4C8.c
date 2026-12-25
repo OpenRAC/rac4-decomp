@@ -1,6 +1,7 @@
 /* cflags: @divpad -mno-split-addresses -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/levels.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -28,7 +29,7 @@ typedef struct {
 } Record;
 
 extern vu0_q D_00222290;
-extern s32 func_L00_005A7230(vu0_q *, f32, s32, s32, Record *);
+extern s32 coll_test_sphere(vu0_q *, f32, s32, s32, Record *);
 
 /* A vector scaled to length 1; a zero vector stays zero. */
 static __inline__ vu0_q unit_of(vu0_q v) {
@@ -52,5 +53,5 @@ void func_L00_0057F4C8(Moby *moby, Shot *shot) {
     record.b18 = 3;
     record.b19 = 2;
     record.h1A = moby->cls;
-    func_L00_005A7230(&moby->position, shot->f58, 0, 0, &record);
+    coll_test_sphere(&moby->position, shot->f58, 0, 0, &record);
 }

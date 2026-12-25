@@ -1,6 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf5 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad0[0x20];
@@ -31,21 +34,21 @@ typedef struct {
     vu0_q position;
 } Player;
 
-extern s32 *D_0021DDA4;
-extern s32 D_00222A9C[2];
+extern s32 *hero_count_ptr;
+extern s32 draw_callbacks[2];
 f32 D_002211C4 = 4.0f;
 
 extern void func_L01_006B3D48(Moby *, s32, s32);
-extern void func_00473A88(Moby *, s32, s32);
-extern f32 func_00453B10(f32, f32);
-extern void func_00476D60(vu0_q *, f32 *);
+extern void moby_set_state(Moby *, s32, s32);
+extern f32 angle_add(f32, f32);
+extern void matrix_get_euler_angles(vu0_q *, f32 *);
 extern void func_L01_00427D20(Moby *);
 extern void func_L01_00427EF0(Moby *);
 extern void func_L01_00427F68(void *);
-extern Player *func_00510BE8(s32);
+extern Player *local_hero_get(s32);
 extern s32 func_L01_00427008(Player *, Moby *, s32);
 extern s32 func_L01_00426E98(Player *, Moby *);
-extern void func_004493E8(void *, void (*)(void *), void *);
+extern void callback_list_append(void *, void (*)(void *), void *);
 
 /* Whether this is the first update in the state. */
 static __inline__ s32 first_frame(Moby *moby)
@@ -72,10 +75,10 @@ static __inline__ void turn_basis(const vu0_q *m, Moby *moby, f32 half)
 static __inline__ void turn_pickup(Moby *moby)
 {
     if (moby->rotation[0] == 0.0f && moby->rotation[1] == 0.0f) {
-        moby->rotation[2] = func_00453B10(moby->rotation[2], 0.07853982f);
+        moby->rotation[2] = angle_add(moby->rotation[2], 0.07853982f);
     } else {
         turn_basis(moby->basis, moby, -0.03926991f);
-        func_00476D60(moby->basis, moby->rotation);
+        matrix_get_euler_angles(moby->basis, moby->rotation);
     }
 }
 
@@ -107,7 +110,7 @@ void func_L01_00427798(Moby *moby)
         for (k = 3; k >= 0; k--) {
             vars->glow[k] = 0;
         }
-        func_00473A88(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
         break;
     case 1:
         if (first_frame(moby)) {
@@ -117,17 +120,17 @@ void func_L01_00427798(Moby *moby)
         if (moby->visible != 0) {
             func_L01_00427D20(moby);
         }
-        for (i = 0; i < *D_0021DDA4; i++) {
-            Player *player = func_00510BE8(i);
+        for (i = 0; i < *hero_count_ptr; i++) {
+            Player *player = local_hero_get(i);
 
             if (player != 0 && (u8)in_reach(player, moby)) {
                 if (func_L01_00427008(player, moby, 1)) {
                     moby->flags |= 0x41;
-                    func_00473A88(moby, 2, -1);
+                    moby_set_state(moby, 2, -1);
                     break;
                 }
                 if (func_L01_00426E98(player, moby)) {
-                    func_00473A88(moby, 2, -1);
+                    moby_set_state(moby, 2, -1);
                     break;
                 }
             }
@@ -141,11 +144,11 @@ void func_L01_00427798(Moby *moby)
         }
         if (moby->timer > 90) {
             moby->flags &= ~0x41;
-            func_00473A88(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
         }
         break;
     case 3:
-        func_004493E8(D_00222A9C, func_L01_00427F68, moby);
+        callback_list_append(draw_callbacks, func_L01_00427F68, moby);
         moby->flags |= 0x41;
         break;
     }

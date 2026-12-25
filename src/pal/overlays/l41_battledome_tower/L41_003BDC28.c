@@ -2,6 +2,8 @@
 
 #include "pal/profile_001721E0.h"
 #include "pal/global_00222894.h"
+#include "names/pal/game.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     s32 time;
@@ -25,9 +27,9 @@ typedef struct {
 
 extern Board D_L41_0036D600;
 extern u8 *D_002228AC;
-extern u8 *D_0021E078;
+extern u8 *match_rules;
 extern void func_L41_00622F98(s32, u8 *, u8 *, u8 *);
-extern Methods *func_0046D428(s32, s32, s32);
+extern Methods *class_vtable_get(s32, s32, s32);
 extern void func_L41_005D2520(void);
 
 static inline Type4 *profile(void)
@@ -38,7 +40,7 @@ static inline Type4 *profile(void)
 /* Clears the score area and starts the match clock; no time limit gives -1. */
 static inline void start(u8 *moby)
 {
-    s32 time = *(s8 *)(D_0021E078 + 0x18) * 60000;
+    s32 time = *(s8 *)(match_rules + 0x18) * 60000;
     u8 *vars = *(u8 **)(moby + 0xAC);
     if (time <= 0) time = -1;
     func_L41_00622F98(time, vars, vars + 0x1A8, vars + 0x1F8);
@@ -71,10 +73,10 @@ void func_L41_003BDC28(u8 *moby)
     }
     if (!D_L41_0036D600.paused) {
         for (i = 0; i < D_L41_0036D600.count; i++) {
-            if ((D_L41_0036D600.points[i] < 60.0f || *(s8 *)(D_0021E078 + 0x28)) &&
+            if ((D_L41_0036D600.points[i] < 60.0f || *(s8 *)(match_rules + 0x28)) &&
                 !D_L41_0036D600.blocked[i]) {
                 if (!D_L41_0036D600.second[i]) {
-                    if (!D_0021E078[0x28]) {
+                    if (!match_rules[0x28]) {
                         if (D_L41_0036D600.value[i] >= 1)
                             D_L41_0036D600.points[i] += D_L41_0036D600.rate[i] * 0.020000001f;
                         else D_L41_0036D600.points[i] = 0.0f;
@@ -83,7 +85,7 @@ void func_L41_003BDC28(u8 *moby)
                         else D_L41_0036D600.points[i] = 0.0f;
                     }
                 } else if (!D_L41_0036D600.third[i]) {
-                    if (!D_0021E078[0x28]) {
+                    if (!match_rules[0x28]) {
                         if (D_L41_0036D600.value[i] >= 2)
                             D_L41_0036D600.points[i] += D_L41_0036D600.rate[i] * 0.020000001f;
                         else D_L41_0036D600.points[i] = 0.0f;
@@ -92,7 +94,7 @@ void func_L41_003BDC28(u8 *moby)
                         else D_L41_0036D600.points[i] = 0.0f;
                     }
                 } else {
-                    if (!D_0021E078[0x28]) {
+                    if (!match_rules[0x28]) {
                         if (D_L41_0036D600.value[i] >= 5)
                             D_L41_0036D600.points[i] += D_L41_0036D600.rate[i] * 0.020000001f;
                         else D_L41_0036D600.points[i] = 0.0f;
@@ -104,8 +106,8 @@ void func_L41_003BDC28(u8 *moby)
             }
             if (D_L41_0036D600.points[i] >= 60.0f) D_L41_0036D600.points[i] = 60.0f;
         }
-        if (profile()->pad22C[0x250 - 0x22C] && *(s8 *)(D_0021E078 + 0x23)) {
-            Methods *m = func_0046D428(0x2075, 0, 0x24);
+        if (profile()->pad22C[0x250 - 0x22C] && *(s8 *)(match_rules + 0x23)) {
+            Methods *m = class_vtable_get(0x2075, 0, 0x24);
             if (m && m->check && m->update && m->check() <= 0) m->update();
         }
     }

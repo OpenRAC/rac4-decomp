@@ -1,5 +1,6 @@
 /* cflags: -mvu0-use-vf0-vf5 @divpad -fno-gcse */
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     vu0_q start, end;
@@ -8,7 +9,7 @@ typedef struct {
     s32 f98;
 } Object;
 
-extern vu0_q func_00474428(vu0_q, vu0_q, vu0_q, vu0_q, f32);
+extern vu0_q vector_cubic_curve(vu0_q, vu0_q, vu0_q, vu0_q, f32);
 extern vu0_q func_004784B8(f32);
 extern s32 func_00472E70(s32, s32);
 extern void func_00429848(void *, s32, vu0_q *, s32);
@@ -31,7 +32,7 @@ void func_00429670(void *out, Object *object)
         f32 t = 11.0f;
 
         t = i / t;
-        points[i] = func_00474428(object->startStep, object->endStep,
+        points[i] = vector_cubic_curve(object->startStep, object->endStep,
                                   vu0_add_xyz(object->start, object->startStep),
                                   vu0_add_xyz(object->end, object->endStep), t);
         jitter = func_004784B8(range);

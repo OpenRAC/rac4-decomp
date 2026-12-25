@@ -1,5 +1,8 @@
 # Near misses (`nonmatching/`)
 
+Every function of both discs matches, so the folder is empty but for its README. These are the rules for a function
+that stops matching, or for one that an inventory change adds.
+
 A function that is close but not exact stays out of `src/`, so the build and
 the progress report only ever hold matches. So does a function that matches only
 with a made-up `volatile`, inline assembly outside the allowed cases (the

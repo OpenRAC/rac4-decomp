@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/levels.h"
 
 extern void func_L00_005B0038(void *, void *, void *);
 extern s32 func_L00_005E6058(void *, s32, s32);
 extern void func_L02_003C6090(void *object);
-extern void func_L02_003C6480(void);
+extern void water_surface_draw(void);
 extern u8 *D_0021E6D8;
 extern s32 D_222510;
 extern u8 D_22CD40[];
@@ -20,5 +21,5 @@ void func_L02_003C56E8(void *object) {
     if (D_2664C0[0] != linked[0x50 / 4]) return;
     if (func_L00_005E6058(D_22CD40, linked[0x54 / 4], 0) != 0) return;
     if (func_L00_005E6058(D_22CD40, linked[0x58 / 4], 0) != 0) return;
-    func_L00_005B0038(&D_222510, (void *)func_L02_003C6480, object);
+    func_L00_005B0038(&D_222510, (void *)water_surface_draw, object);
 }

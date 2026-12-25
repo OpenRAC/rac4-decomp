@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf2 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct Moby Moby;
 
@@ -19,7 +20,7 @@ struct Moby {
 };
 
 extern u8 *D_00222614;
-extern void func_004706F0(Moby *);
+extern void moby_update_bounds(Moby *);
 
 /* Lowers the platform with the time passed, and puts what stands on it on its top. */
 void func_L06_00401350(Moby *moby, f32 time) {
@@ -32,6 +33,6 @@ void func_L06_00401350(Moby *moby, f32 time) {
         f32 own = ((f32 *)&moby->position)[2];
 
         vars->rider->position = vu0_set_z(vars->rider->position, vu0_float_x((top < own ? top : own) - -5.5f));
-        func_004706F0(vars->rider);
+        moby_update_bounds(vars->rider);
     }
 }

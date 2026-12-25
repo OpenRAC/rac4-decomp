@@ -1,5 +1,7 @@
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 /* Partial object layout used by the object data accessors. */
 typedef struct {
@@ -25,11 +27,11 @@ extern u8 *D_00222720;
 typedef struct { u8 pad0[0x17C]; u8 *palette; } Effects;
 extern Effects D_00295398;
 extern s32 D_L08_00223350;
-extern f32 func_004725D8(f32, f32);
-extern f32 func_00453B10(f32, f32);
-extern u128 func_004FE850(void *, f32, f32, f32);
-extern u8 *func_L01_005D2148(u128 *, u128 *, f32, f32, f32, f32, s32, s32, s32, s32, s32);
-extern s32 func_004E2118(s32, s32, void *, u8 *, s32);
+extern f32 rand_range(f32, f32);
+extern f32 angle_add(f32, f32);
+extern u128 vector_from_angles(void *, f32, f32, f32);
+extern u8 *particle_spawn_trail(u128 *, u128 *, f32, f32, f32, f32, s32, s32, s32, s32, s32);
+extern s32 sound_play_class_at(s32, s32, void *, u8 *, s32);
 
 /* Spray 45 effects from a record chosen by the object's data, then submit the object. */
 void func_L08_003E7578(Object *object)
@@ -52,16 +54,16 @@ void func_L08_003E7578(Object *object)
     }
     slot = D_00222720 + (index << 7);
     for (i = 0x2C; i >= 0; i--) {
-        angleA = func_00453B10(*(f32 *)(slot + 0x78), func_004725D8(-30.0f, 30.0f) * 0.017453292f);
-        angleB = func_00453B10(*(f32 *)(slot + 0x74), func_004725D8(-10.0f, 45.0f) * 0.017453292f);
+        angleA = angle_add(*(f32 *)(slot + 0x78), rand_range(-30.0f, 30.0f) * 0.017453292f);
+        angleB = angle_add(*(f32 *)(slot + 0x74), rand_range(-10.0f, 45.0f) * 0.017453292f);
         scale = 1.0f;
         speed = 0.0166666675f;
-        direction = func_004FE850(&D_L08_00223350, func_004725D8(2.0f, 7.0f) * speed, angleA, angleB);
-        spawn = func_L01_005D2148((u128 *)(slot + 0x30), &direction, 0.025f, scale, 0.6f, scale,
-            (s32)func_004725D8(15.0f, 45.0f), 0x7F0050FF, 0x500050FF, 5, 0);
+        direction = vector_from_angles(&D_L08_00223350, rand_range(2.0f, 7.0f) * speed, angleA, angleB);
+        spawn = particle_spawn_trail((u128 *)(slot + 0x30), &direction, 0.025f, scale, 0.6f, scale,
+            (s32)rand_range(15.0f, 45.0f), 0x7F0050FF, 0x500050FF, 5, 0);
         if (spawn != 0) {
             spawn[2] = *D_00295398.palette;
         }
     }
-    func_004E2118(1, 4, object, slot + 0x30, ((MobyClassView *)object)->classId);
+    sound_play_class_at(1, 4, object, slot + 0x30, ((MobyClassView *)object)->classId);
 }

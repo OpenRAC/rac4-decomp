@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf8 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 /* One matrix row (x, y, z, 0) from three floats. */
 static __inline__ vu0_q make_row(f32 x, f32 y, f32 z) {
@@ -43,29 +44,29 @@ typedef struct {
     vu0_q rows[3];
 } Obj;
 
-extern void func_0046C880(void *, s32, vu0_q *);
-extern void func_004706F0(Obj *);
+extern void moby_joint_world_matrix(void *, s32, vu0_q *);
+extern void moby_update_bounds(Obj *);
 
 /* Places an object at an offset from another object's joint and turns it by a set of angles in that joint's frame. */
-void func_L14_003E8F98(void *source, Obj *obj, s32 joint, vu0_q offset, const vu0_q *angles) {
-    vu0_q turn[1];
-    vu0_q m[4];
-    vu0_q rot[3];
+void func_L14_003E8F98(void *parent, Obj *moby, s32 joint, vu0_q offset, const vu0_q *angles) {
+    vu0_q joint_angles[1];
+    vu0_q joint_matrix[4];
+    vu0_q local_rows[3];
     s32 acc;
 
-    turn[0] = *angles;
-    euler_basis(rot, (const f32 *)turn);
-    func_0046C880(source, joint, m);
+    joint_angles[0] = *angles;
+    euler_basis(local_rows, (const f32 *)joint_angles);
+    moby_joint_world_matrix(parent, joint, joint_matrix);
     {
-        vu0_q origin = m[3];
-        offset = vu0_turn4_row(offset, m[0], m[1], m[2], origin, acc);
-        obj->position = vu0_add_xyz(offset, origin);
+        vu0_q origin = joint_matrix[3];
+        offset = vu0_turn4_row(offset, joint_matrix[0], joint_matrix[1], joint_matrix[2], origin, acc);
+        moby->position = vu0_add_xyz(offset, origin);
     }
-    obj->rows[0] = vu0_turn_row(rot[0], m[0], m[1], m[2], acc);
+    moby->rows[0] = vu0_turn_row(local_rows[0], joint_matrix[0], joint_matrix[1], joint_matrix[2], acc);
     {
-        vu0_q *rows = obj->rows;
-        rows[1] = vu0_turn_row(rot[1], m[0], m[1], m[2], acc);
-        rows[2] = vu0_turn_row(rot[2], m[0], m[1], m[2], acc);
+        vu0_q *rows = moby->rows;
+        rows[1] = vu0_turn_row(local_rows[1], joint_matrix[0], joint_matrix[1], joint_matrix[2], acc);
+        rows[2] = vu0_turn_row(local_rows[2], joint_matrix[0], joint_matrix[1], joint_matrix[2], acc);
     }
-    func_004706F0(obj);
+    moby_update_bounds(moby);
 }

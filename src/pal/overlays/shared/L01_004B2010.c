@@ -1,6 +1,8 @@
 /* cflags: @divpad -G16 -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct {
     u8 pad00[0xA0];
@@ -76,7 +78,7 @@ typedef struct {
 extern s32 D_0021DE3C;
 extern s32 D_0021EE54;
 extern s32 D_0021EE58;
-extern Hero *D_003660F8[];
+extern Hero *hero_pointers[];
 extern s32 D_00222B98;
 extern f32 D_L01_00221EA0[2];
 extern f32 D_L01_00221EA8[2];
@@ -88,13 +90,13 @@ extern f32 D_L01_003B2E40[12];
 extern f32 func_00472EB8(f32, f32);
 extern void func_00474368(Moby *, s32, s32);
 extern void func_0046C6B0(Moby *);
-extern Sound *func_004546C8(s16);
-extern void func_004E2A48(s16);
+extern Sound *sound_from_handle(s16);
+extern void sound_stop_handle(s16);
 extern s32 func_L01_00526688(s32);
 extern s32 func_00453CE8(s32 *);
 extern s32 func_004E2EF0(s32, s32, Moby *);
 extern f32 func_00454328(f32, f32);
-extern f32 func_00454158(f32);
+extern f32 math_sin(f32);
 extern s32 func_00454480(s32, s32, f32);
 extern void func_L01_004B2A90(Moby *);
 extern void func_L01_004B2CF8(void);
@@ -116,7 +118,7 @@ static __inline__ s32 entered(Moby *moby) {
 /* Whether the object's own sound still plays. */
 static __inline__ s32 sounding(Moby *moby) {
     s32 playing = 0;
-    Sound *sound = func_004546C8(moby->sound);
+    Sound *sound = sound_from_handle(moby->sound);
 
     if (sound != 0 && moby == sound->owner) {
         if (sound->playing) {
@@ -131,7 +133,7 @@ static __inline__ void pulse(Moby *moby, Vars *vars) {
     f32 glow;
 
     vars->phase = func_00454328(vars->phase, D_L01_00221EB8 * 0.017453292f * 0.020000001f);
-    glow = func_00454158(vars->phase);
+    glow = math_sin(vars->phase);
     glow *= glow;
     glow *= glow;
     moby->color = func_00454480(D_L01_00221EB0[0], D_L01_00221EB0[1], glow * glow);
@@ -248,7 +250,7 @@ void func_L01_004B2010(Moby *moby) {
             vars->height = 0.0f;
         }
         if (sounding(moby)) {
-            func_004E2A48(moby->sound);
+            sound_stop_handle(moby->sound);
             moby->sound = -1;
         }
         moby->color = 0x800F0F0F;
@@ -277,7 +279,7 @@ void func_L01_004B2010(Moby *moby) {
             moby->sound = func_004E2EF0(0, 4, moby);
         }
         shown = 0;
-        for (i = 0, hero = D_003660F8[0]; i < 10; hero = D_003660F8[++i]) {
+        for (i = 0, hero = hero_pointers[0]; i < 10; hero = hero_pointers[++i]) {
             if (hero == 0) {
                 continue;
             }

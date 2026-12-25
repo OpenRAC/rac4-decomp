@@ -1,0 +1,69 @@
+#include "common.h"
+#include "names/game.h"
+#include "names/game_data.h"
+#include "names/resident_data.h"
+
+typedef struct {
+    u8 pad0[0x2F24];
+    f32 f2F24;
+} Type1;
+
+typedef struct {
+    f32 f0;
+    u8 pad4[0x14];
+    f32 f18;
+    u8 pad1C[0x8];
+} Type2;
+
+extern s32 func_0053F9D8(void);
+extern f32 rand_range(f32, f32);
+extern s32 rand_below(s32);
+extern Type1 *hero_list[];
+extern Type2 D_003DD468[];
+extern s32 game_difficulty;
+extern s32 current_level;
+extern s32 current_challenge_index;
+
+/* Adds amount to an f32 accumulator; counts and subtracts steps of max f2F24 * rate * `rand_range`(1, 2). */
+s32 func_004FBDD0(s32 amount) {
+    f32 max;
+    f32 step;
+    f32 v;
+    f32 rate;
+    s32 i;
+    s32 count;
+    Type1 **p;
+    Type1 *x;
+
+    if (func_0053F9D8() != 0) {
+        return 0;
+    }
+    D_003DD468[0].f0 += (f32)amount;
+    max = 0.0f;
+    p = hero_list;
+    x = *p;
+    for (i = 0; i < 10; i++) {
+        if (x != NULL) {
+            v = x->f2F24;
+            if (0.0f < v && max < v) {
+                max = v;
+            }
+        }
+        p++;
+        x = *p;
+    }
+    count = 0;
+    rate = D_003DD468[game_difficulty].f18;
+    step = max * rate * rand_range(1.0f, 2.0f);
+    if (current_level == 15 && current_challenge_index == 3 && rand_below(4) == 0) {
+        step = 0.0f;
+    }
+    while (step < D_003DD468[0].f0) {
+        D_003DD468[0].f0 -= step;
+        count++;
+        if (step <= 0.0f) {
+            break;
+        }
+    }
+    return count;
+}

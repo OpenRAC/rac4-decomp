@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0x64];
@@ -54,7 +55,7 @@ typedef struct Moby {
     u8 *vars;
 } Moby;
 
-extern void func_0046C978(Moby *, s32, vu0_q *);
+extern void moby_joint_world_position(Moby *, s32, vu0_q *);
 extern s32 func_00495518(s32, vu0_q *, s32 *, f32 *, f32, s32);
 extern Entry *func_L05_004F31E0(s32);
 extern Moby *func_L01_004289F0(vu0_q *, vu0_q *, Moby *, s32, u32 *, s32, u32, f32, f32);
@@ -104,7 +105,7 @@ void func_L05_004F2E20(Moby *moby) {
     Entry *entry;
     Moby *shot;
 
-    func_0046C978(*(Moby **)(vars + 0x450), 0, &from);
+    moby_joint_world_position(*(Moby **)(vars + 0x450), 0, &from);
     index.v = *(s32 *)(rider + 0x64);
     part = *(f32 *)(rider + 0x68);
     func_00495518(*(s32 *)(vars + 0x474), &to, &index.v, &part, *(f32 *)(rider + 0x74) * 20.0f - 1.5f, *(s32 *)(rider + 0x84));

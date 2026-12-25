@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/level_01.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 /* The object at the other end; its third row points up. */
 typedef struct {
@@ -26,8 +29,8 @@ typedef struct {
 } Moby;
 
 /* The clock that the pattern scrolls by. */
-extern s32 D_0021DDB8;
-extern s32 D_00222B28;
+extern s32 game_frame_count;
+extern s32 draw_camera;
 extern s32 D_002239D0;
 
 /* A sample of a table with that many entries. */
@@ -35,7 +38,7 @@ extern f32 func_L00_00695FD8(s32 *, s32, f32);
 /* Draws one piece from its matrix, length, color and texture. */
 extern void func_L00_005B7820(s32 *, vu0_q *, s32, s32, s32, s32, f32);
 /* A point on the curve between two ends that leaves and meets them in two directions. */
-extern void func_L01_005574F8(vu0_q *, vu0_q *, vu0_q *, vu0_q *, vu0_q *, f32);
+extern void vector_cubic_interpolate(vu0_q *, vu0_q *, vu0_q *, vu0_q *, vu0_q *, f32);
 
 /* Copies a vector. */
 static __inline__ void copy_to(vu0_q *out, const vu0_q *v) {
@@ -200,15 +203,15 @@ void func_L01_00466350(Moby *moby, vu0_q from, f32 size, f32 speed) {
     count = speed * 12.0f;
     step = 1.0f / (f32)count;
     first = step * size;
-    scroll = (f32)(D_0021DDB8 % 2000) / -2000.0f;
-    func_L01_005574F8(&place, &vars->start, &vars->end, &path[0], &path[1], first);
+    scroll = (f32)(game_frame_count % 2000) / -2000.0f;
+    vector_cubic_interpolate(&place, &vars->start, &vars->end, &path[0], &path[1], first);
     for (i = 0; i < 12; i++) {
         f32 t = step * (f32)(i + 1) + first;
         f32 width;
         s32 alpha;
 
         if (i < count - 1) {
-            func_L01_005574F8(&next, &vars->start, &vars->end, &path[0], &path[1], t);
+            vector_cubic_interpolate(&next, &vars->start, &vars->end, &path[0], &path[1], t);
         } else {
             next = vars->end;
         }
@@ -227,7 +230,7 @@ void func_L01_00466350(Moby *moby, vu0_q from, f32 size, f32 speed) {
         m[2] = vu0_sub_xyz(next, place);
         m[3] = place;
         alpha = i == 0 ? (s32)(size * 128.0f) : 0x80;
-        func_L00_005B7820(&D_00222B28, m, 0x30, (alpha << 24) | 0x2040FF, 6, 0, 0.0f);
+        func_L00_005B7820(&draw_camera, m, 0x30, (alpha << 24) | 0x2040FF, 6, 0, 0.0f);
         place = next;
     }
 }

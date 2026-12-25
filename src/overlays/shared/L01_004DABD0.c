@@ -1,6 +1,10 @@
 /* cflags: -mvu0-use-vf0-vf6 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
@@ -100,13 +104,13 @@ typedef struct Colors {
     u32 f4;
 } Colors;
 
-extern Sound *func_00453EB0(s16);
-extern s32 func_00453C68(s32, s32, f32);
-extern Hook *func_0046D428(s32, s32, s32);
+extern Sound *sound_from_handle(s16);
+extern s32 color_mix(s32, s32, f32);
+extern Hook *class_vtable_get(s32, s32, s32);
 extern s32 func_00472518(void *, s32, s32);
-extern void func_00476D60(vu0_q *, vu0_q *);
-extern void func_004E1AE8(s16);
-extern s32 func_004E1F90(s32, s32, Moby *);
+extern void matrix_get_euler_angles(vu0_q *, vu0_q *);
+extern void sound_stop_handle(s16);
+extern s32 sound_play_moby(s32, s32, Moby *);
 extern void func_004FE1F0(vu0_q *, f32);
 extern Vehicle *func_0053CC58(s32);
 extern void func_0053CCF0(Vehicle *, u32, u16, s32);
@@ -115,17 +119,17 @@ extern void func_L00_0061E5D0(Moby *, s32, s32);
 extern void func_L01_004DB628(Moby *);
 extern s32 func_L01_004DBBC0(Moby *);
 extern s32 func_L01_004DBC38(Moby *, Moby *);
-extern void func_L01_004DBD38(Moby *);
+extern void vehicle_pad_update(Moby *);
 extern void func_L01_005A0228(Moby *, f32 *, s32, s32, f32);
 extern s32 func_L01_006ACB58(void);
 extern Vehicle *func_L01_006AE9E8(Moby *);
-extern Profile D_00172160;
-extern s32 D_0021DDB8;
-extern s8 *D_0021DFF0;
+extern Profile online_session_state;
+extern s32 game_frame_count;
+extern s8 *match_rules;
 extern s32 D_0021E824;
 extern s32 D_00222B20;
-extern Moby *D_00222D14;
-extern Hero *D_003660F8[];
+extern Moby *moby_array;
+extern Hero *hero_pointers[];
 extern f32 D_L01_003AB660[];
 extern f32 D_L01_003AB680[];
 extern Colors D_L01_003BDC08[];
@@ -135,7 +139,7 @@ f32 D_0022225C = 4.0f;
 /* Whether a sound still plays for an object. */
 static __inline__ s32 sound_alive(Moby *moby, s16 handle) {
     s32 alive = 0;
-    Sound *sound = func_00453EB0(handle);
+    Sound *sound = sound_from_handle(handle);
 
     if (sound != 0 && moby == sound->f1C) {
         if (sound->f10) {
@@ -183,8 +187,8 @@ void func_L01_004DABD0(Moby *moby) {
         }
         if (moby->f20 == 1) {
             if (vars->f4) {
-                spawn = &D_00222D14[id];
-                hook = func_0046D428(spawn->fBC, 6, 0xD0);
+                spawn = &moby_array[id];
+                hook = class_vtable_get(spawn->fBC, 6, 0xD0);
                 if (hook != NULL) {
                     Vehicle *vehicle = hook->f88(spawn);
 
@@ -192,27 +196,27 @@ void func_L01_004DABD0(Moby *moby) {
                         if (D_0021E824 == 1) {
                             switch (hook->f0) {
                             case 0:
-                                if (D_0021DFF0[0] == 0) {
+                                if (match_rules[0] == 0) {
                                     spawn = NULL;
                                 }
                                 break;
                             case 1:
-                                if (D_0021DFF0[1] == 0) {
+                                if (match_rules[1] == 0) {
                                     spawn = NULL;
                                 }
                                 break;
                             case 3:
-                                if (D_0021DFF0[4] == 0) {
+                                if (match_rules[4] == 0) {
                                     spawn = NULL;
                                 }
                                 break;
                             case 5:
-                                if (D_0021DFF0[3] == 0) {
+                                if (match_rules[3] == 0) {
                                     spawn = NULL;
                                 }
                                 break;
                             case 6:
-                                if (D_0021DFF0[2] == 0) {
+                                if (match_rules[2] == 0) {
                                     spawn = NULL;
                                 }
                                 break;
@@ -243,14 +247,14 @@ void func_L01_004DABD0(Moby *moby) {
                     wanted = 1;
                     if (spawn->fBC == 0x2054) {
                         wanted = 0;
-                        for (j = 0, hero = D_003660F8[0]; j < 10; hero = D_003660F8[++j]) {
+                        for (j = 0, hero = hero_pointers[0]; j < 10; hero = hero_pointers[++j]) {
                             if (hero != NULL && hero->f2EF4 == NULL && func_00472518(&hero->fA0, vars->fC, 0)) {
                                 wanted = 1;
                                 break;
                             }
                         }
                     } else {
-                        for (j = 0, hero = D_003660F8[0]; j < 10; hero = D_003660F8[++j]) {
+                        for (j = 0, hero = hero_pointers[0]; j < 10; hero = hero_pointers[++j]) {
                             if (hero != NULL && !func_00472518(&hero->fA0, vars->fC, 0)) {
                                 wanted = 0;
                                 break;
@@ -277,7 +281,7 @@ void func_L01_004DABD0(Moby *moby) {
                         spawn->f67 = 8;
                     }
                     spawn->f10 = vu0_add_xyz(moby->f10, vu0_scale_xyz(m[2], vu0_load_x(D_L01_003AB680[hook->f0])));
-                    func_00476D60(rows, &spawn->fF0);
+                    matrix_get_euler_angles(rows, &spawn->fF0);
                     if (side >= 0) {
                         f32 sign = side == 0 ? 1.0f : -1.0f;
                         vu0_q shift = vu0_scale_xyz(m[0], vu0_load_x(D_0022225C));
@@ -321,7 +325,7 @@ void func_L01_004DABD0(Moby *moby) {
         }
     }
 
-    if (D_0021DDB8 % 20 == 0 && D_0021E824 == 1) {
+    if (game_frame_count % 20 == 0 && D_0021E824 == 1) {
         Vehicle *vehicle;
         s32 i;
 
@@ -335,7 +339,7 @@ void func_L01_004DABD0(Moby *moby) {
         }
     }
 
-    if ((D_0021DDB8 + 5) % 30 == 0) {
+    if ((game_frame_count + 5) % 30 == 0) {
         if (func_L01_004DBBC0(moby)) {
             Vehicle *vehicle;
             s32 i;
@@ -355,7 +359,7 @@ void func_L01_004DABD0(Moby *moby) {
                         ((vehicle->f2B8 != NULL && !vehicle->f2B8->f266D) || !vehicle->f2BC->f266D)) {
                         continue;
                     }
-                    if (vehicle->f314 + 2500 < D_00172160.f218) {
+                    if (vehicle->f314 + 2500 < online_session_state.f218) {
                         f32 step;
 
                         if (D_0021E824 == 1) {
@@ -379,13 +383,13 @@ void func_L01_004DABD0(Moby *moby) {
     }
     if (vars->f6) {
         if (!sound_alive(moby, vars->f54)) {
-            func_004E1AE8(vars->f54);
-            vars->f54 = func_004E1F90(1, 4, moby);
+            sound_stop_handle(vars->f54);
+            vars->f54 = sound_play_moby(1, 4, moby);
         }
     } else {
-        func_004E1AE8(vars->f54);
+        sound_stop_handle(vars->f54);
     }
-    func_L01_004DBD38(moby);
+    vehicle_pad_update(moby);
     if (vars->f5 == 0) {
         u32 inner;
         u32 outer;
@@ -399,12 +403,12 @@ void func_L01_004DABD0(Moby *moby) {
             inner = D_L01_003BDC08[0].f0;
             outer = D_L01_003BDC08[0].f4;
         }
-        edge = func_00453C68(outer & 0xFF000000, outer, 0.6f);
-        inner = func_00453C68(inner & 0xFF000000, inner, 0.6f);
+        edge = color_mix(outer & 0xFF000000, outer, 0.6f);
+        inner = color_mix(inner & 0xFF000000, inner, 0.6f);
         before = vars->f1C;
         func_L01_005A0228(moby, &vars->f1C, inner, edge, 0.07853982f);
         if (before > 0.0f && vars->f1C < 0.0f) {
-            func_004E1F90(0, 0, moby);
+            sound_play_moby(0, 0, moby);
         }
         func_L00_0061E5D0(moby, 15, 10);
     } else if (vars->f8 == 10) {

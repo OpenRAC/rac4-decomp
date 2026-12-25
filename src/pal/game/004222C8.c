@@ -1,5 +1,6 @@
 /* cflags: @divpad */
 #include "common.h"
+#include "names/pal/game.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
@@ -12,7 +13,7 @@ extern void func_00474368(u8 *, s32, s32);
 extern s32 func_004519F0(void *, void *, void *, void *, u8, s16, s32);
 extern void func_00477680__pal(u128 *, u8 *);
 extern void func_00421C28(u8 *, u8 *, f32, f32);
-extern s32 func_00453D20(s16 *);
+extern s32 timer_tick_short(s16 *);
 
 void func_004222C8(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3, s32 arg4) {
     s32 first;
@@ -57,7 +58,7 @@ void func_004222C8(u8 *arg0, u8 *arg1, s16 arg2, s32 arg3, s32 arg4) {
     if (arg4 != 0) {
         func_00421C28(arg0, arg1, a, b);
     }
-    if (func_00453D20((s16 *)(arg1 + 0x3A)) != 0) {
+    if (timer_tick_short((s16 *)(arg1 + 0x3A)) != 0) {
         func_00474368(arg0, arg3, -1);
     }
 }

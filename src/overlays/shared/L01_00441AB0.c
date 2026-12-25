@@ -1,6 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf8 @divpad */
 #include "common.h"
 #include "vu0_reg.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/resident_data.h"
 
 typedef struct {
     f32 time, alpha, streak_alpha, size, streak_len, streak_width;
@@ -74,26 +77,26 @@ typedef struct {
     u32 *colors;
 } Quad;
 
-extern Quad D_00222B10;
-extern St *D_00222B18;
-extern u8 *D_00222D14;
-extern s32 D_0021DDB8;
-extern s32 D_0021DD9C;
-extern vu0_q D_002301C0[];
+extern Quad quad_corners;
+extern St *quad_uvs;
+extern u8 *moby_array;
+extern s32 game_frame_count;
+extern s32 current_view;
+extern vu0_q camera_position[];
 extern Camera D_00230450[];
 extern Key D_003A6578[];
 extern Key D_003A6620[];
 extern vu0_q D_003AC880[];
-extern u8 D_003AC8C0[];
+extern u8 strip_texcoord_sets[];
 
-extern void func_0046BDD0(void *);
-extern void func_0046C880(void *, s32, vu0_q *);
-extern void func_0044D2B8(void *, s32, s32, s32);
-extern void func_0044D538(void *, s32);
-extern void func_0044DAB0(void *, s32);
-extern void func_00453718(void *, const void *, u32);
-extern u32 func_00453C68(u32, u32, f32);
-extern f32 func_004756D0(f32, f32, f32);
+extern void moby_delete(void *);
+extern void moby_joint_world_matrix(void *, s32, vu0_q *);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void gs_set_texture(void *, s32);
+extern void draw_buffers_submit_quad(void *, s32);
+extern void copy_aligned(void *, const void *, u32);
+extern u32 color_mix(u32, u32, f32);
+extern f32 lerp_float(f32, f32, f32);
 
 /* Entry i of the texture table. */
 static __inline__ u8 *entry(u8 *table, s32 i) {
@@ -168,7 +171,7 @@ static __inline__ s32 camera_offset(s32 i) {
 
 /* The value between two keys. */
 static __inline__ f32 mix(f32 a, f32 b, f32 t) {
-    return func_004756D0(a, b, t);
+    return lerp_float(a, b, t);
 }
 
 /* A quad facing the camera, turned by an angle, moved towards the camera by depth. */
@@ -178,11 +181,11 @@ static __inline__ void billboard(const vu0_q *at, f32 angle, f32 width, f32 heig
     s32 i, acc;
 
     from = *at;
-    view = vu0_sub_xyz(D_002301C0[0], from);
+    view = vu0_sub_xyz(camera_position[0], from);
     vu0_normalize_reg(&view);
     angle = angle * 0.5f;
     quat = vu0_axis_quat_reg(view, angle, clear());
-    side = cross(view, *(const vu0_q *)((u8 *)D_00230450 + camera_offset(D_0021DD9C)), view, &acc);
+    side = cross(view, *(const vu0_q *)((u8 *)D_00230450 + camera_offset(current_view)), view, &acc);
     up = cross(side, view, side, &acc);
     turn_to(&view, &view, &quat, &acc);
     turn_to(&side, &side, &quat, &acc);
@@ -197,14 +200,14 @@ static __inline__ void billboard(const vu0_q *at, f32 angle, f32 width, f32 heig
     for (i = 0; i < 4; i++) {
         const vu0_q *rows = m;
 
-        put(&D_00222B10.corners[i], corner(i), rows[0], rows);
+        put(&quad_corners.corners[i], corner(i), rows[0], rows);
     }
-    func_0044DAB0(&D_00222B10, 1);
+    draw_buffers_submit_quad(&quad_corners, 1);
 }
 
 /* A quad between two points, width across the view, lifted towards the camera. */
 static __inline__ void streak(vu0_q *start, vu0_q *end, f32 width, f32 lift) {
-    const vu0_q *eye = &D_002301C0[0];
+    const vu0_q *eye = &camera_position[0];
     vu0_q from, view, way, side, up, sum, diff, half;
     s32 acc;
 
@@ -219,26 +222,26 @@ static __inline__ void streak(vu0_q *start, vu0_q *end, f32 width, f32 lift) {
     diff = vu0_sub_xyz(up, half);
     side = vu0_add_xyz(half, up);
     sum = side;
-    add_to(&D_00222B10.corners[0], start, &sum);
-    add_to(&D_00222B10.corners[1], start, &diff);
-    add_to(&D_00222B10.corners[2], end, &sum);
-    add_to(&D_00222B10.corners[3], end, &diff);
-    func_0044DAB0(&D_00222B10, 1);
+    add_to(&quad_corners.corners[0], start, &sum);
+    add_to(&quad_corners.corners[1], start, &diff);
+    add_to(&quad_corners.corners[2], end, &sum);
+    add_to(&quad_corners.corners[3], end, &diff);
+    draw_buffers_submit_quad(&quad_corners, 1);
 }
 
 static __inline__ void set_colors(u32 color) {
-    D_00222B10.colors[0] = color;
-    D_00222B10.colors[1] = color;
-    D_00222B10.colors[2] = color;
-    D_00222B10.colors[3] = color;
+    quad_corners.colors[0] = color;
+    quad_corners.colors[1] = color;
+    quad_corners.colors[2] = color;
+    quad_corners.colors[3] = color;
 }
 
 /* The streak's texture, or its mirror image. */
 static __inline__ void set_streak_texture(u8 flip) {
     if (flip) {
-        func_00453718(D_00222B18, entry(D_003AC8C0, 4), 0x20);
+        copy_aligned(quad_uvs, entry(strip_texcoord_sets, 4), 0x20);
     } else {
-        func_00453718(D_00222B18, entry(D_003AC8C0, 3), 0x20);
+        copy_aligned(quad_uvs, entry(strip_texcoord_sets, 3), 0x20);
     }
 }
 
@@ -290,8 +293,8 @@ void func_L01_00441AB0(Moby *moby) __attribute__((register_precision(s2, 128))) 
 /* Draws a shot's glow: the head, the streak and the fading trail behind it. */
 void func_L01_00441AB0(Moby *moby) {
     Vars *vars;
-    Key *k0, *k1;
-    f32 t, frac;
+    Key *key, *next_key;
+    f32 life_fraction, key_fraction;
     f32 size, width, len, depth, alpha;
     f32 w1, w2, a;
     u32 color;
@@ -319,28 +322,28 @@ void func_L01_00441AB0(Moby *moby) {
         return;
     }
     vars = moby->vars;
-    k0 = 0;
-    k1 = 0;
-    seed = D_0021DDB8 * (((u8 *)moby - D_00222D14) >> 8);
-    t = (f32)moby->age / (f32)vars->life;
-    frac = 0.0f;
+    key = 0;
+    next_key = 0;
+    seed = game_frame_count * (((u8 *)moby - moby_array) >> 8);
+    life_fraction = (f32)moby->age / (f32)vars->life;
+    key_fraction = 0.0f;
     if (vars->color.both != 0) {
         s32 i = 0;
 
-        while (D_003A6578[i + 1].time < t) {
+        while (D_003A6578[i + 1].time < life_fraction) {
             i++;
         }
-        k0 = &D_003A6578[i];
-        k1 = &D_003A6578[i + 1];
-        frac = (t - k0->time) / (k1->time - k0->time);
+        key = &D_003A6578[i];
+        next_key = &D_003A6578[i + 1];
+        key_fraction = (life_fraction - key->time) / (next_key->time - key->time);
         if (vars->joint >= 0) {
             vu0_q m[4];
 
             if (moby->parent == 0 || moby->parent->state == 0xFE || moby->parent->state == 0xFD) {
-                func_0046BDD0(moby);
+                moby_delete(moby);
                 return;
             }
-            func_0046C880(moby->parent, vars->joint, m);
+            moby_joint_world_matrix(moby->parent, vars->joint, m);
             put_at(&moby->pos, &vars->offset, m);
             if (vars->orient) {
                 vu0_q dir;
@@ -353,13 +356,13 @@ void func_L01_00441AB0(Moby *moby) {
             }
         }
     }
-    func_0044D2B8(&D_00222B10, 0, 1, 1);
+    gs_set_blend_mode(&quad_corners, 0, 1, 1);
     if (vars->color.c.head != 0) {
-        size = mix(k0->size, k1->size, frac);
+        size = mix(key->size, next_key->size, key_fraction);
         width = D_00221580 * vars->size * size;
         len = D_00221584 * vars->size;
         depth = D_00221588 * vars->size;
-        alpha = mix(k0->alpha, k1->alpha, frac);
+        alpha = mix(key->alpha, next_key->alpha, key_fraction);
         if (1.0f < alpha) {
             s32 i;
 
@@ -374,11 +377,11 @@ void func_L01_00441AB0(Moby *moby) {
                 color |= c << (i * 8);
             }
         } else {
-            color = func_00453C68(vars->color.c.head & 0xFF000000, vars->color.c.head, alpha);
+            color = color_mix(vars->color.c.head & 0xFF000000, vars->color.c.head, alpha);
         }
         set_colors(color);
-        func_0044D538(&D_00222B10, 0x41);
-        func_00453718(D_00222B18, entry(D_003AC8C0, 3), 0x20);
+        gs_set_texture(&quad_corners, 0x41);
+        copy_aligned(quad_uvs, entry(strip_texcoord_sets, 3), 0x20);
         move_ahead(&end, &moby->pos, &moby->basis[0], vu0_float_here(len));
         billboard(&end, vars->angle, width, width, depth);
         {
@@ -389,10 +392,10 @@ void func_L01_00441AB0(Moby *moby) {
         }
     }
     if (vars->color.c.streak != 0) {
-        len = D_0022158C * vars->length * mix(k0->streak_len, k1->streak_len, frac);
-        width = D_00221590 * vars->size * mix(k0->streak_width, k1->streak_width, frac);
+        len = D_0022158C * vars->length * mix(key->streak_len, next_key->streak_len, key_fraction);
+        width = D_00221590 * vars->size * mix(key->streak_width, next_key->streak_width, key_fraction);
         depth = D_00221594 * vars->size;
-        alpha = mix(k0->streak_alpha, k1->streak_alpha, frac);
+        alpha = mix(key->streak_alpha, next_key->streak_alpha, key_fraction);
         if (1.0f < alpha) {
             s32 i;
 
@@ -407,10 +410,10 @@ void func_L01_00441AB0(Moby *moby) {
                 color |= c << (i * 8);
             }
         } else {
-            color = func_00453C68(vars->color.c.streak & 0xFF000000, vars->color.c.streak, alpha);
+            color = color_mix(vars->color.c.streak & 0xFF000000, vars->color.c.streak, alpha);
         }
         set_colors(color);
-        func_0044D538(&D_00222B10, 0x3F);
+        gs_set_texture(&quad_corners, 0x3F);
         set_streak_texture(vars->flip);
         move_ahead(&end, &moby->pos, &moby->basis[0], vu0_float_x(len));
         streak(&moby->pos, &end, width, depth);
@@ -419,13 +422,13 @@ void func_L01_00441AB0(Moby *moby) {
         vu0_q m[4];
         f32 fade, fade2;
 
-        fade = func_004756D0(1.0f, D_00221578, t);
-        fade2 = func_004756D0(1.0f, D_0022157C, t);
+        fade = lerp_float(1.0f, D_00221578, life_fraction);
+        fade2 = lerp_float(1.0f, D_0022157C, life_fraction);
         {
             if (vars->trail_joint >= 0) {
                 vu0_q pm[4];
 
-                func_0046C880(moby->parent, vars->trail_joint, pm);
+                moby_joint_world_matrix(moby->parent, vars->trail_joint, pm);
                 put_at(&m[3], &vars->trail_offset, pm);
                 if (vars->trail_orient) {
                     vu0_q dir;
@@ -446,32 +449,32 @@ void func_L01_00441AB0(Moby *moby) {
             f32 s = 0.0f;
             s32 i = 0;
 
-            while (s < t && s + vars->trail_time < 1.0f) {
+            while (s < life_fraction && s + vars->trail_time < 1.0f) {
                 f32 age;
                 s32 n;
 
-                if (s + vars->trail_time < t) {
+                if (s + vars->trail_time < life_fraction) {
                     s += vars->trail_step;
                     i++;
                     continue;
                 }
-                age = (t - s) / vars->trail_time;
+                age = (life_fraction - s) / vars->trail_time;
                 n = 0;
                 while (D_003A6620[n + 1].time < age) {
                     n++;
                 }
-                k0 = &D_003A6620[n];
-                k1 = &D_003A6620[n + 1];
-                frac = (age - k0->time) / (k1->time - k0->time);
-                size = mix(k0->size, k1->size, frac);
+                key = &D_003A6620[n];
+                next_key = &D_003A6620[n + 1];
+                key_fraction = (age - key->time) / (next_key->time - key->time);
+                size = mix(key->size, next_key->size, key_fraction);
                 width = D_00221580 * vars->trail_size * size * fade2;
                 len = D_00221584 * vars->trail_size * fade2;
                 depth = D_00221588 * vars->trail_size * fade2;
-                alpha = mix(k0->alpha, k1->alpha, frac);
-                color = func_00453C68(vars->trail_color & 0xFF000000, vars->trail_color, alpha * fade);
+                alpha = mix(key->alpha, next_key->alpha, key_fraction);
+                color = color_mix(vars->trail_color & 0xFF000000, vars->trail_color, alpha * fade);
                 set_colors(color);
-                func_0044D538(&D_00222B10, 0x41);
-                func_00453718(D_00222B18, entry(D_003AC8C0, 3), 0x20);
+                gs_set_texture(&quad_corners, 0x41);
+                copy_aligned(quad_uvs, entry(strip_texcoord_sets, 3), 0x20);
                 move_ahead(&end, &m[3], &m[0], vu0_float_x(len));
                 billboard(&end, vars->trail_angle, width, width, depth);
                 {
@@ -481,13 +484,13 @@ void func_L01_00441AB0(Moby *moby) {
                     billboard(&end, a, w1, w2, depth);
                 }
                 {
-                    len = D_0022158C * vars->trail_length * mix(k0->streak_len, k1->streak_len, frac) * fade2;
-                    width = D_00221590 * vars->trail_size * mix(k0->streak_width, k1->streak_width, frac) * fade2;
+                    len = D_0022158C * vars->trail_length * mix(key->streak_len, next_key->streak_len, key_fraction) * fade2;
+                    width = D_00221590 * vars->trail_size * mix(key->streak_width, next_key->streak_width, key_fraction) * fade2;
                     depth = D_00221594 * vars->trail_size * fade2;
-                    alpha = mix(k0->streak_alpha, k1->streak_alpha, frac);
-                    color = func_00453C68(vars->trail_streak_color & 0xFF000000, vars->trail_streak_color, alpha * fade);
+                    alpha = mix(key->streak_alpha, next_key->streak_alpha, key_fraction);
+                    color = color_mix(vars->trail_streak_color & 0xFF000000, vars->trail_streak_color, alpha * fade);
                     set_colors(color);
-                    func_0044D538(&D_00222B10, 0x3F);
+                    gs_set_texture(&quad_corners, 0x3F);
                     set_streak_texture(i & 1);
                     move_ahead(&end, &m[3], &m[0], vu0_float_x(len));
                     { vu0_q *from = &m[3]; streak(from, &end, width, depth); }

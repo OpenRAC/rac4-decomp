@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/level_01.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -28,7 +29,7 @@ typedef struct {
     vu0_q rows[3];
 } Moby;
 
-extern s32 D_00222B28;
+extern s32 draw_camera;
 extern Hero *func_00510C58(u32);
 extern void func_L00_005B7820(s32 *, vu0_q *, s32, s32, s32, s32, f32);
 
@@ -86,7 +87,7 @@ void func_L01_00427F68(Moby *moby) {
             ring[1] = vu0_scale_xyz(ring[1], vu0_float_x(t + t));
             ring[3] = vu0_add_z(ring[3], vu0_float_x(-t));
             fade = (1.5f - t) * (vars->f38 / 30.0f);
-            func_L00_005B7820(&D_00222B28, ring, 0x2B, ring_colour(top, fade), 6, 0, 4.0f);
+            func_L00_005B7820(&draw_camera, ring, 0x2B, ring_colour(top, fade), 6, 0, 4.0f);
         }
         vars->f34 += 1.0f;
         vars->f38--;

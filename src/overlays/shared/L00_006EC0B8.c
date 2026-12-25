@@ -1,6 +1,7 @@
 #include "common.h"
+#include "names/net.h"
 
-extern void func_01E9E270(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, void *t1);
+extern void dme_send_app(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, void *t1);
 extern void func_L00_006EC290(void *entry);
 extern s32 func_L00_006EC440(u32 *arg0);
 extern s32 D_002233A0;
@@ -32,7 +33,7 @@ void func_L00_006EC0B8(void) {
         if (p[0x55] != 0 && *(s32 *)(p + 0x4C) <= D_172160.f218) {
             if (*(s32 *)(p + 0x50) != D_002233A0 && D_172160.f258 == 0) {
                 flags = D_172160.f7F8 | 0x40;
-                func_01E9E270(flags, D_172160.f8, *(s32 *)(p + 0x50),
+                dme_send_app(flags, D_172160.f8, *(s32 *)(p + 0x50),
                               D_2120F8.f30, func_L00_006EC440((u32 *)p), p);
             }
             p[0x55] = 0;

@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
 
 typedef struct Moby Moby;
 
@@ -73,25 +75,25 @@ extern s32 D_0021E824;
 extern s32 D_00220630;
 f32 D_002218E4 = 12.0f;
 f32 D_002218E8 = 1e-05f;
-f32 D_002218EC = 35.0f;
-f32 D_002218F0 = 15.0f;
+f32 lob_gravity = 35.0f;
+f32 lob_throw_speed = 15.0f;
 extern vu0_q D_00242360;
-extern vu0_q D_00242380;
+extern vu0_q coll_normal;
 extern s32 D_0039C4A0[];
 extern u8 D_003A97F0[];
 extern s32 func_00546940(s32);
-extern void func_0046C978(Moby *, s32, vu0_q *);
+extern void moby_joint_world_position(Moby *, s32, vu0_q *);
 extern s32 func_0054A7E0(s32, s32);
-extern s32 func_0054A190(s32, s32);
-extern void func_00549DC0(s32, s32, s32, s32);
-extern Body *func_00511060(s32);
+extern s32 omega_mod_allows_weapon(s32, s32);
+extern void omega_mod_unlock(s32, s32, s32, s32);
+extern Body *guber_find_by_id(s32);
 extern void func_004E9498(Player *, vu0_q *, vu0_q *, Moby *, s32, f32, f32, f32, f32);
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, Moby *, s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
 extern void func_00472798(vu0_q *, f32, f32);
 extern void func_005165F8(Player *, s32);
 extern s32 func_00438D38(void *, void *);
-extern void func_00473980(Moby *, s32, s32, s32, f32);
-extern s32 func_004E1F90(s32, s32, Moby *);
+extern void moby_set_anim_flags(Moby *, s32, s32, s32, f32);
+extern s32 sound_play_moby(s32, s32, Moby *);
 extern s32 func_L01_00470630(Moby *, vu0_q *, vu0_q *, Player *);
 
 /* The low halves of two quadwords as one vector. */
@@ -133,7 +135,7 @@ static __inline__ void behind(vu0_q *out, vu0_q v, vu0_q front) {
 
 /* Finds the moby of a network id. */
 static __inline__ Moby *moby_of(s32 id) {
-    Body *body = func_00511060(id);
+    Body *body = guber_find_by_id(id);
 
     return body ? body->f14->f10(body) : 0;
 }
@@ -171,7 +173,7 @@ void func_L01_0046E348(Moby *moby, Player *player, Shot *shot, vu0_q muzzle) {
     if (player->f266D == 0) {
         f32 low;
 
-        func_0046C978(moby, 0, &muzzle);
+        moby_joint_world_position(moby, 0, &muzzle);
         low = vu0_load_f((f32 *)&player->place + 2) + 0.2f;
         if (below(vec_z(muzzle), low)) {
             muzzle = vu0_set_z(muzzle, vu0_float_x(low));
@@ -179,8 +181,8 @@ void func_L01_0046E348(Moby *moby, Player *player, Shot *shot, vu0_q muzzle) {
         if (D_0021E824 == 1) {
             u8 level = shot->level / 10;
 
-            if (level != 0 && func_0054A7E0(player->items, 9) != level && func_0054A190(9, level) != 0) {
-                func_00549DC0(player->items, level, -1, 9);
+            if (level != 0 && func_0054A7E0(player->items, 9) != level && omega_mod_allows_weapon(9, level) != 0) {
+                omega_mod_unlock(player->items, level, -1, 9);
             }
         }
     }
@@ -191,14 +193,14 @@ void func_L01_0046E348(Moby *moby, Player *player, Shot *shot, vu0_q muzzle) {
     } else {
         Moby *target = target_of(VEC(shot->point), shot->id);
 
-        func_004E9498(player, &velocity, &place, target, 0, D_002218E8, D_002218E4, D_002218F0 * 0.016666668f, D_002218EC * 0.00027777778f);
+        func_004E9498(player, &velocity, &place, target, 0, D_002218E8, D_002218E4, lob_throw_speed * 0.016666668f, lob_gravity * 0.00027777778f);
     }
     way = velocity;
     if (vars->f4E != 0) {
         behind(&from, muzzle, player->front);
         ahead(&to, muzzle, player->front);
-        if (func_00441088(&from, &to, 0, vars->player->moby, 0) != 0) {
-            normal = unit_of(D_00242380);
+        if (coll_test_line(&from, &to, 0, vars->player->moby, 0) != 0) {
+            normal = unit_of(coll_normal);
             start = vu0_add_xyz(D_00242360, vu0_scale_xyz(normal, vu0_const_x(0x3DCCCCCD)));
             func_00472798(&way, 0.0f, 0.2f);
             way = vu0_add_xyz(way, vu0_add_xyz(normal, whole(player->up)));
@@ -208,7 +210,7 @@ void func_L01_0046E348(Moby *moby, Player *player, Shot *shot, vu0_q muzzle) {
     D_0039C4A0[player->index] = 1;
     func_005165F8(player, -1);
     vars->rumble = func_00438D38(D_003A97F0, player->pad);
-    func_00473980(moby, 2, 2, 0, 0.0f);
-    func_004E1F90(1, 0, moby);
+    moby_set_anim_flags(moby, 2, 2, 0, 0.0f);
+    sound_play_moby(1, 0, moby);
     vars->f48 = func_L01_00470630(moby->owner, &start, &way, vars->player);
 }

@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 typedef struct Player Player;
 
@@ -48,20 +50,20 @@ struct Player {
     s32 x3A78;
 };
 
-extern s32 D_00171E00[][10];
-extern s32 D_00171E78[][10];
-extern s32 D_00171EF0[][10];
+extern s32 camera_invert_pitch[][10];
+extern s32 camera_invert_yaw[][10];
+extern s32 camera_turn_speed_setting[][10];
 extern s32 D_0036D600[];
-extern s32 D_00172160[];
+extern s32 online_session_state[];
 extern s32 D_002225A0;
 
 extern void func_L41_00613E10(Player *);
-extern void func_0051A110(Player *);
+extern void hero_respawn(Player *);
 extern s32 func_0044E060(s32 unused, Player *owner, vu0_q arg, s32 pass);
 extern void func_0053D450(Moby *, Player *, s32, s32);
 extern void func_0053CF60(Moby *, Player *, s32, s32);
-extern void func_0051FDC0(Player *, void *, void *, s32, s32, s32, s32, s32);
-extern void func_0051FCA8(Player *, s32, s32);
+extern void hero_teleport(Player *, void *, void *, s32, s32, s32, s32, s32);
+extern void hero_play_sound(Player *, s32, s32);
 
 /* Tells the player object about a position. */
 static __inline__ void notify(Player *p, vu0_q v, s32 pass) {
@@ -106,12 +108,12 @@ void func_L41_00613ED0(Player *p) {
     invert_x = (s32 *)(info + 0x64);
     invert_y = (s32 *)(info + 0x58);
     for (i = 0; i < 3; i++) {
-        D_00171E00[i][p->x2F10] = *invert_y++;
-        D_00171E78[i][p->x2F10] = *invert_x++;
-        D_00171EF0[i][p->x2F10] = *speeds++;
+        camera_invert_pitch[i][p->x2F10] = *invert_y++;
+        camera_invert_yaw[i][p->x2F10] = *invert_x++;
+        camera_turn_speed_setting[i][p->x2F10] = *speeds++;
     }
-    if (D_0036D600[1] > 0 && D_00172160[0x88] + 20000 < D_00172160[0x86]
-        && *(s32 *)(p->x2F28[1] + 0x4C) < D_00172160[0x86] - 7200) {
+    if (D_0036D600[1] > 0 && online_session_state[0x88] + 20000 < online_session_state[0x86]
+        && *(s32 *)(p->x2F28[1] + 0x4C) < online_session_state[0x86] - 7200) {
         if (!(p->x3A78 & 1)) {
             p->x3A78 |= 1;
         }
@@ -138,7 +140,7 @@ void func_L41_00613ED0(Player *p) {
             }
             ((s32 *)rot)[3] = 0;
             if (event[0x1E]) {
-                func_0051A110(p);
+                hero_respawn(p);
             }
             found = 0;
             mode = p->x2F18;
@@ -153,16 +155,16 @@ void func_L41_00613ED0(Player *p) {
                 found = 1;
             }
             if (*(s16 *)(event + 0x1C) == 0x31 && check(p, 0x31)) {
-                func_0051FDC0(p, &pos, rot, *(s16 *)(event + 0x1C), 0, event[2], 0, 1);
+                hero_teleport(p, &pos, rot, *(s16 *)(event + 0x1C), 0, event[2], 0, 1);
                 p->x2662 = 1;
             } else {
-                func_0051FDC0(p, &pos, rot, *(s16 *)(event + 0x1C), 0, event[2], 0, 1);
+                hero_teleport(p, &pos, rot, *(s16 *)(event + 0x1C), 0, event[2], 0, 1);
             }
             if (found) {
                 notify(p, pos, 1);
             }
             if (event[0x1E]) {
-                func_0051FCA8(p, 0x1A, 0);
+                hero_play_sound(p, 0x1A, 0);
             }
         }
     }

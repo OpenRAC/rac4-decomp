@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/resident_data.h"
 
 typedef struct E_001F1480 {
     u16 count;
@@ -34,9 +35,9 @@ typedef struct {
     Vars *xAC;
 } Moby;
 
-extern E_001F1480 D_001F1480[];
+extern E_001F1480 message_records[];
 extern u32 D_0021DAF0;
-extern s32 D_0021DE40;
+extern s32 game_frame_count;
 extern u8 *D_00362C38[];
 
 extern Obj *func_L00_005DE130(void);
@@ -56,18 +57,18 @@ void func_L15_004EE3C0(Moby *moby)
         return;
     }
     if (moby->x20 == 0) {
-        D_001F1480[0x264].count = 0;
-        D_001F1480[0x265].count = 0;
-        D_001F1480[0x266].count = 0;
-        D_001F1480[0x25E].count = 0;
-        D_001F1480[0x25A].count = 0;
-        D_001F1480[0x25B].count = 0;
-        D_001F1480[0x261].count = 0;
-        D_001F1480[0x262].count = 0;
-        D_001F1480[0x263].count = 0;
-        D_001F1480[0x25C].count = 0;
-        D_001F1480[0x25D].count = 0;
-        D_001F1480[0x260].count = 0;
+        message_records[0x264].count = 0;
+        message_records[0x265].count = 0;
+        message_records[0x266].count = 0;
+        message_records[0x25E].count = 0;
+        message_records[0x25A].count = 0;
+        message_records[0x25B].count = 0;
+        message_records[0x261].count = 0;
+        message_records[0x262].count = 0;
+        message_records[0x263].count = 0;
+        message_records[0x25C].count = 0;
+        message_records[0x25D].count = 0;
+        message_records[0x260].count = 0;
         func_00474368(moby, 1, -1);
     }
     sub = vars->x0->xAC;
@@ -81,7 +82,7 @@ void func_L15_004EE3C0(Moby *moby)
         if (func_0045E168(0x28EC, 0x264, 2) != 0) {
             func_0045E168(0x28ED, 0x265, 2);
             func_0045E168(0x28EE, 0x266, 2);
-        } else if (D_0021DAF0 - D_001F1480[0x28EC].unk4 > 5000) {
+        } else if (D_0021DAF0 - message_records[0x28EC].unk4 > 5000) {
             func_L00_005CABB0(0x28E6, 0x25E, 0x7530, 2);
         }
         break;
@@ -107,7 +108,7 @@ void func_L15_004EE3C0(Moby *moby)
             if (hi / 5.0f < (f32)vars->x4[i] - *(f32 *)(p + 0x2E20) && *(f32 *)(p + 0x2E20) < hi * 0.5f) {
                 func_L00_005CABB0(0x28E8, 0x260, 0x7530, 2);
             }
-            if (D_0021DE40 % 300 != 0) {
+            if (game_frame_count % 300 != 0) {
                 vars->x4[i] = *(f32 *)(p + 0x2E20);
             }
         }

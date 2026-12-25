@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
+#include "names/pal/levels.h"
 
 typedef struct Moby Moby;
 typedef struct Vars Vars;
@@ -63,11 +66,11 @@ extern Hit D_L01_00242440;
 extern Hero *D_003367B8[];
 extern s32 D_00223220;
 extern s32 D_L00_00222390[2];
-extern s32 D_00222B9C;
+extern s32 draw_callbacks;
 s32 D_L01_00221BF0 = 6;
 
 extern void func_0046D160(Moby *, s32, vu0_q *);
-extern vu0_q func_004FF0F0(vu0_q, f32);
+extern vu0_q vector_limit_length(vu0_q, f32);
 extern s32 func_00472E70(s32, s32);
 extern f32 func_00472EB8(f32, f32);
 extern s32 func_00454480(s32, s32, f32);
@@ -80,14 +83,14 @@ extern f32 func_00476080(f32 *, f32, f32);
 extern void func_00474B88(void *, void *, s32, vu0_q, f32);
 extern void func_004EF038(s32);
 extern void func_004EF188(void);
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, void *, void *);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, void *);
 extern void func_00474368(void *, s32, s32);
 extern s32 func_L01_0062CA90(s32, vu0_q *, vu0_q *);
 extern s32 func_00472E40(s32);
 extern u8 *func_00493E80(vu0_q *, s32, f32, f32, u32, s32, s32, vu0_q, f32, s32);
 extern void func_00494D98(vu0_q *, s32, f32, f32, u32, s32, s32, vu0_q *, s32, s32, s32, s32);
 extern void func_00449A28(void *, void (*)(void *), void *);
-extern void func_L01_004896A8(void *);
+extern void sparking_beam_draw(void *);
 
 /* Reads a bone's matrix and returns its position. */
 static __inline__ vu0_q bone(Moby *moby, s32 n, vu0_q *m) {
@@ -131,7 +134,7 @@ static __inline__ s32 trace(vu0_q *from, vu0_q *to, s32 mode, Moby *ignore, void
     s32 hit;
 
     func_004EF038(-1);
-    hit = func_004416B0(from, to, mode, ignore, record);
+    hit = coll_test_line(from, to, mode, ignore, record);
     if (hit != 0) {
         if (is_pod(D_L01_00242440.f18) && in_state(D_L01_00242440.f18, 3)) {
             func_00474368(D_L01_00242440.f18, 4, -1);
@@ -160,8 +163,8 @@ void func_L01_00488D28(Moby *moby, f32 charge) {
         vu0_q place, speed;
 
         place = vars->f310;
-        speed = func_004FF0F0(vu0_sub_xyz(vu0_sub_xyz(vars->f2F0, place), vars->f300), vars->f29C * 0.00040000002f);
-        speed = func_004FF0F0(vu0_add_xyz(vars->f300, speed), vars->f298 * 0.020000001f);
+        speed = vector_limit_length(vu0_sub_xyz(vu0_sub_xyz(vars->f2F0, place), vars->f300), vars->f29C * 0.00040000002f);
+        speed = vector_limit_length(vu0_add_xyz(vars->f300, speed), vars->f298 * 0.020000001f);
         vars->f300 = speed;
         place = vu0_add_xyz(vars->f310, speed);
         vars->f310 = place;
@@ -231,7 +234,7 @@ void func_L01_00488D28(Moby *moby, f32 charge) {
             func_00494D98(&end, 0x21, 1.1305001f, 0.4655f, 0x46787878, 2, -1, (vu0_q *)D_L00_00222390, 1, 2, 6, 1);
             func_00494D98(&end, 0x21, 1.33f, 0.99750006f, 0x2D787878, 2, 1, (vu0_q *)D_L00_00222390, 1, 2, 6, 1);
         }
-        func_00449A28(&D_00222B9C, func_L01_004896A8, moby);
+        func_00449A28(&draw_callbacks, sparking_beam_draw, moby);
     }
     if (vars->f2D2 != 0 && 1.0f <= charge) {
         for (i = 0; i < 3; i++) {

@@ -1,6 +1,9 @@
 /* cflags: -G16 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/resident_data.h"
 
 typedef struct Class {
     u8 pad0[0x24];
@@ -89,14 +92,14 @@ typedef struct Moby {
     Vars *vars;
 } Moby;
 
-extern vu0_q D_00223DB0;
-extern s32 D_00223DC0;
-s32 D_00222720[4] = {0, 0, 0, 0};
+extern vu0_q station_boss_arena_center;
+extern s32 station_boss_hero_defeat_count;
+s32 station_boss_phase_health_floors[4] = {0, 0, 0, 0};
 s32 D_00222730[4] = {0, 0, 0, 0};
-extern s32 D_0021DDB8[1];
+extern s32 game_frame_count[1];
 extern u8 D_0039FFA8[];
 
-extern s32 func_00472560(s32);
+extern s32 rand_below(s32);
 extern void func_00484098(Moby *);
 extern void func_004844E0(Moby *, void *, s32);
 extern void func_00488870(Moby *, f32, f32, f32, f32);
@@ -122,7 +125,7 @@ void func_L01_00509410(Moby *moby) {
         vu0_q xy = vu0_pair_const_q(0x441DC000, 0x445A4000);
         vu0_q zw = vu0_pair_const_q(0x43FD8000, 0);
 
-        D_00223DB0 = vu0_join(xy, zw);
+        station_boss_arena_center = vu0_join(xy, zw);
     }
     vars->handle = -1;
     func_00484098(moby);
@@ -159,15 +162,15 @@ void func_L01_00509410(Moby *moby) {
         health->life = 3000;
         vars->health.left = (f32)vars->health.life;
     }
-    func_L01_005917F0(moby, D_00223DC0);
-    D_00222720[0] = (s32)((f32)health->life * 3.0f / 6.0f);
-    D_00222720[1] = (s32)((f32)health->life * 2.0f / 6.0f);
-    D_00222720[2] = (s32)((f32)health->life / 6.0f);
+    func_L01_005917F0(moby, station_boss_hero_defeat_count);
+    station_boss_phase_health_floors[0] = (s32)((f32)health->life * 3.0f / 6.0f);
+    station_boss_phase_health_floors[1] = (s32)((f32)health->life * 2.0f / 6.0f);
+    station_boss_phase_health_floors[2] = (s32)((f32)health->life / 6.0f);
     D_00222730[0] = (s32)((f32)health->life * 5.0f / 6.0f);
     D_00222730[1] = (s32)((f32)health->life * 4.0f / 6.0f);
     D_00222730[2] = (s32)((f32)health->life * 3.0f / 6.0f);
     for (i = 0; i < 3; i++) {
-        D_00222720[i] /= 4;
+        station_boss_phase_health_floors[i] /= 4;
         D_00222730[i] /= 4;
     }
     vars->health.life /= 4;
@@ -187,10 +190,10 @@ void func_L01_00509410(Moby *moby) {
     func_L01_0050A1A8(moby);
     moby->f69 = 0;
     vars->f730 = 0;
-    vars->sides[0] = func_00472560(2);
-    vars->sides[1] = func_00472560(2);
-    vars->sides[2] = func_00472560(2);
-    vars->sides[3] = func_00472560(2);
-    vars->f810 = D_0021DDB8[0];
+    vars->sides[0] = rand_below(2);
+    vars->sides[1] = rand_below(2);
+    vars->sides[2] = rand_below(2);
+    vars->sides[3] = rand_below(2);
+    vars->f810 = game_frame_count[0];
     vars->f808 = 1.0f;
 }

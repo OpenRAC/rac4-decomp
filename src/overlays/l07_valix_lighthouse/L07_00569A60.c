@@ -1,10 +1,11 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 extern u8 *func_00490968(s32);
 extern s32 func_001633D0(void);
-extern f32 func_004725D8(f32, f32);
+extern f32 rand_range(f32, f32);
 extern s32 func_L00_005C07A8(s32, s32, f32);
 extern u8 *D_00295470[];
 
@@ -30,7 +31,7 @@ u8 *func_L07_00569A60(vu0_q *position, vu0_q *direction, Spec *spec, s32 blend_f
         particle[1] = 0;
         particle[2] = *D_00295470[0];
         particle[8] = func_001633D0();
-        fraction = func_004725D8(0.0f, 1.0f);
+        fraction = rand_range(0.0f, 1.0f);
         mix = fraction / (f32)(spec->life[1] - spec->life[0]);
         *(s32 *)(particle + 4) = func_L00_005C07A8(spec->col[0], spec->col[1], mix);
         *(f32 *)(particle + 0xC) = ((f32)spec->size[0] + mix * (f32)(spec->size[1] - spec->size[0])) * 1000.0f;

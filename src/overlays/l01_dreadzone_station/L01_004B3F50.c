@@ -1,17 +1,20 @@
 #include "common.h"
 
 #include "vu0.h"
-extern s32 func_L01_00572B30(u8 *arg0, u8 *arg1, f32 arg3, s32 arg2);
-extern s32 func_L01_00573B80(void *o, f32 x, f32 y, f32 z);
+#include "names/levels.h"
+extern s32 tactical_map_paint(u8 *arg0, u8 *arg1, f32 arg3, s32 arg2);
+extern s32 tactical_shape_set_circle(void *o, f32 x, f32 y, f32 z);
 extern u8 D_24AFA0[];
 extern u8 D_24B080[];
 
-s32 func_L01_004B3F50(u8 *arg0, s32 arg1) {
-    vu0_q v;
-    *(u8 *)(*(s32 *)(arg0 + 0xAC) + 0x482) = 1;
-    v = *(vu0_q *)(arg0 + 0x10);
-    func_L01_00573B80(D_24B080, vec_x(v), vec_y(v), 2.5f);
+/* Draw-queue callback of a trooper: sets the byte at pvars +0x482 and paints a circle of radius
+   2.5 around the moby onto the tactical map; returns the paint result. */
+s32 func_L01_004B3F50(u8 *moby, s32 arg1) {
+    vu0_q position;
+    *(u8 *)(*(s32 *)(moby + 0xAC) + 0x482) = 1;
+    position = *(vu0_q *)(moby + 0x10);
+    tactical_shape_set_circle(D_24B080, vec_x(position), vec_y(position), 2.5f);
     do {
-        return func_L01_00572B30(D_24B080, D_24AFA0, *(f32 *)(arg0 + 0x18), arg1);
+        return tactical_map_paint(D_24B080, D_24AFA0, *(f32 *)(moby + 0x18), arg1);
     } while (0);
 }

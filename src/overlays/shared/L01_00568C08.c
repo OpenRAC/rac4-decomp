@@ -1,5 +1,8 @@
 #include "common.h"
-extern void *func_0046D428(s32, s32, s32);
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/resident_data.h"
+extern void *class_vtable_get(s32, s32, s32);
 
 typedef struct {
     s32 f00;
@@ -22,11 +25,11 @@ typedef struct {
     u16 classId;
 } SceneObject;
 
-extern s32 func_0045CEC8(s32 id);
+extern s32 text_id_remap(s32 id);
 extern s32 func_0054AB98(s32 id, s32 *value);
 extern s32 func_L01_005926C8(void *object, s32 to, s32 from);
-extern s32 D_0021DE10;
-extern s32 D_0021EBD8;
+extern s32 current_level;
+extern s32 current_mission;
 extern ClassPair D_L01_003BAC08[];
 extern Rule D_L01_003BAC60[];
 s32 D_0021E824 = 0;
@@ -41,20 +44,20 @@ void func_L01_00568C08(SceneObject *object)
     s32 i;
     s32 t;
 
-    callback = func_0046D428(0x20A3, 0x10, 0x1C);
+    callback = class_vtable_get(0x20A3, 0x10, 0x1C);
     if (callback != NULL && callback->condition != NULL && callback->condition() != 0)
         return;
     if (object->classId == 0x2726 || object->classId == 0x2727)
         return;
     found = 0;
     i = 0;
-    func_0045CEC8((s16)object->classId);
+    text_id_remap((s16)object->classId);
     for (; D_L01_003BAC60[i].f00 != -1; i++) {
         Rule *rule = &D_L01_003BAC60[i];
         if ((s16)object->classId == D_L01_003BAC08[rule->f00].f00) {
             t = rule->f04;
-            if (D_0021E824 == 0 && D_0021E828 == 1 ? D_0021DE10 - 0x14 == t : D_0021DE10 == t) {
-                if (rule->f08 == 0 || func_0054AB98(rule->f08, NULL) == D_0021EBD8) {
+            if (D_0021E824 == 0 && D_0021E828 == 1 ? current_level - 0x14 == t : current_level == t) {
+                if (rule->f08 == 0 || func_0054AB98(rule->f08, NULL) == current_mission) {
                     found = 1;
                     break;
                 }

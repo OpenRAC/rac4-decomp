@@ -1,6 +1,9 @@
 /* cflags: @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/level_15.h"
+#include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Vars Vars;
 
@@ -78,10 +81,10 @@ extern void func_00474260(Moby *, s32, s32, s32, f32);
 extern void func_L00_006263E8__pal(f32);
 extern void func_L00_00626408(s32);
 extern void func_0049B3A8(s32, s32, s32);
-extern void func_L15_004D9DE8(void *);
+extern void control_boss_update_parts(void *);
 extern void func_00474368(void *, s32, s32);
-extern s32 D_0021DE40;
-extern s32 D_0021DFEC[1];
+extern s32 game_frame_count;
+extern s32 game_difficulty[1];
 extern s16 D_002221B8[4];
 extern s32 D_002237A0[2];
 extern s32 D_0039FE50[];
@@ -89,13 +92,13 @@ s16 D_002221C6 = 0;
 s32 D_002221D4 = 0;
 s8 D_002221D8 = 0;
 s32 D_002221DC = 0;
-s32 D_002221E0 = 0;
+s32 beam_gun_frame = 0;
 
-/* The factor on the starting health for the difficulty (D_0021DFEC) and the count in D_002221D4. */
+/* The factor on the starting health for the difficulty (`game_difficulty`) and the count in D_002221D4. */
 static __inline__ f32 health_share(void) {
     f32 share = 1.0f;
 
-    if (D_0021DFEC[0] == 0) {
+    if (game_difficulty[0] == 0) {
         if (D_002221D4 >= 2) {
             if (D_002221D4 >= 10) {
                 share = 0.5f;
@@ -109,7 +112,7 @@ static __inline__ f32 health_share(void) {
                 }
             }
         }
-    } else if (D_0021DFEC[0] == 1) {
+    } else if (game_difficulty[0] == 1) {
         if (D_002221D4 >= 2) {
             if (D_002221D4 >= 10) {
                 share = 0.5f;
@@ -123,7 +126,7 @@ static __inline__ f32 health_share(void) {
                 }
             }
         }
-    } else if (D_0021DFEC[0] == 2) {
+    } else if (game_difficulty[0] == 2) {
         if (D_002221D4 >= 2) {
             if (D_002221D4 >= 10) {
                 share = 0.6f;
@@ -135,7 +138,7 @@ static __inline__ f32 health_share(void) {
                 }
             }
         }
-    } else if (D_0021DFEC[0] == 3) {
+    } else if (game_difficulty[0] == 3) {
         if (D_002221D4 >= 2) {
             if (D_002221D4 >= 10) {
                 share = 0.7f;
@@ -147,7 +150,7 @@ static __inline__ f32 health_share(void) {
                 }
             }
         }
-    } else if (D_0021DFEC[0] == 4) {
+    } else if (game_difficulty[0] == 4) {
         if (D_002221D4 >= 2) {
             if (D_002221D4 < 10) {
                 switch (D_002221D4) {
@@ -168,7 +171,7 @@ static __inline__ f32 health_share(void) {
 
 /* Starts one of the six timers at a random moment of the past, so that they do not all run out together. */
 static __inline__ void start_timer(Vars *vars, s32 i, s32 range) {
-    vars->timers[i].start = D_0021DE40 - func_00472E70(0, range);
+    vars->timers[i].start = game_frame_count - func_00472E70(0, range);
     vars->timers[i].level = -1;
 }
 
@@ -197,7 +200,7 @@ void func_L15_004DAE80(Moby *moby) {
     D_002221D8 = 0;
     share = (f32)(D_002221DC - 30000) / 90000.0f;
     vars->f1C0 = fmax_asm(fmin_asm(share, 1.0f), 0.0f);
-    if (D_0021DFEC[0] >= 3) {
+    if (game_difficulty[0] >= 3) {
         vars->f1C0 = 1.0f;
     }
     moby->f30 = 0xFF;
@@ -253,7 +256,7 @@ void func_L15_004DAE80(Moby *moby) {
     for (j = 7; j >= 0; j--) {
         D_0039FE50[j] = 0;
     }
-    D_002221E0 = 0;
-    func_L15_004D9DE8(moby);
+    beam_gun_frame = 0;
+    control_boss_update_parts(moby);
     func_00474368(moby, 0, 1);
 }

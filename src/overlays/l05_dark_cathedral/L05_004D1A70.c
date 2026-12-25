@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf15 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_05.h"
 
 typedef union {
     vu0_q q;
@@ -24,16 +26,16 @@ typedef struct Moby {
 
 s32 D_0022202C = 0x11;
 extern s32 D_0022014C;
-extern s32 D_00222950[2];
+extern s32 zero_vector[2];
 extern s32 D_002237D0;
 
-extern s32 func_004E1F90(s32, s32, void *);
-extern s32 func_0041B500(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32,
+extern s32 sound_play_moby(s32, s32, void *);
+extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
 extern void func_004EA1C8(vu0_q *, vu0_q *, s32);
-extern f32 func_00472690(void);
-extern f32 func_004725D8(f32, f32);
-extern vu0_q func_004FE850(void *, f32, f32, f32);
+extern f32 rand_angle(void);
+extern f32 rand_range(f32, f32);
+extern vu0_q vector_from_angles(void *, f32, f32, f32);
 extern Moby *func_L05_004D1E30(vu0_q *, vu0_q *, s32, s32, s32);
 extern void func_004EA8B0(s32);
 
@@ -55,12 +57,12 @@ static __inline__ void turn(vu0_q *v, const vu0_q *m) {
 
 /* A random speed per second between two limits, as a step per frame. */
 static __inline__ f32 per_frame(f32 low, f32 high) {
-    return func_004725D8(low, high) * (1.0f / 60.0f);
+    return rand_range(low, high) * (1.0f / 60.0f);
 }
 
 /* A random number between two limits. */
 static __inline__ f32 between(f32 low, f32 high) {
-    return func_004725D8(low, high);
+    return rand_range(low, high);
 }
 
 /* Bursts a canister: two explosions, then a spray of small bombs in random directions around the up vector. */
@@ -76,12 +78,12 @@ void func_L05_004D1A70(Moby *moby) {
     s32 i;
     s32 j;
 
-    func_004E1F90(0, 0, moby);
+    sound_play_moby(0, 0, moby);
     strength = 0.7f;
     for (j = 0; j < 2; j++) {
-        func_0041B500(moby->position, 1, 14, 10, 15, 10, 20, 0, strength, 0.0f, 0.0f, 0.0f, 1, 0, 1, 0, 0, 0, 0,
+        explosion_spawn(moby->position, 1, 14, 10, 15, 10, 20, 0, strength, 0.0f, 0.0f, 0.0f, 1, 0, 1, 0, 0, 0, 0,
                       D_0022014C, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF,
-                      0x3064FF, 0, 0, 0, *(vu0_q *)D_00222950);
+                      0x3064FF, 0, 0, 0, *(vu0_q *)zero_vector);
         strength += 0.3f;
     }
     func_004EA1C8(&moby->position, &basis[2].q, 0);
@@ -91,7 +93,7 @@ void func_L05_004D1A70(Moby *moby) {
     basis[1].f[3] = 0.0f;
     basis[2].f[3] = 0.0f;
     for (i = 0; i < D_0022202C; i++) {
-        heading = func_00472690();
+        heading = rand_angle();
         if (vars->f2C != 0) {
             elevation = between(0.69813168f, 1.30899692f);
             speed = per_frame(4.0f, 12.0f);
@@ -99,7 +101,7 @@ void func_L05_004D1A70(Moby *moby) {
             elevation = between(0.87266463f, 1.57079637f);
             speed = per_frame(4.0f, 9.0f);
         }
-        direction = vu0_from_quad(func_004FE850(&D_002237D0, speed, heading, elevation));
+        direction = vu0_from_quad(vector_from_angles(&D_002237D0, speed, heading, elevation));
         direction = vu0_set_w(direction, vu0_w_bits(0));
         turn(&direction, &basis[0].q);
         bomb = func_L05_004D1E30(&moby->position, &direction, i, vars->f2C, 0);

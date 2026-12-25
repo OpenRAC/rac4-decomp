@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 *data;
@@ -14,7 +15,7 @@ typedef struct {
     s32 y;
 } Bounds;
 
-extern Bounds D_001D3FC0;
+extern Bounds screen_info;
 
 extern void func_004EF3B8(void *, s32, s32, s32);
 extern void func_004EF438(void *, s16, s32, s32, f32, f32);
@@ -33,8 +34,8 @@ void func_004EF280(Emitter *e, s32 ix, s32 iy, f32 first, f32 second, f32 third,
     frame = (s32)time;
     n = e->count;
     frac = time - (f32)frame;
-    ix = (ix << 4) + D_001D3FC0.x;
-    iy = (iy << 4) + D_001D3FC0.y;
+    ix = (ix << 4) + screen_info.x;
+    iy = (iy << 4) + screen_info.y;
     p = e->data + frame * (n << 2);
     if (frac < 0.001f) {
         if (first == 1.0f && second == 1.0f) {

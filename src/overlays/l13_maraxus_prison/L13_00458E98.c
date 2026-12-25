@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf7 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct { u8 pad0[0x24]; f32 f24; } Class;
 
@@ -45,9 +46,9 @@ typedef struct {
 
 extern struct { Place *places; } D_002229A0;
 extern void func_L01_006518F8(vu0_q *);
-extern void func_004706F0(void *);
+extern void moby_update_bounds(void *);
 extern void func_L13_004FE300(Moby *);
-extern void func_00473A88(Moby *, s32, s32);
+extern void moby_set_state(Moby *, s32, s32);
 
 /* The length of the vector. */
 static inline f32 length_of(vu0_q v) {
@@ -86,14 +87,14 @@ s32 func_L13_00458E98(Moby *moby, Vars *vars) {
     rows = moby->rows;
     moby->rows[1] = vu0_scale_xyz(rows[1], vu0_float_x(length_a / both));
     moby->rows[2] = vu0_scale_xyz(rows[2], vu0_float_x(length_b / both));
-    func_004706F0(moby);
+    moby_update_bounds(moby);
     func_L13_004FE300(moby);
     if (vars->f33 != 0) {
         vars->f1C = 0.0f;
-        func_00473A88(moby, 1, 1);
+        moby_set_state(moby, 1, 1);
     } else {
         vars->f1C = 1.0f;
-        func_00473A88(moby, 2, 1);
+        moby_set_state(moby, 2, 1);
     }
     return 1;
 }

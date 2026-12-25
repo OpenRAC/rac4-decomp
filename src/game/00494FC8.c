@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     vu0_q velocity;
@@ -28,7 +29,7 @@ typedef struct {
 
 extern u8 *D_00270B14[];
 extern Particle *func_00490968(s32);
-extern s32 func_00472560(s32);
+extern s32 rand_below(s32);
 
 /* Sets the w lane of *v. */
 static __inline__ void vec_set_w(vu0_q *v, f32 w) {
@@ -49,7 +50,7 @@ Particle *func_00494FC8(vu0_q *position, vu0_q *velocity, s32 life, s32 mode, s3
         p->render = 0x48;
         p->blend = 0;
         p->size = start;
-        p->angle = func_00472560(255);
+        p->angle = rand_below(255);
         p->texture = D_00270B14[0][texture];
         p->life = life;
         vars = &p->vars;

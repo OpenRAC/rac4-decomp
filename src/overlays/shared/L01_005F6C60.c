@@ -4,16 +4,18 @@ typedef struct {
     char _p0[0x8];
     f32 f8;
     char _pC[0x1C];
-    s32 f28;
-    u8 f2C;
+    s32 frames_left;
+    u8 changed;
 } Type1;
 
 extern Type1 D_00331880;
 
-void func_L01_005F6C60(f32 arg0) {
-    if (D_00331880.f8 != arg0) {
-        D_00331880.f28 = 0x1E;
-        D_00331880.f8 = arg0;
-        D_00331880.f2C = 1;
+/* When the float at D_00331880+8 changes, stores the new value, sets a 30 count and raises a
+   flag. */
+void func_L01_005F6C60(f32 value) {
+    if (D_00331880.f8 != value) {
+        D_00331880.frames_left = 0x1E;
+        D_00331880.f8 = value;
+        D_00331880.changed = 1;
     }
 }

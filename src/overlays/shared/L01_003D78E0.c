@@ -2,10 +2,10 @@
 #include "common.h"
 extern char D_00220CA8;
 
-/* Return the address and write its size only when the second argument is zero. */
-void *func_L01_003D78E0(long a1, long a2, int *a3)
+/* Returns the address of D_00220CA8 and writes 4 to *size when type is 0, else returns 0. */
+void *func_L01_003D78E0(long a1, long type, int *size)
 {
-    if (a2) return 0;
-    *a3 = 4;
+    if (type) return 0;
+    *size = 4;
     return &D_00220CA8;
 }

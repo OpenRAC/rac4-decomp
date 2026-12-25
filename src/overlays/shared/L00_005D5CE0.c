@@ -1,5 +1,6 @@
 /* cflags: -fmove-all-movables */
 #include "common.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 unknown0[0x1A];
@@ -25,7 +26,7 @@ s32 D_0021EA00 = 0;
 extern Root *D_00248800[];
 extern u8 D_00249350[];
 extern u32 *D_00206BC0[];
-extern s32 D_001711A8[];
+extern s32 level_asset_load[];
 extern void func_004640A0(s32, void *, void *, s32, s32);
 
 /* Loads each record's data and, where a saved table has entries for it, restores the entry states. */
@@ -46,10 +47,10 @@ void func_L00_005D5CE0(u8 *arg0)
         func_004640A0(key, record->offsetA == 0 ? 0 : arg0 + record->offsetA,
                       record->offsetB == 0 ? 0 : arg0 + record->offsetB, record->fC, 1);
         root = D_00248800[D_00249350[key]];
-        if (D_00206BC0[D_001711A8[1]] != 0 && D_00206BC0[D_001711A8[1]][index] != 0) {
+        if (D_00206BC0[level_asset_load[1]] != 0 && D_00206BC0[level_asset_load[1]][index] != 0) {
             for (j = 0; j < root->fD; j++) {
                 root->f28[j].f1C = 3;
-                root->f28[j].f1A = *(u16 *)(D_00206BC0[D_001711A8[1]][index] + j * 4);
+                root->f28[j].f1A = *(u16 *)(D_00206BC0[level_asset_load[1]][index] + j * 4);
             }
         }
         record++;

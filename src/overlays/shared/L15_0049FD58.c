@@ -1,15 +1,17 @@
 /* cflags: -fno-gcse */
 #include "common.h"
 #include "overlay_asset_entry.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 extern void func_L15_0049FE88(u8 *);
 extern void func_L15_0049FFA0(u8 *);
-extern u32 func_L01_00627A98(void);
+extern u32 line_sound_create_empty(void);
 extern s32 func_L01_00627B78(u32, s32, s32, s32);
 extern s32 func_L01_00627AB8(u32, f32);
 extern s32 func_L01_00627B10(u32, OverlayAssetVector *, OverlayAssetVector *);
 typedef struct Obj Obj;
-extern void func_00473A88(Obj *, u8, s32);
+extern void moby_set_state(Obj *, u8, s32);
 extern void func_L15_004A01A0(u8 *);
 
 /* Dispatch on the object's state byte: init, arm, or hand off to the sibling update. */
@@ -57,7 +59,7 @@ state_two:
         *(s32 *)(state + 0x19C) = 0;
         *(f32 *)(state + 0x1A0) = -7.0f;
         *(f32 *)(state + 0x1A4) = -7.0f;
-        id = func_L01_00627A98();
+        id = line_sound_create_empty();
         *(u32 *)(state + 0x1A8) = id;
         func_L01_00627B78(id, 1, (s32)(u32)obj, -1);
         func_L01_00627AB8(*(u32 *)(state + 0x1A8), 35.0f);
@@ -69,7 +71,7 @@ state_two:
         target = (Obj *)obj;
         mode = 1;
 call:
-        func_00473A88(target, mode, -1);
+        moby_set_state(target, mode, -1);
     } else {
         func_L15_004A01A0(obj);
     }

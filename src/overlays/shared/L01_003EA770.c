@@ -2,6 +2,9 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
 
 typedef struct Moby Moby;
 
@@ -71,24 +74,24 @@ extern s32 D_00220630;
 extern vu0_q D_00220E10;
 const vu0_q *D_00220E20 = &D_00220E10;
 f32 D_00220E30[4] __attribute__((aligned(16))) = {1.0f, -0.5f, 0.7f, 0.0f};
-f32 *D_00220E40 = D_00220E30;
+f32 *joint_spark_axis = D_00220E30;
 extern vu0_q D_00242360[];
 extern u8 D_003A4BD0[];
 extern s32 func_00546940(s32);
 extern s32 func_0054A7E0(s32, s32);
-extern s32 func_0054A190(s32, s32);
-extern void func_00549DC0(s32, s32, s32, s32);
-extern Body *func_00511060(s32);
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, Moby *, s32);
+extern s32 omega_mod_allows_weapon(s32, s32);
+extern void omega_mod_unlock(s32, s32, s32, s32);
+extern Body *guber_find_by_id(s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
 extern void func_005165F8(Player *, s32);
 extern s32 func_00438D38(void *, void *);
-extern void func_00473868(Moby *, s32, s32, f32);
-extern s32 func_004E1F90(s32, s32, Moby *);
+extern void moby_set_anim(Moby *, s32, s32, f32);
+extern s32 sound_play_moby(s32, s32, Moby *);
 extern s32 func_L01_0063B728(vu0_q, vu0_q, Moby *, Player *);
 extern f32 func_00548478(s32, s32, s32, s32);
 extern Moby *func_L01_003F1AB0(Moby *, Player *, const vu0_q *, const vu0_q *, f32, s32, s32, s32, s32, s32);
 extern s32 func_L01_00677E70(Player *);
-extern void func_L01_003EA228(Moby *);
+extern void moby_joint_spark_emit(Moby *);
 extern void func_L01_00441588(Moby *, vu0_q, f32, f32, f32, const vu0_q *, s32, u32, u32);
 extern void func_L01_003EA440(Moby *);
 
@@ -99,7 +102,7 @@ static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
 
 /* Finds the moby of a network id. */
 static __inline__ Moby *moby_of(s32 id) {
-    Body *body = func_00511060(id);
+    Body *body = guber_find_by_id(id);
 
     return body ? body->f14->f10(body) : 0;
 }
@@ -142,7 +145,7 @@ void func_L01_003EA770(Moby *moby, Player *player, Shot shot) {
     moby->rate = 3.0f;
     state = moby->frame;
     if (state != 2) {
-        func_00473868(moby, 2, 0, 0.0f);
+        moby_set_anim(moby, 2, 0, 0.0f);
         moby->rate = 3.0f;
     }
     state = 1;
@@ -180,8 +183,8 @@ void func_L01_003EA770(Moby *moby, Player *player, Shot shot) {
         way = unit_of(vec3_of(shot.direction));
         way = vu0_scale_xyz(way, vu0_const_x(0x3F955556));
     }
-    func_004E1F90(3, 0, moby);
-    if (func_00441088(&moby->position, &place, 0, vars->player->f634, 0) != 0) {
+    sound_play_moby(3, 0, moby);
+    if (coll_test_line(&moby->position, &place, 0, vars->player->f634, 0) != 0) {
         vu0_q toward = vu0_sub_xyz(D_00242360[0], moby->position);
         f32 length = length_of(toward) - 0.05f;
 
@@ -210,14 +213,14 @@ void func_L01_003EA770(Moby *moby, Player *player, Shot shot) {
     if (D_0021E824 == 1 && player->f266D == 0) {
         u8 level = shot.level / 10;
 
-        if (level != 0 && func_0054A7E0(player->items, 2) != level && func_0054A190(2, level) != 0) {
-            func_00549DC0(player->items, level, -1, 2);
+        if (level != 0 && func_0054A7E0(player->items, 2) != level && omega_mod_allows_weapon(2, level) != 0) {
+            omega_mod_unlock(player->items, level, -1, 2);
         }
     }
     hit = func_L01_0063B728(place, unit_of(way), moby, vars->player) != 0;
     func_L01_003F1AB0(moby, player, &place, &way, func_00548478(player->items, 2, 0, (s32)vars->player->f2FB0), 0x801, 0, 0, hit, 0);
     if (player != 0 && func_L01_00677E70(player) >= 2) {
-        func_L01_003EA228(moby);
+        moby_joint_spark_emit(moby);
     }
     func_L01_00441588(moby, vu0_unit_r(), 0.3f, 0.7f, 0.75f, D_00220E20, 0, 0, 0);
     func_L01_003EA440(moby);

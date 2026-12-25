@@ -2,6 +2,8 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 /* A matrix row from three floats. */
 static __inline__ vu0_q make_row(f32 x, f32 y, f32 z) {
@@ -93,14 +95,14 @@ typedef struct {
 
 extern Record *D_00222990;
 extern u8 D_0021EBF1;
-extern s32 D_0021DE10[1];
+extern s32 current_level[1];
 extern s16 D_0024AD4C[];
 extern u32 D_002228E0[];
-extern s32 D_0021DDB8[1];
+extern s32 game_frame_count[1];
 extern s32 D_0024AEF0[];
 extern List *func_0047D4E8(void);
 extern s32 func_00497958(s32);
-extern void func_0045D7B0(s32, s32, s32, s32, f32, f32, f32, f32);
+extern void message_request(s32, s32, s32, s32, f32, f32, f32, f32);
 
 /* Places the object at its spawn record, turned by the record's angles, and in level 10 sends a message once to a
  * player who has not had it. */
@@ -119,7 +121,7 @@ void func_L01_005249C0(Obj *obj) {
     phase = obj->f9C + 1;
     obj->f9C = phase;
     angle = obj->angle;
-    if (D_0021DE10[0] == 10 && phase >= 3 && obj->fA0 == 0 && D_0024AD4C[0] == 0) {
+    if (current_level[0] == 10 && phase >= 3 && obj->fA0 == 0 && D_0024AD4C[0] == 0) {
         for (i = 0; i < 4; i++) {
             Player *player = func_0047D4E8()->f1D0[i];
 
@@ -131,10 +133,10 @@ void func_L01_005249C0(Obj *obj) {
                     u8 kind = vars->f679;
 
                     if (kind == 1 && vars->f688 == 0) {
-                        list->f18 = D_0021DDB8[0];
+                        list->f18 = game_frame_count[0];
                         vars->f6D4 = 0x27A9;
-                        list->f50 = D_0021DDB8[0];
-                        func_0045D7B0(0x27A9, 0x14A, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
+                        list->f50 = game_frame_count[0];
+                        message_request(0x27A9, 0x14A, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
                         obj->fA0 = kind;
                         break;
                     }

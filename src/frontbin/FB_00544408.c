@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/core.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad0[0x2F10];
@@ -10,17 +12,19 @@ typedef struct {
     s32 seed;
 } SeedState;
 
-extern SeedState *D_0021DFE8;
-extern void func_0011A518(void *, s32, s32);
+extern SeedState *match_setup;
+extern void libc_memset(void *, s32, s32);
 extern void *func_001633C0(s32);
 extern s32 func_00471320(s32);
 
+/* Draws items from the list (skipping -1) with a seeded random generator, avoiding repeats until
+   all have been used, and returns the pick for round state->pick (rounds 0 to 9). */
 s32 func_FB_00544408(PickState *state, s32 *items, s32 itemCount)
 {
-    s32 ids[64];
-    s32 used[64];
+    s32 candidates[64];
+    s32 use_counts[64];
     s32 count = 0;
-    s32 limit;
+    s32 max_uses;
     s32 round;
     s32 pick;
     s32 tries;
@@ -28,56 +32,56 @@ s32 func_FB_00544408(PickState *state, s32 *items, s32 itemCount)
     s32 n;
     s32 i;
 
-    func_0011A518(ids, -1, sizeof(ids));
-    func_0011A518(used, 0, sizeof(used));
+    libc_memset(candidates, -1, sizeof(candidates));
+    libc_memset(use_counts, 0, sizeof(use_counts));
     for (n = 0; n < itemCount; n++) {
         if (items[n] != -1) {
-            ids[count++] = items[n];
+            candidates[count++] = items[n];
         }
     }
-    limit = 0;
-    func_001633C0(D_0021DFE8->seed);
+    max_uses = 0;
+    func_001633C0(match_setup->seed);
     for (round = 0; round < 10; round++) {
         pick = -1;
         while (pick == -1) {
             for (tries = 0; tries < 8; tries++) {
                 i = func_00471320(count);
-                if (used[i] <= limit) {
-                    pick = ids[i];
-                    used[i]++;
+                if (use_counts[i] <= max_uses) {
+                    pick = candidates[i];
+                    use_counts[i]++;
                     break;
                 }
             }
             if (pick == -1) {
                 index = i;
                 for (i++; i < count; i++) {
-                    if (used[i] <= limit) {
-                        pick = ids[i];
-                        used[i]++;
+                    if (use_counts[i] <= max_uses) {
+                        pick = candidates[i];
+                        use_counts[i]++;
                         break;
                     }
                 }
                 if (pick == -1) {
                     for (i = 0; i < index; i++) {
-                        if (used[i] <= limit) {
-                            pick = ids[i];
-                            used[i]++;
+                        if (use_counts[i] <= max_uses) {
+                            pick = candidates[i];
+                            use_counts[i]++;
                             break;
                         }
                     }
                 }
             }
             if (pick == -1) {
-                limit++;
-                if (limit >= 4) {
+                max_uses++;
+                if (max_uses >= 4) {
                     break;
                 }
             }
         }
         if (pick == -1) {
             i = func_00471320(count);
-            pick = ids[i];
-            used[i]++;
+            pick = candidates[i];
+            use_counts[i]++;
         }
         if (round == state->pick) {
             break;

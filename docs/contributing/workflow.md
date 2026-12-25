@@ -93,6 +93,9 @@ functions.
 and which belong to one level (`level`); the level directory names come from
 `config/overlays.tsv`.
 
+When you know which system the function belongs to, put the file in that folder
+(`src/game/camera/<ADDR>.c`): see [`layout.md`](layout.md).
+
 ### Automatic drafts (`tools/auto_structs.py`)
 
 For small functions, `venv/bin/python tools/auto_structs.py prepare overlay N`
@@ -238,14 +241,15 @@ from your machine.
 Name functions by address (`func_XXXXXXXX`, `func_LNN_XXXXXXXX` for overlay
 functions), types `Type1`, `Type2` ... and members by offset (`f20` for the
 member at `0x20`) until you understand what something does. Then give it a
-descriptive name of your own. Do not copy identifiers, file names or directory
+descriptive name of your own; functions and globals get theirs in one table,
+`config/names.tsv` ([`names.md`](names.md)). Do not copy identifiers, file names or directory
 names from any other source ([`LEGAL.md`](../../LEGAL.md)).
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
-| `src/core/`, `src/net/`, `src/game/` | Resident code, one file per start address until the real source file is known |
+| `src/core/`, `src/net/`, `src/game/` | Resident code by system, one file per function ([`layout.md`](layout.md)) |
 | `src/overlays/shared/`, `src/overlays/lNN_<level>/` | Level overlay code in two or more levels, and in one ([`overlays.md`](../build/overlays.md)) |
 | `src/libgcc/`, `src/libm/` | GCC's runtime library and newlib's math library, sources that match retail |
 | `nonmatching/` | Near misses, never built ([`nonmatching.md`](nonmatching.md)) |

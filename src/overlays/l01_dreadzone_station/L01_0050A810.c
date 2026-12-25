@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad00[0x28A];
@@ -21,9 +22,9 @@ typedef struct {
 } Moby;
 
 extern s32 D_00222B50[2];
-extern s32 func_0041B500(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
+extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
-extern void func_0046C978(Moby *, s32, vu0_q *);
+extern void moby_joint_world_position(Moby *, s32, vu0_q *);
 extern s32 func_L01_0050F348(Moby *, s32, vu0_q *, vu0_q *, vu0_q *, s32, u32, f32, f32, f32, f32);
 
 /* Spawns the moby's jet effect and a burst of particles behind it, pointed along its heading. */
@@ -42,10 +43,10 @@ void func_L01_0050A810(Moby *moby) {
             at = &position;
             from = &vars->f310;
             *kick = *from;
-            func_0046C978(moby, 0, at);
+            moby_joint_world_position(moby, 0, at);
             *at = vu0_add_xyz(*at, vu0_scale_xyz(moby->offset, vu0_const_x(0x3F000000)));
             vars->f6A0 = func_L01_0050F348(moby, vars->f320, at, &velocity, kick, -1, 0xFFFFFFFF, 1.0f, 0.083333336f, 1.0f, (f32)vars->count);
-            func_0041B500(*at, 0, 2, 2, 2, 0x19, 0, 0, 0.4f, 0.0f, 0.0f, 2.0f,
+            explosion_spawn(*at, 0, 2, 2, 2, 0x19, 0, 0, 0.4f, 0.0f, 0.0f, 2.0f,
                           0, 1, 0, 0, 0, 0, 0x80800, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF,
                           0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, *(vu0_q *)D_00222B50);
         }

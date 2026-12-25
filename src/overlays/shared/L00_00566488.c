@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/levels.h"
 
-void func_L00_00567210();                              /* extern */
+void net_socket_create_mp();                              /* extern */
 
+/* Calls `net_socket_create_mp`. */
 void func_L00_00566488(void) {
-    func_L00_00567210();
+    net_socket_create_mp();
 }

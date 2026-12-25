@@ -162,7 +162,7 @@ runs on past a function's declared size; they are not yet in separate files.
 
 An overlay function is named `func_<level>_<address>` (for example
 `func_L01_00631CB8`). As in rac1-decomp, its source goes to
-`src/overlays/shared/L01_00631CB8.c` if it is `common` (in two or more levels),
+`src/overlays/shared/gameplay/L01_00631CB8.c` if it is `common` (in two or more levels),
 or to `src/overlays/lNN_<level>/LNN_<ADDRESS>.c` if it is in one level only
 (`l00_multiplayer_menu/`, named from `config/overlays.tsv`). Its assembly is in
 `asm/overlays/<level>/nonmatchings/`. `tools/build.sh` compiles it like any other

@@ -2,6 +2,8 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_axis.h"
+#include "names/pal/game.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Rider Rider;
 
@@ -83,11 +85,11 @@ typedef struct {
 } Options;
 
 extern Options D_00171DB8;
-extern Stat D_001F1480[];
+extern Stat message_records[];
 extern u32 D_0021DAF0;
-extern s32 *D_0021DE2C;
+extern s32 *hero_count_ptr;
 extern s32 D_0021DE3C;
-extern s32 D_0021DE98;
+extern s32 current_level;
 extern s32 D_0021E714, D_0021E718;
 extern s32 D_0021EAD8;
 extern s32 D_0021EFC0;
@@ -118,7 +120,7 @@ extern s32 func_L00_005A1078(void);
 extern void func_0045CD90(s32, s32, void *);
 extern void func_L01_004E85C0(void);
 extern void func_L04_00524D88(s32, s32, s32);
-extern s32 func_00453D20(s16 *);
+extern s32 timer_tick_short(s16 *);
 
 /* The length of v's x and y. */
 static __inline__ f32 length_xy(vu0_q v) {
@@ -143,13 +145,13 @@ static __inline__ void touch(Stat *stat) {
 
 /* Counts an event and notes its time and level. */
 static __inline__ void count_event(s32 id) {
-    Stat *stat = &D_001F1480[id];
+    Stat *stat = &message_records[id];
 
     if (stat->count < 0xFFFF) {
         stat->count++;
     }
     touch(stat);
-    stat->mask = stat->mask | (1 << ((D_0021DE98 - 1) % 20)) | 0x80000000;
+    stat->mask = stat->mask | (1 << ((current_level - 1) % 20)) | 0x80000000;
 }
 
 /* Runs a vehicle with a gun turret for one frame: its warnings to the driver, the turret, which follows a target or goes
@@ -183,16 +185,16 @@ void func_L04_004A1118(Moby *moby) {
                 func_0045E168(0x2FA0, 0x675, 2);
             } else if (D_00171DB8.f05 != 0 && vars->health > 0.0f && rider->f266D != 0 &&
                        (func_L04_0058BFF8(rider->table->f4C(rider)) & 0x20)) {
-                if (D_001F1480[2015].count == 0) {
+                if (message_records[2015].count == 0) {
                     func_L04_0058BD48(rider->table->f4C(rider), func_0045E850(0x339B), 0x96);
-                    if (D_001F1480[2015].count < 0xFFFF) {
-                        D_001F1480[2015].count++;
+                    if (message_records[2015].count < 0xFFFF) {
+                        message_records[2015].count++;
                     }
                 }
             }
         }
     }
-    if (*D_0021DE2C >= 2) {
+    if (*hero_count_ptr >= 2) {
         moby->f64 = 0x10;
     }
     if (ride->f2D8 & 8) {
@@ -249,14 +251,14 @@ void func_L04_004A1118(Moby *moby) {
     func_L01_00598028(moby, 24.0f, -1.0f, 0.0f);
     func_L04_004A02F0(moby);
     if (func_L00_005A1078() == 0 && D_0021DE3C != 2 && D_0021E714 != 1 && vars->ride != 0 && vars->ride->driver != 0) {
-        if (D_001F1480[652].count == 0) {
-            if (D_001F1480[652].time == 0) {
-                TOUCH(D_001F1480[652]);
-            } else if (D_0021DAF0 - D_001F1480[652].time >= 0x1A) {
+        if (message_records[652].count == 0) {
+            if (message_records[652].time == 0) {
+                TOUCH(message_records[652]);
+            } else if (D_0021DAF0 - message_records[652].time >= 0x1A) {
                 s32 i;
                 u8 *player;
 
-                TOUCH(D_001F1480[652]);
+                TOUCH(message_records[652]);
                 if (D_00171DB8.fA8[vars->ride->driver->index] == 0) {
                     D_0021EFC0 = 1;
                     if (D_0021E714 == 0 && D_0021E718 == 1) {
@@ -281,13 +283,13 @@ void func_L04_004A1118(Moby *moby) {
             }
         }
     }
-    if (D_0021E714 == 0 && D_0021E718 == 0 && D_0021DE98 == 0xD && D_0021EAD8 == 1 && ride->driver != 0) {
+    if (D_0021E714 == 0 && D_0021E718 == 0 && current_level == 0xD && D_0021EAD8 == 1 && ride->driver != 0) {
         if (vars->f32F < 50) {
             vars->f32F++;
             if (vars->f32F == 50) {
                 func_L04_00524D88(0x2877, 0x1F5, 2);
             }
         }
-        func_00453D20(&vars->f330);
+        timer_tick_short(&vars->f330);
     }
 }

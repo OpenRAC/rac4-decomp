@@ -1,6 +1,9 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -74,22 +77,22 @@ typedef struct {
 
 extern s32 func_L00_005A00F8(void);
 extern void func_L00_0061E888(Moby *, s32, s32);
-extern void func_00473868(Moby *, s32, s32, f32);
-extern void func_00473A88(Moby *, s32, s32);
-extern f32 func_00453B10(f32, f32);
-extern f32 func_00453940(f32);
-extern s32 func_00453C68(s32, s32, f32);
+extern void moby_set_anim(Moby *, s32, s32, f32);
+extern void moby_set_state(Moby *, s32, s32);
+extern f32 angle_add(f32, f32);
+extern f32 math_sin(f32);
+extern s32 color_mix(s32, s32, f32);
 extern s32 func_0053F550(Player *);
 extern s32 func_0045CB50(void);
-extern void func_0045D950(s32, s32, s32);
+extern void message_request_once(s32, s32, s32);
 extern s32 func_0047B7F8(s32, s32, s32);
 extern void func_L01_00514888(Moby *, s32, Player *);
 
-extern s32 D_0021DDB4;
-extern s32 D_0021DDB8;
-extern s32 D_0021DE10;
+extern s32 game_state;
+extern s32 game_frame_count;
+extern s32 current_level;
 extern s32 D_0021E814;
-extern Player *D_003660F8[];
+extern Player *hero_pointers[];
 extern Slot D_003B6F78[];
 s32 D_002227A8[2] = {0x80606060, 0x80C0C0C0};
 f32 D_002227B0 = 180.0f;
@@ -122,7 +125,7 @@ static __inline__ s32 is_near(Moby *moby, Player *player) {
     u8 close = 0;
 
     if (distance_squared(moby->position, player->position) < 16.0f && player->f25CC != 0x31)
-        close = D_0021DDB8 - player->f2F50 >= 21;
+        close = game_frame_count - player->f2F50 >= 21;
     return close;
 }
 
@@ -135,7 +138,7 @@ static __inline__ f32 clamp(f32 v, f32 low, f32 high) {
 /* Starts an animation unless it is the one that plays. */
 static __inline__ void set_anim(Moby *moby, u8 anim, s32 blend) {
     if (moby->anim != anim)
-        func_00473868(moby, anim, blend, 0.0f);
+        moby_set_anim(moby, anim, blend, 0.0f);
 }
 
 /* Turns the angle by speed and gives the platform a colour that swings with it. */
@@ -143,10 +146,10 @@ static __inline__ void pulse(Moby *moby, Vars *vars, f32 speed) {
     f32 wave;
 
     speed *= 0.017453292f;
-    vars->angle = func_00453B10(vars->angle, speed * 0.016666668f);
-    wave = func_00453940(vars->angle);
+    vars->angle = angle_add(vars->angle, speed * 0.016666668f);
+    wave = math_sin(vars->angle);
     wave *= wave;
-    moby->color = func_00453C68(D_002227A8[0], D_002227A8[1], wave * wave);
+    moby->color = color_mix(D_002227A8[0], D_002227A8[1], wave * wave);
 }
 
 /* Updates a platform that starts something once all the players stand on it: its animation, colour, prompt and pulse. */
@@ -157,7 +160,7 @@ void func_L01_00514048(Moby *moby) {
     s32 i;
     Player *player;
 
-    if (func_L00_005A00F8() != 0 || D_0021DDB4 == 2 || D_0021E814 == 2)
+    if (func_L00_005A00F8() != 0 || game_state == 2 || D_0021E814 == 2)
         return;
     active = 0;
     func_L00_0061E888(moby, 14, -1);
@@ -168,7 +171,7 @@ void func_L01_00514048(Moby *moby) {
         vars->angle = 0.0f;
         moby->flags |= 0x800;
         set_anim(moby, 0, 0);
-        func_00473A88(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
         break;
     case 1: {
         Player *target;
@@ -180,10 +183,10 @@ void func_L01_00514048(Moby *moby) {
         } else if (moby->anim == 3 && (moby->f55 & 2)) {
             set_anim(moby, 0, 0);
         }
-        if ((D_0021DDB8 & 3) == (((s32)moby >> 8) & 3)) {
-            for (j = 0, target = D_003660F8[0]; j < 10; j++, target = D_003660F8[j]) {
+        if ((game_frame_count & 3) == (((s32)moby >> 8) & 3)) {
+            for (j = 0, target = hero_pointers[0]; j < 10; j++, target = hero_pointers[j]) {
                 if (target != 0 && (u8)within(moby, target))
-                    func_00473A88(moby, 2, -1);
+                    moby_set_state(moby, 2, -1);
             }
         }
         if (moby->f31 != 0)
@@ -197,7 +200,7 @@ void func_L01_00514048(Moby *moby) {
         s32 held = 0;
 
         all = 1;
-        for (i = 0, player = D_003660F8[0]; i < 10; i++, player = D_003660F8[i]) {
+        for (i = 0, player = hero_pointers[0]; i < 10; i++, player = hero_pointers[i]) {
             if (player == 0)
                 continue;
             if (player->f2E20 <= 0.0f || player->f25CC == 0x39 || player->f25CC == 0x68 || player->f25CC == 0x6A ||
@@ -212,9 +215,9 @@ void func_L01_00514048(Moby *moby) {
             }
         }
         if (func_0045CB50()) {
-            if (D_0021DE10 != 1)
-                func_0045D950(0x297C, 0x2F3, 2);
-            func_0045D950(0x2970, 0x2E7, 2);
+            if (current_level != 1)
+                message_request_once(0x297C, 0x2F3, 2);
+            message_request_once(0x2970, 0x2E7, 2);
         }
         if (held) {
             if (moby->anim == 3 && (moby->f55 & 2)) {
@@ -236,14 +239,14 @@ void func_L01_00514048(Moby *moby) {
             phase = 8 - phase;
         moby->f74 = 1 << phase;
         if (all && any) {
-            for (i = 0, player = D_003660F8[0]; i < 10; i++, player = D_003660F8[i]) {
+            for (i = 0, player = hero_pointers[0]; i < 10; i++, player = hero_pointers[i]) {
                 if (player == 0)
                     continue;
                 if ((u8)is_near(moby, player)) {
                     func_0047B7F8(player->methods->f4C(player), 1, 0x856);
                     if (D_003B6F78[player->methods->f4C(player)].f00 == 1 && (player->pad->buttons & 0x10)) {
                         func_L01_00514888(moby, i, player);
-                        func_00473A88(moby, 1, -1);
+                        moby_set_state(moby, 1, -1);
                     }
                     if (moby->f31 != 0) {
                         moby->color = D_002227A8[1];
@@ -256,7 +259,7 @@ void func_L01_00514048(Moby *moby) {
             }
         }
         if (!any && moby->anim == 2 && (moby->f55 & 2))
-            func_00473A88(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
         break;
     }
     }

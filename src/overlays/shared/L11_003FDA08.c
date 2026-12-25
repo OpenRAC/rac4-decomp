@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     vu0_q position;
@@ -24,12 +25,12 @@ typedef struct {
 
 extern vu0_q D_0023EE20;
 extern s32 D_00222528;
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, s32, s32);
-extern void func_0046BDD0(Moby *);
-extern void func_00473A88(Moby *, s32, s32);
-extern s32 func_004E1978(Moby *, s16);
-extern void func_004E1AE8(s32);
-extern s32 func_004E1F90(s32, s32, Moby *);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, s32, s32);
+extern void moby_delete(Moby *);
+extern void moby_set_state(Moby *, s32, s32);
+extern s32 sound_is_playing_on_moby(Moby *, s16);
+extern void sound_stop_handle(s32);
+extern s32 sound_play_moby(s32, s32, Moby *);
 extern void func_L01_00558F50(void *, vu0_q, void *);
 extern s32 func_L01_0055A550(void *, void *, f32);
 extern void func_L11_003FDED0(Moby *, vu0_q *);
@@ -40,15 +41,15 @@ void func_L11_003FDA08(Moby *moby) {
     Vars *vars = moby->vars;
     vu0_q last;
 
-    if (vars->sound != -1 && func_004E1978(moby, vars->sound) == 0) {
+    if (vars->sound != -1 && sound_is_playing_on_moby(moby, vars->sound) == 0) {
         vars->sound = -1;
     }
     if (moby->state < 6) {
         if (vars->sound == -1) {
-            vars->sound = func_004E1F90(0, 4, moby);
+            vars->sound = sound_play_moby(0, 4, moby);
         }
     } else if (vars->sound != -1) {
-        func_004E1AE8(vars->sound);
+        sound_stop_handle(vars->sound);
         vars->sound = -1;
     }
     last = vars->position;
@@ -57,7 +58,7 @@ void func_L11_003FDA08(Moby *moby) {
         vars->position = vu0_add_xyz(vars->position, vars->velocity);
         if (vec_z(vars->position) < 300.0f) {
             vars->fade = 1.0f;
-            func_00473A88(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         } else {
             vars->fade = 1.0f - (vec_z(vars->position) - 300.0f) / 100.0f;
         }
@@ -66,13 +67,13 @@ void func_L11_003FDA08(Moby *moby) {
         break;
     case 2:
         vars->position = vu0_add_xyz(vars->position, vars->velocity);
-        if (func_00441088(&last, &vars->position, 4, 0, 0) != 0) {
+        if (coll_test_line(&last, &vars->position, 4, 0, 0) != 0) {
             vars->position = D_0023EE20;
             func_L11_003FDED0(moby, &vars->position);
-            func_00473A88(moby, 6, -1);
+            moby_set_state(moby, 6, -1);
         } else if (vu0_lane_z_plain(vars->position) < 200.0f) {
             vars->fade = 0.0f;
-            func_00473A88(moby, 3, -1);
+            moby_set_state(moby, 3, -1);
         } else {
             vars->fade = 1.0f - (300.0f - vu0_lane_z_plain(vars->position)) / 100.0f;
         }
@@ -81,27 +82,27 @@ void func_L11_003FDA08(Moby *moby) {
         break;
     case 3:
         vars->position = vu0_add_xyz(vars->position, vars->velocity);
-        if (func_00441088(&last, &vars->position, 4, 0, 0) != 0) {
+        if (coll_test_line(&last, &vars->position, 4, 0, 0) != 0) {
             vars->position = D_0023EE20;
             func_L11_003FDED0(moby, &vars->position);
-            func_00473A88(moby, 6, -1);
+            moby_set_state(moby, 6, -1);
         } else if (vu0_lane_z_plain(vars->position) < 20.0f) {
             vars->fade = 1.0f - (vu0_lane_z_plain(vars->position) - -80.0f) / 100.0f;
-            func_00473A88(moby, 4, -1);
+            moby_set_state(moby, 4, -1);
         }
         func_L01_00558F50(&D_00222528, vars->position, vars->trail);
         func_L11_003FEBC8(moby);
         break;
     case 4:
         vars->position = vu0_add_xyz(vars->position, vars->velocity);
-        if (func_00441088(&last, &vars->position, 4, 0, 0) != 0) {
+        if (coll_test_line(&last, &vars->position, 4, 0, 0) != 0) {
             vars->position = D_0023EE20;
             func_L11_003FDED0(moby, &vars->position);
-            func_00473A88(moby, 6, -1);
+            moby_set_state(moby, 6, -1);
         } else if (vec_z(vars->position) < -80.0f) {
             vars->landing = vars->position;
             vars->fade = 1.0f;
-            func_00473A88(moby, 5, -1);
+            moby_set_state(moby, 5, -1);
         } else {
             vars->fade = 1.0f - (vec_z(vars->position) - -80.0f) / 100.0f;
         }
@@ -112,7 +113,7 @@ void func_L11_003FDA08(Moby *moby) {
         vars->position = vu0_add_xyz(vars->position, vars->velocity);
         if (vec_z(vars->position) < -180.0f) {
             vars->fade = 0.0f;
-            func_00473A88(moby, 6, -1);
+            moby_set_state(moby, 6, -1);
         } else {
             vars->fade = 1.0f - (-80.0f - vec_z(vars->position)) / 100.0f;
         }
@@ -124,7 +125,7 @@ void func_L11_003FDA08(Moby *moby) {
         if (func_L01_0055A550(&D_00222528, vars->trail, 0.1f) != 0) {
             func_L11_003FEBC8(moby);
         } else {
-            func_0046BDD0(moby);
+            moby_delete(moby);
         }
         break;
     }

@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct Moby Moby;
 typedef struct Player Player;
@@ -70,7 +71,7 @@ extern vu0_q D_00239860;
 extern Player *D_0021EE38;
 s32 D_00221F90 = 0;
 
-extern void func_00475520(Moby *, f32, f32);
+extern void shadow_blob_add(Moby *, f32, f32);
 extern f32 func_00454328(f32, f32);
 extern void func_004EB0F8(vu0_q *, vu0_q *, s32);
 extern void func_004EB800(s32, vu0_q *, s32, s32);
@@ -78,12 +79,12 @@ extern void func_004EB098(vu0_q *, vu0_q *, f32);
 extern s32 func_004EEE78(s32);
 extern void func_004EEDC8__pal(vu0_q *, vu0_q *, s32);
 extern void func_00421958(Moby *, f32, f32);
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, void *, s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern s32 func_00478000(Moby *);
 extern void func_00474368(Moby *, s32, s32);
 extern vu0_q func_004FF150__pal(vu0_q, vu0_q);
 extern s32 func_004426C8(vu0_q *, s32, Moby *, f32);
-extern s32 func_00453D20(s16 *);
+extern s32 timer_tick_short(s16 *);
 extern void func_00422BB8(Moby *);
 extern void func_00421F88(Moby *, Vars *, void (*)(Moby *), s32, vu0_q, s32, s32, s32, s32);
 extern void func_004222C8(Moby *, Vars *, s16, s32, s32);
@@ -159,7 +160,7 @@ void func_004224D0(Moby *moby) {
     vu0_q from;
     vu0_q tenth;
 
-    func_00475520(moby, 0.75f, 0.0f);
+    shadow_blob_add(moby, 0.75f, 0.0f);
     switch (moby->state) {
     case 0:
         moby->fF0 = func_00454328(moby->fF0, 0.08377581f);
@@ -178,7 +179,7 @@ void func_004224D0(Moby *moby) {
         back_by(&from, &vars->last, &vars->speed, tenth);
         on_by(&to, &moby->pos, &vars->speed, tenth);
         D_0021EE38->moby->f98 = 0;
-        if (func_004416B0(&from, &to, 0, moby, 0) != 0) {
+        if (coll_test_line(&from, &to, 0, moby, 0) != 0) {
             if ((u8)is_passable(D_00239840.moby)) {
                 func_00474368(moby, 0, -1);
             } else if ((u8)is_plain(D_00239840.moby)) {
@@ -205,8 +206,8 @@ void func_004224D0(Moby *moby) {
         func_004EB0F8(&moby->pos, &end, 0);
         end = vu0_resize_at(&end, -1.0f);
         end = vu0_add_xyz(moby->pos, end);
-        func_00453D20(&vars->age);
-        if (vars->age < 10 && func_004416B0(&moby->pos, &end, 0, moby, 0) != 0) {
+        timer_tick_short(&vars->age);
+        if (vars->age < 10 && coll_test_line(&moby->pos, &end, 0, moby, 0) != 0) {
             func_00474368(moby, 4, -1);
         }
         break;
@@ -217,7 +218,7 @@ void func_004224D0(Moby *moby) {
         func_004222C8(moby, vars, 180, 4, 1);
         break;
     case 1:
-        if (func_00453D20(&vars->fuse) == 0) {
+        if (timer_tick_short(&vars->fuse) == 0) {
             moby->pos = vu0_add_xyz(moby->pos, vars->speed);
             func_004EB800(vars->track, &vars->speed, 0, 0);
             func_004EB098(&moby->pos, &vars->speed, 0.0048f);
@@ -230,7 +231,7 @@ void func_004224D0(Moby *moby) {
         func_004EB0F8(&moby->pos, &ground, 0);
         ground = vu0_resize_at(&ground, -20.0f);
         ground = vu0_add_xyz(ground, moby->pos);
-        if (func_004416B0(&moby->pos, &ground, 2, moby, 0) != 0) {
+        if (coll_test_line(&moby->pos, &ground, 2, moby, 0) != 0) {
             ground = D_00239860;
         }
         func_00424228(vars->f70, D_0021EE38, &moby->pos, &ground);

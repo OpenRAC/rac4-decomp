@@ -1,8 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/resident_data.h"
 
-extern s32 D_0021DE98[2];
+extern s32 current_level[2];
 extern u8 *D_00298A58[];
 extern void func_00472FB8(vu0_q *, f32, f32);
 extern f32 func_00472EB8(f32, f32);
@@ -28,7 +29,7 @@ void func_L01_004546E0(vu0_q position, s32 count)
         velocity = vu0_set_zf(velocity, rise);
         size = func_00472EB8(0.16f, 0.5f);
         func_00472E40(3);
-        switch (D_0021DE98[0]) {
+        switch (current_level[0]) {
         case 6:
         case 0x1A:
         case 0x2E:

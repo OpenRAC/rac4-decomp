@@ -1,13 +1,14 @@
 /* cflags: @divpad -mvu0-use-vf0-vf7 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad00[0xE0];
-    vu0_q fE0;
-    struct Moby *fF0;
+    vu0_q goal;
+    struct Moby *anchor;
     u8 padF4[0xF8 - 0xF4];
-    s32 fF8;
+    s32 group;
     u8 padFC[0x104 - 0xFC];
     f32 f104;
 } Vars;
@@ -15,18 +16,18 @@ typedef struct {
 typedef struct Moby {
     u8 pad00[0x10];
     vu0_q position;
-    u8 f20;
+    u8 state;
     u8 pad21[0xAC - 0x21];
     Vars *vars;
     u8 padB0[0xF8 - 0xB0];
     f32 fF8;
 } Moby;
 
-extern f32 func_00453B10(f32, f32);
-extern void func_0044D2B8(void *, s32, s32, s32);
-extern void func_0044D538(void *, s32);
-extern void func_00453718(void *, const void *, u32);
-extern void func_0044DAB0(void *, s32);
+extern f32 angle_add(f32, f32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void gs_set_texture(void *, s32);
+extern void copy_aligned(void *, const void *, u32);
+extern void draw_buffers_submit_quad(void *, s32);
 extern vu0_q *D_00222490;
 extern struct {
     u32 *colors;
@@ -76,36 +77,36 @@ static __inline__ void draw_ribbon(const vu0_q *to, const vu0_q *from, f32 width
     D_00222490[1] = vu0_add_xyz(*from, far_side);
     D_00222490[2] = vu0_add_xyz(*to, near_side);
     D_00222490[3] = vu0_add_xyz(*to, far_side);
-    func_0044DAB0(&D_00222490, 1);
+    draw_buffers_submit_quad(&D_00222490, 1);
 }
 
 /* Draws the ring round an object as a ribbon of 32 pieces, and a spoke of light from every active member of its group. from,
  * to and tip are read before they are set, as on the disc: only their w is left. */
 void func_L15_004E6978(Moby *moby) {
-    Vars *vars = moby->vars;
+    Vars *pvars = moby->vars;
     vu0_q to, from, tip, center, position;
     struct {
         vu0_q q;
     } root;
     s32 i;
-    s16 *list;
+    s16 *member_id;
     Moby *member;
     f32 radius = 8.5f;
     f32 z;
-    Vars *spoke;
+    Vars *member_pvars;
 
     position = moby->position;
     z = vec_z(position);
-    center = vars->fF0->position;
-    center = vu0_add_xyz(center, vu0_sub_xyz(position, vars->fE0));
+    center = pvars->anchor->position;
+    center = vu0_add_xyz(center, vu0_sub_xyz(position, pvars->goal));
     center = vu0_set_z(center, vu0_float_x(z));
-    func_0044D2B8(&D_00222490, 1, 1, 1);
-    func_0044D538(&D_00222490, 0x15);
+    gs_set_blend_mode(&D_00222490, 1, 1, 1);
+    gs_set_texture(&D_00222490, 0x15);
     D_00222494.colors[0] = 0xFFFF3030;
     D_00222494.colors[1] = 0xFFFF3030;
     D_00222494.colors[2] = 0xFFFF3030;
     D_00222494.colors[3] = 0xFFFF3030;
-    func_00453718(D_00222494.texcoords, entry(D_003AAEA0, 3), 0x20);
+    copy_aligned(D_00222494.texcoords, entry(D_003AAEA0, 3), 0x20);
     flat_direction(&from, 3.1415927f, radius);
     from = vu0_add_xyz(from, center);
     for (i = 0; i < 32; i++) {
@@ -118,21 +119,21 @@ void func_L15_004E6978(Moby *moby) {
         draw_ribbon(&to, &from, 0.0666f, 0.0f);
         from = to;
     }
-    list = D_00288B20[vars->fF8];
+    member_id = D_00288B20[pvars->group];
     for (;;) {
-        if ((vars->fF8 & 0xFF) == 0xFF) break;
-        if (D_002226E0 < vars->fF8) break;
-        if (list == 0) break;
-        if (list[-1] < 0 && list != D_00288B20[vars->fF8]) break;
-        member = (Moby *)(D_00222694 + ((*(u16 *)list & 0x7FFF) << 8));
+        if ((pvars->group & 0xFF) == 0xFF) break;
+        if (D_002226E0 < pvars->group) break;
+        if (member_id == 0) break;
+        if (member_id[-1] < 0 && member_id != D_00288B20[pvars->group]) break;
+        member = (Moby *)(D_00222694 + ((*(u16 *)member_id & 0x7FFF) << 8));
         if (member == 0) break;
-        if (member->f20 == 4) {
-            spoke = member->vars;
+        if (member->state == 4) {
+            member_pvars = member->vars;
             root.q = member->position;
-            flat_direction(&tip, func_00453B10(member->fF8, spoke->f104), 12.0f);
+            flat_direction(&tip, angle_add(member->fF8, member_pvars->f104), 12.0f);
             tip = vu0_add_xyz(tip, member->position);
             draw_ribbon(&tip, &root.q, 0.0666f, 0.0f);
         }
-        list++;
+        member_id++;
     }
 }

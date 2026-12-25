@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
 
 typedef struct Moby Moby;
 
@@ -137,10 +139,10 @@ typedef struct {
 extern s32 D_0021E824;
 extern u32 D_00220620;
 extern u32 D_00220628;
-extern Contact D_00242340;
+extern Contact trace_result;
 extern vu0_q D_00242360[];
-extern vu0_q D_00242380;
-extern Player *D_003660F8[];
+extern vu0_q coll_normal;
+extern Player *hero_pointers[];
 
 extern void func_0041FB10(vu0_q, vu0_q, vu0_q, Player *, s32, f32, s32);
 extern void func_00421800(Moby *, f32, f32);
@@ -148,22 +150,22 @@ extern void func_00421CC8(Moby *, Vars *, s16, s32, s32, s32, s32);
 extern void func_00422130(Moby *, Vars *, s16, s32, s32);
 extern void func_00429D18(Moby *, Player *, Vars *, s32, s32);
 extern void func_0042BAB8(Moby *, s32, vu0_q, s32, s32, s32, s32, f32, f32);
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, void *, s32);
-extern s32 func_004534D0(s32 *);
-extern f32 func_00453B10(f32, f32);
-extern Hook *func_0046D428(s32, s32, s32);
-extern void func_00473A88(Moby *, s32, s32);
-extern void func_00474580(Moby *, Moby *, f32, s32, vu0_q, vu0_q);
-extern void func_00474C48(Moby *, f32, f32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
+extern s32 timer_tick(s32 *);
+extern f32 angle_add(f32, f32);
+extern Hook *class_vtable_get(s32, s32, s32);
+extern void moby_set_state(Moby *, s32, s32);
+extern void moby_damage_queue_hit(Moby *, Moby *, f32, s32, vu0_q, vu0_q);
+extern void shadow_blob_add(Moby *, f32, f32);
 extern Motion *func_004765F0(Moby *);
 extern Health *func_00476690(Moby *);
-extern s32 func_004E1F90(s32, s32, Moby *);
+extern s32 sound_play_moby(s32, s32, Moby *);
 extern void func_004EA1C8(vu0_q *, vu0_q *, s32);
 extern void func_004EA490(Guber *, vu0_q *, vu0_q *);
 extern void func_004EE000(s32);
 extern void func_004EE150(void);
 extern Guber *func_005112C8(Moby *);
-extern s32 func_00547D58(s32, s32);
+extern s32 weapon_get_level(s32, s32);
 extern s32 func_0054A7E0(s32, s32);
 extern Entry *func_L00_00701468(s32);
 extern Moby *func_L01_003E7248(vu0_q *, vu0_q *, s32, Player *, vu0_q *, s32, s32, s32, s32);
@@ -176,7 +178,7 @@ extern s32 func_L01_006369E8(Sweep *, s32);
 /* The object that stands for a player, -1 without one. */
 static __inline__ s32 owner_of(s32 index) {
     if (index >= 0) {
-        Player *player = D_003660F8[index];
+        Player *player = hero_pointers[index];
 
         index = player ? player->owner : -1;
     } else {
@@ -188,7 +190,7 @@ static __inline__ s32 owner_of(s32 index) {
 /* Tests a line for a player's shot. */
 static __inline__ s32 trace(vu0_q *from, vu0_q *to, s32 flags, Moby *skip, s32 index) {
     func_004EE000(owner_of(index));
-    return func_00441088(from, to, flags, skip, 0);
+    return coll_test_line(from, to, flags, skip, 0);
 }
 
 /* The player that an object belongs to, 0 for none. */
@@ -242,7 +244,7 @@ static __inline__ s32 is_outside(vu0_q p) {
 /* The upgrade that throws small charges about. */
 static __inline__ void scatter(Moby *moby, Vars *vars) {
     Entry entry = *func_L00_00701468(4);
-    s32 level = func_00547D58(vars->f90->inventory, 7);
+    s32 level = weapon_get_level(vars->f90->inventory, 7);
     f32 speed;
 
     if (level < 10) {
@@ -288,7 +290,7 @@ static __inline__ void fly(Moby *moby, Vars *vars) {
             vars->f94->f98 = 0;
             hidden = 1;
         }
-        hook = func_0046D428(0x260A, 0, 4);
+        hook = class_vtable_get(0x260A, 0, 4);
         if (hook != NULL) {
             hook->f0(0);
         }
@@ -370,20 +372,20 @@ static __inline__ void fly(Moby *moby, Vars *vars) {
                     }
                     vars->f20 = vars->f40;
                     vars->f70 = vu0_scale_xyz(unit_of(way), vu0_const_x(0xBF800000));
-                    func_00473A88(moby, 2, -1);
+                    moby_set_state(moby, 2, -1);
                     return;
                 }
-                func_00473A88(moby, 4, -1);
+                moby_set_state(moby, 4, -1);
             } else {
-                func_00473A88(moby, 4, -1);
+                moby_set_state(moby, 4, -1);
             }
-            hook = func_0046D428(0x260A, 0, 4);
+            hook = class_vtable_get(0x260A, 0, 4);
             if (hook != NULL) {
                 hook->f0(0);
             }
             if (trace(&from, &way, 6, sweep.moby, vars->f90->index)) {
-                if (is_shield(D_00242340.f18) && in_state(D_00242340.f18, 3)) {
-                    func_00473A88(D_00242340.f18, 4, -1);
+                if (is_shield(trace_result.f18) && in_state(trace_result.f18, 3)) {
+                    moby_set_state(trace_result.f18, 4, -1);
                 }
             }
             func_004EE150();
@@ -396,14 +398,14 @@ static __inline__ void fly(Moby *moby, Vars *vars) {
         func_004EA1C8(&moby->f10, &down, 0);
         down = vu0_resize_copy(down, -1.0f);
         down = vu0_add_xyz(moby->f10, down);
-        func_004534D0(&vars->f9C);
-        if (vars->f9C < 160 && func_00441088(&moby->f10, &down, 0, moby, 0)) {
-            vars->f70 = unit_of(D_00242380);
-            func_00473A88(moby, 4, -1);
+        timer_tick(&vars->f9C);
+        if (vars->f9C < 160 && coll_test_line(&moby->f10, &down, 0, moby, 0)) {
+            vars->f70 = unit_of(coll_normal);
+            moby_set_state(moby, 4, -1);
         }
     }
-    x = func_00453B10(moby->fF0, vars->f50);
-    y = func_00453B10(moby->fF4, vars->f54);
+    x = angle_add(moby->fF0, vars->f50);
+    y = angle_add(moby->fF4, vars->f54);
     moby->fF0 = x;
     moby->fF4 = y;
 }
@@ -413,15 +415,15 @@ static __inline__ void stick(Moby *moby, Vars *vars) {
     f32 x, y;
 
     if (IS_GONE(vars->f30) || func_004765F0(vars->f30) == NULL || (func_004765F0(vars->f30)->f4 & 0x100)) {
-        func_00473A88(moby, 4, -1);
+        moby_set_state(moby, 4, -1);
     } else {
         Entry entry = *func_L00_00701468(2);
 
         func_00421CC8(moby, vars, entry.f26, 1, 3, 4, 1);
     }
     vars->fAC++;
-    x = func_00453B10(moby->fF0, vars->f50 * 0.5f);
-    y = func_00453B10(moby->fF4, vars->f54 * 0.5f);
+    x = angle_add(moby->fF0, vars->f50 * 0.5f);
+    y = angle_add(moby->fF4, vars->f54 * 0.5f);
     moby->fF0 = x;
     moby->fF4 = y;
 }
@@ -430,13 +432,13 @@ static __inline__ void stick(Moby *moby, Vars *vars) {
 static __inline__ void hold(Moby *moby, Vars *vars) {
     if (IS_GONE(vars->f30) || func_004765F0(vars->f30) == NULL || (func_004765F0(vars->f30)->f4 & 0x100)
         || (vars->f30->f34 & 1)) {
-        func_00473A88(moby, 4, -1);
+        moby_set_state(moby, 4, -1);
     } else {
         Entry entry = *func_L00_00701468(2);
 
         func_00422130(moby, vars, entry.f26, 4, 1);
         if (++vars->fAC % 30 == 0) {
-            func_00474580(vars->f30, moby, entry.f28 * 30.0f / entry.f26, 0x20800, moby->f10, 0);
+            moby_damage_queue_hit(vars->f30, moby, entry.f28 * 30.0f / entry.f26, 0x20800, moby->f10, 0);
         }
     }
 }
@@ -446,7 +448,7 @@ static __inline__ void burst(Moby *moby, Vars *vars) {
     s32 near = 1;
     s32 visible;
 
-    func_004E1F90(0, 0, moby);
+    sound_play_moby(0, 0, moby);
     if (func_0054A7E0(vars->f90->inventory, 7) == 4) {
         scatter(moby, vars);
     }
@@ -457,7 +459,7 @@ static __inline__ void burst(Moby *moby, Vars *vars) {
         func_00429D18(moby, vars->f90, vars, 7, !near);
     }
     if (func_0054A7E0(vars->f90->inventory, 7) == 1) {
-        s32 level = func_00547D58(vars->f90->inventory, 7);
+        s32 level = weapon_get_level(vars->f90->inventory, 7);
         f32 size;
 
         if (level < 10) {
@@ -500,7 +502,7 @@ void func_L01_0040F3E0(Moby *moby) {
 
     switch (moby->f20) {
     case 0:
-        func_00473A88(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
     case 1:
         fly(moby, vars);
         break;
@@ -516,7 +518,7 @@ void func_L01_0040F3E0(Moby *moby) {
         return;
     }
 
-    func_00474C48(moby, 0.75f, 0.0f);
+    shadow_blob_add(moby, 0.75f, 0.0f);
     if (moby->f6A <= 0xFFFE) {
         moby->f6A++;
     }

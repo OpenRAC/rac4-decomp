@@ -1,12 +1,13 @@
 #include "common.h"
-s32 func_L08_004CCC40(void *arg0) {
-    s32 var_a0;
-    u8 temp_v1;
+/* Returns 1 when the object is in state 2 or 4, else 0. */
+s32 func_L08_004CCC40(void *moby) {
+    s32 result;
+    u8 state;
 
-    temp_v1 = (*(u8 *)((u8 *)(arg0) + 0x20));
-    var_a0 = 0;
-    if ((temp_v1 == 2) || (temp_v1 == 4)) {
-        var_a0 = 1;
+    state = (*(u8 *)((u8 *)(moby) + 0x20));
+    result = 0;
+    if ((state == 2) || (state == 4)) {
+        result = 1;
     }
-    return var_a0;
+    return result;
 }

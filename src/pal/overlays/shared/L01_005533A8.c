@@ -1,6 +1,7 @@
 /* cflags: @divpad -G16 -mvu0-use-vf0-vf7 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     vu0_q sphere;
@@ -15,8 +16,8 @@ extern void func_0044EEA8(void *, Moby *, vu0_q, s32, u32, s32, s32, f32);
 extern s32 func_00453D80(u8 *);
 extern s32 func_00472E70(s32, s32);
 extern f32 func_00472EB8(f32, f32);
-extern s32 func_0047EDF8(Moby *, vu0_q *, s32, s32);
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, Moby *, s32);
+extern s32 moby_get_random_surface_points(Moby *, vu0_q *, s32, s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
 extern void func_0044E7A8(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, Moby *, s32, u32);
 extern void func_L01_00555250(void *, vu0_q, vu0_q, f32, u32, u32, s32, s32);
 
@@ -83,7 +84,7 @@ void func_L01_005533A8(void *unused, Moby *owner, u8 *timer, void *source, s32 l
         for (n = 2; n != -1; n--) { /* the constructor of the points */
         }
         up = kept(v);
-        func_0047EDF8(owner, points, 3, -1);
+        moby_get_random_surface_points(owner, points, 3, -1);
         for (i = 0; i < 3; i++) {
             vu0_q from, to, normal, way;
 
@@ -96,7 +97,7 @@ void func_L01_005533A8(void *unused, Moby *owner, u8 *timer, void *source, s32 l
             to = vu0_scale(up, vu0_float_x(-vec_w(sphere) * 3.0f));
             from = vu0_add_xyz(from, vu0_add_xyz(owner->position, vu0_scale_xyz(up, vu0_const_x(0x3DCCCCCD))));
             to = vu0_add_xyz(to, owner->position);
-            func_004416B0(&from, &to, 0x82, owner, 0);
+            coll_test_line(&from, &to, 0x82, owner, 0);
             from = D_00239860[0];
             normal = unit_of(D_00239860[2]);
             func_0044E7A8(&D_221280, &points[i], &from, *timer - 2, 2, 1, source, owner, 0, color);

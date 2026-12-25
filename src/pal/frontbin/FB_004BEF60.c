@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/resident_data.h"
 
 typedef struct E12 {
     u8 pad0[8];
@@ -51,7 +52,7 @@ typedef struct Inf {
 
 extern Obj D_0030B0D8[];
 extern Ent D_0030B330[];
-extern Row D_001F8878[];
+extern Row level_progress[];
 extern s32 D_002218E0;
 s32 D_0021F994 = 0;
 u8 D_0021F998 = 0;
@@ -61,7 +62,7 @@ u8 D_0021F99B = 0;
 
 static inline Row *row(s32 lv)
 {
-    return &D_001F8878[(lv - 1) % 20];
+    return &level_progress[(lv - 1) % 20];
 }
 
 static inline void setfl(Obj *p)
@@ -91,21 +92,21 @@ extern s32 func_FB_00506DA0(u32, s32, s32, f32);
 extern void func_FB_004A1838(List *, s32);
 extern s32 func_FB_004BFA00(void);
 
-// Rebuilds the per-entry flags of D_0030B330 (one 12-byte entry per arena slot, n = func_FB_004BF480()),
+// Rebuilds the per-entry flags of D_0030B330 (one 12-byte entry per arena slot, entry_count = func_FB_004BF480()),
 // fills the list at D_0030B0D8[func_FB_005064B8()].list, then refreshes widget 0x13 of D_002218E0
 // and restores the list selection from D_0021F994 / the pending flags D_0021F998..D_0021F99B.
 void func_FB_004BEF60(void)
 {
-    Obj *o;
-    s32 n;
+    Obj *screen;
+    s32 entry_count;
     s32 i;
-    s32 f;
+    s32 flag;
 
     i = 0;
-    o = &D_0030B0D8[func_FB_005064B8()];
-    func_FB_004A1768(&o->list);
-    n = func_FB_004BF480();
-    for (; i < n; i++) {
+    screen = &D_0030B0D8[func_FB_005064B8()];
+    func_FB_004A1768(&screen->list);
+    entry_count = func_FB_004BF480();
+    for (; i < entry_count; i++) {
         s32 off = i * 12;
         s32 done = D_0030B330[i].done;
         s32 id;
@@ -125,11 +126,11 @@ void func_FB_004BEF60(void)
             a = row(id)->x300;
             a >>= 3;
             a &= 1;
-            f = row(id)->x300;
-            f >>= 2;
-            f &= 1;
-            f ^= 1;
-            e->b2 = f;
+            flag = row(id)->x300;
+            flag >>= 2;
+            flag &= 1;
+            flag ^= 1;
+            e->b2 = flag;
             e->b1 = a;
             e->b0 = b;
             one = 1;
@@ -137,7 +138,7 @@ void func_FB_004BEF60(void)
                 s32 j;
                 for (j = 0; j < 8; j++) {
                     Inf *p = func_FB_0054B800(func_FB_0054B970(id, j));
-                    s32 g = ((E12 *)((id - 1) % 20 * 0x304 + j * 12 + (u8 *)D_001F8878))->x8;
+                    s32 g = ((E12 *)((id - 1) % 20 * 0x304 + j * 12 + (u8 *)level_progress))->x8;
                     if (((g >> 1) & 1) && p->x14 == 0 && !((g >> 2) & 1)) {
                         D_0030B330[i].b2 = 1;
                         break;
@@ -159,7 +160,7 @@ void func_FB_004BEF60(void)
         }
         if (((id != 0xE || (row(14)->x300 & 1)) && (id != 0x22 || (row(34)->x300 & 1)))
             || func_FB_0045CBF0() != 0) {
-            List *l = &o->list;
+            List *l = &screen->list;
             Ent *e = &D_0030B330[i];
             Item *it;
             s32 k;
@@ -199,18 +200,18 @@ void func_FB_004BEF60(void)
         if (D_0021F999 != 0) {
             D_0021F998 = 0;
             D_0021F999 = 0;
-            func_FB_004A1838(&o->list, D_0021F994);
+            func_FB_004A1838(&screen->list, D_0021F994);
         } else if (D_0021F99A != 0) {
-            func_FB_004A1838(&o->list, func_FB_004BFA00());
+            func_FB_004A1838(&screen->list, func_FB_004BFA00());
             D_0021F99A = 0;
         }
     } else {
         s32 v = func_FB_004BFA00();
-        func_FB_004A1838(&o->list, v);
+        func_FB_004A1838(&screen->list, v);
     }
     if (D_0021F99B != 0) {
         D_0021F99B = 0;
-        func_FB_004A1838(&o->list, D_0021F994);
+        func_FB_004A1838(&screen->list, D_0021F994);
     }
-    setfl(o);
+    setfl(screen);
 }

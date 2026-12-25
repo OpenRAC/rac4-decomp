@@ -1,7 +1,8 @@
 #include "common.h"
+#include "names/pal/levels.h"
 
 extern s32 func_L01_005A72B8(void *, void *);
-extern void *func_L05_004F4E68(s32);
+extern void *hero_find_by_moby(s32);
 extern void func_L05_004F44F0(void *);
 extern void func_00474368(void *, s32, s32);
 
@@ -16,7 +17,7 @@ s32 func_L05_004F4D60(u8 *moby) {
     if (func_L01_005A72B8(moby, vars + 0x310) == 0) {
         goto cleared;
     }
-    address = (u32)func_L05_004F4E68(*(s32 *)(vars + 0x320));
+    address = (u32)hero_find_by_moby(*(s32 *)(vars + 0x320));
     if (address == 0) {
         /* PAL still reads these offsets when the lookup returns zero. */
         ok = 0;

@@ -34,7 +34,8 @@ Counted once, as rac1-decomp, rac2-decomp and rac3-uya-decomp-pal count them:
   - a linker remnant (the last words of a function the linker stripped; tools/inventory.py says how one is
     recognised) has no source to match and is finished as it is, as in rac1-decomp and rac3-decomp.
 
-Units: one per source file of src/ that matches core code (the main image and frontbin); the
+Units: one per source file of src/ that matches core code (the main image and frontbin), named by
+the file's first path (tools/move_src.py), so that a move keeps its history; the
 core functions no C matches yet in units of 64 KB of their section ("main/core.text/0011xxxx");
 the loader's in the same way ("loader/kernel/putc", "loader/.text/0080xxxx"; category loader);
 one "Shared level code" unit (category common) and one unit per level program with its own
@@ -52,6 +53,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import levels  # noqa: E402
+import move_src  # noqa: E402
 
 
 
@@ -221,8 +223,7 @@ def program_units(functions, files, top, prefix=""):
             by_file[src].append(f)
         else:
             rest[(f["program"], f["section"], f["addr"] // BLOCK * BLOCK)].append(f)
-    for src, fns in sorted(by_file.items()):
-        name = os.path.splitext(src[len("src/"):])[0]
+    for name, src, fns in sorted((move_src.unit_name(src), src, fns) for src, fns in by_file.items()):
         name = name if name.startswith(prefix) else prefix + name
         units.append(make_unit(name, fns, src, top + sorted({f["cat"] for f in fns})))
     for (prog, sec, blk), fns in sorted(rest.items()):
@@ -303,6 +304,8 @@ def main():
         os.makedirs(os.path.dirname(report_path()), exist_ok=True)
         open(report_path(), "w", encoding="utf-8", newline="\n").write(body)
         print("wrote %s" % os.path.relpath(report_path(), ROOT))
+        import gen_bytematch_names
+        gen_bytematch_names.main([])
     if a.check:
         import match_map
         problems = []
@@ -311,6 +314,9 @@ def main():
         if not os.path.exists(report_path()) or open(report_path(), encoding="utf-8").read() != body:
             problems.append("%s is out of date (python3 tools/progress.py --version %s --write)" % (
                 os.path.relpath(report_path(), ROOT), levels.V))
+        import gen_bytematch_names
+        if gen_bytematch_names.OUT.read_text() != gen_bytematch_names.header():
+            problems.append("include/bytematch_names.h is out of date (python3 tools/gen_bytematch_names.py)")
         for p in problems:
             print("error:", p)
         sys.exit(1 if problems else 0)

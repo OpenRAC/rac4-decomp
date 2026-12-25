@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/game.h"
+#include "names/level_41.h"
+#include "names/resident_data.h"
 
 typedef struct Vars {
     u8 pad0[0x1A8];
@@ -61,18 +64,18 @@ typedef struct Handler {
     void (*f10)(void);
 } Handler;
 
-extern Game D_00172160;
-extern Rules *D_0021DFF0;
-extern Moby *D_00222794;
+extern Game online_session_state;
+extern Rules *match_rules;
+extern Moby *moby_array_start;
 extern Moby *D_002227AC;
 extern Score D_0036D600;
-extern Handler *func_0046D428(s32, s32, s32);
+extern Handler *class_vtable_get(s32, s32, s32);
 extern void func_L41_005CE1D8(void);
 extern void func_L41_0061E808(s32, Vars *, u8 *, u8 *);
 
 /* Starts the round's clock with the length from the rules, in minutes of the given length; -1 stands for no limit. */
 static __inline__ void start_clock(Moby *moby, s32 minute) {
-    s32 length = D_0021DFF0->f18 * minute;
+    s32 length = match_rules->f18 * minute;
 
     if (length <= 0) {
         length = -1;
@@ -83,13 +86,13 @@ static __inline__ void start_clock(Moby *moby, s32 minute) {
 /* Sets the round up once: hides the objects of class 0x2566 and starts the clock with the length from the rules; after that
  * keeps each side's seconds of holding between 0 and 60 and asks the end-of-round handler. */
 void func_L41_003BD5A8(Moby *moby) {
-    if (D_00172160.f63C != 0) {
+    if (online_session_state.f63C != 0) {
         D_0036D600.f0 = -1;
     }
     if (moby->f20 == 0) {
         Moby *other;
 
-        for (other = D_00222794; other < D_002227AC; other++) {
+        for (other = moby_array_start; other < D_002227AC; other++) {
             if (other->fBC == 0x2566) {
                 other->f64 = 0;
                 other->f65 = 0;
@@ -97,7 +100,7 @@ void func_L41_003BD5A8(Moby *moby) {
         }
         /* FAKEMATCH: both ways do the same. The disc loads f258 (lw v1, 0x258(v0) at 0x3BD634) and never uses it: jump2 merges two
          * equal tails and drops the branch, and no pass behind it drops the load. */
-        if (D_00172160.f258 > 0) {
+        if (online_session_state.f258 > 0) {
             start_clock(moby, 60000);
             moby->f20 = 1;
             moby->f30 = 0xFF;
@@ -112,9 +115,9 @@ void func_L41_003BD5A8(Moby *moby) {
         s32 i;
 
         for (i = 0; i < D_0036D600.fC; i++) {
-            if ((D_0036D600.f5B4[i] < 60.0f || (s8)D_0021DFF0->f28 != 0) && D_0036D600.f5A8[i] == 0) {
+            if ((D_0036D600.f5B4[i] < 60.0f || (s8)match_rules->f28 != 0) && D_0036D600.f5A8[i] == 0) {
                 if (D_0036D600.f594[i] == 0) {
-                    if (D_0021DFF0->f28 == 0) {
+                    if (match_rules->f28 == 0) {
                         if (D_0036D600.f5F0[i] != 0) {
                             D_0036D600.f5B4[i] += D_0036D600.f5DC[i] * 0.016666668f;
                         } else {
@@ -128,7 +131,7 @@ void func_L41_003BD5A8(Moby *moby) {
                         }
                     }
                 } else if (D_0036D600.f59E[i] == 0) {
-                    if (D_0021DFF0->f28 == 0) {
+                    if (match_rules->f28 == 0) {
                         if (D_0036D600.f5F0[i] >= 2) {
                             D_0036D600.f5B4[i] += D_0036D600.f5DC[i] * 0.016666668f;
                         } else {
@@ -142,7 +145,7 @@ void func_L41_003BD5A8(Moby *moby) {
                         }
                     }
                 } else {
-                    if (D_0021DFF0->f28 == 0) {
+                    if (match_rules->f28 == 0) {
                         if (D_0036D600.f5F0[i] < 5) {
                             D_0036D600.f5B4[i] = 0.0f;
                         } else {
@@ -161,8 +164,8 @@ void func_L41_003BD5A8(Moby *moby) {
                 D_0036D600.f5B4[i] = 60.0f;
             }
         }
-        if (D_00172160.f250 != 0 && D_0021DFF0->f23 != 0) {
-            Handler *handler = func_0046D428(0x2075, 0, 0x24);
+        if (online_session_state.f250 != 0 && match_rules->f23 != 0) {
+            Handler *handler = class_vtable_get(0x2075, 0, 0x24);
 
             if (handler != 0 && handler->fC != 0 && handler->f10 != 0 && handler->fC() <= 0) {
                 handler->f10();

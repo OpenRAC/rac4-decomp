@@ -1,6 +1,10 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef struct Moby Moby;
 
@@ -106,42 +110,42 @@ extern s32 func_L01_00506848(Moby *);
 extern void func_004E1A58(Moby *, s32);
 extern void func_L00_006295A0(s32, s32, s32);
 extern void func_L00_00658440(s32);
-extern void func_00473A88(Moby *, s32, s32);
-extern void func_00473868(Moby *, s32, s32, f32);
-extern void func_0046BDD0(Moby *);
-extern s32 func_L00_005EE1D8(Moby *, f32);
+extern void moby_set_state(Moby *, s32, s32);
+extern void moby_set_anim(Moby *, s32, s32, f32);
+extern void moby_delete(Moby *);
+extern s32 anim_passed_frame_mp(Moby *, f32);
 extern void func_00480EC8(Moby *, vu0_q, f32);
 extern s32 func_L01_005AB390(Moby *, vu0_q);
 extern s32 func_L01_0064E8F0(void *);
-extern f32 func_004757A0(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern s32 func_L01_005B4FE8(Moby *, s32, s32);
 extern f32 func_0046C060(Moby *);
 extern s32 func_L01_00592EB8(Moby *, s32, f32, f32, s32, f32, s32, s32, s32);
 extern s32 func_L01_005AB2A0(Moby *, vu0_q, f32, vu0_q);
-extern void func_0046C978(Moby *, s32, vu0_q *);
-extern void func_0046C880(Moby *, s32, vu0_q *);
-extern f32 func_00472630(f32, f32);
-extern f32 func_00453B10(f32, f32);
-extern f32 func_004725D8(f32, f32);
-extern s32 func_00472560(s32);
+extern void moby_joint_world_position(Moby *, s32, vu0_q *);
+extern void moby_joint_world_matrix(Moby *, s32, vu0_q *);
+extern f32 rand_range_signed(f32, f32);
+extern f32 angle_add(f32, f32);
+extern f32 rand_range(f32, f32);
+extern s32 rand_below(s32);
 extern Moby *func_L01_00504A48(Moby *, vu0_q, vu0_q, Moby *, s32, s32);
-extern Moby *func_0046B930(s32, s32);
+extern Moby *moby_spawn(s32, s32);
 extern void func_00472798(vu0_q *, f32, f32);
-extern u8 *func_L00_00617B48(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern u8 *particle_type_61_spawn(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 extern void func_L01_00506CC8(Moby *, s32);
 extern void func_004DFF28(s32 *, Moby *, s32);
-extern Sound *func_00453EB0(s16);
-extern void func_004E1AE8(s32);
+extern Sound *sound_from_handle(s16);
+extern void sound_stop_handle(s32);
 extern void func_L01_00506C30(Moby *, s32);
 extern void func_L01_00506C78(Moby *);
-extern s32 D_0021DDB4;
+extern s32 game_state;
 extern s32 D_0021E824;
 extern s32 D_0021E828;
 extern s32 D_00223DA0;
-extern Cuboid *D_00222DA0[1];
-extern u8 (*D_00222D14)[0x100];
-extern Player *D_003660F8[];
-extern Shake D_00230280[];
+extern Cuboid *level_cuboids[1];
+extern u8 (*moby_array)[0x100];
+extern Player *hero_pointers[];
+extern Shake cameras[];
 extern u8 *D_00298958[];
 f32 D_00222700 = 3.5f;
 extern f32 D_00222704;
@@ -166,7 +170,7 @@ static __inline__ vu0_q flat_direction(f32 angle) {
 static __inline__ vu0_q joint_way(Moby *moby, s32 joint) {
     vu0_q rows[4];
 
-    func_0046C880(moby, joint, rows);
+    moby_joint_world_matrix(moby, joint, rows);
     return rows[2];
 }
 
@@ -174,7 +178,7 @@ static __inline__ vu0_q joint_way(Moby *moby, s32 joint) {
 static __inline__ vu0_q beam_reach(Moby *moby) {
     vu0_q rows[4];
 
-    func_0046C880(moby, 9, rows);
+    moby_joint_world_matrix(moby, 9, rows);
     return vu0_resize_copy(rows[2], 3.0f);
 }
 
@@ -197,24 +201,24 @@ static __inline__ s32 enter_state(Moby *moby) {
 /* Starts an animation unless it runs already. */
 static __inline__ void play(Moby *moby, s32 anim, s32 blend, f32 start) {
     if (moby->anim != anim) {
-        func_00473868(moby, anim, blend, start);
+        moby_set_anim(moby, anim, blend, start);
     }
 }
 
 /* Removes the beam. */
 static __inline__ void remove_beam(Vars *vars) {
     if (vars->beam != 0) {
-        func_0046BDD0(vars->beam);
+        moby_delete(vars->beam);
         vars->beam = 0;
     }
 }
 
 /* Ends the sound of the beam. */
 static __inline__ void stop_sound(Moby *moby, Vars *vars) {
-    Sound *sound = func_00453EB0(vars->sound);
+    Sound *sound = sound_from_handle(vars->sound);
 
     if (sound != 0 && moby == sound->moby && sound->active != 0) {
-        func_004E1AE8(vars->sound);
+        sound_stop_handle(vars->sound);
         vars->sound = -1;
     }
 }
@@ -281,7 +285,7 @@ void func_L01_00504D48(Moby *moby) {
     if (func_L01_00506848(moby) != 0) {
         return;
     }
-    if (D_0021DDB4 == 2) {
+    if (game_state == 2) {
         moby->f98 = 0;
         moby->flags |= 0x41;
         moby->flags &= ~0x1000;
@@ -296,12 +300,12 @@ void func_L01_00504D48(Moby *moby) {
         if (vars->target != 0) {
             func_L00_006295A0(0, 0x400, 1);
             func_L00_00658440(0x75AE);
-            func_00473A88(moby, 2, 1);
+            moby_set_state(moby, 2, 1);
         }
         break;
     case 1:
         if (vars->target == 0 && moby->state != 0x12 && vars->leaving == 0) {
-            func_00473A88(moby, 0x12, -1);
+            moby_set_state(moby, 0x12, -1);
             play(moby, 3, 10, 0.0f);
             remove_beam(vars);
         }
@@ -316,12 +320,12 @@ void func_L01_00504D48(Moby *moby) {
     case 18:
         vars->f85 = 2;
         if (vars->target != 0) {
-            func_00473A88(moby, 2, 1);
+            moby_set_state(moby, 2, 1);
         }
-        if (D_003660F8[0]->health <= 0.0f && moby->f67 == 0) {
+        if (hero_pointers[0]->health <= 0.0f && moby->f67 == 0) {
             f32 left = vars->health / vars->full;
 
-            if (D_0021E824 == 0 && D_0021E828 == 1 && D_003660F8[1]->health <= 0.0f) {
+            if (D_0021E824 == 0 && D_0021E828 == 1 && hero_pointers[1]->health <= 0.0f) {
                 remove_beam(vars);
                 if (left < 0.95f) {
                     D_00223DA0++;
@@ -338,9 +342,9 @@ void func_L01_00504D48(Moby *moby) {
         break;
     case 4:
         vars->f85 = 2;
-        if (func_L00_005EE1D8(moby, 17.0f)) {
+        if (anim_passed_frame_mp(moby, 17.0f)) {
             play(moby, 0x1A, 5, 0.0f);
-            func_00473A88(moby, 5, -1);
+            moby_set_state(moby, 5, -1);
         }
         break;
     case 5:
@@ -351,11 +355,11 @@ void func_L01_00504D48(Moby *moby) {
             s32 i;
 
             vars->leaving = 1;
-            spot = &D_00222DA0[0][vars->places[0]];
+            spot = &level_cuboids[0][vars->places[0]];
             vars->place = spot->position;
             best = flat_length(vu0_sub_xyz(vars->aim, spot->position));
             for (i = 1; i < 4; i++) {
-                spot = &D_00222DA0[0][vars->places[i]];
+                spot = &level_cuboids[0][vars->places[i]];
                 if (flat_length(vu0_sub_xyz(vars->aim, spot->position)) > best) {
                     vars->place = spot->position;
                     flat_length(vu0_sub_xyz(vars->aim, spot->position));
@@ -367,25 +371,25 @@ void func_L01_00504D48(Moby *moby) {
         } else if (vars->target != 0) {
             func_L01_005AB390(moby, vars->aim);
         }
-        if (func_L01_0064E8F0(D_00222D14[vars->phase == 1 ? vars->area[0] : vars->area[1]]) || moby->age > 400) {
+        if (func_L01_0064E8F0(moby_array[vars->phase == 1 ? vars->area[0] : vars->area[1]]) || moby->age > 400) {
             vars->leaving = 0;
-            func_00473A88(moby, 6, -1);
+            moby_set_state(moby, 6, -1);
             play(moby, 0x1F, 6, 0.0f);
             moby->f55 |= 0x10;
         }
         break;
     case 6:
         vars->f85 = 2;
-        func_004757A0(&D_00222700, 3.5f, 0.26666668f);
-        if (func_L00_005EE1D8(moby, 9.0f)) {
-            func_00473A88(moby, 2, -1);
+        math_approach(&D_00222700, 3.5f, 0.26666668f);
+        if (anim_passed_frame_mp(moby, 9.0f)) {
+            moby_set_state(moby, 2, -1);
         }
         break;
     case 7:
         vars->f85 = 2;
-        func_004757A0(&D_00222700, 3.5f, 0.26666668f);
-        if (func_L00_005EE1D8(moby, 9.0f)) {
-            func_00473A88(moby, 12, -1);
+        math_approach(&D_00222700, 3.5f, 0.26666668f);
+        if (anim_passed_frame_mp(moby, 9.0f)) {
+            moby_set_state(moby, 12, -1);
             play(moby, 3, 10, 0.0f);
         }
         break;
@@ -406,7 +410,7 @@ void func_L01_00504D48(Moby *moby) {
         }
         if (arrived(moby, vars)) {
             vars->f85 = 2;
-            func_00473A88(moby, 3, -1);
+            moby_set_state(moby, 3, -1);
             moby->f48 = 1.0f;
         }
         func_L01_00592EB8(moby, 0, 0.75f, vars->f288, 1, 1.0f, 0, 1, 0);
@@ -424,7 +428,7 @@ void func_L01_00504D48(Moby *moby) {
         if (flat_length(vu0_sub_xyz(moby->position, vars->aim)) < 6.0f) {
             vars->f85 = 2;
             moby->f55 &= 0x10;
-            func_00473A88(moby, 9, -1);
+            moby_set_state(moby, 9, -1);
             play(moby, 4, 15, 0.0f);
             moby->f48 = 1.0f;
         }
@@ -436,29 +440,29 @@ void func_L01_00504D48(Moby *moby) {
     case 11:
         func_L01_005AB2A0(moby, vu0_add_xyz(vu0_resize_copy(moby->basis[1], -4.0f), moby->position), 0.13333334f, vars->aim);
         if (moby->f55 & 2) {
-            func_00473A88(moby, 14, -1);
+            moby_set_state(moby, 14, -1);
             play(moby, 0x1B, 6, 0.0f);
             vars->f85 = 2;
         }
-        if (func_L00_005EE1D8(moby, 3.0f) || func_L00_005EE1D8(moby, 8.0f) || func_L00_005EE1D8(moby, 14.0f) ||
-            func_L00_005EE1D8(moby, 19.0f)) {
+        if (anim_passed_frame_mp(moby, 3.0f) || anim_passed_frame_mp(moby, 8.0f) || anim_passed_frame_mp(moby, 14.0f) ||
+            anim_passed_frame_mp(moby, 19.0f)) {
             vu0_q muzzle, way;
             f32 facing;
             s32 i;
 
             for (i = 0; i < 2; i++) {
-                func_0046C978(moby, 7, &muzzle);
+                moby_joint_world_position(moby, 7, &muzzle);
                 facing = moby->turn[2];
-                way = vu0_set_xyz(way, flat_direction(func_00453B10(facing, func_00472630(15.0f, 35.0f) * 0.017453292f)));
-                way = vu0_set_z(way, vu0_float_x(func_004725D8(0.0f, 25.0f) * 0.017453292f));
+                way = vu0_set_xyz(way, flat_direction(angle_add(facing, rand_range_signed(15.0f, 35.0f) * 0.017453292f)));
+                way = vu0_set_z(way, vu0_float_x(rand_range(0.0f, 25.0f) * 0.017453292f));
                 way = vu0_resize_at(&way, 0.6666667f);
-                func_L01_00504A48(moby, muzzle, way, vars->target, func_00472560(3), vars->f289);
-                func_0046C978(moby, 8, &muzzle);
+                func_L01_00504A48(moby, muzzle, way, vars->target, rand_below(3), vars->f289);
+                moby_joint_world_position(moby, 8, &muzzle);
                 facing = moby->turn[2];
-                way = vu0_set_xyz(way, flat_direction(func_00453B10(facing, func_00472630(15.0f, 35.0f) * 0.017453292f)));
-                way = vu0_set_z(way, vu0_float_x(func_004725D8(0.0f, 25.0f) * 0.017453292f));
+                way = vu0_set_xyz(way, flat_direction(angle_add(facing, rand_range_signed(15.0f, 35.0f) * 0.017453292f)));
+                way = vu0_set_z(way, vu0_float_x(rand_range(0.0f, 25.0f) * 0.017453292f));
                 way = vu0_resize_at(&way, 0.6666667f);
-                func_L01_00504A48(moby, muzzle, way, vars->target, func_00472560(3), vars->f289);
+                func_L01_00504A48(moby, muzzle, way, vars->target, rand_below(3), vars->f289);
             }
         }
         break;
@@ -467,21 +471,21 @@ void func_L01_00504D48(Moby *moby) {
         play(moby, 3, 10, 0.0f);
         if (moby->f55 & 2) {
             moby->f55 &= ~0x10;
-            func_00473A88(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         }
         break;
     case 13:
         vars->f85 = 2;
         func_L01_005AB390(moby, vars->aim);
         if (moby->age > 60) {
-            func_00473A88(moby, 14, -1);
+            moby_set_state(moby, 14, -1);
             play(moby, 0x1B, 6, 0.0f);
         }
         break;
     case 14:
         vars->f85 = 2;
         func_L01_005AB390(moby, vars->aim);
-        func_004757A0(&D_00222700, D_00222704, 0.26666668f);
+        math_approach(&D_00222700, D_00222704, 0.26666668f);
         if (moby->age > 60) {
             vu0_q point;
             vu0_q reach;
@@ -490,10 +494,10 @@ void func_L01_00504D48(Moby *moby) {
             Player *player;
             s32 i, j;
 
-            func_00473A88(moby, 15, -1);
+            moby_set_state(moby, 15, -1);
             play(moby, 0x1C, 6, 0.0f);
-            beam = func_0046B930(0x1AF1, 0xD80);
-            func_0046C978(moby, 9, &point);
+            beam = moby_spawn(0x1AF1, 0xD80);
+            moby_joint_world_position(moby, 9, &point);
             reach = vu0_resize_copy(joint_way(moby, 9), 2.0f);
             point = vu0_add_xyz(point, reach);
             beam->f30 = 0xFF;
@@ -505,17 +509,17 @@ void func_L01_00504D48(Moby *moby) {
             beam->color = moby->color;
             beam->position = vu0_add_xyz(vu0_resize_copy(moby->basis[2], 3.0f), beam->position);
             data = (BeamVars *)beam->vars;
-            for (j = 0, player = D_003660F8[0]; j < 10; j++, player = D_003660F8[j]) {
+            for (j = 0, player = hero_pointers[0]; j < 10; j++, player = hero_pointers[j]) {
                 if (player != 0 && player->moby == vars->target) {
                     break;
                 }
             }
             data->player = player;
-            D_00230280[0].f40 = 0.1f;
-            D_00230280[0].f48 = 0x5A;
-            D_00230280[0].f20 = 0.2f;
-            D_00230280[0].f28 = 0x3C;
-            D_00230280[0].f2C = 0;
+            cameras[0].f40 = 0.1f;
+            cameras[0].f48 = 0x5A;
+            cameras[0].f20 = 0.2f;
+            cameras[0].f28 = 0x3C;
+            cameras[0].f2C = 0;
             data->power = vars->f28A;
             vars->beam = beam;
             for (i = 0; i < 300; i++) {
@@ -525,12 +529,12 @@ void func_L01_00504D48(Moby *moby) {
 
                 copy_place(&start, moby);
                 func_00472798(&velocity, 0.5f, 0.5833334f);
-                life = func_00472630(2.0f, 3.0f);
-                size = func_004725D8(0.8f, 1.25f) * 210000.0f;
-                set_look(func_L00_00617B48(&start, &velocity, 0x3C, 0, life, 0x7F, 0x7F, 6, size, 2100.0f, 0.0f));
-                life = func_00472630(2.0f, 3.0f);
-                size = func_004725D8(0.8f, 1.25f) * 210000.0f;
-                set_look(func_L00_00617B48(&start, &velocity, 0x3C, 0x307C30, life, 0x30, 0x30, 0, size * 1.25f, 4200.0f, 0.0f));
+                life = rand_range_signed(2.0f, 3.0f);
+                size = rand_range(0.8f, 1.25f) * 210000.0f;
+                set_look(particle_type_61_spawn(&start, &velocity, 0x3C, 0, life, 0x7F, 0x7F, 6, size, 2100.0f, 0.0f));
+                life = rand_range_signed(2.0f, 3.0f);
+                size = rand_range(0.8f, 1.25f) * 210000.0f;
+                set_look(particle_type_61_spawn(&start, &velocity, 0x3C, 0x307C30, life, 0x30, 0x30, 0, size * 1.25f, 4200.0f, 0.0f));
             }
         }
         break;
@@ -540,16 +544,16 @@ void func_L01_00504D48(Moby *moby) {
 
         vars->f85 = 2;
         func_L01_005AB390(moby, vars->aim);
-        func_0046C978(moby, 9, &point);
+        moby_joint_world_position(moby, 9, &point);
         reach = beam_reach(moby);
         point = vu0_add_xyz(point, reach);
         point = vu0_sub_z(point, vu0_const_x(0x40000000));
         vars->beam->position = point;
         *(vu0_q *)vars->beam->turn = *(vu0_q *)moby->turn;
         if (moby->age > 240) {
-            func_0046BDD0(vars->beam);
+            moby_delete(vars->beam);
             vars->beam = 0;
-            func_00473A88(moby, 7, -1);
+            moby_set_state(moby, 7, -1);
             play(moby, 0x1F, 6, 0.0f);
             moby->f55 |= 0x10;
         }
@@ -560,7 +564,7 @@ void func_L01_00504D48(Moby *moby) {
         vars->f85 = 2;
         if (moby->f55 & 2) {
             moby->f55 &= 0x10;
-            func_00473A88(moby, 9, -1);
+            moby_set_state(moby, 9, -1);
             play(moby, 4, 10, 4.0f);
         }
         func_L01_00592EB8(moby, 4, 1.4f, vars->f288, 1, 1.0f, 0, 1, 0);
@@ -572,9 +576,9 @@ void func_L01_00504D48(Moby *moby) {
         if (moby->f55 & 2) {
             moby->f55 |= 0x10;
             if (vars->phase == 1 || vars->phase == 2) {
-                func_00473A88(moby, 11, -1);
+                moby_set_state(moby, 11, -1);
             } else if (vars->phase == 0) {
-                func_00473A88(moby, 14, -1);
+                moby_set_state(moby, 14, -1);
                 play(moby, 0x1B, 6, 0.0f);
                 vars->f85 = 2;
             }
@@ -585,7 +589,7 @@ void func_L01_00504D48(Moby *moby) {
     case 16:
         if (enter_state(moby)) {
             func_L01_00506CC8(moby, 0);
-            func_0046BDD0(moby);
+            moby_delete(moby);
             return;
         }
         break;

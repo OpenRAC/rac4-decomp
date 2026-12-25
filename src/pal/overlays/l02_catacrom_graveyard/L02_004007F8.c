@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/pal/levels.h"
 
 extern f32 func_00472EB8(f32, f32);
 extern void func_L01_00516098(void *);
 extern void func_00449A28(void *, void (*)(), void *);
-extern void func_L02_004009A8();
+extern void moby_side_screens_draw();
 
 s32 D_00220F30 = 0;
 s32 D_00220F34 = 0;
@@ -70,7 +71,7 @@ void func_L02_004007F8(Obj *o)
     }
     func_L01_00516098(o);
     if (o->x31) {
-        func_00449A28(&D_0022261C, func_L02_004009A8, o);
+        func_00449A28(&D_0022261C, moby_side_screens_draw, o);
     }
     for (j = 0; j < 2; j++) {
         d->x38[j] += d->x30[j] * 0.6743f + d->x30[j] * 0.4366f * d->x30[j] - d->x30[j] * 0.1099f * d->x30[j] * d->x30[j];

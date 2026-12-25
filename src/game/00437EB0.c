@@ -1,5 +1,9 @@
 /* cflags: @divpad */
 #include "common.h"
+#include "names/core.h"
+#include "names/game.h"
+#include "names/game_data.h"
+#include "names/resident_data.h"
 
 typedef struct Layout {
     char _p0[0x20];
@@ -46,33 +50,33 @@ typedef struct Handles {
     s32 f90[0x84];
 } Handles;
 
-extern s32 *D_0021DDA4;
+extern s32 *hero_count_ptr;
 extern u8 D_0021EF10;
 extern u8 D_0021EE18;
 extern s32 D_0021DC84;
-extern s32 D_0021DE6C;
+extern s32 progressive_scan;
 extern Layout D_0023AB00;
 extern Table D_001C2040;
 extern Options D_00171D38;
-extern Hero *D_003367B8[10];
+extern Hero *hero_list[10];
 extern Flags D_00206948;
-extern s32 D_0021EDC4;
-extern s32 D_0021DDB4;
+extern s32 pending_game_state;
+extern s32 game_state;
 extern s32 D_0021EDC0;
 extern s32 D_002212E4;
-extern s32 D_002211CC;
+extern s32 frame_counter;
 extern s32 D_0021EDE0;
 extern u8 *D_0022130C;
 extern u8 D_003D4F00[];
 extern char *D_0021DA20[2];
 extern s32 D_0021DE80;
 extern void *D_0021DD70;
-extern s32 D_0021EDBC;
+extern s32 level_change_pending;
 extern Pad *D_0021DDCC;
 extern Pad *D_0021DDD0;
 extern u64 D_0021DA00;
 extern u8 D_001170D0[];
-extern s32 D_0021DA30;
+extern s32 vram_alloc_ptr;
 extern s32 D_001DFCF0[];
 extern s32 D_0021E2E4;
 extern s32 D_0021DAD8;
@@ -90,15 +94,15 @@ u8 *D_0021E1D4 = 0;
 s32 D_0021E1D8 = 0;
 s32 D_0021E2E8 = 0x80000000;
 
-extern void func_0045FA18(void);
+extern void game_boot_init(void);
 extern void func_0045FEE0(void);
 extern void func_001634A8(s32);
 extern u32 func_00163808(s32, void *, u32, u32, u32, s32, s32);
-extern void func_004593D8(s32, s32, s32);
-extern void func_00459430(void);
+extern void gfx_set_fill_color(s32, s32, s32);
+extern void gfx_put_draw_env(void);
 extern void func_004594C8(s32);
 extern void func_00448788(void);
-extern s32 func_00138D70(s32);
+extern s32 sce_gs_sync_v(s32);
 extern void func_00459408(void);
 extern s32 func_00489C28(s32);
 extern u32 func_00469C40(const void *, void *);
@@ -129,11 +133,11 @@ extern void func_004597B8(s32);
 extern void func_00490878(void);
 extern void func_00438688(void);
 extern int func_004E7E58(u8 *, s32, s32, s32);
-extern void func_00449E98(s32, s32, s32, s32, u64);
+extern void draw_screen_rect(s32, s32, s32, s32, u64);
 extern void func_00446C70(void);
 extern void func_00448C68(s32);
-extern s32 func_00505AD8(s32);
-extern void func_004968E8(void);
+extern s32 gui_context_select(s32);
+extern void gui_sources_update(void);
 extern void func_00496928(s32);
 extern void func_00496A08(void);
 extern void func_00496A78(s32);
@@ -141,12 +145,12 @@ extern void func_00496A40(void);
 extern void func_00448D98(void);
 extern s32 func_0049B120(s32);
 extern int func_0045C850(void *, s32);
-extern int func_0045C990(void *);
+extern int popup_queue_show_next(void *);
 extern void func_004E5070(s32, s32, s32, s32, s32, s32);
-extern void func_00489740(void);
+extern void stream_update(void);
 extern void func_004E0858(void);
 extern void func_001634F0(f32);
-extern void func_00466310(void);
+extern void memcard_update(void);
 extern void func_00464B60(void);
 extern void func_004E7830(s32);
 extern void func_00448960(void);
@@ -167,16 +171,16 @@ void func_00437EB0(void) {
     s32 state;
 
     D_0021EF10 = 0;
-    *D_0021DDA4 = 1;
+    *hero_count_ptr = 1;
     D_0021EE18 = 1;
-    *D_0021DDA4 = 1;
+    *hero_count_ptr = 1;
     if (D_0021DC84 == 1) {
         D_0021E1F0 = 7;
     }
-    wide = D_0021DE6C;
-    D_0021DE6C = 0;
+    wide = progressive_scan;
+    progressive_scan = 0;
     D_0021E1EC = 1;
-    func_0045FA18();
+    game_boot_init();
     func_0045FEE0();
     D_0021E1C8 = D_0023AB00.f20;
     D_0021E1CC = D_0021E1C8 + 0x400000;
@@ -184,25 +188,25 @@ void func_00437EB0(void) {
     D_0021E1D4 = D_0021E1D0 + 0x100000;
     func_001634A8(1);
     func_00163808(0, D_0021E1CC, D_001C2040.f688 + D_001C2040.f64C, D_001C2040.f68C, 0, 0, 0);
-    func_004593D8(0, 0, 0);
-    func_00459430();
+    gfx_set_fill_color(0, 0, 0);
+    gfx_put_draw_env();
     func_004594C8(0);
     func_00448788();
-    for (n = 0, hero = D_003367B8[0]; n < 10; n++, hero = D_003367B8[n]) {
+    for (n = 0, hero = hero_list[0]; n < 10; n++, hero = hero_list[n]) {
         if (hero != 0) {
             hero->f2E20 = 1.0f;
         }
     }
     D_00206948.f7 = 0;
-    D_0021EDC4 = -2;
-    D_0021DDB4 = 0;
+    pending_game_state = -2;
+    game_state = 0;
     D_0021EDC0 = 0;
     D_002212E4 = 0;
-    D_002211CC = 0;
-    func_00138D70(0);
+    frame_counter = 0;
+    sce_gs_sync_v(0);
     func_00459408();
-    D_002211CC = 0;
-    func_00138D70(0);
+    frame_counter = 0;
+    sce_gs_sync_v(0);
     func_00459408();
     func_00489C28(1);
     data = D_0021E1CC;
@@ -231,7 +235,7 @@ void func_00437EB0(void) {
     func_00159A00(D_001C2040.f658 + D_001C2040.f64C, D_001C2040.f65C, texts);
     func_00469C40(texts, D_0021E1D0);
     if (D_0021DE80 == 2) {
-        *D_0021DDA4 = 1;
+        *hero_count_ptr = 1;
         func_0045CA60(0, 1, -1);
         func_00460D00();
         func_00460D48(D_0021E1D0);
@@ -239,12 +243,12 @@ void func_00437EB0(void) {
     if (D_0021DD70 != 0) {
         func_00453658(D_0021DD70, 0x10000);
     }
-    D_0021DE6C = wide;
+    progressive_scan = wide;
     if (wide == 1) {
         func_00458670();
         func_004588D0(0x200, 0x1A0, 0x280, 0x1C0, 0, 0);
     }
-    while (D_0021EDBC == 0) {
+    while (level_change_pending == 0) {
         if (D_0021DDCC->f1A0 != 0 || D_0021DDD0->f1A0 != 0) {
             D_0021E1D8 = 0;
         }
@@ -255,10 +259,10 @@ void func_00437EB0(void) {
         func_004E7688();
         func_004596E0();
         func_004597B8(1);
-        func_00459430();
+        gfx_put_draw_env();
         func_004594C8(0);
-        state = D_0021DDB4;
-        D_0021DA30 = D_001DFCF0[11];
+        state = game_state;
+        vram_alloc_ptr = D_001DFCF0[11];
         switch (state) {
         case -1:
         case 0:
@@ -268,7 +272,7 @@ void func_00437EB0(void) {
                 break;
             }
             func_004E7E58(func_00437E70(D_0021E2E4) + 0x10, D_001DFCF0[1], 0x200, 0x1A0);
-            func_00449E98(0, 0x1A0, 0, 0x200, D_0021E2E8);
+            draw_screen_rect(0, 0x1A0, 0, 0x200, D_0021E2E8);
             func_00490878();
             if (D_0021E2E8 != 0) {
                 D_0021E2E8 -= 0x1000000;
@@ -276,9 +280,9 @@ void func_00437EB0(void) {
             func_00446C70();
             func_00448C68(0);
             func_00446C70();
-            func_00505AD8(0);
+            gui_context_select(0);
             func_00446C70();
-            func_004968E8();
+            gui_sources_update();
             func_00446C70();
             func_00496928(0);
             func_00446C70();
@@ -299,7 +303,7 @@ void func_00437EB0(void) {
                     } else {
                         func_0045C850(D_0023A800, 0x18);
                     }
-                    func_0045C990(D_0023A800);
+                    popup_queue_show_next(D_0023A800);
                     D_0021E1D8 = 0;
                 }
             }
@@ -312,24 +316,24 @@ void func_00437EB0(void) {
         case 16:
             func_00490878();
             func_00489C28(0);
-            func_00489740();
+            stream_update();
             break;
         }
         D_002212E4++;
         func_004E0858();
         func_001634F0(D_0021DE04);
-        func_00466310();
+        memcard_update();
         func_00464B60();
         func_004E7830(1);
         D_002212E8 = (f32)*(volatile u32 *)0x10000800 /
                      (D_00171D38.f0 != 1 ? D_00171D38.f0 / 2 * 9600.0f + 9600.0f : 11520.0f);
         func_00448960();
         func_0047EFA8();
-        if (D_0021DDB4 != state) {
+        if (game_state != state) {
             D_002212E4 = 0;
         }
-        D_002211CC++;
-        func_00138D70(0);
+        frame_counter++;
+        sce_gs_sync_v(0);
     }
     for (h = 0; h < 0x84; h++) {
         if (D_001D2200.f90[h] != 0) {

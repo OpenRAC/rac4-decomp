@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/resident_data.h"
 
 typedef struct Target {
     u8 pad0[0x10];
@@ -43,19 +46,19 @@ typedef struct {
     f32 f130;
 } Vars;
 
-extern Slot D_002423C0[];
-extern s32 D_0021DE10;
-extern s32 *D_00297680[];
+extern Slot hit_records[];
+extern s32 current_level;
+extern s32 *level_splines[];
 extern s32 func_L01_005131E8(u8 *);
 extern void func_L01_00513790(u8 *);
-extern u8 *func_00474DD0(Target *, s32, s32);
+extern u8 *moby_damage_get(Target *, s32, s32);
 extern void func_004777C8(u8 *, vu0_q, s32, f32, f32);
-extern s32 func_004E2038(s32, s32, u8 *, s32);
-extern u8 *func_00453EB0(s16);
-extern void func_004E1AE8(s32);
-extern s32 func_004E1978(u8 *, s16);
-extern s32 func_004534D0(s32 *);
-extern f32 func_004539F0(f32, f32);
+extern s32 sound_play_class_on_moby(s32, s32, u8 *, s32);
+extern u8 *sound_from_handle(s16);
+extern void sound_stop_handle(s32);
+extern s32 sound_is_playing_on_moby(u8 *, s16);
+extern s32 timer_tick(s32 *);
+extern f32 math_atan2(f32, f32);
 extern void func_0047B6A8(Target *, s32, vu0_q, s32, s32, f32, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32);
 
 /* The quadword of its two halves. */
@@ -76,10 +79,10 @@ void func_L01_00512E78(u8 *moby) {
     if (part != 0) {
         u8 *point;
 
-        if (part->f2C == 0xFF || (D_002423C0 + part->f2C)->f3C != part) {
+        if (part->f2C == 0xFF || (hit_records + part->f2C)->f3C != part) {
             point = 0;
         } else {
-            point = func_00474DD0(part, 0x800, 0);
+            point = moby_damage_get(part, 0x800, 0);
         }
         vars->f11C->f2C = 0xFF;
         if (point != 0 && moby[0x20] != 2) {
@@ -92,13 +95,13 @@ void func_L01_00512E78(u8 *moby) {
             moby[0x20] = 2;
             func_004777C8(moby, *(vu0_q *)(moby + 0x10), -1, 5.0f, 13.0f);
             if (vars->f112 >= 0) {
-                func_004E2038(vars->f112, 0, moby, vars->f114);
+                sound_play_class_on_moby(vars->f112, 0, moby, vars->f114);
             }
             vars->f11C->f34 |= 0x41;
             vars->f11C->f98 = 0;
-            entry = func_00453EB0(vars->fEC);
+            entry = sound_from_handle(vars->fEC);
             if (entry != 0 && moby == *(u8 **)(entry + 0x1C) && entry[0x10] != 0) {
-                func_004E1AE8(vars->fEC);
+                sound_stop_handle(vars->fEC);
                 vars->fEC = -1;
             }
             vars->fEC = -1;
@@ -116,16 +119,16 @@ void func_L01_00512E78(u8 *moby) {
         vars->f11C->f10 = *(vu0_q *)(moby + 0x10);
         vars->f11C->fF0 = *(vu0_q *)(moby + 0xF0);
     }
-    if (D_0021DE10 == 5 || D_0021DE10 == 0x19) {
-        s32 *path = D_00297680[vars->fE8];
+    if (current_level == 5 || current_level == 0x19) {
+        s32 *path = level_splines[vars->fE8];
         vu0_q *points = (vu0_q *)path;
         vu0_q first = points[1];
         vu0_q last = points[path[0]];
 
-        *(f32 *)((u8 *)vars->f11C + 0xF8) = func_004539F0(vec_x(last) - vec_x(first), vec_y(last) - vec_y(first));
+        *(f32 *)((u8 *)vars->f11C + 0xF8) = math_atan2(vec_x(last) - vec_x(first), vec_y(last) - vec_y(first));
     }
     if (moby[0x20] == 2) {
-        if (func_004534D0(&vars->fFC) && vars->fE0 == 0) {
+        if (timer_tick(&vars->fFC) && vars->fE0 == 0) {
             vars->f11C->f34 &= 0xFFBE;
             vars->f11C->f98 = *(s32 *)(vars->f11C->f24 + 0x10);
             moby[0x20] = 1;
@@ -133,8 +136,8 @@ void func_L01_00512E78(u8 *moby) {
     }
     if (moby[0x20] != 0 && moby[0x20] != 2) {
         if (vars->f110 >= 0) {
-            if (!func_004E1978(moby, vars->fEC)) {
-                vars->fEC = func_004E2038(vars->f110, 4, moby, vars->f114);
+            if (!sound_is_playing_on_moby(moby, vars->fEC)) {
+                vars->fEC = sound_play_class_on_moby(vars->f110, 4, moby, vars->f114);
             }
         }
     }

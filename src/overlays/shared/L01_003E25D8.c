@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
 
 /* A textured quad as the draw routine takes it: corners, colors, places in the texture and four GS registers. */
 typedef struct {
@@ -39,19 +42,19 @@ typedef struct {
 } Moby;
 
 extern u64 func_00448F98(s32, s32);
-extern void func_0044DB58(void *, Quad *, s32, s32);
-extern vu0_q D_002301C0;
+extern void gfx_draw_textured_quad(void *, Quad *, s32, s32);
+extern vu0_q camera_position;
 extern Corner D_003A2B60[50][4];
 extern f32 D_003A2E80[][2];
-extern s32 D_00222B10;
+extern s32 quad_corners;
 
 /* The points of the mesh, the direction each quad faces, and the middle of each quad. */
 extern vu0_q D_003A2520[];
 extern vu0_q D_003A31B0[];
 extern vu0_q D_003A34D0[];
-vu0_q *D_00220D70 = D_003A2520;
-vu0_q *D_00220D74 = D_003A31B0;
-vu0_q *D_00220D78 = D_003A34D0;
+vu0_q *quad_mesh_a_points = D_003A2520;
+vu0_q *quad_mesh_a_normals = D_003A31B0;
+vu0_q *quad_mesh_a_centers = D_003A34D0;
 
 /* A vector scaled to length 1. */
 static __inline__ vu0_q unit_of(vu0_q v) {
@@ -97,7 +100,7 @@ static __inline__ void put_unit(vu0_q *out, const f32 *v) {
 
 /* Draws a fixed mesh of 50 textured quads in the frame of the object, in blue with the opacity of the object and
    transparent along one edge. */
-void func_L01_003E25D8(Moby *moby) {
+void quad_mesh_a_draw(Moby *moby) {
     Quad quad;
     vu0_q matrix[4];
     vu0_q *m;
@@ -118,17 +121,17 @@ void func_L01_003E25D8(Moby *moby) {
     for (i = 0; i < 50; i++) {
         vu0_q point, way, turned;
 
-        put_unit(&point, (f32 *)&D_00220D78[i]);
+        put_unit(&point, (f32 *)&quad_mesh_a_centers[i]);
         transform_to(&turned, point, matrix);
         way = turned;
-        way = vu0_sub_xyz(way, D_002301C0);
+        way = vu0_sub_xyz(way, camera_position);
         way = unit_of(way);
-        point = vu0_turn(D_00220D74[i], m);
+        point = vu0_turn(quad_mesh_a_normals[i], m);
         dot(way, point);
         for (j = 0; j < 4; j++) {
             s32 a = D_003A2B60[i][j].vertex;
             s32 b = D_003A2B60[i][j].uv;
-            const f32 *v = (const f32 *)((a << 4) + (s32)D_00220D70);
+            const f32 *v = (const f32 *)((a << 4) + (s32)quad_mesh_a_points);
 
             put_unit(&turned, v);
             quad.corner[j] = turned;
@@ -139,6 +142,6 @@ void func_L01_003E25D8(Moby *moby) {
             }
         }
 
-        func_0044DB58(&D_00222B10, &quad, matrix, 0);
+        gfx_draw_textured_quad(&quad_corners, &quad, matrix, 0);
     }
 }

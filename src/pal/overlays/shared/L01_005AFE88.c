@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -27,7 +28,7 @@ typedef struct {
 
 extern vu0_q D_00239860;
 extern Mover *func_00476ED0(void *);
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, void *, s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 
 /* Starts a jump of the moby with the given velocity, and walks along the falling half of the arc in steps of six frames to
  * find the height at which it lands; f100 stays 0 if nothing is hit. Returns 0 if the moby cannot move. */
@@ -60,7 +61,7 @@ s32 func_L01_005AFE88(Moby *moby, vu0_q velocity) {
             break;
         }
         mover->f36++;
-        if (func_004416B0(&last[0], &next[0], 0x12, moby, 0)) {
+        if (coll_test_line(&last[0], &next[0], 0x12, moby, 0)) {
             mover->f100 = vu0_lane_z(D_00239860) + 0.3f;
             break;
         }

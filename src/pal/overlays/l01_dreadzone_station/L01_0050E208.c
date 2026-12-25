@@ -1,10 +1,11 @@
 #include "common.h"
+#include "names/pal/game.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
 extern u8 *func_0046C1F0(s32, s32);
 extern f32 func_00472EB8(f32, f32);
-extern void func_00470FD0(u8 *);
+extern void moby_update_bounds(u8 *);
 extern void func_L01_0050E3D8(u8 *, s32);
 
 // Creates a moby of class 0x2683 with 0xA0 bytes of data at pos for owner, with a random
@@ -35,7 +36,7 @@ u8 *func_L01_0050E208(u8 *owner, u128 *pos, u128 *dir, s32 flag, s32 arg4, f32 s
         rot[1] = y;
         *(f32 *)(moby + 0x70) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * 0.9f;
         *(u16 *)(moby + 0x34) |= 0x20;
-        func_00470FD0(moby);
+        moby_update_bounds(moby);
         func_L01_0050E3D8(moby, 0);
         *(u128 *)(vars + 0x60) = *dir;
         *(s32 *)(vars + 0x70) = flag ^ 1;

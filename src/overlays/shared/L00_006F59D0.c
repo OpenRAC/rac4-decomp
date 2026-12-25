@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad00[0x8];
@@ -26,8 +27,8 @@ extern void func_L00_006F6550(void *, s32, u8, u8);
 extern void func_L00_006F6610(void *, s32, u8, u8);
 extern void func_L00_006F66E8(void *, u8, u8);
 extern s32 D_172160[];
-extern s32 *D_0021DDA4;
-extern s32 D_0021DDB8;
+extern s32 *hero_count_ptr;
+extern s32 game_frame_count;
 s32 D_00220708 = 0;
 f32 D_0022070C = 0;
 
@@ -51,8 +52,8 @@ void func_L00_006F59D0(Type1 *rec)
         rec->f44 = func_L00_006F5890(rec);
     }
     ok = 1;
-    if (*D_0021DDA4 >= 3) {
-        s32 slot = ((rec->f18 >> 8) ^ D_0021DDB8) & 0xF;
+    if (*hero_count_ptr >= 3) {
+        s32 slot = ((rec->f18 >> 8) ^ game_frame_count) & 0xF;
 
         ok = slot == 0;
     }

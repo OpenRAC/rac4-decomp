@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf6 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
 
 typedef struct Moby Moby;
 
@@ -77,33 +79,33 @@ typedef struct {
     vu0_q q;
 } Point;
 
-extern s32 func_004E1978(Moby *, s16);
-extern s32 func_004E1F90(s32, s32, Moby *);
+extern s32 sound_is_playing_on_moby(Moby *, s16);
+extern s32 sound_play_moby(s32, s32, Moby *);
 extern f32 *func_00476690(void *);
 extern f32 func_00453958(f32);
 extern f32 func_00453BA0(f32);
-extern vu0_q func_004756E0(vu0_q, vu0_q, f32);
-extern u8 *func_00474DD0(Moby *, s32, s32);
+extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
+extern u8 *moby_damage_get(Moby *, s32, s32);
 extern void func_004742B0(void *, void *, s32, vu0_q, f32);
 extern void func_004EE000(s32);
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, Moby *, void *);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, void *);
 extern void func_004EE150(void);
 extern void func_004E1A58(Moby *, s32);
-extern void func_00473A88(Moby *, s32, s32);
-extern s32 func_00453508(s16 *);
+extern void moby_set_state(Moby *, s32, s32);
+extern s32 timer_tick_short(s16 *);
 extern void func_L01_00483B80(Moby *, vu0_q *, s32, s32);
-extern void func_0046C978(Moby *, s32, vu0_q *);
-extern f32 func_004725D8(f32, f32);
-extern s32 func_00472560(s32);
+extern void moby_joint_world_position(Moby *, s32, vu0_q *);
+extern f32 rand_range(f32, f32);
+extern s32 rand_below(s32);
 extern void func_004726D8(vu0_q *, f32, f32);
 extern u8 *func_00493888(vu0_q *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void func_L01_004847A0(Moby *);
-extern Sound *func_00453EB0(s16);
-extern void func_004E1AE8(s32);
-extern void func_0046BDD0(Moby *);
-extern Slot D_002423C0[];
-extern Hit D_00242340;
-extern Player *D_003660F8[];
+extern Sound *sound_from_handle(s16);
+extern void sound_stop_handle(s32);
+extern void moby_delete(Moby *);
+extern Slot hit_records[];
+extern Hit trace_result;
+extern Player *hero_pointers[];
 extern s32 D_00222B50[2];
 extern s32 D_0021E824;
 
@@ -173,10 +175,10 @@ static __inline__ s32 trace(s32 team, vu0_q *from, vu0_q *to, s32 mode, Moby *ig
     s32 hit;
 
     func_004EE000(team);
-    hit = func_00441088(from, to, mode, ignore, record);
+    hit = coll_test_line(from, to, mode, ignore, record);
     if (hit != 0) {
-        if (is_pod(D_00242340.moby) && in_state(D_00242340.moby, 3)) {
-            func_00473A88(D_00242340.moby, 4, -1);
+        if (is_pod(trace_result.moby) && in_state(trace_result.moby, 3)) {
+            moby_set_state(trace_result.moby, 4, -1);
         }
     }
     func_004EE150();
@@ -185,10 +187,10 @@ static __inline__ s32 trace(s32 team, vu0_q *from, vu0_q *to, s32 mode, Moby *ig
 
 /* What hit the object itself in this frame, 0 for nothing. */
 static __inline__ u8 *struck(Moby *moby, s32 mask, s32 keep) {
-    if (moby->f2C == 0xFF || (&D_002423C0[0] + moby->f2C)->moby != moby) {
+    if (moby->f2C == 0xFF || (&hit_records[0] + moby->f2C)->moby != moby) {
         return 0;
     }
-    return func_00474DD0(moby, mask, keep);
+    return moby_damage_get(moby, mask, keep);
 }
 
 /* Stops the object: hides it and ends its sounds. */
@@ -196,7 +198,7 @@ static __inline__ void stop(Moby *moby) {
     moby->f98 = 0;
     moby->flags = (moby->flags | 0x41) & 0xEFFF;
     func_004E1A58(moby, 1);
-    func_00473A88(moby, 1, -1);
+    moby_set_state(moby, 1, -1);
 }
 
 /* Updates a homing shot: steers it to its target, moves it, tests what it hits, explodes, and leaves a trail of flames. */
@@ -215,8 +217,8 @@ void func_L01_00483D28(Moby *moby) {
         vu0_q *position;
 
         moby->age++;
-        if (func_004E1978(moby, vars->sound) == 0) {
-            vars->sound = func_004E1F90(0, 4, moby);
+        if (sound_is_playing_on_moby(moby, vars->sound) == 0) {
+            vars->sound = sound_play_moby(0, 4, moby);
         }
         if (vars->target != 0) {
             Moby *target = vars->target;
@@ -238,7 +240,7 @@ void func_L01_00483D28(Moby *moby) {
                 if (vars->turn < angle) {
                     rate = vars->turn / angle;
                 }
-                to = func_004756E0(dir, to, rate);
+                to = vector_lerp(dir, to, rate);
                 to = unit_of(to);
                 aim(moby->basis, &to);
                 vars->velocity = vu0_resize_at(&to, length(vars->velocity));
@@ -263,37 +265,37 @@ void func_L01_00483D28(Moby *moby) {
         }
         position = &moby->position;
         data = moby->f24;
-        if (hit != 0 && D_00242340.moby != 0) {
+        if (hit != 0 && trace_result.moby != 0) {
             Player *player;
             s32 i;
 
-            for (i = 0, player = D_003660F8[0]; i < 10; i++, player = D_003660F8[i]) {
-                if (player != 0 && player->moby == D_00242340.moby && player->team == vars->team) {
+            for (i = 0, player = hero_pointers[0]; i < 10; i++, player = hero_pointers[i]) {
+                if (player != 0 && player->moby == trace_result.moby && player->team == vars->team) {
                     hit = 0;
                     break;
                 }
             }
         }
         moby->f98 = *(s32 *)(data + 0x10);
-        if (hit != 0 && (contact = &D_00242340)->moby != moby->owner && contact->moby != moby) {
+        if (hit != 0 && (contact = &trace_result)->moby != moby->owner && contact->moby != moby) {
             vars->hit = contact->moby;
             stop(moby);
             func_L01_00483B80(moby, &contact->point, 10, 1);
-            func_004E1F90(1, 0, moby);
-        } else if (func_00453508(&vars->frames) || other != 0) {
+            sound_play_moby(1, 0, moby);
+        } else if (timer_tick_short(&vars->frames) || other != 0) {
             stop(moby);
             func_L01_00483B80(moby, position, 10, 1);
-            func_004E1F90(1, 0, moby);
+            sound_play_moby(1, 0, moby);
         } else {
             vu0_q step;
             s32 i;
 
-            func_0046C978(moby, 1, &base);
+            moby_joint_world_position(moby, 1, &base);
             step = vars->velocity;
             step = vu0_scale_xyz(step, vu0_const_x(0x3E4CCCCD));
             for (i = 0; i < 5; i++) {
-                f32 size = func_004725D8(0.1f, 0.3f) * vars->size;
-                s32 spin = func_00472560(0xFF);
+                f32 size = rand_range(0.1f, 0.3f) * vars->size;
+                s32 spin = rand_below(0xFF);
 
                 func_004726D8(&point, 0.0f, 0.1f);
                 point = vu0_add_xyz(point, base);
@@ -306,14 +308,14 @@ void func_L01_00483D28(Moby *moby) {
         break;
     }
     case 1: {
-        Sound *sound = func_00453EB0(vars->sound);
+        Sound *sound = sound_from_handle(vars->sound);
 
         if (sound != 0 && moby == sound->moby && sound->active != 0) {
-            func_004E1AE8(vars->sound);
+            sound_stop_handle(vars->sound);
             vars->sound = -1;
         }
         if (--vars->count == -1) {
-            func_0046BDD0(moby);
+            moby_delete(moby);
             return;
         }
         break;

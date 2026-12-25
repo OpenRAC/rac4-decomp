@@ -2,6 +2,8 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
+#include "names/level_01.h"
 
 typedef struct {
     vu0_q m[4];
@@ -47,13 +49,13 @@ s32 D_00221878 = 0x204080;
 extern vu0_q D_003A8B40[];
 vu0_q *D_0022185C = D_003A8B40;
 f32 D_00221820 = 0.25f;
-extern Hero *D_0021E808;
+extern Hero *current_hero;
 extern s16 D_003A9040[64][4][2];
 extern f32 D_003A9440[][2];
-extern s32 D_00222B10;
+extern s32 quad_corners;
 extern u64 func_00448F98(s32, s32);
 extern vu0_q func_0047ACC0(vu0_q, s32);
-extern void func_0044DB58(void *, Quad *, vu0_q *, s32);
+extern void gfx_draw_textured_quad(void *, Quad *, vu0_q *, s32);
 
 /* Draws the outer shock dome of an explosion: 64 textured quads scaled by the moby's radius,
    faded by its alpha and turned to the hero's up direction. */
@@ -95,10 +97,10 @@ void func_L01_00465690(Moby *moby) {
             quad.uv[j][0] = D_003A9440[k][0];
             quad.uv[j][1] = D_003A9440[k][1];
             quad.m[j] = vu0_turn(quad.m[j], scale);
-            quad.m[j] = vu0_turn(quad.m[j], D_0021E808->orientation->matrix);
+            quad.m[j] = vu0_turn(quad.m[j], current_hero->orientation->matrix);
             quad.m[j] = vu0_add_xyz(quad.m[j], vars->position);
             quad.m[j] = vu0_add_xyz(quad.m[j], lift);
         }
-        func_0044DB58(&D_00222B10, &quad, 0, 0);
+        gfx_draw_textured_quad(&quad_corners, &quad, 0, 0);
     }
 }

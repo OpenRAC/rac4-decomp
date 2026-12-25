@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     u8 pad00[0x26E4];
@@ -44,9 +47,9 @@ typedef struct {
 
 extern s32 D_L00_00222390[2];
 extern s32 D_0021EE54;
-extern s32 D_00239858[];
+extern s32 coll_hit_moby[];
 extern s32 func_0047C6F8(vu0_q, f32, f32 *);
-extern s32 func_0041B550(vu0_q, f32, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
+extern s32 explosion_spawn(vu0_q, f32, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
 extern f32 func_00472EB8(f32, f32);
 extern vu0_q func_004784B8(f32);
 extern s32 func_00472E70(s32, s32);
@@ -54,7 +57,7 @@ extern void func_L01_005D2EA0(vu0_q *, vu0_q *, s32, f32);
 extern s32 func_0054A340(u8 *, s32);
 extern f32 func_005499E0(u8 *, s32, s32, s32);
 extern s16 func_0054BD48(u8 *, s32);
-extern s32 func_L00_005A81B0(vu0_q *, s32, void *, void *, f32);
+extern s32 coll_test_sphere(vu0_q *, s32, void *, void *, f32);
 
 /* The vector at an address. */
 static __inline__ vu0_q get(const vu0_q *v) {
@@ -82,7 +85,7 @@ void func_L01_00416630(Moby *moby, vu0_q *hit) {
         seen = 1;
     }
     if ((u8)seen) {
-        func_0041B550(get(&at), 0.13f, 0.0f, 0, 0xC, 4, 5, 5, 0, 0, 0.0f, 0.0f, 0, 1, 0, 0, 0, 0, 0x800, 0,
+        explosion_spawn(get(&at), 0.13f, 0.0f, 0, 0xC, 4, 5, 5, 0, 0, 0.0f, 0.0f, 0, 1, 0, 0, 0, 0, 0x800, 0,
                       0xF78E38, 0xF76300, 0xFF7F40, 0xFF20FF, 0xFF8F00, 0xFF6430, 0x7FFFA0FF, 0x28FF00FF,
                       0xFF6430, 0, 0, 0, *(vu0_q *)D_L00_00222390);
         push = vu0_sub_xyz(data->f64->f2CD0, moby->f10);
@@ -98,7 +101,7 @@ void func_L01_00416630(Moby *moby, vu0_q *hit) {
     if (D_0021EE54 == 1) {
         return;
     }
-    if ((data->f68 == 0 || data->f68 == D_00239858[0]) && !func_0054A340(data->f64->f26E4, 5)) {
+    if ((data->f68 == 0 || data->f68 == coll_hit_moby[0]) && !func_0054A340(data->f64->f26E4, 5)) {
         return;
     }
     {
@@ -127,6 +130,6 @@ void func_L01_00416630(Moby *moby, vu0_q *hit) {
             damage.f14 |= 0x100;
         if (func_0054BD48(data->f64->f26E4, 5) == 5)
             damage.f14 |= 0x400;
-        func_L00_005A81B0(&at, 1, data->f64->f2EF0, &damage, 2.0f);
+        coll_test_sphere(&at, 1, data->f64->f2EF0, &damage, 2.0f);
     }
 }

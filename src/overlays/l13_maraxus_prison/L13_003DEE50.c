@@ -1,37 +1,41 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "vu0.h"
+#include "names/game.h"
 
-extern void func_00473A88(u8 *, u8, s32);
+extern void moby_set_state(u8 *, u8, s32);
 
-void func_L13_003DEE50(u8 *arg0) {
-    union { vu0_q q; f32 x; } slot0;
-    vu0_q vec2;
-    u8 *ptr3;
-    s16 value4;
-    vu0_q vec5;
-    vu0_q vec6;
-    u8 value7;
-    vu0_q vec8;
-    vu0_q vec9;
+/* Saves the moby's position and rotation in its pvars. When the halfword at pvars +0x46 is set,
+   adds the two offsets in the pvars to position and rotation and enters state 2; otherwise
+   enters state 4. */
+void func_L13_003DEE50(u8 *moby) {
+    union { vu0_q q; f32 x; } turned;
+    vu0_q position;
+    u8 *vars;
+    s16 use_offsets;
+    vu0_q rotation;
+    vu0_q position_offset;
+    u8 marks;
+    vu0_q rotation_offset;
+    vu0_q saved_rotation;
 
-    vec2 = *(vu0_q *)(arg0 + 0x10);
-    ptr3 = *(u8 **)(arg0 + 0xAC);
-    *(vu0_q *)(ptr3 + 0x20) = vec2;
-    value4 = *(s16 *)(ptr3 + 0x46);
-    vec5 = *(vu0_q *)(arg0 + 0xF0);
-    *(s32 *)(ptr3 + 0x4C) = -1;
-    *(vu0_q *)(ptr3 + 0x30) = vec5;
-    if (value4 != 0) {
-        vec6 = *(vu0_q *)(ptr3);
-        value7 = *(u8 *)(arg0 + 0xBE);
-        *(vu0_q *)(arg0 + 0x10) = vu0_add_xyz(vec2, vec6);
-        vec8 = *(vu0_q *)(ptr3 + 0x10);
-        vec9 = *(vu0_q *)(ptr3 + 0x30);
-        slot0.q = vu0_add_xyz(vec9, vec8);
-        *(u8 *)(arg0 + 0xBE) = (value7 | 4);
-        *(vu0_q *)(arg0 + 0xF0) = slot0.q;
-        func_00473A88(arg0, 2, -1);
+    position = *(vu0_q *)(moby + 0x10);
+    vars = *(u8 **)(moby + 0xAC);
+    *(vu0_q *)(vars + 0x20) = position;
+    use_offsets = *(s16 *)(vars + 0x46);
+    rotation = *(vu0_q *)(moby + 0xF0);
+    *(s32 *)(vars + 0x4C) = -1;
+    *(vu0_q *)(vars + 0x30) = rotation;
+    if (use_offsets != 0) {
+        position_offset = *(vu0_q *)(vars);
+        marks = *(u8 *)(moby + 0xBE);
+        *(vu0_q *)(moby + 0x10) = vu0_add_xyz(position, position_offset);
+        rotation_offset = *(vu0_q *)(vars + 0x10);
+        saved_rotation = *(vu0_q *)(vars + 0x30);
+        turned.q = vu0_add_xyz(saved_rotation, rotation_offset);
+        *(u8 *)(moby + 0xBE) = (marks | 4);
+        *(vu0_q *)(moby + 0xF0) = turned.q;
+        moby_set_state(moby, 2, -1);
     } else {
-        func_00473A88(arg0, 4, -1);
+        moby_set_state(moby, 4, -1);
     }
 }

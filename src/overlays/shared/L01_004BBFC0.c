@@ -20,16 +20,18 @@ typedef struct Type1 {
 
 extern void func_00591BD8(Type1 *arg0, s32 arg1, s32 arg2);
 
-void func_L01_004BBFC0(Type1 *arg0, u8 arg1) {
-    Type2 *p = arg0->fAC;
+/* Stores the value at pvar 0x1A2; in states 7 to 9 with pvar 0x283 set, sets state 5 (from 7 or
+   9) or state 1. */
+void func_L01_004BBFC0(Type1 *moby, u8 value) {
+    Type2 *pvars = moby->fAC;
 
-    p->f1A2 = arg1;
-    if (p->f283 != 0 && (u32)(arg0->f20 - 7) < 3) {
-        p->f19C = 3;
-        if (arg0->f20 == 7 || arg0->f20 == 9) {
-            func_00591BD8(arg0, 5, -1);
+    pvars->f1A2 = value;
+    if (pvars->f283 != 0 && (u32)(moby->f20 - 7) < 3) {
+        pvars->f19C = 3;
+        if (moby->f20 == 7 || moby->f20 == 9) {
+            func_00591BD8(moby, 5, -1);
         } else {
-            func_00591BD8(arg0, 1, -1);
+            func_00591BD8(moby, 1, -1);
         }
     }
 }

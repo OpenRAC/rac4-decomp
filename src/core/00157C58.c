@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/core.h"
 
 extern void func_0012EEE0(void);
-extern s32 func_0011AE00(char *, char *, s32);
-extern s32 func_0011A8A0(void *, const u8 *);
+extern s32 libc_strncmp(char *, char *, s32);
+extern s32 libc_strcmp(void *, const u8 *);
 extern void func_00157B30(char *);
 extern void func_0045CB88(void);
 extern void func_00437EB0(void);
@@ -24,13 +25,13 @@ void func_00157C58(s32 argc, char **argv) {
     D_0021DE69 = 0;
     if (argc > 0) {
         do {
-            if (func_0011AE00(*argv, D_0021DC90, 5) == 0) {
+            if (libc_strncmp(*argv, D_0021DC90, 5) == 0) {
                 func_00157B30(*argv + 5);
                 D_0021DE69++;
-            } else if (func_0011A8A0(*argv, D_0021DC98) == 0) {
+            } else if (libc_strcmp(*argv, D_0021DC98) == 0) {
                 D_0021DE80 = 2;
                 D_0021DE69++;
-            } else if (func_0011A8A0(*argv, D_0021DCA0) == 0) {
+            } else if (libc_strcmp(*argv, D_0021DCA0) == 0) {
                 D_0021DC84 = 1;
                 D_0021DE69++;
             }

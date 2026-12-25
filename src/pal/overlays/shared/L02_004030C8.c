@@ -1,5 +1,7 @@
 /* cflags: @divpad -ffast-math */
 #include "common.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
 
 /* The data of the object: its full size, its present size, the speed, its kind and a count of frames. */
 typedef struct {
@@ -27,11 +29,11 @@ typedef struct {
 
 extern s32 D_00222B9C;
 extern Kind D_L02_0039D600[];
-extern s32 func_L00_005319A0(Moby *, Vars *);
+extern s32 des_method_crypt_block(Moby *, Vars *);
 extern void func_00474368(void *, s32, s32);
 extern void func_0046C6B0(void *);
 extern void func_00449A28(void *, void (*)(), void *);
-extern s32 func_00453D20(s16 *);
+extern s32 timer_tick_short(s16 *);
 extern void func_004E2EF0(s32, s32, void *);
 extern void func_L02_00403C88(u8 *);
 
@@ -40,7 +42,7 @@ void func_L02_004030C8(Moby *moby) {
     Vars *vars = moby->vars;
     f32 change;
 
-    if (moby->f20 == 0 && !func_L00_005319A0(moby, vars)) {
+    if (moby->f20 == 0 && !des_method_crypt_block(moby, vars)) {
         return;
     }
     switch (moby->f20) {
@@ -77,7 +79,7 @@ void func_L02_004030C8(Moby *moby) {
     if (vars->f4 > 0.0f) {
         func_00449A28(&D_00222B9C, func_L02_00403C88, moby);
     }
-    if (vars->fE != 0 && func_00453D20(&vars->fE)) {
+    if (vars->fE != 0 && timer_tick_short(&vars->fE)) {
         if (vars->f0 >= 0.7f) {
             func_004E2EF0(1, 0, moby);
         } else {

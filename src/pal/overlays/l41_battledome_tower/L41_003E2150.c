@@ -1,6 +1,7 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     vu0_q f0;
@@ -66,7 +67,7 @@ extern f32 func_00472F70(void);
 extern u8 *func_00493A18(vu0_q *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void func_00474B88(Damage *, Moby *, s32, f32, vu0_q);
 extern void func_004EF038(s32);
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, void *, void *);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, void *);
 extern void func_004EF188(void);
 extern void func_00474368(Moby *, s32, s32);
 extern void func_00449A28(void *, void (*)(void *), void *);
@@ -75,7 +76,7 @@ extern void func_L41_003E2A78(void *);
 extern void func_0046C6B0(void *);
 extern s32 func_0047C6F8(vu0_q, f32, f32 *);
 extern Object *func_005123A0(Moby *);
-extern void func_00474BB0(Moby *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
+extern void moby_damage_sphere(Moby *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
 extern void func_L00_0059A528(vu0_q *);
 
 /* The distance from a to b on the ground plane. */
@@ -126,7 +127,7 @@ static __inline__ s32 trace(vu0_q *from, vu0_q *to, s32 mode, Moby *ignore, void
     s32 hit;
 
     func_004EF038(team);
-    hit = func_004416B0(from, to, mode, ignore, record);
+    hit = coll_test_line(from, to, mode, ignore, record);
     if (hit != 0) {
         if (is_pod(D_L41_0023FA00.f18) && in_state(D_L41_0023FA00.f18, 3)) {
             func_00474368(D_L41_0023FA00.f18, 4, -1);
@@ -190,7 +191,7 @@ void func_L41_003E2150(Moby *bolt) {
                             func_L41_003E2FF0(point, 0x14, vars->f48, bolt->f70);
                             bolt->fBE |= 4;
                             if (is_wall) {
-                                func_00474BB0(bolt, *point, 0x801, 0, 0.75f, damage, 1.0f, 1, 0);
+                                moby_damage_sphere(bolt, *point, 0x801, 0, 0.75f, damage, 1.0f, 1, 0);
                             }
                         }
                         func_0046C6B0(bolt);
@@ -233,7 +234,7 @@ void func_L41_003E2150(Moby *bolt) {
                                     func_L41_003E2FF0(point, 0x14, vars->f48, bolt->f70);
                                     bolt->fBE |= 4;
                                     if (is_wall) {
-                                        func_00474BB0(bolt, *point, 0x801, 0, 0.75f, damage, 1.0f, 1, 0);
+                                        moby_damage_sphere(bolt, *point, 0x801, 0, 0.75f, damage, 1.0f, 1, 0);
                                     }
                                 }
                                 func_0046C6B0(bolt);

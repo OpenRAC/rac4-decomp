@@ -1,8 +1,10 @@
 #include "pal/l41_tower_slots.h"
+#include "names/pal/core.h"
+#include "names/pal/resident_data.h"
 
 extern s32 D_00245D90[];
-extern s32 *D_0021DE2C;
-extern s32 D_0021DF4C;
+extern s32 *hero_count_ptr;
+extern s32 font_current;
 extern s32 D_002235B8;
 extern s32 D_00398418[];
 extern char (*D_L00_0021E070)[16];
@@ -11,8 +13,8 @@ extern u8 D_00171DB8[];
 
 extern void func_00454B68(s32);
 extern const char *func_0045E850(s32);
-extern s32 func_0011D920(char *, const char *, ...);
-extern s32 func_0011AB04(char *);
+extern s32 libc_sprintf(char *, const char *, ...);
+extern s32 libc_strlen(char *);
 extern void func_00455288(f32, f32, f32, unsigned long, char *, s32, f32, s32, s32, unsigned long, f32, f32);
 extern void func_00457E60(f32, f32, unsigned long, char *, s32, f32);
 
@@ -39,7 +41,7 @@ s32 func_L41_006240A0(void)
     y = 0x186;
     scale = 1.0f;
     step = 0xF;
-    switch (*D_0021DE2C) {
+    switch (*hero_count_ptr) {
     case 1:
         y = 0x168;
         break;
@@ -52,12 +54,12 @@ s32 func_L41_006240A0(void)
     case 4:
         return 0;
     }
-    old = D_0021DF4C;
-    if (*D_0021DE2C >= 2) {
+    old = font_current;
+    if (*hero_count_ptr >= 2) {
         func_00454B68(0);
     }
     n = 2;
-    if (*D_0021DE2C <= n) {
+    if (*hero_count_ptr <= n) {
         n = 3;
     }
     k = D_002235B8;
@@ -80,14 +82,14 @@ s32 func_L41_006240A0(void)
         a = D_0036D600.displaySlots[i].x0;
         if (b >= 0 && a >= 0) {
             str = func_0045E850(D_00398418[D_0036D600.displaySlots[i].x8]);
-            func_0011D920(buf, D_002207E8, D_L00_0021E070[a], str, D_L00_0021E070[b]);
+            libc_sprintf(buf, D_002207E8, D_L00_0021E070[a], str, D_L00_0021E070[b]);
             if (D_00171DB8[0xB3] != 0) {
                 fy = (f32)y;
-                len = func_0011AB04(buf);
+                len = libc_strlen(buf);
                 func_00455288(13.0f, fy, scale * 0.75f, (s32)0x90FFFFFF, buf, len, scale, 0, 0, 0x80000000, 0.0f, 0.0f);
             } else {
                 fy = (f32)y;
-                len = func_0011AB04(buf);
+                len = libc_strlen(buf);
                 func_00457E60(13.0f, fy, (s32)0x90FFFFFF, buf, len, scale);
             }
             y += step;

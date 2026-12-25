@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vu0.h"
+#include "names/resident_data.h"
 
 typedef struct {
     s32 f0;
@@ -34,7 +35,7 @@ typedef struct {
 } Type3;
 
 extern u64 D_002213C0;
-extern s32 D_0021DA30;
+extern s32 vram_alloc_ptr;
 extern s32 D_00221204;
 extern Type3 D_00237940[];
 
@@ -66,14 +67,14 @@ u64 func_00464778(Type1 *h)
     if (bad) {
         return D_002213C0;
     }
-    old = D_0021DA30;
+    old = vram_alloc_ptr;
     cbp = old >> 8;
     if (fmt == 0x14) {
-        D_0021DA30 = old + 0x100;
+        vram_alloc_ptr = old + 0x100;
     } else {
-        D_0021DA30 = old + 0x400;
+        vram_alloc_ptr = old + 0x400;
     }
-    tbp = D_0021DA30 >> 8;
+    tbp = vram_alloc_ptr >> 8;
     if (s.f4C == s.f50) {
         size = 1 << (s.f50 * 2);
     } else {
@@ -82,7 +83,7 @@ u64 func_00464778(Type1 *h)
     if (fmt == 0x14) {
         size >>= 1;
     }
-    D_0021DA30 += size;
+    vram_alloc_ptr += size;
     tbw = s.f4C - 6;
     if (tbw < 0) {
         tbw = 0;

@@ -1,6 +1,7 @@
 #include "common.h"
+#include "names/pal/resident_data.h"
 
-extern u8 *D_0021E078;
+extern u8 *match_rules;
 extern s32 D_00221A10;
 extern s32 D_0022261C;
 
@@ -33,7 +34,7 @@ void func_L41_00445270(u8 *moby) {
     u8 *vars = *(u8 **)(moby + 0xAC);
 
     if (moby[0x20] == 0) {
-        if (D_0021E078[0x13] == 0) {
+        if (match_rules[0x13] == 0) {
             D_00221A10 = 0;
             func_0046C6B0(moby);
             return;
@@ -59,7 +60,7 @@ void func_L41_00445270(u8 *moby) {
         break;
     case 3:
         if (once(moby)) {
-            if (D_0021E078[0x2C] != 0) {
+            if (match_rules[0x2C] != 0) {
                 func_0045E168(0x2F6C, 0x64D, 2);
             }
             func_004E2EF0(3, 0, moby);
@@ -69,7 +70,7 @@ void func_L41_00445270(u8 *moby) {
             *(f32 *)(vars + 0x64) = 0.0f;
             func_00474368(moby, 1, -1);
             func_L41_00446000(moby);
-            if (D_0021E078[0x2C] != 0) {
+            if (match_rules[0x2C] != 0) {
                 func_L00_005CABB0(0x29AF, 0x326, 0x1F4, 2);
             }
         } else {

@@ -1,6 +1,8 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
 
 typedef struct {
     s32 out[4];
@@ -32,11 +34,11 @@ typedef struct {
 } Type4;
 
 extern void func_L01_004E5DC0(Type2 *);
-extern void func_00473A88(Type2 *, s32, s32);
-extern f32 (**func_0046D428(s32, s32, s32))(Type3 *);
-extern f32 func_004757A0(f32 *, f32, f32);
-extern Type3 *D_00222D14;
-extern Type4 *D_00222DA0;
+extern void moby_set_state(Type2 *, s32, s32);
+extern f32 (**class_vtable_get(s32, s32, s32))(Type3 *);
+extern f32 math_approach(f32 *, f32, f32);
+extern Type3 *moby_array;
+extern Type4 *level_cuboids;
 
 /* Moves up to four places between two others each, as far as the state of the watched object says. */
 void func_L01_004E5C30(Type2 *self) {
@@ -45,12 +47,12 @@ void func_L01_004E5C30(Type2 *self) {
     switch (self->f20) {
     case 0:
         func_L01_004E5DC0(self);
-        func_00473A88(self, 1, -1);
+        moby_set_state(self, 1, -1);
         break;
     case 1:
         if (vars->f30 != -1) {
-            Type3 *watched = &D_00222D14[vars->f30];
-            f32 (**hook)(Type3 *) = func_0046D428(watched->fBC, 0x14, 8);
+            Type3 *watched = &moby_array[vars->f30];
+            f32 (**hook)(Type3 *) = class_vtable_get(watched->fBC, 0x14, 8);
 
             if (hook != NULL && watched != NULL) {
                 f32 share = (*hook)(watched);
@@ -61,12 +63,12 @@ void func_L01_004E5C30(Type2 *self) {
                 if (vars->f38 <= 0.0f) {
                     vars->f3C = share;
                 } else {
-                    func_004757A0(&vars->f3C, share, 1.0f / (s32)(vars->f38 * 60.0f));
+                    math_approach(&vars->f3C, share, 1.0f / (s32)(vars->f38 * 60.0f));
                 }
                 for (i = 0; i < 4; i++) {
                     if (vars->out[i] != -1 && vars->from[i] != -1 && vars->to[i] != -1) {
-                        *(vu0_q *)((u8 *)D_00222DA0 + vars->out[i] * sizeof(Type4) + 0x30) = vu0_lerp_xyz(
-                            D_00222DA0[vars->from[i]].f30, D_00222DA0[vars->to[i]].f30, vu0_float_x(share));
+                        *(vu0_q *)((u8 *)level_cuboids + vars->out[i] * sizeof(Type4) + 0x30) = vu0_lerp_xyz(
+                            level_cuboids[vars->from[i]].f30, level_cuboids[vars->to[i]].f30, vu0_float_x(share));
                     }
                 }
             }

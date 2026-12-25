@@ -1,5 +1,5 @@
 /* cflags: @ee29 -O2 -G16 */
-/* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/overlays/shared/L01_004C45F0.c, with the US names. */
+/* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/overlays/shared/enemies/L01_004C45F0.c, with the US names. */
 #include "common.h"
 
 extern s32 D_L01_00222030;
@@ -17,6 +17,8 @@ extern u8 D_L01_00223CC8[16];
         *(size) = sizeof(table);     \
         return &(table);
 
+/* Returns the address of one of three 28-byte data blocks for `kind` 13, 14 or 15 and writes its
+   size to `size`; returns NULL for other kinds. */
 void *func_L01_004ABC18(void *arg0, s32 kind, s32 *size)
 {
     switch (kind) {

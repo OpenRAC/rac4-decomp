@@ -1,15 +1,17 @@
 #include "common.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
-extern void func_00477AD0(u8 *, s32);
+extern void moby_update_tint(u8 *, s32);
 extern void func_L00_0061E5D0(u8 *, s32, s32);
-extern void func_L01_0059F8F8(u8 *, u8 *, s32, f32, f32);
-extern void func_00485B78(u8 *);
+extern void joint_layer_update(u8 *, u8 *, s32, f32, f32);
+extern void moby_update_status_effects(u8 *);
 
-// Outside states 7 and 9: calls func_00477AD0, func_L00_0061E5D0(5) when bit 0 of +0x34 is
-// clear, copies the position to the object at +0x2C0 of its block, then func_L01_0059F8F8
-// on +0x340 and func_00485B78.
+// Outside states 7 and 9: calls `moby_update_tint`, func_L00_0061E5D0(5) when bit 0 of +0x34 is
+// clear, copies the position to the object at +0x2C0 of its block, then `joint_layer_update`
+// on +0x340 and `moby_update_status_effects`.
 void func_L01_00488B88(u8 *arg0) {
     u8 *vars;
     u8 *other;
@@ -18,7 +20,7 @@ void func_L01_00488B88(u8 *arg0) {
         return;
     }
     vars = *(u8 **)(arg0 + 0xAC);
-    func_00477AD0(arg0, 0);
+    moby_update_tint(arg0, 0);
     if ((arg0[0x34] ^ 1) & 1) {
         func_L00_0061E5D0(arg0, 5, -1);
     }
@@ -26,6 +28,6 @@ void func_L01_00488B88(u8 *arg0) {
     if (other != NULL) {
         *(u128 *)(other + 0x10) = *(u128 *)(arg0 + 0x10);
     }
-    func_L01_0059F8F8(arg0, vars + 0x340, 1, 0.0432f, 0.43200004f);
-    func_00485B78(arg0);
+    joint_layer_update(arg0, vars + 0x340, 1, 0.0432f, 0.43200004f);
+    moby_update_status_effects(arg0);
 }

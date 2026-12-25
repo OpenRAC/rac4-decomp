@@ -79,11 +79,19 @@ addresses.
 - A red pull request is not merged. Reviewers follow
   [`docs/contributing/reviewing.md`](docs/contributing/reviewing.md).
 
+## Names and folders
+
+- A file of `src/` is in the folder of its system and called after its function where that has a reliable
+  name (`docs/contributing/layout.md`). Find a function with `python3 tools/names.py func_0046C1F0`, by address or name.
+- Names of functions and globals come from `config/names.tsv` (`docs/contributing/names.md`). You can write the
+  address in new C; `tools/names.py apply FILE` puts the names in. Never edit `include/names/` by hand.
+- Move a file only with `tools/move_src.py`.
+
 ## Matching workflow
 
 - Use `config/functions.tsv` and `config/overlay_functions.tsv` to choose
-  distinct functions and see their sizes and placements. Check
-  `nonmatching/README.md` and retained notes before retrying prior work.
+  distinct functions and see their sizes and placements. All of them
+  match now; `docs/history/notes/` has the records of earlier work.
 - Use `tools/try_func.py` for candidate checks. Only exact results accepted by
   the repository's audit and build belong in `src/`; near misses go in
   `nonmatching/` according to `docs/contributing/nonmatching.md`.

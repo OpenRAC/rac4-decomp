@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/game_data.h"
+#include "names/resident_data.h"
 
 typedef struct Hero Hero;
 
@@ -138,24 +141,24 @@ struct Hero {
 
 extern Game D_00171B40;
 extern Setup D_00171D38;
-extern s32 D_0021DE10;
-extern s32 D_0021EDD4;
+extern s32 current_level;
+extern s32 is_online_game;
 extern s32 D_0021EDD8;
 extern s32 D_0021EE28;
-extern s32 D_0021F198;
+extern s32 current_challenge_index;
 u16 D_00220C10[1] = {0x1002};
-extern s32 D_002212C0[2];
-extern Moby *D_002213F4;
-extern Moby *D_0022140C;
+extern s32 overlay_camera_focus[2];
+extern Moby *moby_array;
+extern Moby *moby_list_start;
 extern vu0_q D_00239760[];
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, void *, s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern s32 func_004420A0(vu0_q *, s32, void *, f32);
 extern void func_00457A58(void *, vu0_q *, f32, f32, void *);
 extern void func_00461E48(s32);
 extern void func_00461E90(Moby *);
-extern Moby *func_0046B930(s32, s32);
-extern s32 func_00472590(s32, s32);
-extern s32 func_00473DE0(Moby *, s32);
+extern Moby *moby_spawn(s32, s32);
+extern s32 rand_int(s32, s32);
+extern s32 moby_change_class(Moby *, s32);
 extern void func_0047B9B8(void *, void *);
 extern void func_0047EB60(Moby *, s32);
 extern void func_00511310(Hero *, Moby *);
@@ -164,7 +167,7 @@ extern void func_005133C8(Hero *);
 extern void func_0051C940(Hero *, s32);
 extern void func_00522868(Hero *, s32);
 extern void func_00523210(Hero *, s32, s32);
-extern void func_00526520(void *);
+extern void aim_search_update(void *);
 extern void func_00527050(Hero *);
 extern void func_005271E8(Hero *);
 extern void func_00527310(Hero *);
@@ -250,7 +253,7 @@ static __inline__ void scale_to(vu0_q *out, const vu0_q *v, vu0_q x) {
 
 /* Sets a hero up for a new life: finds or makes his moby, puts it on the ground at its start, and resets his state, his
    camera and his rates. */
-void func_00511608(Hero *hero, Moby *moby, vu0_q *position, vu0_q *rotation, s32 index) {
+void hero_init_state(Hero *hero, Moby *moby, vu0_q *position, vu0_q *rotation, s32 player_index) {
     s32 kept[6];
     vu0_q way, from;
     struct {
@@ -263,14 +266,14 @@ void func_00511608(Hero *hero, Moby *moby, vu0_q *position, vu0_q *rotation, s32
         kept[i] = slot->f0;
     }
     hero->f14->f28(hero);
-    hero->f2F10 = index;
+    hero->f2F10 = player_index;
     func_005129F0(hero);
     for (i = 0; i < 6; i++) {
         Slot *slot = &hero->f2318[i];
         kept[i] = slot->f0;
     }
     if (D_0021EE28 != 0) {
-        hero->fD0 = *(vu0_q *)D_002212C0;
+        hero->fD0 = *(vu0_q *)overlay_camera_focus;
         hero->f2659 = 2;
     }
     if (moby != 0) {
@@ -282,7 +285,7 @@ void func_00511608(Hero *hero, Moby *moby, vu0_q *position, vu0_q *rotation, s32
     } else {
         Moby *other, *list;
 
-        for (i = 0, list = D_002213F4; list + i < D_0022140C; i++) {
+        for (i = 0, list = moby_array; list + i < moby_list_start; i++) {
             other = list + i;
             if (other->fBC == 0x171C) {
                 vu0_q way, from;
@@ -290,26 +293,26 @@ void func_00511608(Hero *hero, Moby *moby, vu0_q *position, vu0_q *rotation, s32
                     vu0_q q;
                 } to;
 
-                if (index == 0) {
-                    func_00473DE0(other, 0x23F7);
-                    hero->f2EF0 = &D_002213F4[i];
+                if (player_index == 0) {
+                    moby_change_class(other, 0x23F7);
+                    hero->f2EF0 = &moby_array[i];
                     hero->f2EF0->f74 |= D_00220C10[0];
                     hero->f2F14 = 1;
                     func_0047EB60(hero->f2EF0, 1);
                 } else {
                     vu0_q at, lift, side;
                     s32 tries = 0;
-                    Moby *copy = func_0046B930(0x23F7, 0xF0);
+                    Moby *copy = moby_spawn(0x23F7, 0xF0);
 
                     func_0047B9B8(copy, 0);
                     hero->f2EF0 = copy;
                     copy->f74 |= D_00220C10[0];
                     func_00461E90(copy);
                     func_00461E48(D_00171B40.f34);
-                    scale_to(&side, &D_002213F4[i].fC0[1], vu0_float_x(index * 0.45f * 2.0f));
-                    at = vu0_add_xyz(D_002213F4[i].f10, side);
-                    set_vector(&hero->f2EF0->fF0.q, &D_002213F4[i].fF0.q);
-                    lift = vu0_scale_xyz(D_002213F4[i].fC0[2], vu0_const_x(0x3EF1EB84));
+                    scale_to(&side, &moby_array[i].fC0[1], vu0_float_x(player_index * 0.45f * 2.0f));
+                    at = vu0_add_xyz(moby_array[i].f10, side);
+                    set_vector(&hero->f2EF0->fF0.q, &moby_array[i].fF0.q);
+                    lift = vu0_scale_xyz(moby_array[i].fC0[2], vu0_const_x(0x3EF1EB84));
                     move_by(&at, &lift);
                     while (func_004420A0(&at, 0x24, hero->f2EF0, 0.45f) && tries < 4) {
                         tries++;
@@ -327,7 +330,7 @@ void func_00511608(Hero *hero, Moby *moby, vu0_q *position, vu0_q *rotation, s32
                 from = way;
                 move_by(&from, &hero->f2EF0->f10);
                 move_by(&to.q, &hero->f2EF0->f10);
-                if (func_00441088(&from, &to.q, 2, hero->f2EF0, 0)) {
+                if (coll_test_line(&from, &to.q, 2, hero->f2EF0, 0)) {
                     hero->f2EF0->f10 = D_00239760[0];
                 }
                 hero->fA0.q = hero->f2EF0->f10;
@@ -338,22 +341,22 @@ void func_00511608(Hero *hero, Moby *moby, vu0_q *position, vu0_q *rotation, s32
                     vu0_q q;
                 } to;
 
-                if (index == 0) {
+                if (player_index == 0) {
                     hero->f2EF0 = other;
                     hero->f2EF0->f74 |= D_00220C10[0];
                     hero->f2F14 = 1;
                     func_0047EB60(hero->f2EF0, 1);
                 } else {
                     s32 here, elsewhere;
-                    Moby *copy = func_0046B930(0x23F7, 0xF0);
+                    Moby *copy = moby_spawn(0x23F7, 0xF0);
 
                     func_0047B9B8(copy, 0);
                     hero->f2EF0 = copy;
                     copy->f74 |= D_00220C10[0];
                     func_00461E90(copy);
                     func_00461E48(D_00171B40.f34);
-                    elsewhere = D_0021DE10 != 0x1F;
-                    here = D_0021F198 == 2;
+                    elsewhere = current_level != 0x1F;
+                    here = current_challenge_index == 2;
                     if (elsewhere) {
                         here = 0;
                     }
@@ -368,10 +371,10 @@ void func_00511608(Hero *hero, Moby *moby, vu0_q *position, vu0_q *rotation, s32
                         vu0_q at, lift, side;
                         s32 tries = 0;
 
-                        scale_to(&side, &D_002213F4[i].fC0[1], vu0_float_x(index * 0.45f * 2.0f));
-                        at = vu0_add_xyz(D_002213F4[i].f10, side);
-                        set_vector(&hero->f2EF0->fF0.q, &D_002213F4[i].fF0.q);
-                        lift = vu0_scale_xyz(D_002213F4[i].fC0[2], vu0_const_x(0x3EF1EB84));
+                        scale_to(&side, &moby_array[i].fC0[1], vu0_float_x(player_index * 0.45f * 2.0f));
+                        at = vu0_add_xyz(moby_array[i].f10, side);
+                        set_vector(&hero->f2EF0->fF0.q, &moby_array[i].fF0.q);
+                        lift = vu0_scale_xyz(moby_array[i].fC0[2], vu0_const_x(0x3EF1EB84));
                         move_by(&at, &lift);
                         while (func_004420A0(&at, 0x24, hero->f2EF0, 0.45f) && tries < 4) {
                             tries++;
@@ -390,7 +393,7 @@ void func_00511608(Hero *hero, Moby *moby, vu0_q *position, vu0_q *rotation, s32
                 from = way;
                 move_by(&from, &hero->f2EF0->f10);
                 move_by(&to.q, &hero->f2EF0->f10);
-                if (func_00441088(&from, &to.q, 2, hero->f2EF0, 0)) {
+                if (coll_test_line(&from, &to.q, 2, hero->f2EF0, 0)) {
                     hero->f2EF0->f10 = D_00239760[0];
                 }
                 hero->fA0.q = hero->f2EF0->f10;
@@ -407,7 +410,7 @@ void func_00511608(Hero *hero, Moby *moby, vu0_q *position, vu0_q *rotation, s32
     from = way;
     move_by(&from, &hero->fA0.q);
     move_by(&to.q, &hero->fA0.q);
-    if (func_00441088(&from, &to.q, 2, hero->f2EF0, 0)) {
+    if (coll_test_line(&from, &to.q, 2, hero->f2EF0, 0)) {
         hero->fA0.q = D_00239760[0];
     }
     hero->f2EF0->f34 |= 2;
@@ -420,7 +423,7 @@ void func_00511608(Hero *hero, Moby *moby, vu0_q *position, vu0_q *rotation, s32
     for (i = 1; i >= 0; i--) {
         hero->f26E8[i] = -1;
     }
-    if (D_0021EDD4 == 0 && D_0021EDD8 == 1 && hero->f2F10 == 1) {
+    if (is_online_game == 0 && D_0021EDD8 == 1 && hero->f2F10 == 1) {
         if (D_00171B40.f27[0] != 0) {
             D_00171B40.f27[1] = D_00171B40.f27[0] == D_00171B40.f27[1];
             if (D_00171B40.f27[1] != 0) {
@@ -432,7 +435,7 @@ void func_00511608(Hero *hero, Moby *moby, vu0_q *position, vu0_q *rotation, s32
             }
         }
     }
-    if (D_0021EDD4 != 1 && D_00171B40.f27[hero->f2F10] != 0) {
+    if (is_online_game != 1 && D_00171B40.f27[hero->f2F10] != 0) {
         func_00522868(hero, D_00171B40.f27[hero->f2F10]);
     }
     for (i = 8; i >= 0; i--) {
@@ -440,7 +443,7 @@ void func_00511608(Hero *hero, Moby *moby, vu0_q *position, vu0_q *rotation, s32
     }
     hero->f2E24 = 2.125f;
     hero->f2E28 = 1.25f;
-    hero->f1870 = func_00472590(180, 300);
+    hero->f1870 = rand_int(180, 300);
     hero->f1874 = 0.007f;
     hero->f1878 = 0.3f;
     hero->f1480 = 1.16f;
@@ -459,15 +462,15 @@ void func_00511608(Hero *hero, Moby *moby, vu0_q *position, vu0_q *rotation, s32
         hero->f1A58 = hero->f20;
         hero->f1A5C = hero->f60;
     }
-    if (D_0021EDD4 == 1 || D_00171D38.fA8[hero->f2F10] == 0) {
+    if (is_online_game == 1 || D_00171D38.fA8[hero->f2F10] == 0) {
         hero->f1A50 |= 1;
     }
     hero->f1A9C = hero->f2F10;
     hero->f1AA8 = hero->f2F10;
     hero->f1AA0 = hero;
-    hero->f1A54 = func_00526520;
+    hero->f1A54 = aim_search_update;
     if (D_00171D38.fA8[hero->f2F10] == 1) {
-        if (D_0021DE10 == 1) {
+        if (current_level == 1) {
             hero->f1A30 = vu0_set_x(hero->f1A30, vu0_const_x(0xC0C00000));
             hero->f1A94 = 6.0f;
         } else {
@@ -479,7 +482,7 @@ void func_00511608(Hero *hero, Moby *moby, vu0_q *position, vu0_q *rotation, s32
     }
     hero->f2E84 = -1;
     if (D_0021EE28 != 0) {
-        hero->fD0 = *(vu0_q *)D_002212C0;
+        hero->fD0 = *(vu0_q *)overlay_camera_focus;
     }
     func_00527050(hero);
     hero->f2FC0 = 1.0f;

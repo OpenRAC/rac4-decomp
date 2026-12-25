@@ -11,18 +11,19 @@ s32 D_2206E0 = 0;
 s32 D_2206DC = 0;
 s32 D_2206D8 = 0;
 
-/* Store parameters to globals and call func_00453658 three times */
-void func_004E4CD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    D_2206C4 = arg2;
-    D_2206D0 = arg3;
-    D_2206C8 = arg4;
-    D_2206D4 = arg5;
-    D_2206C0 = arg0;
-    D_2206CC = arg1;
+/* Stores three address and size pairs, clears a related set of counters and calls func_00453658
+   on each pair. */
+void func_004E4CD8(s32 first_address, s32 first_size, s32 second_address, s32 second_size, s32 third_address, s32 third_size) {
+    D_2206C4 = second_address;
+    D_2206D0 = second_size;
+    D_2206C8 = third_address;
+    D_2206D4 = third_size;
+    D_2206C0 = first_address;
+    D_2206CC = first_size;
     D_2206E0 = 0;
     D_2206DC = 0;
     D_2206D8 = 0;
-    func_00453658(arg0, arg1);
+    func_00453658(first_address, first_size);
     func_00453658(D_2206C4, D_2206D0);
     func_00453658(D_2206C8, D_2206D4);
 }

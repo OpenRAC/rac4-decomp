@@ -1,6 +1,9 @@
 /* cflags: -O2 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -41,11 +44,11 @@ typedef struct {
     s32 f74;
 } Link;
 
-extern Player *D_003660F8[];
-extern void *D_00242358[];
+extern Player *hero_pointers[];
+extern void *coll_hit_moby[];
 extern Link *func_00476690(void *);
-extern vu0_q func_L01_005A6D08(Moby *, s32);
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, s32, s32);
+extern vu0_q moby_random_volume_point(Moby *, s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, s32, s32);
 
 /* A share kept within 0 and 100. */
 static __inline__ f32 within(f32 share) {
@@ -62,10 +65,10 @@ void func_L01_005A1958(Vars *vars, Moby *moby, s32 index, vu0_q from, s32 count)
     s32 own;
     f32 idle;
 
-    end = func_L01_005A6D08(moby, func_00476690(moby)->f74);
+    end = moby_random_volume_point(moby, func_00476690(moby)->f74);
     hidden = moby->f98 != 0;
     moby->f98 = 0;
-    if (vars->f2C != 0 || !func_00441088(&from, &end, 2, 0, 0)) {
+    if (vars->f2C != 0 || !coll_test_line(&from, &end, 2, 0, 0)) {
         seen = 1;
     }
     own = seen;
@@ -78,13 +81,13 @@ void func_L01_005A1958(Vars *vars, Moby *moby, s32 index, vu0_q from, s32 count)
         Player *player;
         s32 i;
 
-        for (i = 0, player = D_003660F8[0]; i < 10; i++, player = D_003660F8[i]) {
+        for (i = 0, player = hero_pointers[0]; i < 10; i++, player = hero_pointers[i]) {
             if (player != NULL && player->moby == moby) {
                 found = player;
                 break;
             }
         }
-        if (found->holder != NULL && found->holder->f2B0 == D_00242358[0]) {
+        if (found->holder != NULL && found->holder->f2B0 == coll_hit_moby[0]) {
             own = 1;
         }
     }

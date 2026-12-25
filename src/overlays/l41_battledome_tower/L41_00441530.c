@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 typedef struct Player {
     u8 pad0[0x25CC];
@@ -45,18 +47,18 @@ typedef struct Slots {
     u8 group[10];
 } Slots;
 
-extern s32 D_0021DDB8;
+extern s32 game_frame_count;
 extern s32 D_0021E694;
 extern Player *D_00344C38[];
 extern Slots D_0036D600;
 
-extern f32 func_00453940(f32);
-extern f32 func_00453B10(f32, f32);
-extern f32 func_004756D0(f32, f32, f32);
-extern f32 func_00475F00(f32 *, f32, f32 *, f32, f32, f32, s32);
-extern f32 func_00477680(f32);
-extern void func_004E1AE8(s32);
-extern s32 func_004E2038(s32, s32, Moby *, s32);
+extern f32 math_sin(f32);
+extern f32 angle_add(f32, f32);
+extern f32 lerp_float(f32, f32, f32);
+extern f32 angle_approach_accel(f32 *, f32, f32 *, f32, f32, f32, s32);
+extern f32 angle_wrap(f32);
+extern void sound_stop_handle(s32);
+extern s32 sound_play_class_on_moby(s32, s32, Moby *, s32);
 extern f32 func_L00_005662C8(f32);
 extern void func_L00_006A96C0(Moby *, s32);
 extern s32 func_L01_00626740(s32, Moby *);
@@ -75,16 +77,16 @@ static __inline__ f32 clamped(f32 x) {
 static __inline__ void change_sound(Moby *moby, Vars *vars, s32 kind) {
     if (!func_L01_00626740(kind, moby)) {
         if (vars->sound != -1) {
-            func_004E1AE8(vars->sound);
+            sound_stop_handle(vars->sound);
         }
-        vars->sound = func_004E2038(kind, 4, moby, 0x253A);
+        vars->sound = sound_play_class_on_moby(kind, 4, moby, 0x253A);
     }
 }
 
 /* Stops the sound of the platform. */
 static __inline__ void stop_sound(Vars *vars) {
     if (vars->sound != -1) {
-        func_004E1AE8(vars->sound);
+        sound_stop_handle(vars->sound);
     }
     vars->sound = -1;
 }
@@ -177,9 +179,9 @@ void func_L41_00441530(Moby *moby) {
         change_sound(moby, vars, 1);
     }
     side = vars->position > 0.0f ? 1.0f : -1.0f;
-    turn = func_00453B10(moby->yaw, side * 50.265484f);
-    speed = func_004756D0(0.0f, 1440.0f, part) * 0.017453292f;
-    func_00475F00(&moby->yaw, turn, &vars->turnSpeed, 0.0069813174f, 0.0069813174f, speed * 0.016666668f, 2);
+    turn = angle_add(moby->yaw, side * 50.265484f);
+    speed = lerp_float(0.0f, 1440.0f, part) * 0.017453292f;
+    angle_approach_accel(&moby->yaw, turn, &vars->turnSpeed, 0.0069813174f, 0.0069813174f, speed * 0.016666668f, 2);
     func_L41_00440B38(moby);
     if (part > 0.25f) {
         height = vars->height + func_L00_005662C8(clamped((part - 0.25f) * 2.0f));
@@ -188,6 +190,6 @@ void func_L41_00441530(Moby *moby) {
         moby->pos = vu0_set_z(moby->pos, vu0_load_x(vars->height));
     }
     sway = func_L00_005662C8(part) * 0.9f + 0.1f;
-    height = func_00453940(func_00477680(D_0021DDB8 / period));
+    height = math_sin(angle_wrap(game_frame_count / period));
     moby->pos = vu0_set_z(moby->pos, vu0_float_x(vec_z(moby->pos) + height * sway * 0.1f));
 }

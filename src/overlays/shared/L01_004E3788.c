@@ -14,23 +14,25 @@ void func_L00_005F6AE0(
 );
 void func_L01_00591BD8(void *object, s32 state, s32 arg);
 
-void func_L01_004E3788(void *object, s32 flag, f32 *vector)
+/* When the flag is zero, sets the moby up again, gives it the first two components of the vector
+   divided by 60, registers its event callback and enters state 12. */
+void func_L01_004E3788(void *moby, s32 flag, f32 *velocity)
 {
-    f32 scale;
+    f32 seconds_per_frame;
 
     if (flag == 0) {
-        func_L01_004E35D0(object);
+        func_L01_004E35D0(moby);
 
-        scale = 0.0166666675f;
+        seconds_per_frame = 0.0166666675f;
 
         func_L01_005ABD28(
-            object,
-            vector[0] * scale,
-            vector[1] * scale
+            moby,
+            velocity[0] * seconds_per_frame,
+            velocity[1] * seconds_per_frame
         );
 
         func_L00_005F6AE0(
-            object,
+            moby,
             2,
             func_L01_004E36C8,
             0,
@@ -39,6 +41,6 @@ void func_L01_004E3788(void *object, s32 flag, f32 *vector)
             0.0f
         );
 
-        func_L01_00591BD8(object, 12, 3);
+        func_L01_00591BD8(moby, 12, 3);
     }
 }

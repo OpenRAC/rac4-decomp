@@ -26,6 +26,12 @@ import layout  # noqa: E402
 
 ROOT = layout.ROOT
 DIR = ROOT / "nonmatching"
+EMPTY = """# Near misses
+
+There are none: every function of both discs matches, so the attempts that were kept here are gone (the git history
+has them). A function that stops matching comes back here; see
+[docs/contributing/nonmatching.md](../docs/contributing/nonmatching.md).
+"""
 
 
 def staged() -> dict[str, Path]:
@@ -60,6 +66,9 @@ def readme() -> None:
         size = (layout.catalogue().get(name) or layout.us_only().get(name, {})).get("size", 0)
         what = note(path)
         rows.append((miss(what) if miss(what) is not None else 2.0, name, path, size, what))
+    if not rows and not pal_rows:
+        index.write_text(EMPTY, encoding="utf-8")
+        return
     out = ["# Near misses", "",
            "Best attempts at functions that do not match yet. They are not built; see",
            "[docs/contributing/nonmatching.md](../docs/contributing/nonmatching.md). The index combines generated entries with curated PAL entries.", "",

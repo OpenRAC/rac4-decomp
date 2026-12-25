@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     vu0_q f0;
@@ -46,7 +47,7 @@ extern s32 D_0021DE3C;
 extern u8 *func_00476ED0(Moby *);
 extern s32 func_L00_005A1078(void);
 extern void func_00432E90(Trail *, s32);
-extern s32 func_0041B550(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32,
+extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
 extern void func_0047BFE0(Moby *, s32, vu0_q, s32, s32, f32, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32);
 extern s32 func_004E2EF0(s32, s32, Moby *);
@@ -70,16 +71,16 @@ static __inline__ void scale_by(vu0_q *v, vu0_q factor) {
 void func_L10_004AC3C0(Moby *moby) {
     Trail trail;
     vu0_q velocity;
-    s32 count;
+    s32 piece_count;
     s32 i;
-    vu0_q target = *(vu0_q *)D_00222C50;
+    vu0_q throw_velocity = *(vu0_q *)D_00222C50;
     u8 *owner = func_00476ED0(moby);
     vu0_q offset;
 
     if (owner != NULL) {
-        target = *(vu0_q *)(owner + 0x120);
+        throw_velocity = *(vu0_q *)(owner + 0x120);
     }
-    offset = vu0_set_z(target, vu0_const_x(0x4189999A));
+    offset = vu0_set_z(throw_velocity, vu0_const_x(0x4189999A));
     trail = D_003A6320;
     trail.f38 = func_00472EB8(8.0f, 20.0f);
     trail.f34 = 6.0f;
@@ -97,8 +98,8 @@ void func_L10_004AC3C0(Moby *moby) {
     trail.f50 = 4.0f;
     trail.f0 = moby->pos;
     func_00432E90(&trail, 0x14);
-    count = func_00472E70(3, 7);
-    for (i = 0; i < count; i++) {
+    piece_count = func_00472E70(3, 7);
+    for (i = 0; i < piece_count; i++) {
         vu0_q *v = &velocity;
         u32 basis = (u32)moby->basis;
         vu0_q a;
@@ -119,7 +120,7 @@ void func_L10_004AC3C0(Moby *moby) {
             *(f32 *)(piece + 0x70) *= func_00472EB8(0.75f, 1.25f);
         }
     }
-    func_0041B550(moby->pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 2.0f, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0, 0x80800,
+    explosion_spawn(moby->pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 2.0f, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0, 0x80800,
                   0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0,
                   *(vu0_q *)D_00222C50);
     func_0047BFE0(moby, 0x1FFF, offset, 1, 0x14, -1.0f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0);

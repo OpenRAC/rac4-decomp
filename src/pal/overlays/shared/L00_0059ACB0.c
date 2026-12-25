@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     s32 v;
@@ -14,7 +15,7 @@ typedef struct {
     u8 pad55A[0x5C0 - 0x55A];
 } S_Ent;
 
-extern S_Ent D_001EE680[];
+extern S_Ent main_pad[];
 extern s32 D_004C3530[];
 extern u8 D_00171E6C[];
 s32 D_0021E734 = 0;
@@ -28,7 +29,7 @@ void func_L00_0059ACB0(void)
     s32 i;
 
     for (i = 0; i < 8; i++) {
-        S_Ent *e = &D_001EE680[i];
+        S_Ent *e = &main_pad[i];
         if (e->f559 != 0) {
             func_004395A8(&out, e);
             if (D_00171E6C[i] != 0 && (D_0021E734 == 1 || D_00222290 < 1.0f)) {

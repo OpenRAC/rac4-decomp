@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct Moby Moby;
 
@@ -50,11 +52,11 @@ typedef struct {
     Moby *moby;
 } Hit;
 
-extern Hit D_00239840;
+extern Hit trace_result;
 extern vu0_q D_00239860;
-extern vu0_q D_00239880;
+extern vu0_q coll_normal;
 
-extern s32 func_004416B0(vu0_q *from, vu0_q *to, s32 flags, void *ignored, s32 out);
+extern s32 coll_test_line(vu0_q *from, vu0_q *to, s32 flags, void *ignored, s32 out);
 extern s32 func_00453D80(s8 *timer);
 extern void func_00474368(Moby *moby, s32 state, s32 type);
 extern void func_004EF038(s32 owner);
@@ -67,8 +69,8 @@ static __inline__ s32 in_state(Moby *moby, s32 state) {
 
 /* Wakes the object that was hit when it is one that can be. */
 static __inline__ void wake(u8 targetable) {
-    if (targetable && in_state(D_00239840.moby, 3)) {
-        func_00474368(D_00239840.moby, 4, -1);
+    if (targetable && in_state(trace_result.moby, 3)) {
+        func_00474368(trace_result.moby, 4, -1);
     }
 }
 
@@ -79,10 +81,10 @@ static __inline__ s32 trace(vu0_q *from, vu0_q *to) {
     Moby *moby;
 
     func_004EF038(-1);
-    hit = func_004416B0(from, to, 2, 0, 0);
+    hit = coll_test_line(from, to, 2, 0, 0);
     if (hit != 0) {
         found = 0;
-        moby = D_00239840.moby;
+        moby = trace_result.moby;
         if (moby != 0 && moby->state != 0xFE && moby->state != 0xFD &&
             (moby->type == 0x186D || moby->type == 0x10A9)) {
             found = 1;
@@ -122,13 +124,13 @@ void func_L01_003F2038(Moby *moby) {
             func_004EF038(vars->owner->id);
         }
     again:
-        if ((!vars->own && func_004416B0(from, &to, 2, 0, 0)) || (vars->own && trace(from, &to))) {
-            if (count < 4 && func_L01_003F1FE8(D_00239840.moby)) {
-                passed[count++] = D_00239840.moby;
-                D_00239840.moby->field98 = 0;
+        if ((!vars->own && coll_test_line(from, &to, 2, 0, 0)) || (vars->own && trace(from, &to))) {
+            if (count < 4 && func_L01_003F1FE8(trace_result.moby)) {
+                passed[count++] = trace_result.moby;
+                trace_result.moby->field98 = 0;
                 goto again;
             }
-            normal = D_00239880;
+            normal = coll_normal;
             vu0_normalize_apart(&normal, &saved[0], &saved[1]);
             vars->normal = normal;
             vars->normal = vu0_set_w(vars->normal, vu0_w_bits(0));

@@ -2,6 +2,10 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
+#include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
 
 
 typedef struct {
@@ -47,22 +51,22 @@ typedef struct {
     vu0_q basis[3];
 } Moby;
 
-extern s32 D_0021DE98;
-extern s32 D_0021DE40;
+extern s32 current_level;
+extern s32 game_frame_count;
 extern vu0_q *D_L00_00222350;
 extern u32 *D_L00_00222354;
 extern void *D_L00_00222358;
 extern s32 D_00221388;
-extern vu0_q D_00229CE0[];
+extern vu0_q camera_basis[];
 extern u8 D_004B1210[];
 extern vu0_q D_003CFFF0[];
 
-extern void func_0044D960(void *, s32, s32, s32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void func_0044DBE0(void *, s32);
 extern void func_0044E158(void *, s32);
-extern void func_00453F30(void *, void *, s32);
+extern void copy_aligned(void *, void *, s32);
 extern u32 func_00454480(u32, u32, f32);
-extern void func_L01_00558158(void *, vu0_q *, Ring *, s32, f32, f32, s32, s32, s32, s32);
+extern void draw_glow_tube(void *, vu0_q *, Ring *, s32, f32, f32, s32, s32, s32, s32);
 
 /* An entry of a table of 0x20 byte entries. */
 static __inline__ u8 *entry(u8 *table, s32 index) {
@@ -135,9 +139,9 @@ static __inline__ void face(const vu0_q *position, vu0_q *out, vu0_q size, f32 d
     vu0_q x, y, z;
     s32 acc;
 
-    x = D_00229CE0[0];
-    y = D_00229CE0[1];
-    z = D_00229CE0[2];
+    x = camera_basis[0];
+    y = camera_basis[1];
+    z = camera_basis[2];
     y = vu0_scale_xyz(y, size);
     z = vu0_scale_xyz(z, size);
     out[3] = vu0_set_w(vu0_add_xyz(vu0_resize_acc(x, distance, acc), *position), vu0_w_bits(0x3F800000));
@@ -186,9 +190,9 @@ static __inline__ void set_color(u32 color) {
 static __inline__ void draw_glow(const vu0_q *place, const Vars *vars) {
     vu0_q at, flat;
 
-    func_00453F30(D_L00_00222358, entry(D_004B1210, 3), 0x20);
+    copy_aligned(D_L00_00222358, entry(D_004B1210, 3), 0x20);
     func_0044DBE0(&D_L00_00222350, 0x31);
-    func_0044D960(&D_L00_00222350, 1, 1, 1);
+    gs_set_blend_mode(&D_L00_00222350, 1, 1, 1);
     set_color(func_00454480(0xFF208020, 0x208020, vars->time / 15.0f));
     flat = vu0_xy_const(0, 0);
     at = vu0_add_xyz(*place, vu0_join(flat, vu0_z_const(0xC0E00000)));
@@ -202,7 +206,7 @@ void func_L01_00519280(Moby *moby) {
     vu0_q angle[1];
     Vars *vars;
 
-    if (D_0021DE98 != 1 && D_0021DE98 != 0x15) {
+    if (current_level != 1 && current_level != 0x15) {
         return;
     }
     vars = moby->vars;
@@ -269,6 +273,6 @@ void func_L01_00519280(Moby *moby) {
                 draw_glow(&m[3], vars);
             }
         }
-        func_L01_00558158(&D_00221388, m, rings, 2, (D_0021DE40 % 60) / 60.0f, 0.0f, 0x20, 1, 0x10, 1);
+        draw_glow_tube(&D_00221388, m, rings, 2, (game_frame_count % 60) / 60.0f, 0.0f, 0x20, 1, 0x10, 1);
     }
 }

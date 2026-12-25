@@ -1,5 +1,6 @@
 #include "common.h"
 #include "object_record_lookup.h"
+#include "names/pal/game.h"
 
 typedef struct {
     u8 pad0[0xBC];
@@ -34,7 +35,7 @@ void func_L08_00676190(s32 group)
         moby = &D_L08_00222714[*p & 0x7FFF];
         if (moby == NULL)
             return;
-        h = func_0046D428(moby->oclass, 0xC, 0x28);
+        h = class_vtable_get(moby->oclass, 0xC, 0x28);
         if (h != NULL && h->fC(moby) == 0)
             h->f4(moby);
         p++;

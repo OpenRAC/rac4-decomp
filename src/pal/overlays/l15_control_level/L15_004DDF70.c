@@ -1,5 +1,6 @@
 /* cflags: -ffast-math */
 #include "common.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     u8 pad0[0x50];
@@ -33,7 +34,7 @@ extern u8 *D_00362C38[];
 
 extern void func_L15_004DF1B8(Moby *, s32, f32);
 extern void func_00474148(void *, s32, s32, f32);
-extern void func_L15_004D8C50(Moby *m, s32 a, s32 b);
+extern void control_boss_switch_group(Moby *m, s32 a, s32 b);
 extern void func_L15_004D8828(Moby *m, s32 a);
 extern f32 func_00476080(f32 *, f32, f32);
 extern s32 func_00472DF8(void *, s32, s32);
@@ -58,7 +59,7 @@ void func_L15_004DDF70(Moby *o)
         if (o->x54 != 11) {
             func_00474148(o, 11, 8, 0.0f);
         }
-        func_L15_004D8C50(o, 0, 0);
+        control_boss_switch_group(o, 0, 0);
         func_L15_004D8828(o, 0);
     }
     if (v->x302 == 1) {
@@ -77,10 +78,10 @@ void func_L15_004DDF70(Moby *o)
         } while (i < 10);
         if (ok) {
             if (v->x1E4 == 0) {
-                func_L15_004D8C50(o, 1, 0);
+                control_boss_switch_group(o, 1, 0);
             }
         } else if (v->x1E4 != 0) {
-            func_L15_004D8C50(o, 0, 0);
+            control_boss_switch_group(o, 0, 0);
         }
         if (ok && v->x1E8 == 0 && v->x32C != 0.0f) {
             func_00474368(o, 0, 3);

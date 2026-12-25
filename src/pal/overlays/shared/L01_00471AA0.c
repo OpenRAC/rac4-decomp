@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_zero.h"
+#include "names/pal/game.h"
 
 typedef struct {
     vu0_q f00;
@@ -36,7 +37,7 @@ extern s32 func_005492C0(void *, s32);
 extern void func_0054ADA8(void *, s32, s32);
 extern s32 func_L01_0063BD68(u8 *, s32);
 extern s32 func_004EB6F0(u8 *, vu0_q *, u8 *, f32, f32, f32);
-extern void func_00470FD0(u8 *);
+extern void moby_update_bounds(u8 *);
 extern void func_0046C6B0(u8 *);
 s32 D_L01_002219C4 = 1600;
 
@@ -79,7 +80,7 @@ u8 *func_L01_00471AA0(u8 *owner, vu0_q *position, vu0_q *velocity, u8 *hero)
             vars->f4F = func_004EB6F0(moby, (vu0_q *)(moby + 0x10), vars->fA0, 1.0f, 1.0f, 1.0f);
             vars->f4E = -1;
             vars->f70 = 0;
-            func_00470FD0(moby);
+            moby_update_bounds(moby);
             return moby;
         }
         func_0046C6B0(moby);

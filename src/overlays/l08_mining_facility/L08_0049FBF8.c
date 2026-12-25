@@ -1,5 +1,6 @@
 /* cflags: -Wuninitialized */
 #include "common.h"
+#include "names/levels.h"
 typedef s32 M2C_UNK; typedef s8 M2C_UNK8; typedef s16 M2C_UNK16;
 typedef s32 M2C_UNK32; typedef s64 M2C_UNK64;
 typedef long long s128; typedef unsigned long long u128;
@@ -14,23 +15,25 @@ typedef long long s128; typedef unsigned long long u128;
 M2C_UNK func_0053A800(void *);                      /* extern */
 M2C_UNK func_00545408(void *, M2C_UNK, M2C_UNK);    /* extern */
 M2C_UNK func_005D9CE8(M2C_UNK, M2C_UNK, void *);    /* extern */
-M2C_UNK func_L08_0049FE20(void *);                  /* extern */
+M2C_UNK exploding_moby_burst_spawn(void *);                  /* extern */
 extern s32 D_0021E694;
 
-void func_L08_0049FBF8(void *arg0) {
-  s32 var_3;
-  u8 temp_3;
+/* On first update sets the state up; in state 2 it explodes once. Does nothing while D_0021E694
+   is nonzero. */
+void func_L08_0049FBF8(void *moby) {
+  s32 first;
+  u8 state;
   u8 temp_3_2;
   if (D_0021E694 != 0)
   {
     goto block_12;
   }
-  temp_3 = *((u8 *) (((u8 *) arg0) + 0x20));
-  if (temp_3 == 0)
+  state = *((u8 *) (((u8 *) moby) + 0x20));
+  if (state == 0)
   {
     goto block_6;
   }
-  if (temp_3 != 2)
+  if (state != 2)
   {
     goto block_4;
   }
@@ -41,31 +44,31 @@ void func_L08_0049FBF8(void *arg0) {
 
   ;
   block_6:
-  *((s32 *) (((u8 *) arg0) + 0x98)) = (s32) (*((s32 *) (((u8 *) (*((void **) (((u8 *) arg0) + 0x24)))) + 0x10)));
+  *((s32 *) (((u8 *) moby) + 0x98)) = (s32) (*((s32 *) (((u8 *) (*((void **) (((u8 *) moby) + 0x24)))) + 0x10)));
 
-  func_00545408(arg0, 1, -1);
+  func_00545408(moby, 1, -1);
   return;
   block_7:
-  if (!(((*((u8 *) (((u8 *) arg0) + 0xBE))) ^ 1) & 1))
+  if (!(((*((u8 *) (((u8 *) moby) + 0xBE))) ^ 1) & 1))
   {
     goto block_9;
   }
 
-  var_3 = 1;
-  *((u8 *) (((u8 *) arg0) + 0xBE)) = (u8) ((*((u8 *) (((u8 *) arg0) + 0xBE))) | 1);
+  first = 1;
+  *((u8 *) (((u8 *) moby) + 0xBE)) = (u8) ((*((u8 *) (((u8 *) moby) + 0xBE))) | 1);
   goto block_10;
   block_9:
-  var_3 = 0;
+  first = 0;
 
   block_10:
-  if (var_3 == 0)
+  if (first == 0)
   {
     goto block_12;
   }
 
-  func_L08_0049FE20(arg0);
-  func_005D9CE8(1, 0, arg0);
-  func_0053A800(arg0);
+  exploding_moby_burst_spawn(moby);
+  func_005D9CE8(1, 0, moby);
+  func_0053A800(moby);
   block_12:
   return;
 

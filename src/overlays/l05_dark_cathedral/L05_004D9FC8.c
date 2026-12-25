@@ -1,8 +1,10 @@
 #include "common.h"
+#include "names/game.h"
+#include "names/level_05.h"
 
-extern u8 *func_0046B930(s32 classId, s32 privateSize);
+extern u8 *moby_spawn(s32 classId, s32 privateSize);
 extern void func_0047B9B8(void *object, void *owner);
-extern void func_00479820(void *, void *, s32, s32);
+extern void moby_attach_to_joint(void *, void *, s32, s32);
 extern void func_00484098(u8 *);
 extern void func_004844E0(u8 *, void *, s32);
 extern void func_00488870(u8 *, f32, f32, f32, f32);
@@ -17,100 +19,101 @@ extern void func_L01_005B0B70(u8 *, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 D_002221D4 = 1;
 s32 D_00223B20 = 0;
 extern s32 D_0039B7A8[];
-extern s32 D_003A6F30[];
-extern f32 D_003A6F48[];
+extern s32 dark_cathedral_boss_health[];
+extern f32 dark_cathedral_boss_damage_scale[];
 
-/* Sets up a new vehicle-like object: spawns its helper object, fills in the tuning values and the state block, and scales the counters by the difficulty table. */
-void func_L05_004D9FC8(u8 *obj) {
-    u8 *s0;
-    u8 *s1;
-    u8 *s3;
-    u8 *t;
-    u8 *v1;
-    u8 *arr;
-    u8 *m;
-    s32 p;
-    s32 q;
-    s32 v;
-    s32 w;
+/* Sets up the boss: spawns and attaches its gun, fills in the motion and aim settings, and sets
+   its health and shot damage from the variant. */
+void func_L05_004D9FC8(u8 *moby) {
+    u8 *vars;
+    u8 *combat;
+    u8 *f410_block;
+    u8 *motion;
+    u8 *aim;
+    u8 *damage;
+    u8 *area_data;
+    s32 i;
+    s32 j;
+    s32 combat_flags;
+    s32 motion_flags;
 
-    obj[0x30] = 0xFF;
-    s0 = *(u8 **)(obj + 0xAC);
-    *(u8 **)(s0 + 0x530) = func_0046B930(0x20BC, 0x80);
-    s1 = s0 + 0x280;
-    func_0047B9B8(*(u8 **)(s0 + 0x530), obj);
-    func_00479820(obj, *(u8 **)(s0 + 0x530), 1, D_002221D4);
-    func_00484098(obj);
-    func_L01_005B0B70(obj, -1, -1, 5, -1, 0xFFFF, 0xFFFF, -1, -1);
-    func_00488870(obj, 1.0f, 1.0f, 2.0f, 6.0f);
-    func_004888E0(obj, 0.00555555569f, 0.00555555569f, 0.0833333358f, 0.166666672f, 0.0666666701f, 0.0666666701f, 0.183333337f);
-    func_00488980(obj, 0.00775701925f, 0.00775701925f, 0.418879062f);
-    t = s0 + 0x50;
-    *(f32 *)(t + 0x14) = 2.0f;
-    *(f32 *)(t + 0x10) = 2.5f;
-    w = *(s32 *)(s0 + 0x50);
-    w |= 2;
-    w &= ~8;
-    w &= ~0x10;
-    w |= 0x101;
-    *(s32 *)(s0 + 0x50) = w;
-    func_004844E0(obj, D_0039B7A8, 0);
-    v1 = s0 + 0x310;
-    *(s16 *)(v1 + 0x1C) = 3;
-    *(f32 *)(v1 + 0x44) = 2.25f;
-    *(s16 *)(v1 + 0x1A) = 1;
-    *(s32 *)(v1 + 0x30) = *(s32 *)(s0 + 0x534);
-    *(f32 *)(v1 + 0x34) = 64.0f;
-    *(f32 *)(v1 + 0x38) = 32.0f;
-    *(s16 *)(s1 + 0x2C) = 8;
-    s1[0x30] = 0x14;
-    s1[0x32] = 0xE;
-    v = *(s32 *)(s1 + 0x78);
-    v &= ~0x100;
-    v &= ~0x400;
-    v &= ~0x20;
-    v &= ~0x800000;
-    *(f32 *)(s1 + 0x14) = 4.0f;
-    s1[0x36] = 0;
-    v &= ~0x2000000;
-    s1[0x3C] = 1;
-    *(s32 *)(s1 + 0x78) = v;
-    s1[0x44] = 1;
-    *(s16 *)(s0 + 0x3B4) = -0x40;
-    if (*(s32 *)(s1 + 4) < 2) {
-        *(s32 *)(s1 + 4) = 200;
-        *(f32 *)(s0 + 0x280) = (f32)*(s32 *)(s0 + 0x284);
+    moby[0x30] = 0xFF;
+    vars = *(u8 **)(moby + 0xAC);
+    *(u8 **)(vars + 0x530) = moby_spawn(0x20BC, 0x80);
+    combat = vars + 0x280;
+    func_0047B9B8(*(u8 **)(vars + 0x530), moby);
+    moby_attach_to_joint(moby, *(u8 **)(vars + 0x530), 1, D_002221D4);
+    func_00484098(moby);
+    func_L01_005B0B70(moby, -1, -1, 5, -1, 0xFFFF, 0xFFFF, -1, -1);
+    func_00488870(moby, 1.0f, 1.0f, 2.0f, 6.0f);
+    func_004888E0(moby, 0.00555555569f, 0.00555555569f, 0.0833333358f, 0.166666672f, 0.0666666701f, 0.0666666701f, 0.183333337f);
+    func_00488980(moby, 0.00775701925f, 0.00775701925f, 0.418879062f);
+    motion = vars + 0x50;
+    *(f32 *)(motion + 0x14) = 2.0f;
+    *(f32 *)(motion + 0x10) = 2.5f;
+    motion_flags = *(s32 *)(vars + 0x50);
+    motion_flags |= 2;
+    motion_flags &= ~8;
+    motion_flags &= ~0x10;
+    motion_flags |= 0x101;
+    *(s32 *)(vars + 0x50) = motion_flags;
+    func_004844E0(moby, D_0039B7A8, 0);
+    aim = vars + 0x310;
+    *(s16 *)(aim + 0x1C) = 3;
+    *(f32 *)(aim + 0x44) = 2.25f;
+    *(s16 *)(aim + 0x1A) = 1;
+    *(s32 *)(aim + 0x30) = *(s32 *)(vars + 0x534);
+    *(f32 *)(aim + 0x34) = 64.0f;
+    *(f32 *)(aim + 0x38) = 32.0f;
+    *(s16 *)(combat + 0x2C) = 8;
+    combat[0x30] = 0x14;
+    combat[0x32] = 0xE;
+    combat_flags = *(s32 *)(combat + 0x78);
+    combat_flags &= ~0x100;
+    combat_flags &= ~0x400;
+    combat_flags &= ~0x20;
+    combat_flags &= ~0x800000;
+    *(f32 *)(combat + 0x14) = 4.0f;
+    combat[0x36] = 0;
+    combat_flags &= ~0x2000000;
+    combat[0x3C] = 1;
+    *(s32 *)(combat + 0x78) = combat_flags;
+    combat[0x44] = 1;
+    *(s16 *)(vars + 0x3B4) = -0x40;
+    if (*(s32 *)(combat + 4) < 2) {
+        *(s32 *)(combat + 4) = 200;
+        *(f32 *)(vars + 0x280) = (f32)*(s32 *)(vars + 0x284);
     }
-    arr = s0 + 0x288;
-    s3 = s0 + 0x410;
-    m = s0 + 0x458;
-    for (p = 0; p < 3; p++) {
-        if (arr[p] < 2)
-            arr[p] = 2;
+    damage = vars + 0x288;
+    f410_block = vars + 0x410;
+    area_data = vars + 0x458;
+    for (i = 0; i < 3; i++) {
+        if (damage[i] < 2)
+            damage[i] = 2;
     }
-    if (s0[0x549] < 6) {
-        *(f32 *)(s0 + 0x280) = (f32)D_003A6F30[s0[0x549]];
-        *(s32 *)(s0 + 0x284) = D_003A6F30[s0[0x549]];
+    if (vars[0x549] < 6) {
+        *(f32 *)(vars + 0x280) = (f32)dark_cathedral_boss_health[vars[0x549]];
+        *(s32 *)(vars + 0x284) = dark_cathedral_boss_health[vars[0x549]];
         if (func_0045CB50()) {
-            *(f32 *)(s0 + 0x280) *= 4.0f;
-            *(s32 *)(s0 + 0x284) *= 4;
+            *(f32 *)(vars + 0x280) *= 4.0f;
+            *(s32 *)(vars + 0x284) *= 4;
         }
-        for (q = 0; q < 3; q++) {
-            arr[q] = (f32)arr[q] * D_003A6F48[s0[0x549]];
-            arr[q] = arr[q] ? arr[q] : 1;
+        for (j = 0; j < 3; j++) {
+            damage[j] = (f32)damage[j] * dark_cathedral_boss_damage_scale[vars[0x549]];
+            damage[j] = damage[j] ? damage[j] : 1;
         }
     }
-    *(s32 *)(s0 + 0x56C) = 0xA8C;
-    func_L01_005917F0(obj, D_00223B20);
-    func_L00_0061E888((f32)*(s32 *)(s1 + 4));
-    *(f32 *)(s3 + 4) = 1.0f;
-    *(s32 *)(s3 + 8) |= 4;
-    *(u16 *)(obj + 0x36) |= 0x10;
-    func_L01_00569EA0(m);
-    if (*(s32 *)(s0 + 0x544) != -1)
-        *(s32 *)(s0 + 0x554) = (s32)((f32)*(s32 *)(s0 + 0x544) * 60.0f);
-    s0[0x54A] = 0;
-    if (*(s32 *)(s0 + 0x540) == -1)
-        *(s32 *)(s0 + 0x540) = *(s32 *)(s0 + 0x534);
-    func_L01_004E35D0(obj);
+    *(s32 *)(vars + 0x56C) = 0xA8C;
+    func_L01_005917F0(moby, D_00223B20);
+    func_L00_0061E888((f32)*(s32 *)(combat + 4));
+    *(f32 *)(f410_block + 4) = 1.0f;
+    *(s32 *)(f410_block + 8) |= 4;
+    *(u16 *)(moby + 0x36) |= 0x10;
+    func_L01_00569EA0(area_data);
+    if (*(s32 *)(vars + 0x544) != -1)
+        *(s32 *)(vars + 0x554) = (s32)((f32)*(s32 *)(vars + 0x544) * 60.0f);
+    vars[0x54A] = 0;
+    if (*(s32 *)(vars + 0x540) == -1)
+        *(s32 *)(vars + 0x540) = *(s32 *)(vars + 0x534);
+    func_L01_004E35D0(moby);
 }

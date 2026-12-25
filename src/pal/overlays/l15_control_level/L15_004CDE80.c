@@ -1,6 +1,7 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     u8 pad00[0x20];
@@ -28,7 +29,7 @@ typedef struct {
 
 extern Hit D_0023EF40;
 extern void func_00474368(Moby *, s32, s32);
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, Moby *, s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
 extern f32 func_004756F8(vu0_q, vu0_q, f32 *, f32, f32);
 
 /* z raised to at least x of another vector. */
@@ -48,7 +49,7 @@ void func_L15_004CDE80(Moby *moby, vu0_q *goal, s32 target, f32 speed) {
     to = *goal;
     from = vu0_add_z(from, vu0_const_x(0x40800000));
     to = vu0_sub_z(to, vu0_const_x(0x41000000));
-    if (func_004416B0(&from, &to, 0, moby, 0) && D_0023EF40.surface >= 0) {
+    if (coll_test_line(&from, &to, 0, moby, 0) && D_0023EF40.surface >= 0) {
         *goal = max_z(*goal, vu0_float_x(vu0_lane_z(D_0023EF40.point)));
     }
     vars->goal = *goal;

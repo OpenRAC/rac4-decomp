@@ -1,13 +1,14 @@
 #include "common.h"
+#include "names/resident_data.h"
 
 extern s32 D_0021E824;
 extern s32 D_0021E828;
 extern s16 D_24AD4C[];
-extern s32 D_0021DDB8;
+extern s32 game_frame_count;
 extern s32 func_L00_005E60A0(s32);
 extern void *func_L00_005F2FB8(void);
 
-// Every other tick, when no global blocks it, picks a direction from the input flags, latches it in the linked block (+0x824) and records D_0021DDB8.
+// Every other tick, when no global blocks it, picks a direction from the input flags, latches it in the linked block (+0x824) and records `game_frame_count`.
 void func_L01_0050BC88(void *arg0) {
     u8 *linked = *(u8 **)((u8 *)arg0 + 0xAC);
     u8 *state = func_L00_005F2FB8();
@@ -32,8 +33,8 @@ void func_L01_0050BC88(void *arg0) {
                 id = 0x28A2;
             }
             if (id >= 0) {
-                *(s32 *)(state + 0x18) = D_0021DDB8;
-                stamp = D_0021DDB8;
+                *(s32 *)(state + 0x18) = game_frame_count;
+                stamp = game_frame_count;
                 *(s32 *)(linked + 0x824) = dir;
                 *(s32 *)(linked + 0x810) = stamp;
             }

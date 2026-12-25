@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf7 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_05.h"
+#include "names/levels.h"
 
 typedef struct {
     vu0_q velocity;
@@ -91,7 +94,7 @@ typedef struct {
 } Time;
 
 extern Options D_00222050[];
-extern s32 D_00222950[2];
+extern s32 zero_vector[2];
 extern vu0_q D_0023F2B0[];
 extern Hero *D_0021E678[2];
 extern s32 D_0021E6E8[2];
@@ -109,19 +112,19 @@ extern s32 func_004EDE40(s32);
 extern void func_004EDD90(vu0_q *, vu0_q *, s32);
 extern void func_004EA8D0(s32, vu0_q *, s32, s32);
 extern void func_004EA168(vu0_q *, vu0_q *, f32);
-extern s32 func_004534D0(s32 *);
-extern s32 func_00472560(s32);
-extern f32 func_004725D8(f32, f32);
+extern s32 timer_tick(s32 *);
+extern s32 rand_below(s32);
+extern f32 rand_range(f32, f32);
 extern Smoke *func_00492368(vu0_q *, f32, f32, f32, f32, s32, void *, u32, s32);
 extern s32 func_L01_006369E8(Sweep *, s32);
 extern s32 func_L01_0063B370(s32);
-extern WeaponLevel *func_00548D68(s32, s32);
-extern s32 func_L00_005A7230(vu0_q *, f32, s32, Moby *, Record *);
-extern s32 func_004E1F90(s32, s32, Moby *);
+extern WeaponLevel *weapon_level_stats_get(s32, s32);
+extern s32 coll_test_sphere(vu0_q *, f32, s32, Moby *, Record *);
+extern s32 sound_play_moby(s32, s32, Moby *);
 extern vu0_q func_L01_0059F420(Moby *, s32);
 extern void func_L05_004D1A70(Moby *);
-extern void func_0046BDD0(Moby *);
-extern void func_00474C48(Moby *, f32, f32);
+extern void moby_delete(Moby *);
+extern void shadow_blob_add(Moby *, f32, f32);
 
 /* A vector scaled to length 1; a zero vector stays zero. */
 static __inline__ vu0_q unit_of(vu0_q v) {
@@ -218,7 +221,7 @@ void func_L05_004D1228(Moby *moby) {
         moby->position = vu0_add_xyz(moby->position, shot->velocity);
         func_004EA8D0(shot->trail, &shot->velocity, 0, 0);
         func_004EA168(&moby->position, &shot->velocity, 0.0040555559f);
-        func_004534D0(&shot->life);
+        timer_tick(&shot->life);
         if (shot->life != 0) {
             s32 i;
 
@@ -228,11 +231,11 @@ void func_L05_004D1228(Moby *moby) {
                 Smoke *smoke;
 
                 puff = between(&old, &moby->position, (f32)i * 0.3333f);
-                spin = func_00472560(6);
-                back = func_00472560(2);
+                spin = rand_below(6);
+                back = rand_below(2);
                 size = (f32)shot->life / 50.0f * 65000.0f + 10000.0f;
                 smoke = func_00492368(&puff, 0.025f, 1.0f, 1.0f, size, back ? -spin : spin,
-                                      D_00222950, 0x80808080, 1);
+                                      zero_vector, 0x80808080, 1);
                 if (smoke != 0) {
                     SmokeData *data;
 
@@ -269,7 +272,7 @@ void func_L05_004D1228(Moby *moby) {
         material = func_L01_0063B370(move.material);
         if (hit > 0 && (material == 1 || material == 2)) {
             func_L05_004D1A70(moby);
-            func_0046BDD0(moby);
+            moby_delete(moby);
             return;
         }
         moby->position = move.end;
@@ -277,7 +280,7 @@ void func_L05_004D1228(Moby *moby) {
         turn_axes(moby->basis, &shot->turn);
         record.moby = moby;
         record.flags = 0x81800;
-        record.damage = func_00548D68(4, 0)->damage;
+        record.damage = weapon_level_stats_get(4, 0)->damage;
         record.f20 = 1;
         record.direction = shot->velocity;
         record.direction = unit_of(record.direction);
@@ -285,9 +288,9 @@ void func_L05_004D1228(Moby *moby) {
         record.f18 = 3;
         record.f19 = 1;
         record.cls = moby->cls;
-        if (func_L00_005A7230(&moby->position, radius + 0.5f, 1, D_0021E678[0]->f2EF0, &record)) {
+        if (coll_test_sphere(&moby->position, radius + 0.5f, 1, D_0021E678[0]->f2EF0, &record)) {
             func_L05_004D1A70(moby);
-            func_0046BDD0(moby);
+            moby_delete(moby);
             return;
         }
         if (hit > 0) {
@@ -298,8 +301,8 @@ void func_L05_004D1228(Moby *moby) {
             flat = vu0_set_z(flat, vu0_lit_x(0.0f));
             axis = side_of(&flat, normal);
             low = 0.052359883f;
-            shot->turn = turn_of(&axis, func_004725D8(low, 0.104719765f));
-            func_004E1F90(1, 0, moby);
+            shot->turn = turn_of(&axis, rand_range(low, 0.104719765f));
+            sound_play_moby(1, 0, moby);
             if (++shot->bounces >= 4) {
                 f32 rate = 0.052359883f;
                 f32 speed;
@@ -327,14 +330,14 @@ void func_L05_004D1228(Moby *moby) {
         turn_axes(moby->basis, &turn);
         shot->turn = scale_w(shot->turn, vu0_load_x(D_00222048.value));
         shot->velocity = vu0_scale_xyz(shot->velocity, vu0_load_x(D_00222048.value));
-        if (func_004534D0(&shot->timer)) {
+        if (timer_tick(&shot->timer)) {
             func_L05_004D1A70(moby);
-            func_0046BDD0(moby);
+            moby_delete(moby);
             return;
         }
         break;
     case 2:
-        func_0046BDD0(moby);
+        moby_delete(moby);
         return;
     }
     size = D_00222030.value;
@@ -342,6 +345,6 @@ void func_L05_004D1228(Moby *moby) {
         size *= D_0022203C;
     }
     if (D_0021E6E8[0] == 0 && D_0021E6EC[0] == 0) {
-        func_00474C48(moby, size, 0.0f);
+        shadow_blob_add(moby, size, 0.0f);
     }
 }

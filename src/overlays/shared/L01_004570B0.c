@@ -1,7 +1,8 @@
 #include "common.h"
+#include "names/levels.h"
 
 extern s32 func_L01_00513E78();
-extern s32 func_L01_00588B08(void *object);
+extern s32 moby_pool_release(void *object);
 s32 D_00221740 = 0;
 s32 D_00221744 = 0;
 s32 D_00221748 = 0;
@@ -23,7 +24,7 @@ void func_L01_004570B0(u8 *o) {
         p[2] = (s32)&D_00221760;
         p[0] = 0;
         p[8] = D_00221744;
-        func_L01_00588B08(o);
+        moby_pool_release(o);
     }
     func_L01_00513E78(o);
 }

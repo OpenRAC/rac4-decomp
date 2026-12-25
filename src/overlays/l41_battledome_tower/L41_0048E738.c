@@ -3,9 +3,9 @@
 extern char D_00222190;
 
 /* Return the address and write its size only when the second argument is zero. */
-void *func_L41_0048E738(long a1, long a2, int *a3)
+void *func_L41_0048E738(long a1, long selector, int *out_size)
 {
-    if (a2) return 0;
-    *a3 = 4;
+    if (selector) return 0;
+    *out_size = 4;
     return &D_00222190;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/game_data.h"
 
 typedef struct {
     s32 f0, f4, f8, fC, f10, f14, f18;
@@ -6,14 +7,14 @@ typedef struct {
 
 extern u32 func_0046A500(const void *, void *);
 extern u8 D_00171DB8[];
-extern u8 *D_00221484;
-extern Count D_0023F380[];
+extern u8 *message_table;
+extern Count message_state[];
 
 u8 *D_0021E248 = 0;
 s32 *D_0021E24C = 0;
 
 /* Stores arg0 in byte 0xBD of D_00171DB8, unpacks the block of the table at D_0021E24C that
-   the value selects into the buffer at D_0021E248, keeps the buffer in D_00221484, stores its
+   the value selects into the buffer at D_0021E248, keeps the buffer in `message_table`, stores its
    entry count (first word / 16) and adds the buffer address to the first word of each
    16-byte entry */
 void func_004381D8(u16 arg0)
@@ -47,9 +48,9 @@ void func_004381D8(u16 arg0)
         break;
     }
     func_0046A500(src, D_0021E248);
-    D_00221484 = D_0021E248;
-    D_0023F380[0].f18 = *(u32 *)D_00221484 >> 4;
-    for (i = 0; i < D_0023F380[0].f18; i++) {
-        *(s32 *)(D_00221484 + i * 16) += (s32)D_00221484;
+    message_table = D_0021E248;
+    message_state[0].f18 = *(u32 *)message_table >> 4;
+    for (i = 0; i < message_state[0].f18; i++) {
+        *(s32 *)(message_table + i * 16) += (s32)message_table;
     }
 }

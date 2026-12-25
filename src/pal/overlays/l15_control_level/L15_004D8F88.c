@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Moby Moby;
 
@@ -22,17 +24,17 @@ struct Moby {
 
 s32 D_002221EC = 0;
 extern s32 D_0021DE3C;
-extern s32 D_0021DE40;
+extern s32 game_frame_count;
 extern int D_0022251C;
 
 extern void func_L15_004D9150(Moby *m);
 extern void func_00461A80(s32 h);
 extern s32 func_L00_005A1078(void);
-extern void func_L15_004D8C50(Moby *m, s32 a, s32 b);
-extern void func_L15_004D9DE8(Moby *m);
-extern void func_L15_004DAB20(Moby *m);
+extern void control_boss_switch_group(Moby *m, s32 a, s32 b);
+extern void control_boss_update_parts(Moby *m);
+extern void control_boss_closeup_camera(Moby *m);
 extern void func_L15_004E5878(Moby *m, s32 a);
-extern void func_L15_004DB440(Moby *m);
+extern void control_boss_update_attacks(Moby *m);
 extern void func_L15_004DDF70(Moby *m);
 extern void func_L15_004DD870(Moby *m);
 extern void func_L15_004D9D28(Moby *m);
@@ -51,15 +53,15 @@ void func_L15_004D8F88(Moby *m) {
         func_00461A80(D_002221EC);
         D_002221EC = 0;
     }
-    if (func_L00_005A1078() != 0 || D_0021DE3C == 2 || D_0021DE3C == 1 || D_0021DE40 < 50) {
+    if (func_L00_005A1078() != 0 || D_0021DE3C == 2 || D_0021DE3C == 1 || game_frame_count < 50) {
         m->x31 = 0;
         m->x34 |= 1;
         v = m->xAC;
         v->x104->x34 |= 1;
         v->x104->x31 = 0;
-        func_L15_004D8C50(m, 0, 1);
-        func_L15_004D9DE8(m);
-        func_L15_004DAB20(m);
+        control_boss_switch_group(m, 0, 1);
+        control_boss_update_parts(m);
+        control_boss_closeup_camera(m);
         return;
     }
     m->x31 = 1;
@@ -69,10 +71,10 @@ void func_L15_004D8F88(Moby *m) {
     w->x104->x31 = 1;
     switch (m->x69) {
     case 1:
-        func_L15_004D8C50(m, 1, 1);
+        control_boss_switch_group(m, 1, 1);
         func_L15_004E5878(m, 1);
     case 3:
-        func_L15_004DB440(m);
+        control_boss_update_attacks(m);
         break;
     case 2:
         func_L15_004DDF70(m);

@@ -2,8 +2,10 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/pal/game.h"
+#include "names/pal/game_data.h"
 
-/* One textured square as func_0044E200 takes it: corners, colours, places in the texture and the four
+/* One textured square as `gfx_draw_textured_quad` takes it: corners, colours, places in the texture and the four
  * registers of the GS that are set in front of it. */
 typedef struct {
     vu0_q corner[4];
@@ -58,15 +60,15 @@ typedef struct {
     f32 x, y, z;
 } Vertex;
 
-/* func_004495D8 makes the word of a setting, func_0044E528 sends one to the GS, func_0044E200 draws a square and
+/* func_004495D8 makes the word of a setting, func_0044E528 sends one to the GS, `gfx_draw_textured_quad` draws a square and
  * func_0044D2D0 the points of the cone. */
 extern u64 func_004495D8(s32, s32);
 extern void func_0044B3D0(void);
 extern void func_0044D2D0(s32, void *, void *, void *, s32);
-extern void func_0044E200(void *, Quad *, vu0_q *, s32);
+extern void gfx_draw_textured_quad(void *, Quad *, vu0_q *, s32);
 extern void func_0044E528(void *, s32, u64, s32);
 extern f32 func_00454328(f32, f32);
-extern void func_0046D2F0(Moby *, s32, Joints *, vu0_q *);
+extern void moby_joint_world_positions(Moby *, s32, Joints *, vu0_q *);
 extern f32 func_00472EB8(f32, f32);
 extern s32 func_00526388(Player *);
 extern Player *D_0021EE38;
@@ -91,7 +93,7 @@ extern s32 D_00221370[2];
 
 /* The camera, and the points, colours and places in the texture of the cone. */
 extern Vertex D_002225A0[];
-extern vu0_q D_00229CC0[];
+extern vu0_q camera_position[];
 extern f32 D_003CE400[][2];
 extern u32 D_003CEA20[];
 extern f32 D_003CEDB0[][2];
@@ -170,7 +172,7 @@ static __inline__ void copy_rows(vu0_q *out, const vu0_q *in) {
 static __inline__ void joint_points(Moby *moby, const Joints *list, vu0_q *points) {
     Joints joints = *list;
 
-    func_0046D2F0(moby, 2, &joints, points);
+    moby_joint_world_positions(moby, 2, &joints, points);
 }
 
 /* A point of the cone, turned and moved by a matrix. */
@@ -288,7 +290,7 @@ void func_00425C00(Moby *moby) {
             quad.uv[i][0] = D_003CEDB0[i][0];
             quad.uv[i][1] = D_003CEDB0[i][1];
         }
-        func_0044E200(D_00221370, &quad, view, 0);
+        gfx_draw_textured_quad(D_00221370, &quad, view, 0);
 
         /* The second one. */
         for (i = 0; i < 4; i++) {
@@ -299,11 +301,11 @@ void func_00425C00(Moby *moby) {
                 lower(&quad.corner[i], func_00472EB8(0.0f, 0.1f));
             }
         }
-        func_0044E200(D_00221370, &quad, view, 0);
+        gfx_draw_textured_quad(D_00221370, &quad, view, 0);
 
         quad.registers[1] = func_004495D8(11, 1);
         place = vu0_add_xyz(shortened(matrix[2]), matrix[3]);
-        forward = apart(D_00229CC0[0], glow[3]);
+        forward = apart(camera_position[0], glow[3]);
         vu0_normalize(&forward);
 
         right = vu0_cross_xyz(forward, D_0021EE38->f270, forward);
@@ -322,7 +324,7 @@ void func_00425C00(Moby *moby) {
             quad.corner[j] = vu0_scale_xyz(D_0021E754[j], vu0_const_x(0x3DCCCCCD));
             turn_to(&quad.corner[j], quad.corner[j], glow);
         }
-        func_0044E200(D_00221370, &quad, 0, 0);
+        gfx_draw_textured_quad(D_00221370, &quad, 0, 0);
         func_0044E528(D_00221370, 6, func_004495D8(13, 1), 0);
         func_0044E528(D_00221370, 0x42, quad.registers[3], 0);
         func_0044E528(D_00221370, 8, 0, 0);

@@ -2,6 +2,8 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_axis.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 /* A joint of the body that this object steers itself. */
 typedef struct {
@@ -117,14 +119,14 @@ extern s32 D_0021E824[2];
 extern s32 D_003AB9A4[];
 s32 D_00222420[2] = {0, 2};
 s32 D_00222428[2] = {1, 3};
-extern s8 *D_0021DFF0;
+extern s8 *match_rules;
 extern void func_0046C718(Moby *, s32, Joint *);
 extern void func_0047BC38(Moby *, s32);
 extern void func_0047EB60(Moby *, s32);
 extern void func_L00_006A96C0(Moby *, s32);
 extern Status *func_L01_006ACC90(s32, Moby *);
 extern void func_L01_006ACE20(Status *, f32, f32, f32);
-extern void func_00473A88(Moby *, s32, s32);
+extern void moby_set_state(Moby *, s32, s32);
 extern void func_L01_004EB3B8(Moby *);
 
 /* Reads the size of an object. */
@@ -216,13 +218,13 @@ s32 func_L01_004E7320(Moby *moby, Vars *vars) {
     status->f2DE = 0;
     vars->f2F4 = 0;
     vars->f358 = 0;
-    if (D_0021E824[0] == 1 && vars->f35F && D_0021DFF0[3] == 0) {
+    if (D_0021E824[0] == 1 && vars->f35F && match_rules[3] == 0) {
         vars->f35F = 0;
     }
     if (vars->f35F) {
-        func_00473A88(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
     } else {
-        func_00473A88(moby, 2, -1);
+        moby_set_state(moby, 2, -1);
         func_L01_004EB3B8(moby);
     }
     return 1;

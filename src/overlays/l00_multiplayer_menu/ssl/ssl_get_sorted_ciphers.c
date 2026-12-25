@@ -1,0 +1,32 @@
+#include "common.h"
+#include "names/levels.h"
+/* Ported from rac3-decomp's func_L39_004C4198 (src/levels/39_multiplayer_menu/L39_004C4198.c, GPL-3.0), the same code in both games. */
+
+typedef struct {
+    char _p0[0x14];
+    s32 f14;
+} T_004C4198;
+typedef struct {
+    char _p0[0x64];
+    s32 f64;
+    char _p68[0xDC - 0x68];
+    T_004C4198 *fDC;
+} Type1;
+/* Returns the connection's cipher list sorted by id, else its context's, else null. */
+s32 ssl_get_sorted_ciphers(Type1 *ssl) {
+    T_004C4198 *p;
+    s32 w;
+    if (ssl != 0) {
+        if (ssl->f64 != 0) {
+            return ssl->f64;
+        }
+        p = ssl->fDC;
+        if (p != 0) {
+            w = p->f14;
+            if (w != 0) {
+                return w;
+            }
+        }
+    }
+    return 0;
+}

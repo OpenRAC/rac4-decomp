@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/game.h"
 
 typedef struct Moby {
     u8 _p0[0xBC];
@@ -37,7 +38,7 @@ struct Player {
 };
 
 extern s32 func_00523BD8(Player *, s32, s32, void *);
-extern f32 func_00454410(f32, f32);
+extern f32 angle_distance(f32, f32);
 extern s32 func_L00_006CF328(Player *, s32);
 extern s32 func_L00_00705F90(s32, Moby *);
 extern void func_L00_00705F70(s32, Moby *);
@@ -64,7 +65,7 @@ void func_L00_006BA3F0(Player *p)
     h = p->x26E4;
     m = p->x2EC;
     kind = func_00523BD8(p, 0, 1, buf);
-    if (m != 0 && m->xBC == 0x206B && func_00454410(p->xB8, m->xF8) < 0.7853982f) {
+    if (m != 0 && m->xBC == 0x206B && angle_distance(p->xB8, m->xF8) < 0.7853982f) {
         far = 0;
         if (func_L00_006CF328(p, 0) != 0) {
             far = p->x2310 >= 0x13;

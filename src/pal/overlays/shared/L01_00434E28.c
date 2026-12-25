@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct Moby Moby;
 
@@ -53,14 +55,14 @@ typedef struct {
     vu0_q normal;
 } Hit;
 
-extern Moby *D_00239858[];
-extern u8 D_00222B9C;
-extern Hit D_00239840;
+extern Moby *coll_hit_moby[];
+extern u8 draw_callbacks;
+extern Hit trace_result;
 extern vu0_q D_00239860;
-extern vu0_q D_00239880;
-s32 D_00221F90 = 0;
+extern vu0_q coll_normal;
+s32 last_moby_201c = 0;
 
-extern void func_00475520(Moby *, f32, f32);
+extern void shadow_blob_add(Moby *, f32, f32);
 extern f32 func_00454328(f32, f32);
 extern void func_004EB0F8(vu0_q *, vu0_q *, s32);
 extern void func_004EB800(s32, vu0_q *, s32, s32);
@@ -69,7 +71,7 @@ extern void func_00449A28(void *, void (*)(Moby *), Moby *);
 extern void func_L01_00434808(Moby *);
 extern void func_004EEDC8__pal(vu0_q *, vu0_q *, s32);
 extern Moby *func_L01_004355F8(s32, vu0_q *, vu0_q *, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, void *, s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern s32 func_00478000(Moby *);
 extern void func_00474368(Moby *, s32, s32);
 extern vu0_q func_004FF150__pal(vu0_q, vu0_q);
@@ -136,8 +138,8 @@ void func_L01_00434E28(Moby *moby) {
     vu0_q before;
     vu0_q *from;
 
-    func_00475520(moby, 0.75f, 0.0f);
-    func_00449A28(&D_00222B9C, func_L01_00434808, moby);
+    shadow_blob_add(moby, 0.75f, 0.0f);
+    func_00449A28(&draw_callbacks, func_L01_00434808, moby);
     switch (moby->state) {
     case 0: {
         {
@@ -154,8 +156,8 @@ void func_L01_00434E28(Moby *moby) {
             move_by(&moby->pos, &vars->speed);
             func_004EB800(vars->track, &vars->speed, 0, 0);
             func_004EB098(&moby->pos, &vars->speed, 0.0048f);
-            if (func_004416B0(from, &moby->pos, 0, moby, 0) != 0) {
-                Moby *other = D_00239858[0];
+            if (coll_test_line(from, &moby->pos, 0, moby, 0) != 0) {
+                Moby *other = coll_hit_moby[0];
 
                 if (other != 0 && (other->kind == 0x1865 || other->kind == 0 || other->kind == 0x1885 || other->kind == 0xC5D  ||
                                    other->kind == 0x268B)) {
@@ -165,13 +167,13 @@ void func_L01_00434E28(Moby *moby) {
                 } else {
                 func_00474368(moby, 2, -1);
                     vars->fuse = 8;
-                    vars->normal = D_00239880;
+                    vars->normal = coll_normal;
                     vars->speed = func_004FF150__pal(vars->speed, vars->normal);
                 }
             }
             if (func_004426C8(&moby->pos, 1.5f, 0, 0) != 0) {
-                if (D_00239840.moby != 0 && func_00478000(D_00239840.moby) == 0) {
-                    Moby *other = D_00239840.moby;
+                if (trace_result.moby != 0 && func_00478000(trace_result.moby) == 0) {
+                    Moby *other = trace_result.moby;
 
                     if (other != 0 && other->class_ != 0 && other->class_->f46 == 5 && other->kind != 0x1AE6 && other->kind != 0xC5D &&
                         other->kind != 0x268B) {
@@ -183,7 +185,7 @@ void func_L01_00434E28(Moby *moby) {
             end = vu0_resize_at(&end, -1.0f);
             end = vu0_add_xyz(moby->pos, end);
             func_00453CE8(&vars->age);
-            if (vars->age < 10 && func_004416B0(&moby->pos, &end, 0, moby, 0) != 0) {
+            if (vars->age < 10 && coll_test_line(&moby->pos, &end, 0, moby, 0) != 0) {
                 func_00474368(moby, 1, -1);
             }
             if (moby->f6A >= 9 && (u8)is_nearer(&vars->target, &before, &moby->pos)) {
@@ -209,7 +211,7 @@ void func_L01_00434E28(Moby *moby) {
             func_004EB0F8(&moby->pos, &ground, 0);
             ground = vu0_resize_at(&ground, -20.0f);
             ground = vu0_add_xyz(ground, moby->pos);
-            if (func_004416B0(&moby->pos, &ground, 2, moby, 0) != 0) {
+            if (coll_test_line(&moby->pos, &ground, 2, moby, 0) != 0) {
                 ground = D_00239860;
             }
             if (vars->strong == 0) {
@@ -226,7 +228,7 @@ void func_L01_00434E28(Moby *moby) {
             break;
         }
     case 3:
-        D_00221F90 = 0;
+        last_moby_201c = 0;
         func_0046C6B0(moby);
         return;
     }

@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf8 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     u8 pad00[0x34];
@@ -23,8 +24,8 @@ extern vu0_q D_0022CD20[];
 extern vu0_q D_003A4CB0[];
 extern u8 D_003A4CF0[];
 extern void func_0044DBE0(void *, s32);
-extern void func_0044D960(void *, s32, s32, s32);
-extern void func_00453F30(void *, const void *, u32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void copy_aligned(void *, const void *, u32);
 extern void func_0044E158(void *, s32);
 extern s32 func_00453CE8(s32 *);
 
@@ -87,8 +88,8 @@ void func_L11_00408A98(Moby *moby) {
         u32 color;
 
         func_0044DBE0(&D_00222590, 0x2C);
-        func_0044D960(&D_00222590, 1, 1, 1);
-        func_00453F30(D_L11_00222594.texcoords, entry(D_003A4CF0, 3), 0x20);
+        gs_set_blend_mode(&D_00222590, 1, 1, 1);
+        copy_aligned(D_L11_00222594.texcoords, entry(D_003A4CF0, 3), 0x20);
         color = ((s32)(fmin_asm(1.0f, (f32)vars->timer / 20.0f) * 255.0f) << 24) | 0x7F5050;
         D_L11_00222594.colors[0] = color;
         D_L11_00222594.colors[1] = color;

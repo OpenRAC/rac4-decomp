@@ -1,7 +1,9 @@
 /* cflags: -ffast-math */
 #include "common.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
-extern s32 *D_0021DDA4;
+extern s32 *hero_count_ptr;
 extern f32 D_00222190;
 extern f32 D_0023C6F0[];
 
@@ -15,13 +17,13 @@ extern void func_L00_0061E2A0(void);
 extern void func_00496A78(s32);
 extern void func_L00_0061E2D8(void);
 extern void func_00448D98(void);
-extern void func_0046D860(void);
+extern void hud_moby_draw(void);
 extern void func_004E7830(s32);
-extern void func_0046CBD8(void);
+extern void moby_patch_gifs(void);
 extern void func_00454338(void);
 extern void func_L00_005AB748(void);
 
-/* Clamps D_00222190 to 1 and passes it times 128 to func_00449BF8 when above 0.001, runs the per-player calls for each of *D_0021DDA4 players, then the closing sequence with index 4. */
+/* Clamps D_00222190 to 1 and passes it times 128 to func_00449BF8 when above 0.001, runs the per-player calls for each of *`hero_count_ptr` players, then the closing sequence with index 4. */
 void func_L00_005AF738(void)
 {
     s32 i;
@@ -34,16 +36,16 @@ void func_L00_005AF738(void)
         func_00449BF8(0, 0, 0, (s32)(D_00222190 * 128.0f));
     }
     D_0023C6F0[0] = 0.62f;
-    for (i = 0; i < *D_0021DDA4; i++) {
+    for (i = 0; i < *hero_count_ptr; i++) {
         func_L00_005AEA40(func_00448A68(i));
         func_L00_0061E2A0();
         func_00496A78(i);
         func_L00_0061E2D8();
     }
     func_00448D98();
-    func_0046D860();
+    hud_moby_draw();
     func_004E7830(0x10);
-    func_0046CBD8();
+    moby_patch_gifs();
     func_004E7990(0x47, 0x33001, 0);
     func_00448C68(0);
     func_00454338();

@@ -1,20 +1,22 @@
 /* cflags: @divpad */
 #include "common.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 extern s32 D_0021E824;
 extern s32 D_0021E828;
 extern void func_0047BC38(s32 arg0, s32 arg1);
 extern void func_L01_0056E7F8(void *);
 extern void func_L01_005A8928(u8 *obj);
-extern s32 func_L01_00588B08(void *object);
-extern void func_00473A88(void *o, u8 state, s32 type);
-extern char *func_0046B930(s32 classId, s32 privateSize);
+extern s32 moby_pool_release(void *object);
+extern void moby_set_state(void *o, u8 state, s32 type);
+extern char *moby_spawn(s32 classId, s32 privateSize);
 extern void func_0047B9B8(void *arg0, void *arg1);
 extern void func_004700C8(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3);
 extern void func_004700B0(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 
 // Enters state 3 (0x74): sets up the vars (0xF4 at least 2, else 10; 0x104 = half the f70 scale;
-// 0xF8 defaults to 3), calls func_00473A88 with 7 or 8 (9 when vars 0x258 is 0), creates the class
+// 0xF8 defaults to 3), calls `moby_set_state` with 7 or 8 (9 when vars 0x258 is 0), creates the class
 // 0x2007 object once at the same scale, raises a colour below 0x20 to 0x60, clears vars 0x2A4..0x2BC
 // and bit 0x1000 of 0x34. Returns 0 at once if f20 is set, else 1.
 s32 func_L01_004BB890(u8 *self)
@@ -55,12 +57,12 @@ s32 func_L01_004BB890(u8 *self)
         func_L01_0056E7F8(self);
         if (vars[0x259] == 0) {
             func_L01_005A8928(self);
-            func_00473A88(self, 7, -1);
+            moby_set_state(self, 7, -1);
         } else {
-            func_00473A88(self, 8, -1);
+            moby_set_state(self, 8, -1);
         }
         if (*(u8 **)(vars + 0x2C0) == 0) {
-            child = func_0046B930(0x2007, 0x80);
+            child = moby_spawn(0x2007, 0x80);
             *(u8 **)(vars + 0x2C0) = child;
             if (child != 0) {
                 func_0047B9B8(child, self);
@@ -69,9 +71,9 @@ s32 func_L01_004BB890(u8 *self)
         }
     } else {
         func_L01_0056E7F8(self);
-        func_L01_00588B08(self);
+        moby_pool_release(self);
         func_L01_005A8928(self);
-        func_00473A88(self, 9, -1);
+        moby_set_state(self, 9, -1);
     }
     *(s16 *)(self + 0x74) = 3;
     func_004700C8(self, &rgb[0], &rgb[1], &rgb[2]);

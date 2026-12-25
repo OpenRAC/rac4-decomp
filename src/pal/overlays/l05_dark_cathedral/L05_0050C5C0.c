@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/pal/level_05.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 pad0[0x70];
@@ -12,39 +14,37 @@ typedef struct {
 
 extern Arena D_0023C640;
 #include "pal/l05_00363038.h"
-extern s32 D_0021DE98;
+extern s32 current_level;
 extern void func_L00_00597628(s32, s32, s32, s32);
 extern void func_L00_00598D18(s32);
 extern void func_L02_004E5148(void);
 
-// // Goes through the mobys in the table at +0x1F0 of the block (count at +0x84). Depending on the value at each
-// // moby's +0xBC it calls func_L00_00597628 with fixed values and sets bits in its +0x74. Then it calls
-// // func_L00_00598D18 according to +0x70 and +0x74 of the block and, for each entry of the 10-entry table, clears
-// // byte +0x31 of the object at the entry's +0x2EF0.
+/* Sets the level's mobys up by class: registers color effects and part masks for certain
+   classes, then clears a byte in each hero's block at +0x2EF0. */
 void func_L05_0050C5C0(void) {
     u8 *moby;
-    u8 *m;
-    u8 *q;
+    u8 *other;
+    u8 *hero;
     s32 i;
     s32 j;
-    s32 id;
+    s32 class_id;
 
     for (i = 0; i < D_0023C640.n; i++) {
         moby = D_0023C640.mobys[i];
         if (moby != NULL) {
-            id = *(s16 *)(moby + 0xBC);
-            if (id == 0x216A || id == 0x2691 || (id == 0x2429 && D_0021DE98 == 0x2574) || id == 0x20FD || id == 0x2703 || id == 0x2505) {
+            class_id = *(s16 *)(moby + 0xBC);
+            if (class_id == 0x216A || class_id == 0x2691 || (class_id == 0x2429 && current_level == 0x2574) || class_id == 0x20FD || class_id == 0x2703 || class_id == 0x2505) {
                 func_L00_00597628(i, 0x7D, 0, 0);
             }
             if (*(s16 *)(moby + 0xBC) == 0x216A || *(s16 *)(moby + 0xBC) == 0x2691) {
                 *(u16 *)(D_0023C640.mobys[i] + 0x74) |= 0x1000;
             }
             if (*(s16 *)(moby + 0xBC) == 0xA) {
-                m = D_0023C640.mobys[i];
+                other = D_0023C640.mobys[i];
                 if (D_0023C640.x70 == 2) {
-                    *(u16 *)(m + 0x74) |= 0x1000;
+                    *(u16 *)(other + 0x74) |= 0x1000;
                 } else {
-                    *(u16 *)(m + 0x74) |= 0x1002;
+                    *(u16 *)(other + 0x74) |= 0x1002;
                 }
                 func_L00_00597628(i, 0x5C, 0x80306629, 0x8058B856);
             }
@@ -64,9 +64,9 @@ void func_L05_0050C5C0(void) {
         func_L00_00598D18(0);
     }
     func_L00_00598D18(0);
-    for (j = 0, q = D_00363038[0]; j < 10; q = D_00363038[++j]) {
-        if (q != NULL) {
-            (*(u8 **)(q + 0x2EF0))[0x31] = 0;
+    for (j = 0, hero = hero_list[0]; j < 10; hero = hero_list[++j]) {
+        if (hero != NULL) {
+            (*(u8 **)(hero + 0x2EF0))[0x31] = 0;
         }
     }
 }

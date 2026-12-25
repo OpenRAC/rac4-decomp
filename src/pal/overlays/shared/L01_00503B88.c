@@ -7,30 +7,32 @@ typedef union {
 } Vector;
 extern f32 func_00454328(f32 angle, f32 delta);
 
-Vector *func_L01_00503B88(Vector *output, const u8 *object, f32 *factor)
+/* Writes the aim rotation for a moby to output: the current pvar angles plus their offsets in
+   mode 2 state 5, otherwise the stored angles; factor is set to 0.5 in the two special cases. */
+Vector *func_L01_00503B88(Vector *output, const u8 *moby, f32 *factor)
 {
-    u8 *state = *(u8 **)(object + 0xAC);
+    u8 *vars = *(u8 **)(moby + 0xAC);
 
-    if (object[0x69] == 2 && object[0x20] == 5) {
+    if (moby[0x69] == 2 && moby[0x20] == 5) {
         Vector result;
-        f32 first;
-        f32 second;
+        f32 pitch;
+        f32 yaw;
 
         if (factor)
             *factor = 0.5f;
-        first = func_00454328(*(f32 *)(state + 0x174), *(f32 *)(state + 0x194));
-        second = func_00454328(*(f32 *)(state + 0x178), *(f32 *)(state + 0x198));
-        result.f[1] = first;
-        result.f[2] = second;
+        pitch = func_00454328(*(f32 *)(vars + 0x174), *(f32 *)(vars + 0x194));
+        yaw = func_00454328(*(f32 *)(vars + 0x178), *(f32 *)(vars + 0x198));
+        result.f[1] = pitch;
+        result.f[2] = yaw;
         result.f[0] = 0.0f;
         result.f[3] = 0.0f;
         output->q = result.q;
-    } else if (object[0x69] == 3 && object[0x20] == 6) {
+    } else if (moby[0x69] == 3 && moby[0x20] == 6) {
         if (factor)
             *factor = 0.5f;
-        output->q = *(Quadword *)(state + 0x170);
+        output->q = *(Quadword *)(vars + 0x170);
     } else {
-        output->q = *(Quadword *)(state + 0x170);
+        output->q = *(Quadword *)(vars + 0x170);
     }
     return output;
 }

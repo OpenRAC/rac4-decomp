@@ -9,9 +9,10 @@ typedef struct Type2 {
 
 typedef struct Type1 {
     char _p0[0xAC];
-    Type2 *fAC;
+    Type2 *vars;
 } Type1;
 
-s32 func_L05_004F43F8(Type1 *arg0) {
-    return arg0->fAC->f16 == 1;
+/* Returns whether the byte at +0x11 of the moby's private data is 1. */
+s32 func_L05_004F43F8(Type1 *moby) {
+    return moby->vars->f16 == 1;
 }

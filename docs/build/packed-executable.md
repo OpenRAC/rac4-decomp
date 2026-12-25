@@ -38,7 +38,7 @@ zero-initialised data (`.sbss` at `0x99C080`, `.bss` at `0x99C100` on US) starts
 | TLB set-up, serial port, `kprintf` | `kernel/` | Sony's 2.9 (`@ee29`, some with `@eeas`), `init_tlb.c` with the game's compiler |
 | 64-bit and soft-float arithmetic | `src/libgcc/` | the same objects as the main image's (`config/loader_libgcc.tsv`, `tools/map_libgcc.py`) |
 
-The readable names are rac3-decomp's, in `include/names/loader.h`; the object files and the tables have the
+The readable names are rac3-decomp's, in `config/names.tsv` (`include/names/loader.h`); the object files and the tables have the
 address names (`func_00800158`). `tools/audit_loader_relocs.py` checks the calls and data addresses of the
 exact functions on both discs. What is left are six linker remnants.
 

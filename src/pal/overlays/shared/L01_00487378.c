@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Moby Moby;
 
@@ -111,7 +114,7 @@ typedef struct {
 } Hero;
 
 extern u16 D_001F2404[];
-extern s32 D_0021DE40;
+extern s32 game_frame_count;
 extern s32 D_00221388[2];
 extern s16 D_0024AE4C[];
 extern Hero *D_003367B8[];
@@ -120,7 +123,7 @@ extern s32 func_004535C0(void *, vu0_q *, f32, f32);
 extern s32 func_00453CE8(s32 *);
 extern f32 func_00454208(f32, f32);
 extern f32 func_00454328(f32, f32);
-extern f32 func_00454410(f32, f32);
+extern f32 angle_distance(f32, f32);
 extern void func_0045E168(s32, s32, s32);
 extern s32 func_00472E70(s32, s32);
 extern f32 func_00472F70(void);
@@ -128,9 +131,9 @@ extern void func_00474148(Moby *, s32, s32, f32);
 extern void func_00474368(Moby *, s32, s32);
 extern f32 func_004767E0(f32 *, f32, f32 *, f32, f32, f32, s32);
 extern Squad *func_0047DE20(void);
-extern void func_004E2938(s32, Moby *);
+extern void sound_stop_by_index(s32, Moby *);
 extern s32 func_004E2EF0(s32, s32, Moby *);
-extern void func_00520F80(Hero *, vu0_q *, vu0_q *, s32, s32, s32, s32, s32);
+extern void hero_teleport(Hero *, vu0_q *, vu0_q *, s32, s32, s32, s32, s32);
 extern s32 func_L01_00488360(Moby *);
 extern void func_L01_004885B8(Moby *);
 extern void func_L01_00488660(Moby *);
@@ -147,7 +150,7 @@ extern s32 func_L01_0062CA38(s32, f32);
 extern s32 func_L01_0062CA90(s32, vu0_q *, vu0_q *);
 extern s32 func_L01_0062CAF8(s32, s32, Moby *, s32);
 extern f32 func_L01_00653FD8(f32);
-extern vu0_q func_L01_006543A8(Moby *, void *, vu0_q, f32, f32);
+extern vu0_q projectile_lead_target(Moby *, void *, vu0_q, f32, f32);
 
 /* A number of 60 Hz frames as 50 Hz frames. */
 static inline s32 to_frames(s32 count) {
@@ -214,7 +217,7 @@ static inline u8 aim(Moby *moby, Vars *vars) {
 
     aimed.on = 0;
     face(moby, vars, vars->target);
-    if (moby->mode == 2 && func_00454410(moby->yaw, yaw_to(vars->target, moby->pos)) < 0.05235988f) {
+    if (moby->mode == 2 && angle_distance(moby->yaw, yaw_to(vars->target, moby->pos)) < 0.05235988f) {
         aimed.on = func_L01_0056F8A0(vars->f180, moby, 0) != 0;
     }
     return aimed.on;
@@ -256,7 +259,7 @@ static inline void track(Moby *moby, Vars *vars) {
     if (vars->enemy != 0) {
         f32 step = func_L01_00653FD8(1.3400002f);
 
-        vars->target = vars->f50 = func_L01_006543A8(moby, vars->enemy, vu0_pack(vu0_xy_zero(), vu0_zw_const(0)), step, 0.0f);
+        vars->target = vars->f50 = projectile_lead_target(moby, vars->enemy, vu0_pack(vu0_xy_zero(), vu0_zw_const(0)), step, 0.0f);
     }
 }
 
@@ -319,9 +322,9 @@ void func_L01_00487378(Moby *moby) {
                         Squad *squad = func_0047DE20();
 
                         if (is_free(squad, own->slot) && own->f679 == 1 && own->f688 == 0) {
-                            squad->f18 = D_0021DE40;
+                            squad->f18 = game_frame_count;
                             set_text(&own->text, 0x27AC);
-                            squad->f50 = D_0021DE40;
+                            squad->f50 = game_frame_count;
                             func_0045E168(0x27AC, 0x14B, 2);
                             break;
                         }
@@ -454,7 +457,7 @@ void func_L01_00487378(Moby *moby) {
                         vu0_sin_cos(func_00472F70(), pair, vf15);
                         set_ground(&spot, vu0_pack(vu0_pair_floats(pair[1] * reach, pair[0] * reach), vu0_pair_const(0, 0)));
                         spot = vu0_add_xyz(spot, hero->pos);
-                        func_00520F80(hero, &spot, &hero->turn, -1, 1, 1, 0, 1);
+                        hero_teleport(hero, &spot, &hero->turn, -1, 1, 1, 0, 1);
                     }
                 }
                 func_L01_00595F50(moby, 2);
@@ -491,7 +494,7 @@ void func_L01_00487378(Moby *moby) {
         case 4:
             track(moby, vars);
             if (enter_mode(moby)) {
-                func_004E2938(10, moby);
+                sound_stop_by_index(10, moby);
                 vars->f2CC = 0.0f;
                 vars->f2B4 = to_frames(vars->f290);
                 vars->beam = func_L01_0062CA18();
@@ -526,7 +529,7 @@ void func_L01_00487378(Moby *moby) {
             break;
         case 6:
             turn_to(&moby->yaw, vars->f2C8, &vars->f2BC);
-            if (func_00454410(moby->yaw, vars->f2C8) < 0.05235988f) {
+            if (angle_distance(moby->yaw, vars->f2C8) < 0.05235988f) {
                 play_anim(moby, 4);
                 moby->f98 = 0;
                 if (moby->animFlags & 2) {

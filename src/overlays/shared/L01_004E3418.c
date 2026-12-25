@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels.h"
 
 typedef struct S_arg0 S_arg0;
 struct S_arg0 {
@@ -10,19 +11,21 @@ struct S_arg0 {
 
 s32 func_L00_005FC990(void *);
 s32 func_L01_004E3748();
-void func_L01_0059B5C0(f32, f32, void *, void *, s32);
+void joint_layer_update(f32, f32, void *, void *, s32);
 
-void func_L01_004E3418(S_arg0 *arg0) {
-    u8 *temp_s1;
-    u16 temp_v1;
+/* Unless func_L01_004E3748 reports true, advances the moby's frame timer and runs two further
+   per-frame routines on it. */
+void func_L01_004E3418(S_arg0 *moby) {
+    u8 *vars;
+    u16 timer;
 
-    temp_s1 = arg0->fAC;
+    vars = moby->fAC;
     if (func_L01_004E3748() == 0) {
-        temp_v1 = arg0->f6A;
-        if (temp_v1 <= 0xFFFEU) {
-            arg0->f6A = (u16) (temp_v1 + 1);
+        timer = moby->f6A;
+        if (timer <= 0xFFFEU) {
+            moby->f6A = (u16) (timer + 1);
         }
-        func_L01_0059B5C0(0.03f, 0.3f, arg0, temp_s1 + 0x4A0, 2);
-        func_L00_005FC990(arg0);
+        joint_layer_update(0.03f, 0.3f, moby, vars + 0x4A0, 2);
+        func_L00_005FC990(moby);
     }
 }

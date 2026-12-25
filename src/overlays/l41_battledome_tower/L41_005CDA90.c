@@ -1,6 +1,7 @@
 /* cflags: -mno-split-addresses */
 #include "common.h"
 
+/* Counts down from 255 and does nothing else. */
 void func_L41_005CDA90(void) {
     s32 var_v0;
 

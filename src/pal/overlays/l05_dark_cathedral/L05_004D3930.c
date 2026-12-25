@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     u8 pad00[0x24];
@@ -54,7 +55,7 @@ extern f32 func_00472F70(void);
 extern s32 func_004EB6F0(Moby *, vu0_q *, void *, f32, f32, f32);
 extern void func_004709A8(Moby *, s32 *, s32 *, s32 *);
 extern void func_00470990(Moby *, s32, s32, s32);
-extern void func_00470FD0(Moby *);
+extern void moby_update_bounds(Moby *);
 IntSetting D_0022210C = {0xF0};
 IntSetting D_L05_00222110 = {0x168};
 IntSetting D_0022212C = {0x46};
@@ -145,7 +146,7 @@ Moby *func_L05_004D3930(vu0_q *position, vu0_q *velocity, s32 index, s32 heavy, 
         }
         bomb->f34 = 0.9f;
         moby->scale = moby->f24->scale * 0.9f;
-        func_00470FD0(moby);
+        moby_update_bounds(moby);
     }
     return moby;
 }

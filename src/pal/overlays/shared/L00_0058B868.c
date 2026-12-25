@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/game.h"
 
 typedef struct {
     u8 pad0[0x70];
@@ -93,7 +94,7 @@ f32 D_00222070 = 0;
 f32 D_00222074 = 0;
 s32 D_00222078 = 0;
 
-extern f32 func_0043AD58(f32 *v, f32 cur, f32 target, f32 k, f32 damp, f32 limit);
+extern f32 camera_spring_value(f32 *v, f32 cur, f32 target, f32 k, f32 damp, f32 limit);
 extern f32 func_00475AD0(f32 *, f32 *, f32, f32, f32, f32);
 extern void func_L00_0058EB10(s32, f32, f32);
 
@@ -124,19 +125,19 @@ void func_L00_0058B868(Obj *p)
     o0 = (S0 *)(ob + 0x180);
     o1 = (S1 *)(ob + 0x60);
     if (s0->x3C != 0) {
-        s0->x2C = func_0043AD58(&s0->x44, s0->x2C, s0->x40, s0->x48, 0.2f, c->x1C);
+        s0->x2C = camera_spring_value(&s0->x44, s0->x2C, s0->x40, s0->x48, 0.2f, c->x1C);
     } else {
-        s0->x2C = func_0043AD58(&s0->x44, s0->x2C, o0->x2C, s0->x48, 0.2f, c->x1C);
+        s0->x2C = camera_spring_value(&s0->x44, s0->x2C, o0->x2C, s0->x48, 0.2f, c->x1C);
     }
     if (s0->x3E != 0) {
-        s0->x30 = func_0043AD58(&s0->x50, s0->x30, s0->x4C, s0->x54, 0.2f, 0.0f);
+        s0->x30 = camera_spring_value(&s0->x50, s0->x30, s0->x4C, s0->x54, 0.2f, 0.0f);
     } else {
-        s0->x30 = func_0043AD58(&s0->x50, s0->x30, o0->x30, s0->x54, 0.2f, 0.0f);
+        s0->x30 = camera_spring_value(&s0->x50, s0->x30, o0->x30, s0->x54, 0.2f, 0.0f);
     }
     if (s1->xFA != 0) {
-        s1->xD0 = func_0043AD58(&s1->xDC, s1->xD0, s1->xD4, s1->xD8, 0.2f, 0.0f);
+        s1->xD0 = camera_spring_value(&s1->xDC, s1->xD0, s1->xD4, s1->xD8, 0.2f, 0.0f);
     } else {
-        s1->xD0 = func_0043AD58(&s1->xDC, s1->xD0, o1->xD0, s1->xD8, 0.2f, 0.0f);
+        s1->xD0 = camera_spring_value(&s1->xDC, s1->xD0, o1->xD0, s1->xD8, 0.2f, 0.0f);
     }
     s0->x3C = 0;
     s0->x3E = 0;

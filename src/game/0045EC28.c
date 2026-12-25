@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/resident_data.h"
 
 typedef struct { s32 addr; u16 base; u8 w; u8 h; } HudTextureEntry;
 typedef struct { s32 data; u8 f4; u8 psm; u16 f6; s32 clut; u8 tw; u8 th; u16 fE; } HudTextureUpload;
@@ -14,7 +15,7 @@ extern HudTextureUpload D_00237940[];
 typedef struct { s32 n; } Count;
 extern Count D_00221204;
 typedef struct { s32 v; } Cursor;
-extern Cursor D_0021DA30;
+extern Cursor vram_alloc_ptr;
 extern s32 D_001DFCF4[];
 
 /* Returns the GS TEX0 value for a HUD texture, giving it video memory and queueing its upload first. */
@@ -37,8 +38,8 @@ unsigned long func_0045EC28(s32 texture) {
         upload->fE = 0x3FF0;
     }
     if (!palette->base) {
-        palette->base = D_0021DA30.v >> 8;
-        D_0021DA30.v = D_0021DA30.v + 0x400;
+        palette->base = vram_alloc_ptr.v >> 8;
+        vram_alloc_ptr.v = vram_alloc_ptr.v + 0x400;
         if (D_00221204.n < 64) {
             HudTextureUpload *upload = D_00237940 + D_00221204.n;
             queued = 1;
@@ -50,9 +51,9 @@ unsigned long func_0045EC28(s32 texture) {
     }
     if (!image->base) {
         u8 log2_size;
-        image->base = D_0021DA30.v >> 8;
+        image->base = vram_alloc_ptr.v >> 8;
         log2_size = image->w < image->h ? image->h : image->w;
-        D_0021DA30.v = D_0021DA30.v + (1 << (log2_size * 2));
+        vram_alloc_ptr.v = vram_alloc_ptr.v + (1 << (log2_size * 2));
         if (D_00221204.n < 64) {
             HudTextureUpload *upload = D_00237940 + D_00221204.n;
             queued = 1;

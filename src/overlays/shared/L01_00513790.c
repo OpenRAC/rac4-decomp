@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
 
 typedef union {
     vu0_q v;
@@ -63,12 +65,12 @@ typedef struct {
     f32 spin[4];
 } Moby;
 
-extern Path *D_00297680[];
+extern Path *level_splines[];
 extern s32 func_00495518(Path *path, vu0_q *point, s32 *index, f32 *along, f32 step, s32 wrap);
-extern f32 func_004539F0(f32, f32);
-extern f32 func_004758E8(f32 *, f32 *, f32, f32, f32, f32);
+extern f32 math_atan2(f32, f32);
+extern f32 game_spring(f32 *, f32 *, f32, f32, f32, f32);
 extern f32 func_L01_00594A10(f32, f32, f32);
-extern f32 func_00475D98(f32 *, f32 *, f32, f32, f32, f32, s32);
+extern f32 angle_spring_step(f32 *, f32 *, f32, f32, f32, f32, s32);
 
 /* The distance of two points on the ground. */
 static __inline__ f32 ground_distance(vu0_q a, vu0_q b) {
@@ -79,7 +81,7 @@ static __inline__ f32 ground_distance(vu0_q a, vu0_q b) {
 
 /* The direction from one point to another on the ground. */
 static __inline__ f32 heading(vu0_q to, vu0_q from) {
-    return func_004539F0(vec_x(to) - vec_x(from), vec_y(to) - vec_y(from));
+    return math_atan2(vec_x(to) - vec_x(from), vec_y(to) - vec_y(from));
 }
 
 /* A number in memory. */
@@ -113,7 +115,7 @@ static __inline__ f32 clamp(f32 value, f32 low, f32 high) {
 void func_L01_00513790(Moby *moby) {
     Vars *vars = moby->vars;
     f32 step = vars->speed * (1.0f / 60.0f);
-    Path *path = D_00297680[vars->path];
+    Path *path = level_splines[vars->path];
     vu0_q target;
     f32 x, y, z;
     f32 ratio;
@@ -152,8 +154,8 @@ void func_L01_00513790(Moby *moby) {
         }
         vars->heading = heading(path[next + 1].v, path[vars->segment + 1].v);
         vars->nextHeading = heading(path[after + 1].v, path[next + 1].v);
-        vars->pitch = -func_004539F0(ground_distance(path[vars->segment + 1].v, path[next + 1].v), vu0_lane_z(path[next + 1].v) - vu0_lane_z(path[vars->segment + 1].v));
-        vars->nextPitch = -func_004539F0(ground_distance(path[next + 1].v, path[after + 1].v), vu0_lane_z(path[after + 1].v) - vu0_lane_z(path[next + 1].v));
+        vars->pitch = -math_atan2(ground_distance(path[vars->segment + 1].v, path[next + 1].v), vu0_lane_z(path[next + 1].v) - vu0_lane_z(path[vars->segment + 1].v));
+        vars->nextPitch = -math_atan2(ground_distance(path[next + 1].v, path[after + 1].v), vu0_lane_z(path[after + 1].v) - vu0_lane_z(path[next + 1].v));
     }
     if (vars->fades) {
         s32 alpha;
@@ -172,22 +174,22 @@ void func_L01_00513790(Moby *moby) {
     x = vec_x(moby->position.v);
     y = vec_y(moby->position.v);
     z = vec_z(moby->position.v);
-    func_004758E8(&x, &vars->velocity[0], vu0_lane_x(target), number_at(&vars->accel), number_at(&vars->maxSpeed), 0.0f);
-    func_004758E8(&y, &vars->velocity[1], vu0_lane_y(target), number_at(&vars->accel), number_at(&vars->maxSpeed), 0.0f);
-    func_004758E8(&z, &vars->velocity[2], vu0_lane_z(target), number_at(&vars->accel), number_at(&vars->maxSpeed), 0.0f);
+    game_spring(&x, &vars->velocity[0], vu0_lane_x(target), number_at(&vars->accel), number_at(&vars->maxSpeed), 0.0f);
+    game_spring(&y, &vars->velocity[1], vu0_lane_y(target), number_at(&vars->accel), number_at(&vars->maxSpeed), 0.0f);
+    game_spring(&z, &vars->velocity[2], vu0_lane_z(target), number_at(&vars->accel), number_at(&vars->maxSpeed), 0.0f);
     xy = vu0_load_pair(x, y);
     moby->position.v = vu0_set_xyz(moby->position.v, vu0_join(xy, vu0_load_pair(z, 0)));
     ratio = vars->along / vu0_lane_w(path[vars->segment + 1].v);
     goal = func_L01_00594A10(vars->heading, vars->nextHeading, ratio);
     yaw = vu0_lane_z(vars->turn.v);
-    func_00475D98(&moby->spin[2], &yaw, goal, number_at(&vars->turnAccel), number_at(&vars->turnSpeed), 0.0f, 0);
+    angle_spring_step(&moby->spin[2], &yaw, goal, number_at(&vars->turnAccel), number_at(&vars->turnSpeed), 0.0f, 0);
     vars->turn.v = vu0_set_z(vars->turn.v, vu0_load_x(yaw));
     goal = func_L01_00594A10(vars->pitch, vars->nextPitch, ratio);
     tilt = vu0_lane_y(vars->turn.v);
-    func_00475D98(&moby->spin[1], &tilt, goal, number_at(&vars->turnAccel), number_at(&vars->turnSpeed), 0.0f, 0);
+    angle_spring_step(&moby->spin[1], &tilt, goal, number_at(&vars->turnAccel), number_at(&vars->turnSpeed), 0.0f, 0);
     vars->turn.v = vu0_set_y(vars->turn.v, vu0_load_x(tilt));
     goal = -vec_z(vars->turn.v) / radians(vars->rollLimit);
     roll = vec_x(vars->turn.v);
-    func_00475D98(&moby->spin[0], &roll, clamp(goal, -1.0f, 1.0f) * radians(vars->rollRange), 0.003f, number_at(&vars->turnSpeed), 0.0f, 0);
+    angle_spring_step(&moby->spin[0], &roll, clamp(goal, -1.0f, 1.0f) * radians(vars->rollRange), 0.003f, number_at(&vars->turnSpeed), 0.0f, 0);
     vars->turn.v = vu0_set_x(vars->turn.v, vu0_load_x(roll));
 }

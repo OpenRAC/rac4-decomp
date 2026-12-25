@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf5 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     u8 pad0[0x20];
@@ -33,17 +34,17 @@ extern Record D_0023F180[];
 extern f32 D_0022280C;
 extern s32 D_002227D0[2];
 extern Point D_0039D510[4];
-extern Hit *func_004756A8__pal(Moby *, s32, s32);
+extern Hit *moby_damage_get(Moby *, s32, s32);
 extern s32 func_00472E70(s32, s32);
-extern s32 func_00453D20(s16 *);
+extern s32 timer_tick_short(s16 *);
 extern void func_00474368(Moby *, s32, s32);
 extern void func_0046CAB8(Moby *, s32 *, s32 *);
 extern vu0_q func_L01_005A32E0(void *, vu0_q, f32, f32, f32);
-extern s32 func_0041B550(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32,
+extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
 extern void func_0047BFE0(Moby *, s32, vu0_q, s32, s32, f32, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32);
 extern void func_L00_005F32B0(Moby *);
-extern void func_004E2938(s32, Moby *);
+extern void sound_stop_by_index(s32, Moby *);
 extern s32 func_004E2EF0(s32, s32, Moby *);
 extern void func_0046C6B0(Moby *);
 extern void func_L10_003EE380(Moby *);
@@ -64,7 +65,7 @@ void func_L10_003EDD88(Moby *moby) {
         if (moby->f2C == 0xFF || (&D_0023F180[0] + moby->f2C)->moby != moby) {
             hit = 0;
         } else {
-            hit = func_004756A8__pal(moby, 0x0FFFFFFF, 0);
+            hit = moby_damage_get(moby, 0x0FFFFFFF, 0);
         }
         if (hit != 0) {
             func_004E2EF0(0, 4, moby);
@@ -72,14 +73,14 @@ void func_L10_003EDD88(Moby *moby) {
         }
         break;
     case 2:
-        func_00453D20(timer);
+        timer_tick_short(timer);
         if (*timer <= 0 || D_0022280C > 0.9f) {
             func_00474368(moby, 3, -1);
         }
         if (moby->f2C == 0xFF || (&D_0023F180[0] + moby->f2C)->moby != moby) {
             hit = 0;
         } else {
-            hit = func_004756A8__pal(moby, 0x0FFFFFFF, 0);
+            hit = moby_damage_get(moby, 0x0FFFFFFF, 0);
         }
         if (hit != 0) {
             *timer -= (s32)(hit->damage * 2.0f);
@@ -102,13 +103,13 @@ void func_L10_003EDD88(Moby *moby) {
                 return position;
             }
 
-            func_0041B550(place(), 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->scale * 5.5f, 0.0f, 0.0f, 2.0f, 0, 0, 0, 0, 0, 0,
+            explosion_spawn(place(), 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->scale * 5.5f, 0.0f, 0.0f, 2.0f, 0, 0, 0, 0, 0, 0,
                           0x80800, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0,
                           0, 0, *(vu0_q *)D_002227D0);
             direction = vu0_resize_at(&moby->fE0, 0.120000005f);
             func_0047BFE0(moby, source, direction, 1, 0x23, -1.0f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0);
             func_L00_005F32B0(moby);
-            func_004E2938(0, moby);
+            sound_stop_by_index(0, moby);
             func_004E2EF0(1, 0, moby);
             func_0046C6B0(moby);
         }

@@ -1,6 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf2 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
 
 typedef struct {
     u8 pad0[0x14];
@@ -36,14 +39,14 @@ extern void func_L01_00434E38(Object *);
 extern void func_L00_00582558(Object *);
 extern void func_L01_00435320(void *);
 extern void func_L00_00582E50(Object *);
-extern Object *D_00247800[];
-extern s32 func_L00_005A7230(vu0_q *, f32, s32, Object *, void *);
+extern Object *sphere_hit_mobys[];
+extern s32 coll_test_sphere(vu0_q *, f32, s32, Object *, void *);
 extern void func_L01_005A0DC0(Object *, s32);
-extern void func_004493E8(void *, void (*)(void *), void *);
-extern s32 func_004534D0(s32 *);
+extern void callback_list_append(void *, void (*)(void *), void *);
+extern s32 timer_tick(s32 *);
 extern s32 func_00453CB0(vu0_q *, f32);
-extern void func_0046BDD0(Object *);
-extern void func_00473A88(Object *, s32, s32);
+extern void moby_delete(Object *);
+extern void moby_set_state(Object *, s32, s32);
 extern void func_004EDD90(vu0_q *, vu0_q *, s32);
 extern s16 func_004EDE40(s32);
 
@@ -79,22 +82,22 @@ void func_L01_00435478(Object *self) {
     switch (self->f20) {
     case 0:
         vars->f18 -= 0.13f;
-        func_004534D0(&vars->f14);
+        timer_tick(&vars->f14);
         if (vars->f14 >= 0x5B) {
             vars->f34 += 0.1f;
-            func_004493E8(&D_00222A98, func_L01_00434DB0, self);
+            callback_list_append(&D_00222A98, func_L01_00434DB0, self);
         } else {
-            func_00473A88(self, 1, -1);
+            moby_set_state(self, 1, -1);
         }
         func_L01_00434B38(self);
         break;
     case 1:
-        func_004534D0(&vars->f14);
+        timer_tick(&vars->f14);
         if (vars->f14 >= 0x58) {
             func_L01_00434E38(self);
         } else {
             func_L00_00582558(self);
-            func_00473A88(self, 2, -1);
+            moby_set_state(self, 2, -1);
         }
         break;
     case 2:
@@ -103,7 +106,7 @@ void func_L01_00435478(Object *self) {
         D_00221404.value += 0.7f;
         vars->f18 = vars->f18 < 1.6f ? vars->f18 : 1.6f;
         func_L01_00434C20(self);
-        func_004534D0(&vars->f1C);
+        timer_tick(&vars->f1C);
         if (vars->f1C > 0) {
             place = self->f10;
             place = vu0_set_w(place, vu0_w_const(0x4000));
@@ -112,21 +115,21 @@ void func_L01_00435478(Object *self) {
                 if (vars->f20 < 0) {
                     vars->f20 = 0;
                 }
-                func_004493E8(&D_00222A98, func_L01_00435320, self);
+                callback_list_append(&D_00222A98, func_L01_00435320, self);
             }
             func_L00_00582E50(self);
         } else {
-            func_00473A88(self, 3, -1);
+            moby_set_state(self, 3, -1);
         }
         break;
     case 3:
-        count = func_L00_005A7230(&self->f10, (1.0f - share_of(vars->f1C, 20.0f)) * 6.0f + 2.0f, 0, self, NULL);
+        count = coll_test_sphere(&self->f10, (1.0f - share_of(vars->f1C, 20.0f)) * 6.0f + 2.0f, 0, self, NULL);
         for (i = 0; i < count; i++) {
-            if (is_target(D_00247800[i])) {
-                func_L01_005A0DC0(D_00247800[i], 600);
+            if (is_target(sphere_hit_mobys[i])) {
+                func_L01_005A0DC0(sphere_hit_mobys[i], 600);
             }
         }
-        func_0046BDD0(self);
+        moby_delete(self);
         break;
     }
 }

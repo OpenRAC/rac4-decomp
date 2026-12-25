@@ -1,19 +1,21 @@
 #include "common.h"
+#include "names/pal/game.h"
+#include "names/pal/resident_data.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
 extern s32 D_0021E734;
 extern s32 D_0021E738;
-extern s32 D_0021DE98;
+extern s32 current_level;
 extern s32 D_0021EAD8;
 
 extern u8 *func_0046C1F0(s32, s32);
 extern void func_00470990(u8 *, s32, s32, s32);
 extern f32 func_00472EB8(f32, f32);
-extern void func_00470FD0(u8 *);
+extern void moby_update_bounds(u8 *);
 
 // Spawns a moby of class 0x7A with 0x80 bytes of data at pos (not in the cases checked through
-// D_0021E734/D_0021E738 and D_0021DE98/D_0021EAD8): grey colour, alpha 0x80, dir, two random spins
+// D_0021E734/D_0021E738 and `current_level`/D_0021EAD8): grey colour, alpha 0x80, dir, two random spins
 // between 0.12566371 and 0.25132743, time at +0x18/+0x1A, and mode (2 becomes 1 with +0x20 set;
 // mode 0 also scales it by 0.5..0.75). Returns the moby or NULL.
 u8 *func_L00_00569100(u128 *pos, u128 *dir, s32 time, s32 mode, s32 bit, s32 arg5) {
@@ -23,7 +25,7 @@ u8 *func_L00_00569100(u128 *pos, u128 *dir, s32 time, s32 mode, s32 bit, s32 arg
     if (D_0021E734 == 0 && D_0021E738 == 1) {
         return NULL;
     }
-    if ((D_0021DE98 == 1 || D_0021DE98 == 0x15) && (D_0021EAD8 == 0x10 || D_0021EAD8 == 0x19)) {
+    if ((current_level == 1 || current_level == 0x15) && (D_0021EAD8 == 0x10 || D_0021EAD8 == 0x19)) {
         return NULL;
     }
     moby = func_0046C1F0(0x7A, 0x80);
@@ -53,6 +55,6 @@ u8 *func_L00_00569100(u128 *pos, u128 *dir, s32 time, s32 mode, s32 bit, s32 arg
     }
     *(f32 *)(vars + 0x1C) = *(f32 *)(moby + 0x70);
     moby[0x67] = mode | (bit << 1);
-    func_00470FD0(moby);
+    moby_update_bounds(moby);
     return moby;
 }

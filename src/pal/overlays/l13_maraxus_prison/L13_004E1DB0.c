@@ -21,7 +21,7 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0xA0];
-    vu0_q fA0;
+    vu0_q position;
     u8 padB0[0x2E40];
     void *f2EF0;
     Body *f2EF4;
@@ -29,7 +29,7 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x10];
-    vu0_q f10;
+    vu0_q position;
 } Moby;
 
 typedef struct {
@@ -101,15 +101,15 @@ s32 func_L13_004E1DB0(Moby *moby) {
             if (player->f2EF4 != 0 && player->f2EF4->f2B0 != 0 && player->f2EF4->f2B0->fBC == 0x20AE) {
                 range = 6.0f;
             }
-            if (within(player->fA0, moby->f10, range)) {
+            if (within(player->position, moby->position, range)) {
                 s32 step;
                 s32 pass;
                 Held *held;
-                vu0_q from;
-                vu0_q to;
+                vu0_q capsule_start;
+                vu0_q capsule_end;
                 s32 count;
                 s32 n;
-                u8 *particle;
+                u8 *spark;
 
                 if (player->f2EF4 != 0) {
                     held = player->f2EF4->f2B0;
@@ -143,10 +143,10 @@ s32 func_L13_004E1DB0(Moby *moby) {
                                     func_L00_0061AB40(&pos, &drift, (func_00472E70(20, 30) * 5 + 2) / 6, 0x102080, n, 0x7F, 0x7F,
                                                       size * 210000.0f, 0.02f * 210000.0f, -0.0012f, 1);
                                     n *= -2;
-                                    particle = func_L00_0061AB40(&pos, &drift, (func_00472E70(20, 30) * 5 + 2) / 6, 0x102080, n, 0x30, 0x30,
+                                    spark = func_L00_0061AB40(&pos, &drift, (func_00472E70(20, 30) * 5 + 2) / 6, 0x102080, n, 0x30, 0x30,
                                                                  size * 6.0f * 210000.0f, 0.04f * 210000.0f, -0.0012f, 0);
-                                    if (particle != 0) {
-                                        particle[2] = texture(0);
+                                    if (spark != 0) {
+                                        spark[2] = texture(0);
                                     }
                                 } else {
                                     vu0_q offset;
@@ -156,11 +156,11 @@ s32 func_L13_004E1DB0(Moby *moby) {
                                     f32 size;
                                     f32 t;
 
-                                    from = with_w_one(start);
-                                    to = with_w_one(end);
+                                    capsule_start = with_w_one(start);
+                                    capsule_end = with_w_one(end);
                                     t = func_00472EB8(0.0f, 1.0f);
 
-                                    pos = vu0_lerp_xyz(from, to, vu0_float_x(t));
+                                    pos = vu0_lerp_xyz(capsule_start, capsule_end, vu0_float_x(t));
                                     jitter = func_004784B8(radius * 0.4f);
                                     pos = vu0_add_xyz(pos, jitter);
                                     n = func_00472F10(2.0f, 5.0f);
@@ -171,10 +171,10 @@ s32 func_L13_004E1DB0(Moby *moby) {
                                     func_L00_0061AB40(&pos, &drift, (func_00472E70(20, 30) * 5 + 2) / 6, 0x102080, n, 0x7F, 0x7F,
                                                       size * 210000.0f, 0.02f * 210000.0f, -0.0012f, 1);
                                     n *= -2;
-                                    particle = func_L00_0061AB40(&pos, &drift, (func_00472E70(20, 30) * 5 + 2) / 6, 0x102080, n, 0x30, 0x30,
+                                    spark = func_L00_0061AB40(&pos, &drift, (func_00472E70(20, 30) * 5 + 2) / 6, 0x102080, n, 0x30, 0x30,
                                                                  size * 6.0f * 210000.0f, 0.04f * 210000.0f, -0.0012f, 0);
-                                    if (particle != 0) {
-                                        particle[2] = texture(0);
+                                    if (spark != 0) {
+                                        spark[2] = texture(0);
                                     }
                                 }
                             }
@@ -216,10 +216,10 @@ s32 func_L13_004E1DB0(Moby *moby) {
                                 func_L00_0061AB40(&pos, &drift, (func_00472E70(20, 30) * 5 + 2) / 6, 0x102080, n, 0x7F, 0x7F,
                                                   size * 210000.0f, 0.02f * 210000.0f, -0.0012f, 1);
                                 n *= -2;
-                                particle = func_L00_0061AB40(&pos, &drift, (func_00472E70(20, 30) * 5 + 2) / 6, 0x102080, n, 0x30, 0x30,
+                                spark = func_L00_0061AB40(&pos, &drift, (func_00472E70(20, 30) * 5 + 2) / 6, 0x102080, n, 0x30, 0x30,
                                                              times(size, 6.0f) * 210000.0f, 0.04f * 210000.0f, -0.0012f, 0);
-                                if (particle != 0) {
-                                    particle[2] = texture(0);
+                                if (spark != 0) {
+                                    spark[2] = texture(0);
                                 }
                             } else {
                                 vu0_q offset;
@@ -230,11 +230,11 @@ s32 func_L13_004E1DB0(Moby *moby) {
                                 f32 size;
                                 f32 t;
 
-                                from = with_w_one(start);
-                                to = with_w_one(end);
+                                capsule_start = with_w_one(start);
+                                capsule_end = with_w_one(end);
                                 t = func_00472EB8(0.0f, 1.0f);
 
-                                pos = vu0_lerp_xyz(from, to, vu0_float_x(t));
+                                pos = vu0_lerp_xyz(capsule_start, capsule_end, vu0_float_x(t));
                                 jitter = func_004784B8(radius * 0.4f);
                                 pos = vu0_add_xyz(pos, jitter);
                                 n = func_00472F10(2.0f, 5.0f);
@@ -249,10 +249,10 @@ s32 func_L13_004E1DB0(Moby *moby) {
                                 func_L00_0061AB40(&pos, &drift, (func_00472E70(20, 30) * 5 + 2) / 6, 0x102080, n, 0x7F, 0x7F,
                                                   size * 210000.0f, 0.02f * 210000.0f, -0.0012f, 1);
                                 n *= -2;
-                                particle = func_L00_0061AB40(&pos, &drift, (func_00472E70(20, 30) * 5 + 2) / 6, 0x102080, n, 0x30, 0x30,
+                                spark = func_L00_0061AB40(&pos, &drift, (func_00472E70(20, 30) * 5 + 2) / 6, 0x102080, n, 0x30, 0x30,
                                                              times(size, 6.0f) * 210000.0f, 0.04f * 210000.0f, -0.0012f, 0);
-                                if (particle != 0) {
-                                    particle[2] = texture(0);
+                                if (spark != 0) {
+                                    spark[2] = texture(0);
                                 }
                             }
                         }

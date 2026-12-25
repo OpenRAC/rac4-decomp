@@ -2,6 +2,8 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 /* An axis of the camera. */
 typedef struct {
@@ -16,8 +18,8 @@ typedef struct {
     f32 *texcoords;
 } Square;
 
-extern void func_0044DAB0(void *, s32);
-extern s32 D_0021DD9C;
+extern void draw_buffers_submit_quad(void *, s32);
+extern s32 current_view;
 extern s32 D_002202F8;
 extern Square D_00222490;
 extern vu0_q D_0022CCC0[];
@@ -81,7 +83,7 @@ static __inline__ void draw_square(const vu0_q *position, f32 angle, f32 height,
     way = vu0_sub_xyz(D_0022CCC0[0], *position);
     vu0_normalize(&way);
     quat = axis_quat(way, angle * 0.5f);
-    across = vu0_cross_acc(way, D_0022CF50[D_0021DD9C].f0, way, acc); top = vu0_cross_acc(across, way, across, acc);
+    across = vu0_cross_acc(way, D_0022CF50[current_view].f0, way, acc); top = vu0_cross_acc(across, way, across, acc);
     turn_first(&way, &quat, &acc);
     turn_by(&across, &quat, &acc);
     turn_by(&top, &quat, &acc);
@@ -98,7 +100,7 @@ static __inline__ void draw_square(const vu0_q *position, f32 angle, f32 height,
         transform(&D_00222490.corners[i], &D_003AAE60[i], m);
     }
     D_002202F8 |= 1;
-    func_0044DAB0(&D_00222490, 1);
+    draw_buffers_submit_quad(&D_00222490, 1);
 }
 
 /* FAKEMATCH: the disc saves $s3, which holds the word of the root of 2, with sq. The word is a 32-bit variable (its place in the

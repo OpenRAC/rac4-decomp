@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf5 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -21,16 +23,16 @@ typedef struct {
 extern Record D_0023EFC0[];
 extern f32 D_0022268C;
 
-extern u8 *func_00474DD0(Moby *, s32, s32);
-extern f32 func_004725D8(f32, f32);
+extern u8 *moby_damage_get(Moby *, s32, s32);
+extern f32 rand_range(f32, f32);
 extern void func_0046C1D8(Moby *, s32 *, s32 *);
 extern void func_0047B6A8(Moby *, s32, vu0_q, s32, s32, f32, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32);
 extern vu0_q func_L01_0059EF68(Moby *, vu0_q, f32, f32, f32);
-extern void func_L01_005A0A30(Moby *, s32, s32);
+extern void moby_spawn_copy(Moby *, s32, s32);
 extern void func_L02_00550CF8(Moby *, vu0_q, vu0_q, s32, s32, s32, vu0_q, s32, f32, f32, f32, f32, f32);
 extern void func_L00_005F08A0(Moby *);
-extern void func_004E1F90(s32, s32, Moby *);
-extern void func_0046BDD0(Moby *);
+extern void sound_play_moby(s32, s32, Moby *);
+extern void moby_delete(Moby *);
 
 /* Once the moby is hit, throws its parts off along its third axis, makes a blast of its size while that is switched on, and
  * removes it. position[0] is read before it is set, as on the disc: it is an argument of the call that sets it. */
@@ -40,10 +42,10 @@ void func_L14_003EC138(Moby *moby) {
     if (moby->f2C == 0xFF || (&D_0023EFC0[0] + moby->f2C)->moby != moby) {
         hit = 0;
     } else {
-        hit = func_00474DD0(moby, 0x0FFFFFFF, 0);
+        hit = moby_damage_get(moby, 0x0FFFFFFF, 0);
     }
     if (hit != 0) {
-        f32 speed = func_004725D8(3.75f, 6.25f);
+        f32 speed = rand_range(3.75f, 6.25f);
         vu0_q saved[2];
         vu0_q position[1];
         vu0_q way;
@@ -59,8 +61,8 @@ void func_L14_003EC138(Moby *moby) {
                               moby->f70 * 20.0f, moby->f70 * 35.0f);
         }
         func_L00_005F08A0(moby);
-        func_L01_005A0A30(moby, 0x26C0, 0);
-        func_004E1F90(0, 0, moby);
-        func_0046BDD0(moby);
+        moby_spawn_copy(moby, 0x26C0, 0);
+        sound_play_moby(0, 0, moby);
+        moby_delete(moby);
     }
 }

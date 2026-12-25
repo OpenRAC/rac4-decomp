@@ -1,6 +1,7 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
 #include "cpu.h"
+#include "names/core.h"
 
 typedef struct { u8 pad[0x10]; u32 flags; s32 self; s32 requestId; } RingPacketHeader;
 typedef struct {
@@ -24,7 +25,7 @@ typedef struct {
     s32 destination;
 } RingReply;
 extern void func_00126BD0(s32);
-extern void func_00155CC8(RingPacketHeader *);
+extern void sif_rpc_free_packet(RingPacketHeader *);
 
 /* ring_rpc_handle_reply: Route reply by command. Complete the call or update the binding, wake
  * waiters and release the client's packet. */
@@ -62,6 +63,6 @@ void func_00155CE8(RingReply *reply) {
     if (owner->replySemaphore >= 0) {
         func_00126BD0(owner->replySemaphore);
     }
-    func_00155CC8(owner->packet);
+    sif_rpc_free_packet(owner->packet);
     owner->packet = 0;
 }

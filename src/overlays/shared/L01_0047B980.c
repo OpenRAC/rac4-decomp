@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf8 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
 
 /* What the object keeps for itself: the timer goes from 0 to 15. */
 typedef struct {
@@ -28,32 +30,32 @@ vu0_q *D_00221A10 = D_00221A00;
 vu0_q *D_00221A30 = D_00221A20;
 
 /* The quad that is being drawn: its corners, then their colours and texture coordinates. */
-extern vu0_q *D_00222B10;
+extern vu0_q *quad_corners;
 extern struct {
     s32 *colors;
     void *texcoords;
-} D_00222B14;
+} quad_colors;
 
 /* The corners of a unit square. */
 extern vu0_q D_003AC880[4];
 
 /* The table of texture coordinates, 0x20 bytes an entry. */
-extern u8 D_003AC8C0[];
+extern u8 strip_texcoord_sets[];
 
 /* Sets the blend mode of a quad. */
-extern void func_0044D2B8(void *, s32, s32, s32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
 
 /* Sets the texture of a quad. */
-extern void func_0044D538(void *, s32);
+extern void gs_set_texture(void *, s32);
 
 /* Draws a quad. */
-extern void func_0044DAB0(void *, s32);
+extern void draw_buffers_submit_quad(void *, s32);
 
 /* Copies bytes. */
-extern void func_00453718(void *, const void *, u32);
+extern void copy_aligned(void *, const void *, u32);
 
 /* A colour between two others. */
-extern s32 func_00453C68(s32, s32, f32);
+extern s32 color_mix(s32, s32, f32);
 
 /* Two pairs of words as a quadword. */
 static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
@@ -96,10 +98,10 @@ static __inline__ void put_corner(vu0_q *out, s32 i, vu0_q *point, const vu0_q *
 
 /* The four corners' colour. */
 static __inline__ void set_colors(s32 color) {
-    D_00222B14.colors[0] = color;
-    D_00222B14.colors[1] = color;
-    D_00222B14.colors[2] = color;
-    D_00222B14.colors[3] = color;
+    quad_colors.colors[0] = color;
+    quad_colors.colors[1] = color;
+    quad_colors.colors[2] = color;
+    quad_colors.colors[3] = color;
 }
 
 /* v turned by a unit quaternion. */
@@ -134,10 +136,10 @@ static __inline__ void draw_sheet(const vu0_q *place, const vu0_q *normal, f32 s
     matrix[3] = vu0_set_w(*place, vu0_w_const(0x3F80));
     set_rows(matrix, x, y, z);
     for (i = 0; i < 4; i++) {
-        put_corner(D_00222B10, i, up, matrix);
+        put_corner(quad_corners, i, up, matrix);
     }
     set_colors(color);
-    func_0044DAB0(&D_00222B10, 1);
+    draw_buffers_submit_quad(&quad_corners, 1);
 }
 
 /* Draws the two fading sheets that spread and turn on the ground under an object. */
@@ -151,16 +153,16 @@ void func_L01_0047B980(Moby *moby) {
         s32 tint;
         vu0_q place = along(&moby->position, D_00221A30, vu0_const_x(0x3E99999A));
 
-        func_0044D538(&D_00222B10, 0x27);
-        func_00453718(D_00222B14.texcoords, entry(D_003AC8C0, 3), 0x20);
-        func_0044D2B8(&D_00222B10, 1, 1, 1);
+        gs_set_texture(&quad_corners, 0x27);
+        copy_aligned(quad_colors.texcoords, entry(strip_texcoord_sets, 3), 0x20);
+        gs_set_blend_mode(&quad_corners, 1, 1, 1);
         turned = time * 0.5f;
         wide = fade * 2.0f;
-        tint = func_00453C68(0xFF0000FF, 0xFF0000FF, fade);
+        tint = color_mix(0xFF0000FF, 0xFF0000FF, fade);
         draw_sheet(&place, D_00221A10, wide, turned, tint);
         turned = time * -0.5f;
         wide = time * 2.0f + 2.0f;
-        tint = func_00453C68(0xFFFF, 0xFF0000FF, fade);
+        tint = color_mix(0xFFFF, 0xFF0000FF, fade);
         draw_sheet(&place, D_00221A10, wide, turned, tint);
     }
 }

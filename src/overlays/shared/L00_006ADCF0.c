@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf9 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 typedef struct Moby Moby;
 
@@ -50,8 +52,8 @@ typedef struct {
     Moby *body;
 } Hero;
 
-extern f32 D_0021DDF4;
-extern f32 func_004757A0(f32 *, f32, f32);
+extern f32 seconds_per_frame;
+extern f32 math_approach(f32 *, f32, f32);
 
 /* out = the rows of v, each turned by m. */
 #define turn_rows(out, m, v)                         \
@@ -71,7 +73,7 @@ static __inline__ void resize_row(vu0_q *rows, s32 i, f32 length) {
 
 /* How far the scale moves back in one frame. */
 static __inline__ f32 step(Hero *hero) {
-    f32 rate = D_0021DDF4 * 4.0f;
+    f32 rate = seconds_per_frame * 4.0f;
 
     return rate * hero->rate;
 }
@@ -138,7 +140,7 @@ void func_L00_006ADCF0(Hero *hero) {
             hero->scaled = 0;
         }
     }
-    func_004757A0(&hero->scale.f[0], 1.0f, step(hero));
-    func_004757A0(&hero->scale.f[1], 1.0f, step(hero));
-    func_004757A0(&hero->scale.f[2], 1.0f, step(hero));
+    math_approach(&hero->scale.f[0], 1.0f, step(hero));
+    math_approach(&hero->scale.f[1], 1.0f, step(hero));
+    math_approach(&hero->scale.f[2], 1.0f, step(hero));
 }

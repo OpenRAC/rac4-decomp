@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 typedef struct {
     s32 count;
@@ -36,12 +38,12 @@ typedef struct {
     u8 pad28[8];
 } Heading;
 
-extern s32 D_0021DDB8;
+extern s32 game_frame_count;
 extern s32 D_002237D0[2];
 extern Heading D_0039BA70[];
-extern s32 func_004FE948(void *, s32, s32, s32);
-extern vu0_q func_004756E0(vu0_q, vu0_q, f32);
-extern f32 func_004539F0(f32, f32);
+extern s32 int_wrap_range(void *, s32, s32, s32);
+extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
+extern f32 math_atan2(f32, f32);
 
 typedef union {
     s32 count;
@@ -68,22 +70,22 @@ Heading *func_L05_004F2B90(u8 *moby) {
     u8 *vars = *(u8 **)(moby + 0xAC);
     Driver *driver = *(Driver **)(vars + 0x470);
     Course *course = &driver->f440;
-    Heading *h = &D_0039BA70[driver->f14->f4C(driver)];
+    Heading *heading = &D_0039BA70[driver->f14->f4C(driver)];
 
-    if (h->f0 != D_0021DDB8) {
+    if (heading->f0 != game_frame_count) {
         Path *path = *(Path **)(vars + 0x474);
-        s32 before = func_004FE948(D_002237D0, course->f64 - 1, 0, path->count - 1);
+        s32 before = int_wrap_range(D_002237D0, course->f64 - 1, 0, path->count - 1);
         s32 at = course->f64;
-        s32 after = func_004FE948(D_002237D0, at + 1, 0, path->count - 1);
-        vu0_q dir = func_004756E0(vu0_sub_xyz(((Node *)path)[at + 1].point, ((Node *)path)[before + 1].point),
+        s32 after = int_wrap_range(D_002237D0, at + 1, 0, path->count - 1);
+        vu0_q dir = vector_lerp(vu0_sub_xyz(((Node *)path)[at + 1].point, ((Node *)path)[before + 1].point),
                                   vu0_sub_xyz(((Node *)path)[after + 1].point, point_of(path, at)),
                                   course->f68 / vec_w(point_of(path, at)));
 
         vu0_normalize(&dir);
-        h->f10 = func_004756E0(dir, h->f10, 0.9f);
-        h->f24 = func_004539F0(length_xy(dir), vu0_lane_z(dir));
-        h->f20 = func_004539F0(vec_x(dir), vec_y(dir));
-        h->f0 = D_0021DDB8;
+        heading->f10 = vector_lerp(dir, heading->f10, 0.9f);
+        heading->f24 = math_atan2(length_xy(dir), vu0_lane_z(dir));
+        heading->f20 = math_atan2(vec_x(dir), vec_y(dir));
+        heading->f0 = game_frame_count;
     }
-    return h;
+    return heading;
 }

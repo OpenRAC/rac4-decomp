@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     s32 pad0;
@@ -27,15 +28,15 @@ typedef struct {
 extern vu0_q D_0022CCC0;
 extern u8 D_00223350[2];
 extern u8 *D_00295604[];
-extern f32 func_004539F0(f32, f32);
-extern f32 func_00472630(f32, f32);
-extern f32 func_004725D8(f32, f32);
-extern f32 func_00453B10(f32, f32);
-extern vu0_q func_004FE850(void *, f32, f32, f32);
+extern f32 math_atan2(f32, f32);
+extern f32 rand_range_signed(f32, f32);
+extern f32 rand_range(f32, f32);
+extern f32 angle_add(f32, f32);
+extern vu0_q vector_from_angles(void *, f32, f32, f32);
 extern Particle *func_00492368(vu0_q *, f32, f32, f32, f32, s32, vu0_q *, s32, s32);
-extern s32 func_00472590(s32, s32);
-extern s32 func_00472560(s32);
-extern u8 *func_00491B88(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32);
+extern s32 rand_int(s32, s32);
+extern s32 rand_below(s32);
+extern u8 *particle_spawn_smoke_puff(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32);
 
 
 /* Puffs one flame particle at a random spot within radius of point, thrown along the direction
@@ -52,20 +53,20 @@ void func_L15_00501440(vu0_q point, f32 radius) {
     FlameData *data;
 
     eye = D_0022CCC0;
-    camera_yaw = func_004539F0(vec_x(eye) - vec_x(point), vec_y(eye) - vec_y(point));
+    camera_yaw = math_atan2(vec_x(eye) - vec_x(point), vec_y(eye) - vec_y(point));
     offset = vu0_quad_x(point);
-    offset += func_00472630(0.0f, radius);
+    offset += rand_range_signed(0.0f, radius);
     position = vu0_set_x(position, vu0_float_x(offset));
     offset = vu0_quad_y(point);
-    offset += func_00472630(0.0f, radius);
+    offset += rand_range_signed(0.0f, radius);
     position = vu0_set_y(position, vu0_float_x(offset));
     offset = vu0_quad_z(point);
-    offset += func_00472630(0.0f, radius);
+    offset += rand_range_signed(0.0f, radius);
     position = vu0_set_z(position, vu0_float_x(offset));
-    speed = func_004725D8(radius * 0.5f * 0.016666668f, radius * 0.016666668f);
-    tilt = func_00472630(0.0f, 1.3962634f);
-    yaw = func_00453B10(camera_yaw, func_00472630(0.0f, 1.5707964f));
-    velocity = vu0_from_quad(func_004FE850(D_00223350, speed, yaw, tilt));
+    speed = rand_range(radius * 0.5f * 0.016666668f, radius * 0.016666668f);
+    tilt = rand_range_signed(0.0f, 1.3962634f);
+    yaw = angle_add(camera_yaw, rand_range_signed(0.0f, 1.5707964f));
+    velocity = vu0_from_quad(vector_from_angles(D_00223350, speed, yaw, tilt));
     rise = vu0_xy_const((s32)0xBC23D70A, 0);
     velocity = vu0_add_xyz(velocity, vu0_join(rise, vu0_z_const(0x3C23D70A)));
     particle = func_00492368(&position, 0.0f, 1.0f, 1.01f, radius * 210000.0f, -1, &velocity, 0x307F7F7F, 0);
@@ -73,9 +74,9 @@ void func_L15_00501440(vu0_q point, f32 radius) {
         particle->type = 0x48;
         particle->color = 0x40404040;
         data = &particle->data;
-        particle->life = func_00472590(0x28, 0x46);
+        particle->life = rand_int(0x28, 0x46);
         particle->mode = 0xF4;
-        weight = func_00472590(1, 10);
+        weight = rand_int(1, 10);
         particle->velocity = vu0_set_w(particle->velocity, vu0_w_float(weight));
         data->kind = 3;
         data->alpha = 0x7F;
@@ -83,8 +84,8 @@ void func_L15_00501440(vu0_q point, f32 radius) {
         particle->sprite = *D_00295604[0];
     }
     velocity = vu0_scale_xyz(velocity, vu0_const_x(0x40C00000));
-    particle = (Particle *)func_00491B88(&position, &velocity, 0x40606570, 0x202020, 0x32, 0x2A0,
-                         (s32)((func_00472560(2) + 1680.0001f) * 0.4f), 0);
+    particle = (Particle *)particle_spawn_smoke_puff(&position, &velocity, 0x40606570, 0x202020, 0x32, 0x2A0,
+                         (s32)((rand_below(2) + 1680.0001f) * 0.4f), 0);
     if (particle != NULL) {
         particle->mode = 0xF4;
     }

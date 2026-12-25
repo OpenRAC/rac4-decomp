@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -69,19 +70,19 @@ vu0_q *D_00220D00 = &D_00220CF0;
 vu0_q *D_00220D20 = &D_00220D10;
 vu0_q *D_00220D40 = &D_00220D30;
 
-extern void func_00510E28(Moby *, Hero **);
+extern void hero_find_moby_owner(Moby *, Hero **);
 extern s32 func_005229E0(Hero *, s32, s32, AnimEvent *);
 extern Moby *func_0041AC68(u32, u32);
 extern s32 func_00453568(u8 *);
 extern void func_005165F8(Hero *, s32);
 extern s32 func_00546940(u32);
-extern s32 func_0051FCA8(Hero *, s32, s32);
+extern s32 hero_play_sound(Hero *, s32, s32);
 extern void func_004E9498(Hero *, void *, Vars *, f32, f32, s32, f32, f32, s32);
 extern s32 func_L41_005F2E08(Hero *, s32, s32);
 extern void func_0041A4A0(vu0_q *, Moby *, vu0_q *);
 extern void func_00477A98(Moby *, short *, short);
-extern void func_0046BDD0(Moby *);
-extern s32 func_00453508(s16 *);
+extern void moby_delete(Moby *);
+extern s32 timer_tick_short(s16 *);
 extern s32 func_L00_006CE468(Hero *);
 extern Moby *func_0041A7A8(Moby *, Hero *, vu0_q *, vu0_q *, s32, u32);
 
@@ -107,7 +108,7 @@ void func_L41_003C6610(Moby *moby) {
     }
     vars = (Vars *)moby->fAC;
     if (moby->f20 == 0) {
-        func_00510E28(moby, &vars->f2C);
+        hero_find_moby_owner(moby, &vars->f2C);
     }
     hero = vars->f2C;
     if (hero == 0) {
@@ -159,7 +160,7 @@ void func_L41_003C6610(Moby *moby) {
     if (vars->f26 == 0) {
         if ((H32(0x25CC) != 0x22 && H8(0x265A) != 0 && H32(0x38C) == 0x11) || (H32(0x25CC) == 0x22 && H32(0x370) == 0x10) ||
             (moby->f20 == 3 && H8(0x265A) == 0 && H32(0x25CC) != 0x22)) {
-            func_0051FCA8(hero, 0x10, 0);
+            hero_play_sound(hero, 0x10, 0);
             moby->f20 = 4;
         }
     }
@@ -224,12 +225,12 @@ void func_L41_003C6610(Moby *moby) {
         break;
     case 7:
         if (vars->f20 != 0) {
-            func_0046BDD0(vars->f20);
+            moby_delete(vars->f20);
             vars->f20 = 0;
         }
         break;
     }
-    func_00453508(&vars->f24);
+    timer_tick_short(&vars->f24);
     if (vars->f20 != 0) {
         vars->f20->f10 = vars->f10;
     } else if (vars->f24 == 0) {

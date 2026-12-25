@@ -1,0 +1,10 @@
+#include "common.h"
+#include "names/levels.h"
+
+void *gui_element_find_level(s32);
+
+/* Returns 512 times the scale of the element whose id is the argument ORed with the word at
+   +0x45C. */
+s32 func_L00_007141C8(void *widget, s32 element_id) {
+    return (s32) ((*(f32 *)((s8 *)(gui_element_find_level(element_id | (*(s32 *)((s8 *)(widget) + (0x45C))))) + (0x1C))) * 512.0f);
+}

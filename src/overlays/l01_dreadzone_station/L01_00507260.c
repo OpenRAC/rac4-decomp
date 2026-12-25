@@ -2,6 +2,10 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef struct Moby Moby;
 
@@ -118,36 +122,36 @@ extern void func_L01_0050B4B8(Moby *, s32);
 extern void func_L01_0050AF48(Moby *, s32, s32, s32);
 extern void func_L00_006295A0(s32, s32, s32);
 extern s32 func_L00_005C98F0(s16, s16, u32, s32);
-extern void func_00473A88(Moby *, s32, s32);
-extern void func_00473868(Moby *, s32, s32, f32);
-extern s32 func_00472560(s32);
+extern void moby_set_state(Moby *, s32, s32);
+extern void moby_set_anim(Moby *, s32, s32, f32);
+extern s32 rand_below(s32);
 extern void func_0047BC80(Moby *);
 extern void func_00480EC8(Moby *, vu0_q, f32);
-extern s32 func_004534D0(s32 *);
+extern s32 timer_tick(s32 *);
 extern void func_L01_0050B5B8(Moby *);
 extern s32 func_L01_005AB2A0(Moby *, vu0_q, f32, vu0_q);
 extern s32 func_L01_005AB390(Moby *, vu0_q);
 extern void func_L01_005AB318(Moby *, f32);
 extern void func_L01_005A2D10(Moby *);
-extern f32 func_004756D0(f32, f32, f32);
+extern f32 lerp_float(f32, f32, f32);
 extern s32 func_00488980(Moby *, f32, f32, f32);
 extern void func_L01_0050BE88(Moby *);
-extern f32 func_00453B10(f32, f32);
+extern f32 angle_add(f32, f32);
 extern void func_L01_0050A3A0(Moby *);
 extern void func_L01_0050B608(Moby *, s32, s32);
-extern s32 func_L00_005EE1D8(Moby *, f32);
-extern void func_0046C978(Moby *, s32, vu0_q *);
+extern s32 anim_passed_frame_mp(Moby *, f32);
+extern void moby_joint_world_position(Moby *, s32, vu0_q *);
 extern void func_L01_0050B2A0(Moby *, f32);
 extern f32 func_00474E20(vu0_q, vu0_q, f32 *, f32, f32);
 extern void *func_L01_0050C020(Moby *, vu0_q *, vu0_q *, s32, s32, f32, f32);
 extern s32 func_L01_0050B658(Moby *, s32, s32);
 extern s32 func_L01_0050B960(Moby *);
-extern s32 func_004E2038(s32, s32, Moby *, s32);
-extern s32 func_00453C68(s32, s32, f32);
+extern s32 sound_play_class_on_moby(s32, s32, Moby *, s32);
+extern s32 color_mix(s32, s32, f32);
 extern void func_004700B0(Moby *, s32, s32, s32);
 extern void func_L01_0050A5B8(Moby *, s32);
 extern void func_L01_0050BD98(Moby *);
-extern s32 func_004E1F90(s32, s32, Moby *);
+extern s32 sound_play_moby(s32, s32, Moby *);
 extern void func_L01_0050AB10(vu0_q *, s32 *, f32);
 extern void func_L01_0050A810(Moby *);
 extern void func_L01_0050AE48(Moby *);
@@ -157,22 +161,22 @@ extern void func_L01_0050B3A0(Moby *);
 extern s32 func_L01_0050ADF0(Moby *);
 extern void func_L01_0050A110(Moby *, s32);
 extern s32 func_L01_00509D48(Moby *);
-extern void func_004493E8(void *, void (*)(Moby *), Moby *);
+extern void callback_list_append(void *, void (*)(Moby *), Moby *);
 extern void func_L01_0050AA28(Moby *);
 extern void func_L01_0050BC88(Moby *);
-extern Moby *func_0046B930(s32, s32);
+extern Moby *moby_spawn(s32, s32);
 extern void func_0047B9B8(Moby *, Moby *);
 extern void func_004DFF28(s32 *, Moby *, s32);
-extern void func_0046BDD0(Moby *);
-extern Sound *func_00453EB0(s16);
-extern void func_004E1AE8(s32);
+extern void moby_delete(Moby *);
+extern Sound *sound_from_handle(s16);
+extern void sound_stop_handle(s32);
 extern void func_L01_00509E20(Moby *, s32);
 extern void func_L01_00509E68(Moby *);
-extern s32 D_0021DDB4;
-extern s32 D_0021DDB8;
-extern s32 D_00222A9C;
+extern s32 game_state;
+extern s32 game_frame_count;
+extern s32 draw_callbacks;
 extern s32 D_00222B50[2];
-extern vu0_q D_00223DB0;
+extern vu0_q station_boss_arena_center;
 extern void func_L01_0050A310(void);
 extern void func_L01_00507170(void);
 extern void func_L01_00507168(void);
@@ -308,7 +312,7 @@ static __inline__ s32 enter_state(Moby *moby) {
 /* Starts an animation unless it runs already. */
 static __inline__ void play(Moby *moby, s32 anim, s32 blend, f32 start) {
     if (moby->anim != anim) {
-        func_00473868(moby, anim, blend, start);
+        moby_set_anim(moby, anim, blend, start);
     }
 }
 
@@ -322,13 +326,13 @@ static __inline__ void let_go(Moby *moby, Vars *vars) {
 /* Says one of its lines and notes the time. */
 static __inline__ void say(Vars *vars, s32 voice, s32 line) {
     if (func_L00_005C98F0(voice, line, 0x4650, 2)) {
-        vars->said = D_0021DDB8;
+        vars->said = game_frame_count;
     }
 }
 
 /* Says the one line, or half the time the other one if it has not spoken for a while. */
 static __inline__ void say_either(Vars *vars, s32 voice, s32 line, s32 voice2, s32 line2) {
-    if (D_0021DDB8 - vars->said > 900 && func_00472560(2) != 0) {
+    if (game_frame_count - vars->said > 900 && rand_below(2) != 0) {
         say(vars, voice, line);
     } else {
         say(vars, voice2, line2);
@@ -339,9 +343,9 @@ static __inline__ void say_either(Vars *vars, s32 voice, s32 line, s32 voice2, s
 static __inline__ s32 walked_off(Moby *moby, Vars *vars) {
     s32 r = 0;
 
-    if (func_004534D0(&vars->walk_time) ||
+    if (timer_tick(&vars->walk_time) ||
         (vars->target != 0 && flat_length(vu0_sub_xyz(moby->position, vars->target->position)) > 15.0f) ||
-        flat_length(vu0_sub_xyz(moby->position, D_00223DB0)) > 24.0f) {
+        flat_length(vu0_sub_xyz(moby->position, station_boss_arena_center)) > 24.0f) {
         r = 1;
     }
     return (u8)r;
@@ -384,10 +388,10 @@ static __inline__ void flatten(vu0_q *v) {
 
 /* Ends the sound of the glow. */
 static __inline__ void stop_sound(Moby *moby, Vars *vars) {
-    Sound *sound = func_00453EB0(vars->sound);
+    Sound *sound = sound_from_handle(vars->sound);
 
     if (sound != 0 && moby == sound->moby && sound->active != 0) {
-        func_004E1AE8(vars->sound);
+        sound_stop_handle(vars->sound);
         vars->sound = -1;
     }
 }
@@ -398,7 +402,7 @@ void func_L01_00507260(Moby *moby) {
     Vars *vars = moby->vars;
     f32 left, grown;
 
-    if (D_0021DDB4 == 1 || D_0021DDB4 == 2) {
+    if (game_state == 1 || game_state == 2) {
         return;
     }
     if (moby->state == 0) {
@@ -409,7 +413,7 @@ void func_L01_00507260(Moby *moby) {
     }
     if (moby->stage == 0) {
         if (vars->target != 0) {
-            func_00473A88(moby, 3, 1);
+            moby_set_state(moby, 3, 1);
             func_L00_006295A0(0, 0x400, 1);
         } else if (moby->age > 120) {
             moby->stage = 1;
@@ -419,8 +423,8 @@ void func_L01_00507260(Moby *moby) {
             func_L00_006295A0(0, 0x400, 1);
         }
     }
-    if (D_0021DDB8 - vars->said > 1800) {
-        switch (func_00472560(9)) {
+    if (game_frame_count - vars->said > 1800) {
+        switch (rand_below(9)) {
         case 0:
             say(vars, 0x2AD0, 0x424);
             break;
@@ -451,8 +455,8 @@ void func_L01_00507260(Moby *moby) {
         }
     }
     left = vars->health / vars->full;
-    if (D_0021DDB8 % 120 == 0 && D_0021DDB8 - vars->said > 900 && vars->last_health - left > 0.15f) {
-        switch (func_00472560(3)) {
+    if (game_frame_count % 120 == 0 && game_frame_count - vars->said > 900 && vars->last_health - left > 0.15f) {
+        switch (rand_below(3)) {
         case 0:
             say(vars, 0x2ADB, 0x42F);
             break;
@@ -464,7 +468,7 @@ void func_L01_00507260(Moby *moby) {
             break;
         }
     }
-    if (D_0021DDB8 % 120 == 0) {
+    if (game_frame_count % 120 == 0) {
         vars->last_health = left;
     }
     switch (moby->state) {
@@ -474,7 +478,7 @@ void func_L01_00507260(Moby *moby) {
     case 28:
         vars->f85 = 2;
         if (vars->target != 0) {
-            func_00473A88(moby, 3, -1);
+            moby_set_state(moby, 3, -1);
         }
         break;
     case 3:
@@ -486,7 +490,7 @@ void func_L01_00507260(Moby *moby) {
             }
         }
         func_00480EC8(moby, vars->aim, 0.165f);
-        if (func_004534D0(&vars->walk_time) ||
+        if (timer_tick(&vars->walk_time) ||
             (vars->target != 0 && flat_length(vu0_sub_xyz(moby->position, vars->target->position)) < 15.0f)) {
             vars->walk_time = 0;
             func_L01_0050B5B8(moby);
@@ -515,7 +519,7 @@ void func_L01_00507260(Moby *moby) {
             }
         }
         func_00480EC8(moby, vars->spot, 0.165f);
-        if (func_004534D0(&vars->walk_time) || flat_length(vu0_sub_xyz(moby->position, vars->spot)) < 2.0f) {
+        if (timer_tick(&vars->walk_time) || flat_length(vu0_sub_xyz(moby->position, vars->spot)) < 2.0f) {
             vars->walk_time = 0;
             func_L01_0050B5B8(moby);
         }
@@ -533,7 +537,7 @@ void func_L01_00507260(Moby *moby) {
             vars->f40C |= 2;
             if (vars->target != 0) {
                 vars->drift = vu0_sub_xyz(vars->target->position, vars->seen);
-                vars->side = (f32)func_00472560(2) * 2.0f - 1.0f;
+                vars->side = (f32)rand_below(2) * 2.0f - 1.0f;
             }
         } else if (moby->age != 0 && vars->target != 0) {
             vu0_q step;
@@ -555,7 +559,7 @@ void func_L01_00507260(Moby *moby) {
             way = vu0_scale_xyz(axis, vu0_const_x(0x3D888889));
             way = vu0_scale_xyz(way, vu0_load_x(vars->side));
         } else if (size < 0.13333334f) {
-            size = func_004756D0(0.06666667f, 0.13333334f, size - 0.06666667f);
+            size = lerp_float(0.06666667f, 0.13333334f, size - 0.06666667f);
             way = vu0_resize_at(&step, size);
         }
         lead = vu0_add_xyz(aim, vu0_scale_xyz(way, vu0_float_x(far * 2.0f)));
@@ -567,7 +571,7 @@ void func_L01_00507260(Moby *moby) {
             func_L01_005AB390(moby, lead);
         }
         if (moby->age > 30) {
-            func_00473A88(moby, 5, -1);
+            moby_set_state(moby, 5, -1);
             play(moby, 3, 5, 0.0f);
             func_00488980(moby, 0.0077570193f, 0.0077570193f, 0.017453294f);
             say_either(vars, 0x2ACE, 0x422, 0x2AD9, 0x42D);
@@ -580,9 +584,9 @@ void func_L01_00507260(Moby *moby) {
         if (vars->target != 0) {
             f32 t = part_of(flat_length(vu0_sub_xyz(moby->position, vars->target->position)) - 3.0f, 20.0f);
 
-            slow = per_frame(radians(func_004756D0(20.0f, 12.5f, t)));
-            fast = per_frame(radians(func_004756D0(35.0f, 22.5f, t)));
-            start = per_frame(radians(func_004756D0(25.0f, 15.0f, t)));
+            slow = per_frame(radians(lerp_float(20.0f, 12.5f, t)));
+            fast = per_frame(radians(lerp_float(35.0f, 22.5f, t)));
+            start = per_frame(radians(lerp_float(25.0f, 15.0f, t)));
         }
         if (enter_state(moby)) {
             f32 side;
@@ -627,7 +631,7 @@ void func_L01_00507260(Moby *moby) {
                                      vu0_scale_xyz(vu0_sub_xyz(vars->target->position, vars->seen), vu0_float_x(far)));
 
             vars->lead = vu0_lerp_xyz(lead, vars->lead, vu0_const_x(0x3F733333));
-            func_L01_005AB318(moby, func_00453B10(moby->turn[2], vars->side * vars->turn_speed));
+            func_L01_005AB318(moby, angle_add(moby->turn[2], vars->side * vars->turn_speed));
         }
         if (moby->age < 80) {
             func_L01_0050A3A0(moby);
@@ -653,12 +657,12 @@ void func_L01_00507260(Moby *moby) {
         }
         vars->f85 = 2;
         func_L01_005AB390(moby, vars->aim);
-        if (func_L00_005EE1D8(moby, 27.0f)) {
+        if (anim_passed_frame_mp(moby, 27.0f)) {
             vu0_q hand, way;
             vu0_q to, gap;
             f32 speed;
 
-            func_0046C978(moby, 0, &hand);
+            moby_joint_world_position(moby, 0, &hand);
             func_L01_0050B2A0(moby, (f32)(s32)flat_length(vu0_sub_xyz(moby->position, vars->aim)) * 1.5f + 15.0f);
             to = vars->lob;
             gap = to;
@@ -704,7 +708,7 @@ void func_L01_00507260(Moby *moby) {
         vars->f738 = 0;
         func_L01_005AB390(moby, vars->aim);
         if (moby->f55 & 2) {
-            func_00473A88(moby, 20, -1);
+            moby_set_state(moby, 20, -1);
             play(moby, 14, 6, 0.0f);
             moby->f55 &= ~0x10;
         }
@@ -716,12 +720,12 @@ void func_L01_00507260(Moby *moby) {
             copy_frame(vars->frame, moby->basis);
             vars->place = moby->position;
             vars->ticks = 0;
-            vars->f804 = func_00472560(7);
+            vars->f804 = rand_below(7);
             vars->tint = vars->color;
             moby->flags |= 0x300;
             vars->stretch = 1.0772f;
             vars->fade = 0.997427f;
-            func_004E2038(7, 0, moby, 0x2510);
+            sound_play_class_on_moby(7, 0, moby, 0x2510);
             moby->f98 = 0;
             for (i = 0; i < 15; i++) {
                 vars->hits[i] = 0;
@@ -730,19 +734,19 @@ void func_L01_00507260(Moby *moby) {
         vars->stretch = undone(vars->stretch);
         stretch_model(moby, vars);
         vars->fade = undone(vars->fade);
-        moby->f23 = func_00472560((s32)(vars->fade * 128.0f));
-        vars->tint = func_00453C68(0x80FF0000, vars->tint, 0.83f);
+        moby->f23 = rand_below((s32)(vars->fade * 128.0f));
+        vars->tint = color_mix(0x80FF0000, vars->tint, 0.83f);
         set_tint(moby, vars->tint);
         if (moby->age > 30) {
             moby->flags |= 0x41;
-            func_00473A88(moby, 21, -1);
+            moby_set_state(moby, 21, -1);
         }
         break;
     case 21:
         vars->ticks++;
         func_L01_0050A5B8(moby, vars->f804);
         if (vars->ticks > vars->f804 * 12) {
-            func_00473A88(moby, 22, -1);
+            moby_set_state(moby, 22, -1);
         }
         break;
     case 22:
@@ -751,17 +755,17 @@ void func_L01_00507260(Moby *moby) {
             moby->flags |= 0x300;
             vars->fade = 0.0f;
             vars->stretch = 4.0f;
-            func_004E2038(5, 0, moby, 0x2510);
+            sound_play_class_on_moby(5, 0, moby, 0x2510);
             moby->flags &= ~0x41;
             func_L01_0050BD98(moby);
         }
         vars->ticks++;
         func_L01_0050A5B8(moby, vars->f804);
-        vars->stretch = func_004756D0(1.0f, vars->stretch, 0.83f);
+        vars->stretch = lerp_float(1.0f, vars->stretch, 0.83f);
         stretch_model(moby, vars);
-        vars->fade = func_004756D0(1.0f, vars->fade, 0.83f);
-        moby->f23 = func_00472560((s32)(vars->fade * 128.0f));
-        vars->tint = func_00453C68(vars->color, vars->tint, 0.83f);
+        vars->fade = lerp_float(1.0f, vars->fade, 0.83f);
+        moby->f23 = rand_below((s32)(vars->fade * 128.0f));
+        vars->tint = color_mix(vars->color, vars->tint, 0.83f);
         set_tint(moby, vars->tint);
         if (moby->age > 30) {
             func_004700B0(moby, ((u8 *)&vars->color)[0], ((u8 *)&vars->color)[1], ((u8 *)&vars->color)[2]);
@@ -779,7 +783,7 @@ void func_L01_00507260(Moby *moby) {
         vars->f6CC = vars->health;
         func_L01_005AB390(moby, vars->aim);
         if (moby->age > 88) {
-            func_00473A88(moby, 9, -1);
+            moby_set_state(moby, 9, -1);
             play(moby, 15, 6, 0.0f);
         }
         break;
@@ -789,7 +793,7 @@ void func_L01_00507260(Moby *moby) {
         func_L01_005AB390(moby, vars->aim);
         moby->f55 |= 0x10;
         if (moby->f55 & 2) {
-            func_00473A88(moby, 13, -1);
+            moby_set_state(moby, 13, -1);
             play(moby, 4, 10, 0.0f);
             moby->f67 = 1;
         }
@@ -801,10 +805,10 @@ void func_L01_00507260(Moby *moby) {
         }
         vars->f85 = 2;
         if (moby->f55 & 2) {
-            func_00473A88(moby, 11, -1);
+            moby_set_state(moby, 11, -1);
             play(moby, 11, 6, 0.0f);
             moby->f55 &= ~0x10;
-            func_004E1F90(0x11, 0, moby);
+            sound_play_moby(0x11, 0, moby);
             say_either(vars, 0x2ACF, 0x423, 0x2AD7, 0x42B);
         }
         break;
@@ -814,11 +818,11 @@ void func_L01_00507260(Moby *moby) {
             vu0_q mouth;
 
             vars->pose = 10;
-            func_0046C978(moby, 0, &mouth);
+            moby_joint_world_position(moby, 0, &mouth);
             mouth = vu0_add_xyz(mouth, vu0_scale_xyz(moby->basis[1], vu0_const_x(0x3F000000)));
             func_L01_0050AB10(&mouth, D_00222B50, 0.8f);
         } else {
-            func_00473A88(moby, 12, -1);
+            moby_set_state(moby, 12, -1);
             vars->pose = 7;
             play(moby, 12, 6, 0.0f);
             moby->f55 |= 0x10;
@@ -855,7 +859,7 @@ void func_L01_00507260(Moby *moby) {
             vars->f6A8 = 1;
         } else if (moby->f55 & 2) {
             play(moby, 16, 15, 0.0f);
-            func_00473A88(moby, 23, -1);
+            moby_set_state(moby, 23, -1);
         }
         break;
     case 23:
@@ -865,7 +869,7 @@ void func_L01_00507260(Moby *moby) {
         }
         vars->glow_time = 3;
         func_L01_005AB390(moby, vars->aim);
-        if (func_L00_005EE1D8(moby, 60.0f)) {
+        if (anim_passed_frame_mp(moby, 60.0f)) {
             func_L01_0050BF28(moby);
         }
         if (func_0046C060(moby) > 42.0f && func_0046C060(moby) < 80.0f) {
@@ -901,7 +905,7 @@ void func_L01_00507260(Moby *moby) {
     case 27:
         if (enter_state(moby)) {
             play(moby, 0x1A, 10, 0.0f);
-            func_00473A88(moby, 0x1A, 5);
+            moby_set_state(moby, 0x1A, 5);
         }
         break;
     case 26:
@@ -915,19 +919,19 @@ void func_L01_00507260(Moby *moby) {
     if (moby->stage == 4 && vars->f6C8 == 0 && func_L01_00509D48(moby)) {
         vars->glow_time = 20;
     }
-    if (func_004534D0(&vars->glow_time) == 0) {
-        func_004493E8(&D_00222A9C, func_L01_0050AA28, moby);
+    if (timer_tick(&vars->glow_time) == 0) {
+        callback_list_append(&draw_callbacks, func_L01_0050AA28, moby);
     }
     if (vars->glow_time != 0 && vars->glow == 0) {
         func_L01_0050BC88(moby);
-        vars->glow = func_0046B930(0x2706, 0x80);
+        vars->glow = moby_spawn(0x2706, 0x80);
         if (vars->glow != 0) {
             func_0047B9B8(vars->glow, moby);
         }
         func_004DFF28(&vars->sound, moby, 14);
     }
     if (vars->glow_time == 0 && vars->glow != 0) {
-        func_0046BDD0(vars->glow);
+        moby_delete(vars->glow);
         vars->glow = 0;
         stop_sound(moby, vars);
     }

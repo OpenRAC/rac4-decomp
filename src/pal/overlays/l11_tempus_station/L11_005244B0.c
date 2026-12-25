@@ -3,6 +3,8 @@
 extern u64 D_L11_002664E0[];
 u8 D_L11_0021EA00[8] = PAL_TEXTURE_INDEX_INITIALIZER;
 
+/* Loads texture bank id into slot 0 or 1: uploads each of its images to video memory and records
+   the texture register values for drawing. */
 void func_L11_005244B0(s32 id, s32 which)
 {
     u64 gs[12];

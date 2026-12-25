@@ -33,19 +33,19 @@ extern u8 *func_0053E038(void *);
 extern void func_L01_005A7B30(void *, s32, s32, s32, void *);
 
 // Set up the object at vars+0x1D8: fill its parameters, pick its two indices (0x1C4/0x1C8) and copy values into its info block.
-void func_L01_00502598(u8 *arg0) {
-    u8 *vars = *(u8 **)(arg0 + 0xAC);
-    u8 *info;
+void func_L01_00502598(u8 *moby) {
+    u8 *vars = *(u8 **)(moby + 0xAC);
+    u8 *damage_vars;
     u8 *other_info;
     Cfg *cfg;
-    s32 n;
+    s32 max_health;
     u8 *extra;
-    u8 *obj;
+    u8 *mount;
 
-    info = func_00476F70(*(void **)(vars + 0x1D8));
-    obj = *(u8 **)(vars + 0x1D8);
-    if (*(s16 *)(obj + 0xBC) == 0x2722) {
-        Sub *p = *(Sub **)(obj + 0xAC);
+    damage_vars = func_00476F70(*(void **)(vars + 0x1D8));
+    mount = *(u8 **)(vars + 0x1D8);
+    if (*(s16 *)(mount + 0xBC) == 0x2722) {
+        Sub *p = *(Sub **)(mount + 0xAC);
         p->unkC = (u8 *)p + 0xE0;
         p->unk2C = (u8 *)p + 0x170;
         p->unk7C = 8;
@@ -76,15 +76,15 @@ void func_L01_00502598(u8 *arg0) {
     if (*(s32 *)(vars + 0x54) < 2) {
         *(s32 *)(vars + 0x54) = 100;
     }
-    n = *(s32 *)(vars + 0x54);
-    *(s32 *)(info + 4) = n;
-    *(f32 *)(info + 0) = n;
+    max_health = *(s32 *)(vars + 0x54);
+    *(s32 *)(damage_vars + 4) = max_health;
+    *(f32 *)(damage_vars + 0) = max_health;
     if (extra != NULL) {
-        *(f32 *)(extra + 0x2E8) = *(f32 *)(info + 0);
-        *(f32 *)(extra + 0x2EC) = *(s32 *)(info + 4);
+        *(f32 *)(extra + 0x2E8) = *(f32 *)(damage_vars + 0);
+        *(f32 *)(extra + 0x2EC) = *(s32 *)(damage_vars + 4);
     }
-    info[8] = vars[0x58];
-    info[9] = vars[0x59];
-    info[10] = vars[0x5A];
+    damage_vars[8] = vars[0x58];
+    damage_vars[9] = vars[0x59];
+    damage_vars[10] = vars[0x5A];
     *(s32 *)(vars + 0x1EC) = *(s16 *)(vars + 0x1FA) * 50.0f;
 }

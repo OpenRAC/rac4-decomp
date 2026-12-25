@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/levels.h"
 
-void func_L00_00566C38();                              /* extern */
+void net_h_errno_ptr_mp();                              /* extern */
 
+/* Calls `net_h_errno_ptr_mp`, the accessor for the host lookup error number. */
 void func_L00_00566250(void) {
-    func_L00_00566C38();
+    net_h_errno_ptr_mp();
 }

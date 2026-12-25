@@ -1,0 +1,7 @@
+#include "common.h"
+
+/* Copies the byte at +4 of src to dst and returns 1. */
+s32 func_005015E0(u8 *dst, u8 *src) {
+    *(u8 *)(dst + 4) = *(u8 *)(src + 4);
+    return 1;
+}

@@ -2,11 +2,13 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/pal/game.h"
+#include "names/pal/resident_data.h"
 
 /* What drives the ship: two side flames with a strength and two angles each. */
 typedef struct {
     u8 pad000[0x450];
-    u8 active;
+    u8 side_flames_on;
     u8 pad451;
     u8 strength[2];
     f32 pitch[2];
@@ -28,14 +30,14 @@ extern vu0_q D_00222290[];
 extern vu0_q D_00222270[];
 vu0_q *D_002222A0 = D_00222290;
 vu0_q *D_00222280 = D_00222270;
-extern s32 D_0021DE40;
+extern s32 game_frame_count;
 extern s32 D_002227A8;
 extern s32 func_004535C0(void *, const vu0_q *, f32, f32);
 extern f32 func_00475FB0(f32, f32, f32);
 extern s32 func_L01_0058BD08(void *, s32, vu0_q *);
 extern s32 func_00454480(s32, s32, f32);
 extern void func_L00_005B89A0(s32 *, vu0_q *, s32, s32, s32, s32, f32);
-extern void func_004500F8(void *, vu0_q *, s32, f32, u32, s32, s32, f32, f32);
+extern void draw_sphere(void *, vu0_q *, s32, f32, u32, s32, s32, f32, f32);
 
 static __inline__ vu0_q make_row(f32 x, f32 y, f32 z) {
     return vu0_join(vu0_quad_floats(x, y), vu0_z_and_zero(z));
@@ -119,7 +121,7 @@ static __inline__ void draw_layers(Moby *moby, f32 scroll, f32 side_mul, f32 len
     for (i = 0; i < 4; i++) {
         f32 shift;
 
-        age = (f32)((D_0021DE40 + i * 4) % 17) / 17.0f;
+        age = (f32)((game_frame_count + i * 4) % 17) / 17.0f;
         age *= age;
         side = ((0.1f - 0.3f) * age + 0.3f) * side_mul;
         length = (2.0f - 0.25f) * age * len_mul + 0.25f;
@@ -138,19 +140,19 @@ static __inline__ void draw_layers(Moby *moby, f32 scroll, f32 side_mul, f32 len
 void func_L10_004D6730(Moby *moby) {
     vu0_q pos;
     Vars *vars;
-    f32 scroll, side_mul, len_mul, alpha_mul;
+    f32 scroll, side_scale, length_scale, alpha_scale;
 
     pos = vu0_turn_point(*D_002222A0, moby->rows, moby->position);
     if (func_004535C0(&D_002227A8, &pos, (f32)moby->range, 4.0f) == -1) {
         return;
     }
-    scroll = (f32)(D_0021DE40 % 5) / 5.0f;
-    side_mul = func_00475FB0(0.75f, 1.0f, 1.0f);
-    len_mul = func_00475FB0(0.0f, 1.0f, 1.0f);
-    alpha_mul = func_00475FB0(0.5f, 1.0f, 1.0f);
-    draw_layers(moby, scroll, side_mul, len_mul, alpha_mul);
+    scroll = (f32)(game_frame_count % 5) / 5.0f;
+    side_scale = func_00475FB0(0.75f, 1.0f, 1.0f);
+    length_scale = func_00475FB0(0.0f, 1.0f, 1.0f);
+    alpha_scale = func_00475FB0(0.5f, 1.0f, 1.0f);
+    draw_layers(moby, scroll, side_scale, length_scale, alpha_scale);
     vars = moby->vars;
-    if (vars != 0 && vars->active != 0) {
+    if (vars != 0 && vars->side_flames_on != 0) {
         s32 i;
         u32 where = (u32)moby->rows;
         const vu0_q *rows = (const vu0_q *)where;
@@ -182,7 +184,7 @@ void func_L10_004D6730(Moby *moby) {
                 out[2] = vu0_turn4_row(out[2], x, y, z, w, acc);
                 out[3] = vu0_turn4_row(out[3], x, y, z, w, acc);
                 color = func_00454480(0x80000000, 0xFFFF4040, (f32)strength / 50.0f);
-                func_004500F8(&D_002227A8, out, 0x42, (f32)(D_0021DE40 % 17) / 17.0f + (f32)i * 0.2f, color, 5, 0, 0.3f, 1.5f);
+                draw_sphere(&D_002227A8, out, 0x42, (f32)(game_frame_count % 17) / 17.0f + (f32)i * 0.2f, color, 5, 0, 0.3f, 1.5f);
             }
         }
     }

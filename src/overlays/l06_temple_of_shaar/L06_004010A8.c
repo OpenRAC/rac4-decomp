@@ -1,5 +1,6 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0x24];
@@ -31,8 +32,8 @@ typedef struct Moby {
 } Moby;
 
 extern Moby *D_00222614;
-extern Moby *func_0046B930(s32, s32);
-extern void func_004706F0(Moby *);
+extern Moby *moby_spawn(s32, s32);
+extern void moby_update_bounds(Moby *);
 
 /* The length of a vector on the ground. */
 static __inline__ f32 length_xy(vu0_q v) {
@@ -55,7 +56,7 @@ static __inline__ vu0_q scaled(vu0_q v, f32 k) {
 
 /* Spawns the beam between an object and its target, stretched to the distance between them. */
 Moby *func_L06_004010A8(Moby *moby) {
-    Moby *beam = func_0046B930(0x20BA, 0);
+    Moby *beam = moby_spawn(0x20BA, 0);
 
     if (beam != 0) {
         Moby *target = &D_00222614[moby->vars->target];
@@ -94,7 +95,7 @@ Moby *func_L06_004010A8(Moby *moby) {
             beam->scale = beam->model->size * limit;
             beam->axes[1] = scaled(beam->axes[1], distance / limit);
         }
-        func_004706F0(beam);
+        moby_update_bounds(beam);
     }
     return beam;
 }

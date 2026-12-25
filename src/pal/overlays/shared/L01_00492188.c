@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     u8 pad00[8];
@@ -75,7 +77,7 @@ extern s32 func_00453CE8(s32 *);
 extern s32 func_00472E70(s32, s32);
 extern void func_00473078(vu0_q *, f32, f32);
 extern void func_00474368(Moby *, s32, s32);
-extern f32 func_004748C0(vu0_q, s32, Moby *, f32, f32);
+extern f32 collision_ground_height(vu0_q, s32, Moby *, f32, f32);
 extern Motion *func_00476ED0(Moby *);
 extern void func_00481810(Moby *, vu0_q, f32);
 extern void func_00481888(Moby *);
@@ -100,7 +102,7 @@ extern void func_L01_005AF450(Moby *, vu0_q, f32, f32);
 extern s32 func_L01_005AFA00(Moby *, s32, f32);
 extern s32 func_L01_005B93B8(Moby *, u32);
 extern s32 func_L01_005C1050(u16);
-extern void func_L01_005D96A0(vu0_q *, vu0_q *, void *, s32, f32, s32);
+extern void path_find_best_point_by_id(vu0_q *, vu0_q *, void *, s32, f32, s32);
 
 /* Whether this is the first update since the last change of state. */
 static __inline__ s32 is_first(Moby *moby) {
@@ -152,7 +154,7 @@ static __inline__ void pick_goal(Moby *moby, Vars *vars) {
 
     func_00473078(&vars->f4D0, -vars->f490, vars->f490);
     vars->f4D0 = vu0_add_xyz(vars->f4D0, vars->f4C0);
-    ground = func_004748C0(vars->f4D0, 0, moby, 0.5f, 32.0f);
+    ground = collision_ground_height(vars->f4D0, 0, moby, 0.5f, 32.0f);
     vars->f4D0 = vu0_set_z(vars->f4D0, vu0_float_x(ground));
 }
 
@@ -276,7 +278,7 @@ void func_L01_00492188(Moby *moby) {
         }
         shown = 0;
         if (is_first(moby)) {
-            func_L01_005D96A0(&vars->f4D0, &moby->position, vars->f3E0, func_L01_005C1050(vars->f41C), 0.0f, 0);
+            path_find_best_point_by_id(&vars->f4D0, &moby->position, vars->f3E0, func_L01_005C1050(vars->f41C), 0.0f, 0);
         }
         if (func_00483D08(moby) == 7) {
             break;
@@ -293,7 +295,7 @@ void func_L01_00492188(Moby *moby) {
         if (func_00483D08(moby) == 7) {
             break;
         }
-        func_L01_005D96A0(&vars->f4D0, &moby->position, vars->f3E0, func_L01_005C1050(vars->f41C), 0.0f, 0);
+        path_find_best_point_by_id(&vars->f4D0, &moby->position, vars->f3E0, func_L01_005C1050(vars->f41C), 0.0f, 0);
         func_00481900(moby, 7, func_L01_004938C8, 0, 0, 0, 0.0f);
         break;
     case 6:

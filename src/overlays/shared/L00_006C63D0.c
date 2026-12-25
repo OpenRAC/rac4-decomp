@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/levels.h"
 
 typedef struct Type1 {
     u8 _p0[0x20];
@@ -29,7 +30,7 @@ typedef struct Type1 {
 } Type1;
 
 extern f32 D_0021DDEC;
-extern void func_L00_006C59E0(Type1 *, vu0_q *, vu0_q *, f32, f32, f32, vu0_q *);
+extern void moby_align_to_up(Type1 *, vu0_q *, vu0_q *, f32, f32, f32, vu0_q *);
 
 /* Tilts the player toward a reference up vector and keeps the point above the feet in place. */
 void func_L00_006C63D0(Type1 *p)
@@ -67,7 +68,7 @@ void func_L00_006C63D0(Type1 *p)
     if (p->f1AE0 != 0) {
         p->f1A60 = vu0_turn(p->f1A60, p->f60);
     }
-    func_L00_006C59E0(p, up, mtx, hi, lo, 0.0f, 0);
+    moby_align_to_up(p, up, mtx, hi, lo, 0.0f, 0);
     if (p->f1AE0 != 0) {
         p->f1A60 = vu0_turn(p->f1A60, mtx);
     }

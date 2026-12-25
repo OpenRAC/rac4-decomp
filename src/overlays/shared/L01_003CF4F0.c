@@ -1,25 +1,30 @@
 #include "common.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
 
-extern s32 D_0021E948;
-extern u8 D_00222A9C;
+extern s32 tactical_map_ready;
+extern u8 draw_callbacks;
 extern void func_L01_003CF580(void);
-extern s32 func_L01_00573DA0(void);
+extern s32 tactical_map_init(void);
 extern void func_L01_00573D00(void);
-extern void func_00473A88(u8 *, s32, s32);
-extern void func_004493E8(u8 *, void (*)(void), u8 *);
+extern void moby_set_state(u8 *, s32, s32);
+extern void callback_list_append(u8 *, void (*)(void), u8 *);
 
-void func_L01_003CF4F0(u8 *arg0) {
-    switch (arg0[0x20]) {
+/* State 0 moves to state 1 once `tactical_map_init` reports success (or falls through when
+   `tactical_map_ready` is set); state 1 runs func_L01_00573D00 and queues a draw callback. */
+void func_L01_003CF4F0(u8 *moby) {
+    switch (moby[0x20]) {
     case 0:
-        if (D_0021E948 == 0) {
-            if (func_L01_00573DA0() != 0) {
-                func_00473A88(arg0, 1, -1);
+        if (tactical_map_ready == 0) {
+            if (tactical_map_init() != 0) {
+                moby_set_state(moby, 1, -1);
             }
             break;
         }
     case 1:
         func_L01_00573D00();
-        func_004493E8(&D_00222A9C, func_L01_003CF580, arg0);
+        callback_list_append(&draw_callbacks, func_L01_003CF580, moby);
         break;
     }
 }

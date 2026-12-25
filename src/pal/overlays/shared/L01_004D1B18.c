@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/level_01.h"
 
 typedef struct {
     u8 pad0[0x180];
@@ -21,7 +22,7 @@ typedef struct {
 } Moby;
 
 extern Type1 D_0038EAC0;
-extern u8 *D_00222E14;
+extern u8 *moby_array;
 extern s32 func_L01_004CA868(s32 arg0);
 extern void func_L01_004CA890(s32 arg0, s32 arg1, s32 arg2);
 
@@ -41,7 +42,7 @@ s32 func_L01_004D1B18(void)
             if (id == -1) {
                 continue;
             }
-            m = (Moby *)(D_00222E14 + (id << 8));
+            m = (Moby *)(moby_array + (id << 8));
             if (m == NULL || m->fBC != 0x2075) {
                 continue;
             }

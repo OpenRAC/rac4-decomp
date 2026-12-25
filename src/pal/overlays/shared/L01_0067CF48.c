@@ -6,6 +6,8 @@ extern s32 D_L01_0021E8A4;
 extern s32 D_L01_0021E8A8;
 extern f32 func_L01_0067CEA8(void *object);
 
+/* Updates the elapsed value of the player's record and returns a rating from 1 to 5, which drops
+   as two load fractions, the mode and that value rise. */
 s32 func_L01_0067CF48(void *object) {
     u8 *obj = object;
     u8 *probe;

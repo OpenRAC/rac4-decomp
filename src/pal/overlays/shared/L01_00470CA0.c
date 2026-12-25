@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/pal/game.h"
+#include "names/pal/resident_data.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
@@ -16,18 +18,18 @@ typedef struct {
     u8 fF0[0x10];
 } Type1;
 
-extern s32 D_0021DE98;
+extern s32 current_level;
 extern s32 D_00242458[];
 extern void func_00478940(Type1 *, s32, u128, u8 *, u128 *, u8 *);
-extern f32 func_004748C0(u128, s32, s32, f32, f32);
+extern f32 collision_ground_height(u128, s32, s32, f32, f32);
 
-/* Calls func_00478940 on the object; in mode 7 calls func_004748C0 on its quad at 0x10, then clears fAC->f70 if D_00242458[0] is 0. */
+/* Calls func_00478940 on the object; in mode 7 calls `collision_ground_height` on its quad at 0x10, then clears fAC->f70 if D_00242458[0] is 0. */
 void func_L01_00470CA0(Type1 *self) {
     Type2 *s1 = self->fAC;
 
     func_00478940(self, s1->f70, self->f10, self->fF0, &self->f10, self->fF0);
-    if (D_0021DE98 == 7) {
-        func_004748C0(self->f10, 0, 0, 0.5f, 32.0f);
+    if (current_level == 7) {
+        collision_ground_height(self->f10, 0, 0, 0.5f, 32.0f);
         if (D_00242458[0] == 0) {
             s1->f70 = 0;
         }

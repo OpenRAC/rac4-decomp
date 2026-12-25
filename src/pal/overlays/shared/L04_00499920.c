@@ -2,6 +2,8 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_axis_held.h"
+#include "names/pal/game.h"
+#include "names/pal/level_04.h"
 
 /* A joint of a walker: its place and its turn. */
 typedef struct {
@@ -13,25 +15,25 @@ typedef struct {
 /* What the walker's driver asks for. */
 typedef struct {
     u8 pad000[0x268];
-    f32 f268;
+    f32 turn_speed;
     u8 pad26C[0x2D8 - 0x26C];
     s32 flags;
     u8 pad2DC[0x2F0 - 0x2DC];
-    f32 f2F0;
-} Pilot;
+    f32 speed;
+} Vehicle;
 
 struct Moby;
 
 typedef struct {
     u8 pad000[0x2D0];
-    Pilot *pilot;
+    Vehicle *vehicle;
     u8 pad2D4[0x2E0 - 0x2D4];
     f32 f2E0;
     u8 pad2E4[4];
     f32 f2E8[2];
-    struct Moby *parts[2];
+    struct Moby *flames[2];
     f32 f2F8[2];
-    f32 f300[2];
+    f32 thruster_angle[2];
     u8 pad308[0x3F8 - 0x308];
     f32 f3F8;
     f32 f3FC;
@@ -54,14 +56,14 @@ typedef struct Moby {
 } Moby;
 
 /* The joints of the hips and of the two flames. */
-s32 D_00221B00[2] = { 4, 5 };
+s32 thruster_hip_joints[2] = { 4, 5 };
 s32 D_00221B08[2] = { 6, 7 };
 extern f32 func_00454328(f32, f32);
 extern f32 func_00454370(f32, f32);
 extern void func_00453CB8(vu0_q *, vu0_q *, vu0_q *);
 extern Moby *func_0046C1F0(s32, s32);
 extern void func_0046C6B0(Moby *);
-extern void func_0047A158(Moby *, Moby *, s32, s32);
+extern void moby_attach_to_joint(Moby *, Moby *, s32, s32);
 extern void func_L00_00698EB8(vu0_q *, f32);
 
 /* One of a walker's joints. */
@@ -173,13 +175,13 @@ static __inline__ void turn_basis(vu0_q *basis, const vu0_q *m) {
     basis[2] = vu0_turn_row(c, x, y, z, acc);
 }
 
-/*
- * Moves the hips and the two flames of a walker by what its driver asks for. A flame is there only while its push is large enough.
- */
+/* Animates the hover vehicle's two rear thrusters: turns the hip joints by speed and turn rate,
+   sets each leg joint from its spring angle, and keeps a flame moby (class 0x213C) on each while
+   its push is large enough. */
 void func_L04_00499920(Moby *moby) {
-    f32 push[2];
+    f32 thrust[2];
     Vars *vars = moby->vars;
-    Pilot *pilot = vars->pilot;
+    Vehicle *vehicle = vars->vehicle;
     vu0_q first, second;
     s32 vf15;
     f32 ahead, side, sway, swing, lean, turn;
@@ -192,11 +194,11 @@ void func_L04_00499920(Moby *moby) {
     register f32 zero __asm__("$f17");
 
     raise_flag(&upright);
-    if (pilot->flags & 8) {
+    if (vehicle->flags & 8) {
         for (i = 0; i < 2; i++) {
-            if (vars->parts[i] != 0) {
-                func_0046C6B0(vars->parts[i]);
-                vars->parts[i] = 0;
+            if (vars->flames[i] != 0) {
+                func_0046C6B0(vars->flames[i]);
+                vars->flames[i] = 0;
             }
         }
         return;
@@ -209,12 +211,12 @@ void func_L04_00499920(Moby *moby) {
      * compiler's own min.s and max.s need -ffast-math, and with it a product with a zero that cse sees is gone.
      */
     if (upright) {
-        hip = D_00221B00[0];
+        hip = thruster_hip_joints[0];
     } else {
-        hip = D_00221B00[1];
+        hip = thruster_hip_joints[1];
     }
-    lean = pilot->f2F0 * 1.6f;
-    turn = pilot->f268 * -1.7f;
+    lean = vehicle->speed * 1.6f;
+    turn = vehicle->turn_speed * -1.7f;
     lean += vars->f2E0 * zero;
     lean = clamped(lean, -0.64000005f, 0.64000005f);
     turn_to(&first, 1, &lean, &vf15);
@@ -222,49 +224,49 @@ void func_L04_00499920(Moby *moby) {
     left = joint_of(vars, hip);
     left->turn = product(first, left->turn);
     left->turn = product(second, left->turn);
-    left = joint_of(vars, D_00221B00[1]);
+    left = joint_of(vars, thruster_hip_joints[1]);
     left->turn = product(first, left->turn);
     left->turn = product(turned_back(second), left->turn);
-    ahead = pilot->f2F0 * 1.25f + vars->f2E0 * 10.0f;
+    ahead = vehicle->speed * 1.25f + vars->f2E0 * 10.0f;
     ahead = clamped(ahead, -0.50000006f, 0.50000006f);
-    scale_to(&side, pilot->f268, -2.0f);
-    push[0] = func_00454328(ahead, side);
-    push[1] = func_00454370(ahead, side);
+    scale_to(&side, vehicle->turn_speed, -2.0f);
+    thrust[0] = func_00454328(ahead, side);
+    thrust[1] = func_00454370(ahead, side);
     sway = (vars->f3F8 + vars->f3FC) * -0.6f;
     for (i = 0; i < 2; i++) {
         Moby *part;
 Joint *joint;        vu0_q rest;
 
-        vars->f300[i] = func_00454328(vars->f300[i], push[i]);
-        swing = func_00454328(vars->f300[i], sway);
+        vars->thruster_angle[i] = func_00454328(vars->thruster_angle[i], thrust[i]);
+        swing = func_00454328(vars->thruster_angle[i], sway);
         joint = joint_of(vars, D_00221B08[i]);
         turn_to(&first, 1, &swing, &vf15);
         turn_to(&rest, 0, &vars->f2E8[i], &vf15);
         joint->turn = rest;
         joint->turn = product(first, rest);
-        if (push[i] < 0.06981318f) {
-            if (vars->parts[i] != 0) {
-                func_0046C6B0(vars->parts[i]);
-                vars->parts[i] = 0;
+        if (thrust[i] < 0.06981318f) {
+            if (vars->flames[i] != 0) {
+                func_0046C6B0(vars->flames[i]);
+                vars->flames[i] = 0;
             }
         } else {
             vu0_q m[3];
             f32 fade, span;
 
-            part = vars->parts[i];
+            part = vars->flames[i];
             if (part == 0) {
                 part = func_0046C1F0(0x213C, 0);
-                vars->parts[i] = part;
+                vars->flames[i] = part;
                 part->f32_ = moby->f32_;
                 part->flags |= 0x800;
                 part->f31 = 1;
                 vars->f2F8[i] = 0;
             }
-            func_0047A158(moby, part, D_00221B08[i], i * 2);
-            vars->f2F8[i] = func_00454328(vars->f2F8[i], push[i] * 0.22f);
+            moby_attach_to_joint(moby, part, D_00221B08[i], i * 2);
+            vars->f2F8[i] = func_00454328(vars->f2F8[i], thrust[i] * 0.22f);
             func_L00_00698EB8(m, vars->f2F8[i]);
             turn_basis(part->basis, m);
-            fade = push[i] - 0.06981318f;
+            fade = thrust[i] - 0.06981318f;
             span = 0.2792527f;
             fade = fade / span;
             fade = fade > 1.0f ? 1.0f : fade;

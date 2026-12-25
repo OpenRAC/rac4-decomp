@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf10 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 typedef struct Vars Vars;
 
@@ -40,21 +42,21 @@ typedef struct {
 } Damage;
 
 s32 D_0022216C = 0;
-extern s32 D_0021DDB8;
+extern s32 game_frame_count;
 extern s32 D_002226E0;
 extern Moby *D_00222694;
 extern u16 *D_00288B20[];
 extern s32 D_002224D0[2];
 extern s32 D_00222418;
 
-extern s32 func_00472560(s32);
-extern s32 func_004E2118(s32, s32, Moby *, s32, s32);
-extern void func_00473A88(Moby *, s32, s32);
-extern void func_00474580(Moby *, Moby *, s32, f32, vu0_q, vu0_q);
+extern s32 rand_below(s32);
+extern s32 sound_play_class_at(s32, s32, Moby *, s32, s32);
+extern void moby_set_state(Moby *, s32, s32);
+extern void moby_damage_queue_hit(Moby *, Moby *, s32, f32, vu0_q, vu0_q);
 extern void func_004742B0(Damage *, Moby *, s32, vu0_q, f32);
-extern f32 func_00453B10(f32, f32);
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, Moby *, Damage *);
-extern void func_004493E8(void *, void (*)(Moby *), Moby *);
+extern f32 angle_add(f32, f32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, Damage *);
+extern void callback_list_append(void *, void (*)(Moby *), Moby *);
 extern void func_L15_004E6978(Moby *);
 
 typedef struct {
@@ -111,10 +113,10 @@ void func_L15_004E64B0(Moby *self, s32 group) {
     s32 count;
     s32 lowest;
 
-    if (D_0022216C == D_0021DDB8) {
+    if (D_0022216C == game_frame_count) {
         return;
     }
-    D_0022216C = D_0021DDB8;
+    D_0022216C = game_frame_count;
     idle = 1;
     busy = 0;
     count = 0;
@@ -152,7 +154,7 @@ void func_L15_004E64B0(Moby *self, s32 group) {
                 break;
             }
             if (moby->f20 != 7) {
-                func_00474580(self, NULL, 0x800, 1000.0f, moby->f10, *(vu0_q *)D_002224D0);
+                moby_damage_queue_hit(self, NULL, 0x800, 1000.0f, moby->f10, *(vu0_q *)D_002224D0);
             }
         }
         return;
@@ -161,11 +163,11 @@ void func_L15_004E64B0(Moby *self, s32 group) {
         f32 turn = -0.7853982f;
         f32 back;
 
-        if (func_00472560(2) != 0) {
+        if (rand_below(2) != 0) {
             turn = 0.7853982f;
         }
         back = -turn;
-        func_004E2118(1, 0, vars->fF0, 0, 0x26A8);
+        sound_play_class_at(1, 0, vars->fF0, 0, 0x26A8);
         FOR_GROUP(entry, group, first(group)) {
             moby = moby_at(*entry & 0x7FFF);
             if (moby == NULL) {
@@ -174,7 +176,7 @@ void func_L15_004E64B0(Moby *self, s32 group) {
             if (moby->f20 == 3) {
                 Vars *state = moby->fAC;
 
-                func_00473A88(moby, 4, -1);
+                moby_set_state(moby, 4, -1);
                 state->f104 = turn;
                 state->f120 = back;
             }
@@ -193,10 +195,10 @@ void func_L15_004E64B0(Moby *self, s32 group) {
 
             func_004742B0(&damage, self, 0x801, *(vu0_q *)D_002224D0, state->f58);
             start.q = moby->f10;
-            set_level(&end.q, func_00453B10(moby->fF8, state->f104), 12.0f);
+            set_level(&end.q, angle_add(moby->fF8, state->f104), 12.0f);
             end.q = vu0_add_xyz(end.q, moby->f10);
-            func_00441088(&start.q, &end.q, 0, moby, &damage);
+            coll_test_line(&start.q, &end.q, 0, moby, &damage);
         }
     }
-    func_004493E8(&D_00222418, func_L15_004E6978, self);
+    callback_list_append(&D_00222418, func_L15_004E6978, self);
 }

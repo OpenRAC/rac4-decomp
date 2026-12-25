@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     f32 radius;
@@ -40,10 +41,10 @@ extern struct {
     Spot *value;
 } D_00222418;
 
-extern void func_0044D2B8(void *, s32, s32, s32);
-extern void func_0044D538(void *, s32);
-extern void func_0044D938(void *, s32, s32, s32);
-extern f32 func_00453B10(f32, f32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void gs_set_texture(void *, s32);
+extern void draw_buffers_submit(void *, s32, s32, s32);
+extern f32 angle_add(f32, f32);
 
 /* The sum of two vectors. */
 static __inline__ void add_at(vu0_q *out, const vu0_q *a, const vu0_q *b) {
@@ -57,8 +58,8 @@ void func_L06_004C8E10(Moby *moby) {
     f32 angle;
     s32 i;
 
-    func_0044D2B8(&D_00222410, 1, 1, 1);
-    func_0044D538(&D_00222410, 0x16);
+    gs_set_blend_mode(&D_00222410, 1, 1, 1);
+    gs_set_texture(&D_00222410, 0x16);
     centre = vu0_add_z(moby->position, vu0_const_x(0x40C00000));
     angle = 0.0f;
     for (i = 0; i < 17; i++) {
@@ -82,7 +83,7 @@ void func_L06_004C8E10(Moby *moby) {
         point = vu0_scale_xyz(point, vu0_load_x(vars->radius));
         add_at(&D_00222410.value[i].top, &centre, &point);
         add_at(&D_00222410.value[i].base, &moby->position, &point);
-        angle = func_00453B10(angle, 0.3926991f);
+        angle = angle_add(angle, 0.3926991f);
     }
-    func_0044D938(&D_00222410, 0x22, 1, 1);
+    draw_buffers_submit(&D_00222410, 0x22, 1, 1);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 f0[0x74];
@@ -28,7 +29,7 @@ typedef struct {
 
 extern Type2 D_0023C100;
 extern Type4 *D_00362C38[11];
-extern s32 D_0021DE10;
+extern s32 current_level;
 extern void func_L00_00596A28(s32, s32, u32, u32);
 extern void func_L15_00500480(void);
 extern void func_L00_00598118(s32);
@@ -50,7 +51,7 @@ void func_L15_00503330(void) {
         }
         classId = object->classId;
         if (classId == 0x216A || classId == 0x2691 ||
-            (classId == 0x2429 && D_0021DE10 == 0x2574) ||
+            (classId == 0x2429 && current_level == 0x2574) ||
             classId == 0x20FD || classId == 0x2703 || classId == 0x2505) {
             func_L00_00596A28(index, 150, 0, 0);
         }

@@ -1,0 +1,19 @@
+#include "common.h"
+
+extern s32 func_004A7DB0(s32 arg0);
+extern void func_00522868(void *arg0, s32 arg1);
+
+/* Clears the override flag at 0x2EE8 and the byte at 0x2666 for a local player, or for any hero
+   when force is set; a local player then gets the current weapon registered again. */
+void func_00522BF8(u8 *hero, s32 force) {
+    s32 is_local = hero[0x266D] != 0;
+    if ((is_local != 0 || force != 0) && *(s32 *)(hero + 0x2EE8) != 0) {
+        s32 u = is_local == 1;
+        *(s32 *)(hero + 0x2EE8) = 0;
+        hero[0x2666] = 0;
+        if (u != 0) {
+            s32 (*hook)(void *) = *(s32 (**)(void *))(*(u8 **)(hero + 0x14) + 0x4C);
+            func_00522868(hero, func_004A7DB0(hook(hero)));
+        }
+    }
+}

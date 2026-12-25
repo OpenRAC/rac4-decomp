@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf7 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Vars Vars;
 
@@ -60,8 +62,8 @@ typedef struct {
     u8 pad14C[0x470 - 0x14C];
 } View;
 
-extern s32 *D_0021DE2C;
-extern s32 D_0021DE40;
+extern s32 *hero_count_ptr;
+extern s32 game_frame_count;
 extern s32 D_0021E754;
 extern s32 D_0021E758;
 extern u8 *D_00222794;
@@ -84,11 +86,11 @@ extern s32 func_00453CE8(s32 *);
 extern s32 func_00472E40(s32);
 extern void func_00474148(Moby *, s32, s32, f32);
 extern void func_00474368(Moby *, s32, s32);
-extern Hit *func_004756A8__pal(Moby *, s32, s32);
-extern void func_004778A8(void *, s32, s32, s32);
-extern void func_00477AD0(void *, s32);
+extern Hit *moby_damage_get(Moby *, s32, s32);
+extern void moby_set_tint(void *, s32, s32, s32);
+extern void moby_update_tint(void *, s32);
 extern void func_00483248(Moby *, f32 *, Hit *);
-extern void func_004E3078(s32, s32, void *, void *, s32);
+extern void sound_play_class_at(s32, s32, void *, void *, s32);
 extern void func_L00_005F3FC8(void *);
 extern void func_L00_006215A0__pal(void *, s32, s32);
 extern void func_L00_006263E8__pal(f32);
@@ -127,7 +129,7 @@ static __inline__ Hit *hit_of(Moby *moby) {
     if (moby->slot == 0xFF || (&D_0023EFC0[0] + moby->slot)->moby != moby) {
         return 0;
     } else {
-        return func_004756A8__pal(moby, 0x0FFFFFFF, 0);
+        return moby_damage_get(moby, 0x0FFFFFFF, 0);
     }
 }
 
@@ -204,7 +206,7 @@ void func_L15_004D9150(Moby *moby) {
 
         if (moby->stage == 3) {
             if (vars->parts[1]->slot != 0xFF && (&D_0023EFC0[0] + vars->parts[1]->slot)->moby == vars->parts[1]) {
-                other = func_004756A8__pal(vars->parts[1], 0x0FFFFFFF, 0);
+                other = moby_damage_get(vars->parts[1], 0x0FFFFFFF, 0);
             }
             if (other != 0 && (hit == 0 || hit->damage < other->damage)) {
                 hit = other;
@@ -223,9 +225,9 @@ void func_L15_004D9150(Moby *moby) {
             damage = 0.0f;
         }
         if (damage > 0.0f) {
-            func_004E3078(2, 0, moby, 0, 0x260B);
+            sound_play_class_at(2, 0, moby, 0, 0x260B);
             func_L15_004D8970(moby, damage);
-            func_004778A8(moby, 1, 0, 0);
+            moby_set_tint(moby, 1, 0, 0);
             if (moby->stage == 1) {
                 vars->health -= damage;
             } else if (moby->stage == 3) {
@@ -244,7 +246,7 @@ void func_L15_004D9150(Moby *moby) {
     moby->slot = 0xFF;
     vars->parts[1]->slot = 0xFF;
     vars->parts[2]->slot = 0xFF;
-    for (k = 0; k < *D_0021DE2C; k++) {
+    for (k = 0; k < *hero_count_ptr; k++) {
         View *view = &D_0022CE80[k];
 
         if (view->target == 0) {
@@ -252,8 +254,8 @@ void func_L15_004D9150(Moby *moby) {
             view->f148 = 0;
         }
     }
-    func_00477AD0(moby, 0);
-    if (D_0021DE40 % 250 == 0) {
+    moby_update_tint(moby, 0);
+    if (game_frame_count % 250 == 0) {
         vars->side ^= 1;
         for (i = 0; i < 2; i++) {
             s16 *entry = D_00288C20[vars->pair[i]];

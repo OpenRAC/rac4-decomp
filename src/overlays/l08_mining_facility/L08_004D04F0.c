@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -11,7 +12,7 @@ typedef struct {
     vu0_q fF0;
 } Object;
 
-extern f32 func_00453B10(f32, f32);
+extern f32 angle_add(f32, f32);
 
 /* Places the eight parts of an object on it and turns each one 45 degrees further. */
 void func_L08_004D04F0(Object *o) {
@@ -23,7 +24,7 @@ void func_L08_004D04F0(Object *o) {
             parts[i]->f10 = o->f10;
             parts[i]->fF0 = o->fF0;
             parts[i]->f10 = vu0_add_z(parts[i]->f10, vu0_lit_x(1.7f));
-            ((f32 *)&parts[i]->fF0)[2] = func_00453B10(((f32 *)&parts[i]->fF0)[2], i * 45.0f * 0.017453292f);
+            ((f32 *)&parts[i]->fF0)[2] = angle_add(((f32 *)&parts[i]->fF0)[2], i * 45.0f * 0.017453292f);
         }
     }
 }

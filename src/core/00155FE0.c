@@ -1,5 +1,6 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
+#include "names/core.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -16,13 +17,13 @@ typedef struct {
 typedef struct { u8 pad[0x10]; u32 flags; s32 self; s32 requestId; } RingPacketHeader;
 extern char D_001A4638[];
 extern u8 D_001BB840[];
-extern void func_001294F0(const char *, ...);
+extern void kprintf(const char *, ...);
 extern s32 func_00126BA0(void *);
 extern s32 func_00126BE0(s32);
 extern s32 func_00126BB0(s32);
-extern RingPacketSlot *func_00155C20(RingPacketPool *);
-extern void func_00155CC8(RingPacketHeader *);
-extern s32 func_00129B18(s32, s32, s32, s32, s32, s32);
+extern RingPacketSlot *get_available_rpc_packet(RingPacketPool *);
+extern void sif_rpc_free_packet(RingPacketHeader *);
+extern s32 sceSifSendCmd(s32, s32, s32, s32, s32, s32);
 typedef struct {
     u8 pad0[0x14];
     s32 self;
@@ -62,11 +63,11 @@ s32 func_00155FE0(RingCloseClient *client, s32 mode) {
     volatile s32 *lock = &client->lock; /* volatile: other threads and the reply handler use the lock */
 
     if (mode != 0) {
-        func_001294F0(D_001A4638);
+        kprintf(D_001A4638);
         return -1;
     }
     func_00126BE0(*lock);
-    closePacket = (RingClosePacket *)func_00155C20(D_001BB840);
+    closePacket = (RingClosePacket *)get_available_rpc_packet(D_001BB840);
     if (closePacket == 0) {
         return -1;
     }
@@ -82,11 +83,11 @@ s32 func_00155FE0(RingCloseClient *client, s32 mode) {
     client->replySemaphore = func_00126BA0(&config);
     replySemaphore = client->replySemaphore;
     if (replySemaphore < 0) {
-        func_00155CC8((s32)closePacket);
+        sif_rpc_free_packet((s32)closePacket);
         return -3;
     }
-    if (func_00129B18(0x8000001D, (s32)closePacket, 0x40, 0, 0, 0) == 0) {
-        func_00155CC8((s32)closePacket);
+    if (sceSifSendCmd(0x8000001D, (s32)closePacket, 0x40, 0, 0, 0) == 0) {
+        sif_rpc_free_packet((s32)closePacket);
         func_00126BB0(replySemaphore);
         return -2;
     }

@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game_data.h"
 
 typedef struct {
     u8 pad0[0x46];
@@ -30,7 +31,7 @@ typedef struct Vars {
     Owner *f78;
 } Vars;
 
-extern Object *D_0023EC00[];
+extern Object *found_mobys[];
 extern s32 func_00443A38(vu0_q *, s32, Object *, s32, f32);
 
 /* Collects the objects of class 5 within 20 units of this one, with their squared distances. */
@@ -43,7 +44,7 @@ void func_00424DD0(Object *self) {
     s32 i;
 
     for (i = 0; i < count && i < 8; i++) {
-        Object *hit = D_0023EC00[i];
+        Object *hit = found_mobys[i];
         if (hit != vars->f78->f2EF0 && (hit->f34 & 0x1000) && hit != 0 && hit->f24 != 0 && hit->f24->f46 == 5) {
             vars->f0[n] = hit;
             v = vu0_sub_xyz(self->f10, hit->f10);

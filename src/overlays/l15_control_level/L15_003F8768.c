@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf3 -mno-split-addresses */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     char _p0[0x64];
@@ -20,12 +21,12 @@ typedef struct {
 } Moby;
 
 extern vu0_q D_002224D0;
-extern s32 func_004E1F90(s32, s32, Moby *);
-extern s32 func_0041B500(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern s32 sound_play_moby(s32, s32, Moby *);
+extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                           s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                           s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
-extern void func_0046BDD0(Moby *);
-extern void func_00473A88(Moby *, s32, s32);
+extern void moby_delete(Moby *);
+extern void moby_set_state(Moby *, s32, s32);
 extern void func_L15_003F8A38(Moby *);
 extern void func_L15_003F8AC0(Moby *);
 
@@ -39,45 +40,45 @@ void func_L15_003F8768(Moby *moby) {
     }
     data = moby->data;
     if (data->active != 0 && (moby->flags & 4)) {
-        func_004E1F90(0, 0, moby);
-        func_0041B500(vu0_scale_xyz(vu0_scale_xyz(moby->f0, vu0_const_x(0x3F800000)), vu0_const_x(0x3A800000)),
+        sound_play_moby(0, 0, moby);
+        explosion_spawn(vu0_scale_xyz(vu0_scale_xyz(moby->f0, vu0_const_x(0x3F800000)), vu0_const_x(0x3A800000)),
                       0, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 2.0f, 0.0f, 0.0f, 2.0f,
                       0, 1, 0, 0, 0, 0, 0x80800, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                       0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, D_002224D0);
-        func_0046BDD0(moby);
+        moby_delete(moby);
         return;
     }
     switch (moby->state) {
     case 1:
         if (data->want == 0) {
-            func_00473A88(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
         if (data->want == 1) {
-            func_00473A88(moby, 4, -1);
+            moby_set_state(moby, 4, -1);
         } else {
             data->amount += 0.04f;
             if (data->amount >= 1.0f) {
                 data->amount = 1.0f;
-                func_00473A88(moby, 3, -1);
+                moby_set_state(moby, 3, -1);
             }
             func_L15_003F8AC0(moby);
         }
         break;
     case 3:
         if (data->want == 1) {
-            func_00473A88(moby, 4, -1);
+            moby_set_state(moby, 4, -1);
         }
         break;
     case 4:
         if (data->want == 0) {
-            func_00473A88(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         } else {
             data->amount -= 0.04f;
             if (data->amount <= 0.0f) {
                 data->amount = 0.0f;
-                func_00473A88(moby, 1, -1);
+                moby_set_state(moby, 1, -1);
             }
             func_L15_003F8AC0(moby);
         }

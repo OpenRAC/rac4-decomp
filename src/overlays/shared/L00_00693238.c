@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/level_00.h"
 
 typedef struct {
     f32 value;
@@ -6,14 +7,14 @@ typedef struct {
 } Counter;
 
 extern void *func_00476690(void *object);
-extern s32 D_0021E6B4;
+extern s32 is_multiplayer;
 extern s32 D_0021E6B8;
 extern f32 D_00220340;
 
 /* Rescale the count and update its floating-point copy. */
 void func_L00_00693238(void *object)
 {
-    if (D_0021E6B4 == 0 && D_0021E6B8 == 1) {
+    if (is_multiplayer == 0 && D_0021E6B8 == 1) {
         Counter *obj = func_00476690(object);
 
         if (obj != NULL) {

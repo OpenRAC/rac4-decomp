@@ -1,6 +1,7 @@
 /* cflags: @divpad -O2 -G8 -fopt-stack -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 /* The square root of the x lane; the sum and the root stay on the stack. */
 static __inline__ vu0_q root_x(vu0_q sum) {
@@ -38,15 +39,15 @@ typedef struct {
     vu0_q fF0;
 } Moby;
 
-extern Moby *func_0046B930(s32, s32);
+extern Moby *moby_spawn(s32, s32);
 extern s32 func_L00_006F5670(s32);
-extern void func_00473A88(Moby *, s32, s32);
+extern void moby_set_state(Moby *, s32, s32);
 extern void func_L41_0044D928(Moby *);
 extern s32 D_0039811C[];
 
 /* spawn the linked child of a moby, offset along its third axis */
 Moby *func_L41_0044DC18(Moby *parent) {
-    Moby *child = func_0046B930(0x277E, 0x30);
+    Moby *child = moby_spawn(0x277E, 0x30);
     Vars *v;
     vu0_q root;
     vu0_q tmp;
@@ -74,7 +75,7 @@ Moby *func_L41_0044DC18(Moby *parent) {
     child->f10 = vu0_sub_xyz(v->f20, vu0_scale_xyz(vu0_scale_xyz(parent->fE0, vu0_const_x(0x3FB47AE1)), vu0_float_x(v->fC)));
     v->f10 = D_0039811C[0] & 0x00FFFFFF;
     v->f14 = func_L00_006F5670(10) | 0xFF000000;
-    func_00473A88(child, 1, -1);
+    moby_set_state(child, 1, -1);
     func_L41_0044D928(child);
     return child;
 }

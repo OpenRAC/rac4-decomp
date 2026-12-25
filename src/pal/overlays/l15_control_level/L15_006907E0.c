@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/pal/game.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 pad0[0xFA];
@@ -43,7 +45,7 @@ typedef struct {
 } Pl;
 
 extern Net *D_L00_0021E070;
-extern Opts *D_0021E078;
+extern Opts *match_rules;
 extern Score D_0038B600;
 extern s32 D_001723F8[];
 extern Grid D_001729E3;
@@ -52,9 +54,11 @@ extern u8 D_0038BC4C[];
 
 extern void func_L00_00654088(s32);
 extern void func_L00_00652E40(s32, s32);
-extern s32 func_00548108(s32);
+extern s32 match_get_player_score(s32);
 extern s32 func_00513820(Pl *);
 
+/* Sends the match's time left and the score of each row to the display: rows are summed from
+   per-slot points or scores, or copied from a table, depending on the game mode. */
 void func_L15_006907E0(void) {
     s32 mode = D_L00_0021E070->x1A9;
     Opts *o;
@@ -72,7 +76,7 @@ void func_L15_006907E0(void) {
         }
         func_L00_00654088(n);
     }
-    o = D_0021E078;
+    o = match_rules;
     if (o->x1D != 0 || mode == 3) {
         if (o->x22 != 0) {
             Grid *g = &D_001729E3;
@@ -96,7 +100,7 @@ void func_L15_006907E0(void) {
             }
         }
     } else if (o->x19 != 0 || mode == 2 || mode == 4) {
-        if (D_0021E078->x22 != 0 && D_0021E078->x32 == 0) {
+        if (match_rules->x22 != 0 && match_rules->x32 == 0) {
             Grid *g2 = &D_001729E3;
             for (c = 0; c < 10; c = cnext) {
                 total = 0;
@@ -105,7 +109,7 @@ void func_L15_006907E0(void) {
                 for (; cj < 10; cj++) {
                     if ((D_L00_0021E070->x104[cj] != 0xFF && D_L00_0021E070->xFA[cj] == c) ||
                         (g2->e[cj].b != 0 && D_001729E3.x[cj] == c)) {
-                        total += func_00548108(cj);
+                        total += match_get_player_score(cj);
                     }
                 }
                 func_L00_00652E40(c, total);
@@ -113,7 +117,7 @@ void func_L15_006907E0(void) {
         } else {
             for (d = 0; d < 10; d++) {
                 if (D_L00_0021E070->x104[d] != 0xFF && D_00362C38[d] != NULL) {
-                    func_L00_00652E40(func_00513820(D_00362C38[d]), func_00548108(d));
+                    func_L00_00652E40(func_00513820(D_00362C38[d]), match_get_player_score(d));
                 }
             }
         }

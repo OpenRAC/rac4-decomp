@@ -1,6 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf3 @divpad -G16 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
 
 typedef struct {
     vu0_q velocity;
@@ -43,9 +46,9 @@ typedef struct {
     u8 *f1A4;
 } Sprites;
 
-extern Hit D_00242340;
+extern Hit trace_result;
 extern vu0_q D_00242360[];
-extern vu0_q D_00242380[];
+extern vu0_q coll_normal[];
 extern Sprites D_00298958;
 extern s32 D_002239D0[2];
 extern s32 D_00222A98;
@@ -55,17 +58,17 @@ s32 D_00221EE0[3] = { 14, 40, 8 };
 extern void func_L01_00592CD0(void *, Moby *, s32, f32);
 extern void func_004EE000(s32);
 extern void func_004EE150(void);
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, void *, void *);
-extern void func_00473A88(Moby *, s32, s32);
-extern f32 func_004725D8(f32, f32);
-extern f32 func_00472690(void);
-extern vu0_q func_004FE850(void *, f32, f32, f32);
-extern s32 func_00472590(s32, s32);
-extern s32 func_00472560(s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, void *);
+extern void moby_set_state(Moby *, s32, s32);
+extern f32 rand_range(f32, f32);
+extern f32 rand_angle(void);
+extern vu0_q vector_from_angles(void *, f32, f32, f32);
+extern s32 rand_int(s32, s32);
+extern s32 rand_below(s32);
 extern void func_00472798(vu0_q *, f32, f32);
-extern Particle *func_L00_00617B48(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
-extern void func_0046BDD0(Moby *);
-extern void func_004493E8(void *, void (*)(Moby *), Moby *);
+extern Particle *particle_type_61_spawn(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern void moby_delete(Moby *);
+extern void callback_list_append(void *, void (*)(Moby *), Moby *);
 extern void func_L01_004BA8C0(Moby *);
 
 /* Whether m is a live object of one of two classes. */
@@ -88,10 +91,10 @@ static __inline__ s32 trace(vu0_q *from, vu0_q *to, s32 mode, Moby *ignore, void
     s32 hit;
 
     func_004EE000(team);
-    hit = func_00441088(from, to, mode, ignore, record);
+    hit = coll_test_line(from, to, mode, ignore, record);
     if (hit != 0) {
-        if (is_pod(D_00242340.f18) && in_state(D_00242340.f18, 3)) {
-            func_00473A88(D_00242340.f18, 4, -1);
+        if (is_pod(trace_result.f18) && in_state(trace_result.f18, 3)) {
+            moby_set_state(trace_result.f18, 4, -1);
         }
     }
     func_004EE150();
@@ -113,43 +116,43 @@ void func_L01_004B9BD8(Moby *moby) {
     if (trace(&previous, &moby->position, 0, moby->owner, &record, -1)) {
         vu0_q drift, start;
 
-        vu0_resize_at(D_00242380, 0.083333336f);
+        vu0_resize_at(coll_normal, 0.083333336f);
         reach = vu0_const_x(0x41200000);
         for (n = 0; n < 48; n++) {
             f32 turn, x;
 
-            func_004725D8(0.0f, 0.5f);
-            turn = func_004725D8(2.0f, 8.0f) * 0.016666668f;
-            x = func_00472690();
-            func_004FE850(D_002239D0, turn, x, func_00472690());
-            func_004725D8(-0.2f, 0.2f);
-            func_004725D8(0.1f, 0.2f);
-            func_00472590(D_00221ED0[0], D_00221EE0[0]);
-            func_00472590(D_00221ED0[1], D_00221EE0[1]);
-            func_00472590(D_00221ED0[2], D_00221EE0[2]);
+            rand_range(0.0f, 0.5f);
+            turn = rand_range(2.0f, 8.0f) * 0.016666668f;
+            x = rand_angle();
+            vector_from_angles(D_002239D0, turn, x, rand_angle());
+            rand_range(-0.2f, 0.2f);
+            rand_range(0.1f, 0.2f);
+            rand_int(D_00221ED0[0], D_00221EE0[0]);
+            rand_int(D_00221ED0[1], D_00221EE0[1]);
+            rand_int(D_00221ED0[2], D_00221EE0[2]);
             func_00472798(&drift, 0.035f, 0.05f);
             start = vu0_add_xyz(vu0_scale_xyz(drift, reach), D_00242360[0]);
-            spark = func_L00_00617B48(&start, &drift, func_00472590(10, 30), 0x308020, func_00472590(-1, -3), 0x80, 0, 0, 94500.0f, 199500.0f, 0.006666667f);
+            spark = particle_type_61_spawn(&start, &drift, rand_int(10, 30), 0x308020, rand_int(-1, -3), 0x80, 0, 0, 94500.0f, 199500.0f, 0.006666667f);
             if (spark != 0) {
-                spark->blend = func_00472560(2) ? 0x48 : 0x44;
+                spark->blend = rand_below(2) ? 0x48 : 0x44;
                 spark->sprite = *D_00298958.f5C;
             }
             func_00472798(&drift, 0.01f, 0.04f);
             start = vu0_add_xyz(vu0_scale_xyz(drift, reach), D_00242360[0]);
-            spark = func_L00_00617B48(&start, &drift, func_00472590(10, 30), 0x308020, func_00472590(-1, -3), 0x40, 0, 0, 73500.0f, 52500.0f, 0.006666667f);
+            spark = particle_type_61_spawn(&start, &drift, rand_int(10, 30), 0x308020, rand_int(-1, -3), 0x40, 0, 0, 73500.0f, 52500.0f, 0.006666667f);
             if (spark != 0) {
-                spark->blend = func_00472560(2) ? 0x48 : 0x44;
+                spark->blend = rand_below(2) ? 0x48 : 0x44;
                 spark->sprite = *D_00298958.f1A4;
             }
             func_00472798(&drift, 0.01f, 0.03f);
             start = vu0_add_xyz(vu0_scale_xyz(drift, reach), D_00242360[0]);
-            spark = func_L00_00617B48(&start, &drift, func_00472590(10, 30), 0x308020, func_00472590(-1, -3), 0x40, 0, 0, 73500.0f, 31500.002f, 0.006666667f);
+            spark = particle_type_61_spawn(&start, &drift, rand_int(10, 30), 0x308020, rand_int(-1, -3), 0x40, 0, 0, 73500.0f, 31500.002f, 0.006666667f);
             if (spark != 0) {
-                spark->blend = func_00472560(2) ? 0x48 : 0x44;
+                spark->blend = rand_below(2) ? 0x48 : 0x44;
                 spark->sprite = *D_00298958.f88;
             }
         }
-        func_0046BDD0(moby);
+        moby_delete(moby);
     } else {
         vu0_q drift, start;
 
@@ -157,30 +160,30 @@ void func_L01_004B9BD8(Moby *moby) {
         for (i = 0; i < 2; i++) {
             func_00472798(&drift, 0.035f, 0.05f);
             start = vu0_add_xyz(vu0_scale_xyz(drift, reach), moby->position);
-            spark = func_L00_00617B48(&start, &drift, func_00472590(10, 30), 0x308020, func_00472590(-1, -3), 0x80, 0, 0, 94500.0f, 199500.0f, 0.006666667f);
+            spark = particle_type_61_spawn(&start, &drift, rand_int(10, 30), 0x308020, rand_int(-1, -3), 0x80, 0, 0, 94500.0f, 199500.0f, 0.006666667f);
             if (spark != 0) {
-                spark->blend = func_00472560(2) ? 0x48 : 0x44;
+                spark->blend = rand_below(2) ? 0x48 : 0x44;
                 spark->sprite = *D_00298958.f5C;
             }
         }
         for (j = 0; j < 2; j++) {
             func_00472798(&drift, 0.01f, 0.04f);
             start = vu0_add_xyz(vu0_scale_xyz(drift, reach), moby->position);
-            spark = func_L00_00617B48(&start, &drift, func_00472590(10, 30), 0x308020, func_00472590(-1, -3), 0x40, 0, 0, 73500.0f, 52500.0f, 0.006666667f);
+            spark = particle_type_61_spawn(&start, &drift, rand_int(10, 30), 0x308020, rand_int(-1, -3), 0x40, 0, 0, 73500.0f, 52500.0f, 0.006666667f);
             if (spark != 0) {
-                spark->blend = func_00472560(2) ? 0x48 : 0x44;
+                spark->blend = rand_below(2) ? 0x48 : 0x44;
                 spark->sprite = *D_00298958.f1A4;
             }
         }
         for (k = 0; k < 2; k++) {
             func_00472798(&drift, 0.01f, 0.03f);
             start = vu0_add_xyz(vu0_scale_xyz(drift, reach), moby->position);
-            spark = func_L00_00617B48(&start, &drift, func_00472590(10, 30), 0x308020, func_00472590(-1, -3), 0x40, 0, 0, 73500.0f, 31500.002f, 0.006666667f);
+            spark = particle_type_61_spawn(&start, &drift, rand_int(10, 30), 0x308020, rand_int(-1, -3), 0x40, 0, 0, 73500.0f, 31500.002f, 0.006666667f);
             if (spark != 0) {
-                spark->blend = func_00472560(2) ? 0x48 : 0x44;
+                spark->blend = rand_below(2) ? 0x48 : 0x44;
                 spark->sprite = *D_00298958.f88;
             }
         }
-        func_004493E8(&D_00222A98, func_L01_004BA8C0, moby);
+        callback_list_append(&D_00222A98, func_L01_004BA8C0, moby);
     }
 }

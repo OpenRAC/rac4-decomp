@@ -3,11 +3,12 @@
 
 extern void *D_003A4F20;
 
-/* For selector eight, store 36 and return the PAL data address. */
-int func_L06_004C6BD0(int a1, int a2, u32 *a3)
+/* For selector 8, stores 36 in out and returns the address of the level's table; otherwise
+   returns 0. */
+int func_L06_004C6BD0(int unused, int selector, u32 *out)
 {
-    if (a2 != 8)
+    if (selector != 8)
         return 0;
-    *a3 = 36;
+    *out = 36;
     return (unsigned int)&D_003A4F20;
 }

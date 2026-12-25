@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 typedef struct Moby Moby;
 typedef struct Hero Hero;
@@ -76,17 +78,17 @@ extern vu0_q D_00220DB0;
 vu0_q *D_00220DC0 = &D_00220DB0;
 
 extern void func_00438F58(s32, s32);
-extern void func_00473980(Moby *, s32, s32, s32, f32);
-extern void func_00473A88(Moby *, s32, s32);
-extern s32 func_004E1F90(s32, s32, Moby *);
-extern void func_00510E28(Moby *, Hero **);
+extern void moby_set_anim_flags(Moby *, s32, s32, s32, f32);
+extern void moby_set_state(Moby *, s32, s32);
+extern s32 sound_play_moby(s32, s32, Moby *);
+extern void hero_find_moby_owner(Moby *, Hero **);
 extern void func_005168E0(Hero *);
 extern void func_00522928(Hero *, u8, s32, s16, s32, void *);
 extern s32 func_005229A0(Hero *, s32, s32, s32);
 extern s32 func_005229E0(Hero *, s32, s32, Aim *);
 extern s32 func_L00_006CB920(Hero *, s32);
 extern void func_L01_003EA770(Moby *, Hero *, Aim *);
-extern void func_L01_003EACF8(Moby *, Hero *);
+extern void hero_gun_aim_update(Moby *, Hero *);
 extern s32 func_L01_005337D0(s32, s32);
 
 /* Updates a hand-held weapon: places its muzzle, fires on the button and drives its icon.
@@ -101,9 +103,9 @@ void func_L01_003EB940(Moby *moby) {
         moby->f30 = 0xFF;
         vars->shots = 0;
         vars->icon = -1;
-        func_00510E28(moby, &vars->hero);
+        hero_find_moby_owner(moby, &vars->hero);
         vars->ready = 1;
-        func_00473A88(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
     }
     hero = vars->hero;
     if (hero->state == 1) {
@@ -116,13 +118,13 @@ void func_L01_003EB940(Moby *moby) {
     }
     if (moby->f55 & 2) {
         if (moby->anim != 1) {
-            func_00473980(moby, 1, 2, 0, 0.0f);
+            moby_set_anim_flags(moby, 1, 2, 0, 0.0f);
         } else if (D_0021E824 == 1) {
             moby->f48 = 0;
         }
     }
     vars->muzzle = vu0_add_xyz(vu0_turn(*D_00220DC0, moby->basis), moby->pos);
-    func_L01_003EACF8(moby, hero);
+    hero_gun_aim_update(moby, hero);
     if (moby->f67 == 1) {
         input = func_005229E0(hero, 0, 1, &aim);
     }
@@ -136,7 +138,7 @@ void func_L01_003EB940(Moby *moby) {
             moby->f67 = 0;
             vars->shot->f67 = 1;
         } else if (input == 4 && vars->ready == 1) {
-            func_004E1F90(4, 0, moby);
+            sound_play_moby(4, 0, moby);
             vars->ready = 0;
         }
     } else {

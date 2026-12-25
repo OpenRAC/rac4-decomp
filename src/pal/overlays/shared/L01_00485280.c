@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf6 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct Moby Moby;
 
@@ -82,15 +84,15 @@ extern s32 func_004E2EF0(s32, s32, Moby *);
 extern f32 *func_00476F70(void *);
 extern f32 func_00454170(f32);
 extern f32 func_004543B8(f32);
-extern vu0_q func_00475FC0(vu0_q, vu0_q, f32);
-extern u8 *func_004756A8__pal(Moby *, s32, s32);
+extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
+extern u8 *moby_damage_get(Moby *, s32, s32);
 extern void func_00474B88(void *, void *, s32, vu0_q, f32);
 extern void func_004EF038(s32);
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, Moby *, void *);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, void *);
 extern void func_004EF188(void);
 extern void func_004E29B8(Moby *, s32);
 extern void func_00474368(Moby *, s32, s32);
-extern s32 func_00453D20(s16 *);
+extern s32 timer_tick_short(s16 *);
 extern void func_L01_004850D8(Moby *, vu0_q *, s32, s32);
 extern void func_0046D258(Moby *, s32, vu0_q *);
 extern f32 func_00472EB8(f32, f32);
@@ -98,10 +100,10 @@ extern s32 func_00472E40(s32);
 extern void func_00472FB8(vu0_q *, f32, f32);
 extern u8 *func_00494418(vu0_q *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void func_L01_00485D10(Moby *);
-extern Sound *func_004546C8(s16);
-extern void func_004E2A48(s32);
+extern Sound *sound_from_handle(s16);
+extern void sound_stop_handle(s32);
 extern void func_0046C6B0(Moby *);
-extern Slot D_002424C0[];
+extern Slot hit_records[];
 extern Hit D_L01_00242440;
 extern Player *D_003367B8[];
 extern s32 D_L00_00222390[2];
@@ -173,7 +175,7 @@ static __inline__ s32 trace(s32 team, vu0_q *from, vu0_q *to, s32 mode, Moby *ig
     s32 hit;
 
     func_004EF038(team);
-    hit = func_004416B0(from, to, mode, ignore, record);
+    hit = coll_test_line(from, to, mode, ignore, record);
     if (hit != 0) {
         if (is_pod(D_L01_00242440.moby) && in_state(D_L01_00242440.moby, 3)) {
             func_00474368(D_L01_00242440.moby, 4, -1);
@@ -185,10 +187,10 @@ static __inline__ s32 trace(s32 team, vu0_q *from, vu0_q *to, s32 mode, Moby *ig
 
 /* What hit the object itself in this frame, 0 for nothing. */
 static __inline__ u8 *struck(Moby *moby, s32 mask, s32 keep) {
-    if (moby->f2C == 0xFF || (&D_002424C0[0] + moby->f2C)->moby != moby) {
+    if (moby->f2C == 0xFF || (&hit_records[0] + moby->f2C)->moby != moby) {
         return 0;
     }
-    return func_004756A8__pal(moby, mask, keep);
+    return moby_damage_get(moby, mask, keep);
 }
 
 /* Stops the object: hides it and ends its sounds. */
@@ -238,7 +240,7 @@ void func_L01_00485280(Moby *moby) {
                 if (vars->turn < angle) {
                     rate = vars->turn / angle;
                 }
-                to = func_00475FC0(dir, to, rate);
+                to = vector_lerp(dir, to, rate);
                 to = unit_of(to);
                 aim(moby->basis, &to);
                 vars->velocity = vu0_resize_at(&to, length(vars->velocity));
@@ -280,7 +282,7 @@ void func_L01_00485280(Moby *moby) {
             stop(moby);
             func_L01_004850D8(moby, &contact->point, 10, 1);
             func_004E2EF0(1, 0, moby);
-        } else if (func_00453D20(&vars->frames) || other != 0) {
+        } else if (timer_tick_short(&vars->frames) || other != 0) {
             stop(moby);
             func_L01_004850D8(moby, position, 10, 1);
             func_004E2EF0(1, 0, moby);
@@ -306,10 +308,10 @@ void func_L01_00485280(Moby *moby) {
         break;
     }
     case 1: {
-        Sound *sound = func_004546C8(vars->sound);
+        Sound *sound = sound_from_handle(vars->sound);
 
         if (sound != 0 && moby == sound->moby && sound->active != 0) {
-            func_004E2A48(vars->sound);
+            sound_stop_handle(vars->sound);
             vars->sound = -1;
         }
         if (--vars->count == -1) {

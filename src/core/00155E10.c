@@ -1,5 +1,6 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
+#include "names/core.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -50,13 +51,13 @@ extern char D_001A4638[];
 extern char D_001A4660[];
 extern char D_001A4670[];
 extern u8 D_001BB840[];
-extern void func_001294F0(const char *, ...);
+extern void kprintf(const char *, ...);
 extern s32 func_00126BA0(void *);
 extern s32 func_00126BE0(s32);
 extern s32 func_00126BB0(s32);
-extern RingPacketSlot *func_00155C20(RingPacketPool *);
-extern void func_00155CC8(RingPacketHeader *);
-extern s32 func_00129B18(s32, s32, s32, s32, s32, s32);
+extern RingPacketSlot *get_available_rpc_packet(RingPacketPool *);
+extern void sif_rpc_free_packet(RingPacketHeader *);
+extern s32 sceSifSendCmd(s32, s32, s32, s32, s32, s32);
 
 /* ring_rpc_bind: Bind client to service with capacity and two service options. Only mode zero is
  * supported. Return 0 after the reply or a negative setup error. The caller checks the server
@@ -67,7 +68,7 @@ s32 func_00155E10(RingBindClient *client, s32 service, s32 mode, s32 capacity, s
     s32 replySemaphore;
 
     if (mode != 0) {
-        func_001294F0(D_001A4638);
+        kprintf(D_001A4638);
         return -1;
     }
     config.init_count = 1;
@@ -83,7 +84,7 @@ s32 func_00155E10(RingBindClient *client, s32 service, s32 mode, s32 capacity, s
     client->capacity = capacity;
     client->optionA = optionA;
     client->optionB = optionB;
-    bindPacket = func_00155C20(D_001BB840);
+    bindPacket = get_available_rpc_packet(D_001BB840);
     if (bindPacket == 0) {
         func_00126BB0(client->lock);
         return -1;
@@ -102,12 +103,12 @@ s32 func_00155E10(RingBindClient *client, s32 service, s32 mode, s32 capacity, s
     client->replySemaphore = func_00126BA0(&config);
     replySemaphore = client->replySemaphore;
     if (replySemaphore < 0) {
-        func_00155CC8((s32)bindPacket);
+        sif_rpc_free_packet((s32)bindPacket);
         func_00126BB0(client->lock);
         return -3;
     }
-    if (func_00129B18(0x80000019, (s32)bindPacket, 0x40, 0, 0, 0) == 0) {
-        func_00155CC8((s32)bindPacket);
+    if (sceSifSendCmd(0x80000019, (s32)bindPacket, 0x40, 0, 0, 0) == 0) {
+        sif_rpc_free_packet((s32)bindPacket);
         func_00126BB0(replySemaphore);
         func_00126BB0(client->lock);
         return -2;

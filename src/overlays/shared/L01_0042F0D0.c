@@ -1,5 +1,6 @@
 /* cflags: -mno-split-addresses */
 #include "common.h"
+#include "names/game.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
@@ -14,16 +15,16 @@ typedef struct Vars {
     u8 f4B;
 } Vars;
 
-extern void func_00473A88(void *o, u8 state, s32 type);
-extern f32 func_00473FE8(u128, s32, s32, f32, f32);
+extern void moby_set_state(void *o, u8 state, s32 type);
+extern f32 collision_ground_height(u128, s32, s32, f32, f32);
 extern u128 func_0047AAE8(u8 *);
-extern s32 func_00453508(s16 *);
+extern s32 timer_tick_short(s16 *);
 extern void func_L01_0042ED18(u128, u128, f32, f32, f32, s32, s32, s32, s32, s32, s32);
-extern void func_0046BDD0(void *);
+extern void moby_delete(void *);
 extern u128 D_00222B50;
 u16 D_00221380 = 300;
 
-/* State 0 sets f3E and f44; state 1 calls func_L01_0042ED18 per live listed moby and may call func_0046BDD0. */
+/* State 0 sets f3E and f44; state 1 calls func_L01_0042ED18 per live listed moby and may call `moby_delete`. */
 void func_L01_0042F0D0(u8 *moby)
 {
     Vars *vars = *(Vars **)(moby + 0xAC);
@@ -33,10 +34,10 @@ void func_L01_0042F0D0(u8 *moby)
 
     switch (moby[0x20]) {
     case 0:
-        func_00473A88(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
         vars->f3E = D_00221380;
         if (vars->f44 == -100000.0f) {
-            vars->f44 = func_00473FE8(*(u128 *)(moby + 0x10), 0, 0, 0.5f, 32.0f) + 0.1f;
+            vars->f44 = collision_ground_height(*(u128 *)(moby + 0x10), 0, 0, 0.5f, 32.0f) + 0.1f;
         }
         break;
     case 1:
@@ -51,8 +52,8 @@ void func_L01_0042F0D0(u8 *moby)
             func_L01_0042ED18(func_0047AAE8(m), D_00222B50, vars->f44, vars->f40, -11.0f, 0x1E, 7, 6, 2, 0x40, 2);
             found = 1;
         }
-        if ((vars->f4A == 0 && (!found || func_00453508(&vars->f3E))) || (vars->f4A != 0 && vars->f4B != 0)) {
-            func_0046BDD0(moby);
+        if ((vars->f4A == 0 && (!found || timer_tick_short(&vars->f3E))) || (vars->f4A != 0 && vars->f4B != 0)) {
+            moby_delete(moby);
         }
         break;
     }

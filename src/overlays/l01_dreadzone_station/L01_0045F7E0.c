@@ -1,6 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad0[0x1C];
@@ -34,11 +37,11 @@ typedef struct {
     s16 f59C4;
 } Hero;
 
-extern Hero D_001F1400;
-extern Moby *D_00222D14;
+extern Hero message_records;
+extern Moby *moby_array;
 extern s32 D_00222D60;
-extern u16 *D_0028BFE0[];
-extern void func_00473A88(Moby *, s32, s32);
+extern u16 *moby_group_lists[];
+extern void moby_set_state(Moby *, s32, s32);
 
 /* Starts a linked group: hides its state, lifts every member of its moby list to a fixed height,
    then places the group's leading moby and resets the hero's counters. */
@@ -53,24 +56,24 @@ s32 func_L01_0045F7E0(Moby *self) {
     self->f30 = 0xFF;
     group = self->fAC;
     group->f24 = 0;
-    member = D_0028BFE0[group->f1C];
+    member = moby_group_lists[group->f1C];
     while ((group->f1C & 0xFF) != 0xFF && group->f1C <= D_00222D60 && member != 0
-           && ((s16)member[-1] >= 0 || member == D_0028BFE0[group->f1C])) {
-        Moby *rider = D_00222D14 + (*member & 0x7FFF);
+           && ((s16)member[-1] >= 0 || member == moby_group_lists[group->f1C])) {
+        Moby *rider = moby_array + (*member & 0x7FFF);
         if (rider == 0) {
             break;
         }
         rider->f10 = vu0_set_z(rider->f10, vu0_const_x(0x43488000));
         member++;
     }
-    lead = D_00222D14 + group->f20;
+    lead = moby_array + group->f20;
     lead->f10 = vu0_set_z(lead->f10, vu0_const_x(0x4346B9DB));
     lead->f98 = 0;
     lead->f31 = 0;
     lead->f34 |= 3;
-    D_001F1400.f48D8 = 0;
-    D_001F1400.f59C4 = 0;
-    D_001F1400.f4D64 = 0;
-    func_00473A88(self, 1, 0);
+    message_records.f48D8 = 0;
+    message_records.f59C4 = 0;
+    message_records.f4D64 = 0;
+    moby_set_state(self, 1, 0);
     return 1;
 }

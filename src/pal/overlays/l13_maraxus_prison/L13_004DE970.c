@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf8 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 pad0[0x24];
@@ -14,14 +16,14 @@ typedef struct {
     Vars *vars;
 } Moby;
 
-extern s32 D_0021DE40;
+extern s32 game_frame_count;
 extern f32 D_L13_002223D0[];
 extern vu0_q *D_L00_00222350;
 extern u32 *D_L00_00222354;
 extern f32 (*D_L00_00222358)[2];
-extern void func_0044D960(void *, s32, s32, s32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void func_0044DBE0(void *, s32);
-extern void func_0044DFE0(void *, s32, s32, s32);
+extern void draw_buffers_submit(void *, s32, s32, s32);
 
 static __inline__ vu0_q make_row(f32 x, f32 y, f32 z) {
     return vu0_join(vu0_quad_floats(x, y), vu0_z_and_zero(z));
@@ -84,7 +86,7 @@ void func_L13_004DE970(Moby *moby) {
     angle[2] = 0.2617994f;
     angle[3] = 0.0f;
     euler_basis(m, angle);
-    start = fraction(D_0021DE40, &frames);
+    start = fraction(game_frame_count, &frames);
     phase = start;
     D_L00_00222350[0] = add(&low, &position);
     D_L00_00222354[0] = 0x30000000;
@@ -107,9 +109,9 @@ void func_L13_004DE970(Moby *moby) {
         D_L00_00222358[i + 1][0] = phase;
         D_L00_00222358[i + 1][1] = start + repeat;
     }
-    func_0044D960(&D_L00_00222350, 2, 1, 1);
+    gs_set_blend_mode(&D_L00_00222350, 2, 1, 1);
     func_0044DBE0(&D_L00_00222350, 0x32);
-    func_0044DFE0(&D_L00_00222350, i, 1, 1);
+    draw_buffers_submit(&D_L00_00222350, i, 1, 1);
     phase = -start;
     D_L00_00222354[0] = 0x40101010;
     D_L00_00222358[0][0] = phase;
@@ -126,11 +128,11 @@ void func_L13_004DE970(Moby *moby) {
         D_L00_00222358[i + 1][0] = phase;
         D_L00_00222358[i + 1][1] = 0.0f;
     }
-    func_0044D960(&D_L00_00222350, 0, 1, 1);
-    func_0044DFE0(&D_L00_00222350, i, 1, 1);
+    gs_set_blend_mode(&D_L00_00222350, 0, 1, 1);
+    draw_buffers_submit(&D_L00_00222350, i, 1, 1);
     for (i = 0; i < 50; i++) {
         D_L00_00222354[i] = 0x90000000;
     }
-    func_0044D960(&D_L00_00222350, 1, 1, 1);
-    func_0044DFE0(&D_L00_00222350, i, 1, 1);
+    gs_set_blend_mode(&D_L00_00222350, 1, 1, 1);
+    draw_buffers_submit(&D_L00_00222350, i, 1, 1);
 }

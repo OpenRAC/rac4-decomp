@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 -malign-loops=2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     s32 x00[10];
@@ -32,7 +33,7 @@ typedef struct {
 
 extern void func_004740D0(Moby *, s32, f32);
 extern void func_00474148(Moby *, s32, s32, f32);
-extern s32 func_L00_005F0BD8(void *, f32);
+extern s32 anim_passed_frame_mp(void *, f32);
 extern f32 func_L01_00653FD8(f32);
 extern void func_0046D160(Moby *, s32, vu0_q *);
 extern void func_L05_004E0F48(Moby *, vu0_q *, u32, s32, s32, s32);
@@ -64,7 +65,7 @@ void func_L05_004E1530(Moby *moby, s32 active, s32 paced) {
     if (vars->wait < 0) {
         vars->wait = 0;
     }
-    if (func_L00_005F0BD8(vars->x144, 1.0f) || func_L00_005F0BD8(vars->x144, 7.0f)) {
+    if (anim_passed_frame_mp(vars->x144, 1.0f) || anim_passed_frame_mp(vars->x144, 7.0f)) {
         next = vars->side ^ 1;
         if (moby->animation != next) {
             func_00474148(moby, next, 4, 4.0f);

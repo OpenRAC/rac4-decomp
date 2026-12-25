@@ -1,0 +1,9 @@
+/* cflags: -G0 */
+#include "common.h"
+
+extern s32 D_1D229C;
+
+/* Returns whether the sound handle at D_001D229C is set (not -1). */
+s32 func_00163AC0(void) {
+    return D_1D229C != -1;
+}

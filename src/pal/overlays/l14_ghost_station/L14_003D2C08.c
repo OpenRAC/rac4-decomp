@@ -1,9 +1,10 @@
 /* cflags: -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/resident_data.h"
 
 extern u8 D_00222B9C[8];
-extern s32 D_0021DE40[1];
+extern s32 game_frame_count[1];
 extern u8 D_00221388[8];
 extern u8 D_00223220[8];
 extern u8 D_221280[8];
@@ -80,16 +81,16 @@ void func_L14_003D2C08(void *owner) {
     f32 angle[4];
     vu0_q m[4];
     vu0_q pos, start, end;
-    f32 x, y, z;
+    f32 angle_x, angle_y, angle_z;
 
     func_00449A28(D_00222B9C, func_L14_003D2F30, owner);
-    if (D_0021DE40[0] % 10 == 0) {
+    if (game_frame_count[0] % 10 == 0) {
         pos = join(vu0_xy_const(0x434BB5C3, 0x445ABF5C), vu0_z_const(0x43B695C3));
         if (func_004535C0(D_00221388, &pos, 64.0f, 10.0f) == 1) {
-            x = func_00472EB8(0.61086524f, 0.9599311f);
-            y = func_00472EB8(0.61086524f, 0.9599311f);
-            z = func_00472EB8(0.61086524f, 0.9599311f);
-            set_angles(angle, x, y, z);
+            angle_x = func_00472EB8(0.61086524f, 0.9599311f);
+            angle_y = func_00472EB8(0.61086524f, 0.9599311f);
+            angle_z = func_00472EB8(0.61086524f, 0.9599311f);
+            set_angles(angle, angle_x, angle_y, angle_z);
             euler_basis(m, angle);
             vu0_store_axis(&m[3]);
             {

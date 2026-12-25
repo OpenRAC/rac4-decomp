@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf8 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad00[0x34];
@@ -20,17 +21,18 @@ extern void *D_00222518;
 extern vu0_q D_0022CCA0[];
 extern vu0_q D_003A4D30[4];
 extern u8 D_003A4D70[][0x20];
-extern void func_0044D538(void *, s32);
-extern void func_0044D2B8(void *, s32, s32, s32);
-extern void func_00453718(void *, const void *, u32);
-extern void func_0044DAB0(void *, s32);
-extern s32 func_004534D0(s32 *);
+extern void gs_set_texture(void *, s32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void copy_aligned(void *, const void *, u32);
+extern void draw_buffers_submit_quad(void *, s32);
+extern s32 timer_tick(s32 *);
 
 /* The sizes of the two sheets, a quadword each. */
 static __inline__ vu0_q large_size(void) {
     return vu0_const_x(0x41A00000); /* 20.0f */
 }
 
+/* Side scale of the smaller sheet, 10. */
 static __inline__ vu0_q small_size(void) {
     return vu0_const_x(0x41200000); /* 10.0f */
 }
@@ -53,7 +55,7 @@ static __inline__ void place_frame(vu0_q *m, const vu0_q *pos, f32 near, vu0_q s
 
 /* Loads one of the sets of texture coordinates. */
 static __inline__ void coords(void *out, s32 kind) {
-    func_00453718(out, D_003A4D70[kind], 0x20);
+    copy_aligned(out, D_003A4D70[kind], 0x20);
 }
 
 /* Turns one corner into the frame. */
@@ -74,8 +76,8 @@ void func_L11_00408108(Moby *moby) {
     if (vars->life == 0) {
         return;
     }
-    func_0044D538(&D_00222510, 0x2C);
-    func_0044D2B8(&D_00222510, 1, 1, 1);
+    gs_set_texture(&D_00222510, 0x2C);
+    gs_set_blend_mode(&D_00222510, 1, 1, 1);
     coords(D_00222518, 3);
     color = ((s32)(fmin_asm(1.0f, vars->life / 24.0f) * 255.0f) << 24) | 0x7F5050;
     D_00222514[0] = color;
@@ -86,11 +88,11 @@ void func_L11_00408108(Moby *moby) {
     for (i = 0; i < 4; i++) {
         put(&D_00222510[i], D_003A4D30[i], m);
     }
-    func_0044DAB0(&D_00222510, 1);
+    draw_buffers_submit_quad(&D_00222510, 1);
     place_frame(m, &moby->pos, -1.2f, small_size());
     for (i = 0; i < 4; i++) {
         put(&D_00222510[i], D_003A4D30[i], m);
     }
-    func_0044DAB0(&D_00222510, 1);
-    func_004534D0(&vars->life);
+    draw_buffers_submit_quad(&D_00222510, 1);
+    timer_tick(&vars->life);
 }

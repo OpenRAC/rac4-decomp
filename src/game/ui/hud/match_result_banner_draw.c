@@ -1,0 +1,225 @@
+/* cflags: -O2 -G8 -fopt-stack -mno-check-zero-division */
+#include "common.h"
+#include "names/core.h"
+#include "names/game.h"
+#include "names/game_data.h"
+#include "names/resident_data.h"
+
+typedef struct {
+    char name[16];
+} Name;
+
+typedef struct {
+    u8 pad0[0x1C];
+    s32 winning_team, winning_player;
+} Result;
+
+typedef struct {
+    u8 pad0[0x2F10];
+    s32 id, team;
+    u8 pad2F18[0xD2];
+    u8 controller;
+    u8 pad2FEB[0x205];
+} Player;
+
+typedef struct {
+    s32 first, second;
+    u32 flags;
+} Message;
+
+typedef struct {
+    u8 pad0[0x24];
+    s16 timer;
+    u8 pad26, active;
+} Display;
+
+extern s32 D_0023F450[];
+extern Result match_results;
+extern Name *match_setup;
+extern char D_00220E10[], D_00220E18[];
+extern s32 *hero_count_ptr;
+extern Player local_heroes[];
+extern s32 D_00354690[];
+extern s32 current_level;
+extern Message message_records[];
+extern Display message_state;
+extern s32 split_screen_mode, font_current;
+extern s32 screen_info[];
+
+extern const char *text_get(s32);
+extern s32 libc_sprintf(char *, const char *, ...);
+extern const char *func_0053FB68(s32);
+extern s32 message_request_once_per_level(s16, s16, s32);
+extern s32 func_0045D888(s16);
+extern void func_00496E78(s32, u32, s32);
+extern s32 func_00496E38(s32);
+extern void func_00496E18(s32);
+extern void func_00454350(s32);
+extern s32 font_string_width_unscaled(const char *, s32);
+extern void draw_rounded_box(s32, s32, s32, s32, s32, s32);
+extern void func_00469610(f32, f32, f32, f32, s32, s32);
+extern void func_00454A70(f32, f32, f32, f32, u64, const char *, s32, s32, s32, u64, f32, f32);
+
+
+/* Draws the banner at the end of a match naming the winning player or team, or a tie or time
+   limit, and requests the matching voice message. */
+/* Format the round result, register the message and draw the result banner. */
+s32 match_result_banner_draw(void)
+{
+    char text[64];
+    s32 i;
+    s32 local_won;
+    Player *player, *local;
+    Player *member;
+    s32 k, local_team_won;
+    s32 j;
+    s32 id, message_index;
+    u32 color;
+    s32 x, y, height, width, old, font;
+    f32 scale;
+
+    if (D_0023F450[0])
+        return 0;
+    color = 0x80D6CBBE;
+    message_index = -1;
+    id = -1;
+    if (match_results.winning_player != -1) {
+        libc_sprintf(text, D_00220E10, match_setup[match_results.winning_player].name, text_get(0x2CF0));
+        local_won = 0;
+        for (i = 0, player = local_heroes; i < *hero_count_ptr; i++, player = &local_heroes[i]) {
+            if (player->id == match_results.winning_player) {
+                local_won = 1;
+                break;
+            }
+        }
+        if (local_won) {
+            id = 0x339F;
+            message_index = 0x7E0;
+            message_request_once_per_level(id, message_index, 2);
+        } else {
+            id = 0x33A0;
+            message_index = 0x7E1;
+            message_request_once_per_level(id, message_index, 2);
+        }
+    } else if (match_results.winning_team != -1) {
+        libc_sprintf(text, text_get(0x1B9F), func_0053FB68(match_results.winning_team));
+        switch (match_results.winning_team) {
+        case 0:
+            id = 0x33A1;
+            message_index = 0x7E2;
+            message_request_once_per_level(id, message_index, 2);
+            break;
+        case 1:
+            id = 0x33A2;
+            message_index = 0x7E3;
+            message_request_once_per_level(id, message_index, 2);
+            break;
+        case 2:
+            id = 0x33A3;
+            message_index = 0x7E4;
+            message_request_once_per_level(id, message_index, 2);
+            break;
+        case 3:
+            id = 0x33A4;
+            message_index = 0x7E5;
+            message_request_once_per_level(id, message_index, 2);
+            break;
+        case 4:
+            id = 0x33A7;
+            message_index = 0x7E8;
+            message_request_once_per_level(id, message_index, 2);
+            break;
+        case 5:
+            id = 0x33A6;
+            message_index = 0x7E7;
+            message_request_once_per_level(id, message_index, 2);
+            break;
+        case 6:
+            id = 0x34F1;
+            message_index = 0x7FC;
+            message_request_once_per_level(id, message_index, 2);
+            break;
+        case 7:
+            id = 0x33A5;
+            message_index = 0x7E6;
+            message_request_once_per_level(id, message_index, 2);
+            break;
+        default:
+            local_team_won = 0;
+            for (k = 0, member = local_heroes; k < *hero_count_ptr; k++, member = &local_heroes[k]) {
+                if (member->team == match_results.winning_team) {
+                    local_team_won = 1;
+                    break;
+                }
+            }
+            if (local_team_won) {
+                id = 0x339F;
+                message_index = 0x7E0;
+                message_request_once_per_level(id, message_index, 2);
+            } else {
+                id = 0x33A0;
+                message_index = 0x7E1;
+                message_request_once_per_level(id, message_index, 2);
+            }
+            break;
+        }
+    } else if (D_00354690[0] != 1) {
+        id = 0x34F3;
+        message_index = 0x7FE;
+        message_request_once_per_level(id, message_index, 2);
+        libc_sprintf(text, D_00220E18, text_get(0x3477));
+    } else {
+        id = 0x34F4;
+        message_index = 0x7FF;
+        message_request_once_per_level(id, message_index, 2);
+        libc_sprintf(text, D_00220E18, text_get(0x185E));
+    }
+    if (id != -1 && message_index != -1) {
+        if ((message_records[message_index].flags & (1U << ((current_level - 1) % 20))) && !message_state.active && !func_0045D888(id)) {
+            message_state.active = 1;
+            message_state.timer = 60;
+        }
+        message_records[0x7FD].flags |= (1U << ((current_level - 1) % 20));
+        message_records[0x7FE].flags |= (1U << ((current_level - 1) % 20));
+        message_records[0x7FF].flags |= (1U << ((current_level - 1) % 20));
+        message_records[0x800].flags |= (1U << ((current_level - 1) % 20));
+    }
+    for (j = 0, local = local_heroes; j < *hero_count_ptr; j++, local = &local_heroes[j]) {
+        func_00496E78(local->controller, 32, 0);
+        if (func_00496E38(local->controller))
+            func_00496E18(local->controller);
+    }
+    old = font_current;
+    x = 0;
+    y = 0;
+    height = 0;
+    scale = 1.0f;
+    font = 1;
+    switch (split_screen_mode) {
+    case 0:
+        y = -140;
+        height = 40;
+        break;
+    case 1:
+        y = -60;
+        height = 20;
+        font = 0;
+        break;
+    case 2:
+    case 3:
+        x = 20;
+        y = -60;
+        height = 20;
+        font = 0;
+        break;
+    }
+    func_00454350(font);
+    width = font_string_width_unscaled(text, -1) + 10;
+    draw_rounded_box(screen_info[1] / 2 + y, screen_info[1] / 2 + y + height,
+                 screen_info[0] / 2 - width / 2 + x, screen_info[0] / 2 + width / 2 + x, 51, 0x33423E39);
+    func_00469610(screen_info[1] / 2 + y, screen_info[1] / 2 + y + height,
+                  screen_info[0] / 2 - width / 2 + x, screen_info[0] / 2 + width / 2 + x, 51, 0x6080786D);
+    func_00454A70(screen_info[0] / 2 + x, screen_info[1] / 2 + y + 2, scale, scale, color, text, -1, 1, 1, 0x80000000ULL, 2.0f, 2.0f);
+    func_00454350(old);
+    return 0;
+}

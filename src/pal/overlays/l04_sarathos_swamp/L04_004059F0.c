@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
 
 typedef struct Object {
     u8 pad0[0x10];
@@ -31,23 +33,23 @@ typedef struct {
 
 extern Slot D_0023EFC0[];
 extern Player *D_00362BF8[];
-extern s32 func_00453D20(s16 *);
+extern s32 timer_tick_short(s16 *);
 extern void func_0046C6B0(Object *);
 extern f32 func_00472EB8(f32, f32);
 extern void func_00474368(Object *, s32, s32);
-extern u8 *func_004756A8__pal(Object *, s32, s32);
+extern u8 *moby_damage_get(Object *, s32, s32);
 extern s32 func_004E2EF0(s32, s32, Object *);
 extern void func_L00_005F32B0(Object *);
 extern void func_L01_0055DE78(vu0_q, vu0_q, s32, s32, s32, f32, f32, f32);
 extern vu0_q func_L01_005A3798(Object *, s32);
-extern void func_L01_005A4DB0(Object *, s32, s32);
+extern void moby_spawn_copy(Object *, s32, s32);
 
 /* The object's own hit record, or NULL. */
 static __inline__ u8 *own_hit(Object *self) {
     if (self->f2C == 0xFF || (&D_0023EFC0[0] + self->f2C)->f3C != self) {
         return NULL;
     }
-    return func_004756A8__pal(self, 0x0FFFFFFF, 0);
+    return moby_damage_get(self, 0x0FFFFFFF, 0);
 }
 
 /* Updates a container: it bursts when it is hit, or 60 frames after a player standing on it is nearly still. Bursting
@@ -76,7 +78,7 @@ void func_L04_004059F0(Object *self) {
         break;
     }
     case 2:
-        func_00453D20(&vars->f4);
+        timer_tick_short(&vars->f4);
         if (vars->f4 > 0) {
             vars->f0 = own_hit(self);
             if (vars->f0 == NULL) {
@@ -97,7 +99,7 @@ void func_L04_004059F0(Object *self) {
         way = vu0_resize_at(&way, length);
         func_L01_0055DE78(self->f10, way, 10, 0x80108010, 0, 0.010000001f, 0.99f, 1.0098f);
         func_L00_005F32B0(self);
-        func_L01_005A4DB0(self, 0x273B, 0);
+        moby_spawn_copy(self, 0x273B, 0);
         func_004E2EF0(0, 0, self);
         func_0046C6B0(self);
         break;

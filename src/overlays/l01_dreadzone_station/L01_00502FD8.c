@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf6 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
 
 typedef struct {
     f32 f0;
@@ -59,21 +62,21 @@ typedef struct {
 } Textures;
 
 extern u8 D_00222A98[4];
-extern u8 D_00222A9C[4];
-extern vu0_q D_002301C0[];
+extern u8 draw_callbacks[4];
+extern vu0_q camera_position[];
 extern Textures D_00298958;
 
-extern f32 func_00453B10(f32, f32);
-extern f32 func_004725D8(f32, f32);
-extern f32 func_00472690(void);
-extern s32 func_00453508(s16 *);
-extern void func_004493E8(void *, void (*)(Moby *), Moby *);
+extern f32 angle_add(f32, f32);
+extern f32 rand_range(f32, f32);
+extern f32 rand_angle(void);
+extern s32 timer_tick_short(s16 *);
+extern void callback_list_append(void *, void (*)(Moby *), Moby *);
 extern void func_00472798(vu0_q *, f32, f32);
-extern f32 func_00472630(f32, f32);
-extern u8 *func_L00_00617B48(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern f32 rand_range_signed(f32, f32);
+extern u8 *particle_type_61_spawn(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern s32 func_L01_00592F60(Moby *, vu0_q *, vu0_q *, s32, f32, f32, s32, s32, s32);
 extern u8 *func_00494B40(vu0_q *, vu0_q *, s32, f32);
-extern f32 func_004539F0(f32, f32);
+extern f32 math_atan2(f32, f32);
 extern void func_L01_00501E90(Moby *);
 extern void func_L01_00502A58(Moby *);
 extern void func_L01_00502B80(Moby *);
@@ -122,7 +125,7 @@ static __inline__ f32 length_xy(vu0_q v) {
 
 /* Starts a spark that flies off. */
 static __inline__ u8 *spark(vu0_q *place, vu0_q *way, s32 color, s32 spin, s32 glow, f32 speed, f32 size, s32 kind) {
-    return func_L00_00617B48(place, way, 0x14, color, spin, glow, glow, speed, size, 0.0f, kind);
+    return particle_type_61_spawn(place, way, 0x14, color, spin, glow, glow, speed, size, 0.0f, kind);
 }
 
 /* The smaller of two numbers. */
@@ -181,8 +184,8 @@ void func_L01_00502FD8(Moby *moby) {
 
     moby->f6A++;
     vars = moby->fAC;
-    vars->f0 = func_00453B10(vars->f0, 0.029088823f);
-    vars->f4 = func_00453B10(vars->f4, 0.08726647f);
+    vars->f0 = angle_add(vars->f0, 0.029088823f);
+    vars->f4 = angle_add(vars->f4, 0.08726647f);
     switch (moby->f20) {
     case 0:
         vars->fD50 = vars->fD78->fE0;
@@ -192,13 +195,13 @@ void func_L01_00502FD8(Moby *moby) {
         for (j = 0; j < 12; j++) {
             f32 angle;
 
-            vars->fD10[j] = func_004725D8(0.014544412f, 0.043633234f);
+            vars->fD10[j] = rand_range(0.014544412f, 0.043633234f);
             vars->f2C = 2.0f;
             flat = heading(moby->fF8);
-            view = unit_of(vu0_sub_xyz(D_002301C0[0], moby->f10));
+            view = unit_of(vu0_sub_xyz(camera_position[0], moby->f10));
             cross_to(&vars->fC50[j], &view, &flat);
             set_length(&vars->fC50[j], vars->f2C);
-            angle = func_00472690();
+            angle = rand_angle();
             {
                 vu0_q *spot = &vars->fC50[j];
 
@@ -213,14 +216,14 @@ void func_L01_00502FD8(Moby *moby) {
         vars->f1A = 1;
         break;
     case 2:
-        if (func_00453508(&vars->f20)) {
+        if (timer_tick_short(&vars->f20)) {
             moby->f20 = 3;
             vars->f20 = vars->f14;
             func_L01_00501E90(moby);
         }
         break;
     case 3:
-        if (func_00453508(&vars->f20)) {
+        if (timer_tick_short(&vars->f20)) {
             if (vars->f16 != 0) {
                 moby->f20 = 2;
                 vars->f20 = 5;
@@ -249,7 +252,7 @@ void func_L01_00502FD8(Moby *moby) {
         }
         break;
     case 2:
-        func_004493E8(D_00222A98, func_L01_00502B80, moby);
+        callback_list_append(D_00222A98, func_L01_00502B80, moby);
         vars->fD4C += 0.16666667f;
         vars->fD44 = 1.0f;
         vars->fD4C = MIN(vars->fD4C, 1.0f);
@@ -262,14 +265,14 @@ void func_L01_00502FD8(Moby *moby) {
 
             func_00472798(&dir, 0.0500000045f, 0.06666667f);
             raise(&dir, 0.0f);
-            spin = func_00472630(2.0f, 3.0f);
-            speed = func_004725D8(0.8f, 1.25f) * 210000.0f;
+            spin = rand_range_signed(2.0f, 3.0f);
+            speed = rand_range(0.8f, 1.25f) * 210000.0f;
             part = spark(&vars->fD60, &dir, 0x7F7F10, spin, 0x7F, speed, 2100.0f, 6);
             if (part != 0) {
                 part[2] = *D_00298958.fD4;
             }
-            spin = func_00472630(2.0f, 3.0f);
-            speed = func_004725D8(0.8f, 1.25f) * 210000.0f;
+            spin = rand_range_signed(2.0f, 3.0f);
+            speed = rand_range(0.8f, 1.25f) * 210000.0f;
             part = spark(&vars->fD60, &dir, 0x307C30, spin, 0x30, speed * 1.25f, 4200.0f, 0);
             if (part != 0) {
                 set_glow(part, 0x44);
@@ -311,11 +314,11 @@ void func_L01_00502FD8(Moby *moby) {
             *(u32 *)(ray + 4) = 0x7FFFFFFF;
         }
     }
-    func_004493E8(D_00222A9C, func_L01_00502A58, moby);
+    callback_list_append(draw_callbacks, func_L01_00502A58, moby);
     if (vars->fD74 != 0) {
         vu0_q gap = vu0_sub_xyz(vars->fD50, moby->f10);
 
-        vars->fD74->fF4 = -func_004539F0(length_xy(gap), vec_z(gap));
-        vars->fD74->fF8 = func_004539F0(vec_x(gap), vec_y(gap));
+        vars->fD74->fF4 = -math_atan2(length_xy(gap), vec_z(gap));
+        vars->fD74->fF8 = math_atan2(vec_x(gap), vec_y(gap));
     }
 }

@@ -3,10 +3,11 @@
 typedef struct Type1 Type1;
 struct Type1 {
     char _p0[0xAC];
-    s32 fAC;
+    s32 vars;
 };
 /* Return an observed field or field-derived value through the documented pointer offsets. */
 
-s32 func_L10_004D5370(Type1 *arg0) {
-    return arg0->fAC + 0x3D8;
+/* Returns the address of the block at +0x3D8 of the moby's pvars. */
+s32 func_L10_004D5370(Type1 *moby) {
+    return moby->vars + 0x3D8;
 }

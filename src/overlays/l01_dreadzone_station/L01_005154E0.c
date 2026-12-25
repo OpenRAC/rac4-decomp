@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 typedef struct {
     s32 first;
@@ -26,12 +28,12 @@ typedef struct {
 } Board;
 
 extern Offer D_003AC180[42];
-extern Slot D_001F1400[];
-extern s32 D_00171B4C[];
+extern Slot message_records[];
+extern s32 player_bolts[];
 extern s32 D_0021DA70;
 
 extern s32 func_0045DC60(s16, s16);
-extern s32 func_00472560(s32);
+extern s32 rand_below(s32);
 
 /* Posts the offers of a board: first the new ones, then one at random of the group that fits the
    number of jobs done, taken from those whose slots have been idle long enough. */
@@ -54,12 +56,12 @@ void func_L01_005154E0(Board *board, s32 done) {
         group = 3;
     } else {
         group = 1;
-        if (D_00171B4C[0] >= 15000) {
+        if (player_bolts[0] >= 15000) {
             group = 2;
         }
     }
     for (i = 0; i < 42; i++) {
-        if (D_003AC180[i].tier == 0 && D_001F1400[D_003AC180[i].first].pending == 0) {
+        if (D_003AC180[i].tier == 0 && message_records[D_003AC180[i].first].pending == 0) {
             func_0045DC60(D_003AC180[i].first, D_003AC180[i].second);
             state->ready = 1;
         }
@@ -67,9 +69,9 @@ void func_L01_005154E0(Board *board, s32 done) {
     count = 0;
     for (j = 0; j < 42; j++) {
         if (D_003AC180[j].tier == 2 && D_003AC180[j].group == group) {
-            if (D_001F1400[D_003AC180[j].second].pending == 0
-                || (u32)(D_0021DA70 - D_001F1400[D_003AC180[j].second].time) >= 0xE10) {
-                D_001F1400[D_003AC180[j].second].pending = 0;
+            if (message_records[D_003AC180[j].second].pending == 0
+                || (u32)(D_0021DA70 - message_records[D_003AC180[j].second].time) >= 0xE10) {
+                message_records[D_003AC180[j].second].pending = 0;
                 list[count++] = j;
             }
         }
@@ -78,12 +80,12 @@ void func_L01_005154E0(Board *board, s32 done) {
         for (k = 0; k < 42; k++) {
             if (D_003AC180[k].tier == 2 && D_003AC180[k].group == group) {
                 list[count++] = k;
-                D_001F1400[D_003AC180[k].second].pending = 0;
+                message_records[D_003AC180[k].second].pending = 0;
             }
         }
     }
     if (count != 0) {
-        i = func_00472560(count);
+        i = rand_below(count);
         func_0045DC60(D_003AC180[list[i]].first, D_003AC180[list[i]].second);
         state->ready = 1;
     }

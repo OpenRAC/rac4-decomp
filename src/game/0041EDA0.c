@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/game_data.h"
+#include "names/resident_data.h"
 
 typedef struct Moby Moby;
 typedef struct Hero Hero;
@@ -136,11 +139,11 @@ typedef struct {
     s16 indices[64];
 } List;
 
-extern s32 D_0021DDB8;
-extern s32 D_0021EDD4[1];
+extern s32 game_frame_count;
+extern s32 is_online_game[1];
 extern s32 D_002212B0[2];
-extern List D_0026FA38[];
-extern Counts D_00354630;
+extern List mine_lists[];
+extern Counts match_stats;
 extern u8 D_003CD620[];
 
 extern void func_0041A4A0(vu0_q *, Moby *, vu0_q *);
@@ -158,29 +161,29 @@ extern vu0_q func_0041EA18(Moby *);
 extern u8 *func_00429E38(Moby *);
 extern s32 func_00438D38(void *, void *);
 extern void func_00438F58(s32, void *);
-extern s32 func_00453508(s16 *);
-extern void func_00453718(void *, const void *, u32);
+extern s32 timer_tick_short(s16 *);
+extern void copy_aligned(void *, const void *, u32);
 extern f32 func_0046C060(Moby *);
-extern void func_0046C978(Moby *, s32, vu0_q *);
-extern s32 func_00472560(s32);
-extern void func_00473868(Moby *, s32, s32, f32);
-extern void func_00473980(Moby *, s32, s32, s32, f32);
-extern void func_00473A88(Moby *, s32, s32);
+extern void moby_joint_world_position(Moby *, s32, vu0_q *);
+extern s32 rand_below(s32);
+extern void moby_set_anim(Moby *, s32, s32, f32);
+extern void moby_set_anim_flags(Moby *, s32, s32, s32, f32);
+extern void moby_set_state(Moby *, s32, s32);
 extern void func_00477A98(Moby *, s16 *, s16);
 extern void func_004E1A58(Moby *, s32);
-extern void func_004E1AE8(s32);
-extern s32 func_004E1F90(s32, s32, Moby *);
-extern void func_00510E28(Moby *, Hero **);
+extern void sound_stop_handle(s32);
+extern s32 sound_play_moby(s32, s32, Moby *);
+extern void hero_find_moby_owner(Moby *, Hero **);
 extern void func_005165F8(Hero *, s32);
 extern void func_005168E0(Hero *);
 extern s32 func_005229E0(Hero *, s32, s32, Shot *);
 extern s32 func_00546940(u32);
-extern s32 func_00547D58(u8 *, s32);
-extern s32 func_00547EC8(u8 *, s32);
-extern Info *func_00548D28(s32, s32);
-extern void func_00549DC0(u8 *, s32, s32, s32);
-extern s32 func_0054A190(s32, s32);
-extern s32 func_0054A788(const u8 *, s32, s32);
+extern s32 weapon_get_level(u8 *, s32);
+extern s32 weapon_has_ammo(u8 *, s32);
+extern Info *weapon_def_get(s32, s32);
+extern void omega_mod_unlock(u8 *, s32, s32, s32);
+extern s32 omega_mod_allows_weapon(s32, s32);
+extern s32 alpha_mod_installed_count(const u8 *, s32, s32);
 extern s32 func_0054A7E0(u8 *, s32);
 
 /* True the first time it is asked in a state. */
@@ -196,8 +199,8 @@ static __inline__ s32 first_frame(Moby *moby) {
 static __inline__ void wait_pose(Moby *moby) {
     if (moby->f55 & 2) {
         if (moby->f54 != 1) {
-            func_00473980(moby, 1, 2, 0, 0.0f);
-        } else if (D_0021EDD4[0] == 1) {
+            moby_set_anim_flags(moby, 1, 2, 0, 0.0f);
+        } else if (is_online_game[0] == 1) {
             moby->f48 = 0;
         }
     }
@@ -224,8 +227,8 @@ static __inline__ vu0_q distance_x(vu0_q from, vu0_q to) {
 
 /* Four new random blinks. */
 static __inline__ void start_blinks(Vars *vars) {
-    vars->f1C = func_00472560(15);
-    vars->f1D = func_00472560(15);
+    vars->f1C = rand_below(15);
+    vars->f1D = rand_below(15);
     vars->f1E = 0;
     vars->f1F = 0;
 }
@@ -233,8 +236,8 @@ static __inline__ void start_blinks(Vars *vars) {
 /* Sets the pause until the next throw. */
 static __inline__ void start_pause(Moby *moby) {
     Vars *vars = moby->vars;
-    f32 time = func_00548D28(6, 0)->f4C;
-    s32 level = func_0054A788(vars->hero->f26E4, 6, 1);
+    f32 time = weapon_def_get(6, 0)->f4C;
+    s32 level = alpha_mod_installed_count(vars->hero->f26E4, 6, 1);
 
     if (level != 0) {
         time *= 1.0f - level * 0.05f;
@@ -255,18 +258,18 @@ static __inline__ void wait_empty(Moby *moby, Vars *vars, Hero *hero) {
     s32 action = func_005229E0(hero, 0, 1, &shot);
 
     if (vars->f4 == 0 && action == 4) {
-        func_004E1F90(2, 0, moby);
+        sound_play_moby(2, 0, moby);
     }
     if (vars->f30 != -1) {
-        func_004E1AE8(vars->f30);
+        sound_stop_handle(vars->f30);
         vars->f30 = -1;
     }
     wait_pose(moby);
     if (moby->f31 != 0 || (vars->held != 0 && vars->held->f31 != 0)) {
         func_0041DF88(moby, 0, 0);
     }
-    if (func_00547EC8(vars->hero->f26E4, 6)) {
-        func_00473A88(moby, 2, -1);
+    if (weapon_has_ammo(vars->hero->f26E4, 6)) {
+        moby_set_state(moby, 2, -1);
     }
 }
 
@@ -276,7 +279,7 @@ static __inline__ void wait_ready(Moby *moby, Vars *vars, Hero *hero) {
     s32 action, fire, special, ready;
 
     if (IS_GONE(vars->held)) {
-        func_00473A88(moby, 2, -1);
+        moby_set_state(moby, 2, -1);
         return;
     }
     wait_pose(moby);
@@ -285,7 +288,7 @@ static __inline__ void wait_ready(Moby *moby, Vars *vars, Hero *hero) {
         vars->f2C = 0;
     }
     if (vars->f30 == -1) {
-        vars->f30 = func_004E1F90(0, 4, moby);
+        vars->f30 = sound_play_moby(0, 4, moby);
     }
     func_0041EA18(moby);
     fire = 0;
@@ -302,15 +305,15 @@ static __inline__ void wait_ready(Moby *moby, Vars *vars, Hero *hero) {
         }
     }
     if (fire) {
-        func_00453718(&vars->shot, &shot, 0x50);
+        copy_aligned(&vars->shot, &shot, 0x50);
     }
     if ((ready && vars->f2C) || (!special && fire)) {
         vars->f8 = vars->shot.f32;
-        if (D_0021EDD4[0] == 1 && hero->f266D == 0) {
+        if (is_online_game[0] == 1 && hero->f266D == 0) {
             u8 level = vars->shot.f28 / 10u;
 
-            if (level != 0 && func_0054A7E0(hero->f26E4, 6) != level && func_0054A190(6, level)) {
-                func_00549DC0(hero->f26E4, level, -1, 6);
+            if (level != 0 && func_0054A7E0(hero->f26E4, 6) != level && omega_mod_allows_weapon(6, level)) {
+                omega_mod_unlock(hero->f26E4, level, -1, 6);
             }
         }
         if (vars->shot.f34 >= 0.0f) {
@@ -321,7 +324,7 @@ static __inline__ void wait_ready(Moby *moby, Vars *vars, Hero *hero) {
                 old->f30 = 0xFF;
             }
         }
-        func_00473A88(moby, 5, -1);
+        moby_set_state(moby, 5, -1);
     }
     if (vars->f28 != 0) {
         func_0041E280(moby);
@@ -349,13 +352,13 @@ void func_0041EDA0(Moby *moby) {
         vars->f28 = 0;
         vars->f24 = -1;
         vars->f30 = -1;
-        func_00510E28(moby, &vars->hero);
+        hero_find_moby_owner(moby, &vars->hero);
     }
     hero = vars->hero;
     if (hero == 0) {
         return;
     }
-    func_00453508(&vars->f4);
+    timer_tick_short(&vars->f4);
     if (hero->f25CC == 1) {
         hero->f14->f3C(hero, 0x1D, 1, 0, 1);
     }
@@ -363,11 +366,11 @@ void func_0041EDA0(Moby *moby) {
         func_00438F58(vars->f24, hero->f2F00);
         vars->f24 = -1;
     }
-    if (hero->f38C >= 0x1F || !func_00547EC8(hero->f26E4, 6)) {
+    if (hero->f38C >= 0x1F || !weapon_has_ammo(hero->f26E4, 6)) {
         func_005168E0(hero);
     }
     if (vars->hero != 0 && vars->hero->f26E4 != 0) {
-        s32 level = func_00547D58(vars->hero->f26E4, 6);
+        s32 level = weapon_get_level(vars->hero->f26E4, 6);
 
         if (level >= 0x62) {
             vars->f2D = 2;
@@ -378,15 +381,15 @@ void func_0041EDA0(Moby *moby) {
     switch (moby->f20) {
     case 0:
         func_0041D5F0(moby);
-        func_0046C978(moby, 1, &vars->center);
-        func_00473A88(moby, 1, -1);
+        moby_joint_world_position(moby, 1, &vars->center);
+        moby_set_state(moby, 1, -1);
     case 1:
         if (moby->f55 & 2) {
-            if (func_00547EC8(vars->hero->f26E4, 6)) {
+            if (weapon_has_ammo(vars->hero->f26E4, 6)) {
                 hero->f2665 = 0;
-                func_00473A88(moby, 2, -1);
+                moby_set_state(moby, 2, -1);
             } else {
-                func_00473A88(moby, 3, -1);
+                moby_set_state(moby, 3, -1);
             }
         }
         break;
@@ -411,16 +414,16 @@ void func_0041EDA0(Moby *moby) {
         if (IS_GONE(vars->held)) {
             vars->held = 0;
         }
-        if (func_00453508(&vars->f6)) {
+        if (timer_tick_short(&vars->f6)) {
             vars->held = 0;
-            if (func_00547EC8(vars->hero->f26E4, 6)) {
+            if (weapon_has_ammo(vars->hero->f26E4, 6)) {
                 hero->f2665 = 0;
-                func_00473A88(moby, 2, -1);
+                moby_set_state(moby, 2, -1);
             } else {
-                func_00473A88(moby, 3, -1);
+                moby_set_state(moby, 3, -1);
             }
         } else {
-            func_0046C978(moby, 0, &at);
+            moby_joint_world_position(moby, 0, &at);
             func_0041C960(moby, at);
             func_0041DC08(moby, fresh);
             func_0041DF88(moby, 1, fresh);
@@ -440,15 +443,15 @@ void func_0041EDA0(Moby *moby) {
 
             wait_pose(moby);
             start_blinks(vars);
-            func_0046C978(moby, 1, &center);
-            func_0046C978(moby, 0, &base);
-            held = func_0041A7A8(moby, hero, &base, D_002212B0, D_0021DDB8, 0xFFFFFFFF);
+            moby_joint_world_position(moby, 1, &center);
+            moby_joint_world_position(moby, 0, &base);
+            held = func_0041A7A8(moby, hero, &base, D_002212B0, game_frame_count, 0xFFFFFFFF);
             if (held == 0) {
                 break;
             }
             vars->held = held;
             held->f70 *= 1.5f;
-            func_0046C978(moby, 2, &tip);
+            moby_joint_world_position(moby, 2, &tip);
             vu0_store_x(&vars->length, length_of(vu0_sub_xyz(tip, held->position)));
             vars->radius = vu0_read_x(distance_x(base, center)) * 0.5f;
             vars->center = center;
@@ -462,7 +465,7 @@ void func_0041EDA0(Moby *moby) {
                 held_vars->f1FC = vars->f2D;
             }
         }
-        func_00473A88(moby, 4, -1);
+        moby_set_state(moby, 4, -1);
         break;
     case 5: {
         Moby *held = vars->held;
@@ -472,20 +475,20 @@ void func_0041EDA0(Moby *moby) {
             vu0_q velocity;
 
             held_vars->fC2 = vars->f8;
-            func_00473868(moby, 2, 10, 0.0f);
+            moby_set_anim(moby, 2, 10, 0.0f);
             func_005165F8(hero, -1);
             vars->f24 = func_00438D38(D_003CD620, hero->f2F00);
-            D_00354630.f210[vars->hero->f2F10][func_00546940(6)]++;
-            func_004E1F90(1, 0, moby);
+            match_stats.f210[vars->hero->f2F10][func_00546940(6)]++;
+            sound_play_moby(1, 0, moby);
             velocity = func_0041EA18(moby);
             held_vars->velocity = velocity;
             func_0041A4A0(&held->position, held, &velocity);
             held->f9C = 1;
             start_pause(moby);
-            func_00477A98(held, D_0026FA38[hero->f2F10].indices, 0x3F);
+            func_00477A98(held, mine_lists[hero->f2F10].indices, 0x3F);
             vars->held->f23 = 0xFF;
             vars->held = 0;
-            func_00473A88(moby, 6, -1);
+            moby_set_state(moby, 6, -1);
         }
         break;
     }

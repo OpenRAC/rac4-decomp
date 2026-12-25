@@ -1,12 +1,13 @@
 #include "common.h"
-extern unsigned int *D_00222EE0;
+#include "names/level_00.h"
+extern unsigned int *dma_packet_ptr;
 extern unsigned char D_004CAF70[];
 
 /* Append four words to the command stream. */
 void func_L00_006794C8(void) {
-    D_00222EE0[0] = 0x30000004;
-    D_00222EE0[1] = (unsigned int)D_004CAF70;
-    D_00222EE0[2] = 0;
-    D_00222EE0[3] = 0x50000004;
-    D_00222EE0 += 4;
+    dma_packet_ptr[0] = 0x30000004;
+    dma_packet_ptr[1] = (unsigned int)D_004CAF70;
+    dma_packet_ptr[2] = 0;
+    dma_packet_ptr[3] = 0x50000004;
+    dma_packet_ptr += 4;
 }

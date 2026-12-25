@@ -1,6 +1,8 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
 
 typedef struct {
     vu0_q out[3];
@@ -21,8 +23,8 @@ typedef struct {
     Vars *vars;
 } Moby;
 
-extern Frame *D_00222DA0[2];
-extern f32 func_004725D8(f32, f32);
+extern Frame *level_cuboids[2];
+extern f32 rand_range(f32, f32);
 extern s32 func_L01_00501170(s32, s32);
 
 /* 1, or -1 with the bit set. */
@@ -47,11 +49,11 @@ vu0_q func_L01_00500EE0(Moby *moby) {
 
     local = vu0_w_axis();
     out = vu0_w_axis();
-    frame = &D_00222DA0[0][moby->vars->frame];
+    frame = &level_cuboids[0][moby->vars->frame];
     offset = vu0_sub_xyz(moby->position, frame->origin);
     local = vu0_turn_xyz_onto(local, offset, frame->in);
-    x = func_004725D8(0.5f, 1.0f);
-    y = func_004725D8(0.5f, 1.0f);
+    x = rand_range(0.5f, 1.0f);
+    y = rand_range(0.5f, 1.0f);
     dir = vu0_pack(vu0_pair_floats(x, y), vu0_pair_const(0, 0));
     flags = vu0_lane_x(local) < 0.0f;
     if (vu0_lane_y_plain(local) < 0.0f) {

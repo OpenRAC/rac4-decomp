@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Cfg {
     u8 pad0[0x160A];
@@ -26,10 +27,10 @@ typedef struct Opts {
 
 extern Cfg D_001721E0;
 extern u8 *D_L00_0021E070;
-extern Opts *D_0021E078;
-extern s32 D_0021DE98;
-extern s32 *D_0021DE2C;
-s32 D_0021DFE8 = 0;
+extern Opts *match_rules;
+extern s32 current_level;
+extern s32 *hero_count_ptr;
+s32 match_setup = 0;
 
 void func_L00_006ACB58(void) {
     u8 *p = D_L00_0021E070;
@@ -48,8 +49,8 @@ void func_L00_006ACB58(void) {
     if (b == 0) {
         t += a * D_001721E0.x160E;
     }
-    o = D_0021E078;
-    g = D_0021DE98;
+    o = match_rules;
+    g = current_level;
     flag = o->x3C & 1;
     for (i = 0; i < 9; i++) {
         if (flag) {
@@ -71,9 +72,9 @@ void func_L00_006ACB58(void) {
     if ((u32)(g - 0x29) < 0x13) {
         t += D_001721E0.x162C[g - 0x28];
     }
-    if (D_001721E0.x160A < t || *D_0021DE2C >= 2) {
-        D_0021DFE8 = 30;
+    if (D_001721E0.x160A < t || *hero_count_ptr >= 2) {
+        match_setup = 30;
     } else {
-        D_0021DFE8 = 60;
+        match_setup = 60;
     }
 }

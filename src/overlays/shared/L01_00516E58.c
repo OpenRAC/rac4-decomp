@@ -3,6 +3,8 @@
 extern u8 *func_00516F88(void);
 extern void func_L01_00591C18(u8 *object, s32 new_state, s32 param);
 
+/* Stores three bytes in the pvars of the moby given by func_00516F88, if there is one, and puts
+   it in state 3. */
 void func_L01_00516E58(s32 a0, s32 a1, s32 a2) {
     u8 *v1;
 

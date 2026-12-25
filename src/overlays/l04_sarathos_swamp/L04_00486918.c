@@ -1,8 +1,9 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
-extern void func_004706F0(void *);
+extern void moby_update_bounds(void *);
 
 /* Sets the length of a vector in place. */
 static __inline__ void set_length(vu0_q *v, f32 length) {
@@ -20,5 +21,5 @@ void func_L04_00486918(u8 *moby, u8 *owner, f32 speed) {
     set_length((vu0_q *)(moby + 0xD0), rest / time);
     *(vu0_q *)(moby + 0x10) = vu0_add_xyz(*(vu0_q *)(owner + 0x10), vu0_scale_f(*(vu0_q *)(owner + 0xC0), speed + rest * 0.5f));
     *(vu0_q *)(moby + 0x10) = vu0_add_zf(*(vu0_q *)(moby + 0x10), 0x40C00000);
-    func_004706F0(moby);
+    moby_update_bounds(moby);
 }

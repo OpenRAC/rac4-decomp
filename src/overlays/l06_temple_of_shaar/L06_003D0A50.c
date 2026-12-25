@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     vu0_q f0, f10, f20, f30;
@@ -24,9 +25,9 @@ typedef struct {
     Vars *fAC;
 } Moby;
 
-extern Moby *func_0046B930(s32, s32);
-extern s32 func_00472560(s32);
-extern f32 func_004725D8(f32, f32);
+extern Moby *moby_spawn(s32, s32);
+extern s32 rand_below(s32);
+extern f32 rand_range(f32, f32);
 
 /* A vector scaled to length 1; a zero vector stays zero. */
 static __inline__ vu0_q unit_of(vu0_q v) {
@@ -38,7 +39,7 @@ static __inline__ vu0_q unit_of(vu0_q v) {
 
 /* Spawns a spinning shot at a point, with a heading on the ground plane and two colours in random order. */
 Moby *func_L06_003D0A50(Moby *owner, vu0_q pos, vu0_q dir, s32 first, s32 second, vu0_q arg5, f32 turns, f32 size) {
-    Moby *moby = func_0046B930(0x11B7, 0x80);
+    Moby *moby = moby_spawn(0x11B7, 0x80);
 
     if (moby != NULL) {
         Vars *vars;
@@ -49,7 +50,7 @@ Moby *func_L06_003D0A50(Moby *owner, vu0_q pos, vu0_q dir, s32 first, s32 second
         moby->f20 = 0;
         vars->f48 = size;
         vars->f44 = turns * 6.2831855f / 60.0f;
-        vars->f54 = func_004725D8(0.5f, 1.0f) * (1.0f / 60.0f);
+        vars->f54 = rand_range(0.5f, 1.0f) * (1.0f / 60.0f);
         vars->f30 = arg5;
         moby->f10 = pos;
         vars->f0 = pos;
@@ -62,7 +63,7 @@ Moby *func_L06_003D0A50(Moby *owner, vu0_q pos, vu0_q dir, s32 first, s32 second
         vars->f5D = first;
         vars->f5E = second;
         moby->f23 = 0x7F;
-        if (func_00472560(2)) {
+        if (rand_below(2)) {
             u8 t = vars->f5D;
 
             vars->f5D = vars->f5E;

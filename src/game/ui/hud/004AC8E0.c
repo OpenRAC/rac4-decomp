@@ -1,0 +1,52 @@
+#include "common.h"
+#include "names/game.h"
+#include "names/game_data.h"
+
+typedef struct Page {
+    u8 pad0[0x10];
+    f32 fade_progress;
+    u8 pad14[0x118];
+    f32 left;
+    f32 right;
+    f32 top;
+    f32 bottom;
+    u8 pad13C[0x34];
+} Page;
+
+extern Page map_views[];
+extern s32 D_00221670;
+extern s32 gui_context_current(void);
+extern void func_00501730(s32 *, s32, f32);
+extern s32 ui_id_offset(s32 *, s32);
+extern s32 gui_element_get_rect(s32, f32 *, f32 *, f32 *, f32 *);
+extern void func_00504840(s32, f32, f32, f32, f32);
+extern void gui_element_set_position(s32, f32, f32);
+extern f32 lerp_float(f32, f32, f32);
+extern void gui_element_set_alpha(s32, f32);
+
+/* US port of the same project's PAL func_004AD740 (src/pal/game/ui/hud/004AD740.c). */
+/* Lay out the frame corners around the widget and update the fade. */
+void func_004AC8E0(void)
+{
+    s32 ctx = gui_context_current();
+    f32 zero = 0.0f;
+    f32 *left;
+    f32 *top;
+    f32 *right;
+    f32 *bottom;
+    s32 h;
+
+    func_00501730(&D_00221670, -1, map_views[ctx].fade_progress + map_views[ctx].fade_progress);
+    h = ui_id_offset(&D_00221670, 1);
+    left = &map_views[ctx].left;
+    top = &map_views[ctx].top;
+    right = &map_views[ctx].right;
+    bottom = &map_views[ctx].bottom;
+    gui_element_get_rect(h, left, top, right, bottom);
+    func_00504840(0x70001, *left, *top, *right, *bottom);
+    gui_element_set_position(0x70003, zero, zero);
+    gui_element_set_position(0x70004, *right - *left, zero);
+    gui_element_set_position(0x70005, zero, *bottom - *top);
+    gui_element_set_position(0x70006, *right - *left, *bottom - *top);
+    gui_element_set_alpha(0x70008, lerp_float(0.85f, 0.375f, map_views[ctx].fade_progress));
+}

@@ -2,6 +2,7 @@
 
 extern s8 D_002203F5;
 
-void func_L01_00642E28(s8 arg0) {
-    D_002203F5 = arg0;
+/* Stores the argument in the byte at D_002203F5. */
+void func_L01_00642E28(s8 value) {
+    D_002203F5 = value;
 }

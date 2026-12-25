@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 pad0[0x20];
@@ -42,8 +43,8 @@ typedef struct {
 
 extern Instance *D_L01_00222A90;
 extern s32 D_0021F218;
-extern s32 D_0021DE98;
-extern LevelProgress D_001F8878[];
+extern s32 current_level;
+extern LevelProgress level_progress[];
 extern u8 D_0021EC71;
 extern Round *func_L01_00588328(s32);
 
@@ -72,7 +73,7 @@ s32 func_L01_00526B80(Camera *camera, Hero *hero) {
             return 0;
         }
         round = func_L01_00588328(D_0021F218);
-        progress = (Progress *)((u8 *)D_001F8878 + (D_0021F218 * 12 + (D_0021DE98 - 1) % 20 * 0x304));
+        progress = (Progress *)((u8 *)level_progress + (D_0021F218 * 12 + (current_level - 1) % 20 * 0x304));
         if (bit_of(progress->flags, 2) && D_0021EC71 == 0) {
             return 0;
         }

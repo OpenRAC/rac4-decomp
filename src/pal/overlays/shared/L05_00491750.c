@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf7 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
 
 typedef struct Vars Vars;
 
@@ -25,20 +27,20 @@ typedef struct {
 struct Vars {
     u8 pad000[0xD0];
     vu0_q fD0;
-    Moby *aim;
+    Moby *target;
     u8 pad0E4[0xF4 - 0xE4];
-    s32 aim_index;
+    s32 target_index;
     u8 pad0F8[0x120 - 0xF8];
-    Moby *aims[44];
+    Moby *targets[44];
     u8 pad1D0[3];
     u8 f1D3;
     u8 pad1D4[0x230 - 0x1D4];
     vu0_q place;
-    s32 count;
-    Moby *first;
-    f32 f248;
-    f32 f24C;
-    f32 f250;
+    s32 follower_count;
+    Moby *first_follower;
+    f32 follow_speed;
+    f32 turn_speed;
+    f32 max_speed;
     u8 pad254[8];
     f32 f25C;
     f32 speed;
@@ -62,14 +64,14 @@ typedef struct {
 extern s32 func_L05_004924F8(Moby *);
 extern void func_00474368(Moby *, s32, s32);
 extern s32 func_L05_00492748(Moby *);
-extern void func_004E2A48(s32);
+extern void sound_stop_handle(s32);
 extern void func_L05_004932A0(Moby *);
 extern void func_L05_00492990(Moby *);
-extern void func_L05_00492AE8(Moby *, f32, f32, vu0_q);
-extern f32 func_00454140(f32);
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, Moby *, s32);
+extern void moby_steer_to_point(Moby *, f32, f32, vu0_q);
+extern f32 math_cos(f32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
 extern void func_L05_00492C30(Moby *, Moby *);
-extern Sound *func_004546C8(s16);
+extern Sound *sound_from_handle(s16);
 extern s32 func_004E2F98(s32, s32, Moby *, s32);
 extern void func_L01_00553130(void *, Moby *, vu0_q *, vu0_q *, s32, s32, s32);
 extern void func_L05_00492588(Moby *);
@@ -79,10 +81,10 @@ extern s32 D_00222A20;
 
 /* The object that is aimed at. */
 static __inline__ Moby *aim_of(Vars *vars) {
-    Moby *aim = vars->aim;
+    Moby *aim = vars->target;
 
-    if (aim == 0 && vars->aim_index >= 0)
-        aim = vars->aims[vars->aim_index];
+    if (aim == 0 && vars->target_index >= 0)
+        aim = vars->targets[vars->target_index];
     return aim;
 }
 
@@ -98,7 +100,7 @@ static __inline__ s32 state_begins(Moby *moby) {
 /* Whether the object's sound is still heard. */
 static __inline__ s32 is_heard(Moby *moby, s16 id) {
     s32 heard = 0;
-    Sound *sound = func_004546C8(id);
+    Sound *sound = sound_from_handle(id);
 
     if (sound != 0 && moby == sound->f1C)
         heard = sound->f10 != 0;
@@ -107,7 +109,7 @@ static __inline__ s32 is_heard(Moby *moby, s16 id) {
 
 /* Stops the object's sound. */
 static __inline__ void stop_sound(Moby *moby, Vars *vars) {
-    func_004E2A48(vars->sound);
+    sound_stop_handle(vars->sound);
     vars->sound = -1;
     func_L05_004932A0(moby);
 }
@@ -225,7 +227,7 @@ static __inline__ void go_round(Moby *moby, Vars *vars) {
 
     ahead = cosine_to(axis, way);
 
-    if (ahead < func_00454140(1.48352981f)) {
+    if (ahead < math_cos(1.48352981f)) {
         func_00474368(moby, 3, -1);
     } else {
         vu0_q by[3];
@@ -255,13 +257,13 @@ static __inline__ void go_round(Moby *moby, Vars *vars) {
             turn[1] = vu0_turn_row(by[1], x, y, z, acc);
             turn[2] = vu0_turn_row(by[2], x, y, z, acc);
             vars->place = vu0_add_xyz(aim->position, out);
-            blocked = func_004416B0(&moby->position, &vars->place, 2, 0, 0);
+            blocked = coll_test_line(&moby->position, &vars->place, 2, 0, 0);
         }
     }
-    func_L05_00492AE8(moby, 0.40000004f, 0.012f, vars->place);
+    moby_steer_to_point(moby, 0.40000004f, 0.012f, vars->place);
     vars->f25C = 10.0f;
-    vars->f24C = 35.0f;
-    vars->f248 = 22.0f;
+    vars->turn_speed = 35.0f;
+    vars->follow_speed = 22.0f;
 }
 
 /* Puts a part of the tail where it belongs behind the object. */
@@ -303,11 +305,11 @@ void func_L05_00491750(Moby *moby) {
         return;
     switch (moby->f69) {
     case 0:
-        if (vars->aim_index >= 0 && vars->aims[vars->aim_index] != 0)
+        if (vars->target_index >= 0 && vars->targets[vars->target_index] != 0)
             func_00474368(moby, 3, 1);
         break;
     case 1:
-        if (vars->aim_index < 0 || vars->aims[vars->aim_index] == 0) {
+        if (vars->target_index < 0 || vars->targets[vars->target_index] == 0) {
             stop_sound(moby, vars);
             func_00474368(moby, 1, 0);
         }
@@ -315,56 +317,56 @@ void func_L05_00491750(Moby *moby) {
     case 2:
         break;
     }
-    vars->f250 = 40.0f;
+    vars->max_speed = 40.0f;
     switch (moby->state) {
     case 1:
         leave_turn(moby, vars);
-        func_L05_00492AE8(moby, 0.16000001f, 0.006f, vars->place);
+        moby_steer_to_point(moby, 0.16000001f, 0.006f, vars->place);
         vars->f25C = 10.0f;
-        vars->f24C = 8.0f;
-        vars->f248 = 9.0f;
+        vars->turn_speed = 8.0f;
+        vars->follow_speed = 9.0f;
         break;
     case 2:
         go_round(moby, vars);
         break;
     case 3: {
-        Moby *aim = aim_of(vars);
-        vu0_q place = aim->position;
+        Moby *target = aim_of(vars);
+        vu0_q place = target->position;
         vu0_q way;
-        f32 far;
-        f32 ahead;
+        f32 distance;
+        f32 facing;
 
-        place = vu0_add_xyz(place, vu0_scale_xyz(aim->fC0, vu0_const_x(0x41F00000)));
+        place = vu0_add_xyz(place, vu0_scale_xyz(target->fC0, vu0_const_x(0x41F00000)));
         vars->place = place;
-        func_L05_00492AE8(moby, 0.24000001f, 0.010000001f, place);
-        way = vu0_sub_xyz(moby->position, aim->position);
-        far = length(way);
-        ahead = dot(vu0_scale_xyz(way, vu0_float_x(1.0f / far)), aim->fC0);
-        if (func_00454140(0.261799395f) < ahead && far > 5.0f && far < 35.0f)
+        moby_steer_to_point(moby, 0.24000001f, 0.010000001f, place);
+        way = vu0_sub_xyz(moby->position, target->position);
+        distance = length(way);
+        facing = dot(vu0_scale_xyz(way, vu0_float_x(1.0f / distance)), target->fC0);
+        if (math_cos(0.261799395f) < facing && distance > 5.0f && distance < 35.0f)
             func_00474368(moby, 4, -1);
-        else if (ahead < 0.0f)
+        else if (facing < 0.0f)
             func_00474368(moby, 2, -1);
         vars->f25C = 10.0f;
-        vars->f24C = 25.0f;
-        vars->f248 = 13.0f;
+        vars->turn_speed = 25.0f;
+        vars->follow_speed = 13.0f;
         break;
     }
     case 4: {
-        Moby *aim = aim_of(vars);
+        Moby *target = aim_of(vars);
         f32 rate = 0.0f;
         f32 age;
 
         if (moby->f6A < 50)
             rate = moby->f6A / 50.0f;
-        func_L05_00492AE8(moby, rate * 0.24000001f, 0.010000001f, vars->place);
+        moby_steer_to_point(moby, rate * 0.24000001f, 0.010000001f, vars->place);
         if (moby->f6A >= 0x97) {
-            if (aim != 0) {
+            if (target != 0) {
                 Moby *part;
-                vu0_q way = vu0_resize_copy(vu0_sub_xyz(aim->position, moby->position), 5.0f);
+                vu0_q way = vu0_resize_copy(vu0_sub_xyz(target->position, moby->position), 5.0f);
 
-                vars->place = vu0_add_xyz(aim->position, vu0_scale_xyz(way, vu0_const_x(0x40800000)));
+                vars->place = vu0_add_xyz(target->position, vu0_scale_xyz(way, vu0_const_x(0x40800000)));
                 func_00474368(moby, 5, -1);
-                for (part = vars->first; part != 0;) {
+                for (part = vars->first_follower; part != 0;) {
                     Vars *own = part->vars;
                     vu0_q line = vu0_sub_xyz(vars->fD0, moby->position);
                     vu0_q by;
@@ -379,10 +381,10 @@ void func_L05_00491750(Moby *moby) {
             }
         } else {
             if (moby->f6A >= 0x4C && moby->f6A < 0x7E) {
-                f32 step = vars->count / 50.0f;
+                f32 step = vars->follower_count / 50.0f;
                 s32 from = (moby->f6A - 0x4C) * step;
                 s32 to = (moby->f6A - 0x4B) * step;
-                Moby *part = vars->first;
+                Moby *part = vars->first_follower;
                 s32 i;
 
                 for (i = 0; i < from; i++)
@@ -394,13 +396,13 @@ void func_L05_00491750(Moby *moby) {
                     part = own->next;
                 }
             }
-            if (aim != 0) {
+            if (target != 0) {
                 Moby *part;
-                vu0_q way = vu0_resize_copy(vu0_sub_xyz(aim->position, moby->position), 20.0f);
-                vu0_q place = aim->position;
+                vu0_q way = vu0_resize_copy(vu0_sub_xyz(target->position, moby->position), 20.0f);
+                vu0_q place = target->position;
 
                 add_to(&place, way);
-                for (part = vars->first; part != 0;) {
+                for (part = vars->first_follower; part != 0;) {
                     Vars *own = part->vars;
                     vu0_q line, by;
 
@@ -415,22 +417,22 @@ void func_L05_00491750(Moby *moby) {
             }
         }
         age = moby->f6A / 150.0f;
-        vars->f24C = 25.0f;
-        vars->f248 = 13.0f;
+        vars->turn_speed = 25.0f;
+        vars->follow_speed = 13.0f;
         vars->f25C = age * (10.0f - 10.0f) + 10.0f;
         if (moby->f6A >= 0x4C && !is_heard(moby, vars->sound))
-            vars->sound = func_004E2F98(3, 4, moby, vars->first->fBC);
+            vars->sound = func_004E2F98(3, 4, moby, vars->first_follower->fBC);
         break;
     }
     case 5:
         if (state_begins(moby)) {
-            func_004E2F98(4, 0, moby, vars->first->fBC);
-            func_004E2F98(6, 0, moby, vars->first->fBC);
+            func_004E2F98(4, 0, moby, vars->first_follower->fBC);
+            func_004E2F98(6, 0, moby, vars->first_follower->fBC);
         }
-        func_L05_00492AE8(moby, 0.8000001f, 0.016f, vars->place);
+        moby_steer_to_point(moby, 0.8000001f, 0.016f, vars->place);
         vars->f25C = 10.0f;
-        vars->f24C = 40.0f;
-        vars->f248 = 40.0f;
+        vars->turn_speed = 40.0f;
+        vars->follow_speed = 40.0f;
         if (!is_heard(moby, vars->sound))
             vars->sound = func_004E2F98(3, 4, moby, 0x242C);
         if ((u8)is_near(moby, vars)) {

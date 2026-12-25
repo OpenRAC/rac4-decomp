@@ -31,6 +31,7 @@ import json
 import sys
 from collections import defaultdict
 from pathlib import Path
+import move_src
 from layout import definitions
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -178,7 +179,7 @@ def libm_functions():
 def source_functions():
     """func_XXXXXXXX definitions in src/, by source file."""
     out = {}
-    for p in sorted((ROOT / "src").rglob("*.c")):
+    for p in move_src.by_first_path((ROOT / "src").rglob("*.c"), ROOT):
         if p.parent.name in ("libgcc", "libm"):
             continue
         names = definitions(p.read_text(errors="ignore"))

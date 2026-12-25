@@ -1,9 +1,12 @@
 #include "common.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
-extern s32 D_0021DE10;
+extern s32 current_level;
 
-void func_004FC2C0(s32);                               /* extern */
+void level_challenge_count(s32);                               /* extern */
 
+/* Passes the current level number to `level_challenge_count`. */
 void func_L00_00693610(void) {
-    func_004FC2C0(D_0021DE10);
+    level_challenge_count(current_level);
 }

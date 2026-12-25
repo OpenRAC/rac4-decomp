@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     vu0_q q;
@@ -33,8 +34,8 @@ extern void func_0043F680(Moby *, Vector *, vu0_q *);
 extern vu0_q func_0047ACC0(vu0_q, s32);
 extern s32 func_0043F9C8(Vars *, Vector *, vu0_q *, f32, f32);
 extern void func_0043F248(Moby *, s32, vu0_q *);
-extern s32 func_004E1F90(s32, s32, Moby *);
-extern s32 func_004E2338(s16, const Vector *);
+extern s32 sound_play_moby(s32, s32, Moby *);
+extern s32 sound_set_offset(s16, const Vector *);
 extern Vector D_00239780;
 
 /* Sets a vector to another one scaled to length 1; a zero vector stays zero. */
@@ -70,14 +71,14 @@ s32 func_0043E328(Moby *moby) {
         ground.q = func_0047ACC0(moby->position, 1);
         if (func_0043F9C8(vars, &D_00239780, &ground.q, vars->f38, vars->f3C) == 0) {
             if (vars->sound != 0xFF && vars->contacts == 0) {
-                sound = func_004E1F90(vars->sound, 0, moby);
+                sound = sound_play_moby(vars->sound, 0, moby);
             }
             func_0043F248(moby, hit, &ground.q);
         } else if (vars->sound != 0xFF) {
-            sound = func_004E1F90(vars->sound, 0, moby);
+            sound = sound_play_moby(vars->sound, 0, moby);
         }
         if (sound != -1) {
-            func_004E2338(sound, &vars->f20);
+            sound_set_offset(sound, &vars->f20);
         }
     }
     return 0;

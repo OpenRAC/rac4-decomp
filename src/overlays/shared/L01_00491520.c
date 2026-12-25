@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
@@ -14,12 +16,12 @@ extern void func_004844E0(u8 *, void *, s32);
 extern void func_L01_005BAEC0(u8 *, u8 *, s32, f32, f32);
 extern void func_0047BC38(u8 *, s32);
 extern void func_L01_005B0B70(u8 *, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void func_00473A88(u8 *, s32, s32);
+extern void moby_set_state(u8 *, s32, s32);
 extern void func_L01_0056E7F8(u8 *);
-extern void func_L01_00588B08(u8 *);
+extern void moby_pool_release(u8 *);
 extern void func_L01_005A8928(u8 *);
-extern f32 func_00472630(f32, f32);
-extern f32 func_004725D8(f32, f32);
+extern f32 rand_range_signed(f32, f32);
+extern f32 rand_range(f32, f32);
 
 // Same family as func_L01_003D6998. In state 0: clears moby[0x64] (retail tests the two globals
 // first but clears it either way, hence the two equal arms), sets up the parameters and picks
@@ -73,15 +75,15 @@ s32 func_L01_00491520(u8 *moby) {
         func_L01_0056E7F8(moby);
         if (vars[0x461] == 0) {
             func_L01_005A8928(moby);
-            func_00473A88(moby, 0xC, -1);
+            moby_set_state(moby, 0xC, -1);
         } else {
-            func_00473A88(moby, 0xB, -1);
+            moby_set_state(moby, 0xB, -1);
         }
     } else {
         func_L01_0056E7F8(moby);
-        func_L01_00588B08(moby);
+        moby_pool_release(moby);
         func_L01_005A8928(moby);
-        func_00473A88(moby, 0xD, -1);
+        moby_set_state(moby, 0xD, -1);
     }
     pos = *(u128 *)(moby + 0x10);
     *(u128 *)(vars + 0x4D0) = 0;
@@ -89,8 +91,8 @@ s32 func_L01_00491520(u8 *moby) {
     *(s32 *)(vars + 0x4A4) = 0;
     *(s32 *)(vars + 0x4A8) = 0;
     *(u128 *)(vars + 0x4C0) = pos;
-    *(f32 *)(vars + 0x494) = func_00472630(10.0f, 30.0f);
-    *(f32 *)(vars + 0x4B4) = func_004725D8(3.7f, 4.3f);
+    *(f32 *)(vars + 0x494) = rand_range_signed(10.0f, 30.0f);
+    *(f32 *)(vars + 0x4B4) = rand_range(3.7f, 4.3f);
     *(s16 *)(moby + 0x74) = 1;
     return 1;
 }

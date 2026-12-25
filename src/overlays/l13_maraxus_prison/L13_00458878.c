@@ -2,6 +2,8 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 typedef struct {
     vu0_q rows[4];
@@ -31,12 +33,12 @@ typedef struct {
 
 extern Place *D_002229A0;
 extern Quad D_00222710;
-extern s32 D_0021DDB8;
-extern s32 D_0021DE10;
+extern s32 game_frame_count;
+extern s32 current_level;
 extern Uv D_003A6570[];
-extern void func_0044D538(void *, s32);
-extern void func_0044D2B8(void *, s32, s32, s32);
-extern void func_0044DAB0(void *, s32);
+extern void gs_set_texture(void *, s32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void draw_buffers_submit_quad(void *, s32);
 
 /* Gives the four corners of the quad one color. */
 static __inline__ void set_colors(s32 color) {
@@ -68,9 +70,9 @@ void func_L13_00458878(Moby *moby) {
     m[1] = place->rows[1];
     m[2] = place->rows[2];
     vu0_store_unit(&m[3]);
-    func_0044D2B8(&D_00222710, 1, 1, 1);
-    func_0044D538(&D_00222710, 0xD);
-    if (D_0021DE10 == 0xD || D_0021DE10 == 0x21 || D_0021DE10 == 0x35 || D_0021DE10 == 0x49) {
+    gs_set_blend_mode(&D_00222710, 1, 1, 1);
+    gs_set_texture(&D_00222710, 0xD);
+    if (current_level == 0xD || current_level == 0x21 || current_level == 0x35 || current_level == 0x49) {
         set_colors(0xB0151515);
     } else {
         set_colors(0x90151515);
@@ -87,9 +89,9 @@ void func_L13_00458878(Moby *moby) {
         D_00222710.points[3] = vu0_sub_xyz(centre, side);
     }
     period = 180;
-    shift = (f32)(D_0021DDB8 % period) / period;
+    shift = (f32)(game_frame_count % period) / period;
     scroll(D_003A6570, 12, shift, 0.0f);
-    func_0044DAB0(&D_00222710, 1);
+    draw_buffers_submit_quad(&D_00222710, 1);
     scroll(D_003A6570, 16, -shift, 0.0f);
-    func_0044DAB0(&D_00222710, 1);
+    draw_buffers_submit_quad(&D_00222710, 1);
 }

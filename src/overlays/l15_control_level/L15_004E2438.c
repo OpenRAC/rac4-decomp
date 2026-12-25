@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf7 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 typedef struct Moby Moby;
 typedef struct Vars Vars;
@@ -82,22 +84,22 @@ extern vu0_q D_0039A930[2];
 extern vu0_q D_0039A950[2];
 extern u8 D_003AB238[];
 
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, void *, void *);
-extern void func_004493E8(void *, void (*)(void *), void *);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, void *);
+extern void callback_list_append(void *, void (*)(void *), void *);
 extern Moby *func_0044E100(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
-extern f32 func_00453928(f32);
-extern f32 func_00453940(f32);
-extern f32 func_00453B10(f32, f32);
+extern f32 math_cos(f32);
+extern f32 math_sin(f32);
+extern f32 angle_add(f32, f32);
 extern f32 func_00453BA0(f32);
-extern void func_0046C978(Moby *, s32, vu0_q *);
-extern s32 func_00472590(s32, s32);
-extern void func_00473A88(Moby *, s32, s32);
+extern void moby_joint_world_position(Moby *, s32, vu0_q *);
+extern s32 rand_int(s32, s32);
+extern void moby_set_state(Moby *, s32, s32);
 extern void func_004742B0(Damage *, Moby *, s32, vu0_q, f32);
-extern vu0_q func_004756E0(vu0_q, vu0_q, f32);
+extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
 extern void func_004EE000(s32);
 extern void func_004EE150(void);
 extern BeamCalls *func_L01_00433820(s32, s32, s32 *);
-extern void func_L01_00552B30(void *, vu0_q, vu0_q, s32, f32, f32, f32, s32, s32, s32, s32);
+extern void effect_spawn_spark_burst(void *, vu0_q, vu0_q, s32, f32, f32, f32, s32, s32, s32, s32);
 extern void func_L15_004E0C40(void *);
 
 /* A direction on the ground at a length. */
@@ -127,13 +129,13 @@ static __inline__ s32 find_hit(vu0_q *from, vu0_q *to, s32 flags, void *skip, vo
     s32 hit;
 
     func_004EE000(-1);
-    hit = func_00441088(from, to, flags, skip, damage);
+    hit = coll_test_line(from, to, flags, skip, damage);
     if (hit) {
         if (hit_shield(&D_0023EE40)) {
             Moby *shield = D_0023EE40.moby;
 
             if ((u8)(shield->state ^ 3) == 0) {
-                func_00473A88(shield, 4, -1);
+                moby_set_state(shield, 4, -1);
             }
         }
     }
@@ -189,7 +191,7 @@ static __inline__ Pair *pair_at(Pairs *pairs, s32 i) {
 
 /* The end of a beam at an angle of its swing round the target. */
 static __inline__ vu0_q swung(vu0_q target, vu0_q aim, f32 angle) {
-    return vu0_add_xyz(target, vu0_scale_xyz(aim, vu0_float_x(func_00453940(angle) * 2.0f)));
+    return vu0_add_xyz(target, vu0_scale_xyz(aim, vu0_float_x(math_sin(angle) * 2.0f)));
 }
 
 /* The ends of all beams. */
@@ -230,17 +232,17 @@ void func_L15_004E2438(Moby *moby, f32 power) {
         light->place = vu0_set_w(light->place, vu0_w_const(0x4170));
     }
     if (moby->kind == 3) {
-        func_0046C978(vars->body, 8, &left);
-        func_0046C978(vars->body, 9, &right);
+        moby_joint_world_position(vars->body, 8, &left);
+        moby_joint_world_position(vars->body, 9, &right);
         offset = vu0_set_xyz(offset, at_angle(moby->yaw, 2.0f));
         offset = vu0_add_z(offset, vu0_lit_x(-1.0f));
     } else {
-        func_0046C978(moby, 2, &left);
-        func_0046C978(moby, 3, &right);
+        moby_joint_world_position(moby, 2, &left);
+        moby_joint_world_position(moby, 3, &right);
         offset = vu0_set_xyz(offset, at_angle(moby->yaw, 1.0f));
         offset = vu0_add_z(offset, vu0_lit_x(-0.5f));
     }
-    middle = func_004756E0(left, right, 0.5f);
+    middle = vector_lerp(left, right, 0.5f);
     middle = vu0_add_xyz(middle, offset);
     target = vec_at(&vars->target);
     {
@@ -255,11 +257,11 @@ void func_L15_004E2438(Moby *moby, f32 power) {
         vu0_unit_xy(&way);
         way = vu0_set_z(way, vu0_lit_x(1.0f));
         func_004742B0(&damage, moby, 0x11, way, vars->damage);
-        swing = (func_00453940(angle) * 0.5f + 0.5f) * 1.5707964f;
+        swing = (math_sin(angle) * 0.5f + 0.5f) * 1.5707964f;
         vars->ends[0] = swung(target, aim, swing);
-        rise = (1.0f - func_00453928(swing)) * 2.0f;
+        rise = (1.0f - math_cos(swing)) * 2.0f;
         vars->ends[0] = vu0_add_z(vars->ends[0], vu0_float_x(rise));
-        vars->ends[0] = func_004756E0(left, vars->ends[0], D_00222144[0] * D_00222144[0]);
+        vars->ends[0] = vector_lerp(left, vars->ends[0], D_00222144[0] * D_00222144[0]);
         hit = find_hit(&middle, &vars->ends[0], 0, moby, &damage);
         if (hit) {
             Moby *other;
@@ -269,7 +271,7 @@ void func_L15_004E2438(Moby *moby, f32 power) {
             other = D_0023EE40.moby;
             if (other != 0) {
                 if (state_of(other) != 0xFE && state_of(other) != 0xFD && other->class_id == 0x10A9) {
-                    func_00473A88(other, 5, -1);
+                    moby_set_state(other, 5, -1);
                 } else {
                     other = D_0023EE40.moby;
                     if (other != 0 && other->state != 0xFE && other->state != 0xFD && other->class_id != 0x10A9) {
@@ -284,11 +286,11 @@ void func_L15_004E2438(Moby *moby, f32 power) {
                 }
             }
         }
-        swing = (func_00453940(func_00453B10(angle, 0.7853982f)) * 0.5f + 0.5f) * 1.5707964f;
+        swing = (math_sin(angle_add(angle, 0.7853982f)) * 0.5f + 0.5f) * 1.5707964f;
         vars->ends[1] = swung(target, aim, swing);
-        rise = (1.0f - func_00453928(swing)) * 2.0f;
+        rise = (1.0f - math_cos(swing)) * 2.0f;
         vars->ends[1] = vu0_add_z(vars->ends[1], vu0_float_x(rise));
-        vars->ends[1] = func_004756E0(right, vars->ends[1], D_00222144[0] * D_00222144[0]);
+        vars->ends[1] = vector_lerp(right, vars->ends[1], D_00222144[0] * D_00222144[0]);
         hit = find_hit(&middle, &vars->ends[1], 0, moby, &damage);
         if (hit) {
             Moby *other;
@@ -320,7 +322,7 @@ void func_L15_004E2438(Moby *moby, f32 power) {
                 Pair *pair = pair_at(&pairs, i);
 
                 if (*beam == 0 || class_of(*beam) != 0x2018 || state_of(*beam) == 0xFE || state_of(*beam) == 0xFD) {
-                    *beam = func_0044E100(D_002224A0, pair->start, pair->end, func_00472590(10, 20), 4, 1, D_003AB238, 0, 0, 0xFFF1B0FF);
+                    *beam = func_0044E100(D_002224A0, pair->start, pair->end, rand_int(10, 20), 4, 1, D_003AB238, 0, 0, 0xFFF1B0FF);
                 } else {
                     set_start(calls, *beam, pair->start);
                     set_end(calls, *beam, pair->end);
@@ -334,7 +336,7 @@ void func_L15_004E2438(Moby *moby, f32 power) {
                 Pair *pair = pair_at(&pairs, i);
 
                 if (*beam == 0 || class_of(*beam) != 0x2018 || state_of(*beam) == 0xFE || state_of(*beam) == 0xFD) {
-                    *beam = func_0044E100(D_002224A0, pair->start, pair->end, func_00472590(10, 20), 4, 1, D_003AB238, 0, 0, 0xFFFF7F7F);
+                    *beam = func_0044E100(D_002224A0, pair->start, pair->end, rand_int(10, 20), 4, 1, D_003AB238, 0, 0, 0xFFFF7F7F);
                 } else {
                     set_start(calls, *beam, pair->start);
                     set_end(calls, *beam, pair->end);
@@ -347,10 +349,10 @@ void func_L15_004E2438(Moby *moby, f32 power) {
         vu0_q high = vu0_pair_const_q(0x3D4CCCCE, 0);
         vu0_q rise = vu0_join(low, high);
 
-        func_L01_00552B30(D_002224A0, right, rise, 2, 0.1f, 0.13333334f, 0.0f, 1, 30, 0x7F7F2000, 0);
-        func_L01_00552B30(D_002224A0, left, rise, 2, 0.1f, 0.13333334f, 0.0f, 1, 30, 0x7F7F2000, 0);
-        func_L01_00552B30(D_002224A0, vars->ends[0], rise, 2, 0.1f, 0.13333334f, 0.0f, 1, 30, 0x7F7F2000, 0);
-        func_L01_00552B30(D_002224A0, vars->ends[1], rise, 2, 0.1f, 0.13333334f, 0.0f, 1, 30, 0x7F7F2000, 0);
+        effect_spawn_spark_burst(D_002224A0, right, rise, 2, 0.1f, 0.13333334f, 0.0f, 1, 30, 0x7F7F2000, 0);
+        effect_spawn_spark_burst(D_002224A0, left, rise, 2, 0.1f, 0.13333334f, 0.0f, 1, 30, 0x7F7F2000, 0);
+        effect_spawn_spark_burst(D_002224A0, vars->ends[0], rise, 2, 0.1f, 0.13333334f, 0.0f, 1, 30, 0x7F7F2000, 0);
+        effect_spawn_spark_burst(D_002224A0, vars->ends[1], rise, 2, 0.1f, 0.13333334f, 0.0f, 1, 30, 0x7F7F2000, 0);
     }
-    func_004493E8(D_0022241C, func_L15_004E0C40, moby);
+    callback_list_append(D_0022241C, func_L15_004E0C40, moby);
 }

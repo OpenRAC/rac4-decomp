@@ -1,0 +1,35 @@
+#include "common.h"
+#include "names/game.h"
+#include "names/game_data.h"
+
+extern u8 moby_class_slot[];
+extern s32 extra_class_data[];
+extern u8 D_001D2200[];
+extern s32 func_004E1C00(s32, s32, s32, s32, s32);
+extern s32 func_004DFEC8(s32);
+
+/* Plays a class's sound at a position, records the given moby as its owner and returns the
+   handle, or -1. */
+/* Register an indexed entry when its capacity permits it. */
+s32 sound_play_class_at(s32 sound_index, s32 flags, s32 moby, s32 position, s32 class_id)
+{
+    s32 moby_class = extra_class_data[moby_class_slot[class_id]];
+    s32 sounds;
+    s32 voice_index;
+    s32 voice;
+    if (moby_class == 0) {
+        return -1;
+    }
+    sounds = *(s32 *)(moby_class + 0x28);
+    if (sounds == 0 || sound_index >= *(u8 *)(moby_class + 0xD)) {
+        return -1;
+    }
+    voice_index = func_004E1C00(sounds + (sound_index << 5), flags, 0, position, 0x400);
+    if (voice_index >= 0) {
+        voice = (s32)D_001D2200 + (voice_index << 7);
+        *(s32 *)(voice + 0x2DC) = moby;
+        *(s16 *)(voice + 0x2CA) = sound_index;
+        *(s32 *)(voice + 0x308) = class_id;
+    }
+    return func_004DFEC8(voice_index);
+}

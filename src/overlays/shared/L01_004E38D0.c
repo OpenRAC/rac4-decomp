@@ -1,9 +1,11 @@
 #include "common.h"
 
 #include "pal/moby_hit_lookup.h"
-extern PalMobyHitRecord D_002423C0[];
+#include "names/game.h"
+#include "names/level_01.h"
+extern PalMobyHitRecord hit_records[];
 
-// On a hit from the moby in slot +0x2C of D_002423C0 (mask from the word at vars+0x2F8), scales
+// On a hit from the moby in slot +0x2C of `hit_records` (mask from the word at vars+0x2F8), scales
 // the hit's +0x2C by 0.66 when the attacker's class (+0xBC) is 0x1087 or 0x108C, and by 0.2 when
 // it is 0x20AB or 0x20E3.
 void func_L01_004E38D0(u8 *moby) {
@@ -12,10 +14,10 @@ void func_L01_004E38D0(u8 *moby) {
     u8 *hit;
     u8 *source;
 
-    if (moby[0x2C] == 0xFF || (&D_002423C0[0] + moby[0x2C])->moby != moby) {
+    if (moby[0x2C] == 0xFF || (&hit_records[0] + moby[0x2C])->moby != moby) {
         hit = NULL;
     } else {
-        hit = func_00474DD0(moby, mask, 0);
+        hit = moby_damage_get(moby, mask, 0);
     }
     if (hit == NULL || *(u8 **)(hit + 0x20) == NULL) {
         return;

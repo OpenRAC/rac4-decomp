@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct Moby Moby;
 
@@ -96,7 +98,7 @@ typedef struct {
     Pose *pose;
 } Hero;
 
-extern Hero *D_003660F8[];
+extern Hero *hero_pointers[];
 
 extern s32 func_L01_005102E0(Moby *);
 extern s32 func_004E2F98(s32, s32, Moby *, s32);
@@ -108,7 +110,7 @@ extern void func_00474368(Moby *, s32, s32);
 extern void func_00474148(Moby *, s32, s32, f32);
 extern s32 func_L01_00510A00(Moby *);
 extern void func_L01_005AF788(Moby *, vu0_q, vu0_q, f32, f32);
-extern s32 func_00487920(Moby *);
+extern s32 moby_motion_update(Moby *);
 extern void func_L01_005AF720(Moby *, vu0_q);
 extern s32 func_00453CE8(s32 *);
 extern void func_0046D258(Moby *, s32, vu0_q *);
@@ -246,7 +248,7 @@ void func_L01_0050F720(Moby *moby) {
         } else {
             func_00474368(moby, 3, -1);
         }
-        func_00487920(moby);
+        moby_motion_update(moby);
         break;
     case 2: {
         s32 lost;
@@ -259,7 +261,7 @@ void func_L01_0050F720(Moby *moby) {
             func_00474368(moby, 1, -1);
             break;
         }
-        if (D_003660F8[vars->target] == 0) {
+        if (hero_pointers[vars->target] == 0) {
             func_00474368(moby, 1, -1);
             break;
         }
@@ -267,8 +269,8 @@ void func_L01_0050F720(Moby *moby) {
             func_00474148(moby, 1, 8, 0.0f);
         }
         vars->unk85 = 2;
-        func_L01_005AF720(moby, vu0_add_xyz(D_003660F8[vars->target]->pos, vu0_scale_xyz(D_003660F8[vars->target]->pose->up, vu0_const_x(0xBF000000))));
-        func_00487920(moby);
+        func_L01_005AF720(moby, vu0_add_xyz(hero_pointers[vars->target]->pos, vu0_scale_xyz(hero_pointers[vars->target]->pose->up, vu0_const_x(0xBF000000))));
+        moby_motion_update(moby);
         if (vars->aim_timer < 0x4B && func_00453CE8(&vars->shot_timer)) {
             vu0_q muzzle;
             Point aim;
@@ -277,13 +279,13 @@ void func_L01_0050F720(Moby *moby) {
             func_0046D258(moby, 0, &muzzle);
             vars->shot_timer = 8;
             aim.q = vu0_resize_at(&moby->axes[0], 0.6f);
-            range = flat_distance(muzzle, D_003660F8[vars->target]->pos) + 0.025f;
+            range = flat_distance(muzzle, hero_pointers[vars->target]->pos) + 0.025f;
             aim.q = vu0_sub_z(aim.q, vu0_float_x((vu0_lane_z(muzzle) - 507.0f - 1.5f) * 0.6f / (range)));
             func_L01_003F2360(moby, 0, &muzzle, &aim.q, 0x801, 0, 1, 0, vars->damage, 0);
             func_004E2EF0(0, 0, moby);
         }
         lost = 0;
-        if (moby->visible == 0 || flat_distance(moby->pos, D_003660F8[vars->target]->pos) < 8.0f || !func_L01_00510860(moby, vars->target)) {
+        if (moby->visible == 0 || flat_distance(moby->pos, hero_pointers[vars->target]->pos) < 8.0f || !func_L01_00510860(moby, vars->target)) {
             lost = 1;
         }
         if (func_00453CE8(&vars->aim_timer) || rush || lost) {
@@ -309,8 +311,8 @@ void func_L01_0050F720(Moby *moby) {
             }
         }
         vars->unk85 = 2;
-        func_L01_005AF720(moby, D_003660F8[0]->pos);
-        func_00487920(moby);
+        func_L01_005AF720(moby, hero_pointers[0]->pos);
+        moby_motion_update(moby);
         if (entered(moby)) {
             vars->wait_timer = func_00472E70(0x32, 0xA7);
         }

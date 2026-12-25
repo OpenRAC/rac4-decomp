@@ -1,5 +1,6 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     s32 source;
@@ -8,11 +9,11 @@ typedef struct {
     s32 size;
 } CopyRecord;
 
-extern void func_L00_00533820(s32 destination, s32 source, s32 size);
+extern void mem_copy_checked_mp_menu(s32 destination, s32 source, s32 size);
 
 /* Copies the data described by an entry and returns status zero. */
 s32 func_L00_00531840(const CopyRecord *record)
 {
-    func_L00_00533820(record->destination, record->source, record->size);
+    mem_copy_checked_mp_menu(record->destination, record->source, record->size);
     return 0;
 }

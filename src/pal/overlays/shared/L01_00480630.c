@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     vu0_q f0, f10;
@@ -21,7 +22,7 @@ typedef struct {
 
 u8 D_L01_00221B35 = 0;
 Moby *D_L01_00221B38 = NULL;
-extern s32 D_0021DE40;
+extern s32 game_frame_count;
 extern s32 D_0021EE54;
 extern void func_001633C8(s32);
 extern void func_0046C6B0(Moby *);
@@ -45,7 +46,7 @@ static __inline__ vu0_q up_axis(void) {
 void func_L01_00480630(Moby *moby) {
     Vars *vars = moby->fAC;
 
-    D_L01_00221B35 = D_0021DE40 % 4;
+    D_L01_00221B35 = game_frame_count % 4;
     switch (moby->f20) {
     case 0:
         vars->f20 = 0x1D;

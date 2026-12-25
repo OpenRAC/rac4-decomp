@@ -1,5 +1,9 @@
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef struct Player Player;
 
@@ -94,13 +98,13 @@ typedef struct {
 extern s32 func_L01_00516CE8(Moby *);
 extern void func_L00_0061E888(Moby *, s32, s32);
 extern s32 func_00452D98(void *, vu0_q *, f32, f32);
-extern void func_004493E8(void *, void (*)(Moby *), Moby *);
+extern void callback_list_append(void *, void (*)(Moby *), Moby *);
 extern void func_L01_00517EC8(Moby *);
 extern void func_L01_00517048(Moby *);
 extern void func_L01_00517990(Moby *);
-extern void func_0051FDC0(Player *, void *, void *, s32, s32, s32, s32, s32);
+extern void hero_teleport(Player *, void *, void *, s32, s32, s32, s32, s32);
 extern s32 func_0047B7F8(s32, s32, s32);
-extern void func_L01_005D72F8(s32, s32);
+extern void water_start_ripple_patch(s32, s32);
 extern void func_L01_00520A98(s32, vu0_q, vu0_q *, s32, s32, s32);
 extern void func_L01_00520938(s32, vu0_q);
 extern void func_L01_005209A0(s32, void *);
@@ -110,44 +114,44 @@ extern void func_004209C0(s32, s32);
 extern s32 func_L01_005B6C08(void *, s32, s32, s32, s32, s32);
 extern void func_L01_005DB060(void);
 extern void func_L01_005D73D0(s32, s32);
-extern s32 func_004534D0(s32 *);
+extern s32 timer_tick(s32 *);
 extern s32 func_L01_00626740(s32, void *);
-extern s32 func_004E1F90(s32, s32, Moby *);
-extern s32 func_0046AC80(void);
+extern s32 sound_play_moby(s32, s32, Moby *);
+extern s32 challenge_pick_next(void);
 extern void func_L00_0061E5D0(void *, s32, s32);
 extern s32 func_00472518(void *, s32, s32);
-extern void func_0048A498(void *, f32);
-extern s32 func_0048A120(void *, s32, s32, s32, s32);
+extern void sound_stream_update_all(void *, f32);
+extern s32 voice_stream_play(void *, s32, s32, s32, s32);
 extern void func_L00_005EE7E8(Moby *, f32 *, f32 *, f32, f32, f32);
-extern Hook *func_0046D428(s32, s32, s32);
+extern Hook *class_vtable_get(s32, s32, s32);
 extern void func_004E1A58(Moby *, s32);
 extern void func_0045CA60(s32, s32, s32);
-extern void func_00473A88(Moby *, s32, s32);
+extern void moby_set_state(Moby *, s32, s32);
 
-extern u32 D_00171C08[];
+extern u32 tip_seen_bits[];
 extern s16 D_001DFC4A[];
-extern s32 D_0021DDB4;
+extern s32 game_state;
 extern f32 D_0021DE04;
-extern s32 D_0021DE10;
+extern s32 current_level;
 extern s32 D_0021E814;
 extern s32 D_0021E824;
 extern s32 D_0021E828;
 extern u8 D_0021EB10;
 extern s32 D_00222A70[2];
-extern s32 D_00222A9C;
-extern s32 D_00222B28;
+extern s32 draw_callbacks;
+extern s32 draw_camera;
 extern s32 D_00222DF8;
 extern s16 D_00223DE4;
-extern View D_00230280[];
+extern View cameras[];
 extern vu0_q D_0023F630[4];
 extern s32 D_00269940[];
-extern Player *D_003660F8[];
+extern Player *hero_pointers[];
 extern Slot D_003B6F78[];
 extern s16 D_003BAB60[];
 
 /* Whether an item has been taken. */
 static __inline__ s32 is_taken(u32 id) {
-    return D_00171C08[id >> 5] & (1 << (id & 0x1F));
+    return tip_seen_bits[id >> 5] & (1 << (id & 0x1F));
 }
 
 /* Shows the object. */
@@ -178,7 +182,7 @@ static __inline__ s32 state_begins(Moby *moby) {
 
 /* The number of the level's first item. */
 static __inline__ s16 first_item(void) {
-    return D_003BAB60[D_0021E824 == 0 && D_0021E828 == 1 ? D_0021DE10 - 20 : D_0021DE10];
+    return D_003BAB60[D_0021E824 == 0 && D_0021E828 == 1 ? current_level - 20 : current_level];
 }
 
 /* The quadword of two pairs of floats. */
@@ -231,7 +235,7 @@ static __inline__ void record_place(Moby *moby) {
 /* Makes the item with the given number and starts state 1. */
 static __inline__ void make_item(Moby *moby, Vars *vars, s32 id) {
     s32 item = first_item() + id;
-    Hook *hook = func_0046D428(0xF6E, 0, 8);
+    Hook *hook = class_vtable_get(0xF6E, 0, 8);
 
     if (hook != 0 && hook->make != 0)
         vars->made = hook->make(item, 1, 0, 0, 0, -1);
@@ -256,28 +260,28 @@ static __inline__ void wait(Moby *moby, Vars *vars) {
     f32 turn[4];
     vu0_q place;
 
-    if (is_visible(moby) && (D_0021DE10 == 1 || D_0021DE10 == 0x15))
+    if (is_visible(moby) && (current_level == 1 || current_level == 0x15))
         func_L00_0061E888(moby, 14, -1);
     moby->color = -1;
-    if (is_visible(moby) && func_00452D98(&D_00222B28, &moby->position, 128.0f, 10.0f) != -1) {
-        if (D_0021DE10 == 1 || D_0021DE10 == 0x15)
-            func_004493E8(&D_00222A9C, func_L01_00517990, moby);
+    if (is_visible(moby) && func_00452D98(&draw_camera, &moby->position, 128.0f, 10.0f) != -1) {
+        if (current_level == 1 || current_level == 0x15)
+            callback_list_append(&draw_callbacks, func_L01_00517990, moby);
         func_L01_00517EC8(moby);
     }
     if (vars->timer > 0) {
         set_turn(turn, 0.0f, 0.0f, 1.07f);
         set_place(&place, vu0_xy_const(0x435B7333, 0x43BD170A), vu0_z_const(0x42FBF0A4));
         if (vars->timer >= 0x92)
-            func_0051FDC0(vars->player, &place, turn, -1, 1, 1, 0, 1);
+            hero_teleport(vars->player, &place, turn, -1, 1, 1, 0, 1);
         {
             s32 i;
             Player *player;
 
-            for (i = 0, player = D_003660F8[0]; i < 10; player = D_003660F8[++i]) {
+            for (i = 0, player = hero_pointers[0]; i < 10; player = hero_pointers[++i]) {
                 if (player != 0) {
                     func_0047B7F8(player->index, 2, 0);
                     player->f3BA = 15;
-                    func_L01_005D72F8(player->index, 15);
+                    water_start_ripple_patch(player->index, 15);
                 }
             }
         }
@@ -285,7 +289,7 @@ static __inline__ void wait(Moby *moby, Vars *vars) {
             if (vars->timer == 0x91) {
                 f32 turn2[4];
                 vu0_q place2;
-                View *view = D_00230280;
+                View *view = cameras;
 
                 place2 = join(vu0_xy_const(0x435D8000, 0x43C2CCCD), vu0_z_const(0x43088000));
                 set_turn(turn2, 0.0f, 0.51f, -1.7f);
@@ -305,7 +309,7 @@ static __inline__ void wait(Moby *moby, Vars *vars) {
                         s32 i;
                         Player *player;
 
-                        for (i = 0, player = D_003660F8[0]; i < 10; player = D_003660F8[++i]) {
+                        for (i = 0, player = hero_pointers[0]; i < 10; player = hero_pointers[++i]) {
                             if (player != 0)
                                 player->methods->f3C(player, 0, 1, 0, 1);
                         }
@@ -314,13 +318,13 @@ static __inline__ void wait(Moby *moby, Vars *vars) {
                     func_L01_005DB060();
                     func_L01_005D73D0(vars->player->index, 3);
                     func_L01_005DB060();
-                    func_004534D0(&vars->timer);
+                    timer_tick(&vars->timer);
                 }
             } else {
-                func_004534D0(&vars->timer);
+                timer_tick(&vars->timer);
             }
         }
-        func_004493E8(&D_00222A9C, func_L01_00517048, moby);
+        callback_list_append(&draw_callbacks, func_L01_00517048, moby);
     } else {
         if (D_00223DE4 == 1) {
             if (func_L01_0054D320(0.1f))
@@ -329,7 +333,7 @@ static __inline__ void wait(Moby *moby, Vars *vars) {
                 s32 i;
                 Player *player;
 
-                for (i = 0, player = D_003660F8[0]; i < 10; player = D_003660F8[++i]) {
+                for (i = 0, player = hero_pointers[0]; i < 10; player = hero_pointers[++i]) {
                     if (player != 0) {
                         vars->player->f2EF0->f23 = 0x80;
                         vars->player->f2662 = 0;
@@ -338,41 +342,41 @@ static __inline__ void wait(Moby *moby, Vars *vars) {
             }
         }
         vars->timer = -0x50;
-        func_004493E8(&D_00222A9C, func_L01_00517048, moby);
+        callback_list_append(&draw_callbacks, func_L01_00517048, moby);
     }
     if (state_begins(moby))
         show(moby);
     if (is_visible(moby) && !func_L01_00626740(1, moby))
-        func_004E1F90(1, 4, moby);
+        sound_play_moby(1, 4, moby);
     if (is_visible(moby) && !func_L01_00626740(0, moby))
-        func_004E1F90(0, 4, moby);
+        sound_play_moby(0, 4, moby);
     if (vars->area != -1 && vars->timer <= 0) {
-        if (func_0046AC80() == -1)
+        if (challenge_pick_next() == -1)
             func_L00_0061E5D0(moby, 0x11, -1);
         {
             s32 i;
             Player *player;
 
-            for (i = 0, player = D_003660F8[0]; i < 10; player = D_003660F8[++i]) {
-                if (player != 0 && func_00472518(&player->position, vars->area, 0) && D_0021DDB4 != 2 && D_0021E814 != 2 &&
-                    D_0021DDB4 != 1 && D_0021E814 != 1) {
+            for (i = 0, player = hero_pointers[0]; i < 10; player = hero_pointers[++i]) {
+                if (player != 0 && func_00472518(&player->position, vars->area, 0) && game_state != 2 && D_0021E814 != 2 &&
+                    game_state != 1 && D_0021E814 != 1) {
                     func_0047B7F8(i, 2, 0x855);
                     if (D_003B6F78[i].mode == 2 && (player->pad->buttons & 0x10) && player->f3BA == 0) {
                         s32 j;
                         Player *other;
 
-                        for (j = 0, other = D_003660F8[0]; j < 10; other = D_003660F8[++j]) {
+                        for (j = 0, other = hero_pointers[0]; j < 10; other = hero_pointers[++j]) {
                             if (other != 0) {
                                 other->f3BA = 15;
-                                func_L01_005D72F8(other->index, 15);
+                                water_start_ripple_patch(other->index, 15);
                                 other->methods->f3C(other, 0x71, 1, 0, 1);
                                 D_003B6F78[other->index].f04 = 0;
                             }
                         }
                         vars->timer = 0xA5;
                         func_L01_005B6C08(&D_00222DF8, 6, 0, 300, 0, 0);
-                        func_0048A498(&D_00222DF8, D_0021DE04);
-                        func_0048A120(&D_00222DF8, 8, 6, 0, 0);
+                        sound_stream_update_all(&D_00222DF8, D_0021DE04);
+                        voice_stream_play(&D_00222DF8, 8, 6, 0, 0);
                         vars->player = player;
                     }
                 }
@@ -391,7 +395,7 @@ void func_L01_00515F50(Moby *moby) {
     if (func_L01_00516CE8(moby))
         return;
     if (vars->f0B == 0 || is_taken(vars->first) || is_taken(vars->second)) {
-        if (D_0021DDB4 == 2)
+        if (game_state == 2)
             hide(moby);
         else
             show(moby);
@@ -403,57 +407,57 @@ void func_L01_00515F50(Moby *moby) {
     case 2:
         if (state_begins(moby)) {
             if (vars->first == -1) {
-                func_00473A88(moby, 1, -1);
+                moby_set_state(moby, 1, -1);
             } else if (vars->level != D_00269940[0]) {
                 D_001DFC4A[0] = 0;
-                func_00473A88(moby, 1, -1);
+                moby_set_state(moby, 1, -1);
             } else {
                 make_item(moby, vars, vars->first);
             }
         } else {
-            if (D_0021DDB4 == 2) {
+            if (game_state == 2) {
                 D_00222A70[0] = 0;
                 D_00222A70[1] = 0;
                 hide(moby);
             }
             if (vars->f2B == 0)
                 record_place(moby);
-            hook = func_0046D428(0xF6E, 0x14, 8);
+            hook = class_vtable_get(0xF6E, 0x14, 8);
             if (hook != 0 && hook->update != 0 && hook->update(vars->made) == 0)
                 break;
             D_001DFC4A[0] = 0;
-            func_00473A88(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
         }
         break;
     case 3:
         if (state_begins(moby)) {
             if (vars->second == -1) {
-                func_00473A88(moby, 4, -1);
+                moby_set_state(moby, 4, -1);
             } else if (vars->level != D_00269940[0]) {
                 if (vars->f28 != -1) {
                     func_0045CA60(vars->f28, vars->f2A != 0, vars->f29);
                     D_001DFC4A[0] = 1;
                 }
-                func_00473A88(moby, 4, -1);
+                moby_set_state(moby, 4, -1);
             } else {
                 make_item(moby, vars, vars->second);
             }
         } else {
-            if (D_0021DDB4 == 2) {
+            if (game_state == 2) {
                 D_00222A70[0] = 0;
                 D_00222A70[1] = 0;
                 hide(moby);
             }
             if (vars->f2B == 0)
                 record_place(moby);
-            hook = func_0046D428(0xF6E, 0x14, 8);
+            hook = class_vtable_get(0xF6E, 0x14, 8);
             if (hook != 0 && hook->update != 0 && hook->update(vars->made) == 0)
                 break;
             if (vars->f28 != -1) {
                 func_0045CA60(vars->f28, vars->f2A != 0, vars->f29);
                 D_001DFC4A[0] = 1;
             }
-            func_00473A88(moby, 4, -1);
+            moby_set_state(moby, 4, -1);
         }
         break;
     case 4:

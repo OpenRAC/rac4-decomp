@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/levels.h"
 
-void *func_L01_006B4FC0(void *, s32, s32, s32);
+void *moby_guber_event_new(void *, s32, s32, s32);
 
-// Open a stream with func_L01_006B4FC0 (kind 2, 0xFA) and discard it.
+// Open a stream with `moby_guber_event_new` (kind 2, 0xFA) and discard it.
 void func_L41_00413890(void *object) {
-    func_L01_006B4FC0(object, 2, 0, 0xFA);
+    moby_guber_event_new(object, 2, 0, 0xFA);
 }

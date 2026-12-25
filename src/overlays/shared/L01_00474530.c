@@ -13,9 +13,11 @@ typedef struct Outer {
 
 extern void func_L01_00626818(void *a, s32 b);
 
-void func_L01_00474530(Outer *o) {
-    Inner *inner = o->fAC;
-    inner->fE = 0;
-    inner->fF = 0;
-    func_L01_00626818(o, 1);
+/* Clears the two bytes at +0xE and +0xF of the object's pvars, then calls func_L01_00626818 on
+   the object with 1. */
+void func_L01_00474530(Outer *moby) {
+    Inner *vars = moby->fAC;
+    vars->fE = 0;
+    vars->fF = 0;
+    func_L01_00626818(moby, 1);
 }

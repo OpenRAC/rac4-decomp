@@ -1,5 +1,6 @@
 #include "common.h"
 #include "object_record_lookup.h"
+#include "names/game.h"
 
 typedef void (*Handler)(void *, void *);
 
@@ -102,7 +103,7 @@ void func_L01_0049A4A8(u8 *self)
                 }
             }
             if (moby->oclass == 0x205C) {
-                h = func_0046D428(0x2090, 0, 4);
+                h = class_vtable_get(0x2090, 0, 4);
                 if (h != NULL) {
                     (*h)(self, D_003AA270);
                 }

@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
 
 typedef struct Moby Moby;
 
@@ -74,15 +77,15 @@ typedef struct {
     u8 on;
 } Flag;
 
-extern Player *D_003660F8[10];
+extern Player *hero_pointers[10];
 extern u8 D_003ABF40[];
 
-extern s32 func_00453508(s16 *);
-extern f32 func_004539F0(f32, f32);
-extern void func_0046BDD0(Moby *);
-extern Hook *func_0046D428(s32, s32, s32);
-extern void func_00473A88(Moby *, s32, s32);
-extern f32 func_00473FE8(vu0_q, s32, s32, f32, f32);
+extern s32 timer_tick_short(s16 *);
+extern f32 math_atan2(f32, f32);
+extern void moby_delete(Moby *);
+extern Hook *class_vtable_get(s32, s32, s32);
+extern void moby_set_state(Moby *, s32, s32);
+extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
 extern Contact *func_0047BBD8(Moby *);
 extern void func_L01_005004B8(Moby *);
 extern void func_L01_00500548(Moby *);
@@ -97,7 +100,7 @@ extern s32 func_L01_005A0CF8(Moby *, s32, void *);
 extern s32 func_L01_005A2F40(Moby *, Contact *);
 extern void func_L01_005A4648(Moby *);
 extern f32 func_L01_0064EEA8(f32);
-extern vu0_q func_L01_0064F278(Moby *, s32, vu0_q, f32, f32);
+extern vu0_q projectile_lead_target(Moby *, s32, vu0_q, f32, f32);
 
 /* Whether this is the first run in the current mode. */
 static __inline__ s32 enter_mode(Moby *moby) {
@@ -138,7 +141,7 @@ void func_L01_004FFCC8(Moby *moby) {
     }
     vars = moby->vars;
     if (func_L01_00500720(moby)) {
-        Hook *hook = func_0046D428(0x20ED, 0x12, 8);
+        Hook *hook = class_vtable_get(0x20ED, 0x12, 8);
 
         if (hook) {
             hook->f4();
@@ -147,7 +150,7 @@ void func_L01_004FFCC8(Moby *moby) {
             func_L01_005A4648(vars->f1D8);
         }
         vars->f1D8 = 0;
-        func_0046BDD0(moby);
+        moby_delete(moby);
         return;
     }
     contact = func_0047BBD8(vars->f1D8);
@@ -156,7 +159,7 @@ void func_L01_004FFCC8(Moby *moby) {
         break;
     case 2:
         if (func_L01_005A2F40(vars->f1D8, contact)) {
-            func_00473A88(moby, 6, 3);
+            moby_set_state(moby, 6, 3);
         }
         break;
     case 3:
@@ -165,13 +168,13 @@ void func_L01_004FFCC8(Moby *moby) {
             vars->f1E0 = 0;
         }
         if (!func_L01_005A2F40(vars->f1D8, contact)) {
-            func_00473A88(moby, 5, 2);
+            moby_set_state(moby, 5, 2);
         } else {
             func_L01_00500AA8(moby);
             if (vars->f200 == 0 && moby->f20 != 10 && moby->f20 != 6) {
                 if (flat_distance(moby->position, contact->position) < 225.0f) {
                     if (func_L01_00501688(moby)) {
-                        func_00473A88(moby, 6, -1);
+                        moby_set_state(moby, 6, -1);
                     }
                 }
             }
@@ -179,7 +182,7 @@ void func_L01_004FFCC8(Moby *moby) {
         break;
     case 4:
         if (!func_L01_005A0CF8(vars->f1D8, 1, D_003ABF40)) {
-            func_00473A88(moby, 4, 2);
+            moby_set_state(moby, 4, 2);
         }
         break;
     case 1:
@@ -195,7 +198,7 @@ void func_L01_004FFCC8(Moby *moby) {
             func_L01_00500548(moby);
             if (vars->f129 == 0) {
                 vars->f204->stop(vars->f1D8, 1);
-                func_00473A88(moby, 1, 1);
+                moby_set_state(moby, 1, 1);
             } else {
                 func_L01_00500888(moby);
             }
@@ -212,7 +215,7 @@ void func_L01_004FFCC8(Moby *moby) {
         way = vu0_sub_xyz(vars->f180, moby->position);
         way = vu0_set_z(way, vu0_lit_x(0.0f));
         vars->f160 = vu0_resize_xy(&way, 0.4f);
-        vars->f178 = func_004539F0(vec_x(way), vec_y(way));
+        vars->f178 = math_atan2(vec_x(way), vec_y(way));
         vars->f174 = 0;
         done.on = 0;
         sum[0] = vu0_sum_xy(vu0_square(way));
@@ -220,7 +223,7 @@ void func_L01_004FFCC8(Moby *moby) {
             done.on = 1;
         }
         if (done.on) {
-            func_00473A88(moby, 5, -1);
+            moby_set_state(moby, 5, -1);
         }
         break;
     }
@@ -239,11 +242,11 @@ void func_L01_004FFCC8(Moby *moby) {
         if (contact->f10) {
             f32 speed = func_L01_0064EEA8(1.5000001f);
 
-            point = func_L01_0064F278(moby, contact->f10, vu0_pack(vu0_xy_zero(), vu0_zw_const(0)), speed, 0.0f);
+            point = projectile_lead_target(moby, contact->f10, vu0_pack(vu0_xy_zero(), vu0_zw_const(0)), speed, 0.0f);
         }
-        for (i = 0, player = D_003660F8[0]; i < 10; player = D_003660F8[++i]) {
+        for (i = 0, player = hero_pointers[0]; i < 10; player = hero_pointers[++i]) {
             if (player != 0 && player->f2EF0 == contact->f10 && player->f2EF4 == 0) {
-                f32 height = func_00473FE8(point, 0, 0, 0.5f, 32.0f);
+                f32 height = collision_ground_height(point, 0, 0, 0.5f, 32.0f);
 
                 if (0.0f < height) {
                     point = vu0_set_z(point, vu0_float_x(height + 0.1f));
@@ -252,23 +255,23 @@ void func_L01_004FFCC8(Moby *moby) {
             }
         }
         way = vu0_sub_xyz(point, moby->position);
-        vars->f178 = func_004539F0(vec_x(way), vec_y(way));
+        vars->f178 = math_atan2(vec_x(way), vec_y(way));
         {
             vu0_q sum[1];
 
             sum[0] = vu0_sum_xy(vu0_mul(way, way));
-            vars->f174 = -func_004539F0(vu0_stored_x(vu0_root(sum[0])), vec_z(way));
+            vars->f174 = -math_atan2(vu0_stored_x(vu0_root(sum[0])), vec_z(way));
         }
         if (moby->fBE & 4) {
-            func_00473A88(moby, 10, -1);
+            moby_set_state(moby, 10, -1);
         } else {
             ready.on = 0;
-            if ((func_00453508(&vars->f1F4) && flat_distance(moby->position, point) > 225.0f) ||
+            if ((timer_tick_short(&vars->f1F4) && flat_distance(moby->position, point) > 225.0f) ||
                 (vars->f1F0 == 0 && !func_L01_00501688(moby))) {
                 ready.on = 1;
             }
             if (ready.on) {
-                func_00473A88(moby, 7, -1);
+                moby_set_state(moby, 7, -1);
             }
         }
         break;
@@ -277,11 +280,11 @@ void func_L01_004FFCC8(Moby *moby) {
         if (enter_state(moby)) {
             vars->f1F4 = 120;
         }
-        if (func_00453508(&vars->f1F4)) {
+        if (timer_tick_short(&vars->f1F4)) {
             if (vars->f1F0 || func_L01_00501688(moby)) {
-                func_00473A88(moby, 6, -1);
+                moby_set_state(moby, 6, -1);
             } else {
-                func_00473A88(moby, 8, -1);
+                moby_set_state(moby, 8, -1);
             }
         }
         break;
@@ -291,7 +294,7 @@ void func_L01_004FFCC8(Moby *moby) {
         }
         func_L01_00501418(moby);
         if (vars->f204->shots(vars->f1D8) >= vars->f1F2) {
-            func_00473A88(moby, 9, -1);
+            moby_set_state(moby, 9, -1);
         }
         break;
     case 9:
@@ -299,11 +302,11 @@ void func_L01_004FFCC8(Moby *moby) {
             vars->f1F4 = 60;
         }
         func_L01_00501418(moby);
-        if (func_00453508(&vars->f1F4)) {
+        if (timer_tick_short(&vars->f1F4)) {
             if (func_L01_00501688(moby)) {
-                func_00473A88(moby, 6, -1);
+                moby_set_state(moby, 6, -1);
             } else {
-                func_00473A88(moby, 8, -1);
+                moby_set_state(moby, 8, -1);
             }
         }
         break;
@@ -311,11 +314,11 @@ void func_L01_004FFCC8(Moby *moby) {
         if (enter_state(moby)) {
             vars->f1F4 = 120;
         }
-        if (func_00453508(&vars->f1F4)) {
+        if (timer_tick_short(&vars->f1F4)) {
             if (vars->f1F0 || func_L01_00501688(moby)) {
-                func_00473A88(moby, 6, -1);
+                moby_set_state(moby, 6, -1);
             } else {
-                func_00473A88(moby, 8, -1);
+                moby_set_state(moby, 8, -1);
             }
         }
         break;

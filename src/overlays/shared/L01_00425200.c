@@ -1,6 +1,9 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/resident_data.h"
 
 typedef struct Moby Moby;
 
@@ -56,12 +59,12 @@ typedef struct {
     u8 pad04[0x29C];
 } Stats;
 
-extern Moby *D_00223814;
-extern Stats D_0020B480[];
-extern s32 *D_0021DDA4;
-extern s32 D_0021DDB8;
+extern Moby *main_heal_unit;
+extern Stats hero_stats[];
+extern s32 *hero_count_ptr;
+extern s32 game_frame_count;
 extern s32 D_0021E824[1];
-s32 D_00221190[1] = {0};
+s32 pending_heal_total[1] = {0};
 
 extern void func_L01_00425988(Moby *);
 extern void func_L01_00426100(Moby *);
@@ -72,15 +75,15 @@ extern s32 func_L01_00426610(Moby *);
 extern void func_L01_00426658(Moby *);
 extern s32 func_L01_00598418(vu0_q);
 extern void func_L00_006093E8(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
-extern s32 func_00453508(s16 *);
-extern f32 func_004725D8(f32, f32);
-extern void func_00473A88(Moby *, s32, s32);
-extern f32 func_004757A0(f32 *, f32, f32);
-extern void func_00476F88(Moby *, s32, s32, s32 *);
+extern s32 timer_tick_short(s16 *);
+extern f32 rand_range(f32, f32);
+extern void moby_set_state(Moby *, s32, s32);
+extern f32 math_approach(f32 *, f32, f32);
+extern void moby_set_tint(Moby *, s32, s32, s32 *);
 extern vu0_q func_0047ADF0(vu0_q, vu0_q, f32);
-extern s32 func_0047D850(Moby *, vu0_q *, s32, s32);
-extern s32 func_004E2038(s32, s32, Moby *, s32);
-extern Player *func_00510BE8(s32);
+extern s32 moby_get_random_volume_points(Moby *, vu0_q *, s32, s32);
+extern s32 sound_play_class_on_moby(s32, s32, Moby *, s32);
+extern Player *local_hero_get(s32);
 
 /* The square of the distance between two points. */
 static __inline__ f32 distance2(vu0_q a, vu0_q b) {
@@ -131,7 +134,7 @@ static __inline__ void approach(Moby *moby, Vars *vars, vu0_q target) {
     vu0_q way = vu0_sub_xyz(target, vars->place);
     f32 far = length_of(way);
 
-    func_004757A0(&vars->speed, 0.5f, 1.0f / 180.0f);
+    math_approach(&vars->speed, 0.5f, 1.0f / 180.0f);
     vars->speed = clamp(vars->speed, 0.0f, far);
     way = vu0_scale_xyz(way, vu0_float_x(vars->speed / far));
     moby->position = vu0_add_xyz(moby->position, way);
@@ -150,7 +153,7 @@ static __inline__ void put_w(vu0_q *v, f32 w) {
 
 /* Takes what has been given off the sum that all units have promised. */
 static __inline__ void settle(Vars *vars) {
-    D_00221190[0] = at_least_0(D_00221190[0] - vars->amount);
+    pending_heal_total[0] = at_least_0(pending_heal_total[0] - vars->amount);
     vars->amount = 0;
 }
 
@@ -168,10 +171,10 @@ void func_L01_00425200(Moby *moby) {
     Vars *vars = moby->vars;
     Vars *main_vars = NULL;
 
-    if (D_00223814 != NULL && D_00223814->state != 0xFE && D_00223814->state != 0xFD && D_00223814->class_id == 0x189A) {
-        main_vars = D_00223814->vars;
+    if (main_heal_unit != NULL && main_heal_unit->state != 0xFE && main_heal_unit->state != 0xFD && main_heal_unit->class_id == 0x189A) {
+        main_vars = main_heal_unit->vars;
     } else {
-        D_00223814 = NULL;
+        main_heal_unit = NULL;
     }
     if (moby->state == 0) {
         func_L01_00425988(moby);
@@ -179,7 +182,7 @@ void func_L01_00425200(Moby *moby) {
         func_L01_00426100(moby);
         return;
     }
-    if (D_00223814 == moby) {
+    if (main_heal_unit == moby) {
         func_L01_00426450(moby);
     }
     switch (moby->state) {
@@ -190,15 +193,15 @@ void func_L01_00425200(Moby *moby) {
             if (moby->state == 1 && main_vars != NULL
                 && (vars->particles[0] != 0 || vars->particles[1] != 0 || vars->particles[2] != 0 || vars->particles[3] != 0
                     || vars->particles[4] != 0 || vars->particles[5] != 0 || vars->particles[6] != 0 || vars->particles[7] != 0)
-                && (D_0021E824[0] != 1 || moby->timer >= 8) && (D_0021DDB8 & 15) == turn_of(moby)) {
+                && (D_0021E824[0] != 1 || moby->timer >= 8) && (game_frame_count & 15) == turn_of(moby)) {
                 f32 best = 101.0f;
                 s32 i;
 
-                for (i = 0; i < D_0021DDA4[0]; i++) {
-                    Player *p = func_00510BE8(i);
+                for (i = 0; i < hero_count_ptr[0]; i++) {
+                    Player *p = local_hero_get(i);
                     f32 d = distance2(moby->position, p->position);
 
-                    if (p != NULL && p->health > 0.0f && p->health + D_00221190[0] < p->max_health && d <= best
+                    if (p != NULL && p->health > 0.0f && p->health + pending_heal_total[0] < p->max_health && d <= best
                         && func_L01_004265B0(moby, p)) {
                         best = d;
                         player = i;
@@ -208,11 +211,11 @@ void func_L01_00425200(Moby *moby) {
             if (player >= 0) {
                 vars->player = player;
                 vars->amount = func_L01_00426610(moby);
-                D_00221190[0] += vars->amount;
-                func_00473A88(moby, 2, -1);
+                pending_heal_total[0] += vars->amount;
+                moby_set_state(moby, 2, -1);
             }
             func_L01_00426658(moby);
-            if (func_00453508(&vars->timer)) {
+            if (timer_tick_short(&vars->timer)) {
                 func_L01_00426100(moby);
                 return;
             }
@@ -225,7 +228,7 @@ void func_L01_00425200(Moby *moby) {
                 vars->speed = 0.0f;
             }
             func_L01_00426658(moby);
-            player = func_00510BE8(vars->player);
+            player = local_hero_get(vars->player);
             if (player == NULL) {
                 break;
             }
@@ -238,17 +241,17 @@ void func_L01_00425200(Moby *moby) {
 
                     for (n = 31; n != -1; n--) {
                     }
-                    if (func_0047D850(player->moby, points, 32, -1)) {
+                    if (moby_get_random_volume_points(player->moby, points, 32, -1)) {
                         s32 k;
 
                         for (k = 0; k < 32; k++) {
                             vu0_q way = vu0_sub_xyz(*(points + k), player->middle);
-                            f32 speed = func_004725D8(1.0f, 3.0f) * (1.0f / 60.0f);
+                            f32 speed = rand_range(1.0f, 3.0f) * (1.0f / 60.0f);
 
                             from = vu0_resize_at(&way, speed);
                             to = quarter_of(from);
                             to = vu0_add_z(to, vu0_lit_x(-0.06666667f));
-                            put_w(&from, func_004725D8(0.1f, 0.2f));
+                            put_w(&from, rand_range(0.1f, 0.2f));
                             put_w(&to, vec_w(from) * 2.0f);
                             func_L00_006093E8(&points[k], &from, &to, 0xF0707080, 0x707080, 10, 20, 20, 0x10019);
                         }
@@ -262,14 +265,14 @@ void func_L01_00425200(Moby *moby) {
                         s32 gained = player->health - old;
 
                         if (player->index < 2) {
-                            D_0020B480[player->index].healed += gained;
+                            hero_stats[player->index].healed += gained;
                         }
                     }
-                    func_00476F88(player->moby, 1, 0xF0707080, player->tint);
+                    moby_set_tint(player->moby, 1, 0xF0707080, player->tint);
                     if (vars->f1D) {
-                        func_004E2038(1, 0x20, moby, 0x200);
+                        sound_play_class_on_moby(1, 0x20, moby, 0x200);
                     } else {
-                        func_004E2038(1, 0x20, moby, 0x1F5);
+                        sound_play_class_on_moby(1, 0x20, moby, 0x1F5);
                     }
                 }
                 func_L01_00426100(moby);
@@ -280,8 +283,8 @@ void func_L01_00425200(Moby *moby) {
         case 3:
             break;
         case 4:
-            if ((D_0021DDB8 & 15) == turn_of(moby) && func_L01_00598418(moby->position)) {
-                func_00473A88(moby, 1, -1);
+            if ((game_frame_count & 15) == turn_of(moby) && func_L01_00598418(moby->position)) {
+                moby_set_state(moby, 1, -1);
             }
             break;
     }

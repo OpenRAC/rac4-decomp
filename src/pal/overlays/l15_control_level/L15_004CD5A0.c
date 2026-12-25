@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/levels.h"
 
 typedef union Vec {
     vu0_q q;
@@ -83,10 +84,10 @@ extern void func_00474368(Moby *, s32, s32);
 extern f32 func_00476080(f32 *, f32, f32);
 extern s32 func_004E2EF0(s32, s32, Moby *);
 extern Moby *func_L00_005DE130(void);
-extern void func_L01_0059B2A0(Moby *, vu0_q, vu0_q *, s32, s32, s32, s32, s32, s32, s32, u8, s32, f32, f32, f32, f32, f32, f32, f32);
-extern void func_L15_004CE040(Moby *);
+extern void explosion_spawn_full(Moby *, vu0_q, vu0_q *, s32, s32, s32, s32, s32, s32, s32, u8, s32, f32, f32, f32, f32, f32, f32, f32);
+extern void ring_ribbon_draw(Moby *);
 extern void func_L15_004CE410(Moby *);
-extern void func_L15_004CE648(Moby *);
+extern void spinning_glow_draw(Moby *);
 
 /* The length of a vector on the ground. */
 static __inline__ f32 ground_length(vu0_q v) {
@@ -191,9 +192,9 @@ void func_L15_004CD5A0(Moby *moby) {
         moby->rot[0] = func_00454328(moby->rot[0], vu0_load_f(&vars->turn.f[0]));
         moby->rot[1] = func_00454328(moby->rot[1], vu0_load_f(&vars->turn.f[1]));
         moby->rot[2] = func_00454328(moby->rot[2], vu0_load_f(&vars->turn.f[2]));
-        func_00449A28(&D_00222518, func_L15_004CE648, moby);
+        func_00449A28(&D_00222518, spinning_glow_draw, moby);
         if (moby->time >= 13 && func_004426C8(&moby->pos.q, 0.666f, 0, vars->f54)) {
-            func_L01_0059B2A0(moby, vars->speed, NULL, 10, 3, 16, -1, 1, 1, -1, 0, 0x80801, 1.5f, 4.0f, 4.0f, 2.0f, 9.0f, 1.0f, 15.0f);
+            explosion_spawn_full(moby, vars->speed, NULL, 10, 3, 16, -1, 1, 1, -1, 0, 0x80801, 1.5f, 4.0f, 4.0f, 2.0f, 9.0f, 1.0f, 15.0f);
             func_004E2EF0(0, 0, moby);
             D_0022CE80[0].f20 = 0.4f;
             D_0022CE80[0].f28 = 21;
@@ -220,7 +221,7 @@ void func_L15_004CD5A0(Moby *moby) {
             func_00474368(moby, 5, -1);
         } else {
             func_L15_004CE410(moby);
-            func_00449A28(&D_00222518, func_L15_004CE040, moby);
+            func_00449A28(&D_00222518, ring_ribbon_draw, moby);
         }
         break;
     case 5:

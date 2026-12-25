@@ -1,6 +1,10 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf9 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_00.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 /* A matrix. */
 typedef struct {
@@ -132,13 +136,13 @@ vu0_q *D_00220520 = D_00220510;
 f32 D_00220534[1] = {13.0f};
 
 /* The player, the time in frames, the game mode and its flags. */
-extern s32 D_0021DD9C;
-extern s32 D_0021DDB8;
-extern Mode *D_0021DFF0;
-extern s32 D_0021E6B4;
+extern s32 current_view;
+extern s32 game_frame_count;
+extern Mode *match_rules;
+extern s32 is_multiplayer;
 extern s32 D_0021E6B8;
 extern Options D_00171D38;
-extern s32 D_001D3F40[];
+extern s32 screen_info[];
 extern s32 D_00222250;
 extern struct {
     s32 *colors;
@@ -146,7 +150,7 @@ extern struct {
 } D_00222254;
 extern s32 D_00222260;
 extern s32 D_00222268;
-extern vu0_q D_0022C9C0[];
+extern vu0_q camera_position[];
 extern Textures D_00276718;
 extern vu0_q D_004B11D0[];
 extern u8 D_004B1210[];
@@ -155,32 +159,32 @@ extern Shell D_004CEC40;
 extern Hero *func_005112C8(Obj *);
 extern s32 func_00525190(Hero *);
 extern void func_L00_005F1778(Obj *, vu0_q *, s32);
-extern vu0_q func_004756E0(vu0_q, vu0_q, f32);
-extern f32 func_004756D0(f32, f32, f32);
-extern s32 func_00453C68(s32, s32, f32);
-extern s32 func_004756A8(s32, s32, f32);
+extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
+extern f32 lerp_float(f32, f32, f32);
+extern s32 color_mix(s32, s32, f32);
+extern s32 lerp_int(s32, s32, f32);
 extern void func_L00_005B7820(void *, void *, s32, s32, s32, s32, f32);
 extern void func_0044E7C8(void *, Obj *, vu0_q, s32, s32, s32, s32, f32);
 extern void func_0044EC80(void *, Obj *, vu0_q, s32, f32, s32, s32);
-extern void func_0044DE80(void *, s32, s64, s32);
+extern void gs_set_register_cached(void *, s32, s64, s32);
 extern u64 func_00448F98(s32, s32);
-extern void func_0044A080(s32, s32, s32, s32, s32, s32, s32, s32, u64, u64);
-extern void func_L00_005B8420(void *, void *, void *, s32, f32);
+extern void gfx_draw_sprite(s32, s32, s32, s32, s32, s32, s32, s32, u64, u64);
+extern void round_shell_draw(void *, void *, void *, s32, f32);
 extern s32 func_0046C590(Obj *, void *);
 extern void func_00472798(vu0_q *, f32, f32);
-extern f32 func_00472630(f32, f32);
-extern f32 func_004725D8(f32, f32);
-extern s32 func_00472590(s32, s32);
-extern u8 *func_L00_00617B48(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern f32 rand_range_signed(f32, f32);
+extern f32 rand_range(f32, f32);
+extern s32 rand_int(s32, s32);
+extern u8 *particle_type_61_spawn(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern vu0_q func_00477B90(f32);
-extern void func_0044D538(void *, s32);
-extern void func_0044D2B8(void *, s32, s32, s32);
-extern void func_00453718(void *, const void *, u32);
-extern void func_0044DAB0(void *, s32);
+extern void gs_set_texture(void *, s32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void copy_aligned(void *, const void *, u32);
+extern void draw_buffers_submit_quad(void *, s32);
 extern s32 func_00452D98(void *, vu0_q *, f32, f32);
-extern void func_0046C978(Obj *, s32, vu0_q *);
-extern void func_L00_005F0630(s32, void *, void *, void *, void *);
-extern f32 func_00453940(f32);
+extern void moby_joint_world_position(Obj *, s32, vu0_q *);
+extern void draw_camera_facing_squares(s32, void *, void *, void *, void *);
+extern f32 math_sin(f32);
 extern void func_00449BF8(s32, s32, s32, s32);
 
 /* A point between two others. */
@@ -313,7 +317,7 @@ static __inline__ void draw_quad(const vu0_q *place, const vu0_q *normal, const 
     for (i = 0; i < 4; i++) {
         put_corner((vu0_q *)D_00222250, i, up, matrix);
     }
-    func_0044DAB0(&D_00222250, 1);
+    draw_buffers_submit_quad(&D_00222250, 1);
 }
 
 /* The same square, turned about the direction. */
@@ -346,7 +350,7 @@ static __inline__ void draw_quad_turned(const vu0_q *place, const vu0_q *normal,
     for (i = 0; i < 4; i++) {
         put_corner((vu0_q *)D_00222250, i, up, matrix);
     }
-    func_0044DAB0(&D_00222250, 1);
+    draw_buffers_submit_quad(&D_00222250, 1);
 }
 
 /* Draws a square of a size around a place, facing along a direction. */
@@ -370,7 +374,7 @@ static __inline__ void draw_quad_kept(const vu0_q *place, const vu0_q *normal, c
     for (i = 0; i < 4; i++) {
         put_corner((vu0_q *)D_00222250, i, up, matrix);
     }
-    func_0044DAB0(&D_00222250, 1);
+    draw_buffers_submit_quad(&D_00222250, 1);
 }
 
 /* The same square, turned about the direction. */
@@ -403,7 +407,7 @@ static __inline__ void draw_quad_kept_turned(const vu0_q *place, const vu0_q *no
     for (i = 0; i < 4; i++) {
         put_corner((vu0_q *)D_00222250, i, up, matrix);
     }
-    func_0044DAB0(&D_00222250, 1);
+    draw_buffers_submit_quad(&D_00222250, 1);
 }
 
 /* The part that a value is of another. */
@@ -413,17 +417,17 @@ static __inline__ f32 ratio(f32 value, f32 full) {
 
 /* A wave from range down to -range over a period. */
 static __inline__ f32 wave(s32 period, f32 half, f32 range) {
-    return (half - (f32)(D_0021DDB8 % period)) / half * range;
+    return (half - (f32)(game_frame_count % period)) / half * range;
 }
 
 /* The same wave, multiplied before the division. */
 static __inline__ f32 wave_scaled(s32 period, f32 half, f32 range) {
-    return (half - (f32)(D_0021DDB8 % period)) * range / half;
+    return (half - (f32)(game_frame_count % period)) * range / half;
 }
 
 /* A turn between -pi and pi over a period. */
 static __inline__ f32 spin_angle(s32 period, f32 half) {
-    return (f32)(D_0021DDB8 % period) / half * 3.1415927f - 3.1415927f;
+    return (f32)(game_frame_count % period) / half * 3.1415927f - 3.1415927f;
 }
 
 /* The four quarters of the screen frame, mirrored. */
@@ -431,19 +435,19 @@ static __inline__ void draw_frame(s32 width, s32 height, u64 texture) {
     s32 x = (s32)(width * 0.5f);
     s32 y = (s32)(height * 0.5f);
 
-    func_0044A080(0, 0, x, y, 0, 0, 0xFF, 0xFF,
+    gfx_draw_sprite(0, 0, x, y, 0, 0, 0xFF, 0xFF,
                   ((s32)(fabs_asm(wave(120, 60.0f, 0.4f)) * 64.0f) << 24) | 0xFFFFFF, texture);
-    func_0044A080(width, 0, -x, y, 0, 0, 0xFF, 0xFF,
+    gfx_draw_sprite(width, 0, -x, y, 0, 0, 0xFF, 0xFF,
                   ((s32)(fabs_asm(wave(120, 60.0f, 0.4f)) * 64.0f) << 24) | 0xFFFFFF, texture);
-    func_0044A080(0, height, x, -y, 0, 0, 0xFF, 0xFF,
+    gfx_draw_sprite(0, height, x, -y, 0, 0, 0xFF, 0xFF,
                   ((s32)(fabs_asm(wave(120, 60.0f, 0.4f)) * 64.0f) << 24) | 0xFFFFFF, texture);
-    func_0044A080(width, height, -x, -y, 0, 0, 0xFF, 0xFF,
+    gfx_draw_sprite(width, height, -x, -y, 0, 0, 0xFF, 0xFF,
                   ((s32)(fabs_asm(wave(120, 60.0f, 0.4f)) * 64.0f) << 24) | 0xFFFFFF, texture);
 }
 
 /* Starts one spark at a point. */
 static __inline__ u8 *spark(vu0_q *point, vu0_q *speed, s32 life, f32 size, s32 spin, s32 alpha, f32 reach, s32 glow) {
-    return func_L00_00617B48(point, speed, life, 0x204080, spin, alpha, alpha, size * 210000.0f, reach,
+    return particle_type_61_spawn(point, speed, life, 0x204080, spin, alpha, alpha, size * 210000.0f, reach,
                              -0.00083333335f, glow);
 }
 
@@ -467,12 +471,12 @@ static __inline__ s32 owned(const Hero *hero) {
 
 /* FAKEMATCH: the disc saves $s7, which holds the word of the root of 2, with sq. The word is a 32-bit variable, and GCC
  * saves with sq only a register that an insn sets in a 128-bit mode: no C form gives both. */
-void func_L00_006AE1E0(Obj *p) __attribute__((register_precision(s7, 128)));
+void hero_draw_effects(Obj *p) __attribute__((register_precision(s7, 128)));
 
 /* Draws what surrounds a player's hero: the aiming cone, the screen frame, the scan shell, the two teleport rings with
  * their sparks and the engine flames. */
-void func_L00_006AE1E0(Obj *p) {
-    Hero *hero = func_005112C8(p);
+void hero_draw_effects(Obj *moby) {
+    Hero *hero = func_005112C8(moby);
     vu0_q up;
     vu0_q *lanes, *row;
 
@@ -480,8 +484,8 @@ void func_L00_006AE1E0(Obj *p) {
         return;
     }
     /* The aiming cone, or the frame around the screen. */
-    if (D_0021E6B4 == 1 && D_0021DFF0->f32_ != 0 && hero->f2F14 == 1 && hero->f2ED6 == 0) {
-        if ((hero->f266D != 0 && (D_0021DD9C != hero->f14->f4C(hero) || func_00525190(hero) != 2)) || owned(hero) == 0) {
+    if (is_multiplayer == 1 && match_rules->f32_ != 0 && hero->f2F14 == 1 && hero->f2ED6 == 0) {
+        if ((hero->f266D != 0 && (current_view != hero->f14->f4C(hero) || func_00525190(hero) != 2)) || owned(hero) == 0) {
             vu0_q m[4];
             vu0_q pos;
             vu0_q *view;
@@ -495,95 +499,95 @@ void func_L00_006AE1E0(Obj *p) {
             charge = hero->f2E20 / hero->f2F24;
             charge = charge < 1.0f ? charge : 1.0f;
             charge = charge > 0.0f ? charge : 0.0f;
-            view = &D_0022C9C0[2];
-            lanes = p->fC0.r;
+            view = &camera_position[2];
+            lanes = moby->fC0.r;
             f = fabs_asm(dot_xyz(view[0], lanes[2]));
-            func_L00_005F1778(p, &pos, 0);
+            func_L00_005F1778(moby, &pos, 0);
             out = &m[2];
             *out = vu0_sub_xyz(pos, view[-2]);
-            m[0] = func_004756E0(lanes[2], view[2], f);
+            m[0] = vector_lerp(lanes[2], view[2], f);
             m[1] = vu0_cross_xyz(r[2], m[0], r[2]);
             *out = vu0_resize_copy(r[2], 0.3f);
-            if (hero->f266D != 0 && D_0021DD9C == hero->f14->f4C(hero)) {
+            if (hero->f266D != 0 && current_view == hero->f14->f4C(hero)) {
                 vu0_q *k = m;
 
                 row = &m[1];
                 *row = vu0_resize_copy(k[1], 0.9f);
-                *k = vu0_resize_copy(m[0], func_004756D0(1.0f, 0.9f, f));
-                color = func_00453C68(0x404070C0, 0x404040FF, charge);
+                *k = vu0_resize_copy(m[0], lerp_float(1.0f, 0.9f, f));
+                color = color_mix(0x404070C0, 0x404040FF, charge);
             } else {
                 vu0_q *k = m;
 
                 row = &m[1];
                 *row = vu0_resize_copy(k[1], 1.25f);
-                *k = vu0_resize_copy(m[0], func_004756D0(1.5f, 1.25f, f));
-                color = func_00453C68(0x804070C0, 0xFF4040FF, charge);
+                *k = vu0_resize_copy(m[0], lerp_float(1.5f, 1.25f, f));
+                color = color_mix(0x804070C0, 0xFF4040FF, charge);
             }
             k = m;
             m[3] = vu0_add_xyz(pos, k[2]);
-            if (D_0021DFF0->f34 != 0) {
-                f = ratio(p->f23, 102.4f);
+            if (match_rules->f34 != 0) {
+                f = ratio(moby->f23, 102.4f);
                 f = f < 1.0f ? f : 1.0f;
                 f = f > 0.05f ? f : 0.05f;
-                color = func_00453C68(color & 0xFFFFFF, color, f);
+                color = color_mix(color & 0xFFFFFF, color, f);
             }
-            n = func_004756A8(60, 15, charge);
+            n = lerp_int(60, 15, charge);
             scale = vu0_const_x(0x3FC00000);
             m[0] = vu0_scale_xyz(m[0], scale);
             m[1] = vu0_scale_xyz(m[1], scale);
             m[2] = vu0_scale_xyz(m[2], scale);
-            phase = (f32)(D_0021DDB8 % n) / (f32)n;
+            phase = (f32)(game_frame_count % n) / (f32)n;
             func_L00_005B7820(&D_00222268, k, 0x53, color, 4, 0, phase);
-            if (hero->f40C != D_0021DDB8) {
-                hero->f40C = D_0021DDB8;
-                color = func_00453C68(0xFF608080, 0xFF608080, charge);
-                if (D_0021DFF0->f34 != 0) {
-                    f = ratio(p->f23, 96.0f);
+            if (hero->f40C != game_frame_count) {
+                hero->f40C = game_frame_count;
+                color = color_mix(0xFF608080, 0xFF608080, charge);
+                if (match_rules->f34 != 0) {
+                    f = ratio(moby->f23, 96.0f);
                     f = f < 1.0f ? f : 1.0f;
                     f = f > 0.05f ? f : 0.05f;
-                    color = func_00453C68(0, color, f);
+                    color = color_mix(0, color, f);
                 }
-                size = func_004756D0(0.1f, 0.7f, charge);
-                func_0044E7C8(&D_00222260, p, hero->f150, 0xFFFF, color, 2, 3, size);
+                size = lerp_float(0.1f, 0.7f, charge);
+                func_0044E7C8(&D_00222260, moby, hero->f150, 0xFFFF, color, 2, 3, size);
             }
         }
     } else if (hero->f40A != 0 && 1.0f < hero->f2FB0 && hero->f2EF4 == 0) {
-        hero->f40C = D_0021DDB8;
-        if (D_00171D38.fA8[hero->f2F10] != 2 || hero->f266D == 0 || (D_0021E6B4 == 0 && D_0021E6B8 == 1)) {
-            func_0044EC80(&D_00222260, p, vu0_scale_xyz(hero->f150, vu0_const_x(0x3F000000)), 0xFFFF, 0.9f, p->f60, 0);
-        } else if (hero->f3DA == 0 && hero->f266D != 0 && D_0021DD9C == hero->f14->f4C(hero)) {
-            s32 width = D_001D3F40[0];
-            s32 height = D_001D3F40[1];
+        hero->f40C = game_frame_count;
+        if (D_00171D38.fA8[hero->f2F10] != 2 || hero->f266D == 0 || (is_multiplayer == 0 && D_0021E6B8 == 1)) {
+            func_0044EC80(&D_00222260, moby, vu0_scale_xyz(hero->f150, vu0_const_x(0x3F000000)), 0xFFFF, 0.9f, moby->f60, 0);
+        } else if (hero->f3DA == 0 && hero->f266D != 0 && current_view == hero->f14->f4C(hero)) {
+            s32 width = screen_info[0];
+            s32 height = screen_info[1];
 
-            func_0044DE80(&D_00222250, 0x47, 0x513F1, 0);
-            func_0044DE80(&D_00222250, 0x42, 0x800000006ALL, 0);
+            gs_set_register_cached(&D_00222250, 0x47, 0x513F1, 0);
+            gs_set_register_cached(&D_00222250, 0x42, 0x800000006ALL, 0);
             draw_frame(width, height, func_00448F98(0x42, 1));
-            func_0044DE80(&D_00222250, 0x42, 0x8000000054LL, 0);
-            func_0044A080(0, 0, width, height, 10, 8, 0x1EC, 0x1B0,
+            gs_set_register_cached(&D_00222250, 0x42, 0x8000000054LL, 0);
+            gfx_draw_sprite(0, 0, width, height, 10, 8, 0x1EC, 0x1B0,
                           ((s32)(fabs_asm(wave_scaled(120, 60.0f, 0.5f)) * 1794.0f) << 24) | 0x44080,
                           func_00448F98(0x10, 1));
         }
     }
     /* The scan shell. */
     if (hero->f408.frames != 0 && hero->f2FB4 == 3 && hero->f2EF4 == 0) {
-        if (D_00171D38.fA8[hero->f2F10] != 2 || hero->f266D == 0 || hero->f14->f4C(hero) != D_0021DD9C ||
-            (D_0021E6B4 == 0 && D_0021E6B8 == 1)) {
+        if (D_00171D38.fA8[hero->f2F10] != 2 || hero->f266D == 0 || hero->f14->f4C(hero) != current_view ||
+            (is_multiplayer == 0 && D_0021E6B8 == 1)) {
             vu0_q m[4];
             vu0_q pos;
             vu0_q one;
             f32 f;
             Clock time;
 
-            func_L00_005F1778(p, &pos, 0);
+            func_L00_005F1778(moby, &pos, 0);
             one = vu0_const_x(0x3F800000);
-            row = p->fC0.r;
+            row = moby->fC0.r;
             m[2] = vu0_scale_xyz(row[2], one);
             m[0] = vu0_scale_xyz(row[0], one);
             m[1] = vu0_scale_xyz(row[1], one);
             m[3] = pos;
             time = hero->f408;
             if (time.frames < 30.0f) {
-                D_004CEC40.f8 = (D_004CEC40.f8 & 0xFFFFFF) + (func_004756A8(0, 0xFF, ratio(time.frames, 30.0f)) << 24);
+                D_004CEC40.f8 = (D_004CEC40.f8 & 0xFFFFFF) + (lerp_int(0, 0xFF, ratio(time.frames, 30.0f)) << 24);
             } else if (time.frames < 255.0f) {
                 s32 i = 4;
 
@@ -603,25 +607,25 @@ void func_L00_006AE1E0(Obj *p) {
                         break;
                     }
                 } while (--i > 0);
-                D_004CEC40.f8 = (D_004CEC40.f8 & 0xFFFFFF) + (func_004756A8(0x40, 0xFF, f) << 24);
+                D_004CEC40.f8 = (D_004CEC40.f8 & 0xFFFFFF) + (lerp_int(0x40, 0xFF, f) << 24);
             } else {
                 D_004CEC40.f8 = (D_004CEC40.f8 & 0xFFFFFF) + 0xFF000000;
             }
-            { f32 frames = 30000.0f; f = (f32)(D_0021DDB8 % 30000) / frames; }
-            if (D_0021E6B4 != 1 || hero->f1C34 == 0) {
-                func_L00_005B8420(&D_00222268, m, &D_004CEC40, 0xB, f);
+            { f32 frames = 30000.0f; f = (f32)(game_frame_count % 30000) / frames; }
+            if (is_multiplayer != 1 || hero->f1C34 == 0) {
+                round_shell_draw(&D_00222268, m, &D_004CEC40, 0xB, f);
             }
-        } else if (hero->f3DA == 0 && hero->f266D != 0 && D_0021DD9C == hero->f14->f4C(hero)) {
-            s32 width = D_001D3F40[0];
-            s32 height = D_001D3F40[1];
+        } else if (hero->f3DA == 0 && hero->f266D != 0 && current_view == hero->f14->f4C(hero)) {
+            s32 width = screen_info[0];
+            s32 height = screen_info[1];
             u64 texture;
 
-            func_0044DE80(&D_00222250, 0x47, 0x513F1, 0);
-            func_0044DE80(&D_00222250, 0x42, 0x800000006ALL, 0);
+            gs_set_register_cached(&D_00222250, 0x47, 0x513F1, 0);
+            gs_set_register_cached(&D_00222250, 0x42, 0x800000006ALL, 0);
             draw_frame(width, height, func_00448F98(0x42, 1));
-            func_0044DE80(&D_00222250, 0x42, 0x8000000054LL, 0);
+            gs_set_register_cached(&D_00222250, 0x42, 0x8000000054LL, 0);
             texture = func_00448F98(0x10, 1);
-            func_0044A080(0, 0, width, height, 10, 8, 0x1EC, 0x1B0,
+            gfx_draw_sprite(0, 0, width, height, 10, 8, 0x1EC, 0x1B0,
                           ((s32)((wave_scaled(120, 60.0f, 0.5f) + 0.5f) * 112.0f) << 24) | 0x804020,
                           texture);
         }
@@ -651,13 +655,13 @@ void func_L00_006AE1E0(Obj *p) {
                     set_point(&point, a);
                     func_00472798(&speed, 0.0f, radius);
                     point = vu0_add_xyz(point, speed);
-                    spin = func_00472630(2.0f, 5.0f);
-                    size = func_004725D8(0.8f, 1.3f) * radius;
+                    spin = rand_range_signed(2.0f, 5.0f);
+                    size = rand_range(0.8f, 1.3f) * radius;
                     func_00472798(&speed, 0.0f, radius * 0.4f);
-                    func_L00_00617B48(&point, &speed, func_00472590(10, 15), 0x204080, spin, 0x7F, 0x7F, size * 210000.0f, 2100.0f,
+                    particle_type_61_spawn(&point, &speed, rand_int(10, 15), 0x204080, spin, 0x7F, 0x7F, size * 210000.0f, 2100.0f,
                                       -0.00083333335f, 1);
                     spin = -(spin * 2);
-                    particle = spark(&point, &speed, func_00472590(10, 15), size * 6.0f, spin, 0x30, 4200.0f, 0);
+                    particle = spark(&point, &speed, rand_int(10, 15), size * 6.0f, spin, 0x30, 4200.0f, 0);
                 } else {
                     vu0_q point;
                     vu0_q speed;
@@ -665,20 +669,20 @@ void func_L00_006AE1E0(Obj *p) {
                     f32 size;
                     f32 reach;
 
-                    vec_lerp(&point, vu0_set_w_one(a), vu0_set_w_one(b), func_004725D8(0.0f, 1.0f));
+                    vec_lerp(&point, vu0_set_w_one(a), vu0_set_w_one(b), rand_range(0.0f, 1.0f));
                     reach = radius * 0.4f;
                     {
                         vu0_q step = func_00477B90(reach);
 
                         point = vu0_add_xyz(point, step);
                     }
-                    spin = func_00472630(2.0f, 5.0f);
-                    size = func_004725D8(0.8f, 1.3f) * radius;
+                    spin = rand_range_signed(2.0f, 5.0f);
+                    size = rand_range(0.8f, 1.3f) * radius;
                     func_00472798(&speed, 0.0f, reach);
-                    func_L00_00617B48(&point, &speed, func_00472590(10, 15), 0x204080, spin, 0x7F, 0x7F, size * 210000.0f, 2100.0f,
+                    particle_type_61_spawn(&point, &speed, rand_int(10, 15), 0x204080, spin, 0x7F, 0x7F, size * 210000.0f, 2100.0f,
                                       -0.00083333335f, 1);
                     spin = -(spin * 2);
-                    particle = spark(&point, &speed, func_00472590(10, 15), size * 6.0f, spin, 0x30, 4200.0f, 0);
+                    particle = spark(&point, &speed, rand_int(10, 15), size * 6.0f, spin, 0x30, 4200.0f, 0);
                 }
                 if (particle != 0) {
                     particle[2] = D_00276718.fD4[0];
@@ -704,11 +708,11 @@ void func_L00_006AE1E0(Obj *p) {
          * stay within lines 704 to 825 of the file. */
         set_height(&up, vu0_const_x(0x3DCCCCCD));
         pos = vu0_add_xyz(hero->fF0, up);
-        func_0044D538(&D_00222250, 0x55);
-        func_0044D2B8(&D_00222250, 0, 4, 1);
+        gs_set_texture(&D_00222250, 0x55);
+        gs_set_blend_mode(&D_00222250, 0, 4, 1);
         color = ((hero->f3B2 * 3) << 24) | 0x1040FF;
         set_colors(color);
-        func_00453718(D_00222254.texcoords, entry(D_004B1210, 3), 0x20);
+        copy_aligned(D_00222254.texcoords, entry(D_004B1210, 3), 0x20);
         draw_quad(&pos, &axis, &facing, D_00220534[0]);
         turned = spin_angle(240, 120.0f) * 0.5f;
         draw_quad_turned(&pos, &axis, &facing, D_00220534[0], turned);
@@ -748,11 +752,11 @@ void func_L00_006AE1E0(Obj *p) {
         }
         set_height(&up, vu0_const_x(0x3F000000));
         pos = vu0_add_xyz(hero->fA0, up);
-        func_0044D538(&D_00222250, 0x55);
-        func_0044D2B8(&D_00222250, 1, 4, 1);
+        gs_set_texture(&D_00222250, 0x55);
+        gs_set_blend_mode(&D_00222250, 1, 4, 1);
         color = ((hero->f3B2 * 12) << 24) | 0x1040FF;
         set_colors(color);
-        func_00453718(D_00222254.texcoords, entry(D_004B1210, 3), 0x20);
+        copy_aligned(D_00222254.texcoords, entry(D_004B1210, 3), 0x20);
         draw_quad_kept(&pos, &axis, &facing, D_00220534[0]);
         turned = spin_angle(240, 120.0f) * 0.5f;
         draw_quad_kept_turned(&pos, &axis, &facing, D_00220534[0], turned);
@@ -786,14 +790,14 @@ void func_L00_006AE1E0(Obj *p) {
                     set_point(&point, a);
                     func_00472798(&speed, 0.0f, radius);
                     point = vu0_add_xyz(point, speed);
-                    spin = func_00472630(2.0f, 5.0f);
-                    size = func_004725D8(0.8f, 1.3f) * radius;
+                    spin = rand_range_signed(2.0f, 5.0f);
+                    size = rand_range(0.8f, 1.3f) * radius;
                     speed = vu0_sub_xyz(hero->fF0, point);
                     func_00472798(&speed, 0.0f, radius * 0.4f);
-                    func_L00_00617B48(&point, &speed, func_00472590(10, 15), 0x204080, spin, 0x7F, 0x7F, size * 210000.0f, 2100.0f,
+                    particle_type_61_spawn(&point, &speed, rand_int(10, 15), 0x204080, spin, 0x7F, 0x7F, size * 210000.0f, 2100.0f,
                                       -0.00083333335f, 1);
                     spin = -(spin * 2);
-                    particle = spark(&point, &speed, func_00472590(10, 15), size * 6.0f, spin, 0x30, 4200.0f, 0);
+                    particle = spark(&point, &speed, rand_int(10, 15), size * 6.0f, spin, 0x30, 4200.0f, 0);
                 } else {
                     vu0_q point;
                     vu0_q speed;
@@ -801,21 +805,21 @@ void func_L00_006AE1E0(Obj *p) {
                     f32 size;
                     f32 reach;
 
-                    vec_lerp(&point, vu0_set_w_one(a), vu0_set_w_one(b), func_004725D8(0.0f, 1.0f));
+                    vec_lerp(&point, vu0_set_w_one(a), vu0_set_w_one(b), rand_range(0.0f, 1.0f));
                     reach = radius * 0.4f;
                     {
                         vu0_q step = func_00477B90(reach);
 
                         point = vu0_add_xyz(point, step);
                     }
-                    spin = func_00472630(2.0f, 5.0f);
-                    size = func_004725D8(0.8f, 1.3f) * radius;
+                    spin = rand_range_signed(2.0f, 5.0f);
+                    size = rand_range(0.8f, 1.3f) * radius;
                     speed = vu0_sub_xyz(hero->fF0, point);
                     func_00472798(&speed, 0.0f, reach);
-                    func_L00_00617B48(&point, &speed, func_00472590(10, 15), 0x204080, spin, 0x7F, 0x7F, size * 210000.0f, 2100.0f,
+                    particle_type_61_spawn(&point, &speed, rand_int(10, 15), 0x204080, spin, 0x7F, 0x7F, size * 210000.0f, 2100.0f,
                                       -0.00083333335f, 1);
                     spin = -(spin * 2);
-                    particle = spark(&point, &speed, func_00472590(10, 15), size * 6.0f, spin, 0x30, 4200.0f, 0);
+                    particle = spark(&point, &speed, rand_int(10, 15), size * 6.0f, spin, 0x30, 4200.0f, 0);
                 }
                 if (particle != 0) {
                     particle[2] = D_00276718.fD4[0];
@@ -830,8 +834,8 @@ void func_L00_006AE1E0(Obj *p) {
     if (hero->f25CC == 0x7D) {
         vu0_q center;
 
-        center = vu0_turn_point(D_00220520[0], p->fC0.r, p->f10);
-        if (func_00452D98(&D_00222268, &center, p->f32_, 5.0f) != -1) {
+        center = vu0_turn_point(D_00220520[0], moby->fC0.r, moby->f10);
+        if (func_00452D98(&D_00222268, &center, moby->f32_, 5.0f) != -1) {
             vu0_q m[4];
             vu0_q q[4];
             vu0_q *rows = m;
@@ -845,24 +849,24 @@ void func_L00_006AE1E0(Obj *p) {
                  * scheduling pass had one more instruction in front of them, which left no code. The empty asm is that
                  * instruction: a copy of the 6.0f that combine would fold into its load. */
                 __asm__("" : "=f"(frames) : "0"(frames));
-                scroll = (f32)(D_0021DDB8 % 6) / frames;
+                scroll = (f32)(game_frame_count % 6) / frames;
             }
-            side_mul = func_004756D0(0.75f, 1.0f, 1.0f);
-            len_mul = func_004756D0(0.0f, 1.0f, 1.0f);
-            alpha_mul = func_004756D0(0.5f, 1.0f, 1.0f);
-            copy_xyz(rows, p->fC0.r);
+            side_mul = lerp_float(0.75f, 1.0f, 1.0f);
+            len_mul = lerp_float(0.0f, 1.0f, 1.0f);
+            alpha_mul = lerp_float(0.5f, 1.0f, 1.0f);
+            copy_xyz(rows, moby->fC0.r);
             vu0_store_axis3(rows);
             lanes = m;
             for (i = 0; i < 2; i++) {
                 s32 odd = i & 1;
 
-                func_0046C978(p, D_00220500[i], &m[3]);
-                m[3] = vu0_add_xyz(m[3], vu0_turn(D_002204FC[i], p->fC0.r));
+                moby_joint_world_position(moby, D_00220500[i], &m[3]);
+                m[3] = vu0_add_xyz(m[3], vu0_turn(D_002204FC[i], moby->fC0.r));
                 for (j = 0; j < 4; j++) {
                     f32 age, length, side;
                     s32 color, alpha, lo;
 
-                    { f32 step = (f32)((D_0021DDB8 + j * 5) % 20), frames = 20.0f; age = step / frames; }
+                    { f32 step = (f32)((game_frame_count + j * 5) % 20), frames = 20.0f; age = step / frames; }
                     if ((u8)odd) {
                         age += 0.5f;
                         if (1.0f < age) {
@@ -872,7 +876,7 @@ void func_L00_006AE1E0(Obj *p) {
                     age *= age;
                     side = (age * -0.2f + 0.25f) * side_mul;
                     { f32 burnt = age * 2.5f; length = burnt * len_mul + 0.5f; }
-                    color = func_00453C68(0xA0305070, 0x904080FF, age);
+                    color = color_mix(0xA0305070, 0x904080FF, age);
                     lo = color & 0xFFFFFF;
                     alpha = (s32)((f32)((u32)(color & 0xFF000000) >> 24) * alpha_mul);
                     color = lo | (alpha << 24);
@@ -893,15 +897,15 @@ void func_L00_006AE1E0(Obj *p) {
     }
     if (hero->f266D != 0) {
         if (hero->f25C0 != 0) {
-            func_L00_005F0630(hero->f25C0, hero->f24E0, hero->f2560, hero->f2580, hero->f25A0);
+            draw_camera_facing_squares(hero->f25C0, hero->f24E0, hero->f2560, hero->f2580, hero->f25A0);
         }
-        if (hero->f14->f4C(hero) == D_0021DD9C && hero->f3DA != 0) {
-            f32 frames = 18.0f; s32 shade = (s32)((func_00453940(hero->f3DA * 3.1415927f / frames) * 0.5f + 0.5f) * 80.0f);
+        if (hero->f14->f4C(hero) == current_view && hero->f3DA != 0) {
+            f32 frames = 18.0f; s32 shade = (s32)((math_sin(hero->f3DA * 3.1415927f / frames) * 0.5f + 0.5f) * 80.0f);
 
-            func_0044DE80(&D_00222250, 0x47, 0x3360B, 0);
-            func_0044DE80(&D_00222250, 0x42, 0x8000000044LL, 0);
+            gs_set_register_cached(&D_00222250, 0x47, 0x3360B, 0);
+            gs_set_register_cached(&D_00222250, 0x42, 0x8000000044LL, 0);
             func_00449BF8(0xAA, 0, 0, shade);
-            func_0044DE80(&D_00222250, 0x47, 0x5360B, 0);
+            gs_set_register_cached(&D_00222250, 0x47, 0x5360B, 0);
         }
     }
 }

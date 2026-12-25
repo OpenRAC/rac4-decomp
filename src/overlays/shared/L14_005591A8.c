@@ -1,7 +1,8 @@
 #include "common.h"
+#include "names/levels.h"
 
-extern s32 func_L14_005592F8(s32);
-extern s32 func_L14_005593E8(s32, s32);
+extern s32 group_find_nearest_tie(s32);
+extern s32 group_find_nearest_any_group(s32, s32);
 typedef struct { u8 pad0[0x10]; s16 f10; u8 pad12[0xC]; u8 f1E; u8 pad1F; } Type1;
 extern s32 D_172160[];
 extern Type1 *D_223188;
@@ -13,9 +14,9 @@ void func_L14_005591A8(s32 arg0, s32 arg1)
     s32 idx;
     s32 i;
 
-    idx = func_L14_005592F8(arg0);
+    idx = group_find_nearest_tie(arg0);
     if (idx == -1) {
-        idx = func_L14_005593E8(arg0, arg1);
+        idx = group_find_nearest_any_group(arg0, arg1);
     }
     if (idx >= 0) {
         D_223188[idx].f1E |= 4;

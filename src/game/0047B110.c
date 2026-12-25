@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf8 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 extern s32 D_00221270;
 extern s32 *D_00221274;
@@ -8,9 +9,9 @@ extern void *D_00221278;
 extern vu0_q D_00229BE0[];
 extern vu0_q D_003CFFF0[];
 extern u8 D_003D0030[];
-extern void func_0044D2B8(void *, s32, s32, s32);
-extern void func_0044DAB0(void *, s32);
-extern void func_00453718(void *, const void *, s32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void draw_buffers_submit_quad(void *, s32);
+extern void copy_aligned(void *, const void *, s32);
 
 /* Turns a point by a matrix. */
 static __inline__ void place(vu0_q *out, vu0_q point, const vu0_q *m)
@@ -52,8 +53,8 @@ void func_0047B110(vu0_q position, s32 color, f32 size, f32 distance)
     vu0_q m[4];
     s32 i;
 
-    func_0044D2B8(&D_00221270, 0, 1, 1);
-    func_00453718(D_00221278, corners(3), 0x20);
+    gs_set_blend_mode(&D_00221270, 0, 1, 1);
+    copy_aligned(D_00221278, corners(3), 0x20);
     D_00221274[0] = color;
     D_00221274[1] = color;
     D_00221274[2] = color;
@@ -62,5 +63,5 @@ void func_0047B110(vu0_q position, s32 color, f32 size, f32 distance)
     for (i = 0; i < 4; i++) {
         place((vu0_q *)D_00221270 + i, D_003CFFF0[i], m);
     }
-    func_0044DAB0(&D_00221270, 1);
+    draw_buffers_submit_quad(&D_00221270, 1);
 }

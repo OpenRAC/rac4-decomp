@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct {
     vu0_q f0;
@@ -43,13 +45,13 @@ typedef struct {
 
 extern Hit D_L01_00242440;
 extern s32 D_00222C50;
-extern s32 D_00222B9C;
+extern s32 draw_callbacks;
 
 extern f32 func_00472F70(void);
 extern u8 *func_00493A18(vu0_q *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void func_00474B88(Damage *, Moby *, s32, f32, vu0_q);
 extern void func_00436F20(Moby *, Damage *);
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, void *, void *);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, void *);
 extern void func_00449A28(void *, void (*)(void *), void *);
 extern void func_L01_00420308(vu0_q *, s32);
 extern void func_L01_0041FDB0(void *);
@@ -96,7 +98,7 @@ void func_L01_0041F740(Moby *pulse) {
                 vars->f10 = vu0_add_xyz(vars->f0, vars->f10);
                 /* A point behind the head, which nothing reads. */
                 vu0_resize_at(&vars->f20, -0.50000006f);
-                if (func_004416B0(&vars->f10, &previous, 0x1000, pulse->owner, &record)) {
+                if (coll_test_line(&vars->f10, &previous, 0x1000, pulse->owner, &record)) {
                     Hit *hit = &D_L01_00242440;
 
                     if (hit->f18 != pulse->owner) {
@@ -113,7 +115,7 @@ void func_L01_0041F740(Moby *pulse) {
                 }
             }
         }
-        func_00449A28(&D_00222B9C, func_L01_0041FDB0, pulse);
+        func_00449A28(&draw_callbacks, func_L01_0041FDB0, pulse);
     } else if (vars->f38 < 38.0f) {
         if (0.50000006f < distance_xy(vars->f10, vars->f0)) {
             vars->f34 += 0.50000006f;
@@ -129,7 +131,7 @@ void func_L01_0041F740(Moby *pulse) {
                     vars->f10 = vu0_add_xyz(vars->f0, vars->f10);
                     /* A point behind the head, which nothing reads. */
                     vu0_resize_at(&vars->f20, -0.50000006f);
-                    if (func_004416B0(&vars->f10, &previous, 0x1000, pulse, &record)) {
+                    if (coll_test_line(&vars->f10, &previous, 0x1000, pulse, &record)) {
                         Hit *hit = &D_L01_00242440;
 
                         if (hit->f18 != pulse->owner && (hit->f18 == 0 || hit->f18->fBC != 0x1625)) {
@@ -148,7 +150,7 @@ void func_L01_0041F740(Moby *pulse) {
                     vars->f0 = vu0_add_xyz(vars->f0, step);
                 }
             }
-            func_00449A28(&D_00222B9C, func_L01_0041FDB0, pulse);
+            func_00449A28(&draw_callbacks, func_L01_0041FDB0, pulse);
         }
     } else {
         func_L00_005D40B0(&vars->f10);

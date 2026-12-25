@@ -1,6 +1,7 @@
 /* cflags: -O2 -G8 -fopt-stack -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0xC0];
@@ -10,9 +11,9 @@ typedef struct {
 } Object;
 
 extern void func_L01_005A37B8(Object *obj, s32 a, s32 b, s32 c, s32 d);
-extern void func_00473A88(Object *obj, s32 a, s32 b);
+extern void moby_set_state(Object *obj, s32 a, s32 b);
 
-// Sets up the object, resets its 3x3 matrix at 0xC0 to identity, then calls func_00473A88.
+// Sets up the object, resets its 3x3 matrix at 0xC0 to identity, then calls `moby_set_state`.
 void func_L02_004CF6A0(Object *obj)
 {
     vu0_q x, y, z;
@@ -27,5 +28,5 @@ void func_L02_004CF6A0(Object *obj)
     obj->z = z;
     obj->y = y;
     obj->x = x;
-    func_00473A88(obj, 1, -1);
+    moby_set_state(obj, 1, -1);
 }

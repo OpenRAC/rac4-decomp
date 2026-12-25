@@ -2,6 +2,10 @@
 #include "common.h"
 #include "vu0_acc.h"
 #include "vu0_fixed.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
+#include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Moby Moby;
 typedef struct Driver Driver;
@@ -199,11 +203,11 @@ typedef struct {
 } Settings;
 
 extern Settings D_00171DB8;
-extern s32 *D_0021DE2C;
+extern s32 *hero_count_ptr;
 extern IntSetting D_0021EE54;
 extern vu0_q *D_L01_00222190;
-extern vu0_q D_L01_002221E0[];
-vu0_q *D_L01_002221F0 = D_L01_002221E0;
+extern vu0_q vehicle_camera_offset[];
+vu0_q *D_L01_002221F0 = vehicle_camera_offset;
 extern vu0_q D_L01_00222200[];
 VectorRef D_L01_00222210 = { D_L01_00222200 };
 FloatSetting D_L01_00222214 = { -10.0f };
@@ -211,15 +215,15 @@ extern s32 D_L00_00222390[2];
 
 extern void func_0046C6B0(Moby *);
 extern void func_004740D0(Moby *, s32, f32);
-extern f32 func_L01_005A3898(vu0_q, Moby *, vu0_q *);
+extern f32 point_height_above_surface(vu0_q, Moby *, vu0_q *);
 extern void func_L00_006ACEE0(Moby *, s32);
 extern Vehicle *func_L01_006B21C8(s32, Moby *);
 extern void func_L01_004D7930(Moby *);
 extern void func_00474368(Moby *, s32, s32);
 extern void func_L01_00522D40(s32, vu0_q, vu0_q *, s32, s32, s32);
 extern void func_00458270(void *, vu0_q *, f32, f32, Moby *);
-extern void func_00527718(void);
-extern f32 func_004763B0(f32 *, f32 *, f32, f32, f32, f32);
+extern void aim_search_update(void);
+extern f32 math_approach_accel(f32 *, f32 *, f32, f32, f32, f32);
 extern void func_L01_0059DF50(void *, vu0_q, vu0_q *, vu0_q *);
 extern f32 func_00476080(f32 *, f32, f32);
 extern s32 func_004E2EF0(s32, s32, void *);
@@ -230,12 +234,12 @@ extern void func_L01_004D89D8(Moby *, s32);
 extern void func_L01_004D8B20(Moby *);
 extern void func_L01_004D84B0(Moby *);
 extern void func_L01_004D8D58(Moby *);
-extern Sound *func_004546C8(s16);
-extern void func_004E2A48(s32);
-extern f32 func_00476678(f32 *, f32 *, s32, f32, f32, f32, f32);
+extern Sound *sound_from_handle(s16);
+extern void sound_stop_handle(s32);
+extern f32 angle_spring_step(f32 *, f32 *, s32, f32, f32, f32, f32);
 extern void func_L01_0053C428(s32, Moby *, u32, f32, vu0_q *, f32, f32, s32, s32, s32, f32, f32, f32, f32);
-extern void func_L01_0059F8F8(Moby *, void *, s32, f32, f32);
-extern void func_L01_006B7180(Vehicle *, Moby *);
+extern void joint_layer_update(Moby *, void *, s32, f32, f32);
+extern void vehicle_spawn_damage_smoke(Vehicle *, Moby *);
 
 /* 1 if a driver is in a state. */
 static __inline__ s32 is_doing(Driver *driver, s32 state) {
@@ -342,7 +346,7 @@ void func_L01_004D79A8(Moby *moby) {
             vehicle->f2D8 = vehicle->f2D8 & 0xFFFFFCFF;
         }
     }
-    if (*D_0021DE2C >= 2) {
+    if (*hero_count_ptr >= 2) {
         moby->f64 = 1;
     }
     switch (moby->f20) {
@@ -361,7 +365,7 @@ void func_L01_004D79A8(Moby *moby) {
         own->fA4 = 2.0f;
         moby->f24->f46 = 5;
         func_004740D0(moby, 2, 0.0f);
-        func_L01_005A3898(moby->f10.all, moby, &moby->f10.all);
+        point_height_above_surface(moby->f10.all, moby, &moby->f10.all);
         moby->fBE &= 0xE7;
         func_L00_006ACEE0(moby, -1);
         vehicle = func_L01_006B21C8(0x10C2, moby);
@@ -402,7 +406,7 @@ void func_L01_004D79A8(Moby *moby) {
                 vars->f3A8 = driver->f2F10;
                 vars->f3A0 = driver;
                 if (D_0021EE54.value == 1) {
-                    vars->f354 = func_00527718;
+                    vars->f354 = aim_search_update;
                 }
                 vars->f330 = *D_L01_00222210.value;
                 vars->f340.all = *(vu0_q *)D_L00_00222390;
@@ -422,7 +426,7 @@ void func_L01_004D79A8(Moby *moby) {
 
             if (fabsf(vec_z(old) - vu0_lane_z(vehicle->f270.all) + 1.0f) > 0.01f) {
                 z = vec_z(old);
-                func_004763B0(&z, &vars->f258, vu0_load_f(&vehicle->f270.f[2]) - 1.0f, 0.00080000004f, 0.00080000004f, 0.040000003f);
+                math_approach_accel(&z, &vars->f258, vu0_load_f(&vehicle->f270.f[2]) - 1.0f, 0.00080000004f, 0.00080000004f, 0.040000003f);
                 moby->f10.all = vu0_set_z(moby->f10.all, vu0_load_x(z));
                 func_L01_0059DF50(vars->f50, vu0_sub_xyz(moby->f10.all, old), &moby->fF0.all, &moby->fF0.all);
             } else if (moby->f20 == 5) {
@@ -442,7 +446,7 @@ void func_L01_004D79A8(Moby *moby) {
             vars->f250 = 0.0f;
         }
         z = vu0_lane_z(moby->f10.all);
-        func_004763B0(&z, &vars->f258, vu0_lane_at(&vehicle->f270.f[2]), 0.0024f, 0.0024f, 0.120000005f);
+        math_approach_accel(&z, &vars->f258, vu0_lane_at(&vehicle->f270.f[2]), 0.0024f, 0.0024f, 0.120000005f);
         moby->f10.all = vu0_set_z(moby->f10.all, vu0_load_x(z));
         if (vehicle->f2B8 == 0 || (is_held(vehicle->f2B8, 0x31) & 0xFF)) {
             if (vehicle->f2B8 != 0 && (is_held(vehicle->f2B8, 0x31) & 0xFF) && vehicle->f2B8->f266D != 0) {
@@ -467,15 +471,15 @@ void func_L01_004D79A8(Moby *moby) {
         z = vu0_lane_z(moby->f10.all);
         func_00476080(&z, vu0_load_f((f32 *)&vehicle->fB0 + 2), 0.080000006f);
         moby->f10.all = vu0_set_z(moby->f10.all, vu0_load_x(z));
-        func_00476678(&moby->fF0.f[2], &vehicle->f268, 0, vehicle->f228, 0.072000004f, 0.21600002f, 0.09424779f);
+        angle_spring_step(&moby->fF0.f[2], &vehicle->f268, 0, vehicle->f228, 0.072000004f, 0.21600002f, 0.09424779f);
         if (vehicle->f2B8 == 0) {
             func_00474368(moby, 1, -1);
         } else {
             vehicle->f2B8->fA0 = vu0_add_xyz(vu0_turn(*D_L01_00222190, moby->fC0), moby->f10.all);
             vehicle->f2B8->fB0 = moby->fF0.all;
         }
-        func_004763B0(&vars->f188, &vars->f244, vehicle->f224, 0.0016000001f, 0.0016000001f, 0.120000005f);
-        func_004763B0(&vars->f208, &vars->f244, vehicle->f224, 0.0016000001f, 0.0016000001f, 0.120000005f);
+        math_approach_accel(&vars->f188, &vars->f244, vehicle->f224, 0.0016000001f, 0.0016000001f, 0.120000005f);
+        math_approach_accel(&vars->f208, &vars->f244, vehicle->f224, 0.0016000001f, 0.0016000001f, 0.120000005f);
         vars->f1A8 = vars->f188;
         vars->f228 = vars->f208;
         func_L01_004D8D58(moby);
@@ -509,7 +513,7 @@ void func_L01_004D79A8(Moby *moby) {
     case 7:
         break;
     }
-    func_L01_0059F8F8(moby, vars->f140, 0, 1.0f, 0.0f);
-    func_L01_0059F8F8(moby, vars->f1C0, 1, 1.0f, 0.0f);
-    func_L01_006B7180(vehicle, moby);
+    joint_layer_update(moby, vars->f140, 0, 1.0f, 0.0f);
+    joint_layer_update(moby, vars->f1C0, 1, 1.0f, 0.0f);
+    vehicle_spawn_damage_smoke(vehicle, moby);
 }

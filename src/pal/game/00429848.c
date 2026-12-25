@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf9 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/game_data.h"
 
 typedef struct {
     vu0_q v[4];
@@ -10,12 +12,12 @@ typedef struct {
 } Quad;
 
 extern u8 D_00221370[4];
-extern vu0_q D_00229CC0;
+extern vu0_q camera_position;
 
 extern u64 func_004495D8(s32, s32);
 extern void func_00429820(vu0_q *, s32);
 extern void func_004FC9F0(Quad *);
-extern void func_0044E200(void *, Quad *, vu0_q *, s32);
+extern void gfx_draw_textured_quad(void *, Quad *, vu0_q *, s32);
 
 /* Turns and moves the vector v by a matrix. */
 static __inline__ void move(vu0_q *v, const vu0_q *m, s32 *acc) {
@@ -118,7 +120,7 @@ void func_00429848(void *moby, s32 opacity, vu0_q *points, s32 count) {
         vu0_q here, at, eye, view, along, side, up;
 
         here = points[0];
-        set_vec(&eye, &D_00229CC0);
+        set_vec(&eye, &camera_position);
         along = unit_of(step_from(&at, here, points[1]));
         view = between(&here, &eye);
         side = unit_of(vu0_cross_acc(view, along, view, acc));
@@ -148,7 +150,7 @@ void func_00429848(void *moby, s32 opacity, vu0_q *points, s32 count) {
         inner.v[2] = thin;
         reverse(&inner.v[3], &thin);
         here = points[i];
-        set_vec(&eye, &D_00229CC0);
+        set_vec(&eye, &camera_position);
         along = unit_of(step_from(&at, here, points[i + 1]));
         view = between(&here, &eye);
         side = unit_of(vu0_cross_acc(view, along, view, acc));
@@ -165,8 +167,8 @@ void func_00429848(void *moby, s32 opacity, vu0_q *points, s32 count) {
         outer.color[2] = 0x7F7F7F7F;
         inner.color[3] = color;
         inner.color[2] = color;
-        func_0044E200(D_00221370, &outer, 0, 0);
-        func_0044E200(D_00221370, &inner, 0, 0);
+        gfx_draw_textured_quad(D_00221370, &outer, 0, 0);
+        gfx_draw_textured_quad(D_00221370, &inner, 0, 0);
         from = i * size;
         to = from + size;
         if (from >= 1.0f) {

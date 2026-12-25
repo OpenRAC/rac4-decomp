@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 /* The parts of a moby read here: its place and the object it belongs to. */
 typedef struct Moby {
@@ -29,16 +31,16 @@ typedef struct {
     s8 joint[4];
 } Vars;
 
-extern s32 D_0021DDB8;
+extern s32 game_frame_count;
 
-extern f32 func_004539F0(f32, f32);
-extern f32 func_00453B10(f32, f32);
-extern f32 func_00453B58(f32, f32);
-extern s32 func_00472590(s32, s32);
-extern f32 func_004725D8(f32, f32);
-extern f32 func_00472690(void);
+extern f32 math_atan2(f32, f32);
+extern f32 angle_add(f32, f32);
+extern f32 angle_sub(f32, f32);
+extern s32 rand_int(s32, s32);
+extern f32 rand_range(f32, f32);
+extern f32 rand_angle(void);
 extern void func_00492D80(vu0_q *, vu0_q *, s32, s32);
-extern s32 func_004931B8(vu0_q *, vu0_q *, s32, f32, f32);
+extern s32 particle_spawn_spinning_puff(vu0_q *, vu0_q *, s32, f32, f32);
 extern vu0_q func_L00_005EC250(f32, f32);
 
 /* One frame of a second. */
@@ -67,7 +69,7 @@ static __inline__ vu0_q flat(const f32 *sc, f32 radius) {
  * start on each frame.
  */
 static __inline__ s32 every(s32 count) {
-    return D_0021DDB8 % count == 0;
+    return game_frame_count % count == 0;
 }
 
 /*
@@ -101,16 +103,16 @@ void func_L01_004F6448(Moby *moby, Vars *vars, s32 wheel) {
             side = vu0_sub_xyz(*(vars->wheels + wheel), vars->parts[wheel]->position);
         }
         side = vu0_set_z(side, vu0_const_x(0));
-        heading = func_004539F0(vec_x(side), vec_y(side));
+        heading = math_atan2(vec_x(side), vec_y(side));
         for (i = 0; i < 2; i++) {
-            vu0_sin_cos(i == 0 ? func_00453B10(heading, 0.785398f) : func_00453B58(heading, 0.785398f), sc, vf15);
+            vu0_sin_cos(i == 0 ? angle_add(heading, 0.785398f) : angle_sub(heading, 0.785398f), sc, vf15);
             speed = flat(sc, 0.6f * FRAME);
             pos = ahead(vars->wheels + wheel, &speed);
             vu0_sin_cos(heading, sc, vf15);
             raise_to(&pos, height);
             take_from(&speed, flat(sc, FRAME));
-            size = func_004725D8(0.1f, 0.2f);
-            func_004931B8(&pos, &speed, 0, size, i == 0 ? 2.0f : -2.0f);
+            size = rand_range(0.1f, 0.2f);
+            particle_spawn_spinning_puff(&pos, &speed, 0, size, i == 0 ? 2.0f : -2.0f);
         }
     }
     if (every(puff)) {
@@ -118,14 +120,14 @@ void func_L01_004F6448(Moby *moby, Vars *vars, s32 wheel) {
 
         start = vu0_add_xyz(vu0_add_xyz(*(vars->wheels + wheel), jitter), vu0_scale_xyz(*velocity, vu0_const_x(0x41000000)));
         raise_to(&start, height + 0.1f);
-        angle = func_00472690();
-        size = func_004725D8(0.0f, 3.0f * FRAME);
+        angle = rand_angle();
+        size = rand_range(0.0f, 3.0f * FRAME);
         vu0_sin_cos(angle, sc, vf15);
         x = sc[1] * size;
         y = sc[0] * size;
         x += vec_x(*velocity) * 0.75f;
         y += vec_y(*velocity) * 0.75f;
-        drift = vu0_join(vu0_xy_floats(x, y), vu0_z_float_q(func_004725D8(3.0f * FRAME, 6.5f * FRAME)));
-        func_00492D80(&start, &drift, 3, func_00472590(0x5A, 0x78));
+        drift = vu0_join(vu0_xy_floats(x, y), vu0_z_float_q(rand_range(3.0f * FRAME, 6.5f * FRAME)));
+        func_00492D80(&start, &drift, 3, rand_int(0x5A, 0x78));
     }
 }

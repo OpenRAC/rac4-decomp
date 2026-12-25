@@ -1,6 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf5 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/core.h"
+#include "names/pal/game.h"
+#include "names/pal/game_data.h"
 
 typedef struct Moby Moby;
 
@@ -128,7 +131,7 @@ typedef struct {
     vu0_q fA0;
 } Hero;
 
-extern s32 D_0021EE54[1];
+extern s32 is_online_game[1];
 s32 D_002211CC = 0;
 s32 D_002211D0 = 0;
 s32 D_002211D4 = 0;
@@ -137,14 +140,14 @@ extern s32 D_00228220[];
 extern s32 D_002284E0[];
 extern s32 D_002287A0[];
 extern s32 D_00228A60[];
-extern void *func_0011A518(void *, s32, u32);
+extern void *libc_memset(void *, s32, u32);
 extern s32 func_001633D8(void);
 extern void func_0042F208(Moby *, s32);
 extern void func_0042F508(Moby *, s32);
 extern void func_0042F970(Moby *);
 extern f32 func_00454208(f32, f32);
 extern Moby *func_0046C1F0(s32, s32);
-extern void func_00470FD0(Moby *);
+extern void moby_update_bounds(Moby *);
 extern s32 func_00472E40(s32);
 extern void func_00474368(Moby *, s32, s32);
 extern Motion *func_00476ED0(Moby *);
@@ -269,7 +272,7 @@ Moby *func_0042E7E0(Moby *from, s32 time, u32 kind) {
         }
         if (oclass == 0x2692) {
             if (D_002211CC == 0) {
-                func_0011A518(D_00228220, 0, 4);
+                libc_memset(D_00228220, 0, 4);
                 D_002211CC = 1;
             }
             func_00484EB0(moby, D_00228220, 0);
@@ -290,7 +293,7 @@ Moby *func_0042E7E0(Moby *from, s32 time, u32 kind) {
         }
         if (oclass == 0xE7D) {
             if (D_002211D0 == 0) {
-                func_0011A518(D_002284E0, 0, 4);
+                libc_memset(D_002284E0, 0, 4);
                 D_002211D0 = 1;
             }
             func_00484EB0(moby, D_002284E0, 0);
@@ -307,19 +310,19 @@ Moby *func_0042E7E0(Moby *from, s32 time, u32 kind) {
         }
         if (oclass == 0x10E) {
             if (D_002211D4 == 0) {
-                func_0011A518(D_002287A0, 0, 4);
+                libc_memset(D_002287A0, 0, 4);
                 D_002211D4 = 1;
             }
             func_00484EB0(moby, D_002287A0, 0);
             moby->f70 = moby->f24->f24;
-            if (D_0021EE54[0] != 1) {
+            if (is_online_game[0] != 1) {
                 func_0042F508(moby, 0);
             }
             func_00474368(moby, 3, -1);
         }
         if (oclass == 0x1BC3) {
             if (D_002211D8 == 0) {
-                func_0011A518(D_00228A60, 0, 4);
+                libc_memset(D_00228A60, 0, 4);
                 D_002211D8 = 1;
             }
             func_00484EB0(moby, D_00228A60, 0);
@@ -329,7 +332,7 @@ Moby *func_0042E7E0(Moby *from, s32 time, u32 kind) {
                 moby->f70 = moby->f24->f24 * 1.25f;
                 moby->f74 |= 3;
             }
-            if (D_0021EE54[0] != 1) {
+            if (is_online_game[0] != 1) {
                 func_0042F508(moby, 0);
             }
             func_00474368(moby, 3, -1);
@@ -348,7 +351,7 @@ Moby *func_0042E7E0(Moby *from, s32 time, u32 kind) {
             motion->f5C->f98 = 0;
             func_004E29B8(motion->f5C, 1);
         }
-        func_00470FD0(moby);
+        moby_update_bounds(moby);
     }
     return moby;
 }

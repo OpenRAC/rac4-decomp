@@ -1,10 +1,12 @@
 #include "common.h"
-s32 func_L01_0045B378(const u8 *object)
+/* Returns the attack type: pvars +0x42C (2 if zero) when a record is linked at +0x410, otherwise
+   3. */
+s32 func_L01_0045B378(const u8 *moby)
 {
- const u8 *state=*(const u8 **)(object+0xAC);
- if (*(const s32 *)(state+0x410)!=0) {
-  s32 value=*(const s32 *)(state+0x42C);
-  return value!=0 ? value : 2;
+ const u8 *pvars=*(const u8 **)(moby+0xAC);
+ if (*(const s32 *)(pvars+0x410)!=0) {
+  s32 type=*(const s32 *)(pvars+0x42C);
+  return type!=0 ? type : 2;
  }
  return 3;
 }

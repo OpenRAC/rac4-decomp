@@ -1,7 +1,8 @@
 #include "common.h"
+#include "names/pal/game.h"
 
 extern f32 func_00454328(f32, f32);
-extern s32 func_00453D20(void *);
+extern s32 timer_tick_short(void *);
 extern void func_0046C6B0(u8 *);
 
 // Scales +0x70 by the remaining part of the timer at +0x1C, spins the three angles at +0xF0,
@@ -15,7 +16,7 @@ void func_L01_003DCB10(u8 *arg0) {
     *(f32 *)(arg0 + 0xF0) = func_00454328(*(f32 *)(arg0 + 0xF0), 0.06283186f);
     *(f32 *)(arg0 + 0xF4) = func_00454328(*(f32 *)(arg0 + 0xF4), 0.06283186f);
     *(f32 *)(arg0 + 0xF8) = func_00454328(*(f32 *)(arg0 + 0xF8), 0.06283186f);
-    if (func_00453D20(vars + 0x1C) != 0) {
+    if (timer_tick_short(vars + 0x1C) != 0) {
         func_0046C6B0(arg0);
         return;
     }

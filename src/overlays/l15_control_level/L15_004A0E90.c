@@ -1,9 +1,10 @@
 /* cflags: -G16 -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 typedef int PalEffectQuad __attribute__((mode(TI)));
 
-s32 func_0041B500(PalEffectQuad, s32, s32, s32, s32, s32, s32, s32,
+s32 explosion_spawn(PalEffectQuad, s32, s32, s32, s32, s32, s32, s32,
                   f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32,
                   s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                   PalEffectQuad);
@@ -34,10 +35,10 @@ typedef struct {
 
 extern PalEffectQuad D_002224D0;
 extern TrailEffect D_003A6990;
-extern f32 func_004725D8(f32, f32);
+extern f32 rand_range(f32, f32);
 extern void func_004329D8(TrailEffect *, s32);
-extern s32 func_00472590(s32, s32);
-extern s32 func_00472560(s32);
+extern s32 rand_int(s32, s32);
+extern s32 rand_below(s32);
 extern u8 *func_00414308(TrailEffect *, vu0_q *, s32, s32, s32, s32);
 
 /* Starts fifteen trails at the position, adds three to seven slower ones with random speed
@@ -51,7 +52,7 @@ void func_L15_004A0E90(vu0_q position) {
     s32 kind;
 
     fx = D_003A6990;
-    fx.f38 = func_004725D8(2.4f, 6.0f);
+    fx.f38 = rand_range(2.4f, 6.0f);
     fx.f34 = 4.0f;
     fx.f74 = 8.0f;
     {
@@ -71,17 +72,17 @@ void func_L15_004A0E90(vu0_q position) {
     fx.f50 = 14.0f;
     fx.position = position;
     func_004329D8(&fx, 15);
-    n = func_00472590(3, 7);
+    n = rand_int(3, 7);
     for (i = 0; i < n; i++) {
         speed = fx.direction;
         speed = vu0_scale_xyz(speed, vu0_const_x(0x3DAAAAAB));
-        kind = func_00472560(3) == 0 ? 2 : 0;
-        part = func_00414308(&fx, &speed, func_00472590(200, 250), kind, 0, 1);
+        kind = rand_below(3) == 0 ? 2 : 0;
+        part = func_00414308(&fx, &speed, rand_int(200, 250), kind, 0, 1);
         if (part != 0) {
-            *(f32 *)(part + 0x70) *= func_004725D8(0.900000036f, 1.5f);
+            *(f32 *)(part + 0x70) *= rand_range(0.900000036f, 1.5f);
         }
     }
-    func_0041B500(position, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 2.0f, 0.0f, 0.0f, 2.0f,
+    explosion_spawn(position, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 2.0f, 0.0f, 0.0f, 2.0f,
                   0, 1, 0, 0, 0, 0, 0x80800, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF,
                   0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, D_002224D0);
 }

@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf5 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
@@ -19,13 +20,13 @@ typedef struct {
 } HitSlot;
 
 extern HitSlot D_0023EEC0[];
-extern u8 *func_00474DD0(u8 *, s32, s32);
-extern s32 func_004E1F90(s32, s32, void *);
-extern f32 func_004725D8(f32, f32);
-extern u128 func_004FE080(u128, f32);
+extern u8 *moby_damage_get(u8 *, s32, s32);
+extern s32 sound_play_moby(s32, s32, void *);
+extern f32 rand_range(f32, f32);
+extern u128 vector_limit_length(u128, f32);
 extern void func_0047B320(u8 *, s32, u128, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, f32, f32, s32, s32, s32, s32, s32);
 extern void func_L04_00402050(u8 *);
-extern void func_0046BDD0(void *);
+extern void moby_delete(void *);
 
 
 /* Reacts to a hit on the object's slot: debris burst thrown along the hit, a sound, then removes it. */
@@ -35,7 +36,7 @@ void func_L04_00401EA8(u8 *moby) {
     if (moby[0x2C] == 0xFF || (&D_0023EEC0[0] + moby[0x2C])->moby != moby) {
         hit = 0;
     } else {
-        hit = func_00474DD0(moby, 0x0FFFFFFF, 0);
+        hit = moby_damage_get(moby, 0x0FFFFFFF, 0);
     }
     if (hit != 0) {
         f32 t;
@@ -44,11 +45,11 @@ void func_L04_00401EA8(u8 *moby) {
 
         t = (f32)hit[0x29] * 15.0f;
         spread = t * 0.25f;
-        t = func_004725D8(t - spread, t + spread);
-        direction = func_004FE080(vu0_resize_copy(*(vu0_q *)(hit + 0x10), t * 0.016666668f), 0.283333361f);
+        t = rand_range(t - spread, t + spread);
+        direction = vector_limit_length(vu0_resize_copy(*(vu0_q *)(hit + 0x10), t * 0.016666668f), 0.283333361f);
         func_0047B320(moby, 0xF, direction, 5.0f, 9.0f, 5.0f, 9.0f, 0xFF, 30.0f, -1.0f, 0xB4, 0, 0, 1.0f, 1.0f, 0x23, 0, 3, 0, 0);
         func_L04_00402050(moby);
-        func_004E1F90(0, 0, moby);
-        func_0046BDD0(moby);
+        sound_play_moby(0, 0, moby);
+        moby_delete(moby);
     }
 }

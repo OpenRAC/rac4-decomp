@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf4 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef struct Moby Moby;
 
@@ -86,7 +89,7 @@ typedef struct {
 
 s32 D_00222168 = 0;
 
-extern s32 D_0021DDB8[2];
+extern s32 game_frame_count[2];
 extern Player *D_0021E6B8[2];
 extern s32 D_0021E6D4;
 extern s32 D_0021E6D8[2];
@@ -94,25 +97,25 @@ extern Contact D_0023EE40;
 extern HitSlot D_0023EEC0[];
 
 extern s32 func_004420A0(vu0_q *, f32, s32, Moby *);
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, Moby *, s32);
-extern f32 func_004539F0(f32, f32);
-extern f32 func_00453B10(f32, f32);
-extern f32 func_00453B58(f32, f32);
-extern f32 func_004725D8(f32, f32);
-extern f32 func_00472630(f32, f32);
-extern void func_00473868(Moby *, s32, s32, f32);
-extern void func_00473A88(Moby *, s32, s32);
-extern Hit *func_00474DD0(Moby *, s32, s32);
-extern f32 func_004757A0(f32 *, f32, f32);
-extern f32 func_00475F00(f32 *, f32, f32 *, f32, f32, f32, s32);
-extern void func_004771B0(Moby *, void *);
-extern void func_00482888(Moby *, f32 *, Hit *);
-extern void func_004851A0(Moby *);
-extern s32 func_004E1F90(s32, s32, Moby *);
-extern Player *func_00510BE8(s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
+extern f32 math_atan2(f32, f32);
+extern f32 angle_add(f32, f32);
+extern f32 angle_sub(f32, f32);
+extern f32 rand_range(f32, f32);
+extern f32 rand_range_signed(f32, f32);
+extern void moby_set_anim(Moby *, s32, s32, f32);
+extern void moby_set_state(Moby *, s32, s32);
+extern Hit *moby_damage_get(Moby *, s32, s32);
+extern f32 math_approach(f32 *, f32, f32);
+extern f32 angle_approach_accel(f32 *, f32, f32 *, f32, f32, f32, s32);
+extern void moby_update_tint(Moby *, void *);
+extern void moby_resolve_hit_damage(Moby *, f32 *, Hit *);
+extern void moby_update_status_effects(Moby *);
+extern s32 sound_play_moby(s32, s32, Moby *);
+extern Player *local_hero_get(s32);
 extern Player *func_L00_00508518(void);
 extern void func_L00_0061E468(void *, s32, s32);
-extern void func_L01_0059B5C0(Moby *, void *, s32, f32, f32);
+extern void joint_layer_update(Moby *, void *, s32, f32, f32);
 extern void func_L15_004E38F8(Moby *, vu0_q *, f32, f32);
 extern void func_L15_004E5030(Moby *);
 
@@ -121,7 +124,7 @@ static __inline__ Hit *hit_of(Moby *moby) {
     Hit *hit = 0;
 
     if (moby->slot != 0xFF && (&D_0023EEC0[0] + moby->slot)->moby == moby) {
-        hit = func_00474DD0(moby, -1, 0);
+        hit = moby_damage_get(moby, -1, 0);
     }
     return hit;
 }
@@ -142,7 +145,7 @@ static __inline__ f32 ground_distance(vu0_q a, vu0_q b) {
 
 /* The direction from one point to another on the ground. */
 static __inline__ f32 heading(vu0_q from, vu0_q to) {
-    return func_004539F0(vec_x(to) - vec_x(from), vec_y(to) - vec_y(from));
+    return math_atan2(vec_x(to) - vec_x(from), vec_y(to) - vec_y(from));
 }
 
 /* Adds a vector to a point. */
@@ -164,9 +167,9 @@ static __inline__ s32 begins(Moby *moby) {
 /* Turns the object smoothly towards its target, with a lead, and gives the direction of the target. */
 static __inline__ f32 face(Moby *moby, Vars *vars) {
     f32 yaw = heading(moby->pos, vars->target->pos);
-    f32 goal = func_00453B10(heading(moby->pos, vars->target->pos), vars->lead);
+    f32 goal = angle_add(heading(moby->pos, vars->target->pos), vars->lead);
 
-    func_00475F00(&moby->rot[2], goal, &vars->f21C, 0.0069813174f, 0.0139626348f, 0.418879062f, 0);
+    angle_approach_accel(&moby->rot[2], goal, &vars->f21C, 0.0069813174f, 0.0139626348f, 0.418879062f, 0);
     return yaw;
 }
 
@@ -178,7 +181,7 @@ static __inline__ void on_ground(Moby *moby) {
     to = moby->pos;
     from = vu0_add_z(from, vu0_const_x(0x3F800000));
     to = vu0_sub_z(to, vu0_const_x(0x40800000));
-    if (func_00441088(&from, &to, 0, moby, 0) && D_0023EE40.surface >= 0) {
+    if (coll_test_line(&from, &to, 0, moby, 0) && D_0023EE40.surface >= 0) {
         moby->pos = vu0_max_z(moby->pos, vu0_float_x(vu0_lane_z(D_0023EE40.point)));
     }
 }
@@ -195,10 +198,10 @@ void func_L15_004E3F40(Moby *moby) {
     if (moby->state >= 1 && moby->state <= 4) {
         damage = 0.0f;
         hit = hit_of(moby);
-        func_00482888(moby, &damage, hit);
+        moby_resolve_hit_damage(moby, &damage, hit);
         if (hit != 0 && damage > 0.0f) {
-            func_004757A0(&vars->health, 0.0f, damage);
-            func_004E1F90(4, 0, moby);
+            math_approach(&vars->health, 0.0f, damage);
+            sound_play_moby(4, 0, moby);
             if (vars->health == 0.0f) {
                 f32 speed;
 
@@ -208,21 +211,21 @@ void func_L15_004E3F40(Moby *moby) {
                 }
                 speed = length_of(vars->speed);
                 if (speed < 0.00166666682f) {
-                    f32 length = func_004725D8(10.0f, 20.0f) * 0.0166666675f;
+                    f32 length = rand_range(10.0f, 20.0f) * 0.0166666675f;
 
                     vars->speed = vu0_resize_copy(vu0_sub_xyz(moby->pos, hit->from->pos), length);
                 } else if (speed < 0.16666667f || speed > 0.33333334f) {
-                    f32 scale = func_004725D8(10.0f, 20.0f) * 0.0166666675f / speed;
+                    f32 scale = rand_range(10.0f, 20.0f) * 0.0166666675f / speed;
 
                     vars->speed = vu0_scale_xyz(vars->speed, vu0_float_x(scale));
                 }
                 vars->speed = vu0_max_z(vars->speed, vu0_const_x(0x3DCCCCCE));
-                func_00473A88(moby, 5, -1);
+                moby_set_state(moby, 5, -1);
             }
         }
     }
     moby->slot = 0xFF;
-    func_004771B0(moby, vars->f160);
+    moby_update_tint(moby, vars->f160);
     switch (moby->state) {
     case 0:
         moby->f30 = 0xFF;
@@ -232,10 +235,10 @@ void func_L15_004E3F40(Moby *moby) {
         if (begins(moby) && D_0021E6D4 == 0) {
             if (D_0021E6D8[0] == 0) {
                 vars->target = D_0021E6B8[0]->moby;
-                vars->player = func_00510BE8(0);
+                vars->player = local_hero_get(0);
             } else if (D_0021E6D8[0] == 1) {
-                Player *first = func_00510BE8(0);
-                Player *second = func_00510BE8(1);
+                Player *first = local_hero_get(0);
+                Player *second = local_hero_get(1);
                 Moby *near = first->moby;
                 Moby *far = second->moby;
                 f32 to_first = ground_distance(near->pos, moby->pos);
@@ -266,22 +269,22 @@ void func_L15_004E3F40(Moby *moby) {
             }
             moby->pos = D_0023EE40.point;
             on_ground(moby);
-            func_00473A88(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         } else if (vec_z(moby->pos) <= 500.5f) {
             moby->pos = vu0_set_z(moby->pos, vu0_const_x(0x43FA4000));
-            func_00473A88(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
         if (vars->target != 0) {
             face(moby, vars);
         }
-        func_00473A88(moby, 3, -1);
+        moby_set_state(moby, 3, -1);
         break;
     case 3:
         if (begins(moby)) {
             if (moby->anim != 1) {
-                func_00473868(moby, 1, 5, 0.0f);
+                moby_set_anim(moby, 1, 5, 0.0f);
             }
             moby->anim_flags |= 0x10;
         }
@@ -289,7 +292,7 @@ void func_L15_004E3F40(Moby *moby) {
             face(moby, vars);
         }
         if (moby->anim_flags & 2) {
-            func_00473A88(moby, 4, -1);
+            moby_set_state(moby, 4, -1);
         }
         break;
     case 4: {
@@ -298,36 +301,36 @@ void func_L15_004E3F40(Moby *moby) {
 
         if (begins(moby)) {
             if (moby->anim != 2) {
-                func_00473868(moby, 2, 5, 0.0f);
+                moby_set_anim(moby, 2, 5, 0.0f);
             }
-            vars->lead = func_004725D8(10.0f, 20.0f) * 0.017453292f;
-            if (func_00453B58(heading(vars->target->pos, moby->pos), vars->player->view->yaw) < 0.0f) {
+            vars->lead = rand_range(10.0f, 20.0f) * 0.017453292f;
+            if (angle_sub(heading(vars->target->pos, moby->pos), vars->player->view->yaw) < 0.0f) {
                 vars->lead = -vars->lead;
             }
         }
         yaw = face(moby, vars);
-        func_004757A0(&vars->step, 0.15f, 0.0041666669f);
+        math_approach(&vars->step, 0.15f, 0.0041666669f);
         size = vars->step * 8.0f;
         size = size > 2.0f ? 2.0f : size;
         size = size < 0.0f ? 0.0f : size;
         moby->f48 = size;
         add_to(&moby->pos, vu0_resize_copy(moby->basis[0], vars->step));
         on_ground(moby);
-        if (D_00222168 > D_0021DDB8[0] || D_00222168 < D_0021DDB8[0] - 0x2F) {
+        if (D_00222168 > game_frame_count[0] || D_00222168 < game_frame_count[0] - 0x2F) {
             if (ground_distance(moby->pos, vars->target->pos) < 1.5f) {
-                func_004E1F90(0, 0, moby);
+                sound_play_moby(0, 0, moby);
                 func_L15_004E38F8(moby, &moby->pos, 2.0f, vars->f58);
                 func_L15_004E5030(moby);
-                D_00222168 = D_0021DDB8[0];
+                D_00222168 = game_frame_count[0];
             } else if (func_004420A0(&moby->pos, 0.5f, 0, moby) && D_0023EE40.moby != 0 && D_0023EE40.surface < 0) {
-                func_004E1F90(0, 0, moby);
+                sound_play_moby(0, 0, moby);
                 func_L15_004E38F8(moby, &moby->pos, 2.0f, vars->f58);
                 func_L15_004E5030(moby);
-                D_00222168 = D_0021DDB8[0];
+                D_00222168 = game_frame_count[0];
             }
         }
-        vars->pitch = func_004539F0(ground_distance(moby->pos, vars->target->pos), vu0_lane_z(vars->target->pos) - vu0_lane_z(moby->pos));
-        vars->turn = func_00453B58(yaw, moby->rot[2]);
+        vars->pitch = math_atan2(ground_distance(moby->pos, vars->target->pos), vu0_lane_z(vars->target->pos) - vu0_lane_z(moby->pos));
+        vars->turn = angle_sub(yaw, moby->rot[2]);
         break;
     }
     case 5: {
@@ -335,19 +338,19 @@ void func_L15_004E3F40(Moby *moby) {
 
         if (begins(moby)) {
             vars->spin[0] = 0.0f;
-            vars->spin[1] = func_00472630(0.0261799414f, 0.104719765f);
-            vars->spin[2] = func_00472630(0.0130899707f, 0.104719765f);
+            vars->spin[1] = rand_range_signed(0.0261799414f, 0.104719765f);
+            vars->spin[2] = rand_range_signed(0.0130899707f, 0.104719765f);
         }
         next = moby->pos;
         next = vu0_add_xyz(next, vars->speed);
         vars->speed = vu0_sub_z(vars->speed, vu0_const_x(0x3B91A2B4));
-        moby->rot[0] = func_00453B10(moby->rot[0], vars->spin[0]);
-        moby->rot[1] = func_00453B10(moby->rot[1], vars->spin[1]);
-        moby->rot[2] = func_00453B10(moby->rot[2], vars->spin[2]);
+        moby->rot[0] = angle_add(moby->rot[0], vars->spin[0]);
+        moby->rot[1] = angle_add(moby->rot[1], vars->spin[1]);
+        moby->rot[2] = angle_add(moby->rot[2], vars->spin[2]);
         probe = moby->pos;
         probe = vu0_add_xyz(probe, vu0_scale_xyz(moby->basis[2], vu0_const_x(0x3E99999A)));
         if (ground_distance(moby->pos, func_L00_00508518()->position) > 100.0f || func_004420A0(&probe, 0.3f, 0, moby)) {
-            func_004E1F90(0, 0, moby);
+            sound_play_moby(0, 0, moby);
             func_L15_004E38F8(moby, &moby->pos, 0.0f, 0.0f);
             func_L15_004E5030(moby);
         } else {
@@ -358,7 +361,7 @@ void func_L15_004E3F40(Moby *moby) {
     }
     moby->time++;
     if (moby->state != 6) {
-        func_L01_0059B5C0(moby, vars->f170, 0, 0.03f, 0.3f);
+        joint_layer_update(moby, vars->f170, 0, 0.03f, 0.3f);
     }
-    func_004851A0(moby);
+    moby_update_status_effects(moby);
 }

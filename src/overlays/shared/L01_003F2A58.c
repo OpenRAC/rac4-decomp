@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad0[0x20];
@@ -29,10 +31,10 @@ typedef struct {
     Vars *vars;
 } Moby;
 
-extern s32 *D_0021DDA4;
+extern s32 *hero_count_ptr;
 extern s32 func_0047BDC0(vu0_q, f32, f32 *);
-extern f32 func_00453B10(f32, f32);
-extern void func_00452E98(const f32 *, s32, u32, s32, f32, f32, f32);
+extern f32 angle_add(f32, f32);
+extern void draw_billboard(const f32 *, s32, u32, s32, f32, f32, f32);
 extern void func_L01_003F24D8(Moby *, f32, f32);
 extern void func_L01_003F1D48(Moby *, f32);
 
@@ -46,7 +48,7 @@ static __inline__ s32 at_rest(Vars *vars) {
 static __inline__ s64 in_view(Moby *moby, Vars *vars) {
     s64 seen = 0;
 
-    if (*D_0021DDA4 == 1 && func_0047BDC0(vu0_set_w(moby->position, vu0_w_bits(0x3F000000)), 12.0f, 0) != -1) {
+    if (*hero_count_ptr == 1 && func_0047BDC0(vu0_set_w(moby->position, vu0_w_bits(0x3F000000)), 12.0f, 0) != -1) {
         seen = at_rest(vars);
     }
     return seen;
@@ -62,23 +64,23 @@ void func_L01_003F2A58(Moby *moby) {
     }
     vars = moby->vars;
     if (in_view(moby, vars) & 0xFF) {
-        func_00452E98((const f32 *)&moby->position, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, func_00453B10(-vars->f20 * 1.5f, 0.0f));
-        func_00452E98((const f32 *)&moby->position, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, vars->f20 * 0.5f);
-        func_00452E98((const f32 *)&moby->position, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, func_00453B10(vars->f20 * 2.5f, 0.0f));
-        func_00452E98((const f32 *)&moby->position, 0x31, 0x10007FFF, 1, 0.5f, 0.08f, vars->f20 * 0.5f);
-        func_00452E98((const f32 *)&moby->position, 0x31, 0x10007FFF, 1, 0.5f, 0.08f, vars->f20 * -0.5f);
-        func_00452E98((const f32 *)&moby->position, 0x2F, 0x507F7F7F, 1, 0.2f, 0.08f, vars->f48);
+        draw_billboard((const f32 *)&moby->position, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, angle_add(-vars->f20 * 1.5f, 0.0f));
+        draw_billboard((const f32 *)&moby->position, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, vars->f20 * 0.5f);
+        draw_billboard((const f32 *)&moby->position, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, angle_add(vars->f20 * 2.5f, 0.0f));
+        draw_billboard((const f32 *)&moby->position, 0x31, 0x10007FFF, 1, 0.5f, 0.08f, vars->f20 * 0.5f);
+        draw_billboard((const f32 *)&moby->position, 0x31, 0x10007FFF, 1, 0.5f, 0.08f, vars->f20 * -0.5f);
+        draw_billboard((const f32 *)&moby->position, 0x2F, 0x507F7F7F, 1, 0.2f, 0.08f, vars->f48);
     } else if (!vars->f3B) {
-        func_00452E98((const f32 *)&moby->position, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, func_00453B10(-vars->f20 * 1.5f, 0.0f));
-        func_00452E98((const f32 *)&moby->position, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, vars->f20 * 0.5f);
+        draw_billboard((const f32 *)&moby->position, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, angle_add(-vars->f20 * 1.5f, 0.0f));
+        draw_billboard((const f32 *)&moby->position, 0x39, 0x207F7F7F, 1, 0.75f, 0.08f, vars->f20 * 0.5f);
     } else if (vars->f9C == 0) {
         u32 color = (moby->f23 >> 1) << 24 | 0xCF8030;
-        func_00452E98((const f32 *)&moby->position, 0x31, color, 1, 0.75f, 0.08f, func_00453B10(-vars->f20 * 1.5f, 0.0f));
-        func_00452E98((const f32 *)&moby->position, 0x31, color, 1, 0.75f, 0.08f, vars->f20 * 0.5f);
+        draw_billboard((const f32 *)&moby->position, 0x31, color, 1, 0.75f, 0.08f, angle_add(-vars->f20 * 1.5f, 0.0f));
+        draw_billboard((const f32 *)&moby->position, 0x31, color, 1, 0.75f, 0.08f, vars->f20 * 0.5f);
     } else {
         u32 color = (moby->f23 >> 1) << 24 | (vars->f9C & 0xFFFFFF);
-        func_00452E98((const f32 *)&moby->position, 0x31, color, 1, 0.75f, 0.08f, func_00453B10(-vars->f20 * 1.5f, 0.0f));
-        func_00452E98((const f32 *)&moby->position, 0x31, color, 1, 0.75f, 0.08f, vars->f20 * 0.5f);
+        draw_billboard((const f32 *)&moby->position, 0x31, color, 1, 0.75f, 0.08f, angle_add(-vars->f20 * 1.5f, 0.0f));
+        draw_billboard((const f32 *)&moby->position, 0x31, color, 1, 0.75f, 0.08f, vars->f20 * 0.5f);
     }
     if (vars->f2C > 2.0f) {
         func_L01_003F24D8(moby, vars->f40, vars->f44);

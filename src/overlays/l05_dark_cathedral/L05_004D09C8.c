@@ -1,6 +1,7 @@
 /* cflags: @divpad -ffast-math -mno-split-addresses -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/level_05.h"
 
 typedef struct {
     vu0_q rows[3];
@@ -18,9 +19,10 @@ typedef struct {
     Vars *vars;
 } Moby;
 
-extern Cuboid *D_00222BA0;
-extern vu0_q D_00222950;
+extern Cuboid *level_cuboids;
+extern vu0_q zero_vector;
 
+/* Returns the length of a vector. */
 static __inline__ f32 length_of(vu0_q v) {
     vu0_q saved[2];
     vu0_q ones = vu0_ones();
@@ -40,15 +42,15 @@ s32 func_L05_004D09C8(Moby *moby, u32 index, vu0_q *start, vu0_q *end, f32 *reac
 
     *reach = 0.0f;
     if (index >= 4 || vars->first[index] == -1 || vars->second[index] == -1) {
-        *start = D_00222950;
-        *end = D_00222950;
+        *start = zero_vector;
+        *end = zero_vector;
         return 0;
     }
     xy = vu0_pair_const_q(0, 0);
     zw = vu0_pair_const_q(0x3F800000, 0x3F800000);
     corner = vu0_join(xy, zw);
-    *start = D_00222BA0[vars->first[index]].pos;
-    to = &D_00222BA0[vars->second[index]];
+    *start = level_cuboids[vars->first[index]].pos;
+    to = &level_cuboids[vars->second[index]];
     *end = to->pos;
     corner = vu0_turn(corner, to->rows);
     length = length_of(corner);

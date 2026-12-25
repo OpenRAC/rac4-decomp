@@ -16,6 +16,7 @@ typedef char m2c_fpr_width[(sizeof(f32)==4)?1:-1];
 
 extern s128 D_00223C50;
 
+/* Returns the 16-byte value at D_00223C50. */
 s128 func_L01_00474E70(void) {
     return D_00223C50;
 }

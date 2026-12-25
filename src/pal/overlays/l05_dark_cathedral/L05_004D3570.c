@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf15 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef union {
     vu0_q q;
@@ -28,7 +29,7 @@ extern s32 D_00222A50[2];
 extern s32 D_002238D0;
 
 extern s32 func_004E2EF0(s32, s32, void *);
-extern s32 func_0041B550(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32,
+extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
 extern void func_004EB0F8(vu0_q *, vu0_q *, s32);
 extern f32 func_00472F70(void);
@@ -79,7 +80,7 @@ void func_L05_004D3570(Moby *moby) {
     func_004E2EF0(0, 0, moby);
     strength = 0.7f;
     for (j = 0; j < 2; j++) {
-        func_0041B550(moby->position, 1, 14, 10, 15, 10, 20, 0, strength, 0.0f, 0.0f, 0.0f, 1, 0, 1, 0, 0, 0, 0,
+        explosion_spawn(moby->position, 1, 14, 10, 15, 10, 20, 0, strength, 0.0f, 0.0f, 0.0f, 1, 0, 1, 0, 0, 0, 0,
                       D_0022020C, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF,
                       0x3064FF, 0, 0, 0, *(vu0_q *)D_00222A50);
         strength += 0.3f;

@@ -47,6 +47,14 @@ class IndexTests(unittest.TestCase):
                             legacy_rows + pal_rows,
                         )
 
+    def test_an_empty_archive_says_so(self):
+        with TemporaryDirectory() as temp:
+            archive = Path(temp)
+            with patch.object(nonmatching, "DIR", archive), patch.object(sys, "argv", ["nonmatching.py", "readme"]):
+                nonmatching.main()
+                nonmatching.main()
+            self.assertEqual((archive / "README.md").read_text(encoding="utf-8"), nonmatching.EMPTY)
+
 
 if __name__ == "__main__":
     unittest.main()

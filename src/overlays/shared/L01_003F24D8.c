@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf7 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
 
 typedef struct {
     vu0_q f0;
@@ -19,17 +21,17 @@ typedef struct {
     Vars *vars;
 } Moby;
 
-extern void func_0044D2B8(void *, s32, s32, s32);
-extern void func_0044D538(void *, s32);
-extern void func_00453718(void *, const void *, u32);
-extern void func_0044DAB0(void *, s32);
-extern vu0_q *D_00222B10;
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void gs_set_texture(void *, s32);
+extern void copy_aligned(void *, const void *, u32);
+extern void draw_buffers_submit_quad(void *, s32);
+extern vu0_q *quad_corners;
 extern struct {
     u32 *colors;
     void *texcoords;
-} D_00222B14;
-extern u8 D_003AC8C0[];
-extern vu0_q D_002301C0;
+} quad_colors;
+extern u8 strip_texcoord_sets[];
+extern vu0_q camera_position;
 
 /* An entry of a table of 0x20 byte entries. */
 static __inline__ const u8 *entry(const u8 *table, s32 index) {
@@ -55,17 +57,17 @@ static __inline__ void draw_streak(vu0_q from, vu0_q to, s32 color, s32 texture,
     if (color >> 24 == 0) {
         return;
     }
-    D_00222B14.colors[0] = color;
-    D_00222B14.colors[1] = color;
-    D_00222B14.colors[2] = color;
-    D_00222B14.colors[3] = color;
-    func_0044D538(&D_00222B10, texture);
-    func_0044D2B8(&D_00222B10, 2, 1, 1);
-    func_00453718(D_00222B14.texcoords, entry(D_003AC8C0, 3), 0x20);
+    quad_colors.colors[0] = color;
+    quad_colors.colors[1] = color;
+    quad_colors.colors[2] = color;
+    quad_colors.colors[3] = color;
+    gs_set_texture(&quad_corners, texture);
+    gs_set_blend_mode(&quad_corners, 2, 1, 1);
+    copy_aligned(quad_colors.texcoords, entry(strip_texcoord_sets, 3), 0x20);
     {
         vu0_q *from_ = &from, *to_ = &to;
         f32 height = 0.0f;
-        vu0_q eye = vu0_sub_xyz(D_002301C0, from);
+        vu0_q eye = vu0_sub_xyz(camera_position, from);
         vu0_q along = vu0_sub_xyz(to, from);
         vu0_q lift, side, near_side, far_side, t;
 
@@ -78,11 +80,11 @@ static __inline__ void draw_streak(vu0_q from, vu0_q to, s32 color, s32 texture,
         t = vu0_add_xyz(t, lift);
         near_side = t;
         far_side = vu0_sub_xyz(lift, side);
-        D_00222B10[0] = vu0_add_xyz(*from_, near_side);
-        D_00222B10[1] = vu0_add_xyz(*from_, far_side);
-        D_00222B10[2] = vu0_add_xyz(*to_, near_side);
-        D_00222B10[3] = vu0_add_xyz(*to_, far_side);
-        func_0044DAB0(&D_00222B10, 1);
+        quad_corners[0] = vu0_add_xyz(*from_, near_side);
+        quad_corners[1] = vu0_add_xyz(*from_, far_side);
+        quad_corners[2] = vu0_add_xyz(*to_, near_side);
+        quad_corners[3] = vu0_add_xyz(*to_, far_side);
+        draw_buffers_submit_quad(&quad_corners, 1);
     }
 }
 

@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     f32 u, v;
@@ -21,7 +22,7 @@ typedef struct {
     Vars *fAC;
 } Moby;
 
-extern void func_0044D960(void *, s32, s32, s32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void func_0044DBE0(void *, s32);
 extern void func_0044E158(void *, s32);
 extern vu0_q *D_00222590;
@@ -97,7 +98,7 @@ void func_L15_004A1BF0(Moby *moby) {
     f32 scale;
 
     scroll(&vars->f1A0, 0.24000001f);
-    func_0044D960(&D_00222590, 1, 1, 1);
+    gs_set_blend_mode(&D_00222590, 1, 1, 1);
     func_0044DBE0(&D_00222590, 0x1F);
     set_color(0x80808080);
     scale = vars->f19C * 0.5f;
@@ -105,7 +106,7 @@ void func_L15_004A1BF0(Moby *moby) {
     set_corners(entry(D_003AAEA0, 1), 1.0f, scale, 0.0f, vars->f1A0);
     draw_strip(&vars->f170, &vars->f180, 0.15f, 0.0f);
     scroll(&vars->f1A4, 0.072000004f);
-    func_0044D960(&D_00222590, 1, 1, 1);
+    gs_set_blend_mode(&D_00222590, 1, 1, 1);
     func_0044DBE0(&D_00222590, 0xE);
     set_color(0x80204080);
     scale = vars->f19C * 0.2f;

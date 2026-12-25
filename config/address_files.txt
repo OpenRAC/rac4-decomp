@@ -1,0 +1,9 @@
+# Files whose C keeps its addresses (tools/names.py): one line more above the code changes what the compiler makes
+# of them (docs/contributing/layout.md, "Files that react to where they are").
+src/game/004259F0.c
+src/game/0043F680.c
+src/overlays/shared/L41_003BBC28.c
+src/overlays/shared/render/L01_003D49F8.c
+src/pal/overlays/l01_dreadzone_station/L01_003D4D78.c
+src/pal/overlays/l01_dreadzone_station/L01_00461818.c
+src/pal/overlays/shared/L01_00485D10.c

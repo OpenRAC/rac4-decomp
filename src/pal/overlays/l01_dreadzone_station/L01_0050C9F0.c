@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "pal/effect_0041B550.h"
+#include "names/pal/game.h"
 
 extern PalEffectQuad D_00222C50;
 extern void func_0046D258(u8 *, s32, vu0_q *);
@@ -35,7 +36,7 @@ void func_L01_0050C9F0(u8 *object) {
         point = vu0_add_xyz(point, step);
         *(s32 *)(vars + 0x6A0) = func_L01_00511558(object, *(u8 **)(vars + 0x320), &point, &way, aim, -1, 0xFFFFFFFF, 1.0f, 0.10000001f, 1.0f,
                                                   (f32)vars[0x28A]);
-        func_0041B550(point, 0, 2, 2, 2, 0x19, 0, 0, 0.4f, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0, 0x80800, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF,
+        explosion_spawn(point, 0, 2, 2, 2, 0x19, 0, 0, 0.4f, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0, 0x80800, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF,
                       0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, D_00222C50);
     }
 }

@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 typedef struct {
     u8 pad0[0x2C];
@@ -20,25 +22,25 @@ extern HitSlot D_0023EEC0[];
 extern s32 D_002224A0[2];
 extern f32 D_0022250C;
 
-extern void *func_00474DD0(Moby *, s32, s32);
-extern vu0_q func_004FE080(vu0_q, f32);
+extern void *moby_damage_get(Moby *, s32, s32);
+extern vu0_q vector_limit_length(vu0_q, f32);
 extern vu0_q func_L01_0059EF68(void *, vu0_q, f32, f32, f32);
-extern s32 func_0041B500(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
-extern void func_L01_00552B30(void *, vu0_q, vu0_q, f32, f32, f32, s32, s32, s32, s32, s32);
-extern void func_L01_005A07A8(void *, vu0_q, f32, s32, s32, vu0_q, f32, f32, f32, s32, void *, s32);
-extern s32 func_004E1F90(s32, s32, void *);
-extern void func_L01_005A0A30(Moby *, s32, s32);
+extern void effect_spawn_spark_burst(void *, vu0_q, vu0_q, f32, f32, f32, s32, s32, s32, s32, s32);
+extern void shard_burst_spawn(void *, vu0_q, f32, s32, s32, vu0_q, f32, f32, f32, s32, void *, s32);
+extern s32 sound_play_moby(s32, s32, void *);
+extern void moby_spawn_copy(Moby *, s32, s32);
 extern void func_L00_005F08A0(Moby *);
-extern void func_0046BDD0(Moby *);
+extern void moby_delete(Moby *);
 
 /* Returns the hit this object took, if any. */
 static __inline__ void *hit_on(Moby *moby) {
     if (moby->f2C == 0xFF || (&D_0023EEC0[0] + moby->f2C)->f3C != moby) {
         return NULL;
     }
-    return func_00474DD0(moby, 0xFFFFFFF, 0);
+    return moby_damage_get(moby, 0xFFFFFFF, 0);
 }
 
 /* When the object is hit: bursts and sparks at a point on each side of it, some debris, and the object is gone. */
@@ -46,29 +48,29 @@ void func_L15_003F8B80(Moby *moby) {
     if (hit_on(moby) != NULL) {
         vu0_q left[1], right[1];
         register f32 two __asm__("$f22") = 2.0f; /* FAKEMATCH: a pin; 2.0f and 4.0f live equally long, and the tie of global-alloc goes to the one that is loaded first. */
-        vu0_q way = func_004FE080(vu0_neg_xyz(moby->fE0), 0.18333334f);
+        vu0_q way = vector_limit_length(vu0_neg_xyz(moby->fE0), 0.18333334f);
 
         left[0] = func_L01_0059EF68(moby, left[0], moby->f70 * 14.0f, 0.0f, moby->f70 * -4.5f);
-        func_0041B500(left[0], 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->f70 * 4.0f, 0.0f, 0.0f, two,
+        explosion_spawn(left[0], 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->f70 * 4.0f, 0.0f, 0.0f, two,
                       0, 0, 0, 0, 0, 0, 0x80800, 0, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080,
                       0x808080, 0x808080, 0x808080, 0, 0, 0, way);
-        func_L01_00552B30(D_002224A0, left[0], way, 0.7f, 0.16666667f, 0.0f, 30, 10, 100, 0x50A0A0, 0);
+        effect_spawn_spark_burst(D_002224A0, left[0], way, 0.7f, 0.16666667f, 0.0f, 30, 10, 100, 0x50A0A0, 0);
         right[0] = func_L01_0059EF68(moby, right[0], -moby->f70 * 14.0f, 0.0f, moby->f70 * -4.5f);
-        func_0041B500(right[0], 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->f70 * 4.0f, 0.0f, 0.0f, two,
+        explosion_spawn(right[0], 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->f70 * 4.0f, 0.0f, 0.0f, two,
                       0, 0, 0, 0, 0, 0, 0x80800, 0, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080,
                       0x808080, 0x808080, 0x808080, 0, 0, 0, way);
-        func_L01_00552B30(D_002224A0, right[0], way, 0.7f, 0.16666667f, 0.0f, 30, 10, 100, 0x50A0A0, 0);
+        effect_spawn_spark_burst(D_002224A0, right[0], way, 0.7f, 0.16666667f, 0.0f, 30, 10, 100, 0x50A0A0, 0);
         if (D_0022250C < 0.9f) {
             vu0_q push = vu0_scale_xyz(way, vu0_const_x(0x3E19999A));
 
-            func_L01_005A07A8(moby, left[0], moby->f70 * 11.0f, 0x20, 1, push, 3.0f, moby->f70 * 5.0f,
+            shard_burst_spawn(moby, left[0], moby->f70 * 11.0f, 0x20, 1, push, 3.0f, moby->f70 * 5.0f,
                               moby->f70 * 10.0f, 0x50404040, NULL, 0xB4);
-            func_L01_005A07A8(moby, right[0], moby->f70 * 11.0f, 0x20, 1, push, 3.0f, moby->f70 * 5.0f,
+            shard_burst_spawn(moby, right[0], moby->f70 * 11.0f, 0x20, 1, push, 3.0f, moby->f70 * 5.0f,
                               moby->f70 * 10.0f, 0x50404040, NULL, 0xB4);
         }
-        func_004E1F90(0, 0, moby);
-        func_L01_005A0A30(moby, 0x2668, 0);
+        sound_play_moby(0, 0, moby);
+        moby_spawn_copy(moby, 0x2668, 0);
         func_L00_005F08A0(moby);
-        func_0046BDD0(moby);
+        moby_delete(moby);
     }
 }

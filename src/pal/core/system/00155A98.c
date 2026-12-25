@@ -1,0 +1,14 @@
+/* cflags: @ee29 -O2 -G0 */
+/* C adapted from OpenRAC/rac3-decomp func_00192418. */
+#include "common.h"
+#include "names/pal/core.h"
+
+extern void func_00155A08(void *, s32);
+
+/* Shifts a clock record from Japan time to the console's local time, using the configured time
+   zone and daylight saving flag. */
+void func_00155A98__pal(void *clock) {
+    s32 time_zone = scf_get_time_zone();
+    s32 summer_time = scf_get_summer_time();
+    func_00155A08(clock, time_zone - 0x21C + summer_time * 0x3C);
+}

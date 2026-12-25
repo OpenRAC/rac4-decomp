@@ -1,5 +1,7 @@
 /* cflags: @divpad */
 #include "common.h"
+#include "names/core.h"
+#include "names/resident_data.h"
 
 typedef struct Layout {
     char _p0[0x20];
@@ -96,7 +98,7 @@ typedef struct Handles {
     s32 f90[0x84];
 } Handles;
 
-extern s32 *D_0021DDA4;
+extern s32 *hero_count_ptr;
 extern u8 D_0021EF00;
 extern u8 D_0021EE08;
 extern Layout D_0023A900;
@@ -105,7 +107,7 @@ extern Options D_00171D38;
 extern Hero *D_003365B8[10];
 extern Flags D_00206948;
 extern s32 D_0021EDB4;
-extern s32 D_0021DDB4;
+extern s32 game_state;
 extern s32 D_0021EDB0;
 extern s32 D_002212E4;
 extern s32 D_002211CC;
@@ -120,10 +122,10 @@ extern Pad *D_0021DDCC;
 extern Pad *D_0021DDD0;
 extern u64 D_0021DA00;
 extern u8 D_001170D0[];
-extern s32 D_0021DA30;
-extern s32 D_0021DA34;
+extern s32 vram_alloc_ptr;
+extern s32 vram_alloc_base;
 extern Slots D_001DFC60;
-extern Port D_001EE600[8];
+extern Port main_pad[8];
 extern s32 D_001DFCF0[];
 extern s32 D_0021E2E4;
 extern s32 D_0021DAD8;
@@ -156,7 +158,7 @@ extern void func_FB_00458A58(s32, s32, s32);
 extern void func_FB_00458AB0(void);
 extern void func_FB_00458B48(s32);
 extern void func_FB_00447E08(void);
-extern s32 func_00138D70(s32);
+extern s32 sce_gs_sync_v(s32);
 extern void func_FB_00458A88(void);
 extern s32 func_FB_00488978(s32);
 extern u32 func_FB_00468A00(const void *, void *);
@@ -222,18 +224,18 @@ void func_FB_00437C30(void) {
     s32 state;
 
     D_0021EF00 = 0;
-    *D_0021DDA4 = 1;
+    *hero_count_ptr = 1;
     D_0021EE08 = 1;
-    *D_0021DDA4 = 1;
+    *hero_count_ptr = 1;
     D_0021E1EC = 1;
     func_FB_00453918();
-    clear_ports(D_001EE600);
+    clear_ports(main_pad);
     func_FB_004E15E0();
     func_001637F0();
     func_FB_004E61B0();
     func_FB_0045ED80();
-    D_0021DA30 = D_001DFCF0[11];
-    D_0021DA34 = D_001DFCF0[11];
+    vram_alloc_ptr = D_001DFCF0[11];
+    vram_alloc_base = D_001DFCF0[11];
     D_001DFCF0[13] = 0x50000;
     D_001DFCF0[14] = 0xA0000;
     D_001DFCF0[15] = 0xC0000;
@@ -284,14 +286,14 @@ void func_FB_00437C30(void) {
     }
     D_00206948.f7 = 0;
     D_0021EDB4 = -2;
-    D_0021DDB4 = 0;
+    game_state = 0;
     D_0021EDB0 = 0;
     D_002212E4 = 0;
     D_002211CC = 0;
-    func_00138D70(0);
+    sce_gs_sync_v(0);
     func_FB_00458A88();
     D_002211CC = 0;
-    func_00138D70(0);
+    sce_gs_sync_v(0);
     func_FB_00458A88();
     func_FB_00488978(1);
     data = D_0021E1CC;
@@ -320,7 +322,7 @@ void func_FB_00437C30(void) {
     func_00159A00(D_001C2040.f658 + D_001C2040.f64C, D_001C2040.f65C, texts);
     func_FB_00468A00(texts, D_0021E1D0);
     if (D_0021DE80 == 2) {
-        *D_0021DDA4 = 1;
+        *hero_count_ptr = 1;
         func_FB_0045C0E0(0, 1, -1);
         func_FB_0045FD08();
         func_FB_0045FD50(D_0021E1D0);
@@ -341,8 +343,8 @@ void func_FB_00437C30(void) {
         func_FB_00458E38(1);
         func_FB_00458AB0();
         func_FB_00458B48(0);
-        state = D_0021DDB4;
-        D_0021DA30 = D_001DFCF0[11];
+        state = game_state;
+        vram_alloc_ptr = D_001DFCF0[11];
         switch (state) {
         case -1:
         case 0:
@@ -409,11 +411,11 @@ void func_FB_00437C30(void) {
                      (D_00171D38.f0 != 1 ? D_00171D38.f0 / 2 * 9600.0f + 9600.0f : 11520.0f);
         func_FB_00447FE0();
         func_FB_0047DD68();
-        if (D_0021DDB4 != state) {
+        if (game_state != state) {
             D_002212E4 = 0;
         }
         D_002211CC++;
-        func_00138D70(0);
+        sce_gs_sync_v(0);
     }
     for (h = 0; h < 0x84; h++) {
         if (D_001D2200.f90[h] != 0) {

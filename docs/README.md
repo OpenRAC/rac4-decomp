@@ -19,6 +19,8 @@ Every doc of this repository, by folder. New here? Follow the README's
 | Doc | What it covers |
 |---|---|
 | [workflow.md](contributing/workflow.md) | Setup in full, and matching a function step by step |
+| [layout.md](contributing/layout.md) | The folders and file names of `src/`, and moving a file |
+| [names.md](contributing/names.md) | Readable names for functions and data: the table, the headers, adding one |
 | [nonmatching.md](contributing/nonmatching.md) | Near misses and how they are kept |
 | [pal-signatures.md](contributing/pal-signatures.md) | Reviewed PAL argument, return and output contracts |
 | [permuter.md](contributing/permuter.md) | decomp-permuter |

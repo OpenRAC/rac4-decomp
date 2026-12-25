@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad000[0x1D4];
@@ -19,8 +20,8 @@ typedef struct {
     PositionVars *vars;
 } PositionObject;
 
-extern s32 func_00486E68(u8 *);
-extern void func_004771B0(u8 *, u8 *);
+extern s32 moby_motion_update(u8 *);
+extern void moby_update_tint(u8 *, u8 *);
 extern void func_L00_0061E6E0(u8 *, s32, s32);
 extern s32 func_L01_005B4EB0(void *, s32);
 extern s32 func_L01_00593D50(void *, f32, f32, f32);
@@ -32,8 +33,8 @@ s32 func_L01_004C4618(u8 *object)
     PositionVars *vars = self->vars;
     vu0_q scratch[2], weight, delta, previous;
 
-    func_00486E68(object);
-    func_004771B0(object, NULL);
+    moby_motion_update(object);
+    moby_update_tint(object, NULL);
     if ((self->flags ^ 1) & 1) {
         func_L00_0061E6E0(object, 5, -1);
     }

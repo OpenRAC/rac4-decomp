@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
 
 /* An object: where it is and the axes it is turned by. */
 typedef struct {
@@ -34,8 +36,8 @@ typedef struct {
     vu0_q speed;
 } Smoke;
 
-/* The camera; D_002301C0[0] is where it stands. */
-extern vu0_q D_002301C0[];
+/* The camera; `camera_position`[0] is where it stands. */
+extern vu0_q camera_position[];
 
 /* The state that the random directions are made from. */
 extern s32 D_002239D0[2];
@@ -43,17 +45,17 @@ extern s32 D_002239D0[2];
 /* The textures of the effects, one entry a kind. */
 extern u8 *D_00298958[];
 
-extern f32 func_004539F0(f32, f32);
-extern f32 func_00472630(f32, f32);
-extern f32 func_004725D8(f32, f32);
-extern f32 func_00453B10(f32, f32);
-extern s32 func_00472590(s32, s32);
-extern vu0_q func_004FE850(void *, f32, f32, f32);
+extern f32 math_atan2(f32, f32);
+extern f32 rand_range_signed(f32, f32);
+extern f32 rand_range(f32, f32);
+extern f32 angle_add(f32, f32);
+extern s32 rand_int(s32, s32);
+extern vu0_q vector_from_angles(void *, f32, f32, f32);
 extern Smoke *func_00492368(vu0_q *, f32, f32, f32, f32, s32, vu0_q *, s32, s32);
 
 /* The angle on the ground from one point to another. */
 static __inline__ f32 yaw_to(const vu0_q *from, vu0_q to) {
-    return func_004539F0(vec_x(to) - vec_x(*from), vec_y(to) - vec_y(*from));
+    return math_atan2(vec_x(to) - vec_x(*from), vec_y(to) - vec_y(*from));
 }
 
 /* Stores a vector. */
@@ -174,24 +176,24 @@ void func_L01_004493D8(Moby *moby, f32 size) {
     center = moby->position;
     for (i = 0; i < 4; i++) {
         s32 turn = 1;
-        f32 yaw = yaw_to(&center, D_002301C0[0]);
+        f32 yaw = yaw_to(&center, camera_position[0]);
         f32 side, force, pitch;
         s32 time;
         Smoke *smoke;
 
         /* A point on the side of the object. */
         place = vu0_set_x(place, vu0_const_x(0x3F99999A));
-        side = func_00472630(size * -0.8f, size * 0.8f);
+        side = rand_range_signed(size * -0.8f, size * 0.8f);
         place = vu0_set_y(place, vu0_float_x(side));
         set_z(&place, vu0_const_x(0xBF333333));
         turn_both(&place, moby->axes, up_axis(), (f32)i * 1.5707964f);
         place = vu0_add(place, center);
 
         /* Away from the camera, and a little up. */
-        force = func_004725D8(size * 0.5f * 0.016666668f, size * 0.016666668f);
-        pitch = func_00472630(0.0f, 1.3962634f);
-        yaw = func_00453B10(yaw, func_00472630(0.0f, 1.5707964f));
-        away = func_004FE850(D_002239D0, force, yaw, pitch);
+        force = rand_range(size * 0.5f * 0.016666668f, size * 0.016666668f);
+        pitch = rand_range_signed(0.0f, 1.3962634f);
+        yaw = angle_add(yaw, rand_range_signed(0.0f, 1.5707964f));
+        away = vector_from_angles(D_002239D0, force, yaw, pitch);
         speed = away;
         speed = vu0_add_xyz(speed, drift());
         turn = -turn;
@@ -202,9 +204,9 @@ void func_L01_004493D8(Moby *moby, f32 size) {
             smoke->color = 0x40404040;
             smoke->blend = 0x48;
             smoke->kind = 0x34;
-            smoke->life = func_00472590(0x14, 0x28);
+            smoke->life = rand_int(0x14, 0x28);
             data = &smoke->data;
-            time = func_00472590(1, 10);
+            time = rand_int(1, 10);
             smoke->speed = vu0_set_w(smoke->speed, vu0_w_float((f32)time));
             data->kind = 3;
             data->alpha = 0x7F;

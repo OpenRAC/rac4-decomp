@@ -4,6 +4,8 @@
 #include "vu0.h"
 #include "pal/global_002215D0.h"
 #include "pal/category_record.h"
+#include "names/pal/game.h"
+#include "names/pal/game_data.h"
 
 typedef struct {
     u8 pad0[0xA0];
@@ -51,19 +53,19 @@ typedef struct {
 } Camera;
 
 extern Menu D_00327A60;
-extern Camera D_00229CC0;
+extern Camera camera_position;
 extern s32 D_00172048[];
 extern f32 D_002212D0[2];
 extern u32 D_0021F3D4;
 s32 D_002208E4 = 0;
 s32 D_002208E8 = 0;
 s32 D_00220900 = 20;
-extern void *func_00510BE8(s32);
+extern void *local_hero_get(s32);
 extern void func_00158868(s32);
 extern void func_00489F10(s32);
 extern s32 func_00157FA8(void);
 extern s32 func_0048A230(s32, s32, s32 *);
-extern u32 func_0048A170(s32, s32, s32, u32, s32);
+extern u32 voice_stream_request(s32, s32, s32, u32, s32);
 extern Object *func_004EBF08(s32, s32, s32);
 extern void func_0054ADA8(Object *, s32, s32);
 
@@ -76,12 +78,12 @@ void func_004EBAF8(Player *player)
     Snapshot *saved;
 
     if (!player)
-        player = func_00510BE8(0);
+        player = local_hero_get(0);
     saved = (Snapshot *)&D_00327A60.position;
     *(Transform *)saved = *(Transform *)&player->position;
-    saved->origin = D_00229CC0.origin;
-    *(Matrix *)D_00327A60.matrix = *(Matrix *)D_00229CC0.matrix;
-    saved->direction = D_00229CC0.direction;
+    saved->origin = camera_position.origin;
+    *(Matrix *)D_00327A60.matrix = *(Matrix *)camera_position.matrix;
+    saved->direction = camera_position.direction;
     D_00327A60.fC8 = D_00172048[0];
     D_00327A60.fCC = D_00172048[1];
     D_00327A60.fD0 = D_002212D0[0];
@@ -93,7 +95,7 @@ void func_004EBAF8(Player *player)
     if (func_0048A230((s32)&D_002215D0__pal, D_0021F3D4, &status))
         live = status != 0;
     if (!live) {
-        D_0021F3D4 = func_0048A170((s32)&D_002215D0__pal, 0x50, 4, 0, 0);
+        D_0021F3D4 = voice_stream_request((s32)&D_002215D0__pal, 0x50, 4, 0, 0);
         D_002208E4 = 1;
         D_002208E8 = 0;
     }
@@ -110,7 +112,7 @@ void func_004EBAF8(Player *player)
     D_00327A60.f3C = 0;
     D_00327A60.f36 = 0;
     item = D_00327A60.item;
-    id = *(s16 *)((u8 *)func_00548D28(item, 0) + 0x20);
+    id = *(s16 *)((u8 *)weapon_def_get(item, 0) + 0x20);
     level = D_00327A60.slot + 1;
     for (j = 3; j >= 0; j--)
         D_00327A60.objects[j] = 0;

@@ -1,6 +1,8 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -77,7 +79,7 @@ extern void func_L01_005DC070(Moby *, s32, s32);
 extern void func_00474148(Moby *, s32, s32, f32);
 extern void func_00474368(Moby *, s32, s32);
 extern f32 func_00454328(f32, f32);
-extern f32 func_00454158(f32);
+extern f32 math_sin(f32);
 extern s32 func_00454480(s32, s32, f32);
 extern s32 func_00540958(Player *);
 extern s32 func_0045D348(void);
@@ -86,8 +88,8 @@ extern s32 func_0047C138(s32, s32, s32);
 extern void func_L01_00516AA8(Moby *, s32, Player *);
 
 extern s32 D_0021DE3C;
-extern s32 D_0021DE40;
-extern s32 D_0021DE98;
+extern s32 game_frame_count;
+extern s32 current_level;
 extern s32 D_0021E724;
 extern Player *D_003367B8[];
 extern Slot D_003D7DC8[];
@@ -122,7 +124,7 @@ static __inline__ s32 is_near(Moby *moby, Player *player) {
     u8 close = 0;
 
     if (distance_squared(moby->position, player->position) < 16.0f && player->f25CC != 0x31)
-        close = D_0021DE40 - player->f2F50 >= 21;
+        close = game_frame_count - player->f2F50 >= 21;
     return close;
 }
 
@@ -144,7 +146,7 @@ static __inline__ void pulse(Moby *moby, Vars *vars, f32 speed) {
 
     speed *= 0.017453292f;
     vars->angle = func_00454328(vars->angle, speed * 0.020000001f);
-    wave = func_00454158(vars->angle);
+    wave = math_sin(vars->angle);
     wave *= wave;
     moby->color = func_00454480(D_L01_00222858[0], D_L01_00222858[1], wave * wave);
 }
@@ -180,7 +182,7 @@ void func_L01_00516268(Moby *moby) {
         } else if (moby->anim == 3 && (moby->f55 & 2)) {
             set_anim(moby, 0, 0);
         }
-        if ((D_0021DE40 & 3) == (((s32)moby >> 8) & 3)) {
+        if ((game_frame_count & 3) == (((s32)moby >> 8) & 3)) {
             for (j = 0, target = D_003367B8[0]; j < 10; j++, target = D_003367B8[j]) {
                 if (target != 0 && (u8)within(moby, target))
                     func_00474368(moby, 2, -1);
@@ -212,7 +214,7 @@ void func_L01_00516268(Moby *moby) {
             }
         }
         if (func_0045D348()) {
-            if (D_0021DE98 != 1)
+            if (current_level != 1)
                 func_0045E168(0x297C, 0x2F3, 2);
             func_0045E168(0x2970, 0x2E7, 2);
         }

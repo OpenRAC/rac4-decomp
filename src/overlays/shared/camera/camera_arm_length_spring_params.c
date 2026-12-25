@@ -1,0 +1,65 @@
+/* cflags: -O2 -G8 -fopt-stack -mno-check-zero-division -ffast-math -mvu0-use-vf0-vf3 */
+/* C adapted from OpenRAC/rac3-decomp func_L00_0056EBC0. */
+#include "common.h"
+#include "vu0.h"
+#include "names/levels.h"
+
+typedef struct { u8 pad0[0x4]; s16 h4; s16 h6; f32 f8; f32 fC; } Q;
+typedef struct { u8 pad0[0x58]; f32 f58; } R;
+typedef struct { vu0_q v0; u8 pad10[0x60]; u8 *p70; u8 pad74[0x20]; s32 i94; } A;
+typedef struct { u8 pad0[0xC0]; vu0_q vC0; } Src;
+typedef struct { u8 pad0[0xF0]; Src *pF0; u8 padF4[0xC]; s32 i100; u8 pad104[0x27]; u8 b12B; } F;
+typedef struct { u8 pad0[0x80]; vu0_q v80; u8 pad90[0x14]; f32 fA4; u8 padA8[0xF0 - 0xA8]; F b; u8 pad[0x470 - 0xF0 - sizeof(F)]; } E;
+extern E D_L00_0022CAE0[];
+extern void func_L00_0058DFA0(s32, s32, f32, f32);
+
+static __inline__ s32 facing_away(A *a, Q *q, E *e, F *g) {
+    vu0_q temp[1];
+    s32 hit = 0;
+
+    if ((q->h4 != 0 && e->fA4 == 0.0f
+         && (temp[0] = vu0_dot_xyz(g->pF0->vC0, a->v0), vec_x(temp[0]) <= -0.3f))
+        || (__builtin_fabsf(e->fA4) > 0.0001f
+            && (temp[0] = vu0_dot_xyz(e->v80, a->v0), vec_x(temp[0]) <= -0.3f))) {
+        hit = 1;
+    }
+    return hit & 0xFF;
+}
+
+/* Picks the arm length spring rate and drag for the frame: when the player moves toward the
+   camera it raises the wanted distance for 120 frames, otherwise it uses fixed values. */
+void camera_arm_length_spring_params(u8 *camera_data, f32 *rate, f32 *drag) {
+    A *a = (A *)camera_data;
+    s32 idx = a->i94;
+    Q *approach = (Q *)(a->p70 + 0x260);
+    R *arm = (R *)(a->p70 + 0x180);
+    E *player = &D_L00_0022CAE0[idx];
+    F *hero = &D_L00_0022CAE0[idx].b;
+    f32 amount;
+
+    if (approach->h6 == 0 && facing_away(a, approach, player, hero)) {
+        approach->h4 = 120;
+        amount = player->fA4 * 14.2857f;
+        amount = amount < 1.0f ? amount : 1.0f;
+        {
+            f32 top = hero->b12B == 1 ? 4.0f : approach->fC;
+            f32 v = arm->f58 + (top - arm->f58) * amount;
+            if (approach->f8 < v) approach->f8 = v;
+        }
+        func_L00_0058DFA0(a->i94, 0, approach->f8, 0.003f);
+        *rate = amount * 0.02f + 0.02f;
+        *drag = amount * 0.100000009f + 0.2f;
+    } else {
+        if (approach->h4 != 0) {
+            approach->h4 = 0;
+            approach->f8 = arm->f58;
+        }
+        if (hero->i100 == 0x86) {
+            *rate = 0.04f;
+            *drag = 0.2f;
+        } else {
+            *rate = 0.02f;
+            *drag = 0.2f;
+        }
+    }
+}

@@ -149,7 +149,7 @@ def declarations() -> dict[str, str]:
     for p in files:
         if p.parts[-2] in ("libgcc", "libm"):
             continue
-        for line in p.read_text(errors="replace").splitlines():
+        for line in layout.address_names(p.read_text(errors="replace")).splitlines():
             if line.startswith("extern ") and line.rstrip().endswith(";"):
                 for sym in re.findall(r"\b((?:func|D)_(?:L\d\d_)?[0-9A-F]{8}_?)\b", line):
                     # an old `D_x_[]` + `#define D_x (D_x_[0])` pair: show the plain form

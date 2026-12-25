@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf9 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
 
 /* The state of the bomb: velocity, spin, fuses and its sound. */
 typedef struct {
@@ -98,9 +101,9 @@ f32 D_00221288 = 0.15f;
 f32 D_00221298 = 0.5f;
 /* Tables and counters of the engine. */
 extern Options D_002212A0;
-extern Player *D_0021E808;
+extern Player *current_hero;
 extern s32 D_0021E878;
-extern Moby *D_00247800[];
+extern Moby *sphere_hit_mobys[];
 extern Weapon D_00171B40;
 extern s32 D_002202CC;
 extern s32 D_00222B50[2];
@@ -112,26 +115,26 @@ extern void func_004EA8D0(s32, vu0_q *, s32, s32);
 extern void func_004EA168(vu0_q *, vu0_q *, f32);
 extern s32 func_L01_006369E8(Sweep *, s32);
 extern s32 func_L01_0063B370(s32);
-extern s32 func_L00_005A7230(vu0_q *, s32, Moby *, vu0_q *, f32);
+extern s32 coll_test_sphere(vu0_q *, s32, Moby *, vu0_q *, f32);
 extern s32 func_004776D8(void *);
 extern Body *func_00476690(Moby *);
 /* Random numbers. */
-extern f32 func_00472630(f32, f32);
-extern f32 func_004725D8(f32, f32);
+extern f32 rand_range_signed(f32, f32);
+extern f32 rand_range(f32, f32);
 /* Sounds, damage and effects. */
-extern s32 func_004E1F90(s32, s32, Moby *);
-extern s32 func_00453508(s16 *);
-extern void func_00474488(Moby *, Hit *);
-extern s32 func_0041B500(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32,
+extern s32 sound_play_moby(s32, s32, Moby *);
+extern s32 timer_tick_short(s16 *);
+extern void moby_damage_queue(Moby *, Hit *);
+extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
 extern void func_004EA8B0(s32);
-extern void func_0046BDD0(Moby *);
-extern void func_00474C48(Moby *, f32, f32);
+extern void moby_delete(Moby *);
+extern void shadow_blob_add(Moby *, f32, f32);
 extern vu0_q func_00477B90(f32);
 extern void func_004EA1C8(vu0_q *, vu0_q *, s32);
-extern s32 func_00472560(s32);
-extern s32 func_00472590(s32, s32);
-extern u8 *func_L00_00617B48(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+extern s32 rand_below(s32);
+extern s32 rand_int(s32, s32);
+extern u8 *particle_type_61_spawn(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 extern u8 *func_00492368(vu0_q *, s32, vu0_q *, s32, s32, f32, f32, f32, f32);
 
 /* A vector times a number. */
@@ -257,7 +260,7 @@ static __inline__ f32 shadow_size(Vars *vars) {
 
 /* The color of a spark: gray, or one in four red. */
 static __inline__ s32 spark_color(void) {
-    return func_00472560(4) ? func_00472590(0x40, 0x64) | 0x5F404000 : (func_00472590(0x96, 0x64) << 16) | 0x5F002C2C;
+    return rand_below(4) ? rand_int(0x40, 0x64) | 0x5F404000 : (rand_int(0x96, 0x64) << 16) | 0x5F002C2C;
 }
 
 /* Whether a surface sets the bomb off. */
@@ -270,7 +273,7 @@ static __inline__ s32 is_deadly(s32 surface) {
 
 /* A random number. */
 static __inline__ f32 random_about(f32 x) {
-    return func_004725D8(x, x);
+    return rand_range(x, x);
 }
 
 /* Moves a point by an offset. */
@@ -312,7 +315,7 @@ static __inline__ f32 distance_to(const Moby *a, const Moby *b) {
 
 /* The blend mode and age of a puff of smoke. */
 static __inline__ void set_smoke(u8 *smoke) {
-    smoke[3] = func_00472560(2) ? 0x44 : 0x48;
+    smoke[3] = rand_below(2) ? 0x44 : 0x48;
     *(s16 *)(smoke + 0xA) = 3;
 }
 
@@ -393,7 +396,7 @@ void func_L01_0042C730(Moby *moby) {
             vars->f0 = move.f20;
             turn_rows(moby->fC0, &vars->f10);
             if (hits > 0) {
-                s32 n = func_L00_005A7230(&moby->f10, 1, D_0021E808->f2EF0, 0, 7.0f);
+                s32 n = coll_test_sphere(&moby->f10, 1, current_hero->f2EF0, 0, 7.0f);
                 vu0_q way;
                 f32 angle, speed;
 
@@ -403,7 +406,7 @@ void func_L01_0042C730(Moby *moby) {
                     s32 i;
 
                     for (i = 0; i < n; i++) {
-                        Moby *t = D_00247800[i];
+                        Moby *t = sphere_hit_mobys[i];
                         Body *body;
 
                         if (t->f31 != 0 && !func_004776D8(t) && (body = func_00476690(t)) != 0 && !(body->f0 <= 0.0f) &&
@@ -414,7 +417,7 @@ void func_L01_0042C730(Moby *moby) {
                         }
                     }
                     if (best >= 0) {
-                        Moby *t = D_00247800[best];
+                        Moby *t = sphere_hit_mobys[best];
                         Body *body = func_00476690(t);
                         vu0_q target = t->f10;
                         vu0_q along, side;
@@ -441,11 +444,11 @@ void func_L01_0042C730(Moby *moby) {
                 flatten(&way);
                 way = cross(up, way);
                 way = unit_of(way);
-                angle = func_00472630(0.0f, 0.5235988f);
+                angle = rand_range_signed(0.0f, 0.5235988f);
                 turn_about(&way, up, angle);
                 speed = spin_speed(vars);
                 vars->f10 = axis_quat(way, random_about(speed));
-                func_004E1F90(0, 0, moby);
+                sound_play_moby(0, 0, moby);
                 if (length(vars->f0) <= 0.008333334f) {
                     vars->f20 = 0;
                 }
@@ -466,19 +469,19 @@ void func_L01_0042C730(Moby *moby) {
                 hit.f19 = 1;
                 hit.f1A = moby->fBC;
                 radius = blast_radius(vars);
-                if (func_00453508(&vars->f20) || (hits > 0 && is_deadly(surface))) {
+                if (timer_tick_short(&vars->f20) || (hits > 0 && is_deadly(surface))) {
                     explode = 1;
                 } else if (vars->f22 == 0) {
-                    s32 n = func_L00_005A7230(&moby->f10, 1, D_0021E808->f2EF0, 0, radius);
+                    s32 n = coll_test_sphere(&moby->f10, 1, current_hero->f2EF0, 0, radius);
                     s32 i;
 
                     for (i = 0; i < n; i++) {
-                        Moby *t = D_00247800[i];
+                        Moby *t = sphere_hit_mobys[i];
                         Body *body = func_00476690(t);
 
                         if (func_004776D8(t) || (body != 0 && 0.0f < body->f0 && body->f2A == 0)) {
                             if (t->fBC != 0x189B && t->fBC != 0x1BC3) {
-                                func_00474488(t, &hit);
+                                moby_damage_queue(t, &hit);
                                 explode = 1;
                                 break;
                             }
@@ -488,19 +491,19 @@ void func_L01_0042C730(Moby *moby) {
                     count_down(&vars->f22);
                 }
                 if (explode) {
-                    func_004E1F90(1, 0, moby);
-                    func_0041B500(moby->f10, 0, 5, 5, 5, 10, 0, 3, 0.3f, 0.0f, 0.0f, 0.0f, 0, 0, 0, 0, 0, 0, 0x800,
+                    sound_play_moby(1, 0, moby);
+                    explosion_spawn(moby->f10, 0, 5, 5, 5, 10, 0, 3, 0.3f, 0.0f, 0.0f, 0.0f, 0, 0, 0, 0, 0, 0, 0x800,
                           D_002202CC, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF,
                           0x3064FF, 0, 0, 0, *(vu0_q *)D_00222B50);
                     func_004EA8B0(vars->f28);
-                    func_0046BDD0(moby);
+                    moby_delete(moby);
                     return;
                 }
             }
         }
     }
     scale = shadow_size(vars);
-    func_00474C48(moby, scale, 0.0f);
+    shadow_blob_add(moby, scale, 0.0f);
     {
         s32 i;
 
@@ -511,22 +514,22 @@ void func_L01_0042C730(Moby *moby) {
             pos = moby->f10;
             jitter(&pos, 0.02f);
             func_004EA1C8(&moby->f10, &rise, 0);
-            scale_by(&rise, func_004725D8(0.4f, 1.0f) * 0.016666668f);
+            scale_by(&rise, rand_range(0.4f, 1.0f) * 0.016666668f);
             color = spark_color();
-            spark = func_L00_00617B48(&pos, &rise, func_00472590(10, 15), color, 1, 0x4F, 0, 0, 58800.0f, 27299.998f, 0.0f);
+            spark = particle_type_61_spawn(&pos, &rise, rand_int(10, 15), color, 1, 0x4F, 0, 0, 58800.0f, 27299.998f, 0.0f);
             if (spark != 0) {
                 set_texture(spark, 0x5B);
             }
         }
     }
     func_004EA1C8(&moby->f10, &drift, 0);
-    scale_by(&drift, func_004725D8(0.4f, 1.0f) * 0.016666668f);
+    scale_by(&drift, rand_range(0.4f, 1.0f) * 0.016666668f);
     jitter(&pos, 0.02f);
     {
-        s32 count = func_00472560(5) + 1;
-        f32 size = func_004725D8(0.25f, 0.4f) * 210000.0f;
+        s32 count = rand_below(5) + 1;
+        f32 size = rand_range(0.25f, 0.4f) * 210000.0f;
 
-        smoke = func_00492368(&pos, count, &drift, func_00472590(0x40, 0x50) | 0x404000, 0, 0.0f, 0.99f, 0.995f, size);
+        smoke = func_00492368(&pos, count, &drift, rand_int(0x40, 0x50) | 0x404000, 0, 0.0f, 0.99f, 0.995f, size);
     }
     if (smoke != 0) {
         set_smoke(smoke);

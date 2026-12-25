@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf5 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     s32 f0;
@@ -39,13 +40,13 @@ typedef struct {
 extern s32 D_0021EA58;
 extern s32 D_0022239C;
 extern Moby *D_00222614;
-extern void func_004493E8(void *, void (*)(Moby *), Moby *);
-extern f32 func_00453B58(f32, f32);
-extern Sound *func_00453EB0(s16);
-extern void func_0046BDD0(Moby *);
-extern void func_00473A88(Moby *, s32, s32);
-extern void func_004E1AE8(s32);
-extern s32 func_004E1F90(s32, s32, Moby *);
+extern void callback_list_append(void *, void (*)(Moby *), Moby *);
+extern f32 angle_sub(f32, f32);
+extern Sound *sound_from_handle(s16);
+extern void moby_delete(Moby *);
+extern void moby_set_state(Moby *, s32, s32);
+extern void sound_stop_handle(s32);
+extern s32 sound_play_moby(s32, s32, Moby *);
 extern void func_004FE1F0(vu0_q *, f32);
 extern s32 func_L01_00524350(s32);
 extern void func_L07_003C9A90(Moby *);
@@ -65,7 +66,7 @@ static __inline__ f32 length_at(const vu0_q *v) { return length(*v); }
 /* Whether a sound still plays for a moby. */
 static __inline__ s32 is_playing(Moby *moby, s16 handle) {
     s32 playing = 0;
-    Sound *sound = func_00453EB0(handle);
+    Sound *sound = sound_from_handle(handle);
 
     if (sound != 0 && moby == sound->f1C) {
         playing = sound->f10 != 0;
@@ -85,30 +86,30 @@ void func_L07_003C9370(Moby *moby) {
     case 1:
         if (func_L01_00524350(vars->fC)) {
             if (vars->f0 >= 0) {
-                func_0046BDD0(&D_00222614[vars->f0]);
+                moby_delete(&D_00222614[vars->f0]);
                 vars->f0 = -1;
             }
-            func_00473A88(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
         if (moby->f6A >= 60) {
-            func_00473A88(moby, 3, -1);
+            moby_set_state(moby, 3, -1);
         }
         break;
     case 3:
         if (moby->f6A >= 60) {
             vars->f14 = 1.0f;
-            func_00473A88(moby, 4, -1);
+            moby_set_state(moby, 4, -1);
         } else {
             vars->f14 = moby->f6A / 60.0f;
         }
-        func_004493E8(&D_0022239C, func_L07_003CAFE8, moby);
+        callback_list_append(&D_0022239C, func_L07_003CAFE8, moby);
         break;
     case 4:
         if (moby->f6A >= 31) {
             if (!is_playing(moby, vars->f34)) {
-                vars->f34 = func_004E1F90(0, 0x114, moby);
+                vars->f34 = sound_play_moby(0, 0x114, moby);
             }
             if (vars->f14 < 2.0f) {
                 Moby *to = &D_00222614[vars->f4];
@@ -146,10 +147,10 @@ f32 reach = vars->f30 + 1.0f;
                 way = vu0_scale_xyz(way, vu0_float_x(reach));
                 far = length_at(&way);
                 if (left * far < 7.0f) {
-                    func_004E1AE8(vars->f34);
+                    sound_stop_handle(vars->f34);
                     vars->f34 = -1;
                     vars->f14 = 4.0f;
-                    func_00473A88(moby, 5, -1);
+                    moby_set_state(moby, 5, -1);
                 } else {
                     vars->f14 += 7.0f / far;
                 }
@@ -158,42 +159,42 @@ f32 reach = vars->f30 + 1.0f;
                 moby->f10 = vu0_add_xyz(vu0_scale_xyz(way, vu0_float_x(vars->f14 - 3.0f)), from->f10);
             }
         }
-        func_004493E8(&D_0022239C, func_L07_003CAFE8, moby);
+        callback_list_append(&D_0022239C, func_L07_003CAFE8, moby);
         break;
     case 5:
         if (func_L01_00524350(vars->f10)) {
-            func_00473A88(moby, 6, -1);
+            moby_set_state(moby, 6, -1);
         }
-        func_004493E8(&D_0022239C, func_L07_003CAFE8, moby);
+        callback_list_append(&D_0022239C, func_L07_003CAFE8, moby);
         break;
     case 6:
         if (moby->f6A >= 60) {
             vars->f30 = 0.0f;
-            func_00473A88(moby, 7, -1);
+            moby_set_state(moby, 7, -1);
         }
         { Moby *base = &D_00222614[vars->f8]; moby->f10 = base->f10; }
-        func_004493E8(&D_0022239C, func_L07_003CAFE8, moby);
+        callback_list_append(&D_0022239C, func_L07_003CAFE8, moby);
         break;
     case 7: {
         Moby *base;
 
         if (moby->f6A == 210) {
-            func_004E1F90(1, 0x110, moby);
+            sound_play_moby(1, 0x110, moby);
         }
         vars->f18 -= 0.0008726647f;
         if (vars->f18 < -0.34906584f) {
             vars->f18 = -0.34906584f;
-            func_00473A88(moby, 8, -1);
+            moby_set_state(moby, 8, -1);
         }
         base = &D_00222614[vars->f8];
-        base->fF8 = func_00453B58(vars->f1C, vars->f18);
+        base->fF8 = angle_sub(vars->f1C, vars->f18);
         moby->f10 = vu0_add_xyz(vu0_scale_xyz(vu0_sub_xyz(vars->f20, base->f10), vu0_float_x(vars->f18 / -0.34906584f)), base->f10);
-        func_004493E8(&D_0022239C, func_L07_003CAFE8, moby);
+        callback_list_append(&D_0022239C, func_L07_003CAFE8, moby);
         break;
     }
     case 8:
         if (moby->f6A == 60) {
-            func_004E1F90(2, 0x110, moby);
+            sound_play_moby(2, 0x110, moby);
         }
         if (moby->f6A >= 61) {
             f32 now = vars->f14;
@@ -205,20 +206,20 @@ f32 reach = vars->f30 + 1.0f;
             }
             if (left * height < 10.0f) {
                 vars->f14 = 5.0f;
-                func_00473A88(moby, 9, -1);
+                moby_set_state(moby, 9, -1);
             } else {
                 vars->f14 = now + 10.0f / height;
             }
             moby->f10 = vars->f20;
             moby->f10 = vu0_add_z(moby->f10, vu0_float_x((vars->f14 - 4.0f) * height));
         }
-        func_004493E8(&D_0022239C, func_L07_003CAFE8, moby);
+        callback_list_append(&D_0022239C, func_L07_003CAFE8, moby);
         break;
     case 9:
-        func_004493E8(&D_0022239C, func_L07_003CAFE8, moby);
+        callback_list_append(&D_0022239C, func_L07_003CAFE8, moby);
         break;
     case 10:
-        func_004493E8(&D_0022239C, func_L07_003CAFE8, moby);
+        callback_list_append(&D_0022239C, func_L07_003CAFE8, moby);
         break;
     }
     moby->f6A++;

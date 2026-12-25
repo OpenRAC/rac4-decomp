@@ -1,6 +1,7 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
 #include "cpu.h"
+#include "names/core.h"
 
 typedef struct {
     void (*fn)(s32, void *);
@@ -11,8 +12,8 @@ typedef struct {
 extern EventSlot *D_00165D48;
 extern u32 D_00165D4C;
 extern EventSlot D_001ACE08[32];
-extern s32 func_0012D420();
-extern s32 func_0012D470();
+extern s32 disable_interrupts();
+extern s32 enable_interrupts();
 
 /* iop_register_reset_event: Store callback, argument and global pointer in slot id. A set
  * high bit selects the default table. Return zero or an error for an invalid slot. */
@@ -32,11 +33,11 @@ s32 func_0012EC70(s32 id, void *callback, void *argument) {
     if ((u32)id >= count) {
         return 0x80000069;
     }
-    restoreInterrupts = func_0012D420();
+    restoreInterrupts = disable_interrupts();
     table[id].fn = callback;
     table[id].arg = argument;
     table[id].gp = CpuGetGp();
     if (restoreInterrupts)
-        func_0012D470();
+        enable_interrupts();
     return 0;
 }

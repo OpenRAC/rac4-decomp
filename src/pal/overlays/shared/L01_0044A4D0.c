@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/level_01.h"
 
 /* An object: where it is and the axes it is turned by. */
 typedef struct {
@@ -10,8 +11,8 @@ typedef struct {
     vu0_q axes[3];
 } Moby;
 
-/* The camera; D_002302C0[0] is where it stands. */
-extern vu0_q D_002302C0[];
+/* The camera; `camera_position`[0] is where it stands. */
+extern vu0_q camera_position[];
 
 /* The state that the random directions are made from. */
 extern s32 D_00223AD0[2];
@@ -137,7 +138,7 @@ void func_L01_0044A4D0(Moby *moby, f32 size) {
     center = moby->position;
     for (i = 0; i < 4; i++) {
         s32 turn = 1;
-        f32 yaw = yaw_to(&center, D_002302C0[0]);
+        f32 yaw = yaw_to(&center, camera_position[0]);
         f32 side;
         f32 force;
         f32 pitch;

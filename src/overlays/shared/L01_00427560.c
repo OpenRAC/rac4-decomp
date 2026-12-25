@@ -1,6 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/resident_data.h"
 
 typedef struct {
     s32 f0;
@@ -26,9 +29,9 @@ typedef struct {
     vu0_q position;
 } Player;
 
-extern s32 D_00172378[];
-extern Player *D_003660F8[];
-extern void func_00473A88(void *, s32, s32);
+extern s32 level_game_time[];
+extern Player *hero_pointers[];
+extern void moby_set_state(void *, s32, s32);
 extern s32 func_L01_00426D60(Pickup *);
 extern s32 func_L01_00426D88(Pickup *);
 extern void func_L01_00426DB0(Pickup *, s32);
@@ -78,7 +81,7 @@ s32 func_L01_00427560(Pickup *pickup, s32 init)
     if (init != 0) {
         vars->f0 = -1;
         vars->f4 = 0xFFFFFFFF;
-        vars->start = D_00172378[0];
+        vars->start = level_game_time[0];
         return 0;
     }
     switch (pickup->state) {
@@ -86,15 +89,15 @@ s32 func_L01_00427560(Pickup *pickup, s32 init)
         return 0;
     case 1:
     case 2:
-        if (vars->start + D_002211F4 < D_00172378[0]) {
-            func_00473A88(pickup, 4, -1);
+        if (vars->start + D_002211F4 < level_game_time[0]) {
+            moby_set_state(pickup, 4, -1);
             if (func_L01_00426D88(pickup) == 0) {
                 func_L01_00426E70(pickup);
             }
             return 0;
         }
         for (i = 0; i < 10; i++) {
-            Player *player = D_003660F8[i];
+            Player *player = hero_pointers[i];
 
             if (player != 0 && in_reach(player, pickup) &&
                 (func_L01_00427008(player, pickup, 1) != 0 || func_L01_00426E98(player, pickup) != 0)) {

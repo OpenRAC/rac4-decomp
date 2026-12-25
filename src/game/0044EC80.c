@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
 
 /* A ball, or with a radius at the second point the space between two points. */
 typedef struct {
@@ -32,11 +33,11 @@ extern u8 *D_00270918[];
 
 extern s32 func_001633D0(void);
 extern s32 func_0046C590(void *, s32);
-extern s32 func_00472560(s32);
-extern s32 func_00472590(s32, s32);
-extern f32 func_004725D8(f32, f32);
+extern s32 rand_below(s32);
+extern s32 rand_int(s32, s32);
+extern f32 rand_range(f32, f32);
 extern void func_00472798(vu0_q *, f32, f32);
-extern s32 func_00474EC8(void *, s32, void *, s32, f32);
+extern s32 moby_random_points_in_volumes(void *, s32, void *, s32, f32);
 extern Health *func_00476690(Moby *);
 extern Particle *func_00493888(vu0_q *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
@@ -90,24 +91,24 @@ static __inline__ void emit(vu0_q pos, const vu0_q *drift, s32 life, f32 size, f
 
     if (end < size) {
         alpha = 0x7F;
-        turn = func_004725D8(15.0f, 25.0f) * 0.00027777778f;
-        raise(&speed, func_004725D8(1.0f, 6.0f) * 0.016666668f);
+        turn = rand_range(15.0f, 25.0f) * 0.00027777778f;
+        raise(&speed, rand_range(1.0f, 6.0f) * 0.016666668f);
     } else {
         alpha = 0x40;
-        turn = func_004725D8(-4.0f, -10.0f) * 0.00027777778f;
+        turn = rand_range(-4.0f, -10.0f) * 0.00027777778f;
     }
-    particle = func_00493888(&pos, &speed, life, 0x808080, func_00472590(-2, 4), alpha, 0, size * 3.0f * 210000.0f, end * 3.0f * 210000.0f, turn, 0);
+    particle = func_00493888(&pos, &speed, life, 0x808080, rand_int(-2, 4), alpha, 0, size * 3.0f * 210000.0f, end * 3.0f * 210000.0f, turn, 0);
     if (particle != 0) {
         switch (kind) {
         case 0:
             if (tint != 0) {
                 particle->color = tint;
                 particle->texture = D_00270918[0x61][3];
-                particle->kind = func_00472560(4) ? 0x44 : 0x48;
-            } else if (func_00472560(3)) {
+                particle->kind = rand_below(4) ? 0x44 : 0x48;
+            } else if (rand_below(3)) {
                 particle->color = 0x7F407FFF;
                 particle->texture = D_00270918[0x61][3];
-                particle->kind = func_00472560(4) ? 0x44 : 0x48;
+                particle->kind = rand_below(4) ? 0x44 : 0x48;
             } else {
                 particle->texture = D_00270918[0x5B][4];
                 particle->kind = 0x48;
@@ -136,7 +137,7 @@ void func_0044EC80(s32 unused, Moby *moby, vu0_q drift, s32 mask, s32 tint, f32 
         s32 i;
 
         for (i = 0; i < count; i++, volume++) {
-            if (chance >= 1.0f || func_004725D8(0.0f, 1.0f) < chance) {
+            if (chance >= 1.0f || rand_range(0.0f, 1.0f) < chance) {
                 if (vec_w(volume->to) == 0.0f) {
                     vu0_q offset;
 
@@ -152,19 +153,19 @@ void func_0044EC80(s32 unused, Moby *moby, vu0_q drift, s32 mask, s32 tint, f32 
                     set_w_one(&to);
                     from = volume->from;
 
-                    t = func_004725D8(0.0f, 1.0f);
+                    t = rand_range(0.0f, 1.0f);
                     spread = vu0_lane_w(volume->from) * 0.4f;
                     from = with_w_one(from);
                     pos = vu0_lerp_xyz(from, to, vu0_float_x(t));
-                    x = func_004725D8(-spread, spread);
-                    y = func_004725D8(-spread, spread);
-                    z = func_004725D8(-spread, spread);
+                    x = rand_range(-spread, spread);
+                    y = rand_range(-spread, spread);
+                    z = rand_range(-spread, spread);
                     pos = vu0_add_xyz(pos, vu0_join(vu0_xy_mixed(x, y), vu0_z_float_q(z)));
                 }
                 if (func_001633D0() & 4) {
-                    emit(pos, &drift, func_00472590(10, 20), vu0_lane_w(volume->from) * 0.8f, vu0_lane_w(volume->from) * 0.2f, kind, tint);
+                    emit(pos, &drift, rand_int(10, 20), vu0_lane_w(volume->from) * 0.8f, vu0_lane_w(volume->from) * 0.2f, kind, tint);
                 } else {
-                    emit(pos, &drift, func_00472590(10, 20), vu0_lane_w(volume->from) * 0.9f, vu0_lane_w(volume->from) * 2.0f, kind, tint);
+                    emit(pos, &drift, rand_int(10, 20), vu0_lane_w(volume->from) * 0.9f, vu0_lane_w(volume->from) * 2.0f, kind, tint);
                 }
             }
         }
@@ -179,10 +180,10 @@ void func_0044EC80(s32 unused, Moby *moby, vu0_q drift, s32 mask, s32 tint, f32 
         }
         for (k = 7; k != -1; k--) { /* the count over the eight points stays, with nothing to do */
         }
-        number = func_00474EC8(moby, 8, points, mask, 6.0f);
+        number = moby_random_points_in_volumes(moby, 8, points, mask, 6.0f);
         if (number != 0) {
             for (i = 0; i < number; i++) {
-                if (chance >= 1.0f || func_004725D8(0.0f, 1.0f) < chance) {
+                if (chance >= 1.0f || rand_range(0.0f, 1.0f) < chance) {
                     vu0_q away, unit;
                     s32 acc;
 
@@ -199,9 +200,9 @@ void func_0044EC80(s32 unused, Moby *moby, vu0_q drift, s32 mask, s32 tint, f32 
 
                         for (j = 0; j < 1; j++) {
                             if (func_001633D0() & 4) {
-                                emit(*(points + i), &drift, func_00472590(10, 20) + extra, 0.2f, 0.1f, kind, tint);
+                                emit(*(points + i), &drift, rand_int(10, 20) + extra, 0.2f, 0.1f, kind, tint);
                             } else {
-                                emit(*(points + i), &drift, func_00472590(10, 20) + extra, 0.3f, 1.0f, kind, tint);
+                                emit(*(points + i), &drift, rand_int(10, 20) + extra, 0.3f, 1.0f, kind, tint);
                             }
                     }
                     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/resident_data.h"
 
 typedef struct { u8 pad0[0xFC]; s32 type; } ChoiceSub;
 typedef struct {
@@ -24,13 +25,13 @@ typedef struct {
 } LocalObject;
 
 extern ChoiceEntry D_0022CE00[];
-extern s32 D_0021DDB4, D_0021E6E4;
+extern s32 game_state, D_0021E6E4;
 
 /* Updates the local action and resets the entry if its type requires it. */
 void func_L02_004DC448(LocalObject *obj) {
     ChoiceEntry *entry = &D_0022CE00[obj->index];
     ChoiceSub *sub = &entry->choice;
-    if (sub->type == obj->oldType && D_0021DDB4 == 0 &&
+    if (sub->type == obj->oldType && game_state == 0 &&
         (D_0021E6E4 == 0 || D_0021E6E4 == -2)) {
         return;
     }

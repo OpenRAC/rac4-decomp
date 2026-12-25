@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/level_00.h"
 typedef struct Object Object;
 typedef struct {
     f32 x, y, w, h, a, b;
@@ -13,7 +14,7 @@ struct Object {
     s32 f0, f4;
     Vtable *v;
 };
-extern u32 D_00220478;
+extern u32 gui_text_type_level;
 static inline void init(Rect *p)
 {
     p->x = 0;
@@ -23,17 +24,19 @@ static inline void init(Rect *p)
     p->a = 0;
     p->b = 0;
 }
-s32 func_L00_006A1630(Object *p, f32 *x, f32 *y, f32 *w, f32 *h)
+/* If the object is of the type identified by `gui_text_type_level`, has its virtual method at +0x28 map the
+   unit rectangle and returns the resulting x, y, width and height with 1; otherwise returns 0. */
+s32 func_L00_006A1630(Object *object, f32 *x, f32 *y, f32 *w, f32 *h)
 {
-    Rect input, output;
-    if (p->v->supports(p, D_00220478)) {
-        init(&input);
-        init(&output);
-        p->v->bounds(p, &input, &output, 1);
-        *x = output.x;
-        *y = output.y;
-        *w = output.w;
-        *h = output.h;
+    Rect unit_rect, mapped_rect;
+    if (object->v->supports(object, gui_text_type_level)) {
+        init(&unit_rect);
+        init(&mapped_rect);
+        object->v->bounds(object, &unit_rect, &mapped_rect, 1);
+        *x = mapped_rect.x;
+        *y = mapped_rect.y;
+        *w = mapped_rect.w;
+        *h = mapped_rect.h;
         return 1;
     }
     return 0;

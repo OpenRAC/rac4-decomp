@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/level_01.h"
 
 typedef struct {
     u8 pad0[0x180];
@@ -12,7 +13,7 @@ typedef struct {
 
 extern s32 func_004CA868(void *);
 extern void func_L01_004CA890(s32 arg0, s32 arg1, s32 arg2);
-extern u8 *D_00222D14;
+extern u8 *moby_array;
 extern Type1 D_38EAC0[];
 
 /* Activates up to two 0x2075 entries indexed by D_38EAC0->f658->f180 and initializes their state bytes. */
@@ -28,7 +29,7 @@ s32 func_L01_004CFBF0(void)
         for (i = 0; i < 2; i++) {
             idx = D_38EAC0[0].f658->f180[i];
             if (idx != -1) {
-                obj = D_00222D14 + (idx << 8);
+                obj = moby_array + (idx << 8);
                 if (obj != 0 && *(s16 *)(obj + 0xBC) == 0x2075) {
                     if (func_004CA868(obj) == 0) {
                         func_L01_004CA890((s32)obj, 1, i);

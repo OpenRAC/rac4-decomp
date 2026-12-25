@@ -1,5 +1,6 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     vu0_q position;
@@ -12,8 +13,8 @@ typedef struct {
 } EffectSlot;
 
 extern void *func_L15_004D71F0(void);
-extern f32 func_004725D8(f32, f32);
-extern s32 func_00472590(s32, s32);
+extern f32 rand_range(f32, f32);
+extern s32 rand_int(s32, s32);
 
 void func_L15_004E1A60(vu0_q position) {
     union {
@@ -28,15 +29,15 @@ void func_L15_004E1A60(vu0_q position) {
     if (slot != NULL) {
         copy.vector = vu0_copy(position);
         slot->position = copy.vector;
-        slot->f10 = func_004725D8(0.0100000007f, 0.0200000014f);
-        slot->f14 = func_004725D8(0.000200000009f, 0.000400000019f);
-        scale = func_004725D8(0.25f, 0.75f);
+        slot->f10 = rand_range(0.0100000007f, 0.0200000014f);
+        slot->f14 = rand_range(0.000200000009f, 0.000400000019f);
+        scale = rand_range(0.25f, 0.75f);
         slot->f1C = 0;
         slot->f18 = scale;
-        duration = func_00472590(17, 50);
+        duration = rand_int(17, 50);
         slot->remaining = duration;
         slot->duration = duration;
-        slot->f28 = func_004725D8(0.175f, 0.25f);
+        slot->f28 = rand_range(0.175f, 0.25f);
         slot->type = 2;
     }
 }

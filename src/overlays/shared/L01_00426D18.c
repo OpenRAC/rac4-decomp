@@ -4,10 +4,10 @@
 extern char D_00221200;
 
 /* Return the data address and size for selector zero. */
-void *func_L01_00426D18(long a1, long a2, int *a3)
+void *func_L01_00426D18(long a1, long selector, int *out_size)
 {
-    if (a2)
+    if (selector)
         return 0;
-    *a3 = 12;
+    *out_size = 12;
     return &D_00221200;
 }

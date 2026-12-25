@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     u8 pad00[8];
@@ -73,24 +76,24 @@ typedef struct {
     Moby *mobys[4];
 } Hud;
 
-extern Hero *D_003660F8[];
-extern Spot *D_00222EA0;
+extern Hero *hero_pointers[];
+extern Spot *level_cuboids;
 extern s32 D_00269A40[];
 extern s32 D_0021E89C;
 extern s32 D_0021E8A4;
 extern s32 D_0021E8A8;
-extern Camera D_00230380[];
-extern Moby *D_00222E14;
-extern s32 D_00222B9C;
+extern Camera cameras[];
+extern Moby *moby_array;
+extern s32 draw_callbacks;
 
-extern void func_L01_005DBDA8(s32, s32);
+extern void water_start_ripple_patch(s32, s32);
 extern void func_L00_005B3E80(void);
 extern f32 func_00454328(f32, f32);
-extern void func_00470FD0(Moby *);
-extern void func_00520F80(Hero *, vu0_q *, vu0_q *, s32, s32, s32, s32, s32);
+extern void moby_update_bounds(Moby *);
+extern void hero_teleport(Hero *, vu0_q *, vu0_q *, s32, s32, s32, s32, s32);
 extern void func_00523A60(Hero *, s32);
 extern Hud *func_0047DE20(void);
-extern void func_L00_005D1D58(s32, s32);
+extern void chunk_switch(s32, s32);
 extern void func_L01_00595F50(Moby *, s32);
 extern void func_0046D160(Moby *, s32, vu0_q *);
 extern void func_L01_00522D40(s32, vu0_q, vu0_q *, s32, s32, s32);
@@ -100,7 +103,7 @@ extern s32 func_L01_0054FCC0(f32);
 extern s32 func_00453CE8(s32 *);
 extern s32 func_L01_0062B6C0(s32, Moby *);
 extern void func_004E2EF0(s32, s32, Moby *);
-extern void func_004E2938(s32, Moby *);
+extern void sound_stop_by_index(s32, Moby *);
 extern Hero *func_00511CC0(s32);
 extern void func_L01_00690518(Hero *, vu0_q *, s32, f32);
 extern s32 func_00526318(Hero *);
@@ -166,7 +169,7 @@ static __inline__ void place_camera(vu0_q at, vu0_q turn) {
     f32 rot[4];
 
     *(vu0_q *)rot = turn;
-    func_L01_00522D40(0, D_00230380[0].pos, &D_00230380[0].rot, 4, 0, 0);
+    func_L01_00522D40(0, cameras[0].pos, &cameras[0].rot, 4, 0, 0);
     func_L01_00522BE0(0, at);
     func_L01_00522C48(0, (vu0_q *)rot);
 }
@@ -193,10 +196,10 @@ s32 func_L01_00513D70(Moby *moby) {
         Hero *hero;
         s32 i;
 
-        for (i = 0, hero = D_003660F8[0]; i < 10; hero = D_003660F8[++i]) {
+        for (i = 0, hero = hero_pointers[0]; i < 10; hero = hero_pointers[++i]) {
             if (hero != 0) {
                 hero->unk3BA = 2;
-                func_L01_005DBDA8(i, 2);
+                water_start_ripple_patch(i, 2);
             }
         }
     }
@@ -208,16 +211,16 @@ s32 func_L01_00513D70(Moby *moby) {
             s32 i, n;
 
             func_L00_005B3E80();
-            spot = &D_00222EA0[vars->spot];
+            spot = &level_cuboids[vars->spot];
             moby->pos = spot->pos;
             moby->pos = vu0_add_z(moby->pos, vu0_const_x(0x40400000));
             *(vu0_q *)moby->rot = *(vu0_q *)spot->rot;
             moby->rot[2] = func_00454328(moby->rot[2], 4.712389f);
-            func_00470FD0(moby);
+            moby_update_bounds(moby);
             moby->visible = 1;
             moby->unk98 = 0;
             moby->mode &= ~1;
-            for (i = 0, hero = D_003660F8[0]; i < 10; hero = D_003660F8[++i]) {
+            for (i = 0, hero = hero_pointers[0]; i < 10; hero = hero_pointers[++i]) {
                 if (hero != 0) {
                     vu0_q at;
                     f32 rot[4];
@@ -228,7 +231,7 @@ s32 func_L01_00513D70(Moby *moby) {
                     }
                     at = vu0_add_xyz(vu0_neg_xyz(vu0_scale_xyz(moby->axes[0], vu0_float_x(back))), spot->pos);
                     *(vu0_q *)rot = *(vu0_q *)spot->rot;
-                    func_00520F80(hero, &at, (vu0_q *)rot, 0x71, 1, 1, 0, 1);
+                    hero_teleport(hero, &at, (vu0_q *)rot, 0x71, 1, 1, 0, 1);
                     func_00523A60(hero, 1);
                 }
             }
@@ -243,7 +246,7 @@ s32 func_L01_00513D70(Moby *moby) {
             vars->unkA0 = 0;
             vars->unkB0 = 0;
         }
-        func_L00_005D1D58(1, 0);
+        chunk_switch(1, 0);
         if (D_00269A40[0] == 1) {
             func_L01_00595F50(moby, 1);
         }
@@ -256,7 +259,7 @@ s32 func_L01_00513D70(Moby *moby) {
             func_L00_005B3E80();
             D_0021E89C = 0;
             at = door_place(moby);
-            spot = &D_00222EA0[vars->spot];
+            spot = &level_cuboids[vars->spot];
             place_camera(at, *(vu0_q *)spot->rot);
             vars->timer = 0x21;
         }
@@ -271,13 +274,13 @@ s32 func_L01_00513D70(Moby *moby) {
         }
         vars->turn = -2.0943952f;
         if (func_00453CE8(&vars->timer)) {
-            func_004E2938(0, moby);
+            sound_stop_by_index(0, moby);
             func_L01_00595F50(moby, 3);
         }
         break;
     case 3:
         if (entered(moby)) {
-            Spot *spot = &D_00222EA0[vars->spot];
+            Spot *spot = &level_cuboids[vars->spot];
             vu0_q at;
 
             set_ahead(&at, spot->rot[2], 10.0f);
@@ -303,7 +306,7 @@ s32 func_L01_00513D70(Moby *moby) {
                 Hero *hero;
                 s32 i, n;
 
-                spot = &D_00222EA0[vars->spot];
+                spot = &level_cuboids[vars->spot];
                 moby->pos = spot->pos;
                 moby->pos = vu0_add_z(moby->pos, vu0_const_x(0x40400000));
                 *(vu0_q *)moby->rot = *(vu0_q *)spot->rot;
@@ -311,7 +314,7 @@ s32 func_L01_00513D70(Moby *moby) {
                 moby->visible = 1;
                 moby->unk98 = 0;
                 moby->mode &= ~1;
-                for (i = 0, hero = D_003660F8[0]; i < 10; hero = D_003660F8[++i]) {
+                for (i = 0, hero = hero_pointers[0]; i < 10; hero = hero_pointers[++i]) {
                     if (hero != 0) {
                         vu0_q at;
                         f32 rot[4];
@@ -322,7 +325,7 @@ s32 func_L01_00513D70(Moby *moby) {
                         }
                         at = vu0_add_xyz(vu0_neg_xyz(vu0_scale_xyz(moby->axes[0], vu0_float_x(back))), spot->pos);
                         *(vu0_q *)rot = *(vu0_q *)spot->rot;
-                        func_00520F80(hero, &at, (vu0_q *)rot, 0x71, 1, 1, 0, 1);
+                        hero_teleport(hero, &at, (vu0_q *)rot, 0x71, 1, 1, 0, 1);
                         func_00523A60(hero, 1);
                     }
                 }
@@ -341,7 +344,7 @@ s32 func_L01_00513D70(Moby *moby) {
                 vars->unkA0 = 0;
             }
             {
-                Spot *exit = &D_00222EA0[vars->exit];
+                Spot *exit = &level_cuboids[vars->exit];
 
                 func_L01_00522D40(0, exit->pos, (vu0_q *)exit->rot, 4, 0, 0);
                 func_L01_00522BE0(0, exit->pos);
@@ -366,8 +369,8 @@ s32 func_L01_00513D70(Moby *moby) {
 
             func_00420B10(0, 0);
             door_place(moby);
-            func_L01_00522D40(0, D_00230380[0].pos, &D_00230380[0].rot, 2, 0xF0, 0);
-            partner = &D_00222E14[vars->partner];
+            func_L01_00522D40(0, cameras[0].pos, &cameras[0].rot, 2, 0xF0, 0);
+            partner = &moby_array[vars->partner];
             func_0046D258(partner, 0, &at);
             func_L01_00522BE0(0, vu0_add_xyz(vu0_scale_xyz(partner->axes[0], vu0_const_x(0x41100000)), at));
             look_back(partner);
@@ -392,10 +395,10 @@ s32 func_L01_00513D70(Moby *moby) {
         if (vars->timer == -1) {
             vu0_q at;
             Moby *partner;
-            Spot *spot = &D_00222EA0[vars->exit];
+            Spot *spot = &level_cuboids[vars->exit];
 
             func_L01_00522D40(0, spot->pos, (vu0_q *)spot->rot, 2, 0xF0, 0);
-            partner = &D_00222E14[vars->partner];
+            partner = &moby_array[vars->partner];
             func_0046D258(partner, 0, &at);
             func_L01_00522BE0(0, vu0_add_xyz(vu0_scale_xyz(partner->axes[0], vu0_const_x(0x41100000)), at));
             look_back(partner);
@@ -415,6 +418,6 @@ s32 func_L01_00513D70(Moby *moby) {
         vars->turn = -2.0943952f;
         break;
     }
-    func_00449A28(&D_00222B9C, func_L01_00514958, moby);
+    func_00449A28(&draw_callbacks, func_L01_00514958, moby);
     return 1;
 }

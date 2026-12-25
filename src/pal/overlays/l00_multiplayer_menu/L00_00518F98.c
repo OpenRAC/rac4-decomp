@@ -1,17 +1,18 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     u8 pad[0x1C];
     void *resource;
 } MenuResourceOwner;
 
-extern void *func_L00_0051F020(void);
-extern void func_L00_0051F068(void *);
+extern void *crypto_method_ctx_new(void);
+extern void crypto_method_ctx_free(void *);
 
 s32 func_L00_00518F98(MenuResourceOwner *object)
 {
-    void *resource = func_L00_0051F020();
+    void *resource = crypto_method_ctx_new();
 
     object->resource = resource;
     return resource == NULL ? 0x2715 : 0;
@@ -20,7 +21,7 @@ s32 func_L00_00518F98(MenuResourceOwner *object)
 s32 func_L00_00518FD0(MenuResourceOwner *object)
 {
     if (object->resource != NULL)
-        func_L00_0051F068(object->resource);
+        crypto_method_ctx_free(object->resource);
     return 0;
 }
 

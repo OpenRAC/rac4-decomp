@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     vu0_q position;
@@ -24,8 +25,8 @@ typedef struct Moby {
 } Moby;
 
 extern Spark D_00399A50[];
-extern s32 func_004534D0(s32 *);
-extern f32 func_00453B10(f32, f32);
+extern s32 timer_tick(s32 *);
+extern f32 angle_add(f32, f32);
 extern void func_L01_0046CBC8(Moby *, vu0_q *, s32);
 
 /* Stores a vector. */
@@ -86,10 +87,10 @@ void func_L01_0046C928(Moby *moby) {
             way = front;
             turn_about(&point, spark->position, way, spark->angle);
             func_L01_0046CBC8(moby, &point, part * 128.0f);
-            spark->angle = func_00453B10(spark->angle, spark->spin);
+            spark->angle = angle_add(spark->angle, spark->spin);
             way = vu0_resize_copy(vu0_from_quad(front), 0.04f);
             spark->position = vu0_add_xyz(spark->position, way);
-            if (func_004534D0(&spark->timer)) {
+            if (timer_tick(&spark->timer)) {
                 spark->owner = 0;
             }
         }

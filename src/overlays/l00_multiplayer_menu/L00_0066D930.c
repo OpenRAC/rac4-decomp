@@ -1,5 +1,5 @@
 #include "common.h"
-// Store a 32-bit value through a pointer argument when the sign-extended low word of the second argument is non-zero.
+/* Stores arg0 through the pointer held in the low word of arg1 when it is not null. */
 void func_L00_0066D930(s32 arg0, s64 arg1) {
     s32 *temp_a1;
 

@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -16,7 +17,7 @@ typedef struct {
 
 extern void func_L01_00587B28(Moby *, s32, vu0_q *);
 extern void func_00472798(vu0_q *, f32, f32);
-extern f32 func_004725D8(f32, f32);
+extern f32 rand_range(f32, f32);
 
 typedef struct {
     vu0_q q;
@@ -42,7 +43,7 @@ vu0_q func_L01_00440A60(Moby *moby, s32 index) {
     up = moby->fC0[2];
     direction.q = vu0_add_xyz(direction.q, vu0_sub_xyz(spread.q, vu0_scale_xyz(up, vu0_float_x(dot(spread.q, up)))));
     {
-        f32 speed = func_004725D8(0.05f, 0.25f);
+        f32 speed = rand_range(0.05f, 0.25f);
 
         direction.q = vu0_set_w(direction.q, vu0_w_float(speed));
         return direction.q;

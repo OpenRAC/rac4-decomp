@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf11 -fno-rerun-loop-opt */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -29,7 +31,7 @@ typedef struct {
     u8 pad10[0x470 - 0x10];
 } View;
 
-extern s32 D_0021DE24;
+extern s32 current_view;
 extern s32 D_002203B8;
 extern vu0_q *D_00222590;
 extern Tables D_00222594__pal;
@@ -39,11 +41,11 @@ extern View D_0022D050[];
 extern vu0_q D_003AAE60[];
 extern u8 D_003AAEA0[];
 
-extern void func_0044D960(void *, s32, s32, s32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void func_0044DBE0(void *, s32);
 extern void func_0044E158(void *, s32);
 extern void func_0044E7A8(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
-extern void func_00453F30(void *, const void *, u32);
+extern void copy_aligned(void *, const void *, u32);
 extern f32 func_00454328(f32, f32);
 extern f32 func_00472EB8(f32, f32);
 
@@ -82,7 +84,7 @@ static __inline__ void draw(const vu0_q *at, f32 size, f32 depth, f32 angle) {
     view = vu0_sub_xyz(D_0022CDC0, *at);
     vu0_normalize_slot(&view);
     quat = vu0_axis_quat(view, angle * 0.5f);
-    side = vu0_cross_acc(view, D_0022D050[D_0021DE24].rows[0], view, acc);
+    side = vu0_cross_acc(view, D_0022D050[current_view].rows[0], view, acc);
     up = vu0_cross_acc(side, view, side, acc);
     view = vu0_spin_on_acc(view, vu0_scale_root2_apart(quat), acc);
     side = vu0_spin_on_acc(side, vu0_scale_root2_apart(quat), acc);
@@ -137,9 +139,9 @@ void func_L15_004ECB68(Moby *moby) {
         func_0044E7A8(&D_002225A0, &moby->position, &vars->end, 4, 4, 1, 0, 0, 0, 0x80008000);
     }
     func_0044DBE0(&D_00222590, 0x43);
-    func_0044D960(&D_00222590, 1, 1, 1);
+    gs_set_blend_mode(&D_00222590, 1, 1, 1);
     D_002203B8 |= 1;
-    func_00453F30(D_00222594__pal.texcoords, entry(D_003AAEA0, 3), 0x20);
+    copy_aligned(D_00222594__pal.texcoords, entry(D_003AAEA0, 3), 0x20);
     {
     s32 i;
     for (i = 0; i < 3; i++) {

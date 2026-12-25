@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     u8 pad00[0x83];
@@ -27,7 +28,7 @@ typedef struct {
 extern vu0_q func_L05_004F4600(f32, f32, f32);
 extern f32 func_00454208(f32, f32);
 extern f32 func_004767E0__pal(f32 *pos, f32 target, f32 *vel, f32 step, f32 accel, f32 maxSpeed, s32 mode);
-extern void func_L01_005AFAB0(Moby *, vu0_q, f32);
+extern void moby_motion_move(Moby *, vu0_q, f32);
 
 /* The angle from one point to another in the ground plane. */
 static __inline__ f32 heading(const vu0_q *from, const vu0_q *to) {
@@ -44,6 +45,6 @@ void func_L05_004F4370(Moby *moby) {
 
     func_004767E0__pal(&yaw, wanted, &state->turnSpeed, 0.010053097f, 0.010053097f, 0.08f * 3.1415927f, 0);
     state->busy = 1;
-    func_L01_005AFAB0(moby, way, yaw);
+    moby_motion_move(moby, way, yaw);
     state->busy = 0;
 }

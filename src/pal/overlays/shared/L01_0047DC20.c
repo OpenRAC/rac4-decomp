@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf8 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 /* A record that names its player. */
 typedef struct {
@@ -52,7 +53,7 @@ extern vu0_q D_003CFFF0[4];
 extern u8 D_004B1210[];
 
 /* Sets the blend mode of a quad. */
-extern void func_0044D960(void *, s32, s32, s32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
 
 /* Sets the texture of a quad. */
 extern void func_0044DBE0(void *, s32);
@@ -61,13 +62,13 @@ extern void func_0044DBE0(void *, s32);
 extern void func_0044E158(void *, s32);
 
 /* Copies bytes. */
-extern void func_00453F30(void *, const void *, u32);
+extern void copy_aligned(void *, const void *, u32);
 
 /* A number that a player has for a kind of thing. */
 extern s32 func_005492C0(s32, s32);
 
 /* A colour that changes with time. */
-extern s32 func_0047F640(s32);
+extern s32 color_cycle_get(s32);
 
 /* A colour between two others. */
 extern s32 func_00454480(s32, s32, f32);
@@ -157,7 +158,7 @@ static __inline__ void draw_sheet(const vu0_q *place, const vu0_q *normal, f32 s
         put_corner(D_L00_00222350, i, up, matrix);
     }
     set_colors(color);
-    func_0044D960(&D_L00_00222350, blend, 1, 1);
+    gs_set_blend_mode(&D_L00_00222350, blend, 1, 1);
     func_0044E158(&D_L00_00222350, 1);
 }
 
@@ -181,7 +182,7 @@ void func_L01_0047DC20(Moby *moby) {
         }
         fade = 1.0f - part;
         func_0044DBE0(&D_L00_00222350, 0x61);
-        func_00453F30(D_L00_00222354.texcoords, entry(D_004B1210, 3), 0x20);
+        copy_aligned(D_L00_00222354.texcoords, entry(D_004B1210, 3), 0x20);
         low.q = along(&moby->position, D_L01_00221AE0, vu0_const_x(0x3DCCCCCD));
         size = vars->size;
         if (moby->state == 6) {
@@ -197,7 +198,7 @@ void func_L01_0047DC20(Moby *moby) {
             tint = 0xFFFF5000;
         }
         if (func_005492C0(vars->owner->player, 0xA) >= 0x62) {
-            tint = func_0047F640(0xFF);
+            tint = color_cycle_get(0xFF);
         }
         if (moby->state == 6) {
             tint = func_00454480(tint, tint & 0xFFFFFF, fade);

@@ -3,6 +3,8 @@
 
 s64 func_L01_004B9EC0(int arg0);
 
+/* Returns 1 when the pvars byte at +0x458 is 0 and func_L01_004B9EC0 holds (mode 10, state 37),
+   else 0. */
 s32 func_L01_004BAAE0(void *arg0) {
     u8 var_3;
     u32 var_2;

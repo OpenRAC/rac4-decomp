@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/pal/level_01.h"
 
 typedef struct {
     vu0_q points[32];
@@ -40,7 +41,7 @@ s32 D_00222784 = 0x18;
 s32 D_00222788 = 0x35;
 s32 D_0022278C[1] = { 0x14 };
 s32 D_002259FF[1] = { 0x50 };
-extern vu0_q D_002302C0;
+extern vu0_q camera_position;
 
 extern s32 func_00472E40(s32);
 extern s32 func_00472E70(s32, s32);
@@ -247,7 +248,7 @@ void func_L01_00503EE0(Moby *moby) {
         }
     }
     {
-        f32 distance = distance_xy(moby->position, D_002302C0);
+        f32 distance = distance_xy(moby->position, camera_position);
 
         if (distance >= 4.0f) {
             vu0_q matrix[4];
@@ -285,7 +286,7 @@ void func_L01_00503EE0(Moby *moby) {
         }
     }
     {
-        f32 distance = distance_xy(moby->position, D_002302C0);
+        f32 distance = distance_xy(moby->position, camera_position);
 
         if (distance >= 4.0f) {
             vu0_q matrix[4];

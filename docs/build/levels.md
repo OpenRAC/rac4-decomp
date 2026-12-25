@@ -253,49 +253,48 @@ under another catalogue name because their code is a function counted elsewhere:
 `func_L41_003BFCB8` (`func_L01_0043B938`). None of the 2,019 is lost to a cut: where C starts or
 ends a function the inventory did not, it takes the C's extent as proven.
 
-The near misses in `nonmatching/` give the fuzzy figure: 137 are of a US function (their
-closeness, the verdict on their first line, rac1-decomp's `closeness()`), 9 are not.
+A near miss in `nonmatching/` counts for the fuzzy figure with its closeness (the verdict on its first line, rac1-decomp's
+`closeness()`). There are none now.
 
 **PAL.** 1,987 of them match PAL too (1,985 distinct functions: 1,163 of the main image, 458
 shared, 364 level-specific; exact 3.47%, fuzzy 3.88%). **32 match the US disc only** (`differs`
 rows on PAL; their C stays in `src/`): most are the 60 Hz constants of NTSC against PAL's 50 Hz
 (30 frames against 25, 60 against 50, 300 against 250, a float 60.0 against 50.0) or a count of
-languages; nine have no PAL function with the same code at all. 135 near misses are of a PAL
-function with the US function's code (closeness carried over), 11 are not.
+languages; nine have no PAL function with the same code at all.
 
 | US function | Source | PAL function | What differs on PAL |
 | --- | --- | --- | --- |
-| `func_004A2698` | `src/game/004A2698.c` | - | no PAL function has the US code (changed for PAL) |
-| `func_004AD3E0` | `src/game/004AD3E0.c` | - | no PAL function has the US code (changed for PAL) |
-| `func_004F55E0` | `src/game/004F55E0.c` | `func_004F6660` | `addiu $a0, $zero, 0x6` → `addiu $a0, $zero, 0x5`; `addiu $v1, $zero, 0x12C` → `addiu $v1, $zero, 0xFA` (+1 more) |
-| `func_00522C70` | `src/game/00522C70.c` | `func_00523E68` | `addiu $a2, $zero, 0x7` → `addiu $a2, $zero, 0x6`; `addiu $a2, $zero, 0x7` → `addiu $a2, $zero, 0x6` |
+| `func_004A2698` | `src/game/ui/hud/004A2698.c` | - | no PAL function has the US code (changed for PAL) |
+| `func_004AD3E0` | `src/game/ui/hud/004AD3E0.c` | - | no PAL function has the US code (changed for PAL) |
+| `func_004F55E0` | `src/game/system/004F55E0.c` | `func_004F6660` | `addiu $a0, $zero, 0x6` → `addiu $a0, $zero, 0x5`; `addiu $v1, $zero, 0x12C` → `addiu $v1, $zero, 0xFA` (+1 more) |
+| `func_00522C70` | `src/game/hero/00522C70.c` | `func_00523E68` | `addiu $a2, $zero, 0x7` → `addiu $a2, $zero, 0x6`; `addiu $a2, $zero, 0x7` → `addiu $a2, $zero, 0x6` |
 | `func_L00_00593FD0` | `src/overlays/shared/L00_00593FD0.c` | - | no PAL function has the US code (changed for PAL) |
-| `func_L00_00599350` | `src/overlays/shared/L00_00599350.c` | `func_L00_00599F58` | `addiu $a0, $a1, -0x3970` → `addiu $a0, $a1, -0x3870`; `addiu $v1, $v1, 0x2710` → `addiu $v1, $v1, 0x2850` (+23 more) |
-| `func_L00_006091A8` | `src/overlays/shared/L00_006091A8.c` | - | no PAL function has the US code (changed for PAL) |
-| `func_L00_006ADAA0` | `src/overlays/shared/L00_006ADAA0.c` | `func_L00_006B12C0` | `slti $a0, $v0, 0x1E` → `slti $a0, $v0, 0x19` |
-| `func_L00_006B7EB8` | `src/overlays/shared/L00_006B7EB8.c` | `func_L00_006BB798` | `lwc1 $f0, -0x541F($gp)` → `lwc1 $f0, -0x53EF($gp)`; `lbu $v0, -0x21C3($v0)` → `lbu $v0, -0x213B($v0)` (+2 more) |
-| `func_L00_006EE7E8` | `src/overlays/shared/L00_006EE7E8.c` | `func_L00_006F23A8` | `slti $v0, $v0, 0x97` → `slti $v0, $v0, 0x7E` |
-| `func_L00_00711A80` | `src/overlays/l00_multiplayer_menu/L00_00711A80.c` | `func_L00_007158A0` | `addiu $a2, $zero, 0x2D` → `addiu $a2, $zero, 0x25`; `addiu $a1, $a1, 0xC10` → `addiu $a1, $a1, 0xCD0` |
-| `func_L00_00714610` | `src/overlays/l00_multiplayer_menu/L00_00714610.c` | `func_L00_00718458` | `addiu $a2, $zero, 0x2D` → `addiu $a2, $zero, 0x25`; `addiu $a1, $a1, 0xC68` → `addiu $a1, $a1, 0xD28` |
-| `func_L00_00719430` | `src/overlays/l00_multiplayer_menu/L00_00719430.c` | - | no PAL function has the US code (changed for PAL) |
-| `func_L00_00743DA0` | `src/overlays/l00_multiplayer_menu/L00_00743DA0.c` | - | no PAL function has the US code (changed for PAL) |
-| `func_L01_003EE3D8` | `src/overlays/shared/L01_003EE3D8.c` | `func_L01_003EECB0` | `addiu $a2, $zero, 0xA` → `addiu $a2, $zero, 0x8` |
-| `func_L01_0044AA78` | `src/overlays/shared/L01_0044AA78.c` | - | no PAL function has the US code (changed for PAL) |
-| `func_L01_0045FE18` | `src/overlays/shared/L01_0045FE18.c` | `func_L01_00461100` | `addiu $a2, $zero, 0x7` → `addiu $a2, $zero, 0x6`; `addiu $a2, $zero, 0x11` → `addiu $a2, $zero, 0xE` |
-| `func_L01_00469AF8` | `src/overlays/shared/L01_00469AF8.c` | `func_L01_0046AEE0` | `addiu $v1, $zero, 0x6` → `addiu $v1, $zero, 0x5` |
-| `func_L01_0047E238` | `src/overlays/shared/L01_0047E238.c` | `func_L01_0047F798` | `sltiu $v0, $v0, 0x5` → `sltiu $v0, $v0, 0x4` |
-| `func_L01_004B6F50` | `src/overlays/shared/L01_004B6F50.c` | `func_L01_004B8A78` | `addiu $a1, $zero, 0x3C` → `addiu $a1, $zero, 0x32` |
-| `func_L01_004C22F0` | `src/overlays/shared/L01_004C22F0.c` | - | no PAL function has the US code (changed for PAL) |
-| `func_L01_004CF6B0` | `src/overlays/shared/L01_004CF6B0.c` | `func_L01_004D15D8` | `addiu $a1, $zero, 0x78` → `addiu $a1, $zero, 0x64` |
+| `func_L00_00599350` | `src/overlays/shared/effects/L00_00599350.c` | `func_L00_00599F58` | `addiu $a0, $a1, -0x3970` → `addiu $a0, $a1, -0x3870`; `addiu $v1, $v1, 0x2710` → `addiu $v1, $v1, 0x2850` (+23 more) |
+| `func_L00_006091A8` | `src/overlays/shared/particles/particle_fade_frames_update.c` | - | no PAL function has the US code (changed for PAL) |
+| `func_L00_006ADAA0` | `src/overlays/shared/hero/hero_update_state_flash.c` | `func_L00_006B12C0` | `slti $a0, $v0, 0x1E` → `slti $a0, $v0, 0x19` |
+| `func_L00_006B7EB8` | `src/overlays/shared/hero/L00_006B7EB8.c` | `func_L00_006BB798` | `lwc1 $f0, -0x541F($gp)` → `lwc1 $f0, -0x53EF($gp)`; `lbu $v0, -0x21C3($v0)` → `lbu $v0, -0x213B($v0)` (+2 more) |
+| `func_L00_006EE7E8` | `src/overlays/shared/network/L00_006EE7E8.c` | `func_L00_006F23A8` | `slti $v0, $v0, 0x97` → `slti $v0, $v0, 0x7E` |
+| `func_L00_00711A80` | `src/overlays/l00_multiplayer_menu/ui/widgets/L00_00711A80.c` | `func_L00_007158A0` | `addiu $a2, $zero, 0x2D` → `addiu $a2, $zero, 0x25`; `addiu $a1, $a1, 0xC10` → `addiu $a1, $a1, 0xCD0` |
+| `func_L00_00714610` | `src/overlays/l00_multiplayer_menu/ui/widgets/L00_00714610.c` | `func_L00_00718458` | `addiu $a2, $zero, 0x2D` → `addiu $a2, $zero, 0x25`; `addiu $a1, $a1, 0xC68` → `addiu $a1, $a1, 0xD28` |
+| `func_L00_00719430` | `src/overlays/l00_multiplayer_menu/ui/widgets/mp_menu_change_page.c` | - | no PAL function has the US code (changed for PAL) |
+| `func_L00_00743DA0` | `src/overlays/l00_multiplayer_menu/ui/screens/mp_game_options_apply.c` | - | no PAL function has the US code (changed for PAL) |
+| `func_L01_003EE3D8` | `src/overlays/shared/hero/hook_head_spawn.c` | `func_L01_003EECB0` | `addiu $a2, $zero, 0xA` → `addiu $a2, $zero, 0x8` |
+| `func_L01_0044AA78` | `src/overlays/shared/gameplay/L01_0044AA78.c` | - | no PAL function has the US code (changed for PAL) |
+| `func_L01_0045FE18` | `src/overlays/shared/weapons/L01_0045FE18.c` | `func_L01_00461100` | `addiu $a2, $zero, 0x7` → `addiu $a2, $zero, 0x6`; `addiu $a2, $zero, 0x11` → `addiu $a2, $zero, 0xE` |
+| `func_L01_00469AF8` | `src/overlays/shared/bots/L01_00469AF8.c` | `func_L01_0046AEE0` | `addiu $v1, $zero, 0x6` → `addiu $v1, $zero, 0x5` |
+| `func_L01_0047E238` | `src/overlays/shared/gameplay/L01_0047E238.c` | `func_L01_0047F798` | `sltiu $v0, $v0, 0x5` → `sltiu $v0, $v0, 0x4` |
+| `func_L01_004B6F50` | `src/overlays/shared/enemies/L01_004B6F50.c` | `func_L01_004B8A78` | `addiu $a1, $zero, 0x3C` → `addiu $a1, $zero, 0x32` |
+| `func_L01_004C22F0` | `src/overlays/shared/enemies/L01_004C22F0.c` | - | no PAL function has the US code (changed for PAL) |
+| `func_L01_004CF6B0` | `src/overlays/shared/gameplay/L01_004CF6B0.c` | `func_L01_004D15D8` | `addiu $a1, $zero, 0x78` → `addiu $a1, $zero, 0x64` |
 | `func_L01_004DDFC8` | `src/overlays/shared/L01_004DDFC8.c` | `func_L01_004DFF68` | `lui $at, 0x4270` → `lui $at, 0x4248` |
-| `func_L01_004EFD50` | `src/overlays/shared/L01_004EFD50.c` | `func_L01_004F1D18` | `sltiu $v0, $v0, 0x78` → `sltiu $v0, $v0, 0x64` |
-| `func_L01_00558B10` | `src/overlays/shared/L01_00558B10.c` | `func_L01_0055B6A8` | `lw $v0, -0x2248($v0)` → `lw $v0, -0x21C0($v0)`; `lw $v0, -0x2248($v0)` → `lw $v0, -0x21C0($v0)` |
-| `func_L01_0056C6C0` | `src/overlays/shared/L01_0056C6C0.c` | - | no PAL function has the US code (changed for PAL) |
-| `func_L02_004C4F50` | `src/overlays/shared/L02_004C4F50.c` | `func_L02_004C6B18` | `addiu $v0, $zero, 0x1E` → `addiu $v0, $zero, 0x19` |
-| `func_L04_0049A500` | `src/overlays/shared/L04_0049A500.c` | `func_L04_0049BDD0` | `addiu $v0, $zero, 0x17` → `addiu $v0, $zero, 0x13` |
-| `func_L06_004C8430` | `src/overlays/shared/L06_004C8430.c` | `func_L06_004C9C68` | `addiu $v0, $v0, 0x258` → `addiu $v0, $v0, 0x1F4` |
-| `func_L08_004CFFC0` | `src/overlays/shared/L08_004CFFC0.c` | `func_L08_004D1BD8` | `addiu $v0, $zero, 0x1E` → `addiu $v0, $zero, 0x19` |
-| `func_L41_003BBFE8` | `src/overlays/shared/L41_003BBFE8.c` | `func_L41_003BC668` | `addiu $v1, $zero, 0x12C` → `addiu $v1, $zero, 0xFA` |
+| `func_L01_004EFD50` | `src/overlays/shared/vehicles/L01_004EFD50.c` | `func_L01_004F1D18` | `sltiu $v0, $v0, 0x78` → `sltiu $v0, $v0, 0x64` |
+| `func_L01_00558B10` | `src/overlays/shared/effects/L01_00558B10.c` | `func_L01_0055B6A8` | `lw $v0, -0x2248($v0)` → `lw $v0, -0x21C0($v0)`; `lw $v0, -0x2248($v0)` → `lw $v0, -0x21C0($v0)` |
+| `func_L01_0056C6C0` | `src/overlays/shared/bots/L01_0056C6C0.c` | - | no PAL function has the US code (changed for PAL) |
+| `func_L02_004C4F50` | `src/overlays/shared/vehicles/L02_004C4F50.c` | `func_L02_004C6B18` | `addiu $v0, $zero, 0x1E` → `addiu $v0, $zero, 0x19` |
+| `func_L04_0049A500` | `src/overlays/shared/vehicles/L04_0049A500.c` | `func_L04_0049BDD0` | `addiu $v0, $zero, 0x17` → `addiu $v0, $zero, 0x13` |
+| `func_L06_004C8430` | `src/overlays/shared/gameplay/L06_004C8430.c` | `func_L06_004C9C68` | `addiu $v0, $v0, 0x258` → `addiu $v0, $v0, 0x1F4` |
+| `func_L08_004CFFC0` | `src/overlays/shared/moby/L08_004CFFC0.c` | `func_L08_004D1BD8` | `addiu $v0, $zero, 0x1E` → `addiu $v0, $zero, 0x19` |
+| `func_L41_003BBFE8` | `src/overlays/shared/moby/L41_003BBFE8.c` | `func_L41_003BC668` | `addiu $v1, $zero, 0x12C` → `addiu $v1, $zero, 0xFA` |
 | `func_L41_003DF608` | `src/overlays/shared/L41_003DF608.c` | `func_L41_003DFDA0` | `lw $v0, 0x2794($v0)` → `lw $v0, 0x2894($v0)`; `addiu $a3, $zero, 0x3E` → `addiu $a3, $zero, 0x34` (+2 more) |
 
 `config/<version>/map.tsv` holds the source names, files, catalogue names and places (program,
@@ -314,7 +313,8 @@ checks it there, the US audit and the US map leave it out).
 
 New US C goes where its kind of code lives: `src/core/ADDR.c`, `src/net/ADDR.c`,
 `src/game/ADDR.c` (the menu `.text`), `src/frontbin/FB_ADDR.c` (`func_FB_ADDR`),
-`src/overlays/shared/LNN_ADDR.c` and `src/overlays/lNN_<slug>/LNN_ADDR.c`. A function that the
+`src/overlays/shared/LNN_ADDR.c` and `src/overlays/lNN_<slug>/LNN_ADDR.c`, in the folder of its system
+([`layout.md`](../contributing/layout.md)). A function that the
 old lists (`config/functions.tsv`, `config/overlay_functions.tsv`) do not have is checked by
 `tools/match_map.py` at its catalogue place on the US disc (`match` or `nomatch`) and found by its
 code on PAL; `tools/audit_matches.py` lists such names and leaves them to it. The map is the

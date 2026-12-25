@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 /* What the object keeps for itself. */
 typedef struct {
@@ -40,13 +41,13 @@ extern vu0_q D_0023FE60;
 
 extern void func_00449A28(void *, void (*)(Moby *), Moby *);
 extern s32 func_00453CE8(s32 *);
-extern f32 func_00454158(f32);
+extern f32 math_sin(f32);
 extern f32 func_00454208(f32, f32);
 extern void func_0046C6B0(Moby *);
 extern f32 func_00472EB8(f32, f32);
 extern void func_00474368(Moby *, s32, s32);
-extern f32 func_004748C0(vu0_q, s32, s32, f32, f32);
-extern f32 func_00477FA8(f32);
+extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
+extern f32 angle_wrap(f32);
 extern void func_L06_003D1000(Moby *);
 
 /* Says once for each state that it is new. */
@@ -113,11 +114,11 @@ void func_L06_003D0850(Moby *moby) {
 
         if (first(moby)) {
             vars->timer = 375;
-            vars->ground = func_004748C0(moby->position, 0, 0, 0.5f, 32.0f) + 0.1f;
+            vars->ground = collision_ground_height(moby->position, 0, 0, 0.5f, 32.0f) + 0.1f;
         }
         lower(&vars->point, vars->fall);
-        turn = func_00477FA8(vars->phase * vars->period);
-        wave = func_00454158(turn);
+        turn = angle_wrap(vars->phase * vars->period);
+        wave = math_sin(turn);
         bend = vars->reach * ((wave >= 0.0f ? sqrt_asm(wave) : -sqrt_asm(-wave)) + wave * 3.0f) * 0.25f;
         offset = vars->reach * wave * wave * (vars->swing / 1.5707964f) * 0.5f;
         moby->angle[1] = -(vars->swing * wave + 1.5707964f);

@@ -61,9 +61,9 @@ assembler (`@eeas`, see that page), as retail's was. So:
   pointer). The exceptions below are rac3-decomp's; a function that only
   matches with anything else stays in
   `nonmatching/` ([`docs/agents/levers.md`](docs/agents/levers.md)).
-  The readable names of `include/names/` are no such aliases: a header there
-  names the functions and globals of a program once, as in rac3-decomp, and
-  the tools read it.
+  The readable names of `include/names/` are no such aliases: the headers are
+  generated from one table, `config/names.tsv`, and the tools read them
+  ([`docs/contributing/names.md`](docs/contributing/names.md)).
   `volatile` stands only where it describes the memory: hardware registers
   and memory that the IOP, DMA or an interrupt handler writes, on a named
   declaration with a comment that says who writes it,

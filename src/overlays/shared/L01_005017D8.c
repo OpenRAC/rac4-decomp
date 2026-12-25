@@ -1,7 +1,8 @@
 #include "vu0.h"
+#include "names/game.h"
 
 extern void func_L01_005011A8(void *);
-extern s32 func_0047BA40(vu0_q, s32);
+extern s32 area_contains_point(vu0_q, s32);
 
 /* Return the movement vector unless the state or destination test rejects it. */
 vu0_q func_L01_005017D8(u8 *object)
@@ -29,7 +30,7 @@ vu0_q func_L01_005017D8(u8 *object)
             : "m"(*(vu0_q *)(state + 0x160)), "m"(*(vu0_q *)(object + 0x10)),
               "r"(0x40000000) /* 2.0f */
             : "vf1", "vf2");
-        if (func_0047BA40(target, index) == 0) {
+        if (area_contains_point(target, index) == 0) {
             (*(u16 *)(state + 0x1F8))++;
             valid = 0;
         }

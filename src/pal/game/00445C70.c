@@ -2,6 +2,8 @@
 #include "common.h"
 #include "pal/global_0021DE54.h"
 #include "pal/global_002215D0.h"
+#include "names/pal/game.h"
+#include "names/pal/resident_data.h"
 
 struct Flags {
     u8 pad0[0x1A0];
@@ -46,22 +48,22 @@ typedef struct {
 extern State D_00235A40;
 extern char D_0023A900[];
 extern s16 D_002069D4[];
-extern s32 D_001D3FC0[];
+extern s32 screen_info[];
 extern s32 D_002370D8[];
 extern u8 D_00171E75[];
 extern Table D_001C20C0;
 extern f32 D_002212D0;
 s32 D_0021EBA8 = -1;
 
-extern s32 func_0045C990(char *);
+extern s32 popup_queue_show_next(char *);
 extern void func_004455F8(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void func_00446EC0(s32, s32, s32, s32, s32, s32, s32, s32, s32 *, s32, s32);
 extern void func_001634A8(s32);
 extern u32 func_00163808(s32, u32, u32, u32, u32, s32, s32);
-extern u32 func_0048A120(s32, s32, s32, void *, u32);
+extern u32 voice_stream_play(s32, s32, s32, void *, u32);
 extern void func_00446988(void);
 extern s32 func_00453CE8(s32 *);
-extern f32 func_004757A0(f32 *, f32, f32);
+extern f32 moby_random_points_in_volumes(f32 *, f32, f32);
 /* This wrapper returns the status from func_00453CE8 unchanged. */
 extern s32 func_00447090__pal(void);
 extern void func_004470B0(void);
@@ -85,7 +87,7 @@ void func_00445C70(void)
         D_00235A40.changed = 0;
         break;
     case 1:
-        if (!func_0045C990(D_0023A900))
+        if (!popup_queue_show_next(D_0023A900))
             D_00235A40.phase = 2;
         break;
     case 2:
@@ -165,7 +167,7 @@ void func_00445C70(void)
         func_004455F8(values, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         func_00446EC0(0, 0x38A6, 0x38A6, 36, 0, 110, 0, 1, values, 6, index++);
         D_002370D8[0] = index;
-        D_00235A40.position = D_001D3FC0[0] * 1.2f;
+        D_00235A40.position = screen_info[0] * 1.2f;
         D_00235A40.speed = 0.1305483f;
         D_00235A40.scale = 0.03f;
         D_00235A40.index = -1;
@@ -183,7 +185,7 @@ void func_00445C70(void)
         func_00163808(0, D_00235A40.buffers[2], D_001C20C0.intro[D_00171E75[0]].offset + D_001C20C0.base,
                       D_001C20C0.intro[D_00171E75[0]].size, 0, 0, 0);
         D_00235A40.phase = 3;
-        D_0021EBA8 = func_0048A120((s32)&D_002215D0__pal, 10, 6, NULL, 4);
+        D_0021EBA8 = voice_stream_play((s32)&D_002215D0__pal, 10, 6, NULL, 4);
         break;
     case 3:
         if (!D_002069D4[0]) {
@@ -210,7 +212,7 @@ void func_00445C70(void)
         }
         break;
     case 6:
-        func_004757A0(&D_002212D0, 0.0f, 0.080000006f);
+        moby_random_points_in_volumes(&D_002212D0, 0.0f, 0.080000006f);
         if (func_00447090__pal()) {
             func_004470B0();
             if (D_00235A40.phase != 7 && D_00235A40.step % 3 == 2)

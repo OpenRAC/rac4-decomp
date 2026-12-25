@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf7 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
 
 typedef struct {
     vu0_q v[4];
@@ -21,8 +23,8 @@ typedef struct {
     Vars *vars;
 } Obj;
 
-extern u8 D_00222B10[4];
-extern vu0_q D_002301C0;
+extern u8 quad_corners[4];
+extern vu0_q camera_position;
 extern s32 D_0021E824;
 s32 D_00221650 = 0xff202020;
 s32 D_00221654 = 0xff202020;
@@ -31,7 +33,7 @@ f32 D_0022165C = 0.06f;
 s32 D_00221660 = 0x11;
 f32 D_00221664 = 0.75f;
 s32 D_00221668 = 1;
-extern void func_0044DB58(void *, Quad *, vu0_q *, s32);
+extern void gfx_draw_textured_quad(void *, Quad *, vu0_q *, s32);
 extern void func_L01_0055B1C0(Quad *, s32, s32, s32);
 
 /* Returns the vector scaled to length 1. */
@@ -96,8 +98,8 @@ void func_L01_00451D68(Obj *beam, vu0_q start, vu0_q end) {
     }
     delta = difference(&start, &end);
     along = unit(delta);
-    side = vu0_sub_xyz(start, D_002301C0);
-    far_side = vu0_sub_xyz(end, D_002301C0);
+    side = vu0_sub_xyz(start, camera_position);
+    far_side = vu0_sub_xyz(end, camera_position);
     delta = along;
     side = vu0_cross_xyz(side, delta, side);
     end_side = resize(side, D_00221658);
@@ -108,7 +110,7 @@ void func_L01_00451D68(Obj *beam, vu0_q start, vu0_q end) {
     quad.v[1] = vu0_add_xyz(start, offset);
     quad.v[2] = vu0_sub_xyz(end, end_side);
     quad.v[3] = vu0_add_xyz(end, end_side);
-    func_0044DB58(D_00222B10, &quad, 0, 0);
+    gfx_draw_textured_quad(quad_corners, &quad, 0, 0);
     if (D_00221668) {
         func_L01_0055B1C0(&quad, D_00221660, 0, 0x80);
     } else {
@@ -136,8 +138,8 @@ void func_L01_00451D68(Obj *beam, vu0_q start, vu0_q end) {
     }
     delta = difference(&start, &end);
     along2 = unit(delta);
-    side = vu0_sub_xyz(start, D_002301C0);
-    far_side = vu0_sub_xyz(end, D_002301C0);
+    side = vu0_sub_xyz(start, camera_position);
+    far_side = vu0_sub_xyz(end, camera_position);
     side = vu0_cross_xyz(side, along2, side);
     end_side = resize(side, D_00221658 * D_00221664);
     offset2 = end_side;
@@ -147,5 +149,5 @@ void func_L01_00451D68(Obj *beam, vu0_q start, vu0_q end) {
     quad.v[1] = vu0_add_xyz(start, offset2);
     quad.v[2] = vu0_sub_xyz(end, end_side);
     quad.v[3] = vu0_add_xyz(end, end_side);
-    func_0044DB58(D_00222B10, &quad, 0, 0);
+    gfx_draw_textured_quad(quad_corners, &quad, 0, 0);
 }

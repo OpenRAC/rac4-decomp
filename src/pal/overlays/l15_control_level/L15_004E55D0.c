@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     vu0_q f0;
@@ -43,7 +44,7 @@ extern Trail D_L15_003A21E0;
 extern vu0_q D_L15_0023FFE0;
 extern s32 D_00222C50[2];
 
-extern void func_00474BB0(Moby *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
+extern void moby_damage_sphere(Moby *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
 extern void func_00430768(Trail *, s32, s32);
 extern f32 func_00472EB8(f32, f32);
 extern s32 func_00472E70(s32, s32);
@@ -58,7 +59,7 @@ void func_L15_004E55D0__pal(Moby *moby, vu0_q *pos, f32 radius, f32 damage) {
     s32 i;
 
     if (damage > 0.0f) {
-        func_00474BB0(moby, *pos, 0x801, 0, radius, damage, 1.0f, 1, 0);
+        moby_damage_sphere(moby, *pos, 0x801, 0, radius, damage, 1.0f, 1, 0);
     }
     trail = D_L15_003A21E0;
     trail.f38 = func_00472EB8(0.4f, 1.0f);

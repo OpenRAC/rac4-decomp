@@ -5,9 +5,10 @@
 extern f32 func_L00_005BCEC8(f32, f32);
 extern void func_L00_005F53C8(u8 *, vu0_q, s32, f32, f32);
 
-/* Pass fparg0 and the result for (arg2 - vector at arg0+0x10).xy to func_L00_005F53C8. */
-void func_L01_005AB2A0(u8 *arg0, vu0_q arg1, vu0_q arg2, f32 fparg0) {
-    vu0_q v = *(vu0_q *)(arg0 + 0x10);
-    func_L00_005F53C8(arg0, arg1, 0, fparg0,
-                      func_L00_005BCEC8(vec_x(arg2) - vec_x(v), vec_y(arg2) - vec_y(v)));
+/* Calls func_L00_005F53C8 for the object with the given position, mode 0, the float passed in
+   and the yaw from the object towards face_point. */
+void func_L01_005AB2A0(u8 *moby, vu0_q position, vu0_q face_point, f32 fparg0) {
+    vu0_q origin = *(vu0_q *)(moby + 0x10);
+    func_L00_005F53C8(moby, position, 0, fparg0,
+                      func_L00_005BCEC8(vec_x(face_point) - vec_x(origin), vec_y(face_point) - vec_y(origin)));
 }

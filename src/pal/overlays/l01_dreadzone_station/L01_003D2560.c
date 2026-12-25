@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -14,8 +16,8 @@ extern u8 D_00222C20;
 extern f32 D_L01_00222C8C;
 extern void func_00474368(Obj *, s32, s32);
 extern s32 func_00472E40(s32);
-extern vu0_q func_004FF0F0(vu0_q, f32);
-extern void func_L01_00555640(u8 *, vu0_q, vu0_q, f32, f32, f32, s32, s32, s32, s32, s32);
+extern vu0_q vector_limit_length(vu0_q, f32);
+extern void effect_spawn_spark_burst(u8 *, vu0_q, vu0_q, f32, f32, f32, s32, s32, s32, s32, s32);
 extern void func_004E2EF0(s32, s32, Obj *);
 
 static __inline__ vu0_q pack_low(u64 xy, vu0_q zw) {
@@ -36,8 +38,8 @@ void func_L01_003D2560(Obj *obj) {
 
             direction = vu0_set_xyz(direction, pack_low(vu0_pair_floats(-vec_x(direction), -vec_y(direction)),
                                                         vu0_pair_mixed(-vec_z(direction), 0)));
-            direction = func_004FF0F0(direction, 0.1200000048f);
-            func_L01_00555640(&D_00222C20, obj->position, direction, 0.15f, 0.2000000179f, 0.0f, 3, 2, 30, 0x50A0A0, 0);
+            direction = vector_limit_length(direction, 0.1200000048f);
+            effect_spawn_spark_burst(&D_00222C20, obj->position, direction, 0.15f, 0.2000000179f, 0.0f, 3, 2, 30, 0x50A0A0, 0);
             func_004E2EF0(0, 0, obj);
         }
         break;

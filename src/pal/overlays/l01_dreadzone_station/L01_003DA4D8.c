@@ -1,6 +1,7 @@
 /* cflags: -G16 */
 #include "vu0.h"
 #include "pal/station_effect_timers.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Player Player;
 
@@ -28,7 +29,7 @@ typedef struct {
     Vars *vars;
 } Object;
 
-extern s32 D_0021DE40;
+extern s32 game_frame_count;
 extern void func_L01_003DA7B8(vu0_q, f32);
 extern void func_L01_003DA928(vu0_q, f32);
 extern void func_L01_003DAA80(vu0_q, f32);
@@ -57,7 +58,7 @@ void func_L01_003DA4D8(Object *obj, Player *player)
             negative = 1;
             vars->timer = -vars->timer;
         }
-        if (D_0021DE40 % 10 == 0) {
+        if (game_frame_count % 10 == 0) {
             if (negative) {
                 for (i = 99; i >= 0; i--)
                     func_L01_003DA7B8(player->position, 1.0f);

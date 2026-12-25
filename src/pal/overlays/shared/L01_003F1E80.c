@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     char _p0[0x3B];
@@ -14,7 +15,7 @@ typedef struct {
 
 s32 D_00220F1C = 0;
 s32 D_00223C10 = 0;
-extern s32 D_0021DE40;
+extern s32 game_frame_count;
 extern s32 D_00394680[];
 
 /* Once per frame, sets D_00223C10 to the first of the 27 counters at D_00394680 whose running sum reaches 26
@@ -29,7 +30,7 @@ s32 func_L01_003F1E80(Type1 *arg0) {
     if (sub->f3B == 0) {
         return 0;
     }
-    if (D_00220F1C != D_0021DE40) {
+    if (D_00220F1C != game_frame_count) {
         D_00223C10 = 27;
         sum = 0;
         for (i = 0; i < 27; i++) {
@@ -42,9 +43,9 @@ s32 func_L01_003F1E80(Type1 *arg0) {
         for (i = 26; i >= 0; i--) {
             D_00394680[i] = 0;
         }
-        D_00220F1C = D_0021DE40;
+        D_00220F1C = game_frame_count;
     }
-    age = (D_0021DE40 - sub->f4C) >> 2;
+    age = (game_frame_count - sub->f4C) >> 2;
     if (age >= 27) {
         age = 26;
     }

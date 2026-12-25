@@ -1,15 +1,15 @@
 #include "common.h"
 
-/* Return 1 when byte +0x460 of +0xAC is 0 and byte +0x20 of arg0 is 0xB, else 0. */
-s64 func_L01_004C3DD0(u8 *arg0) {
-    u8 *p;
-    s64 r;
+/* Returns 1 when the pvar byte at 0x460 is 0 and the moby is in state 11, else 0. */
+s64 func_L01_004C3DD0(u8 *moby) {
+    u8 *pvars;
+    s64 result;
 
-    p = *(u8 **)(arg0 + 0xAC);
-    r = 0;
-    if (p[0x460] == 0) {
-        s32 t = (arg0[0x20] == 0xB);
-        r = t;
+    pvars = *(u8 **)(moby + 0xAC);
+    result = 0;
+    if (pvars[0x460] == 0) {
+        s32 t = (moby[0x20] == 0xB);
+        result = t;
     }
-    return r;
+    return result;
 }

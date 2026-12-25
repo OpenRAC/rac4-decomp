@@ -1,5 +1,7 @@
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 pad0[0x60];
@@ -54,7 +56,7 @@ typedef struct {
 } Stat;
 
 extern u32 D_0021DAF0;
-extern s32 D_0021DE98;
+extern s32 current_level;
 extern s32 D_0021E774;
 extern s32 D_0021E778;
 extern s32 D_0021EB18;
@@ -62,22 +64,22 @@ extern Moby *D_00222894;
 extern s32 D_002228E0;
 extern s16 *D_00288C60[];
 extern Hero *D_00362C78[];
-extern Stat D_001F1480[];
+extern Stat message_records[];
 extern Stat D_001F7750[];
 
 extern s32 func_0045E168(s32, s32, s32);
 extern s32 func_0045E1E0__pal(s16, s16, s32);
-extern s32 func_0045E288(s32, s32, s32, s32);
+extern s32 message_request_once_after_delay(s32, s32, s32, s32);
 extern Hook *func_0046DD08(s32, s32, s32);
 extern s32 func_00472DF8(vu0_q *, s32, s32);
 extern void func_00474368(Moby *, s32, s32);
-extern s32 func_0047C378(vu0_q, s32);
+extern s32 area_contains_point(vu0_q, s32);
 extern void func_L01_00572880(s16, s32);
 extern s32 func_L01_00572A68__pal(s16, s16, s32);
 
 /* Counts one more showing of a hint and marks its time. */
 static inline void stat_add(s32 id) {
-    Stat *s = &D_001F1480[id];
+    Stat *s = &message_records[id];
 
     if (s->count < 0xFFFF) {
         s->count++;
@@ -85,12 +87,12 @@ static inline void stat_add(s32 id) {
     if (D_0021DAF0 > s->time) {
         s->time = D_0021DAF0;
     }
-    s->mask = s->mask | (1 << ((D_0021DE98 - 1) % 20)) | 0x80000000;
+    s->mask = s->mask | (1 << ((current_level - 1) % 20)) | 0x80000000;
 }
 
 /* The bit of the current level in the mask of a hint. */
 static inline s32 level_bit(void) {
-    return 1 << ((D_0021DE98 - 1) % 20);
+    return 1 << ((current_level - 1) % 20);
 }
 
 /* Sets a flag. */
@@ -173,14 +175,14 @@ void func_L02_00479FE0(Moby *moby) {
             Hero *hero;
 
             for (i = 0, hero = D_00362C78[0]; i < 10; hero = D_00362C78[++i]) {
-                if (hero != 0 && (vars->f28 != 0 || func_0047C378(hero->pos, vars->f18))) {
+                if (hero != 0 && (vars->f28 != 0 || area_contains_point(hero->pos, vars->f18))) {
                     mark(&vars->f28);
-                    if (!(D_001F1480[0x706].mask & level_bit())) {
-                        if (D_001F1480[0x706].time == 0 || D_0021DAF0 - D_001F1480[0x706].time > 15000) {
-                            if (D_0021DAF0 > D_001F1480[0x706].time) {
-                                D_001F1480[0x706].time = D_0021DAF0;
+                    if (!(message_records[0x706].mask & level_bit())) {
+                        if (message_records[0x706].time == 0 || D_0021DAF0 - message_records[0x706].time > 15000) {
+                            if (D_0021DAF0 > message_records[0x706].time) {
+                                message_records[0x706].time = D_0021DAF0;
                             }
-                        } else if (D_0021DAF0 - D_001F1480[0x706].time > 500) {
+                        } else if (D_0021DAF0 - message_records[0x706].time > 500) {
                             func_0045E1E0__pal(0x2FBD, 0x691, 2);
                             func_0045E1E0__pal(0x31FF, 0x706, 2);
                         }
@@ -192,12 +194,12 @@ void func_L02_00479FE0(Moby *moby) {
             for (i = 0, hero = D_00362C78[0]; i < 10; hero = D_00362C78[++i]) {
                 if (hero != 0 && (vars->f28 != 0 || func_00472DF8(&hero->pos, vars->f14, 0))) {
                     mark(&vars->f28);
-                    if (!(D_001F1480[0x632].mask & level_bit())) {
-                        if (D_001F1480[0x632].time == 0 || D_0021DAF0 - D_001F1480[0x632].time > 15000) {
-                            if (D_0021DAF0 > D_001F1480[0x632].time) {
-                                D_001F1480[0x632].time = D_0021DAF0;
+                    if (!(message_records[0x632].mask & level_bit())) {
+                        if (message_records[0x632].time == 0 || D_0021DAF0 - message_records[0x632].time > 15000) {
+                            if (D_0021DAF0 > message_records[0x632].time) {
+                                message_records[0x632].time = D_0021DAF0;
                             }
-                        } else if (D_0021DAF0 - D_001F1480[0x632].time > 500) {
+                        } else if (D_0021DAF0 - message_records[0x632].time > 500) {
                             func_0045E1E0__pal(0x2F50, 0x632, 2);
                             if (D_0021E774 == 0 && D_0021E778 == 0) {
                                 func_0045E1E0__pal(0x2F45, 0x627, 2);
@@ -224,12 +226,12 @@ void func_L02_00479FE0(Moby *moby) {
             for (i = 0, hero = D_00362C78[0]; i < 10; hero = D_00362C78[++i]) {
                 if (hero != 0 && (vars->f28 != 0 || func_00472DF8(&hero->pos, vars->f10, 0))) {
                     mark(&vars->f28);
-                    if (!(D_001F1480[0x7F1].mask & level_bit())) {
-                        if (D_001F1480[0x7F1].time == 0 || D_0021DAF0 - D_001F1480[0x7F1].time > 15000) {
-                            if (D_0021DAF0 > D_001F1480[0x7F1].time) {
-                                D_001F1480[0x7F1].time = D_0021DAF0;
+                    if (!(message_records[0x7F1].mask & level_bit())) {
+                        if (message_records[0x7F1].time == 0 || D_0021DAF0 - message_records[0x7F1].time > 15000) {
+                            if (D_0021DAF0 > message_records[0x7F1].time) {
+                                message_records[0x7F1].time = D_0021DAF0;
                             }
-                        } else if (D_0021DAF0 - D_001F1480[0x7F1].time > 500) {
+                        } else if (D_0021DAF0 - message_records[0x7F1].time > 500) {
                             if (D_0021E774 == 0 && D_0021E778 == 0) {
                                 func_0045E1E0__pal(0x3460, 0x7F1, 2);
                             } else {
@@ -280,7 +282,7 @@ void func_L02_00479FE0(Moby *moby) {
 
             for (i = 0, hero = D_00362C78[0]; i < 10; hero = D_00362C78[++i]) {
                 if (hero != 0 && func_00472DF8(&hero->pos, vars->f30, 0)) {
-                    func_0045E288(0x2673, 0x27, 0x15E, 2);
+                    message_request_once_after_delay(0x2673, 0x27, 0x15E, 2);
                 }
             }
         }

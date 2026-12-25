@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf6 -fno-gcse */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 /* An object: its position, its size and its axes. */
 typedef struct {
@@ -20,7 +21,7 @@ typedef struct {
 extern Point D_0039D5C0[2];
 
 /* A random number below n. */
-extern s32 func_00472560(s32);
+extern s32 rand_below(s32);
 
 /* Draws a bolt of lightning from a point in a direction. */
 extern void func_L10_003EE2D0(Moby *moby, vu0_q from, vu0_q to, f32 length, f32 spread_x,
@@ -73,7 +74,7 @@ static __inline__ vu0_q axis_turn(vu0_q axis, f32 half) {
 /* One time in seven each, draws a bolt of lightning out of the two ends of an object, across it and turned about its
  * first axis. */
 void func_L10_003EE518(Moby *moby) {
-    if (func_00472560(7) == 0) {
+    if (rand_below(7) == 0) {
         const vu0_q *m = moby->basis;
         vu0_q dir;
         vu0_q position;
@@ -83,7 +84,7 @@ void func_L10_003EE518(Moby *moby) {
         SET_AIM(&dir, m[2], m[0], 0.31410927f, acc)
         func_L10_003EE2D0(moby, position, dir, moby->size * 46.0f, 0.1f, 0.1f, 0.1f, 0.1f, 0.5f, 1, 1);
     }
-    if (func_00472560(7) == 0) {
+    if (rand_below(7) == 0) {
         const vu0_q *m = moby->basis;
         vu0_q dir;
         vu0_q position;

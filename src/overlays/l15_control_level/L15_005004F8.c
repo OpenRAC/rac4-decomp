@@ -1,10 +1,11 @@
 /* cflags: @divpad -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
-extern f32 func_004725D8(f32, f32);
-extern s32 func_00472560(s32);
-extern u8 *func_00491B88(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32);
+extern f32 rand_range(f32, f32);
+extern s32 rand_below(s32);
+extern u8 *particle_spawn_smoke_puff(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32);
 extern void *func_00494FC8(vu0_q *, vu0_q *, s32, s32, u32, u32, f32, f32, f32, s32);
 
 /* Puts two half vectors together, the low one first. */
@@ -20,7 +21,7 @@ static __inline__ vu0_q turn_to_speed(vu0_q *dir, const vu0_q *m) {
     vu0_q turned[1];
 
     *dir = turned[0] = vu0_turn4(*dir, m);
-    return resized(dir, func_004725D8(0.3f, 0.5f));
+    return resized(dir, rand_range(0.3f, 0.5f));
 }
 
 /* Throws a small puff and a larger spark backwards out of a nozzle: the
@@ -42,14 +43,14 @@ void func_L15_005004F8(vu0_q pos, const vu0_q *matrix, f32 scale) {
     from = &pos;
     way = &dir;
     {
-        s32 life = (s32)((f32)(func_00472560(0x12) + 0x19) * scale);
+        s32 life = (s32)((f32)(rand_below(0x12) + 0x19) * scale);
 
-        puff = func_00491B88(from, way, 0x20606570, 0x202020, life, 0x15, (s32)((f32)func_00472560(2) + 1050.0f), 0);
+        puff = particle_spawn_smoke_puff(from, way, 0x20606570, 0x202020, life, 0x15, (s32)((f32)rand_below(2) + 1050.0f), 0);
     }
     if (puff) {
         puff[9] = 0xF4;
     }
-    dir = resized(&dir, func_004725D8(0.3f, 0.5f));
+    dir = resized(&dir, rand_range(0.3f, 0.5f));
     spark = func_00494FC8(&pos, &dir, (s32)(scale * 20.0f), 0x1E, 0x80204070, 0, 210000.0f, 0.0f, 0.0f, 5);
     if (spark) {
         spark[9] = 0xF4;

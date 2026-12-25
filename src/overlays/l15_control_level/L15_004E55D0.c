@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 typedef struct Moby Moby;
 
@@ -67,26 +69,26 @@ typedef struct {
 
 extern HitSlot D_0023EEC0[];
 
-extern s32 func_004534D0(s32 *);
-extern f32 func_004539F0(f32, f32);
-extern f32 func_00453B10(f32, f32);
-extern f32 func_00453B58(f32, f32);
+extern s32 timer_tick(s32 *);
+extern f32 math_atan2(f32, f32);
+extern f32 angle_add(f32, f32);
+extern f32 angle_sub(f32, f32);
 extern f32 func_00453BA0(f32);
-extern s32 func_00472590(s32, s32);
-extern f32 func_004725D8(f32, f32);
-extern void func_00473A88(Moby *, s32, s32);
-extern f32 func_00473FE8(vu0_q, s32, s32, f32, f32);
-extern Hit *func_00474DD0(Moby *, s32, s32);
-extern f32 func_004757A0(f32 *, f32, f32);
-extern f32 func_00475AD0(f32 *, f32 *, f32, f32, f32, f32);
-extern f32 func_00475F00(f32 *, f32, f32 *, f32, f32, f32, s32);
-extern void func_00482888(Moby *, f32 *, Hit *);
+extern s32 rand_int(s32, s32);
+extern f32 rand_range(f32, f32);
+extern void moby_set_state(Moby *, s32, s32);
+extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
+extern Hit *moby_damage_get(Moby *, s32, s32);
+extern f32 math_approach(f32 *, f32, f32);
+extern f32 math_approach_accel(f32 *, f32 *, f32, f32, f32, f32);
+extern f32 angle_approach_accel(f32 *, f32, f32 *, f32, f32, f32, s32);
+extern void moby_resolve_hit_damage(Moby *, f32 *, Hit *);
 extern void func_004E1A58(Moby *, s32);
-extern void func_004E1AE8(s32);
-extern s32 func_004E1F90(s32, s32, Moby *);
+extern void sound_stop_handle(s32);
+extern s32 sound_play_moby(s32, s32, Moby *);
 extern void func_L00_0061E468(void *, s32, s32);
-extern void func_L01_00596F78(Moby *, vu0_q, vu0_q *, f32, f32, f32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, u8, s32);
-extern void func_L15_004E6188(Moby *);
+extern void explosion_spawn_full(Moby *, vu0_q, vu0_q *, f32, f32, f32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+extern void moby_approach_goal(Moby *);
 extern void func_L15_004E64B0(Moby *, s32);
 extern void func_L15_004E6FC8(Moby *, s32, f32 *, f32 *);
 
@@ -107,7 +109,7 @@ static __inline__ f32 ground_distance(vu0_q a, vu0_q b) {
 
 /* The direction from one point to another on the ground. */
 static __inline__ f32 heading(vu0_q from, vu0_q to) {
-    return func_004539F0(vec_x(to) - vec_x(from), vec_y(to) - vec_y(from));
+    return math_atan2(vec_x(to) - vec_x(from), vec_y(to) - vec_y(from));
 }
 
 /* A vector of a length on the ground in a direction. */
@@ -134,7 +136,7 @@ static __inline__ s32 begins(Moby *moby) {
 
 /* Turns the object smoothly towards the one it circles. */
 static __inline__ void face(Moby *moby, Vars *vars) {
-    func_00475F00(&moby->rot[2], heading(moby->pos, vars->fF0->pos), &vars->f11C, 0.0069813174f, 0.0069813174f, 0.418879062f, 0);
+    angle_approach_accel(&moby->rot[2], heading(moby->pos, vars->fF0->pos), &vars->f11C, 0.0069813174f, 0.0069813174f, 0.418879062f, 0);
 }
 
 /* The hit an object took, if any. */
@@ -142,7 +144,7 @@ static __inline__ Hit *hit_of(Moby *moby) {
     Hit *hit = 0;
 
     if (moby->slot != 0xFF && (&D_0023EEC0[0] + moby->slot)->moby == moby) {
-        hit = func_00474DD0(moby, -1, 0);
+        hit = moby_damage_get(moby, -1, 0);
     }
     return hit;
 }
@@ -153,7 +155,7 @@ static __inline__ void retire(Moby *moby) {
     moby->flags |= 0x41;
     moby->flags &= ~0x1000;
     func_004E1A58(moby, 1);
-    func_00473A88(moby, 7, -1);
+    moby_set_state(moby, 7, -1);
 }
 
 /* Runs one of the drones that circle an object: it flies to its place in the ring, keeps it or roams, faces the object
@@ -184,23 +186,23 @@ void func_L15_004E55D0(Moby *moby) {
         step = vu0_resize_copy(vu0_sub_xyz(vars->fE0, moby->pos), vars->fFC);
         moby->pos = vu0_add_xyz(moby->pos, step);
         if (far < 0.05f) {
-            func_00473A88(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         }
         break;
     }
     case 2: {
         f32 yaw = heading(vars->fF0->pos, moby->pos);
-        f32 turn = func_00453B58(vars->f100, yaw);
+        f32 turn = angle_sub(vars->f100, yaw);
 
         turn = turn > 0.7853982f ? 0.7853982f : turn;
         turn = turn < -0.7853982f ? -0.7853982f : turn;
-        flat_direction(&vars->fE0, func_00453B10(turn, yaw), 8.0f);
+        flat_direction(&vars->fE0, angle_add(turn, yaw), 8.0f);
         vars->fE0 = vu0_add_xyz(vars->fE0, vars->fF0->pos);
         vars->fE0 = vu0_set_z(vars->fE0, vu0_lit_x(501.5f));
-        func_L15_004E6188(moby);
+        moby_approach_goal(moby);
         face(moby, vars);
         if (ground_distance(moby->pos, vars->fE0) < 2.0f) {
-            func_00473A88(moby, 3, -1);
+            moby_set_state(moby, 3, -1);
         }
         break;
     }
@@ -210,12 +212,12 @@ void func_L15_004E55D0(Moby *moby) {
         flat_direction(&vars->fE0, vars->f100, 8.0f);
         vars->fE0 = vu0_add_xyz(vars->fE0, vars->fF0->pos);
         vars->fE0 = vu0_set_z(vars->fE0, vu0_lit_x(501.5f));
-        func_L15_004E6188(moby);
+        moby_approach_goal(moby);
         face(moby, vars);
         if (moby->state == 4 && moby->time >= 6) {
-            func_00475AD0(&vars->f104, &vars->f124, vars->f120, 0.0017453294f, 0.0017453294f, 0.0130899707f);
+            math_approach_accel(&vars->f104, &vars->f124, vars->f120, 0.0017453294f, 0.0017453294f, 0.0130899707f);
             if (vars->f104 == vars->f120) {
-                func_00473A88(moby, 3, -1);
+                moby_set_state(moby, 3, -1);
             }
         }
         break;
@@ -226,22 +228,22 @@ void func_L15_004E55D0(Moby *moby) {
         if (begins(moby)) {
             vars->f118 = 0;
         }
-        if (func_004534D0(&vars->f118)) {
+        if (timer_tick(&vars->f118)) {
             f32 yaw;
             f32 z;
 
             func_L15_004E6FC8(moby, vars->fF8, &direction, &width);
-            width *= func_004725D8(0.3f, 0.7f);
-            yaw = func_00453B10(direction, func_00453BA0(width));
-            flat_direction(&vars->fE0, yaw, func_004725D8(8.0f, 12.0f));
+            width *= rand_range(0.3f, 0.7f);
+            yaw = angle_add(direction, func_00453BA0(width));
+            flat_direction(&vars->fE0, yaw, rand_range(8.0f, 12.0f));
             vars->fE0 = vu0_add_xyz(vars->fE0, vars->fF0->pos);
-            z = func_00473FE8(vars->fE0, 0, 0, 0.5f, 32.0f);
-            z += func_004725D8(2.5f, 5.0f);
+            z = collision_ground_height(vars->fE0, 0, 0, 0.5f, 32.0f);
+            z += rand_range(2.5f, 5.0f);
             vars->fE0 = vu0_set_z(vars->fE0, vu0_float_x(z));
-            vars->f118 = func_00472590(45, 90);
+            vars->f118 = rand_int(45, 90);
         }
         speed = sqrt_asm(distance(moby->pos, vars->fE0) * 80.0f) * 0.0166666675f;
-        func_004757A0(&vars->fFC, speed, 0.0111111114f);
+        math_approach(&vars->fFC, speed, 0.0111111114f);
         vars->fFC = speed < vars->fFC ? speed : vars->fFC;
         step = vu0_resize_copy(vu0_sub_xyz(vars->fE0, moby->pos), vars->fFC);
         moby->pos = vu0_add_xyz(moby->pos, step);
@@ -253,22 +255,22 @@ void func_L15_004E55D0(Moby *moby) {
     case 7:
         return;
     }
-    moby->rot[0] = func_00453B10(moby->rot[0], vars->f110);
-    vars->f100 = func_00453B10(vars->f100, 0.0130899707f);
-    func_004757A0(&vars->f110, vars->f114, 0.0069813174f);
+    moby->rot[0] = angle_add(moby->rot[0], vars->f110);
+    vars->f100 = angle_add(vars->f100, 0.0130899707f);
+    math_approach(&vars->f110, vars->f114, 0.0069813174f);
     moby->time++;
     damage = 0.0f;
     hit = hit_of(moby);
-    func_00482888(moby, &damage, hit);
+    moby_resolve_hit_damage(moby, &damage, hit);
     if (hit != 0 && (hit->from == 0 || hit->from->fBC != moby->fBC) && damage > 0.0f) {
-        func_004757A0(&vars->f50, 0.0f, damage);
+        math_approach(&vars->f50, 0.0f, damage);
         if (vars->f50 == 0.0f) {
-            func_L01_00596F78(moby, vu0_pack(vu0_pair_const(0, 0), vu0_pair_const(0, 0)), NULL, 0.0f, 0.0f, 4.0f, 2.0f, 9.0f, 1.0f, 15.0f, 10, 3, 16, -1, 1, 1, -1, 0, 0x80801);
+            explosion_spawn_full(moby, vu0_pack(vu0_pair_const(0, 0), vu0_pair_const(0, 0)), NULL, 0.0f, 0.0f, 4.0f, 2.0f, 9.0f, 1.0f, 15.0f, 10, 3, 16, -1, 1, 1, -1, 0, 0x80801);
             if (vars->f128 != -1) {
-                func_004E1AE8(vars->f128);
+                sound_stop_handle(vars->f128);
             }
             vars->f128 = -1;
-            func_004E1F90(0, 0, moby);
+            sound_play_moby(0, 0, moby);
             retire(moby);
         }
     }

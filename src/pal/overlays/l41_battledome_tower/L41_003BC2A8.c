@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf4 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct Hero Hero;
 
@@ -39,19 +40,19 @@ extern void func_L41_003BDBA8(Moby *);
 /* Called every frame while there is a target. */
 extern void func_L41_003BBF38(Moby *, Hero *);
 /* Counts a timer down; nonzero once it has run out. */
-extern s32 func_00453D20(s16 *);
+extern s32 timer_tick_short(s16 *);
 /* Moves a value towards a goal by at most a step. */
 extern f32 func_00476080(f32 *, f32, f32);
 /* Takes two points and a fraction; gives the flier's position. */
 extern vu0_q func_0047B728(vu0_q, vu0_q, f32);
 /* Fills an array with points of a moby; 0 when it gives none. */
-extern s32 func_0047E180(void *, vu0_q *, s32, s32);
+extern s32 moby_get_random_volume_points(void *, vu0_q *, s32, s32);
 /* A random number between two others. */
 extern f32 func_00472EB8(f32, f32);
 /* Adds one spark: position, velocity, drag, then two colours and the rest. */
 extern void func_L00_0060C1A0(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
 /* Called with the player's moby, a colour and the player's tint. */
-extern void func_004778A8(void *, s32, u32, void *);
+extern void moby_set_tint(void *, s32, u32, void *);
 /* Called with the flier once it has arrived. */
 extern s32 func_004E2F98(s32, s32, Moby *, s32);
 
@@ -103,7 +104,7 @@ void func_L41_003BC2A8(Moby *moby) {
         return;
     }
     func_L41_003BBF38(moby, target);
-    if (func_00453D20(&vars->timer)) {
+    if (timer_tick_short(&vars->timer)) {
         func_L41_003BDBA8(moby);
         return;
     }
@@ -123,7 +124,7 @@ void func_L41_003BC2A8(Moby *moby) {
         /* The disc keeps this empty count over the 32 points. */
         for (n = 31; n != -1; n--) {
         }
-        if (func_0047E180(target->moby, (vu0_q *)points, 32, -1)) {
+        if (moby_get_random_volume_points(target->moby, (vu0_q *)points, 32, -1)) {
             vu0_q velocity, drag;
             s32 i;
             for (i = 0; i < 32; i++) {
@@ -142,7 +143,7 @@ void func_L41_003BC2A8(Moby *moby) {
                 func_L00_0060C1A0((vu0_q *)&points[i], &velocity, &drag, 0xF0707080, 0x00707080, 8, 17, 17, 0x10019);
             }
         }
-        func_004778A8(target->moby, 1, 0xF0707080, target->tint);
+        moby_set_tint(target->moby, 1, 0xF0707080, target->tint);
         func_004E2F98(1, 0x20, moby, 0x1AF2);
         func_L41_003BDBA8(moby);
     }

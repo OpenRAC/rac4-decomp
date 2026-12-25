@@ -2,6 +2,10 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/pal/game.h"
+#include "names/pal/level_00.h"
+#include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Moby {
     u8 pad00[0x20];
@@ -133,11 +137,11 @@ typedef struct {
 } Pose;
 
 extern Options D_00171DB8;
-extern s32 D_00171250[];
+extern s32 control_layout[];
 extern s32 D_0021DE3C;
-extern f32 D_0021DE7C;
+extern f32 seconds_per_frame;
 extern u8 D_0021DEC2;
-extern s32 D_0021EE54;
+extern s32 is_multiplayer;
 extern f32 D_0022145C;
 extern s32 D_00223220[2];
 extern View D_00230380[];
@@ -146,7 +150,7 @@ extern Pose D_L00_004CF1D0;
 
 extern s32 func_004913B8(s32, s32);
 extern void func_005268D8(Player *, s32);
-extern void func_00453F30(void *, const void *, u32);
+extern void copy_aligned(void *, const void *, u32);
 extern s32 func_00526388(Player *);
 extern void func_00526448(Player *);
 extern f32 func_00476080(f32 *, f32, f32);
@@ -155,8 +159,8 @@ extern f32 func_00454208(f32, f32);
 extern Moby *func_0054A290__pal(s32, s32);
 extern void func_L00_005C2F40(void *);
 extern void func_L00_005C2F50(void *);
-extern void func_L00_005C33C0(void *, Pad *, vu0_q *, vu0_q *, vu0_q *, s32, s32, f32);
-extern void func_L00_006D3630(Player *, Moby *, Pose *);
+extern void camera_first_person_update(void *, Pad *, vu0_q *, vu0_q *, vu0_q *, s32, s32, f32);
+extern void hero_held_weapon_update(Player *, Moby *, Pose *);
 
 /* Whether the player aims: by his state or by one of two flags. */
 static __inline__ s32 is_aiming(Player *p) {
@@ -213,7 +217,7 @@ static __inline__ void place_view(Player *p, vu0_q *axes, vu0_q top, vu0_q side,
     m[1] = vu0_upper_pair(cd, ab);
     m[2] = vu0_lower_pair(cd2, ab2);
     m[3] = vu0_upper_pair(cd2, ab2);
-    func_00453F30(p->f1900, m, 0x30);
+    copy_aligned(p->f1900, m, 0x30);
 }
 
 /* Sets the rows of the player's view from three angles. */
@@ -286,19 +290,19 @@ void func_L00_006D2828(Player *p) {
                         p->f2F28->f4->fBA = 0;
                 }
             }
-        } else if (D_00171250[p->f2F10] != D_00171DB8.fA8[p->f2F10] && p->f25D4 != 0x14 && p->f25CC != 0x7A &&
+        } else if (control_layout[p->f2F10] != D_00171DB8.fA8[p->f2F10] && p->f25D4 != 0x14 && p->f25CC != 0x7A &&
                    p->f25CC != 1 && p->f25CC != 0x1D) {
-            D_00171DB8.fA8[p->f2F10] = D_00171250[p->f2F10];
-            func_005268D8(p, D_00171250[p->f2F10]);
+            D_00171DB8.fA8[p->f2F10] = control_layout[p->f2F10];
+            func_005268D8(p, control_layout[p->f2F10]);
             if (p->f2F28 != 0) {
                 if (p->f2F28->f4 != 0)
-                    p->f2F28->f4->fBA = D_00171250[p->f2F10];
+                    p->f2F28->f4->fBA = control_layout[p->f2F10];
             }
         }
     } else if (D_00171DB8.fA8[p->f2F10] != p->f2F28->f4->fBA) {
-        D_00171250[p->f2F10] = p->f2F28->f4->fBA;
-        D_00171DB8.fA8[p->f2F10] = D_00171250[p->f2F10];
-        func_005268D8(p, D_00171250[p->f2F10]);
+        control_layout[p->f2F10] = p->f2F28->f4->fBA;
+        D_00171DB8.fA8[p->f2F10] = control_layout[p->f2F10];
+        func_005268D8(p, control_layout[p->f2F10]);
     }
     p->f1A50 &= ~8;
     if (p->f1AE0 != 0) {
@@ -348,7 +352,7 @@ void func_L00_006D2828(Player *p) {
                 func_L00_005C2F50(p->f1970);
             else
                 func_L00_005C2F40(p->f1970);
-            choice = D_00171250[p->f2F10];
+            choice = control_layout[p->f2F10];
             if (choice == 0 && is_aiming(p))
                 p->f1A50 |= 8;
             degrees = -70.0f;
@@ -358,12 +362,12 @@ void func_L00_006D2828(Player *p) {
                 degrees = 10.0f;
             degrees *= 0.017453292f;
             if (p->f1A28 != degrees)
-                func_00476080(&p->f1A28, degrees, D_0021DE7C * 2.0943952f * p->f25C4);
+                func_00476080(&p->f1A28, degrees, seconds_per_frame * 2.0943952f * p->f25C4);
             {
                 vu0_q point = vu0_scale_xyz(p->f18D0[2], vu0_const_x(0x3F333333));
 
                 point = vu0_add_xyz(point, p->fA0);
-                func_L00_005C33C0(p->f1970, p->f2F00, &p->f1950, &p->f1940, &point, choice, p->f402 != 0, speed);
+                camera_first_person_update(p->f1970, p->f2F00, &p->f1950, &p->f1940, &point, choice, p->f402 != 0, speed);
             }
             {
                 f32 low = D_0022145C + 0.3f;
@@ -374,7 +378,7 @@ void func_L00_006D2828(Player *p) {
             func_00526448(p);
         } else {
             func_00526448(p);
-            func_00453F30(p->f1970, p->f2CF0, 0x30);
+            copy_aligned(p->f1970, p->f2CF0, 0x30);
             p->f19D0 = p->f2CE0[1];
             p->f19B0 = p->f2CE0[2];
             p->f1A60 = func_004FF8C0(D_00223220, 1.0f, p->f2CE0[2], -p->f2CE0[1]);
@@ -409,7 +413,7 @@ void func_L00_006D2828(Player *p) {
             p->f19A0 = vu0_add_xyz(p->f19A0, vu0_turn(offset, p->f1970));
         }
     }
-    if (D_0021EE54 != 1) {
+    if (is_multiplayer != 1) {
         if ((before == 2 || p->f25CC == 1 || p->f25CC == 0x1D) && p->f266D != 0) {
             if (D_00230380[p->f2F10].f50->f86 == 0x13 || D_00230380[p->f2F10].f50->f86 == 0x17) {
                 if (p->f22F0 != 0)
@@ -417,24 +421,24 @@ void func_L00_006D2828(Player *p) {
                 if (p->f22F4 != 0)
                     hide(p->f22F4);
             } else {
-                func_L00_006D3630(p, p->f22F0, 0);
+                hero_held_weapon_update(p, p->f22F0, 0);
                 second = p->f22F4;
                 if (second != 0 && second->fBC == func_0054A290__pal(2, 0)->f20) {
                     if (D_0021DEC2 != 0)
-                        func_L00_006D3630(p, second, &D_L00_004CF1D0);
+                        hero_held_weapon_update(p, second, &D_L00_004CF1D0);
                     else
-                        func_L00_006D3630(p, second, &D_L00_004CF1B0);
+                        hero_held_weapon_update(p, second, &D_L00_004CF1B0);
                 }
             }
         }
     } else if ((before == 2 || p->f25CC == 1 || p->f25CC == 0x1D) && p->f266D != 0) {
-        func_L00_006D3630(p, p->f22F0, 0);
+        hero_held_weapon_update(p, p->f22F0, 0);
         second = p->f22F4;
         if (second != 0 && second->fBC == func_0054A290__pal(2, 0)->f20) {
             if (D_0021DEC2 != 0)
-                func_L00_006D3630(p, second, &D_L00_004CF1D0);
+                hero_held_weapon_update(p, second, &D_L00_004CF1D0);
             else
-                func_L00_006D3630(p, second, &D_L00_004CF1B0);
+                hero_held_weapon_update(p, second, &D_L00_004CF1B0);
         }
     }
 }

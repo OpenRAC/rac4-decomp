@@ -1,6 +1,10 @@
 /* cflags: @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_15.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef struct Vars Vars;
 
@@ -72,16 +76,16 @@ struct Vars {
 };
 
 extern void func_0047BC38(Moby *, s32);
-extern s32 func_00472590(s32, s32);
-extern Moby *func_0046B930(s32, s32);
-extern void func_00473980(Moby *, s32, s32, s32, f32);
+extern s32 rand_int(s32, s32);
+extern Moby *moby_spawn(s32, s32);
+extern void moby_set_anim_flags(Moby *, s32, s32, s32, f32);
 extern void func_L00_006231E8(f32);
 extern void func_L00_00623208(s32);
 extern void func_0049A670(s32, s32, s32);
-extern void func_L15_004D8168(void *);
-extern void func_00473A88(void *, s32, s32);
-extern s32 D_0021DDB8;
-extern s32 D_0021DF64[1];
+extern void control_boss_update_parts(void *);
+extern void moby_set_state(void *, s32, s32);
+extern s32 game_frame_count;
+extern s32 game_difficulty[1];
 extern s16 D_00222108[4];
 extern s32 D_002236A0[2];
 extern s32 D_0039FE50[];
@@ -89,13 +93,13 @@ s16 D_00222116 = 0;
 s32 D_00222124 = 0;
 s8 D_00222128 = 0;
 s32 D_0022212C = 0;
-s32 D_00222130 = 0;
+s32 beam_gun_frame = 0;
 
-/* The factor on the starting health for the difficulty (D_0021DF64) and the count in D_00222124. */
+/* The factor on the starting health for the difficulty (`game_difficulty`) and the count in D_00222124. */
 static __inline__ f32 health_share(void) {
     f32 share = 1.0f;
 
-    if (D_0021DF64[0] == 0) {
+    if (game_difficulty[0] == 0) {
         if (D_00222124 >= 2) {
             if (D_00222124 >= 10) {
                 share = 0.5f;
@@ -109,7 +113,7 @@ static __inline__ f32 health_share(void) {
                 }
             }
         }
-    } else if (D_0021DF64[0] == 1) {
+    } else if (game_difficulty[0] == 1) {
         if (D_00222124 >= 2) {
             if (D_00222124 >= 10) {
                 share = 0.5f;
@@ -123,7 +127,7 @@ static __inline__ f32 health_share(void) {
                 }
             }
         }
-    } else if (D_0021DF64[0] == 2) {
+    } else if (game_difficulty[0] == 2) {
         if (D_00222124 >= 2) {
             if (D_00222124 >= 10) {
                 share = 0.6f;
@@ -135,7 +139,7 @@ static __inline__ f32 health_share(void) {
                 }
             }
         }
-    } else if (D_0021DF64[0] == 3) {
+    } else if (game_difficulty[0] == 3) {
         if (D_00222124 >= 2) {
             if (D_00222124 >= 10) {
                 share = 0.7f;
@@ -147,7 +151,7 @@ static __inline__ f32 health_share(void) {
                 }
             }
         }
-    } else if (D_0021DF64[0] == 4) {
+    } else if (game_difficulty[0] == 4) {
         if (D_00222124 >= 2) {
             if (D_00222124 < 10) {
                 switch (D_00222124) {
@@ -168,7 +172,7 @@ static __inline__ f32 health_share(void) {
 
 /* Starts one of the six timers at a random moment of the past, so that they do not all run out together. */
 static __inline__ void start_timer(Vars *vars, s32 i, s32 range) {
-    vars->timers[i].start = D_0021DDB8 - func_00472590(0, range);
+    vars->timers[i].start = game_frame_count - rand_int(0, range);
     vars->timers[i].level = -1;
 }
 
@@ -197,7 +201,7 @@ void func_L15_004D91F0(Moby *moby) {
     D_00222128 = 0;
     share = (f32)(D_0022212C - 36000) / 108000.0f;
     vars->f1C0 = fmax_asm(fmin_asm(share, 1.0f), 0.0f);
-    if (D_0021DF64[0] >= 3) {
+    if (game_difficulty[0] >= 3) {
         vars->f1C0 = 1.0f;
     }
     moby->f30 = 0xFF;
@@ -234,16 +238,16 @@ void func_L15_004D91F0(Moby *moby) {
     start_timer(vars, 5, 18000);
     vars->f250 = 0;
     vars->f254 = -1;
-    vars->parts[0] = func_0046B930(0x263D, 0);
+    vars->parts[0] = moby_spawn(0x263D, 0);
     if (vars->parts[0] != 0) {
         place_part(moby, vars, 0, 0);
-        func_00473980(vars->parts[0], 0, 0, 0, 0.0f);
+        moby_set_anim_flags(vars->parts[0], 0, 0, 0, 0.0f);
     }
-    vars->parts[1] = func_0046B930(0x260B, 0);
+    vars->parts[1] = moby_spawn(0x260B, 0);
     if (vars->parts[1] != 0) {
         place_part(moby, vars, 1, 0x3F);
     }
-    vars->parts[2] = func_0046B930(0x260C, 0);
+    vars->parts[2] = moby_spawn(0x260C, 0);
     if (vars->parts[2] != 0) {
         place_part(moby, vars, 2, 0);
     }
@@ -253,7 +257,7 @@ void func_L15_004D91F0(Moby *moby) {
     for (j = 7; j >= 0; j--) {
         D_0039FE50[j] = 0;
     }
-    D_00222130 = 0;
-    func_L15_004D8168(moby);
-    func_00473A88(moby, 0, 1);
+    beam_gun_frame = 0;
+    control_boss_update_parts(moby);
+    moby_set_state(moby, 0, 1);
 }

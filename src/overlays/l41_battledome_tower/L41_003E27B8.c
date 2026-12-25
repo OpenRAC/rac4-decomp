@@ -2,9 +2,10 @@
 #include "common.h"
 #include "vu0.h"
 #include "pal/effect_0041B550.h"
+#include "names/game.h"
 
 extern s32 func_0047BDC0(vu0_q, f32, f32 *);
-extern s32 func_0041B500(PalEffectQuad, s32, s32, s32, s32, s32, s32, s32,
+extern s32 explosion_spawn(PalEffectQuad, s32, s32, s32, s32, s32, s32, s32,
                   f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32,
                   s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                   PalEffectQuad);
@@ -16,13 +17,13 @@ void func_L41_003E27B8(PalEffectQuad *pos, f32 size, s32 unused, s32 color) {
 
     if (func_0047BDC0(vu0_set_w(*(vu0_q *)pos, vu0_w_bits(0x3F000000)), 96.0f, seen) > 0) {
         if (seen[0] < 64.0f) {
-            func_0041B500(*pos, 0, 5, 0, 5, 5, 0, 0, size * 0.4f, 0.0f, 0.0f, 0.0f,
+            explosion_spawn(*pos, 0, 5, 0, 5, 5, 0, 0, size * 0.4f, 0.0f, 0.0f, 0.0f,
                           0, 0, 0, 0, 0, 0, 0x800, 0, color, color, color, color, color, color, color, color, color, 0, 0, 0, D_002225D0);
         } else if (seen[0] < 256.0f) {
-            func_0041B500(*pos, 0, 2, 0, 0, 3, 0, 0, size * 0.4f, 0.0f, 0.0f, 0.0f,
+            explosion_spawn(*pos, 0, 2, 0, 0, 3, 0, 0, size * 0.4f, 0.0f, 0.0f, 0.0f,
                           0, 0, 0, 0, 0, 0, 0x800, 0, color, color, color, color, color, color, color, color, color, 0, 0, 0, D_002225D0);
         } else {
-            func_0041B500(*pos, 0, 0, 0, 0, 2, 0, 0, size * 0.4f, 0.0f, 0.0f, 0.0f,
+            explosion_spawn(*pos, 0, 0, 0, 0, 2, 0, 0, size * 0.4f, 0.0f, 0.0f, 0.0f,
                           0, 0, 0, 0, 0, 0, 0x800, 0, color, color, color, color, color, color, color, color, color, 0, 0, 0, D_002225D0);
         }
     }

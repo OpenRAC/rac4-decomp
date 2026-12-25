@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/resident_data.h"
 
 enum { PART_COUNT = 6 };
 
@@ -30,14 +31,14 @@ typedef struct {
     u8 padB0[0x100 - 0xB0];
 } Moby;
 
-extern s32 D_0021E714, D_0021EAD8, D_0021DE98;
+extern s32 D_0021E714, D_0021EAD8, current_level;
 extern int D_L08_00222714; /* Moby array base owned by L08_004CE5F0. */
 
 static inline Moby *partTable(void)
 {
     return (Moby *)D_L08_00222714;
 }
-extern u8 D_001F8878[];
+extern u8 level_progress[];
 extern void func_00474368(Moby *, s32, s32);
 
 s32 func_L08_004B8CD0(Moby *obj)
@@ -77,7 +78,7 @@ s32 func_L08_004B8CD0(Moby *obj)
         partTable()[data->part[i]].drawDistance = obj->drawDistance;
     }
 
-    if (D_0021EAD8 == 1 && !D_001F8878[((D_0021DE98 - 1) % 20) * 0x304 + 0x15])
+    if (D_0021EAD8 == 1 && !level_progress[((current_level - 1) % 20) * 0x304 + 0x15])
         data->timer = 250;
 
     if (data->first != -1)

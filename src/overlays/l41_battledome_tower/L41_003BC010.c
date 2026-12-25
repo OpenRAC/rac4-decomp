@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct Moby {
     u8 pad0[0x10];
@@ -37,7 +38,7 @@ typedef struct {
     EffectVars vars;
 } Effect;
 
-extern s32 func_00472560(s32);
+extern s32 rand_below(s32);
 extern Effect *func_L01_005CA0A0(vu0_q *, s32, s32, s32);
 
 /* The low halves of two quadwords as one vector. */
@@ -73,6 +74,6 @@ void func_L41_003BC010(Moby *moby, vu0_q *position, s32 life, s32 slot) {
             *position = vu0_sub_xyz(*position, vu0_scale_xyz(join(vu0_load_pair(offset[0], offset[1]), vu0_load_pair(offset[2], 0)),
                                                              vu0_const_x(0xBF000000)));
         }
-        attach(func_L01_005CA0A0(position, life - func_00472560(2), 2, 0), moby);
+        attach(func_L01_005CA0A0(position, life - rand_below(2), 2, 0), moby);
     }
 }

@@ -1,13 +1,17 @@
 /* cflags: @divpad -O2 -G8 -fopt-stack -ffast-math -mvu0-use-vf0-vf8 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
+#include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
 
 /*
  * The partners who follow the player, updated once a frame:
  *
  * 1. every 16 frames, the mean place of what their eight slots hold;
  * 2. whether one of them is missing or takes no orders, which func_00496E78 is told;
- * 3. their centre and how far the farthest of them is from it, for func_0048F728;
+ * 3. their centre and how far the farthest of them is from it, for `target_list_collect`;
  * 4. with the player in state 0x31 and none of the two at work, the nearest object of class 0x2077 that is ready;
  * 5. the eight orders: one that has lapsed is cleared, and each of the others goes to the partner nearest to it, or,
  *    for an order of kind 1, to all of them;
@@ -41,7 +45,7 @@ typedef struct Obj {
 
 /* One of the eight orders a partner can be given. */
 typedef struct {
-    /* Its kind, an index into D_003D8560; 0 for none. */
+    /* Its kind, an index into `squad_command_types`; 0 for none. */
     s32 f0;
     /* The object it is about. */
     Obj *f4;
@@ -52,7 +56,7 @@ typedef struct {
     s32 f10;
     /* The cuboid it is about, or below 0. */
     s32 f14;
-} Type1;
+} SquadCommand;
 
 /* What is known about a kind of order. */
 typedef struct {
@@ -61,7 +65,7 @@ typedef struct {
     u8 padA[2];
     s32 fC;             /* how many frames it lasts */
     u8 pad10[16];
-} Type2;
+} SquadCommandType;
 
 /* The state of the partners. */
 typedef struct {
@@ -98,14 +102,14 @@ typedef struct {
     u8 padD0[0x30];
     u8 f100[0xC0];
     /* The order each one follows. */
-    Type1 *f1C0[4];
+    SquadCommand *f1C0[4];
     /* The partners themselves. */
     Obj *f1D0[4];
     /* Bit 0: this one takes no orders. */
     s32 f1E0[4];
     /* How many updates in a row the player has stood on something that carries him. */
     s32 f1F0;
-} Net;
+} Squad;
 
 /* The player. */
 typedef struct {
@@ -164,12 +168,12 @@ typedef struct {
 } Flag;
 
 /* The frame counter and the player. */
-extern Frame D_0021DE40;
-extern HeroRef D_0021EE38;
+extern Frame game_frame_count;
+extern HeroRef current_hero;
 
 /* The state of the game. */
-extern s32 D_0021DE98;
-extern s32 D_0021EC58;
+extern s32 current_level;
+extern s32 current_mission;
 extern s32 D_0021EE54;
 extern s32 D_0021EE58;
 extern s32 D_L01_0021E980;
@@ -180,15 +184,15 @@ extern s32 D_00222C50;
 /* The first object of the level, its cuboids, the eight orders and the kinds of orders. */
 extern Obj *D_L01_00222E34;
 extern Cuboid *D_L01_00222EA0;
-extern Type1 D_003D8700[];
-extern Type2 D_003D8560[];
+extern SquadCommand squad_commands[];
+extern SquadCommandType squad_command_types[];
 
-extern Net *func_0047DE20(void);
+extern Squad *func_0047DE20(void);
 extern u8 *func_00476F70(Obj *);
 extern u8 *func_0047C510(Obj *);
 extern Path *func_00476ED0(Obj *);
 extern void func_00496E78(s32, s32, s32);
-extern void func_0048F728(u8 *, u8 *, s32, s32, vu0_q *, s32, s32, f32);
+extern void target_list_collect(u8 *, u8 *, s32, s32, vu0_q *, s32, s32, f32);
 extern s32 func_0047DBE0(s32);
 extern void func_L01_005A8AE8(s32, const u8 *, s32);
 extern void func_L01_005A98B0(s32, vu0_q, s32, s32);
@@ -239,16 +243,16 @@ static __inline__ vu0_q toward(vu0_q from, vu0_q to) {
 }
 
 /* Sends both partners along the X axis of what the player stands on, one to each side. */
-static __inline__ void follow_c0(Net *net) {
+static __inline__ void follow_c0(Squad *net) {
     net->f1F0++;
-    func_L01_005A98B0(0, vu0_add_apart_xyz(D_0021EE38.p->ground->pos,
-        vu0_scale_apart_xyz(D_0021EE38.p->ground->fC0, vu0_const_x(0x40400000))), 1, 0);
-    func_L01_005A98B0(1, vu0_add_apart_xyz(D_0021EE38.p->ground->pos,
-        vu0_scale_apart_xyz(D_0021EE38.p->ground->fC0, vu0_const_x(0xC0400000))), 1, 0);
+    func_L01_005A98B0(0, vu0_add_apart_xyz(current_hero.p->ground->pos,
+        vu0_scale_apart_xyz(current_hero.p->ground->fC0, vu0_const_x(0x40400000))), 1, 0);
+    func_L01_005A98B0(1, vu0_add_apart_xyz(current_hero.p->ground->pos,
+        vu0_scale_apart_xyz(current_hero.p->ground->fC0, vu0_const_x(0xC0400000))), 1, 0);
 }
 
 /* Where the partners aim: their own point and direction, if they have them. */
-static __inline__ void aim(Net *net, vu0_q *base, vu0_q *dir) {
+static __inline__ void aim(Squad *net, vu0_q *base, vu0_q *dir) {
     if (net->f1 != 0) {
         *base = net->f70;
         *dir = net->f80;
@@ -256,7 +260,7 @@ static __inline__ void aim(Net *net, vu0_q *base, vu0_q *dir) {
 }
 
 /* Whether the second partner is nearer to a point than the first. */
-static __inline__ s32 is_nearer(vu0_q p, Net *net) {
+static __inline__ s32 is_nearer(vu0_q p, Squad *net) {
     s32 r;
     f32 d0 = flat_distance_sq(p, net->f1D0[0]->pos);
     f32 d1 = flat_distance_sq(p, net->f1D0[1]->pos);
@@ -266,7 +270,7 @@ static __inline__ s32 is_nearer(vu0_q p, Net *net) {
 }
 
 /* Adds what a partner's eight slots hold to the sums, unless he is away. */
-static __inline__ void add_carried(Net *net, s32 player) {
+static __inline__ void add_carried(Squad *net, s32 player) {
     Obj *o = net->f1D0[player];
 
     if (o != 0 && o->state != 0xFE && o->state != 0xFD && !(net->f1E0[player] & 1)) {
@@ -293,7 +297,7 @@ static __inline__ s32 is_moving(Hero *h) {
 
     r.f = 0;
     if (h->type == 9 || 0.00040000005f < flat_length_sq(h->vel)) {
-        if (D_0021EE38.p->state != 0x37) {
+        if (current_hero.p->state != 0x37) {
             r.f = 1;
         }
     }
@@ -308,36 +312,37 @@ static __inline__ vu0_q pace_of(Hero *player) {
     return vu0_scale_apart_xyz(player->vel, vu0_const_x(0x3D4CCCCD));
 }
 
-/* Updates the partners: what they carry, the order each one follows, their centre and where they go. */
-void func_L01_005A9D80(void) {
-    Net *net = func_0047DE20();
+/* Updates the squad once per frame: member slots and their center, the hand-out of queued squad
+   commands to members, and the two spots the members should move to around the hero. */
+void squad_update(void) {
+    Squad *squad = func_0047DE20();
 
-    if (net != 0 && D_0021DE40.v != net->f4) {
-        vu0_q sum;
+    if (squad != 0 && game_frame_count.v != squad->f4) {
+        vu0_q centre;
         s32 i, count, mask;
-        f32 maxd;
+        f32 max_distance;
 
-        if (D_0021DE40.v < net->f14) net->f14 = -1000;
-        if (net->f18 > D_0021DE40.v) net->f18 = D_0021DE40.v;
+        if (game_frame_count.v < squad->f14) squad->f14 = -1000;
+        if (squad->f18 > game_frame_count.v) squad->f18 = game_frame_count.v;
 
-        if ((D_0021DE40.v & 0xF) == (((s32)net >> 8) & 0xF)) {
-            net->f60 = 0;
-            net->f1C = 0;
-            net->f20 = 0;
-            add_carried(net, 0);
-            add_carried(net, 1);
-            if (net->f1C > 0) net->f60 = vu0_scale_apart_xyz(net->f60, vu0_float_x(1.0f / (f32)net->f1C));
+        if ((game_frame_count.v & 0xF) == (((s32)squad >> 8) & 0xF)) {
+            squad->f60 = 0;
+            squad->f1C = 0;
+            squad->f20 = 0;
+            add_carried(squad, 0);
+            add_carried(squad, 1);
+            if (squad->f1C > 0) squad->f60 = vu0_scale_apart_xyz(squad->f60, vu0_float_x(1.0f / (f32)squad->f1C));
         }
 
-        { s32 j; for (j = 3; j >= 0; j--) net->f1C0[j] = 0; }
-        net->f3 = 0;
+        { s32 j; for (j = 3; j >= 0; j--) squad->f1C0[j] = 0; }
+        squad->f3 = 0;
         {
             s32 missing = 0;
             for (i = 0; i < 4; i++) {
-                if (net->f1D0[i] != 0) {
-                    if (!(net->f1E0[i] & 1) || func_00476ED0(net->f1D0[i]) == 0 ||
-                        (func_00476ED0(net->f1D0[i])->f4 & 0x100)) missing = 1;
-                    if (!(net->f1E0[i] & 1)) net->f3 = 1;
+                if (squad->f1D0[i] != 0) {
+                    if (!(squad->f1E0[i] & 1) || func_00476ED0(squad->f1D0[i]) == 0 ||
+                        (func_00476ED0(squad->f1D0[i])->f4 & 0x100)) missing = 1;
+                    if (!(squad->f1E0[i] & 1)) squad->f3 = 1;
                 }
             }
             if (D_0021EE54 == 0 && D_0021EE58 == 0) {
@@ -346,36 +351,36 @@ void func_L01_005A9D80(void) {
             }
         }
 
-        maxd = 0.0f;
+        max_distance = 0.0f;
         mask = 0;
         count = 0;
-        sum = *(vu0_q *)&D_00222C50;
+        centre = *(vu0_q *)&D_00222C50;
         for (i = 0; i < 4; i++) {
             Obj *o = func_0047DE20()->f1D0[i];
             if (o != 0 && o->state != 0xFE && o->state != 0xFD && func_00476ED0(o) != 0 &&
                 !(func_00476ED0(o)->f4 & 0x100)) {
-                sum = vu0_add_apart_xyz(sum, o->pos);
+                centre = vu0_add_apart_xyz(centre, o->pos);
                 count++;
             }
         }
-        sum = vu0_scale_apart_xyz(sum, vu0_float_x(1.0f / (f32)count));
+        centre = vu0_scale_apart_xyz(centre, vu0_float_x(1.0f / (f32)count));
         for (i = 0; i < 4; i++) {
             Obj *o = func_0047DE20()->f1D0[i];
             if (o != 0 && o->state != 0xFE && o->state != 0xFD && func_00476ED0(o) != 0 &&
                 !(func_00476ED0(o)->f4 & 0x100)) {
-                f32 dist = distance(o->pos, sum);
-                if (maxd < dist) maxd = dist;
+                f32 dist = distance(o->pos, centre);
+                if (max_distance < dist) max_distance = dist;
                 mask |= *(s32 *)(*(u8 **)(o->vars + 0x1C) + 8);
             }
         }
-        func_0048F728(net->f28, net->f100, 0x30, mask & 0xFFFF, &sum, 0, 0, maxd + 8.0f);
+        target_list_collect(squad->f28, squad->f100, 0x30, mask & 0xFFFF, &centre, 0, 0, max_distance + 8.0f);
 
-        if (D_0021EE38.p->state == 0x37 && net->f3 != 0 && func_0047DBE0(0xB) != 0) {
-            func_L01_005A8AE8(0xB, (const u8 *)D_0021EE38.p->obj, 0);
+        if (current_hero.p->state == 0x37 && squad->f3 != 0 && func_0047DBE0(0xB) != 0) {
+            func_L01_005A8AE8(0xB, (const u8 *)current_hero.p->obj, 0);
         }
 
-        if (D_0021DE98 == 0xB && D_0021EC58 == 2 && D_0021EE38.p->state == 0x31 &&
-            net->f1D0[0]->f69 != 6 && net->f1D0[1]->f69 != 6) {
+        if (current_level == 0xB && current_mission == 2 && current_hero.p->state == 0x31 &&
+            squad->f1D0[0]->f69 != 6 && squad->f1D0[1]->f69 != 6) {
             Obj *m, *best = 0;
             f32 bestd = 0.0f;
 
@@ -383,7 +388,7 @@ void func_L01_005A9D80(void) {
                 if (m->fB0 == 3 && m->cls == 0x2077) {
                     Info *info = func_0047C950(m);
                     if (info != 0 && info->f8 == 5 && info->fA != 0) {
-                        f32 d = flat_distance_sq(D_0021EE38.p->pos, m->pos);
+                        f32 d = flat_distance_sq(current_hero.p->pos, m->pos);
                         if (best == 0 || d < bestd) {
                             bestd = d;
                             best = m;
@@ -395,60 +400,60 @@ void func_L01_005A9D80(void) {
         }
 
         { s32 seen6 = 0; s32 i; for (i = 0; i < 8; i++) {
-            s32 duration = D_003D8560[D_003D8700[i].f0].fC;
+            s32 duration = squad_command_types[squad_commands[i].f0].fC;
 
-            if ((D_003D8700[i].f10 == 0 && duration > 0 && D_0021DE40.v - D_003D8700[i].fC >= duration) ||
-                D_0021DE40.v < D_003D8700[i].fC) {
-                D_003D8700[i].f4 = 0;
-                D_003D8700[i].f0 = 0;
-                D_003D8700[i].f8 = -1;
-                D_003D8700[i].f10 = 0;
-                D_003D8700[i].fC = 0;
+            if ((squad_commands[i].f10 == 0 && duration > 0 && game_frame_count.v - squad_commands[i].fC >= duration) ||
+                game_frame_count.v < squad_commands[i].fC) {
+                squad_commands[i].f4 = 0;
+                squad_commands[i].f0 = 0;
+                squad_commands[i].f8 = -1;
+                squad_commands[i].f10 = 0;
+                squad_commands[i].fC = 0;
                 continue;
             }
-            if (D_003D8700[i].f0 == 6) {
+            if (squad_commands[i].f0 == 6) {
                 if (seen6) continue;
                 seen6 = 1;
             }
-            if (D_003D8700[i].f0 != 0 && D_003D8700[i].f10 == 0) {
-                if (D_003D8700[i].f0 == 1) {
+            if (squad_commands[i].f0 != 0 && squad_commands[i].f10 == 0) {
+                if (squad_commands[i].f0 == 1) {
                     s32 k;
-                    for (k = 3; k >= 0; k--) net->f1C0[k] = &D_003D8700[i];
+                    for (k = 3; k >= 0; k--) squad->f1C0[k] = &squad_commands[i];
                     break;
                 } else {
                     f32 bests = 0.0f;
                     s32 k, besti = -1;
 
                     for (k = 0; k < 4; k++) {
-                        Obj *o = net->f1D0[k];
+                        Obj *o = squad->f1D0[k];
                         vu0_q at;
                         f32 d, score;
 
                         if (o == 0 || o->state == 0xFE || o->state == 0xFD) continue;
-                        if (func_00476ED0(o) == 0 || (func_00476ED0(net->f1D0[k])->f4 & 0x100)) {
-                            if (D_003D8700[i].f0 != 9) continue;
+                        if (func_00476ED0(o) == 0 || (func_00476ED0(squad->f1D0[k])->f4 & 0x100)) {
+                            if (squad_commands[i].f0 != 9) continue;
                             score = 100.0f;
                         } else {
-                            if (net->f1E0[k] & 1) continue;
-                            if (D_003D8700[i].f0 == 9 || D_003D8700[i].f4 == net->f1D0[k] || net->f1C0[k] != 0 ||
-                                net->f1D0[k]->f69 >= 6) continue;
+                            if (squad->f1E0[k] & 1) continue;
+                            if (squad_commands[i].f0 == 9 || squad_commands[i].f4 == squad->f1D0[k] || squad->f1C0[k] != 0 ||
+                                squad->f1D0[k]->f69 >= 6) continue;
                             score = 100.0f;
                         }
-                        if (D_003D8700[i].f4 != 0) {
-                            at = D_003D8700[i].f4->pos;
-                        } else if (D_003D8700[i].f14 >= 0) {
-                            at = D_L01_00222EA0[D_003D8700[i].f14].pos;
+                        if (squad_commands[i].f4 != 0) {
+                            at = squad_commands[i].f4->pos;
+                        } else if (squad_commands[i].f14 >= 0) {
+                            at = D_L01_00222EA0[squad_commands[i].f14].pos;
                         } else {
                             at = vu0_zero();
                         }
-                        d = flat_distance(net->f1D0[k]->pos, at);
+                        d = flat_distance(squad->f1D0[k]->pos, at);
                         score /= d < 100.0f ? d : 100.0f;
                         if (bests < score) {
                             bests = score;
                             besti = k;
                         }
                     }
-                    if (besti >= 0) net->f1C0[besti] = &D_003D8700[i];
+                    if (besti >= 0) squad->f1C0[besti] = &squad_commands[i];
                 }
             }
         } }
@@ -456,78 +461,78 @@ void func_L01_005A9D80(void) {
         {
             vu0_q vel, dir, base, old;
 
-            vel = pace_of(D_0021EE38.p);
-            old = vu0_scale_apart_xyz(net->f90, vu0_const_x(0x41980000));
+            vel = pace_of(current_hero.p);
+            old = vu0_scale_apart_xyz(squad->f90, vu0_const_x(0x41980000));
             old = vu0_scale_apart_xyz(old, vu0_const_x(0x3D4CCCCD));
             vel = vu0_add_apart_xyz(vel, old);
-            net->f90 = vel;
-            net->fA0 = vu0_add_apart_xyz(D_0021EE38.p->pos, vu0_scale_apart_xyz(vel, vu0_const_x(0x42495555)));
+            squad->f90 = vel;
+            squad->fA0 = vu0_add_apart_xyz(current_hero.p->pos, vu0_scale_apart_xyz(vel, vu0_const_x(0x42495555)));
             dir = vel;
-            base = D_0021EE38.p->pos;
-            aim(net, &base, &dir);
+            base = current_hero.p->pos;
+            aim(squad, &base, &dir);
 
-            if (D_0021EE38.p->ground != 0 && D_0021EE38.p->ground->cls == 0x2607) {
-                follow_c0(net);
-            } else if (D_0021EE38.p->ground != 0 && D_0021EE38.p->ground->cls == 0x1671) {
-                net->f1F0++;
-                func_L01_005A98B0(0, vu0_add_apart_xyz(D_0021EE38.p->ground->pos,
-                    vu0_scale_apart_xyz(D_0021EE38.p->ground->fD0, vu0_const_x(0x40400000))), 1, 0);
-                func_L01_005A98B0(1, vu0_add_apart_xyz(D_0021EE38.p->ground->pos,
-                    vu0_scale_apart_xyz(D_0021EE38.p->ground->fD0, vu0_const_x(0xC0400000))), 1, 0);
-            } else if (D_0021EE38.p->ground != 0 && D_0021EE38.p->ground->cls == 0x2450) {
-                follow_c0(net);
-            } else if (D_0021DE98 == 0xB && D_0021EC58 == 2 && D_0021EE38.p->state == 0x31) {
-                net->f1F0 = 0;
-                if (net->f1D0[0]->f69 == 6) {
+            if (current_hero.p->ground != 0 && current_hero.p->ground->cls == 0x2607) {
+                follow_c0(squad);
+            } else if (current_hero.p->ground != 0 && current_hero.p->ground->cls == 0x1671) {
+                squad->f1F0++;
+                func_L01_005A98B0(0, vu0_add_apart_xyz(current_hero.p->ground->pos,
+                    vu0_scale_apart_xyz(current_hero.p->ground->fD0, vu0_const_x(0x40400000))), 1, 0);
+                func_L01_005A98B0(1, vu0_add_apart_xyz(current_hero.p->ground->pos,
+                    vu0_scale_apart_xyz(current_hero.p->ground->fD0, vu0_const_x(0xC0400000))), 1, 0);
+            } else if (current_hero.p->ground != 0 && current_hero.p->ground->cls == 0x2450) {
+                follow_c0(squad);
+            } else if (current_level == 0xB && current_mission == 2 && current_hero.p->state == 0x31) {
+                squad->f1F0 = 0;
+                if (squad->f1D0[0]->f69 == 6) {
                     vu0_q away;
-                    func_L01_005A98B0(0, net->f1D0[0]->pos, 1, 1);
-                    away = vu0_resize_copy(toward(net->f1D0[0]->pos, net->f1D0[1]->pos), 4.0f);
-                    func_L01_005A98B0(1, vu0_add_apart_xyz(net->f1D0[0]->pos, away), 1, 1);
-                } else if (net->f1D0[1]->f69 == 6) {
+                    func_L01_005A98B0(0, squad->f1D0[0]->pos, 1, 1);
+                    away = vu0_resize_copy(toward(squad->f1D0[0]->pos, squad->f1D0[1]->pos), 4.0f);
+                    func_L01_005A98B0(1, vu0_add_apart_xyz(squad->f1D0[0]->pos, away), 1, 1);
+                } else if (squad->f1D0[1]->f69 == 6) {
                     vu0_q away;
-                    func_L01_005A98B0(1, net->f1D0[1]->pos, 1, 1);
-                    away = vu0_resize_copy(toward(net->f1D0[1]->pos, net->f1D0[0]->pos), 4.0f);
-                    func_L01_005A98B0(0, vu0_add_apart_xyz(net->f1D0[1]->pos, away), 1, 1);
+                    func_L01_005A98B0(1, squad->f1D0[1]->pos, 1, 1);
+                    away = vu0_resize_copy(toward(squad->f1D0[1]->pos, squad->f1D0[0]->pos), 4.0f);
+                    func_L01_005A98B0(0, vu0_add_apart_xyz(squad->f1D0[1]->pos, away), 1, 1);
                 } else {
-                    func_L01_005A98B0(0, net->f1D0[0]->pos, 1, 1);
-                    func_L01_005A98B0(1, net->f1D0[1]->pos, 1, 1);
+                    func_L01_005A98B0(0, squad->f1D0[0]->pos, 1, 1);
+                    func_L01_005A98B0(1, squad->f1D0[1]->pos, 1, 1);
                 }
-            } else if (D_0021EE38.p->state == 0x98) {
+            } else if (current_hero.p->state == 0x98) {
                 vu0_q t;
                 vu0_q hi;
                 vu0_q lo;
 
-                net->f1F0 = 0;
-                t = vu0_scale_apart_xyz(D_0021EE38.p->obj->fD0, vu0_const_x(0x40C00000));
+                squad->f1F0 = 0;
+                t = vu0_scale_apart_xyz(current_hero.p->obj->fD0, vu0_const_x(0x40C00000));
                 hi = vu0_add_apart_xyz(base, t);
                 lo = vu0_sub_apart_xyz(base, t);
-                if (net->f1D0[0] != 0 && net->f1D0[1] != 0 && is_nearer(hi, net)) {
+                if (squad->f1D0[0] != 0 && squad->f1D0[1] != 0 && is_nearer(hi, squad)) {
                     func_L01_005A98B0(1, hi, 1, 1);
                     func_L01_005A98B0(0, lo, 1, 1);
                 } else {
                     func_L01_005A98B0(0, hi, 1, 1);
                     func_L01_005A98B0(1, lo, 1, 1);
                 }
-            } else if (is_moving(D_0021EE38.p)) {
+            } else if (is_moving(current_hero.p)) {
                 vu0_q side;
                 vu0_q tmp;
                 vu0_q hi;
                 vu0_q lo;
                 f32 len;
 
-                net->f1F0 = 0;
-                tmp = vu0_resize_at_slot(&dir, dot(dir, D_0021EE38.p->obj->fC0));
+                squad->f1F0 = 0;
+                tmp = vu0_resize_at_slot(&dir, dot(dir, current_hero.p->obj->fC0));
                 dir = tmp;
-                if (D_0021EE38.p->type == 0xF || D_0021EE38.p->type == 9) len = 8.0f;
+                if (current_hero.p->type == 0xF || current_hero.p->type == 9) len = 8.0f;
                 else len = 4.0f;
 
-                if (fabs_asm(D_0021EE38.p->f1B8 * 2.0f) < fabs_asm(D_0021EE38.p->f1B0)) len *= 2.0f;
-                side = vu0_resize_copy(D_0021EE38.p->obj->fD0, len);
+                if (fabs_asm(current_hero.p->f1B8 * 2.0f) < fabs_asm(current_hero.p->f1B0)) len *= 2.0f;
+                side = vu0_resize_copy(current_hero.p->obj->fD0, len);
 
-                if (D_0021EE38.p->type == 9) {
+                if (current_hero.p->type == 9) {
                     hi = vu0_add_apart_xyz(base, side);
                     lo = vu0_sub_apart_xyz(base, side);
-                    tmp = vu0_scale_apart_xyz(D_0021EE38.p->obj->fC0, vu0_const_x(0x40400000));
+                    tmp = vu0_scale_apart_xyz(current_hero.p->obj->fC0, vu0_const_x(0x40400000));
                     hi = vu0_add_apart_xyz(hi, tmp);
                     lo = vu0_add_apart_xyz(lo, tmp);
                 } else {
@@ -537,8 +542,8 @@ void func_L01_005A9D80(void) {
                     hi = vu0_add_apart_xyz(tmp, side);
                     lo = vu0_sub_apart_xyz(tmp, side);
                 }
-                if (D_0021EE38.p->type == 0xF ||
-                    (net->f1D0[0] != 0 && net->f1D0[1] != 0 && is_nearer(hi, net))) {
+                if (current_hero.p->type == 0xF ||
+                    (squad->f1D0[0] != 0 && squad->f1D0[1] != 0 && is_nearer(hi, squad))) {
                     func_L01_005A98B0(1, hi, 0, 1);
                     func_L01_005A98B0(0, lo, 0, 1);
                 } else {
@@ -546,11 +551,11 @@ void func_L01_005A9D80(void) {
                     func_L01_005A98B0(1, lo, 0, 1);
                 }
             } else {
-                func_L01_005A98B0(0, net->fB0, 0, 1);
-                func_L01_005A98B0(1, net->fC0, 0, 1);
+                func_L01_005A98B0(0, squad->fB0, 0, 1);
+                func_L01_005A98B0(1, squad->fC0, 0, 1);
             }
         }
-        net->f4 = D_0021DE40.v;
+        squad->f4 = game_frame_count.v;
     }
     D_L01_0021E980 = D_L01_0021E980 - 1 > -1 ? D_L01_0021E980 - 1 : 0;
 }

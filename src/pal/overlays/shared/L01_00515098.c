@@ -1,6 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf6 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -61,26 +64,26 @@ typedef struct Vars {
     f32 speed;
 } Vars;
 
-extern HitSlot D_002424C0[];
+extern HitSlot hit_records[];
 extern Path *D_00297780[];
-extern s32 D_0021DE98[1];
+extern s32 current_level[1];
 extern s32 func_00453CE8(s32 *);
 extern f32 func_00454208(f32, f32);
-extern Sound *func_004546C8(s16);
-extern u8 *func_004756A8__pal(Moby *, s32, s32);
+extern Sound *sound_from_handle(s16);
+extern u8 *moby_damage_get(Moby *, s32, s32);
 extern void func_004780F0(Moby *, vu0_q, f32, f32, s32);
 extern void func_0047BFE0(Moby *, s32, vu0_q, s32, s32, f32, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32);
 extern s32 func_004E28D8(Moby *, s16);
-extern void func_004E2A48(s32);
+extern void sound_stop_handle(s32);
 extern s32 func_004E2F98(s32, s32, Moby *, s32);
 extern s32 func_L01_00515408(Moby *);
 extern void func_L01_005159B0(Moby *);
 
 static __inline__ u8 *struck(Moby *moby, s32 mask, s32 keep) {
-    if (moby->hit == 0xFF || (D_002424C0 + moby->hit)->moby != moby) {
+    if (moby->hit == 0xFF || (hit_records + moby->hit)->moby != moby) {
         return 0;
     }
-    return func_004756A8__pal(moby, mask, keep);
+    return moby_damage_get(moby, mask, keep);
 }
 
 /* Two pairs of words as a quadword. */
@@ -114,9 +117,9 @@ void func_L01_00515098(Moby *moby) {
             }
             vars->door->flags |= 0x41;
             vars->door->f98 = 0;
-            sound = func_004546C8(vars->sound);
+            sound = sound_from_handle(vars->sound);
             if (sound != 0 && moby == sound->moby && sound->f10) {
-                func_004E2A48(vars->sound);
+                sound_stop_handle(vars->sound);
                 vars->sound = -1;
             }
             vars->sound = -1;
@@ -130,7 +133,7 @@ void func_L01_00515098(Moby *moby) {
         vars->door->position = moby->position;
         vars->door->angle = moby->angle;
     }
-    if (D_0021DE98[0] == 5 || D_0021DE98[0] == 25) {
+    if (current_level[0] == 5 || current_level[0] == 25) {
         Path *path = D_00297780[vars->path];
         vu0_q from = path->points[0];
         vu0_q to = (&path->points[path->count])[-1];

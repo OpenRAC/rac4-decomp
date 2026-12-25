@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf5 @divpad -fno-gcse */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -26,7 +27,7 @@ extern f32 func_00472EB8(f32, f32);
 extern void func_0046CAB8(Moby *, s32 *, s32 *);
 extern void func_0047BC58(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
 extern vu0_q func_L01_005A32E0(Moby *, vu0_q, f32, f32, f32);
-extern void func_0041B550(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
+extern void explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
 extern void func_L00_005F32B0(Moby *);
 extern void func_004E2EF0(s32, s32, Moby *);
 extern void func_0046C6B0(Moby *);
@@ -57,7 +58,7 @@ void func_L10_003EEF90(Moby *moby) {
 
             position[0] = at;
             at = way;
-            func_0041B550(position[0], 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->f70 * 10.0f, 0.0f, 0.0f, 2.0f,
+            explosion_spawn(position[0], 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->f70 * 10.0f, 0.0f, 0.0f, 2.0f,
                           0, 0, 0, 0, 0, 0, 0x80800, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF,
                           0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, vu0_scale_lit(at, 0.5f));
         }

@@ -1,6 +1,8 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 pad0[0x24];
@@ -31,13 +33,13 @@ typedef struct {
 } Moby;
 
 extern void func_0046C6B0(void *);
-extern s32 func_00475F88(s32, s32, f32);
+extern s32 lerp_int(s32, s32, f32);
 extern f32 func_00475FB0(f32, f32, f32);
 extern void func_00477680__pal(void *, void *);
 extern vu0_q func_0047B5F8(vu0_q, s32);
-extern void func_0047B8A0(void *, vu0_q, void *);
+extern void matrix_turn_half_away(void *, vu0_q, void *);
 
-extern s32 D_0021DE40;
+extern s32 game_frame_count;
 extern s32 D_0021EEA8;
 
 /* Grow a puff over about a second: its size and height follow its age, it fades in at the start and out at the end, and then it is deleted. */
@@ -45,7 +47,7 @@ void func_L01_003DCF88(Moby *moby)
 {
     f32 basis[12];
     Vars *vars = moby->fAC;
-    f32 time = D_0021DE40 - vars->fC;
+    f32 time = game_frame_count - vars->fC;
     f32 length = (((s32)moby >> 8) % 20 * 5 + 2) / 6 + 50;
     f32 age = time / length;
     f32 fade;
@@ -72,18 +74,18 @@ void func_L01_003DCF88(Moby *moby)
         fade = 10.0f;
         fade *= age;
         fade = fade < 0.0f ? 0.0f : fade;
-        moby->f23 = func_00475F88(0, 0x80, fade);
+        moby->f23 = lerp_int(0, 0x80, fade);
     } else if (age > 0.9f) {
         fade = 1.0f;
         fade -= age;
         fade *= 10.0f;
         fade = fade < 0.0f ? 0.0f : fade;
-        moby->f23 = func_00475F88(0, 0x80, fade);
+        moby->f23 = lerp_int(0, 0x80, fade);
     } else {
         moby->f23 = 0x80;
     }
     if (D_0021EEA8) {
-        func_0047B8A0(moby->fC0, func_0047B5F8(moby->f10, 0), basis);
+        matrix_turn_half_away(moby->fC0, func_0047B5F8(moby->f10, 0), basis);
         func_00477680__pal(moby->fC0, &moby->fF0);
     }
     if (age >= 1.0f)

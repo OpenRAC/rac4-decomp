@@ -2,6 +2,8 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
+#include "names/level_01.h"
 
 typedef struct {
     vu0_q m[4];
@@ -48,11 +50,11 @@ s32 D_00221874 = 0x2B;
 s32 D_00221878 = 0x204080;
 extern Corner D_003A9040[][4];
 extern f32 D_003A9440[][2];
-extern Hero *D_0021E808;
-extern s32 D_00222B10[2];
+extern Hero *current_hero;
+extern s32 quad_corners[2];
 extern u64 func_00448F98(s32, s32);
 extern vu0_q func_0047ACC0(vu0_q, s32);
-extern void func_0044DB58(void *, Quad *, vu0_q *, s32);
+extern void gfx_draw_textured_quad(void *, Quad *, vu0_q *, s32);
 
 /* Draws the blast ring: 64 quads of a ring mesh, scaled by the blast's size, turned with the hero
    and lifted a little against gravity. */
@@ -90,10 +92,10 @@ void func_L01_00465918(Moby *moby) {
             quad.uv[j][0] = D_003A9440[D_003A9040[i][j].uv][0];
             quad.uv[j][1] = D_003A9440[D_003A9040[i][j].uv][1];
             quad.m[j] = vu0_turn(quad.m[j], scale);
-            quad.m[j] = vu0_turn(quad.m[j], (vu0_q *)(D_0021E808->frame + 0xC0));
+            quad.m[j] = vu0_turn(quad.m[j], (vu0_q *)(current_hero->frame + 0xC0));
             quad.m[j] = vu0_add_xyz(quad.m[j], blast->position);
             quad.m[j] = vu0_add_xyz(quad.m[j], up);
         }
-        func_0044DB58(D_00222B10, &quad, 0, 0);
+        gfx_draw_textured_quad(quad_corners, &quad, 0, 0);
     }
 }

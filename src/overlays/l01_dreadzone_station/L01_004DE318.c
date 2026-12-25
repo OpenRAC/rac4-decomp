@@ -2,6 +2,9 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad0[0x6C];
@@ -35,13 +38,13 @@ typedef struct {
 } Place;
 
 extern GroupTable *D_00222C18;
-extern Cuboid *D_00222DA0;
-extern s32 D_00222B28[2];
-extern vu0_q D_002301C0[];
-extern s32 D_0021DDB8;
-extern vu0_q *D_00222B10;
-extern s32 *D_00222B14;
-extern f32 *D_00222B18;
+extern Cuboid *level_cuboids;
+extern s32 draw_camera[2];
+extern vu0_q camera_position[];
+extern s32 game_frame_count;
+extern vu0_q *quad_corners;
+extern s32 *quad_colors;
+extern f32 *quad_uvs;
 
 f32 D_002222C8 = 3.0f;
 f32 D_002222CC = 1.5f;
@@ -57,10 +60,10 @@ extern vu0_q D_003AB760[];
 vu0_q *D_002222F0 = D_003AB760;
 
 extern s32 func_00452D98(void *, vu0_q *, f32, f32);
-extern s32 func_004756A8(s32, s32, f32);
-extern void func_0044D2B8(void *, s32, s32, s32);
-extern void func_0044D538(void *, s32);
-extern void func_0044D938(void *, s32, s32, s32);
+extern s32 lerp_int(s32, s32, f32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void gs_set_texture(void *, s32);
+extern void draw_buffers_submit(void *, s32, s32, s32);
 
 /* A vector turned by three axes. */
 static __inline__ vu0_q turned(vu0_q v, const vu0_q *axes) {
@@ -104,12 +107,12 @@ static __inline__ vu0_q up_axis(vu0_q unit) {
 /* Draws a glow round the edge of a cuboid: a strip of four sides that fades out upwards and one that fades out downwards. It is
  * weaker far from the camera and its texture scrolls. */
 void func_L01_004DE318(Moby *moby) {
-    Cuboid *cuboid = &D_00222DA0[D_00222C18->groups[moby->vars->group].cuboids[0]];
+    Cuboid *cuboid = &level_cuboids[D_00222C18->groups[moby->vars->group].cuboids[0]];
 
-    if (func_00452D98(D_00222B28, &cuboid->position, D_002222EC,
+    if (func_00452D98(draw_camera, &cuboid->position, D_002222EC,
                       length(turned(pack(vu0_xy_const(0x3F800000, 0x3F800000), vu0_z_const(0x3F800000)), cuboid->axes))) != -1) {
-        f32 scroll = (f32)(D_0021DDB8 % D_002222DC) / (f32)D_002222DC;
-        f32 distance = distance_of(vu0_sub_xyz(D_002301C0[0], cuboid->position));
+        f32 scroll = (f32)(game_frame_count % D_002222DC) / (f32)D_002222DC;
+        f32 distance = distance_of(vu0_sub_xyz(camera_position[0], cuboid->position));
         f32 fade;
         s32 color;
         s32 i, n, count;
@@ -124,51 +127,51 @@ void func_L01_004DE318(Moby *moby) {
             fade = fade < 0.0f ? 0.0f : fade;
             fade = 1.0f - fade;
         }
-        color = (func_004756A8(0, D_002222E4, fade) << 24) | 0x2020C0;
-        func_0044D538(&D_00222B10, D_002222E0);
-        func_0044D2B8(&D_00222B10, 0, 1, 1);
+        color = (lerp_int(0, D_002222E4, fade) << 24) | 0x2020C0;
+        gs_set_texture(&quad_corners, D_002222E0);
+        gs_set_blend_mode(&quad_corners, 0, 1, 1);
         n = 4;
         step = D_002222D0;
         for (i = 0; i < 4; i++) {
-put_point(&D_00222B10[i * 2], D_002222F0[i], cuboid);
-            D_00222B14[i * 2] = color;
-            D_00222B18[i * 4] = step * (f32)i + -8.0f;
-            D_00222B18[i * 4 + 1] = scroll;
+put_point(&quad_corners[i * 2], D_002222F0[i], cuboid);
+            quad_colors[i * 2] = color;
+            quad_uvs[i * 4] = step * (f32)i + -8.0f;
+            quad_uvs[i * 4 + 1] = scroll;
         }
         count = (n + 1) * 2;
-        D_00222B10[n * 2] = D_00222B10[0];
-        D_00222B14[n * 2] = D_00222B14[0];
-        *(Place *)&D_00222B18[n * 4] = *(Place *)&D_00222B18[n * 4 - 4];
-        D_00222B18[n * 4] += step;
+        quad_corners[n * 2] = quad_corners[0];
+        quad_colors[n * 2] = quad_colors[0];
+        *(Place *)&quad_uvs[n * 4] = *(Place *)&quad_uvs[n * 4 - 4];
+        quad_uvs[n * 4] += step;
         unit = vu0_unit_r();
         for (i = 0; i < 4; i++) {
             vu0_q up = up_axis(unit);
 
             up = vu0_scale_xyz(up, vu0_load_x(D_002222C8));
-            D_00222B10[i * 2 + 1] = vu0_add_xyz(D_00222B10[i * 2], up);
-            D_00222B14[i * 2 + 1] = color & 0xFFFFFF;
-            D_00222B18[i * 4 + 2] = D_00222B18[i * 4];
-            D_00222B18[i * 4 + 3] = D_00222B18[i * 4 + 1] + D_002222D4;
+            quad_corners[i * 2 + 1] = vu0_add_xyz(quad_corners[i * 2], up);
+            quad_colors[i * 2 + 1] = color & 0xFFFFFF;
+            quad_uvs[i * 4 + 2] = quad_uvs[i * 4];
+            quad_uvs[i * 4 + 3] = quad_uvs[i * 4 + 1] + D_002222D4;
         }
-        D_00222B10[n * 2 + 1] = D_00222B10[1];
-        D_00222B14[n * 2 + 1] = D_00222B14[1];
-        *(Place *)&D_00222B18[n * 4 + 2] = *(Place *)&D_00222B18[n * 4 - 2];
-        D_00222B18[n * 4 + 2] += step;
-        func_0044D938(&D_00222B10, count, 1, 1);
+        quad_corners[n * 2 + 1] = quad_corners[1];
+        quad_colors[n * 2 + 1] = quad_colors[1];
+        *(Place *)&quad_uvs[n * 4 + 2] = *(Place *)&quad_uvs[n * 4 - 2];
+        quad_uvs[n * 4 + 2] += step;
+        draw_buffers_submit(&quad_corners, count, 1, 1);
         unit = vu0_unit_r();
         for (i = 0; i < 4; i++) {
             vu0_q up = up_axis(unit);
 
             up = vu0_scale_xyz(up, vu0_load_x(D_002222CC));
-            D_00222B10[i * 2 + 1] = vu0_sub_xyz(D_00222B10[i * 2], up);
-            D_00222B14[i * 2 + 1] = color & 0xFFFFFF;
-            D_00222B18[i * 4 + 2] = D_00222B18[i * 4];
-            D_00222B18[i * 4 + 3] = D_00222B18[i * 4 + 1] + D_002222D8;
+            quad_corners[i * 2 + 1] = vu0_sub_xyz(quad_corners[i * 2], up);
+            quad_colors[i * 2 + 1] = color & 0xFFFFFF;
+            quad_uvs[i * 4 + 2] = quad_uvs[i * 4];
+            quad_uvs[i * 4 + 3] = quad_uvs[i * 4 + 1] + D_002222D8;
         }
-        D_00222B10[n * 2 + 1] = D_00222B10[1];
-        D_00222B14[n * 2 + 1] = D_00222B14[1];
-        *(Place *)&D_00222B18[n * 4 + 2] = *(Place *)&D_00222B18[n * 4 - 2];
-        D_00222B18[n * 4 + 2] += step;
-        func_0044D938(&D_00222B10, count, 1, 1);
+        quad_corners[n * 2 + 1] = quad_corners[1];
+        quad_colors[n * 2 + 1] = quad_colors[1];
+        *(Place *)&quad_uvs[n * 4 + 2] = *(Place *)&quad_uvs[n * 4 - 2];
+        quad_uvs[n * 4 + 2] += step;
+        draw_buffers_submit(&quad_corners, count, 1, 1);
     }
 }

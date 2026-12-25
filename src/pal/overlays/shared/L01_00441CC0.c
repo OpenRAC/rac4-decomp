@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     vu0_q pos;
@@ -23,7 +24,7 @@ typedef struct {
 
 extern void func_0046D258(Moby *, s32, vu0_q *);
 extern s32 func_L01_004801E0(void);
-extern s32 func_L01_00441BD8(Moby *, vu0_q);
+extern s32 moby_local_point_is_clear(Moby *, vu0_q);
 extern void func_L01_00441CA0(Moby *, s32);
 
 /* Moves the object's four loose shots along their velocity (w is the speed per second); the one that is this
@@ -45,7 +46,7 @@ void func_L01_00441CC0(Moby *moby) {
             step = vu0_scale_xyz(step, vu0_float_x(vec_w(step) * 0.020000001f));
             step = vu0_scale_xyz(step, vu0_lit_x(1024.0f));
             pos = vu0_add_xyz(pos, step);
-            if (i == func_L01_004801E0() && func_L01_00441BD8(moby, pos)) {
+            if (i == func_L01_004801E0() && moby_local_point_is_clear(moby, pos)) {
                 func_L01_00441CA0(moby, i);
                 return;
             }

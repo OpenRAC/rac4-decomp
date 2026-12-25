@@ -1,5 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_05.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -39,18 +41,18 @@ typedef struct {
 } Record;
 
 extern HitSlot D_0023F300[];
-extern s32 D_00222950[2];
+extern s32 zero_vector[2];
 extern f32 D_0022298C;
-extern s32 func_0041B500(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32,
+extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, Moby *, Record *);
-extern void func_0046BDD0(void *);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, Record *);
+extern void moby_delete(void *);
 extern void func_0046C1D8(Moby *, s32 *, s32 *);
-extern f32 func_004725D8(f32, f32);
-extern Hit *func_00474DD0(Moby *, s32, s32);
+extern f32 rand_range(f32, f32);
+extern Hit *moby_damage_get(Moby *, s32, s32);
 extern void func_0047B320(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32);
-extern s32 func_004E1F90(s32, s32, void *);
-extern vu0_q func_004FE080(vu0_q, f32);
+extern s32 sound_play_moby(s32, s32, void *);
+extern vu0_q vector_limit_length(vu0_q, f32);
 extern void func_L00_005F08A0(Moby *);
 extern vu0_q func_L01_0059EF68(void *, vu0_q, f32, f32, f32);
 
@@ -68,7 +70,7 @@ void func_L05_003E51C8(Moby *moby) {
     if (moby->slot == 0xFF || (&D_0023F300[0] + moby->slot)->moby != moby) {
         hit = 0;
     } else {
-        hit = func_00474DD0(moby, 0x0FFFFFFF, 0);
+        hit = moby_damage_get(moby, 0x0FFFFFFF, 0);
     }
     if (hit != 0) {
         f32 speed = hit->damage * 12.0f;
@@ -77,8 +79,8 @@ void func_L05_003E51C8(Moby *moby) {
         vu0_q velocity;
         s32 first, second;
 
-        speed = func_004725D8(speed - spread, speed + spread);
-        velocity = func_004FE080(vu0_resize_copy_in(hit->velocity, speed * 0.016666668f, saved), 0.28333336f);
+        speed = rand_range(speed - spread, speed + spread);
+        velocity = vector_limit_length(vu0_resize_copy_in(hit->velocity, speed * 0.016666668f, saved), 0.28333336f);
         func_0046C1D8(moby, &first, &second);
         func_0047B320(moby, first, velocity, 5.0f, 9.0f, 5.0f, 9.0f, 0xFF, 0xB4, 0, 0, 24.0f, -1.0f, 1.0f, 1.0f, 0x23, 0, 3, 0, 0);
         func_L00_005F08A0(moby);
@@ -91,7 +93,7 @@ void func_L05_003E51C8(Moby *moby) {
 
             record.moby = moby;
             record.flags = 0x80800;
-            record.direction = *(vu0_q *)D_00222950;
+            record.direction = *(vu0_q *)zero_vector;
             record.damage = 1.0f;
             record.f20 = 1;
             way = record.direction;
@@ -104,17 +106,17 @@ void func_L05_003E51C8(Moby *moby) {
             end = vu0_scale_xyz(moby->axes[2], vu0_float_x(moby->scale * 50.0f));
             set(&end, -vec_x(end), -vec_y(end), -vec_z(end));
             end = vu0_add_xyz(end, moby->position);
-            func_00441088(&moby->position, &end, 9, moby, &record);
+            coll_test_line(&moby->position, &end, 9, moby, &record);
             if (D_0022298C < 0.9f) {
                 vector = func_L01_0059EF68(moby, point[0], 0.0f, 0.0f, moby->scale * 23.0f);
                 point[0] = vector;
-                vector = *(vu0_q *)D_00222950;
-                func_0041B500(point[0], 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->scale * 0.8f, 0.0f, 0.0f, 2.0f,
+                vector = *(vu0_q *)zero_vector;
+                explosion_spawn(point[0], 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 0, moby->scale * 0.8f, 0.0f, 0.0f, 2.0f,
                               0, 0, 0, 0, 0, 0, 0x80800, 0, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080,
                               0x808080, 0x808080, 0x808080, 0, 0, 0, vector);
             }
         }
-        func_004E1F90(0, 0, moby);
-        func_0046BDD0(moby);
+        sound_play_moby(0, 0, moby);
+        moby_delete(moby);
     }
 }

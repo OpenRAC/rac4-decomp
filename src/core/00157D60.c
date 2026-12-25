@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/core.h"
 
 typedef struct {
     u8 pad[0x24];
@@ -13,7 +14,7 @@ typedef struct {
 
 extern void func_00129D90(s32);
 extern s32 func_0012A538(void *, s32, s32);
-extern s32 func_0011D5D8(const char *, ...);
+extern s32 libc_printf(const char *, ...);
 extern s32 func_00158A30(s32 cmd, s32 len, void *data);
 extern char D_001A4720[], D_001A4748[];
 extern Channel D_001BD480, D_001C1FC0;
@@ -54,7 +55,7 @@ void func_00157D60(s32 flags) {
     func_00129D90(0);
     do {
         if (func_0012A538(&D_001BD480, 0x123456, 0) < 0) {
-            func_0011D5D8(D_001A4720, D_001A4748, 0xB5);
+            libc_printf(D_001A4720, D_001A4748, 0xB5);
             for (;;) {
             }
         }
@@ -68,7 +69,7 @@ void func_00157D60(s32 flags) {
     D_0021D9C0 = 0;
     do {
         if (func_0012A538(&D_001C1FC0, 0x123457, 0) < 0) {
-            func_0011D5D8(D_001A4720, D_001A4748, 0xCA);
+            libc_printf(D_001A4720, D_001A4748, 0xCA);
             for (;;) {
             }
         }

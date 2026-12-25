@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/level_01.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad00[0x20];
@@ -38,10 +40,10 @@ typedef struct {
 } Row;
 
 extern Entry *D_00222990;
-extern Row D_001F87F0[];
-extern s32 D_0021EBD8;
+extern Row level_progress[];
+extern s32 current_mission;
 extern u8 D_0021EBF1;
-extern s32 D_0021DE10;
+extern s32 current_level;
 extern s32 *func_L01_00584068(s32);
 
 /* Bit n of flags, 0 or 1. */
@@ -62,15 +64,15 @@ s32 func_L01_005248A0(Owner *owner, Other *other)
         return 0;
     }
     if (target->f20 == -1) {
-        if (D_0021EBD8 != 0) {
+        if (current_mission != 0) {
             return 0;
         }
     } else {
-        if (D_0021EBD8 == -1) {
+        if (current_mission == -1) {
             return 0;
         }
-        held = func_L01_00584068(D_0021EBD8);
-        if (bit(D_001F87F0[(D_0021DE10 - 1) % 20].goals[D_0021EBD8].flags, 2) && !D_0021EBF1) {
+        held = func_L01_00584068(current_mission);
+        if (bit(level_progress[(current_level - 1) % 20].goals[current_mission].flags, 2) && !D_0021EBF1) {
             return 0;
         }
         if (target->f20 != *held) {

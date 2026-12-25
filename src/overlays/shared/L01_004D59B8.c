@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0x270];
@@ -31,7 +32,7 @@ typedef struct {
     vu0_q fF0;
 } Moby;
 
-extern void func_00473A88(void *, s32, s32);
+extern void moby_set_state(void *, s32, s32);
 
 /* Ends the attack: resets the timers and puts the object one unit below its target, turned the same way. */
 void func_L01_004D59B8(Moby *moby) {
@@ -47,5 +48,5 @@ void func_L01_004D59B8(Moby *moby) {
     moby->f10 = target->f270;
     moby->f10 = vu0_sub_z(moby->f10, vu0_const_x(0x3F800000));
     moby->fF0 = target->f280;
-    func_00473A88(moby, 1, -1);
+    moby_set_state(moby, 1, -1);
 }

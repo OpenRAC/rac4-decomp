@@ -1,6 +1,10 @@
 /* cflags: -mvu0-use-vf0-vf14 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
+#include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -137,27 +141,27 @@ typedef struct {
     s32 f4;
 } Pair;
 
-extern u32 D_00171C88[];
-extern Row D_001F8878[];
-extern u8 D_0021DDB4;
+extern u32 tip_seen_bits[];
+extern Row level_progress[];
+extern u8 game_state;
 extern s32 D_0021DE3C;
-extern s32 D_0021DE40;
-extern s32 D_0021DE98;
+extern s32 game_frame_count;
+extern s32 current_level;
 extern Shown D_0021DEA8;
 extern s32 D_0021E894;
 extern s32 D_0021E8A4;
 extern s32 D_0021E8A8;
 extern Moby *D_0021EC50;
-extern Pair D_0021EC58;
+extern Pair current_mission;
 extern u8 D_0021EC70;
 extern u8 D_00220C10;
 extern u8 D_00220C11;
 s32 D_00222830 = -1;
 extern Pair D_00222B70;
-extern Places D_00222EA0;
+extern Places level_cuboids;
 extern s32 D_0024AFF0[];
 extern s32 D_00269A40[];
-extern Hero *D_003660F8[];
+extern Hero *hero_pointers[];
 extern Slot D_003B6FB8[];
 
 extern s32 func_00453CE8(s32 *);
@@ -165,23 +169,23 @@ extern void func_00449B28(s32, s32);
 extern void func_0045CD90(s32, s32, void *);
 extern void func_0045D258(s32, s32, s32);
 extern void func_0045D908(void);
-extern s32 func_0046B540(void);
+extern s32 challenge_pick_next(void);
 extern Hook *func_0046DD08(s32, s32, s32);
 extern s32 func_00472DF8(void *, s32, s32);
 extern void func_00474368(Moby *, s32, s32);
-extern f32 func_004748C0(vu0_q, s32, s32, f32, f32);
+extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
 extern void func_0047A000(Moby *, f32 *, f32 *, f32, f32, f32);
 extern s32 func_0047C138(s32, s32, s32);
 extern Squad *func_0047DE20(void);
-extern void func_004E2938(s32, Moby *);
+extern void sound_stop_by_index(s32, Moby *);
 extern s32 func_004E2EF0(s32, s32, Moby *);
-extern void func_00520F80(Hero *, vu0_q *, vu0_q *, s32, s32, s32, s32, s32);
+extern void hero_teleport(Hero *, vu0_q *, vu0_q *, s32, s32, s32, s32, s32);
 extern s32 func_00540958(Hero *);
 extern Info *func_0054BF00(s32);
 extern s32 func_0054C070(s32, s32);
 extern s32 func_L00_005A1078(void);
 extern void func_L00_005B3E80(void);
-extern void func_L00_005D1D58(s32, s32);
+extern void chunk_switch(s32, s32);
 extern void func_L00_005F11F8(Moby *, f32 *, f32 *, f32, f32, f32);
 extern void func_L00_00621708(Moby *, s32, s32);
 extern s32 func_L00_006217F8(s32);
@@ -196,8 +200,8 @@ extern void D_00514B68(void);
 extern void func_L01_00514CA0(Moby *);
 extern void func_L01_00595F50(Moby *, s32);
 extern s32 func_L01_00598028(Moby *, f32, f32, f32);
-extern void func_L01_0059F8F8(Moby *, void *, s32, f32, f32);
-extern void func_L01_005DBDA8(s32, s32);
+extern void joint_layer_update(Moby *, void *, s32, f32, f32);
+extern void water_start_ripple_patch(s32, s32);
 extern void func_L01_005DBE80(s32, s32);
 extern s32 func_L01_0062B6C0(s32, Moby *);
 
@@ -222,12 +226,12 @@ static inline u8 is_shown(Moby *moby) {
 
 /* Whether a mission has been done. */
 static inline u8 is_done(u32 mission) {
-    return (D_00171C88[mission >> 5] & (1 << (mission & 0x1F))) != 0;
+    return (tip_seen_bits[mission >> 5] & (1 << (mission & 0x1F))) != 0;
 }
 
 /* The saved progress of the current mission. */
 static inline Entry *current_entry(void) {
-    return (Entry *)(D_0021EC58.f0 * sizeof(Entry) + (D_0021DE98 - 1) % 20 * sizeof(Row) + (u8 *)D_001F8878);
+    return (Entry *)(current_mission.f0 * sizeof(Entry) + (current_level - 1) % 20 * sizeof(Row) + (u8 *)level_progress);
 }
 
 /* Whether a mission has not been tried yet. */
@@ -242,7 +246,7 @@ static inline s32 is_set(s32 flags, s32 bit) {
 
 /* A place of the level. */
 static inline Cuboid *cuboid_at(s32 index) {
-    return &D_00222EA0.cuboids[index];
+    return &level_cuboids.cuboids[index];
 }
 
 /* Puts every hero in front of a place, on the ground there. */
@@ -251,16 +255,16 @@ static inline void place_heroes(Cuboid *place) {
     Hero *hero;
     s32 i;
 
-    for (i = 0, hero = D_003660F8[0]; i < 10; hero = D_003660F8[++i]) {
+    for (i = 0, hero = hero_pointers[0]; i < 10; hero = hero_pointers[++i]) {
         if (hero != 0) {
             vu0_q *at = &spot.at;
             f32 z;
 
             spot.at = place->pos;
             spot.at = vu0_add_xyz(spot.at, vu0_scale_xyz(place->ahead, vu0_lit_x(2.0f)));
-            z = func_004748C0(spot.at, 0, 0, 0.5f, 32.0f);
+            z = collision_ground_height(spot.at, 0, 0, 0.5f, 32.0f);
             spot.at = vu0_set_z(spot.at, vu0_float_x(z));
-            func_00520F80(hero, at, &place->turn, -1, 1, 1, 0, 1);
+            hero_teleport(hero, at, &place->turn, -1, 1, 1, 0, 1);
         }
     }
 }
@@ -277,9 +281,9 @@ static inline void put_heroes(Cuboid *place) {
     Hero *hero;
     s32 i;
 
-    for (i = 0, hero = D_003660F8[0]; i < 10; hero = D_003660F8[++i]) {
+    for (i = 0, hero = hero_pointers[0]; i < 10; hero = hero_pointers[++i]) {
         if (hero != 0) {
-            func_00520F80(hero, &place->pos, &place->turn, -1, 1, 1, 0, 1);
+            hero_teleport(hero, &place->pos, &place->turn, -1, 1, 1, 0, 1);
         }
     }
 }
@@ -289,9 +293,9 @@ static inline void delay_heroes(void) {
     Hero *hero;
     s32 i;
 
-    for (i = 0, hero = D_003660F8[0]; i < 10; hero = D_003660F8[++i]) {
+    for (i = 0, hero = hero_pointers[0]; i < 10; hero = hero_pointers[++i]) {
         if (hero != 0) {
-            func_L01_005DBDA8(i, 50);
+            water_start_ripple_patch(i, 50);
             hero->f3BA = 50;
         }
     }
@@ -323,7 +327,7 @@ void func_L01_00512A58(Moby *moby) {
         break;
     case 1:
         if (moby->state == 1 && (moby->f34 & 1)) {
-            if (D_0021DE40 < 5) {
+            if (game_frame_count < 5) {
                 moby->f34 &= 0xFFBE;
                 func_00474368(moby, 1, -1);
             } else {
@@ -336,7 +340,7 @@ void func_L01_00512A58(Moby *moby) {
         func_004E2EF0(1, 4, moby);
     } else if (moby->state != 1 || (moby->f34 & 1)) {
         if (func_L01_0062B6C0(1, moby)) {
-            func_004E2938(1, moby);
+            sound_stop_by_index(1, moby);
         }
     }
     switch (moby->state) {
@@ -361,7 +365,7 @@ void func_L01_00512A58(Moby *moby) {
             }
         }
         func_L01_00514CA0(moby);
-        if (func_0046B540() != -1) {
+        if (challenge_pick_next() != -1) {
             func_L00_00621708(moby, 0x11, -1);
         }
         if (func_00453CE8(&vars->timer)) {
@@ -371,7 +375,7 @@ void func_L01_00512A58(Moby *moby) {
             if (is_done(0x7F) && D_0021DEA8.f2 == 0) {
                 D_0021DEA8.f2 = 1;
             }
-            for (i = 0, hero = D_003660F8[0]; i < 10; hero = D_003660F8[++i]) {
+            for (i = 0, hero = hero_pointers[0]; i < 10; hero = hero_pointers[++i]) {
                 if (hero != 0 && !(hero->health <= 0.0f) && hero->state != 0x39 && hero->state != 0x68 && hero->state != 0x6A &&
                     hero->state != 0x76 && hero->state != 0x7A && hero->state != 0x7B && hero->state != 0x7E &&
                     hero->state != 0x7F && hero->state != 0x94 && hero->state != 0x99 && !func_00540958(hero) &&
@@ -392,7 +396,7 @@ void func_L01_00512A58(Moby *moby) {
     }
     case 3:
         func_0045D908();
-        if (is_set(D_001F8878[13].flags, 3)) {
+        if (is_set(level_progress[13].flags, 3)) {
             D_00222830 = -1;
             func_0045CD90(0x329B, 5, D_00514B48);
             func_00474368(moby, 16, -1);
@@ -417,13 +421,13 @@ void func_L01_00512A58(Moby *moby) {
             Cuboid *place = 0;
 
             if (vars->f30 != -1 && is_done(0x81) && D_0021DEA8.f1 == 0) {
-                place = &D_00222EA0.cuboids[vars->f30];
+                place = &level_cuboids.cuboids[vars->f30];
                 D_0021DEA8.f1 = 1;
             } else if (vars->f34 != -1 && is_done(0x7F) && D_0021DEA8.f2 == 0) {
-                place = &D_00222EA0.cuboids[vars->f34];
+                place = &level_cuboids.cuboids[vars->f34];
                 D_0021DEA8.f2 = 1;
             } else if (vars->f38 != -1 && is_done(0x7A) && D_0021DEA8.f3 == 0) {
-                place = &D_00222EA0.cuboids[vars->f38];
+                place = &level_cuboids.cuboids[vars->f38];
                 D_0021DEA8.f3 = 1;
             }
             if (place != 0) {
@@ -508,15 +512,15 @@ void func_L01_00512A58(Moby *moby) {
                 first.on = 0;
                 func_00474368(D_0021EC50, 16, -1);
                 D_0021EC70 = 0;
-                if (func_0054BF00(func_0054C070(D_0021DE98, D_0021EC58.f0))->f14 == 0) {
+                if (func_0054BF00(func_0054C070(current_level, current_mission.f0))->f14 == 0) {
                     first.on = is_untried(current_entry());
                 }
                 D_00220C11 = first.on;
                 func_00474368(moby, 18, -1);
                 break;
             }
-            if (func_0046B540() != -1) {
-                D_0021EC58.f4 = 1;
+            if (challenge_pick_next() != -1) {
+                current_mission.f4 = 1;
                 D_00220C11 = 1;
                 func_00474368(moby, 18, -1);
                 break;
@@ -537,7 +541,7 @@ void func_L01_00512A58(Moby *moby) {
         break;
     case 13:
         if (enter_state(moby)) {
-            if (vars->f3 == 0 || func_0046B540() != -1) {
+            if (vars->f3 == 0 || challenge_pick_next() != -1) {
                 func_00474368(moby, 14, -1);
                 break;
             }
@@ -556,16 +560,16 @@ void func_L01_00512A58(Moby *moby) {
             func_L01_005DBE80(0, 14);
             func_00449B28(5, 0);
         }
-        if (D_0021DDB4 != 0) {
+        if (game_state != 0) {
             func_00474368(moby, 15, -1);
             break;
         }
         D_0024AFF0[0] = 1;
-        if (func_L00_00621838(0) != 14 && D_0021EC58.f4 == 0) {
+        if (func_L00_00621838(0) != 14 && current_mission.f4 == 0) {
             Hook *hook = func_0046DD08(0x20A3, 0x10, 0x1C);
             s32 i;
 
-            if (hook != 0 && hook->f14 != 0 && (hook->f14() || D_0021EC58.f0 >= 8)) {
+            if (hook != 0 && hook->f14 != 0 && (hook->f14() || current_mission.f0 >= 8)) {
                 break;
             }
             func_L00_005B3E80();
@@ -580,14 +584,14 @@ void func_L01_00512A58(Moby *moby) {
                     member->f34 &= 0xFFFC;
                 }
             }
-            func_L00_005D1D58(0, 0);
+            chunk_switch(0, 0);
             if (D_00269A40[0] == 0) {
                 func_00474368(moby, 12, -1);
             }
         }
         break;
     case 15:
-        if (D_0021DE3C == 0 && D_0021E894 == -2 && D_0021DDB4 == 0) {
+        if (D_0021DE3C == 0 && D_0021E894 == -2 && game_state == 0) {
             func_00474368(moby, 14, -1);
         }
         break;
@@ -618,5 +622,5 @@ void func_L01_00512A58(Moby *moby) {
         func_L00_005F11F8(moby, &vars->f20, &vars->f24, 0.05f, 0.05235988f, vu0_lane_z(vars->pos));
         func_0047A000(moby, &vars->f28, &vars->f2C, 0.05235988f, 0.0069813174f, 0.010471976f);
     }
-    func_L01_0059F8F8(moby, vars->joint, 0, 0.0001f, 0.0001f);
+    joint_layer_update(moby, vars->joint, 0, 0.0001f, 0.0001f);
 }

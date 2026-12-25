@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 p0[0x74];
@@ -9,7 +10,7 @@ typedef struct {
 
 extern Level D_0023C180;
 
-extern void func_0046C978(void *, s32, vu0_q *);
+extern void moby_joint_world_position(void *, s32, vu0_q *);
 extern void *func_L01_004289F0(vu0_q *, vu0_q *, void *, s32, s32 *, s32, f32, f32, u32);
 extern void func_L01_00428BB0(void *, s32);
 extern void func_L01_00428BF0(void *, s32);
@@ -21,7 +22,7 @@ void func_L02_004E32B8(void *object, s32 joint, vu0_q target, s32 owner) {
     s32 color;
     void *shot;
 
-    func_0046C978(object, joint, &position);
+    moby_joint_world_position(object, joint, &position);
     if (D_0023C180.f74 == 0x1B1) {
         vu0_q xy = vu0_xy_const(0xC0000000, 0x41700000);
         vu0_q zw = vu0_z_const(0);

@@ -1,0 +1,70 @@
+#include "common.h"
+#include "names/game.h"
+#include "names/levels.h"
+
+typedef struct {
+    u8 pad0[0x60];
+    s32 unk60[4];
+    u8 pad70[0x91 - 0x70];
+    u8 unk91;
+    u8 pad92[0x96 - 0x92];
+    u8 unk96;
+} Type2;
+
+typedef struct {
+    u8 pad0[0xAC];
+    Type2 *unkAC;
+} Type1;
+
+extern s32 message_request(s16 id, s16 a, s16 b, s32 c, f32 x, f32 y, f32 z, f32 w);
+extern s32 message_request_once(s16 a, s16 b, s32 c);
+extern s32 message_request_after_count(s16 arg0, s16 arg1, s32 arg2, s32 arg3);
+extern s32 func_0045D888(s16 id);
+extern void func_L01_0056FC88(s16 a, s32 b);
+
+/* Requests message id in the way chosen by pvar+0x91; on success bumps the play count and
+   notifies the four linked entries. Returns 1 when a request was made. */
+s32 message_trigger_play(Type1 *moby, s32 id, s32 message_arg) {
+    Type2 *pvars;
+    s32 started;
+    s32 played;
+    s32 i;
+
+    if (id == -1) {
+        return 0;
+    }
+    pvars = moby->unkAC;
+    started = 0;
+    played = 0;
+    switch (pvars->unk91) {
+        case 0:
+            if (message_request(id, message_arg, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f)) {
+                played = 1;
+            }
+            started = 1;
+            break;
+        case 1:
+            message_request_once(id, message_arg, 2);
+            if (func_0045D888(id)) {
+                played = 1;
+            }
+            started = 1;
+            break;
+        case 2:
+            message_request_after_count(id, message_arg, 1, 2);
+            if (func_0045D888(id)) {
+                played = 1;
+            }
+            started = 1;
+            break;
+    }
+    if (played) {
+        pvars->unk96++;
+        for (i = 0; i < 4; i++) {
+            if (pvars->unk60[i] != -1) {
+                func_L01_0056FC88(pvars->unk60[i], 0);
+            }
+        }
+    }
+    return started;
+}

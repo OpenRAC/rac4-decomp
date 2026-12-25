@@ -1,6 +1,9 @@
 /* cflags: @divpad -G16 -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/resident_data.h"
 
 /* a texture coordinate */
 typedef struct {
@@ -19,9 +22,9 @@ typedef struct {
     u8 pad000[0x170];
     Owner *owner;
     u8 pad174[0x44];
-    f32 f1B8;
+    f32 length_boost;
     u8 pad1BC[0xBD8];
-    f32 fD94;
+    f32 turn_bias;
 } Vars;
 
 typedef struct {
@@ -36,17 +39,17 @@ typedef struct {
     Uv *uv;
 } Buf;
 
-extern Buf D_00222B10;
-extern s32 D_0021DDB8;
+extern Buf quad_corners;
+extern s32 game_frame_count;
 extern vu0_q D_00221B90;
 vu0_q *D_00221BA0 = &D_00221B90;
 
-extern void func_0046C880(void *, s32, vu0_q *);
-extern f32 func_004725D8(f32, f32);
-extern s32 func_00472590(s32, s32);
-extern void func_0044D2B8(void *, s32, s32, s32);
-extern void func_0044D538(void *, s32);
-extern void func_0044D938(void *, s32, s32, s32);
+extern void moby_joint_world_matrix(void *, s32, vu0_q *);
+extern f32 rand_range(f32, f32);
+extern s32 rand_int(s32, s32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void gs_set_texture(void *, s32);
+extern void draw_buffers_submit(void *, s32, s32, s32);
 
 /*
  * The corners of the four strips, as the bits of x, y and z. The asm of equal words is shared only between macros of one source line,
@@ -211,20 +214,20 @@ static __inline__ void set_uvs(s32 count, f32 base) {
     s32 i;
     for (i = 0; i < count; i++) {
         if (i % 4 == 0) {
-            D_00222B10.uv[i].u = base + 0.0f;
-            D_00222B10.uv[i].v = base + 0.0f;
+            quad_corners.uv[i].u = base + 0.0f;
+            quad_corners.uv[i].v = base + 0.0f;
         }
         if (i % 4 == 1) {
-            D_00222B10.uv[i].u = base + 1.0f;
-            D_00222B10.uv[i].v = base + 0.0f;
+            quad_corners.uv[i].u = base + 1.0f;
+            quad_corners.uv[i].v = base + 0.0f;
         }
         if (i % 4 == 2) {
-            D_00222B10.uv[i].u = base + 0.0f;
-            D_00222B10.uv[i].v = base + 3.0f;
+            quad_corners.uv[i].u = base + 0.0f;
+            quad_corners.uv[i].v = base + 3.0f;
         }
         if (i % 4 == 3) {
-            D_00222B10.uv[i].u = base + 1.0f;
-            D_00222B10.uv[i].v = base + 3.0f;
+            quad_corners.uv[i].u = base + 1.0f;
+            quad_corners.uv[i].v = base + 3.0f;
         }
     }
 }
@@ -296,31 +299,31 @@ void func_L01_0048C618(Moby *moby) {
     if (vars->owner->visible == 0 || vars->owner->alpha == 0) {
         return;
     }
-    scroll = -(f32)(D_0021DDB8 % 10) / 20.0f;
-    func_0046C880(vars->owner, 0xE, m0);
-    func_0046C880(vars->owner, 0xF, m1);
+    scroll = -(f32)(game_frame_count % 10) / 20.0f;
+    moby_joint_world_matrix(vars->owner, 0xE, m0);
+    moby_joint_world_matrix(vars->owner, 0xF, m1);
 
     {
         VERTS_0
         set_uvs(12, scroll);
         for (i = 0; i < 12; i++) {
             if (!(i & 1)) {
-                D_00222B10.col[i] = ((s32)((vars->owner->alpha >> 7) * 255.0f) << 24) | 0x204060;
+                quad_corners.col[i] = ((s32)((vars->owner->alpha >> 7) * 255.0f) << 24) | 0x204060;
             } else {
-                D_00222B10.pos[i] = ({ f32 scale = (fmax_asm(vars->fD94 / 0.04f, 0.0f) + vars->f1B8 / 0.4f) * 0.5f + func_004725D8(1.5f, 2.5f);
-                    scale_by(scale, D_00222B10.pos[i]);
+                quad_corners.pos[i] = ({ f32 scale = (fmax_asm(vars->turn_bias / 0.04f, 0.0f) + vars->length_boost / 0.4f) * 0.5f + rand_range(1.5f, 2.5f);
+                    scale_by(scale, quad_corners.pos[i]);
                 });
-                D_00222B10.col[i] = lesser(func_00472590(0x60, 0x30), vars->owner->alpha) << 24;
+                quad_corners.col[i] = lesser(rand_int(0x60, 0x30), vars->owner->alpha) << 24;
             }
-            D_00222B10.pos[i] = tenth_of(D_00222B10.pos[i]);
-            D_00222B10.pos[i] = ({ turned(D_00222B10.pos[i], -1.5707964f); });
-            place(&D_00222B10.pos[i], m0);
-            D_00222B10.pos[i] = vu0_add(D_00222B10.pos[i], m0[3]);
-            D_00222B10.pos[i] = vu0_add(D_00222B10.pos[i], *D_00221BA0);
+            quad_corners.pos[i] = tenth_of(quad_corners.pos[i]);
+            quad_corners.pos[i] = ({ turned(quad_corners.pos[i], -1.5707964f); });
+            place(&quad_corners.pos[i], m0);
+            quad_corners.pos[i] = vu0_add(quad_corners.pos[i], m0[3]);
+            quad_corners.pos[i] = vu0_add(quad_corners.pos[i], *D_00221BA0);
         }
-        func_0044D2B8(&D_00222B10, 1, 1, 1);
-        func_0044D538(&D_00222B10, 0xD);
-        func_0044D938(&D_00222B10, 12, 1, 1);
+        gs_set_blend_mode(&quad_corners, 1, 1, 1);
+        gs_set_texture(&quad_corners, 0xD);
+        draw_buffers_submit(&quad_corners, 12, 1, 1);
     }
 
     {
@@ -328,52 +331,52 @@ void func_L01_0048C618(Moby *moby) {
         set_uvs(12, scroll);
         for (i = 0; i < 12; i++) {
             if (!(i & 1)) {
-                D_00222B10.col[i] = ((s32)((vars->owner->alpha >> 7) * 255.0f) << 24) | 0x204060;
+                quad_corners.col[i] = ((s32)((vars->owner->alpha >> 7) * 255.0f) << 24) | 0x204060;
             } else {
-                D_00222B10.pos[i] = ({ f32 scale = fmax_asm(-vars->fD94 / 0.04f, 0.0f) + vars->f1B8 / 0.4f + func_004725D8(1.5f, 2.5f);
-                    scale_by(scale, D_00222B10.pos[i]);
+                quad_corners.pos[i] = ({ f32 scale = fmax_asm(-vars->turn_bias / 0.04f, 0.0f) + vars->length_boost / 0.4f + rand_range(1.5f, 2.5f);
+                    scale_by(scale, quad_corners.pos[i]);
                 });
-                D_00222B10.col[i] = lesser(func_00472590(0x60, 0x30), vars->owner->alpha) << 24;
+                quad_corners.col[i] = lesser(rand_int(0x60, 0x30), vars->owner->alpha) << 24;
             }
-            D_00222B10.pos[i] = tenth_of(D_00222B10.pos[i]);
-            D_00222B10.pos[i] = ({ turned(D_00222B10.pos[i], -1.5707964f); });
-            place(&D_00222B10.pos[i], m1);
-            D_00222B10.pos[i] = vu0_add(D_00222B10.pos[i], m1[3]);
-            D_00222B10.pos[i] = vu0_add(D_00222B10.pos[i], *D_00221BA0);
+            quad_corners.pos[i] = tenth_of(quad_corners.pos[i]);
+            quad_corners.pos[i] = ({ turned(quad_corners.pos[i], -1.5707964f); });
+            place(&quad_corners.pos[i], m1);
+            quad_corners.pos[i] = vu0_add(quad_corners.pos[i], m1[3]);
+            quad_corners.pos[i] = vu0_add(quad_corners.pos[i], *D_00221BA0);
         }
-        func_0044D2B8(&D_00222B10, 1, 1, 1);
-        func_0044D538(&D_00222B10, 0xD);
-        func_0044D938(&D_00222B10, 12, 1, 1);
+        gs_set_blend_mode(&quad_corners, 1, 1, 1);
+        gs_set_texture(&quad_corners, 0xD);
+        draw_buffers_submit(&quad_corners, 12, 1, 1);
     }
 
     {
         vu0_q m2[4];
 
-        func_0046C880(vars->owner, 0xC, m2);
+        moby_joint_world_matrix(vars->owner, 0xC, m2);
         {
             VERTS_2
             set_uvs(24, scroll);
             for (i = 0; i < 24; i++) {
                 if (!(i & 1)) {
-                    D_00222B10.col[i] = ((s32)((vars->owner->alpha >> 7) * 255.0f) << 24) | 0x204060;
+                    quad_corners.col[i] = ((s32)((vars->owner->alpha >> 7) * 255.0f) << 24) | 0x204060;
                 } else {
-                    D_00222B10.pos[i] = ({
-                        f32 scale = vars->f1B8 / 0.4f + func_004725D8(1.5f, 2.5f);
-                        scale_by(scale, D_00222B10.pos[i]);
+                    quad_corners.pos[i] = ({
+                        f32 scale = vars->length_boost / 0.4f + rand_range(1.5f, 2.5f);
+                        scale_by(scale, quad_corners.pos[i]);
                     });
-                    D_00222B10.col[i] = lesser(func_00472590(0x60, 0x30), vars->owner->alpha) << 24;
+                    quad_corners.col[i] = lesser(rand_int(0x60, 0x30), vars->owner->alpha) << 24;
                 }
-                D_00222B10.pos[i] = tenth_of(D_00222B10.pos[i]);
-                D_00222B10.pos[i] = ({ turned(D_00222B10.pos[i], -1.5707964f); });
-                place(&D_00222B10.pos[i], m2);
-                D_00222B10.pos[i] = vu0_add(D_00222B10.pos[i], m2[3]);
-                D_00222B10.pos[i] = vu0_add(D_00222B10.pos[i], *D_00221BA0);
+                quad_corners.pos[i] = tenth_of(quad_corners.pos[i]);
+                quad_corners.pos[i] = ({ turned(quad_corners.pos[i], -1.5707964f); });
+                place(&quad_corners.pos[i], m2);
+                quad_corners.pos[i] = vu0_add(quad_corners.pos[i], m2[3]);
+                quad_corners.pos[i] = vu0_add(quad_corners.pos[i], *D_00221BA0);
             }
-            func_0044D2B8(&D_00222B10, 1, 1, 1);
-            func_0044D538(&D_00222B10, 0xD);
-            func_0044D938(&D_00222B10, 24, 1, 1);
-            func_0044D538(&D_00222B10, 0x2C);
-            func_0044D938(&D_00222B10, 24, 1, 1);
+            gs_set_blend_mode(&quad_corners, 1, 1, 1);
+            gs_set_texture(&quad_corners, 0xD);
+            draw_buffers_submit(&quad_corners, 24, 1, 1);
+            gs_set_texture(&quad_corners, 0x2C);
+            draw_buffers_submit(&quad_corners, 24, 1, 1);
         }
 
         {
@@ -381,25 +384,25 @@ void func_L01_0048C618(Moby *moby) {
             set_uvs(24, scroll);
             for (i = 0; i < 24; i++) {
                 if (!(i & 1)) {
-                    D_00222B10.col[i] = ((s32)((vars->owner->alpha >> 7) * 255.0f) << 24) | 0x204060;
+                    quad_corners.col[i] = ((s32)((vars->owner->alpha >> 7) * 255.0f) << 24) | 0x204060;
                 } else {
-                    D_00222B10.pos[i] = ({
-                        f32 scale = vars->f1B8 / 0.4f * func_004725D8(1.5f, 2.5f);
-                        scale_by(scale, D_00222B10.pos[i]);
+                    quad_corners.pos[i] = ({
+                        f32 scale = vars->length_boost / 0.4f * rand_range(1.5f, 2.5f);
+                        scale_by(scale, quad_corners.pos[i]);
                     });
-                    D_00222B10.col[i] = lesser(func_00472590(0x60, 0x30), vars->owner->alpha) << 24;
+                    quad_corners.col[i] = lesser(rand_int(0x60, 0x30), vars->owner->alpha) << 24;
                 }
-                D_00222B10.pos[i] = tenth_of(D_00222B10.pos[i]);
-                D_00222B10.pos[i] = ({ turned(D_00222B10.pos[i], -1.5707964f); });
-                place(&D_00222B10.pos[i], m2);
-                D_00222B10.pos[i] = vu0_add(D_00222B10.pos[i], m2[3]);
-                D_00222B10.pos[i] = vu0_add(D_00222B10.pos[i], *D_00221BA0);
+                quad_corners.pos[i] = tenth_of(quad_corners.pos[i]);
+                quad_corners.pos[i] = ({ turned(quad_corners.pos[i], -1.5707964f); });
+                place(&quad_corners.pos[i], m2);
+                quad_corners.pos[i] = vu0_add(quad_corners.pos[i], m2[3]);
+                quad_corners.pos[i] = vu0_add(quad_corners.pos[i], *D_00221BA0);
             }
-            func_0044D2B8(&D_00222B10, 1, 1, 1);
-            func_0044D538(&D_00222B10, 0xD);
-            func_0044D938(&D_00222B10, 24, 1, 1);
-            func_0044D538(&D_00222B10, 0x2C);
-            func_0044D938(&D_00222B10, 24, 1, 1);
+            gs_set_blend_mode(&quad_corners, 1, 1, 1);
+            gs_set_texture(&quad_corners, 0xD);
+            draw_buffers_submit(&quad_corners, 24, 1, 1);
+            gs_set_texture(&quad_corners, 0x2C);
+            draw_buffers_submit(&quad_corners, 24, 1, 1);
         }
     }
 }

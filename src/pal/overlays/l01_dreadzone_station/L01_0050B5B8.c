@@ -1,6 +1,8 @@
 /* cflags: -G16 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/level_01.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Class {
     u8 pad0[0x24];
@@ -89,11 +91,11 @@ typedef struct Moby {
     Vars *vars;
 } Moby;
 
-extern vu0_q D_00223EB0;
-extern s32 D_00223EC0;
-s32 D_002227D0[4] = {0, 0, 0, 0};
+extern vu0_q station_boss_arena_center;
+extern s32 station_boss_hero_defeat_count;
+s32 station_boss_phase_health_floors[4] = {0, 0, 0, 0};
 s32 D_002227E0[4] = {0, 0, 0, 0};
-extern s32 D_0021DE40[1];
+extern s32 game_frame_count[1];
 extern u8 D_0039FFA8[];
 
 extern s32 func_00472E40(s32);
@@ -122,7 +124,7 @@ void func_L01_0050B5B8__pal(Moby *moby) {
         vu0_q xy = vu0_pair_const_q(0x441DC000, 0x445A4000);
         vu0_q zw = vu0_pair_const_q(0x43FD8000, 0);
 
-        D_00223EB0 = vu0_join(xy, zw);
+        station_boss_arena_center = vu0_join(xy, zw);
     }
     vars->handle = -1;
     func_00484A60(moby);
@@ -159,15 +161,15 @@ void func_L01_0050B5B8__pal(Moby *moby) {
         health->life = 3000;
         vars->health.left = (f32)vars->health.life;
     }
-    func_L01_00595AD0(moby, D_00223EC0);
-    D_002227D0[0] = (s32)((f32)health->life * 3.0f / 6.0f);
-    D_002227D0[1] = (s32)((f32)health->life * 2.0f / 6.0f);
-    D_002227D0[2] = (s32)((f32)health->life / 6.0f);
+    func_L01_00595AD0(moby, station_boss_hero_defeat_count);
+    station_boss_phase_health_floors[0] = (s32)((f32)health->life * 3.0f / 6.0f);
+    station_boss_phase_health_floors[1] = (s32)((f32)health->life * 2.0f / 6.0f);
+    station_boss_phase_health_floors[2] = (s32)((f32)health->life / 6.0f);
     D_002227E0[0] = (s32)((f32)health->life * 5.0f / 6.0f);
     D_002227E0[1] = (s32)((f32)health->life * 4.0f / 6.0f);
     D_002227E0[2] = (s32)((f32)health->life * 3.0f / 6.0f);
     for (i = 0; i < 3; i++) {
-        D_002227D0[i] /= 4;
+        station_boss_phase_health_floors[i] /= 4;
         D_002227E0[i] /= 4;
     }
     vars->health.life /= 4;
@@ -191,6 +193,6 @@ void func_L01_0050B5B8__pal(Moby *moby) {
     vars->sides[1] = func_00472E40(2);
     vars->sides[2] = func_00472E40(2);
     vars->sides[3] = func_00472E40(2);
-    vars->f810 = D_0021DE40[0];
+    vars->f810 = game_frame_count[0];
     vars->f808 = 1.0f;
 }

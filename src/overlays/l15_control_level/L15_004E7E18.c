@@ -2,6 +2,8 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 typedef struct {
     vu0_q position;
@@ -47,19 +49,19 @@ extern struct {
 extern vu0_q D_0022CCC0;
 extern Camera D_0022CD80[];
 extern Axes D_0022CF50[];
-extern s32 D_0021DD9C;
+extern s32 current_view;
 extern u8 D_003AAEA0[];
 extern vu0_q D_003AAE60[];
 
-extern void func_0044D2B8(void *, s32, s32, s32);
-extern void func_0044D538(void *, s32);
-extern void func_00453718(void *, const void *, u32);
-extern void func_0044DAB0(void *, s32);
-extern void func_0044D938(void *, s32, s32, s32);
-extern s32 func_00453C68(s32, s32, f32);
-extern f32 func_004725D8(f32, f32);
-extern f32 func_004756D0(f32, f32, f32);
-extern f32 func_00472690(void);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void gs_set_texture(void *, s32);
+extern void copy_aligned(void *, const void *, u32);
+extern void draw_buffers_submit_quad(void *, s32);
+extern void draw_buffers_submit(void *, s32, s32, s32);
+extern s32 color_mix(s32, s32, f32);
+extern f32 rand_range(f32, f32);
+extern f32 lerp_float(f32, f32, f32);
+extern f32 rand_angle(void);
 
 /* A sprite kind's texture coordinates in the table. */
 static __inline__ const u8 *entry(const u8 *table, s32 index) {
@@ -120,7 +122,7 @@ static __inline__ void place_turned(const vu0_q *at, f32 size, f32 depth, f32 an
     view = vu0_sub_xyz(D_0022CCC0, *at);
     vu0_normalize(&view);
     quat = vu0_axis_quat(view, angle * 0.5f);
-    side = cross(view, D_0022CF50[D_0021DD9C].rows[0], view, &acc);
+    side = cross(view, D_0022CF50[current_view].rows[0], view, &acc);
     up = cross(side, view, side, &acc);
     view = turn_on(view, quat, &acc);
     side = turn(side, quat, &acc);
@@ -233,7 +235,7 @@ static __inline__ vu0_q side_of(vu0_q at, vu0_q next, f32 width) {
     s32 acc;
 
     way = vu0_sub_xyz(next, at);
-    view = vu0_sub_xyz(D_0022CD80[D_0021DD9C].position, at);
+    view = vu0_sub_xyz(D_0022CD80[current_view].position, at);
     side = cross(view, way, view, &acc);
     return vu0_resize_copy(side, width);
 }
@@ -246,67 +248,67 @@ void func_L15_004E7E18(Moby *moby) __attribute__((register_precision(s0, 128)));
  * them that fades, and the ribbon behind it.
  * place is read before it is set, as on the disc: only its w is left, which is set to 1 further down. */
 void func_L15_004E7E18(Moby *moby) {
-    Vars *vars = moby->vars;
+    Vars *pvars = moby->vars;
     f32 fade, size, angle, spin;
     vu0_q place, side;
     s32 i;
 
-    if (vars == 0) {
+    if (pvars == 0) {
         return;
     }
-    fade = (f32)moby->age / (f32)vars->life;
+    fade = (f32)moby->age / (f32)pvars->life;
     fade = fade > 1.0f ? 1.0f : fade;
     fade = fade < 0.0f ? 0.0f : fade;
-    func_0044D538(&D_00222490, 0x31);
-    func_0044D2B8(&D_00222490, 0, 1, 1);
-    func_00453718(D_00222494.texcoords, entry(D_003AAEA0, 3), 0x20);
+    gs_set_texture(&D_00222490, 0x31);
+    gs_set_blend_mode(&D_00222490, 0, 1, 1);
+    copy_aligned(D_00222494.texcoords, entry(D_003AAEA0, 3), 0x20);
     set_colors(0xC0C04020);
-    size = func_004725D8(0.3f, 0.35f);
-    spin = func_00472690();
+    size = rand_range(0.3f, 0.35f);
+    spin = rand_angle();
     place_turned(&moby->position, size, size * 0.5f, spin);
-    func_0044DAB0(&D_00222490, 1);
+    draw_buffers_submit_quad(&D_00222490, 1);
     set_colors(0x80802010);
-    size *= func_004725D8(2.0f, 3.0f);
-    angle = func_00472690();
+    size *= rand_range(2.0f, 3.0f);
+    angle = rand_angle();
     place_turned(&moby->position, size, size * 0.5f, angle);
-    func_0044DAB0(&D_00222490, 1);
-    place = vu0_set_xyz(place, polar(vars->angle, vars->radius * (1.0f - fade)));
-    place = vu0_add_xyz(place, vars->position);
+    draw_buffers_submit_quad(&D_00222490, 1);
+    place = vu0_set_xyz(place, polar(pvars->angle, pvars->radius * (1.0f - fade)));
+    place = vu0_add_xyz(place, pvars->position);
     {
         Vec turn;
 
-        func_0044D2B8(&D_00222490, 1, 1, 1);
-        func_0044D538(&D_00222490, 0x27);
-        set_colors(func_00453C68(0x6000C0C0, 0xFF0000FF, fade));
-        func_00453718(D_00222494.texcoords, entry(D_003AAEA0, 3), 0x20);
-        size = func_004756D0(1.0f, 0.666f, fade);
+        gs_set_blend_mode(&D_00222490, 1, 1, 1);
+        gs_set_texture(&D_00222490, 0x27);
+        set_colors(color_mix(0x6000C0C0, 0xFF0000FF, fade));
+        copy_aligned(D_00222494.texcoords, entry(D_003AAEA0, 3), 0x20);
+        size = lerp_float(1.0f, 0.666f, fade);
         place = vu0_set_w(place, vu0_w_bits(0x3F800000));
-        turn.f[0] = vars->roll;
+        turn.f[0] = pvars->roll;
         turn.f[1] = 1.57079f;
         turn.f[2] = 0.0f;
         turn.f[3] = 1.0f;
         place_flat(&place, size, &turn);
     }
-    func_0044DAB0(&D_00222490, 1);
-    func_0044D538(&D_00222490, 0x16);
-    func_0044D2B8(&D_00222490, 1, 1, 1);
+    draw_buffers_submit_quad(&D_00222490, 1);
+    gs_set_texture(&D_00222490, 0x16);
+    gs_set_blend_mode(&D_00222490, 1, 1, 1);
     put_twice(9, 1, &moby->position);
-    put_twice(11, 3, &vars->trail[0]);
-    put_twice(13, 5, &vars->trail[1]);
-    put_twice(15, 7, &vars->trail[2]);
-    put_twice(17, 8, &vars->trail[3]);
-    side = side_of(moby->position, vars->trail[0], 0.3f);
+    put_twice(11, 3, &pvars->trail[0]);
+    put_twice(13, 5, &pvars->trail[1]);
+    put_twice(15, 7, &pvars->trail[2]);
+    put_twice(17, 8, &pvars->trail[3]);
+    side = side_of(moby->position, pvars->trail[0], 0.3f);
     D_00222490[0] = vu0_add_xyz(moby->position, side);
     D_00222490[10] = vu0_sub_xyz(moby->position, side);
-    side = side_of(vars->trail[0], vars->trail[1], 0.22500001f);
-    D_00222490[2] = vu0_add_xyz(vars->trail[0], side);
-    D_00222490[12] = vu0_sub_xyz(vars->trail[0], side);
-    side = side_of(vars->trail[1], vars->trail[2], 0.15f);
-    D_00222490[4] = vu0_add_xyz(vars->trail[1], side);
-    D_00222490[14] = vu0_sub_xyz(vars->trail[1], side);
-    side = side_of(vars->trail[2], vars->trail[3], 0.075f);
-    D_00222490[6] = vu0_add_xyz(vars->trail[2], side);
-    D_00222490[16] = vu0_sub_xyz(vars->trail[2], side);
+    side = side_of(pvars->trail[0], pvars->trail[1], 0.22500001f);
+    D_00222490[2] = vu0_add_xyz(pvars->trail[0], side);
+    D_00222490[12] = vu0_sub_xyz(pvars->trail[0], side);
+    side = side_of(pvars->trail[1], pvars->trail[2], 0.15f);
+    D_00222490[4] = vu0_add_xyz(pvars->trail[1], side);
+    D_00222490[14] = vu0_sub_xyz(pvars->trail[1], side);
+    side = side_of(pvars->trail[2], pvars->trail[3], 0.075f);
+    D_00222490[6] = vu0_add_xyz(pvars->trail[2], side);
+    D_00222490[16] = vu0_sub_xyz(pvars->trail[2], side);
     D_00222494.colors[1] = D_00222494.colors[9] = D_00222494.colors[3] = D_00222494.colors[11] =
         D_00222494.colors[5] = D_00222494.colors[13] = D_00222494.colors[7] = D_00222494.colors[15] =
         D_00222494.colors[8] = D_00222494.colors[17] = 0x80C04020;
@@ -316,5 +318,5 @@ void func_L15_004E7E18(Moby *moby) {
         D_00222494.texcoords[i][0] = 0;
         D_00222494.texcoords[i][1] = 0;
     }
-    func_0044D938(&D_00222490, 0x12, 1, 1);
+    draw_buffers_submit(&D_00222490, 0x12, 1, 1);
 }

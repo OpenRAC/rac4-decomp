@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
+#include "names/pal/resident_data.h"
 
 /* What the object keeps for itself. */
 typedef struct {
@@ -53,9 +56,9 @@ typedef struct {
     vu0_q normal;
 } Hit;
 
-extern s32 D_0021DE40[1];
+extern s32 game_frame_count[1];
 extern Moby *D_002214F4[1];
-extern Hit D_00239840;
+extern Hit trace_result;
 
 extern s32 func_004426C8(vu0_q *, s32, void *, f32);
 extern s32 func_00453D50(u16 *);
@@ -67,7 +70,7 @@ extern f32 func_00472EB8(f32, f32);
 extern void func_00474368(Moby *, s32, s32);
 extern void func_00474E58(Moby *, Moby *, f32, s32, vu0_q, vu0_q);
 extern f32 func_00475FB0(f32, f32, f32);
-extern vu0_q func_00475FC0(vu0_q, vu0_q, f32);
+extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
 extern void func_004EF038(s32);
 extern void func_004EF188(void);
 extern void func_L01_0049B2E0(Moby *, vu0_q, vu0_q);
@@ -87,7 +90,7 @@ static __inline__ s32 first(Moby *moby) {
 
 /* Which of four frames this object has its turn in. */
 static __inline__ s32 turn_of(Moby *moby) {
-    return (D_0021DE40[0] + (moby - D_002214F4[0])) & 3;
+    return (game_frame_count[0] + (moby - D_002214F4[0])) & 3;
 }
 
 /* Moves a point. */
@@ -160,20 +163,20 @@ void func_L01_0049AAD0(Moby *moby) {
             touched = func_004426C8(&moby->position, 0, owner, radius);
             func_004EF188();
             if (touched) {
-                Hit *hit = &D_00239840;
+                Hit *hit = &trace_result;
 
                 if (hit->moby != NULL) {
                     func_00474E58(hit->moby, moby->owner, vars->damage, 1, hit->point, 0);
                 }
                 if (hit->surface > 0 && vec_z(hit->normal) / length_of(hit->normal) > 0.5f) {
-                    copy(&vars->normal, &D_00239840.normal);
+                    copy(&vars->normal, &trace_result.normal);
                     vu0_normalize(&vars->normal);
-                    copy(&vars->way, &D_00239840.point);
+                    copy(&vars->way, &trace_result.point);
                     func_00474368(moby, 1, -1);
                     break;
                 }
                 if (vars->size > 0.5f) {
-                    spread(moby, &D_00239840.point, &D_00239840.normal);
+                    spread(moby, &trace_result.point, &trace_result.normal);
                 }
                 func_0046C6B0(moby);
                 break;
@@ -201,7 +204,7 @@ void func_L01_0049AAD0(Moby *moby) {
         where = (u32)moby->basis;
         m = (vu0_q *)where;
         rate = 1.0f / moby->timer;
-        moby->position = func_00475FC0(moby->position, vars->way, rate);
+        moby->position = vector_lerp(moby->position, vars->way, rate);
         angle = 1.5707964f - func_00454170(dot(m[2], vars->normal));
         turn_by(m, vu0_axis_quat(vu0_cross_xyz(vars->normal, m[2], vars->normal), angle * rate * 0.5f));
         if (func_00453D50(&moby->timer)) {

@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf8 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 typedef struct {
     f32 u;
@@ -19,14 +21,14 @@ typedef struct {
     Vars *vars;
 } Moby;
 
-extern s32 D_0021DDB8;
+extern s32 game_frame_count;
 extern vu0_q *D_00222710;
 extern u32 *D_00222714;
 extern f32 *D_00222718;
 
-extern void func_0044D2B8(void *, s32, s32, s32);
-extern void func_0044D538(void *, s32);
-extern void func_0044D938(void *, s32, s32, s32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void gs_set_texture(void *, s32);
+extern void draw_buffers_submit(void *, s32, s32, s32);
 
 /* The sine and cosine of an angle as lanes. */
 /* The rotation matrix of three angles. */
@@ -77,7 +79,7 @@ void func_L13_004DCD48(Moby *moby) {
     s32 period = 180;
     f32 step, tall;
 
-    left = D_0021DDB8 % period;
+    left = game_frame_count % period;
     tall = 4.0f;
     step = 0.041666668f;
     xy = vu0_pair_const_q(0x402CCCCD, 0);
@@ -111,9 +113,9 @@ void func_L13_004DCD48(Moby *moby) {
         D_00222718[i * 2 + 2] = turn;
         D_00222718[i * 2 + 3] = high;
     }
-    func_0044D2B8(&D_00222710, 2, 1, 1);
-    func_0044D538(&D_00222710, 50);
-    func_0044D938(&D_00222710, i, 1, 1);
+    gs_set_blend_mode(&D_00222710, 2, 1, 1);
+    gs_set_texture(&D_00222710, 50);
+    draw_buffers_submit(&D_00222710, i, 1, 1);
     turn = -start;
     D_00222714[0] = 0x40101010;
     D_00222718[0] = turn;
@@ -130,11 +132,11 @@ void func_L13_004DCD48(Moby *moby) {
         D_00222718[i * 2 + 2] = turn;
         D_00222718[i * 2 + 3] = 0.0f;
     }
-    func_0044D2B8(&D_00222710, 0, 1, 1);
-    func_0044D938(&D_00222710, i, 1, 1);
+    gs_set_blend_mode(&D_00222710, 0, 1, 1);
+    draw_buffers_submit(&D_00222710, i, 1, 1);
     for (i = 0; i < 50; i++) {
         D_00222714[i] = 0x90000000;
     }
-    func_0044D2B8(&D_00222710, 1, 1, 1);
-    func_0044D938(&D_00222710, i, 1, 1);
+    gs_set_blend_mode(&D_00222710, 1, 1, 1);
+    draw_buffers_submit(&D_00222710, i, 1, 1);
 }

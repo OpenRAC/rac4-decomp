@@ -1,6 +1,7 @@
 /* cflags: -fno-gcse -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -23,8 +24,8 @@ typedef struct {
     Object *f18;
 } Hit;
 
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, Object *, s32);
-extern f32 func_00473FE8(vu0_q, s32, Object *, f32, f32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Object *, s32);
+extern f32 collision_ground_height(vu0_q, s32, Object *, f32, f32);
 extern Hit D_0023F900;
 extern vu0_q D_0023F920;
 
@@ -37,19 +38,19 @@ f32 func_L41_003D9B68(Object *o, vu0_q point) {
     vu0_q two;
 
     o->f98 = 0;
-    z = func_00473FE8(point, 0, 0, 2.0f, 32.0f);
+    z = collision_ground_height(point, 0, 0, 2.0f, 32.0f);
     axes = (u32)o->fC0;
     two = vu0_const_x(0x40000000);
     start[0] = vu0_add_xyz(point, vu0_scale_xyz(*(vu0_q *)(axes + 0x20), two));
     end[0] = vu0_sub_xyz(point, vu0_scale_xyz(*(vu0_q *)(axes + 0x20), two));
-    if (func_00441088(start, end, 0x2082, o, 0)) {
+    if (coll_test_line(start, end, 0x2082, o, 0)) {
         Object *ground = D_0023F900.f18;
 
         if (ground != 0 && ground->fBC == 0x2075) {
             s32 kept = ground->f98 != 0;
 
             ground->f98 = 0;
-            z = func_00473FE8(point, 0, o, 2.0f, 32.0f);
+            z = collision_ground_height(point, 0, o, 2.0f, 32.0f);
             if (kept) {
                 ground->f98 = ground->f24->f10;
             }

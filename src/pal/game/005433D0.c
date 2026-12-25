@@ -1,5 +1,9 @@
 /* cflags: -ffast-math */
 #include "common.h"
+#include "names/pal/game.h"
+#include "names/pal/game_data.h"
+#include "names/pal/net.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -27,8 +31,8 @@ typedef struct {
 
 typedef struct { u8 bytes[0xC0]; } Record;
 
-extern s32 *D_0021DE2C;
-extern Player D_00339500[];
+extern s32 *hero_count_ptr;
+extern Player local_heroes[];
 extern Profile D_001721E0[];
 extern s32 D_0021EED4;
 extern u8 D_00171DBD[];
@@ -37,20 +41,20 @@ extern u8 *D_L00_0021E070;
 extern u8 D_00212570[];
 extern s32 func_00527668(void *);
 extern Player *func_00511CC0(s32);
-extern void func_00453F30(void *, const void *, s32);
+extern void copy_aligned(void *, const void *, s32);
 extern void func_0015C760(s32);
 extern void func_0015B380(void);
-extern s32 func_01E9E798(void);
+extern s32 dme_update(void);
 extern u8 func_0015C770(void);
 
 /* Update the two inactivity timers and preserve the player records across a mode change. */
 void func_005433D0(void)
 {
-    Player *p = D_00339500;
+    Player *p = local_heroes;
     Player *player;
     s32 i;
 
-    if (*D_0021DE2C <= 0)
+    if (*hero_count_ptr <= 0)
         return;
     do {
         if (!func_00527668(p)) {
@@ -67,19 +71,19 @@ void func_005433D0(void)
             p->timerB = 0.0f;
             D_0021EED4 = 1;
             D_00171DBD[0] = 0;
-            for (i = 0; i < *D_0021DE2C; i++) {
+            for (i = 0; i < *hero_count_ptr; i++) {
                 player = func_00511CC0(i);
                 if (player && player->state && player->state->record)
-                    func_00453F30(&D_00212220[i], player->state->record, sizeof(Record));
+                    copy_aligned(&D_00212220[i], player->state->record, sizeof(Record));
             }
-            func_00453F30(D_00212570, D_L00_0021E070, 0x1C4);
+            copy_aligned(D_00212570, D_L00_0021E070, 0x1C4);
             D_L00_0021E070 = D_00212570;
             func_0015C760(D_001721E0[0].f10);
             func_0015B380();
-            func_01E9E798();
+            dme_update();
             func_0015C770();
             D_001721E0[0].active = D_001721E0[0].mode = 1;
-            for (i = 0; i < *D_0021DE2C; i++) {
+            for (i = 0; i < *hero_count_ptr; i++) {
                 player = func_00511CC0(i);
                 if (player && player->state)
                     player->state->record = &D_00212220[i];

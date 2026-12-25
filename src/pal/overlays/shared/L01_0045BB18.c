@@ -37,23 +37,24 @@ static __inline__ void spawn(Type3 *self, vu0_q *muzzle, vu0_q *velocity) {
     }
 }
 
-/* Throws an object from the turret's muzzle towards the target, at most 30 degrees off the way the turret faces. */
-void func_L01_0045BB18(Type3 *self) {
-    Type1 *vars = self->fAC;
+/* Lobs an object from the muzzle towards the aim position, at most 30 degrees off the way the
+   weapon moby faces, by calling the hook found for class 0x99C. */
+void func_L01_0045BB18(Type3 *moby) {
+    Type1 *pvars = moby->fAC;
     vu0_q muzzle;
     vu0_q velocity;
     f32 speed = 0.40000004f;
-    f32 rise;
+    f32 vertical_speed;
     f32 x;
     f32 turn;
 
-    func_0046D258(vars->f5F0, 1, &muzzle);
-    rise = func_004756F8(muzzle, func_L01_0045C5D8(self), NULL, speed, -0.0048f);
-    x = vec_x(func_L01_0045C5D8(self)) - vu0_lane_x(muzzle);
-    turn = func_00454370(func_00454208(x, vec_y(func_L01_0045C5D8(self)) - vu0_lane_y(muzzle)), vars->f5F0->fF8);
+    func_0046D258(pvars->f5F0, 1, &muzzle);
+    vertical_speed = func_004756F8(muzzle, func_L01_0045C5D8(moby), NULL, speed, -0.0048f);
+    x = vec_x(func_L01_0045C5D8(moby)) - vu0_lane_x(muzzle);
+    turn = func_00454370(func_00454208(x, vec_y(func_L01_0045C5D8(moby)) - vu0_lane_y(muzzle)), pvars->f5F0->fF8);
     turn = turn < 0.5235988f ? turn : 0.5235988f;
     turn = turn > -0.5235988f ? turn : -0.5235988f;
-    velocity = func_004FF948(&D_00223220, speed, func_00454328(vars->f5F0->fF8, turn));
-    velocity = vu0_set_z(velocity, vu0_float_x(rise));
-    spawn(self, &muzzle, &velocity);
+    velocity = func_004FF948(&D_00223220, speed, func_00454328(pvars->f5F0->fF8, turn));
+    velocity = vu0_set_z(velocity, vu0_float_x(vertical_speed));
+    spawn(moby, &muzzle, &velocity);
 }

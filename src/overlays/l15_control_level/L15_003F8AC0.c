@@ -1,5 +1,6 @@
 /* cflags: -O2 -G8 -fopt-stack -mvu0-use-vf0-vf2 */
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct Type2 {
     u8 pad0[0x64];
@@ -15,13 +16,13 @@ typedef struct Type1 {
     Type2 *fAC;
 } Type1;
 
-extern f32 func_00473C78(f32 value);
+extern f32 math_ease_cosine(f32 value);
 
-// Sets the z of f10 to fAC->f6C - 5.5 * func_00473C78(fAC->f64) (x, y and w are kept).
+// Sets the z of f10 to fAC->f6C - 5.5 * `math_ease_cosine`(fAC->f64) (x, y and w are kept).
 void func_L15_003F8AC0(Type1 *obj)
 {
     Type2 *data = obj->fAC;
-    f32 z = data->f6C + func_00473C78(data->f64) * -5.5f;
+    f32 z = data->f6C + math_ease_cosine(data->f64) * -5.5f;
     vu0_q pos = obj->f10;
     vu0_q depth;
 

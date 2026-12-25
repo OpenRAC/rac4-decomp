@@ -9,14 +9,15 @@ struct Type1 {
 };
 
 
-s32 func_L01_00512A48(Type1 *arg0) {
-    s32 var_a1;
-    u8 temp_v1;
+/* Returns 1 when the state is 11 or higher, or the state is 1 and bit 0 of byte 0x34 is clear. */
+s32 func_L01_00512A48(Type1 *moby) {
+    s32 result;
+    u8 state;
 
-    temp_v1 = arg0->f20;
-    var_a1 = 0;
-    if ((temp_v1 >= 0xBU) || (((arg0->f34 ^ 1) & 1) && (temp_v1 == 1))) {
-        var_a1 = 1;
+    state = moby->f20;
+    result = 0;
+    if ((state >= 0xBU) || (((moby->f34 ^ 1) & 1) && (state == 1))) {
+        result = 1;
     }
-    return var_a1;
+    return result;
 }

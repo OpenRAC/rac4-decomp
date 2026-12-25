@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -39,15 +40,15 @@ typedef struct {
 extern u8 *D_00362E38[];
 extern s32 func_00472518(void *, s32, s32);
 extern void func_L13_003DEE50(Door *);
-extern Sound *func_00453EB0(s16);
-extern s32 func_004E1F90(s32, s32, void *);
-extern void func_004E1AE8(s32);
-extern void func_00473A88(void *, s32, s32);
+extern Sound *sound_from_handle(s16);
+extern s32 sound_play_moby(s32, s32, void *);
+extern void sound_stop_handle(s32);
+extern void moby_set_state(void *, s32, s32);
 
 /* Whether the sound behind the handle still belongs to the door and is playing. */
 static __inline__ s32 sound_alive(Door *door, s16 handle) {
     s32 alive = 0;
-    Sound *sound = func_00453EB0(handle);
+    Sound *sound = sound_from_handle(handle);
     if (sound != 0 && door == sound->owner) {
         alive = sound->playing != 0;
     }
@@ -74,7 +75,7 @@ static __inline__ void place_door(Door *door, Vars *vars, vu0_q *angle, f32 rati
 /* Stops the door's sound, if it has one. */
 static __inline__ void stop_sound(Vars *vars) {
     if (vars->sound != -1) {
-        func_004E1AE8(vars->sound);
+        sound_stop_handle(vars->sound);
     }
     vars->sound = -1;
 }
@@ -110,7 +111,7 @@ void func_L13_003DEAF0(Door *door) {
         break;
     case 1:
         if (!sound_alive(door, vars->sound)) {
-            vars->sound = func_004E1F90(0, 4, door);
+            vars->sound = sound_play_moby(0, 4, door);
         }
         n = door->timer;
         if (n >= vars->duration) {
@@ -125,9 +126,9 @@ void func_L13_003DEAF0(Door *door) {
                 set_rotation(door, angle, vu0_add_xyz(vars->angle, swing));
             }
             stop_sound(vars);
-            func_00473A88(door, 2, -1);
+            moby_set_state(door, 2, -1);
         } else if (!pressed) {
-            func_00473A88(door, 3, -1);
+            moby_set_state(door, 3, -1);
             door->timer = vars->duration - n;
         } else {
             place_door(door, vars, angle, (f32)n / (f32)vars->duration);
@@ -135,21 +136,21 @@ void func_L13_003DEAF0(Door *door) {
         break;
     case 2:
         if (!pressed) {
-            func_00473A88(door, 3, -1);
+            moby_set_state(door, 3, -1);
         }
         break;
     case 3:
         if (!sound_alive(door, vars->sound)) {
-            vars->sound = func_004E1F90(0, 4, door);
+            vars->sound = sound_play_moby(0, 4, door);
         }
         n = door->timer;
         if (vars->duration < n) {
             door->position = vars->start;
             set_rotation(door, angle, vars->angle);
             stop_sound(vars);
-            func_00473A88(door, 4, -1);
+            moby_set_state(door, 4, -1);
         } else if (pressed == 1) {
-            func_00473A88(door, 1, -1);
+            moby_set_state(door, 1, -1);
             door->timer = vars->duration - n;
         } else {
             place_door(door, vars, angle, 1.0f - (f32)n / (f32)vars->duration);
@@ -157,7 +158,7 @@ void func_L13_003DEAF0(Door *door) {
         break;
     case 4:
         if (pressed == 1) {
-            func_00473A88(door, 1, -1);
+            moby_set_state(door, 1, -1);
         }
         break;
     }

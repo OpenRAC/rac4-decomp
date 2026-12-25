@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 /* What the sequence keeps for itself: lists and numbers of the objects it handles. */
 typedef struct {
@@ -65,12 +66,12 @@ extern Moby *D_00244980[];
 extern Player *D_00362DB8[];
 
 extern void func_0046C6B0(void *);
-extern void func_00470FD0(Moby *);
+extern void moby_update_bounds(Moby *);
 extern void func_00474368(Moby *, s32, s32);
-extern f32 func_004748C0(vu0_q, s32, s32, f32, f32);
+extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
 extern Squad *func_0047DE20(void);
-extern s32 func_004E3078(s32, s32, void *, void *, s32);
-extern void func_00520F80(Player *, void *, void *, s32, s32, s32, s32, s32);
+extern s32 sound_play_class_at(s32, s32, void *, void *, s32);
+extern void hero_teleport(Player *, void *, void *, s32, s32, s32, s32, s32);
 extern s32 func_L01_00526630(s32);
 extern void func_L01_00572A68__pal(s32, s32, s32);
 extern void func_L10_004DE118(Moby *, f32);
@@ -161,7 +162,7 @@ void func_L10_004DDAC0(Moby *moby) {
                 if (player != NULL) {
                     vu0_q place = stage();
 
-                    func_00520F80(player, &place, &player->fB0, -1, 1, 1, 0, 1);
+                    hero_teleport(player, &place, &player->fB0, -1, 1, 1, 0, 1);
                 }
             }
             for (i = 0; i < 4; i++) {
@@ -212,15 +213,15 @@ void func_L10_004DDAC0(Moby *moby) {
 
         if (first(moby)) {
             ship->position = vu0_set_w(ship->position, vu0_w_bits(0));
-            func_004E3078(0, 0x130, ship, &ship->position, ship->fBC);
+            sound_play_class_at(0, 0x130, ship, &ship->position, ship->fBC);
         }
         up = ship->basis[2];
         speed = vu0_lane_w(ship->position) + 0.0016000001f;
         way = vu0_resize_copy(up, speed);
         ship->position = vu0_add_xyz(ship->position, way);
         ship->position = vu0_set_w(ship->position, vu0_w_float(speed));
-        func_L10_004DE118(ship, func_004748C0(ship->position, 0, 0, 0.5f, 32.0f));
-        func_00470FD0(ship);
+        func_L10_004DE118(ship, collision_ground_height(ship->position, 0, 0, 0.5f, 32.0f));
+        moby_update_bounds(ship);
         break;
     }
     }

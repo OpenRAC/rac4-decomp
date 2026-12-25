@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/pal/game.h"
+#include "names/pal/level_05.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 pad0[0xFA];
@@ -43,18 +46,20 @@ typedef struct {
 } Pl;
 
 extern Net *D_L00_0021E070;
-extern Opts *D_0021E078;
+extern Opts *match_rules;
 extern Score D_0038BA00;
 extern s32 D_001723F8[];
 extern Grid D_001729E3;
-extern Pl *D_00363038[];
+extern Pl *hero_list[];
 extern u8 D_0038C04C[];
 
 extern void func_L00_006295A0(s32);
 extern void func_L00_00623208(s32, s32);
-extern s32 func_00548108(s32);
+extern s32 match_get_player_score(s32);
 extern s32 func_00513820(Pl *);
 
+/* Sends the match's time left and the score of each row to the display: rows are summed from
+   per-slot points or scores, or copied from a table, depending on the game mode. */
 void func_L05_00698D48(void) {
     s32 mode = D_L00_0021E070->x1A9;
     Opts *o;
@@ -72,7 +77,7 @@ void func_L05_00698D48(void) {
         }
         func_L00_006295A0(n);
     }
-    o = D_0021E078;
+    o = match_rules;
     if (o->x1D != 0 || mode == 3) {
         if (o->x22 != 0) {
             Grid *g = &D_001729E3;
@@ -90,13 +95,13 @@ void func_L05_00698D48(void) {
             }
         } else {
             for (b = 0; b < 10; b++) {
-                if (D_L00_0021E070->x104[b] != 0xFF && D_00363038[b] != NULL) {
-                    func_L00_00623208(D_00363038[b]->x2F14, (s32)D_0038BA00.x4CC[b]);
+                if (D_L00_0021E070->x104[b] != 0xFF && hero_list[b] != NULL) {
+                    func_L00_00623208(hero_list[b]->x2F14, (s32)D_0038BA00.x4CC[b]);
                 }
             }
         }
     } else if (o->x19 != 0 || mode == 2 || mode == 4) {
-        if (D_0021E078->x22 != 0 && D_0021E078->x32 == 0) {
+        if (match_rules->x22 != 0 && match_rules->x32 == 0) {
             Grid *g2 = &D_001729E3;
             for (c = 0; c < 10; c = cnext) {
                 total = 0;
@@ -105,15 +110,15 @@ void func_L05_00698D48(void) {
                 for (; cj < 10; cj++) {
                     if ((D_L00_0021E070->x104[cj] != 0xFF && D_L00_0021E070->xFA[cj] == c) ||
                         (g2->e[cj].b != 0 && D_001729E3.x[cj] == c)) {
-                        total += func_00548108(cj);
+                        total += match_get_player_score(cj);
                     }
                 }
                 func_L00_00623208(c, total);
             }
         } else {
             for (d = 0; d < 10; d++) {
-                if (D_L00_0021E070->x104[d] != 0xFF && D_00363038[d] != NULL) {
-                    func_L00_00623208(func_00513820(D_00363038[d]), func_00548108(d));
+                if (D_L00_0021E070->x104[d] != 0xFF && hero_list[d] != NULL) {
+                    func_L00_00623208(func_00513820(hero_list[d]), match_get_player_score(d));
                 }
             }
         }

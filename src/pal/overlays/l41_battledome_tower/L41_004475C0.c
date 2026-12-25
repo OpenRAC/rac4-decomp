@@ -2,6 +2,7 @@
 #include "common.h"
 
 #include "pal/mask_state.h"
+#include "names/pal/resident_data.h"
 
 extern s32 D_0021E714;
 
@@ -10,7 +11,7 @@ s32 func_L41_004475C0(void *arg0)
 {
     s32 mode = D_0021E714;
     register s32 result;
-    if (mode != 1 || ((u8 *)D_0021E078)[0x32] == 0) {
+    if (mode != 1 || ((u8 *)match_rules)[0x32] == 0) {
         return 0;
     }
     result = mode;

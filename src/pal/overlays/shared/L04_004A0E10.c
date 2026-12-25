@@ -1,11 +1,12 @@
 #include "common.h"
+#include "names/pal/resident_data.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
 extern u8 *D_00222814__pal;
 extern s32 D_0021E8A4;
 extern s32 D_0021E8A8;
-extern s8 *D_0021E078;
+extern s8 *match_rules;
 extern s32 D_003A4864[];
 
 extern void func_L00_006ACEE0(u8 *, s32);
@@ -76,7 +77,7 @@ void func_L04_004A0E10(u8 *moby, u8 *vars)
     } else {
         func_00474368(moby, 1, -1);
     }
-    if (D_0021E8A4 == 1 && *(u8 *)(vars + 0x2D4) != 0 && *D_0021E078 == 0) {
+    if (D_0021E8A4 == 1 && *(u8 *)(vars + 0x2D4) != 0 && *match_rules == 0) {
         *(u8 *)(vars + 0x2D4) = 0;
     }
     if (*(u8 *)(vars + 0x2D4) == 0) {

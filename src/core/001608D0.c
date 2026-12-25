@@ -1,85 +1,86 @@
 /* cflags: -G0 */
 #include "common.h"
+#include "names/resident_data.h"
 
 extern void func_00160870(void);
-extern u8 D_001737E8[];
+extern u8 net_game_settings[];
 
-/* Resets D_001737E8 to defaults and applies a preset byte configuration by mode. */
+/* Resets `net_game_settings` to defaults and applies a preset byte configuration by mode. */
 void func_001608D0(s32 arg0) {
     func_00160870();
     switch (arg0) {
         case 0:
-            D_001737E8[0xB] = 0;
-            D_001737E8[0x9] = 1;
-            D_001737E8[0xF] = 1;
-            D_001737E8[0x10] = 1;
-            D_001737E8[0x8] = 0;
-            D_001737E8[0x19] = 0;
-            D_001737E8[0x1A] = 0;
-            D_001737E8[0x1D] = 0;
-            D_001737E8[0x2F] = 1;
-            D_001737E8[0x25] = 0;
+            net_game_settings[0xB] = 0;
+            net_game_settings[0x9] = 1;
+            net_game_settings[0xF] = 1;
+            net_game_settings[0x10] = 1;
+            net_game_settings[0x8] = 0;
+            net_game_settings[0x19] = 0;
+            net_game_settings[0x1A] = 0;
+            net_game_settings[0x1D] = 0;
+            net_game_settings[0x2F] = 1;
+            net_game_settings[0x25] = 0;
             break;
         case 1:
-            D_001737E8[0xB] = 1;
-            D_001737E8[0x9] = 0;
-            D_001737E8[0xF] = 0;
-            D_001737E8[0x10] = 0;
-            D_001737E8[0x8] = 0;
-            D_001737E8[0x19] = 0;
-            D_001737E8[0x1B] = 0;
-            D_001737E8[0x1D] = 0;
-            D_001737E8[0x12] = 1;
-            D_001737E8[0x25] = 2;
+            net_game_settings[0xB] = 1;
+            net_game_settings[0x9] = 0;
+            net_game_settings[0xF] = 0;
+            net_game_settings[0x10] = 0;
+            net_game_settings[0x8] = 0;
+            net_game_settings[0x19] = 0;
+            net_game_settings[0x1B] = 0;
+            net_game_settings[0x1D] = 0;
+            net_game_settings[0x12] = 1;
+            net_game_settings[0x25] = 2;
             break;
         case 2:
-            D_001737E8[0x9] = 0;
-            D_001737E8[0xF] = 0;
-            D_001737E8[0x10] = 0;
-            D_001737E8[0x8] = 0;
-            D_001737E8[0xC] = 1;
-            D_001737E8[0x6] = 0;
-            D_001737E8[0x7] = 0;
-            D_001737E8[0x1A] = 0;
-            D_001737E8[0x1B] = 0;
-            D_001737E8[0x1D] = 0;
-            D_001737E8[0x25] = 3;
-            D_001737E8[0xD] = 1;
-            D_001737E8[0xB] = 0;
+            net_game_settings[0x9] = 0;
+            net_game_settings[0xF] = 0;
+            net_game_settings[0x10] = 0;
+            net_game_settings[0x8] = 0;
+            net_game_settings[0xC] = 1;
+            net_game_settings[0x6] = 0;
+            net_game_settings[0x7] = 0;
+            net_game_settings[0x1A] = 0;
+            net_game_settings[0x1B] = 0;
+            net_game_settings[0x1D] = 0;
+            net_game_settings[0x25] = 3;
+            net_game_settings[0xD] = 1;
+            net_game_settings[0xB] = 0;
             break;
         case 3:
-            D_001737E8[0x9] = 0;
-            D_001737E8[0xF] = 0;
-            D_001737E8[0x10] = 0;
-            D_001737E8[0x8] = 0;
-            D_001737E8[0xC] = 0;
-            D_001737E8[0xD] = 1;
-            D_001737E8[0x19] = 0;
-            D_001737E8[0x1A] = 0;
-            D_001737E8[0x1B] = 0;
-            D_001737E8[0x25] = 3;
-            D_001737E8[0x13] = 1;
-            D_001737E8[0xB] = 0;
+            net_game_settings[0x9] = 0;
+            net_game_settings[0xF] = 0;
+            net_game_settings[0x10] = 0;
+            net_game_settings[0x8] = 0;
+            net_game_settings[0xC] = 0;
+            net_game_settings[0xD] = 1;
+            net_game_settings[0x19] = 0;
+            net_game_settings[0x1A] = 0;
+            net_game_settings[0x1B] = 0;
+            net_game_settings[0x25] = 3;
+            net_game_settings[0x13] = 1;
+            net_game_settings[0xB] = 0;
             break;
         case 4:
-            D_001737E8[0xB] = 0;
-            D_001737E8[0x9] = 0;
-            D_001737E8[0xF] = 0;
-            D_001737E8[0x10] = 0;
-            D_001737E8[0x8] = 0;
-            D_001737E8[0x19] = 0xA;
-            D_001737E8[0xC] = 1;
-            D_001737E8[0xD] = 1;
-            D_001737E8[0x6] = 0;
-            D_001737E8[0x7] = 0;
-            D_001737E8[0x1A] = 0;
-            D_001737E8[0x1B] = 0;
-            D_001737E8[0x1D] = 0;
-            D_001737E8[0x22] = 0;
-            D_001737E8[0x18] = 0xA;
-            D_001737E8[0x25] = 3;
-            D_001737E8[0x32] = 1;
-            D_001737E8[0x34] = 0;
+            net_game_settings[0xB] = 0;
+            net_game_settings[0x9] = 0;
+            net_game_settings[0xF] = 0;
+            net_game_settings[0x10] = 0;
+            net_game_settings[0x8] = 0;
+            net_game_settings[0x19] = 0xA;
+            net_game_settings[0xC] = 1;
+            net_game_settings[0xD] = 1;
+            net_game_settings[0x6] = 0;
+            net_game_settings[0x7] = 0;
+            net_game_settings[0x1A] = 0;
+            net_game_settings[0x1B] = 0;
+            net_game_settings[0x1D] = 0;
+            net_game_settings[0x22] = 0;
+            net_game_settings[0x18] = 0xA;
+            net_game_settings[0x25] = 3;
+            net_game_settings[0x32] = 1;
+            net_game_settings[0x34] = 0;
             break;
     }
 }

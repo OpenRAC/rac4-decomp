@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "pal/table_003982C8.h"
+#include "names/pal/level_41.h"
 
 extern s32 func_00454480(s32, s32, f32);
 extern void func_L01_005A45A0(u8 *, u8 *, s32, s32, f32);
@@ -22,7 +23,7 @@ void func_L41_00441BC8(u8 *arg0) {
     } else if (t < 0.0f) {
         t = -t;
     }
-    c = func_00454480(D_003982C8[*(s32 *)(vars + 4)].a, D_003982C8[*(s32 *)(vars + 8)].a, t);
-    c2 = func_00454480(D_003982C8[*(s32 *)(vars + 4)].b, D_003982C8[*(s32 *)(vars + 8)].b, t);
+    c = func_00454480(team_colors[*(s32 *)(vars + 4)].a, team_colors[*(s32 *)(vars + 8)].a, t);
+    c2 = func_00454480(team_colors[*(s32 *)(vars + 4)].b, team_colors[*(s32 *)(vars + 8)].b, t);
     func_L01_005A45A0(arg0, vars + 0x34, c, c2, 0.28274336f);
 }

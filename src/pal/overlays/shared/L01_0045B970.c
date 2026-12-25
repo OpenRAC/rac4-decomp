@@ -1,6 +1,7 @@
 /* cflags: -ffast-math -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     u8 pad0[0xF8];
@@ -22,7 +23,7 @@ typedef struct {
 extern s32 D_00223220;
 extern void func_0046D258(Type2 *, s32, vu0_q *);
 extern vu0_q func_L01_0045C5D8(Type3 *);
-extern vu0_q func_00475FC0(vu0_q, vu0_q, f32);
+extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
 extern f32 func_L01_00653FD8(f32);
 extern f32 func_004756F8(vu0_q, vu0_q, void *, f32, f32);
 extern f32 func_00454208(f32, f32);
@@ -47,7 +48,7 @@ void func_L01_0045B970(Type3 *self) {
 
     func_0046D258(vars->f5F0, 1, &muzzle);
     target = func_L01_0045C5D8(self);
-    aim = func_00475FC0(vu0_set_z(muzzle, vu0_float_x(vec_z(target))), target, 0.75f);
+    aim = vector_lerp(vu0_set_z(muzzle, vu0_float_x(vec_z(target))), target, 0.75f);
     rise = func_004756F8(muzzle, aim, NULL, func_L01_00653FD8(speed), -0.0048f);
     turn = func_00454370(func_00454208(vec_x(aim) - vec_x(muzzle), vec_y(aim) - vec_y(muzzle)), vars->f5F0->fF8);
     turn = turn < 0.5235988f ? turn : 0.5235988f;

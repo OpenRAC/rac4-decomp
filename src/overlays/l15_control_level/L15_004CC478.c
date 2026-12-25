@@ -1,6 +1,7 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad00[0x20];
@@ -27,8 +28,8 @@ typedef struct {
 } Hit;
 
 extern Hit D_0023EE40;
-extern void func_00473A88(Moby *, s32, s32);
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, Moby *, s32);
+extern void moby_set_state(Moby *, s32, s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
 extern f32 func_00474E20(vu0_q, vu0_q, f32 *, f32, f32);
 
 /* z raised to at least x of another vector. */
@@ -43,12 +44,12 @@ void func_L15_004CC478(Moby *moby, vu0_q *goal, s32 target, f32 speed) {
     vu0_q from, to, way;
     f32 climb, limit;
 
-    func_00473A88(moby, 3, -1);
+    moby_set_state(moby, 3, -1);
     from = *goal;
     to = *goal;
     from = vu0_add_z(from, vu0_const_x(0x40800000));
     to = vu0_sub_z(to, vu0_const_x(0x41000000));
-    if (func_00441088(&from, &to, 0, moby, 0) && D_0023EE40.surface >= 0) {
+    if (coll_test_line(&from, &to, 0, moby, 0) && D_0023EE40.surface >= 0) {
         *goal = max_z(*goal, vu0_float_x(vu0_lane_z(D_0023EE40.point)));
     }
     vars->goal = *goal;

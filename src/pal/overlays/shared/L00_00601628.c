@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/pal/game.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Moby Moby;
 struct Moby {
@@ -17,7 +19,7 @@ struct Moby {
 };
 
 extern s32 D_001170D0[];
-extern s32 D_0021DE98;
+extern s32 current_level;
 extern Moby *D_00222574;
 extern s32 D_00222578;
 extern void func_004E8378(const void *packet);
@@ -26,13 +28,13 @@ extern void func_004FF510(void);
 extern void func_004FF548(void);
 extern Moby *func_L00_005E62E0(void *);
 extern void func_0046F008(void *);
-extern void func_0046EDD8(void *);
-extern void func_00470FD0(void *);
+extern void moby_update_pose(void *);
+extern void moby_update_bounds(void *);
 
-// 1 when the level number D_0021DE98 is 0 or at least 0x28.
+// 1 when the level number `current_level` is 0 or at least 0x28.
 static inline u8 level_out_of_range(void) {
     u8 result = 0;
-    if (D_0021DE98 == 0 || D_0021DE98 >= 0x28) {
+    if (current_level == 0 || current_level >= 0x28) {
         result = 1;
     }
     return result;
@@ -40,8 +42,8 @@ static inline u8 level_out_of_range(void) {
 
 // Per-frame update of the moby list D_00222574 (rebuilt by func_L00_005E62E0 from D_00222578):
 // first pass calls func_0046F008 and, for mobys with bit 45 of +0x50 set and bit 47 clear (and
-// +0x31 nonzero or bit 46 clear), func_0046EDD8; second pass calls each live moby's +0xA8
-// callback (unless flag 2) and func_00470FD0 (unless flag 4).
+// +0x31 nonzero or bit 46 clear), `moby_update_pose`; second pass calls each live moby's +0xA8
+// callback (unless flag 2) and `moby_update_bounds` (unless flag 4).
 void func_L00_00601628(void) {
     Moby *m;
 
@@ -63,7 +65,7 @@ void func_L00_00601628(void) {
         if (m->f31 == 0 && (((u8 *)m)[0x55] & 0x40)) {
             continue;
         }
-        func_0046EDD8(m);
+        moby_update_pose(m);
     }
     for (m = D_00222574; m != NULL; m = m->next) {
         if (m->state < 0) {
@@ -73,7 +75,7 @@ void func_L00_00601628(void) {
             m->update(m);
         }
         if (!(m->flags & 4)) {
-            func_00470FD0(m);
+            moby_update_bounds(m);
         }
     }
 }

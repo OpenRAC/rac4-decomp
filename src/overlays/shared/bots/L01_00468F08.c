@@ -1,0 +1,9 @@
+#include "common.h"
+
+extern void func_L00_0061E448(f32, f32);
+
+/* Moves a moby with a step of 1/6 while turning it to the given yaw; the moby and goal are
+   passed on in the registers they arrived in. */
+void func_L01_00468F08(f32 yaw) {
+    func_L00_0061E448(0.16666667f, yaw);
+}

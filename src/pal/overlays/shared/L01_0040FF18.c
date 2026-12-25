@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct Moby Moby;
 typedef struct Vars Vars;
@@ -120,7 +122,7 @@ typedef struct {
 extern s32 D_0021EE54;
 extern u32 D_00220C20;
 extern u32 D_00220C28;
-extern Hit D_00239840;
+extern Hit trace_result;
 extern vu0_q D_00239860[];
 extern Hero *D_003367B8[];
 
@@ -130,13 +132,13 @@ extern void func_004222C8(Moby *, Vars *, s16, s32, s32);
 extern void *func_00429F80(Moby *, Hero *, Vars *, s32, s32);
 extern void func_0042BE18(Moby *, f32, f32, s32, vu0_q, s32, s32, s32, s32);
 extern Moby *func_0041FC28(vu0_q, vu0_q, vu0_q, Hero *, s32, f32, s32);
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, void *, s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern s32 func_00453CE8(s32 *);
 extern f32 func_00454328(f32, f32);
 extern Hook *func_0046DD08(s32, s32, s32);
 extern void func_00474368(Moby *, s32, s32);
 extern void func_00474E58(Moby *, Moby *, f32, s32, vu0_q, vu0_q);
-extern void func_00475520(Moby *, f32, f32);
+extern void shadow_blob_add(Moby *, f32, f32);
 extern Motion *func_00476ED0(Moby *);
 extern s32 *func_00476F70(Moby *);
 extern s32 func_004E2EF0(s32, s32, Moby *);
@@ -208,10 +210,10 @@ static __inline__ s32 trace(vu0_q *from, vu0_q *to, s32 mode, Moby *skip, s32 da
     s32 hit;
 
     func_004EF038(owner_of(index));
-    hit = func_004416B0(from, to, mode, skip, damage);
+    hit = coll_test_line(from, to, mode, skip, damage);
     if (hit != 0) {
-        if (is_pod(D_00239840.moby) && in_state(D_00239840.moby, 3)) {
-            func_00474368(D_00239840.moby, 4, -1);
+        if (is_pod(trace_result.moby) && in_state(trace_result.moby, 3)) {
+            func_00474368(trace_result.moby, 4, -1);
         }
     }
     func_004EF188();
@@ -372,7 +374,7 @@ void func_L01_0040FF18(Moby *moby) {
                 ahead = vu0_resize_at(&ahead, -1.0f);
                 ahead = vu0_add_xyz(moby->position, ahead);
                 func_00453CE8(&vars->life);
-                if (vars->life < 0x85 && func_004416B0(&moby->position, &ahead, 0, moby, 0)) {
+                if (vars->life < 0x85 && coll_test_line(&moby->position, &ahead, 0, moby, 0)) {
                     vars->normal = unit_at(&D_00239860[2]);
                     func_00474368(moby, 4, -1);
                 }
@@ -485,7 +487,7 @@ void func_L01_0040FF18(Moby *moby) {
         return;
     }
     }
-    func_00475520(moby, 0.75f, 0.0f);
+    shadow_blob_add(moby, 0.75f, 0.0f);
     if (moby->age < 0xFFFF) {
         moby->age++;
     }

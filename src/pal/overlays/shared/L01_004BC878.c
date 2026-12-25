@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
 
 typedef struct Moby Moby;
 
@@ -79,7 +81,7 @@ extern Player *D_003367B8[];
 
 extern s32 func_00453CE8(s32 *);
 extern f32 func_00454208(f32, f32);
-extern f32 func_00454410(f32, f32);
+extern f32 angle_distance(f32, f32);
 extern void func_0046D160(void *, s32, vu0_q *);
 extern void func_0046D258(void *, s32, vu0_q *);
 extern s32 func_00472E70(s32, s32);
@@ -87,10 +89,10 @@ extern f32 func_00472F70(void);
 extern void func_00474148(void *, s32, s32, f32);
 extern void func_00474368(void *, s32, s32);
 extern f32 func_004767E0(f32 *, f32, f32 *, f32, f32, f32, s32);
-extern void func_004E2938(s32, void *);
+extern void sound_stop_by_index(s32, void *);
 extern void func_004E2EF0(s32, s32, void *);
-extern void func_00520F80(void *, void *, void *, s32, s32, s32, s32, s32);
-extern Moby *func_L01_00485AC8(void *, vu0_q *, vu0_q *, s32, s32, f32, f32, void *, s32, s32, f32);
+extern void hero_teleport(void *, void *, void *, s32, s32, s32, s32, s32);
+extern Moby *shot_1b1e_spawn(void *, vu0_q *, vu0_q *, s32, s32, f32, f32, void *, s32, s32, f32);
 extern s32 func_L01_004BD528(Moby *);
 extern void func_L01_004BD778(Moby *);
 extern void func_L01_004BD818(Moby *);
@@ -237,7 +239,7 @@ void func_L01_004BC878(Moby *moby) {
                           0);
             vars->f354 = -func_00454208(flat_distance(moby->position, vars->aim),
                                         vu0_lane_z(vars->aim) - vu0_lane_z(moby->position));
-            if (moby->mode == 2 && func_00454410(moby->angle, heading(moby, vars->aim)) < 0.05235988f) {
+            if (moby->mode == 2 && angle_distance(moby->angle, heading(moby, vars->aim)) < 0.05235988f) {
                 func_L01_00595F50(moby, 3);
             }
         }
@@ -277,7 +279,7 @@ void func_L01_004BC878(Moby *moby) {
     if (vars->turn > 0.0034906587f && func_L01_0062B6C0(1, moby) == 0) {
         func_004E2EF0(1, 4, moby);
     } else if (vars->turn <= 0.0034906587f) {
-        func_004E2938(1, moby);
+        sound_stop_by_index(1, moby);
     }
     if (moby->state != 4 && moby->state < 7) {
         switch (moby->mode) {
@@ -316,11 +318,11 @@ void func_L01_004BC878(Moby *moby) {
                             vu0_sin_cos(func_00472F70(), pair, vf15);
                             place = vu0_set_xyz(place, pcpyld_asm(vu0_pair_const_q(0, 0), vu0_quad_floats(pair[1] * range, pair[0] * range)));
                             push(&place, &player->position);
-                            func_00520F80(player, &place, player->rotation, -1, 1, 1, 0, 1);
+                            hero_teleport(player, &place, player->rotation, -1, 1, 1, 0, 1);
                         }
                     }
                 }
-                func_004E2938(0, moby);
+                sound_stop_by_index(0, moby);
                 func_L01_00595F50(moby, 2);
             }
             break;
@@ -367,7 +369,7 @@ void func_L01_004BC878(Moby *moby) {
                     vars->f2C5 = 0;
                 }
                 vars->f2C4--;
-                func_L01_00485AC8(moby, &muzzle, &speed, vars->fF8, 0x808080, vars->f2A0, vars->f298 * 0.12566371f,
+                shot_1b1e_spawn(moby, &muzzle, &speed, vars->fF8, 0x808080, vars->f2A0, vars->f298 * 0.12566371f,
                                   vars->f60,
                                   (D_L01_0021DE98 == 5 || D_L01_0021DE98 == 25) && D_0021F218 == 8 ? 150 : 75, 10, 1.0f);
                 func_004E2EF0(2, 0, moby);
@@ -400,7 +402,7 @@ void func_L01_004BC878(Moby *moby) {
                 func_004E2EF0(0, 4, moby);
             }
             func_004767E0(&moby->angle, vars->f2A4, &vars->turn, 0.010053097f, 0.0050265486f, 0.18849558f, 0);
-            if (func_00454410(moby->angle, vars->f2A4) < 0.05235988f) {
+            if (angle_distance(moby->angle, vars->f2A4) < 0.05235988f) {
                 if (moby->motion != 4) {
                     func_00474148(moby, 4, 0, 0.0f);
                     moby->f55 |= 0x10;
@@ -408,7 +410,7 @@ void func_L01_004BC878(Moby *moby) {
                 }
                 moby->f98 = 0;
                 if (moby->f55 & 2) {
-                    func_004E2938(0, moby);
+                    sound_stop_by_index(0, moby);
                     func_L01_00595F50(moby, 0);
                 }
             }

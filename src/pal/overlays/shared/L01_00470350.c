@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/level_01.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -97,7 +99,7 @@ extern f32 D_L01_0022199C;
 f32 D_L01_002219B4 = 0.45f;
 extern s32 D_L01_002238D0[2];
 extern s32 D_L01_002238D8[2];
-extern u8 D_00222B9C[4];
+extern u8 draw_callbacks[4];
 extern Moby *func_00414EC0(vu0_q *, s32, s32, f32, f32);
 extern void func_00449A28(void *, void (*)(Moby *), Moby *);
 extern s32 func_00453CE8(s32 *);
@@ -115,7 +117,7 @@ extern void func_004EB7E0(s32);
 extern void func_004EB800(s32, vu0_q *, vu0_q *, Hero *);
 extern void func_L01_0046FF58(Moby *);
 extern void func_L01_004700C0(Hero *);
-extern void func_L01_00470118(Moby *);
+extern void moby_settle_on_ground(Moby *);
 extern void func_L01_00470AF0(Moby *);
 extern void func_L01_00470B90(Moby *);
 extern void func_L01_00470C40(Moby *);
@@ -153,7 +155,7 @@ void func_L01_00470350(Moby *moby) {
         func_L01_00598028(moby, 32.0f, -1.0f, 0.0f);
     }
     if (moby->state >= 2) {
-        func_L01_00470118(moby);
+        moby_settle_on_ground(moby);
     }
     switch (moby->state) {
     case 0:
@@ -333,6 +335,6 @@ void func_L01_00470350(Moby *moby) {
         }
     }
     if (func_00453CE8(&vars->f44) == 0) {
-        func_00449A28(D_00222B9C, func_L01_00471C98, moby);
+        func_00449A28(draw_callbacks, func_L01_00471C98, moby);
     }
 }

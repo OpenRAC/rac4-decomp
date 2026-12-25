@@ -1,9 +1,10 @@
 #include "common.h"
-extern char *D_002213F4;
+#include "names/game_data.h"
+extern char *moby_array;
 /* Append the object index when absent and space remains. */
 void func_00477A98(void *p, short *a, short n)
 {
-    short k = ((int)p - (int)D_002213F4) >> 8;
+    short k = ((int)p - (int)moby_array) >> 8;
     int i;
     for (i = 1; i <= a[0]; i++)
         if (a[i] == k)

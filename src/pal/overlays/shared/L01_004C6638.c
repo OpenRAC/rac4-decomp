@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
@@ -49,11 +51,11 @@ typedef struct {
 } Moby;
 
 typedef struct { s32 n; } Count;
-extern Count D_0021DE40;
+extern Count game_frame_count;
 extern void func_L01_004C6460(Moby *);
 extern s32 func_L01_005B0D60(Moby *, s32);
 extern f32 func_00454208(f32, f32);
-extern void func_L01_00570200(void *, Moby *);
+extern void moby_list_add(void *, Moby *);
 extern void func_L01_0056FE58(Moby *, s32, void *, void *, void *);
 extern void func_00474368(Moby *, s32, s32);
 
@@ -88,14 +90,14 @@ void func_L01_004C6638(Moby *moby, s32 arg1, Moby *src) {
         vars->f2F4 = 7.0f;
         vars->f2D8 = vars->f2D4 = 0.0012f;
         vars->f2F8 = 0;
-        vars->f2A4 = D_0021DE40.n;
+        vars->f2A4 = game_frame_count.n;
         vars->f2B4 = 0;
     }
     vars->f2FC = srcVars->f2FC;
     for (i = 0; i < 16; i++) {
         vars->table[i] = srcVars->table[i];
     }
-    func_L01_00570200((u8 *)srcVars->f320 + 0xD0, moby);
+    moby_list_add((u8 *)srcVars->f320 + 0xD0, moby);
     func_L01_0056FE58(moby, 0, 0, 0, srcVars->f320);
     func_00474368(moby, 1, -1);
 }

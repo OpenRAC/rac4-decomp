@@ -1,5 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf10 */
 #include "common.h"
+#include "names/core.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 typedef struct {
     s32 x0;
     s32 x4;
@@ -24,17 +27,17 @@ typedef struct {
 } TowerSlots;
 extern s32 D_00245C90[];
 extern TowerSlots D_L41_0036D600;
-extern s32 *D_0021DDA4;
-extern s32 D_0021DEC4;
+extern s32 *hero_count_ptr;
+extern s32 font_current;
 extern s32 D_002234B8;
 extern s32 D_00398218[];
-extern char (*D_0021DFE8)[16];
+extern char (*match_setup)[16];
 extern char D_00220738[];
 extern void func_00454350(s32);
-extern const char *func_0045E038(s32);
-extern s32 func_0011D920(char *, const char *, ...);
-extern s32 func_0011AB04(const char *);
-extern void func_00457648(f32, f32, u64, const char *, s32, f32);
+extern const char *text_get(s32);
+extern s32 libc_sprintf(char *, const char *, ...);
+extern s32 libc_strlen(const char *);
+extern void font_draw_scaled(f32, f32, u64, const char *, s32, f32);
 
 
 /* Draw the active display slots below the current lines and restore the previous font. */
@@ -60,7 +63,7 @@ s32 func_L41_0061F8E8(void)
     y = 0x186;
     scale = 1.0f;
     step = 0xF;
-    switch (*D_0021DDA4) {
+    switch (*hero_count_ptr) {
     case 1:
         y = 0x168;
         break;
@@ -73,12 +76,12 @@ s32 func_L41_0061F8E8(void)
     case 4:
         return 0;
     }
-    old = D_0021DEC4;
-    if (*D_0021DDA4 >= 2) {
+    old = font_current;
+    if (*hero_count_ptr >= 2) {
         func_00454350(0);
     }
     n = 2;
-    if (*D_0021DDA4 <= n) {
+    if (*hero_count_ptr <= n) {
         n = 3;
     }
     k = D_002234B8;
@@ -99,11 +102,11 @@ s32 func_L41_0061F8E8(void)
         a = D_L41_0036D600.displaySlots[i].x0;
         b = D_L41_0036D600.displaySlots[i].x4;
         if (b >= 0 && a >= 0) {
-            str = func_0045E038(D_00398218[D_L41_0036D600.displaySlots[i].x8]);
-            func_0011D920(buf, D_00220738, D_0021DFE8[a], str, D_0021DFE8[b]);
+            str = text_get(D_00398218[D_L41_0036D600.displaySlots[i].x8]);
+            libc_sprintf(buf, D_00220738, match_setup[a], str, match_setup[b]);
             fy = (f32)y;
-            len = func_0011AB04(buf);
-            func_00457648(13.0f, fy, (s32)0x90FFFFFF, buf, len, scale);
+            len = libc_strlen(buf);
+            font_draw_scaled(13.0f, fy, (s32)0x90FFFFFF, buf, len, scale);
             y += step;
         }
     }

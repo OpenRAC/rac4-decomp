@@ -1,19 +1,20 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/level_01.h"
 
-extern u8 *D_00222DA0;
+extern u8 *level_cuboids;
 
 typedef struct {
     u8 pad0[0x18];
-    s32 f18;
+    s32 cuboid_index;
 } Vars;
 
 typedef struct {
     u8 pad0[0x18];
-    f32 f18;
+    f32 height;
     u8 pad1C[0x90];
-    Vars *fAC;
+    Vars *vars;
 } Moby;
 
 static __inline__ vu0_q max_z(vu0_q v, vu0_q x) {
@@ -22,11 +23,11 @@ static __inline__ vu0_q max_z(vu0_q v, vu0_q x) {
 }
 
 /* Gives the place of the object's linked entry, no lower than the object itself. */
-void func_L01_004B13B0(Moby *moby, vu0_q *out) {
-    s32 index = moby->fAC->f18;
+void func_L01_004B13B0(Moby *moby, vu0_q *point) {
+    s32 index = moby->vars->cuboid_index;
 
     if (index != -1) {
-        *out = *(vu0_q *)(D_00222DA0 + index * 0x80 + 0x30);
+        *point = *(vu0_q *)(level_cuboids + index * 0x80 + 0x30);
     }
-    *out = max_z(*out, vu0_float_x(moby->f18));
+    *point = max_z(*point, vu0_float_x(moby->height));
 }

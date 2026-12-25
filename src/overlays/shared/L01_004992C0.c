@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/resident_data.h"
 
 /* What the object keeps for itself. */
 typedef struct {
@@ -53,21 +56,21 @@ typedef struct {
     vu0_q normal;
 } Hit;
 
-extern s32 D_0021DDB8[1];
-extern Moby *D_00222D14[1];
-extern Hit D_00242340;
+extern s32 game_frame_count[1];
+extern Moby *moby_array[1];
+extern Hit trace_result;
 
 extern s32 func_004420A0(vu0_q *, s32, void *, f32);
 extern s32 func_00453538(u16 *);
 extern f32 func_00453958(f32);
-extern void func_0046BDD0(Moby *);
-extern s32 func_00472560(s32);
-extern s32 func_00472590(s32, s32);
-extern f32 func_004725D8(f32, f32);
-extern void func_00473A88(Moby *, s32, s32);
-extern void func_00474580(Moby *, Moby *, f32, s32, vu0_q, vu0_q);
-extern f32 func_004756D0(f32, f32, f32);
-extern vu0_q func_004756E0(vu0_q, vu0_q, f32);
+extern void moby_delete(Moby *);
+extern s32 rand_below(s32);
+extern s32 rand_int(s32, s32);
+extern f32 rand_range(f32, f32);
+extern void moby_set_state(Moby *, s32, s32);
+extern void moby_damage_queue_hit(Moby *, Moby *, f32, s32, vu0_q, vu0_q);
+extern f32 lerp_float(f32, f32, f32);
+extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
 extern void func_004EE000(s32);
 extern void func_004EE150(void);
 extern void func_L01_00499AD0(Moby *, vu0_q, vu0_q);
@@ -87,7 +90,7 @@ static __inline__ s32 first(Moby *moby) {
 
 /* Which of four frames this object has its turn in. */
 static __inline__ s32 turn_of(Moby *moby) {
-    return (D_0021DDB8[0] + (moby - D_00222D14[0])) & 3;
+    return (game_frame_count[0] + (moby - moby_array[0])) & 3;
 }
 
 /* Moves a point. */
@@ -148,7 +151,7 @@ void func_L01_004992C0(Moby *moby) {
         moby->timer++;
         vars->way = vu0_sub_z(vars->way, vu0_const_x(0x3BB60B61));
         add_to(&moby->position, vars->way);
-        vars->size = func_004756D0(vars->widest[0], vars->size, 0.95f);
+        vars->size = lerp_float(vars->widest[0], vars->size, 0.95f);
         moby->scale = moby->class->scale * vars->size;
         func_L01_0049A098(moby, 1, turn_of(moby));
         if (vars->f40 == 0 || moby->timer > 20) {
@@ -160,27 +163,27 @@ void func_L01_004992C0(Moby *moby) {
             touched = func_004420A0(&moby->position, 0, owner, radius);
             func_004EE150();
             if (touched) {
-                Hit *hit = &D_00242340;
+                Hit *hit = &trace_result;
 
                 if (hit->moby != NULL) {
-                    func_00474580(hit->moby, moby->owner, vars->damage, 1, hit->point, 0);
+                    moby_damage_queue_hit(hit->moby, moby->owner, vars->damage, 1, hit->point, 0);
                 }
                 if (hit->surface > 0 && vec_z(hit->normal) / length_of(hit->normal) > 0.5f) {
-                    copy(&vars->normal, &D_00242340.normal);
+                    copy(&vars->normal, &trace_result.normal);
                     vu0_normalize(&vars->normal);
-                    copy(&vars->way, &D_00242340.point);
-                    func_00473A88(moby, 1, -1);
+                    copy(&vars->way, &trace_result.point);
+                    moby_set_state(moby, 1, -1);
                     break;
                 }
                 if (vars->size > 0.5f) {
-                    spread(moby, &D_00242340.point, &D_00242340.normal);
+                    spread(moby, &trace_result.point, &trace_result.normal);
                 }
-                func_0046BDD0(moby);
+                moby_delete(moby);
                 break;
             }
         }
         if (moby->timer > 180) {
-            func_0046BDD0(moby);
+            moby_delete(moby);
         }
         break;
     case 1: {
@@ -201,34 +204,34 @@ void func_L01_004992C0(Moby *moby) {
         where = (u32)moby->basis;
         m = (vu0_q *)where;
         rate = 1.0f / moby->timer;
-        moby->position = func_004756E0(moby->position, vars->way, rate);
+        moby->position = vector_lerp(moby->position, vars->way, rate);
         angle = 1.5707964f - func_00453958(dot(m[2], vars->normal));
         turn_by(m, vu0_axis_quat(vu0_cross_xyz(vars->normal, m[2], vars->normal), angle * rate * 0.5f));
         if (func_00453538(&moby->timer)) {
-            func_00473A88(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         }
         break;
     }
     case 2:
         if (first(moby)) {
-            moby->timer = func_00472590(0x3C, 0x78);
-            vars->widest[0] = func_004725D8(1.5f, 3.0f);
-            vars->widest[1] = func_004725D8(1.5f, 3.0f);
-            vars->widest[2] = func_004725D8(0.25f, 0.5f);
+            moby->timer = rand_int(0x3C, 0x78);
+            vars->widest[0] = rand_range(1.5f, 3.0f);
+            vars->widest[1] = rand_range(1.5f, 3.0f);
+            vars->widest[2] = rand_range(0.25f, 0.5f);
         }
         if (vars->size < 0.5f) {
-            if (func_00472560(6) == 0) {
+            if (rand_below(6) == 0) {
                 func_L01_00499E68(moby);
                 func_L01_0049A098(moby, 0, turn_of(moby));
             }
         } else {
-            if (func_00472560(3) == 0) {
+            if (rand_below(3) == 0) {
                 func_L01_00499E68(moby);
                 func_L01_0049A098(moby, 0, turn_of(moby));
             }
-            vars->stretch[0] = func_004756D0(vars->widest[0], vars->stretch[0], 0.95f);
-            vars->stretch[1] = func_004756D0(vars->widest[1], vars->stretch[1], 0.95f);
-            vars->stretch[2] = func_004756D0(vars->widest[2], vars->stretch[2], 0.95f);
+            vars->stretch[0] = lerp_float(vars->widest[0], vars->stretch[0], 0.95f);
+            vars->stretch[1] = lerp_float(vars->widest[1], vars->stretch[1], 0.95f);
+            vars->stretch[2] = lerp_float(vars->widest[2], vars->stretch[2], 0.95f);
             func_L01_00499D30(moby);
         }
         if (moby->timer < 30) {
@@ -241,7 +244,7 @@ void func_L01_004992C0(Moby *moby) {
             func_L01_00499DF8(moby);
         }
         if (func_00453538(&moby->timer)) {
-            func_0046BDD0(moby);
+            moby_delete(moby);
         }
         break;
     }

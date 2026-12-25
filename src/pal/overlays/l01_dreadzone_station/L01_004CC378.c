@@ -1,13 +1,16 @@
 #include "common.h"
 #include "vu0.h"
 #include "pal/player_slots.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
+#include "names/pal/resident_data.h"
 
-extern s32 D_0021DE40;
+extern s32 game_frame_count;
 extern void func_L00_00652E40(s32, s32);
 extern s32 func_00549010(s32);
 extern s32 func_00548018(s32);
-extern s16 func_00547E00(u8 *, s32);
-extern void *func_00548D28(s32, s32);
+extern s16 weapon_get_ammo(u8 *, s32);
+extern void *weapon_def_get(s32, s32);
 extern void func_00547FF8(void *, s32, s32);
 extern s32 func_00547F58(void *, s32, s32);
 
@@ -33,7 +36,7 @@ void func_L01_004CC378(u8 *obj)
     if (changed) {
         u8 *player;
         s32 i;
-        for (i = 0, player = D_003660F8[0]; i < PAL_PLAYER_SLOT_COUNT; player = D_003660F8[++i]) {
+        for (i = 0, player = hero_pointers[0]; i < PAL_PLAYER_SLOT_COUNT; player = hero_pointers[++i]) {
             if (player) {
                 if (*rate > 0)
                     func_L00_00652E40(i, -1);
@@ -43,7 +46,7 @@ void func_L01_004CC378(u8 *obj)
         }
     }
 
-    for (i = 0, player = D_003660F8[0]; i < PAL_PLAYER_SLOT_COUNT; player = D_003660F8[++i]) {
+    for (i = 0, player = hero_pointers[0]; i < PAL_PLAYER_SLOT_COUNT; player = hero_pointers[++i]) {
         if (player) {
             u8 *items = *(u8 **)(player + 0x26E4);
             s32 id;
@@ -51,12 +54,12 @@ void func_L01_004CC378(u8 *obj)
             for (id = 2; id < 20; id++) {
                 if (!func_00549010(id) || func_00548018(id))
                     continue;
-                if ((*rate > 0 && func_00547E00(items, id) && *(s32 *)(player + 0x2318) == id) || *rate < 0) {
+                if ((*rate > 0 && weapon_get_ammo(items, id) && *(s32 *)(player + 0x2318) == id) || *rate < 0) {
                     s32 amount = abs_asm(*rate);
-                    u8 *record = func_00548D28(id, 0);
+                    u8 *record = weapon_def_get(id, 0);
                     s32 period = (s32)(amount * 50.0f) / *(s16 *)(record + 0x42);
 
-                    if (D_0021DE40 % period == 0) {
+                    if (game_frame_count % period == 0) {
                         if (*rate > 0)
                             func_00547FF8(items, id, 1);
                         else

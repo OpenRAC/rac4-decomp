@@ -1,5 +1,7 @@
 #include "pal/l41_tower_slots.h"
 #include "object_record_lookup.h"
+#include "names/pal/game.h"
+#include "names/pal/level_41.h"
 
 typedef struct {
     u8 pad0[4];
@@ -12,7 +14,7 @@ typedef struct {
 } TowerObject;
 
 extern s8 *D_0021E078__pal;
-extern u8 *D_002214F4;
+extern u8 *moby_array_start;
 
 static ActionHook *D_L41_00220FF4 = 0;
 
@@ -29,7 +31,7 @@ s32 func_L41_003E3898(TowerObject *object)
         return 1;
     }
     if (D_L41_00220FF4 == 0) {
-        D_L41_00220FF4 = func_0046D428(0x1C2F, 0, 8);
+        D_L41_00220FF4 = class_vtable_get(0x1C2F, 0, 8);
     }
     if (D_L41_00220FF4 && D_L41_00220FF4->accept) {
         count = D_0021E078__pal[0x36];
@@ -64,7 +66,7 @@ s32 func_L41_003E3898(TowerObject *object)
             if (index == -1) {
                 continue;
             }
-            entry = (u8 *)(((u32)index << 8) + (u32)D_002214F4);
+            entry = (u8 *)(((u32)index << 8) + (u32)moby_array_start);
             /* The game reads the status before guarding the callback argument. */
             if (entry[0x20] == 0xFE) {
                 continue;

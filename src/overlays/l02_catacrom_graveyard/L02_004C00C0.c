@@ -1,5 +1,6 @@
 #include "common.h"
 
-s32 func_L02_004C00C0(u8 *a0) {
-    return a0[0x20] >= 2;
+/* Returns 1 when the byte at +0x20 (a moby's state) is 2 or more. */
+s32 func_L02_004C00C0(u8 *moby) {
+    return moby[0x20] >= 2;
 }

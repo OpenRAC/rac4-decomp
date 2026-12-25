@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf5 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
@@ -19,7 +20,7 @@ typedef struct {
 } HitSlot;
 
 extern HitSlot D_002424C0[];
-extern u8 *func_004756A8__pal(u8 *, s32, s32);
+extern u8 *moby_damage_get(u8 *, s32, s32);
 extern s32 func_004E2EF0(s32, s32, void *);
 extern f32 func_00472EB8(f32, f32);
 extern void func_0046CAB8(u8 *, s32 *, s32 *);
@@ -37,7 +38,7 @@ void func_L15_003FB430(u8 *moby) {
     if (moby[0x2C] == 0xFF || (&D_002424C0[0] + moby[0x2C])->moby != moby) {
         hit = 0;
     } else {
-        hit = func_004756A8__pal(moby, 0x0FFFFFFF, 0);
+        hit = moby_damage_get(moby, 0x0FFFFFFF, 0);
     }
     if (hit != 0) {
         vu0_q direction;

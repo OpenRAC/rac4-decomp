@@ -7,9 +7,10 @@ typedef struct Inner {
 
 typedef struct Outer {
     char pad0[0xAC];
-    Inner *inner;
+    Inner *pvars;
 } Outer;
 
-void func_L01_00465EA8(Outer *arg0) {
-    arg0->inner->fC = 0;
+/* Clears the pvar flag at +0xC. */
+void func_L01_00465EA8(Outer *moby) {
+    moby->pvars->fC = 0;
 }

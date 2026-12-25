@@ -1,5 +1,7 @@
 /* cflags: -ffast-math */
 #include "common.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 #define MIN2(a, b) ((a) < (b) ? (b) : (a))
 typedef struct {
@@ -22,13 +24,13 @@ typedef struct {
 
 extern Kind D_0039D600[];
 extern s32 D_0022251C;
-extern s32 func_L00_005314A0(Moby *, Vars *);
-extern void func_00473A88(Moby *, s32, s32);
-extern void func_0046BDD0(Moby *);
-extern void func_004493E8(void *, void (*)(void), Moby *);
+extern s32 des_method_crypt_block(Moby *, Vars *);
+extern void moby_set_state(Moby *, s32, s32);
+extern void moby_delete(Moby *);
+extern void callback_list_append(void *, void (*)(void), Moby *);
 extern void func_L02_00403248(void);
-extern s32 func_00453508(s16 *);
-extern void func_004E1F90(s32, s32, Moby *);
+extern s32 timer_tick_short(s16 *);
+extern void sound_play_moby(s32, s32, Moby *);
 
 /* Updates the charging shield: state 1 grows it, state 2 drains it and removes the object when spent. */
 void func_L02_00402688(Moby *moby) {
@@ -36,7 +38,7 @@ void func_L02_00402688(Moby *moby) {
     f32 full, rate, step;
 
     if (moby->state == 0) {
-        if (!func_L00_005314A0(moby, vars)) {
+        if (!des_method_crypt_block(moby, vars)) {
             return;
         }
     }
@@ -51,7 +53,7 @@ void func_L02_00402688(Moby *moby) {
         }
         if (full <= vars->f4) {
             vars->f4 = full;
-            func_00473A88(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
@@ -62,7 +64,7 @@ void func_L02_00402688(Moby *moby) {
         if (vars->f4 <= 0.0f) {
             vars->f4 = 0.0f;
             if (vars->fE == 0) {
-                func_0046BDD0(moby);
+                moby_delete(moby);
                 return;
             }
         }
@@ -74,14 +76,14 @@ void func_L02_00402688(Moby *moby) {
         break;
     }
     if (0.0f < vars->f4) {
-        func_004493E8(&D_0022251C, func_L02_00403248, moby);
+        callback_list_append(&D_0022251C, func_L02_00403248, moby);
     }
     if (vars->fE != 0) {
-        if (func_00453508(&vars->fE)) {
+        if (timer_tick_short(&vars->fE)) {
             if (0.7f <= vars->f0) {
-                func_004E1F90(1, 0, moby);
+                sound_play_moby(1, 0, moby);
             } else {
-                func_004E1F90(0, 0, moby);
+                sound_play_moby(0, 0, moby);
             }
         }
     }

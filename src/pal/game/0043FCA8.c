@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/pal/game.h"
 
 typedef struct { vu0_q q; } Quad;
 
@@ -14,7 +15,7 @@ static __inline__ f32 length4(Quad v) {
     return sqrt_asm(vu0_read_x(vu0_sum4_acc(vu0_square(*at), ones, acc)));
 }
 
-extern f32 func_00454158(f32);
+extern f32 math_sin(f32);
 extern void func_00453CB8(vu0_q *, const Quad *, const Quad *);
 
 /* The quaternion of a turn about an axis, given the sine of half the angle: the axis at that length, the cosine in w. */
@@ -45,8 +46,8 @@ void func_0043FCA8(s32 unused, Quad *turn, Quad *spin) {
     Quad v = *spin;
     Quad now;
     f32 half = length4(v) * 0.5f;
-    f32 step = func_00454158(0.015707964f);
-    f32 most = func_00454158(0.03141593f);
+    f32 step = math_sin(0.015707964f);
+    f32 most = math_sin(0.03141593f);
 
     if (step < half) {
         half = step;

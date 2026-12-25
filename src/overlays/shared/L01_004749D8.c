@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 typedef struct {
     u8 pad0[8];
@@ -16,14 +18,14 @@ typedef struct {
 } Moby;
 
 extern s32 D_002239D0[2];
-extern s32 func_004E1F90(s32, s32, Moby *);
-extern void func_0046C978(Moby *, s32, vu0_q *);
-extern vu0_q func_L01_00474688(s32);
-extern f32 func_00472690(void);
-extern s32 func_00472590(s32, s32);
-extern vu0_q func_004FE850(void *, f32, f32, f32);
-extern f32 func_004725D8(f32, f32);
-extern s32 func_00453C68(s32, s32, f32);
+extern s32 sound_play_moby(s32, s32, Moby *);
+extern void moby_joint_world_position(Moby *, s32, vu0_q *);
+extern vu0_q moby_cover_sphere_get(s32);
+extern f32 rand_angle(void);
+extern s32 rand_int(s32, s32);
+extern vu0_q vector_from_angles(void *, f32, f32, f32);
+extern f32 rand_range(f32, f32);
+extern s32 color_mix(s32, s32, f32);
 extern void func_L00_006093E8(vu0_q *, vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32);
 
 /* The distance between two points; ones is (1, 1, 1, 1). */
@@ -51,19 +53,19 @@ void func_L01_004749D8(Moby *moby) {
     s32 i;
 
     if (vars->f14 == -1) {
-        vars->f14 = func_004E1F90(0, 4, moby);
+        vars->f14 = sound_play_moby(0, 4, moby);
     }
     vars->fF = 1;
-    func_0046C978(moby, 0, &spot);
-    target = func_L01_00474688(vars->f8);
+    moby_joint_world_position(moby, 0, &spot);
+    target = moby_cover_sphere_get(vars->f8);
     ones = vu0_ones();
     for (i = 3; i >= 0; i--) {
         f32 radius = vec_w(target) - 0.1f;
-        f32 turn = func_00472690();
-        vu0_q start = vu0_add_xyz(target, func_004FE850(D_002239D0, radius, turn, func_00472690()));
-        s32 delay = func_00472590(1, 1);
-        s32 life = func_00472590(0x28, 0x50);
-        s32 fade = func_00472590(4, 8);
+        f32 turn = rand_angle();
+        vu0_q start = vu0_add_xyz(target, vector_from_angles(D_002239D0, radius, turn, rand_angle()));
+        s32 delay = rand_int(1, 1);
+        s32 life = rand_int(0x28, 0x50);
+        s32 fade = rand_int(4, 8);
         f32 length = distance(start, spot, ones);
         f32 inverse = 1.0f / length;
         f32 rate = length / (f32)(delay + (life >> 1) + 1);
@@ -79,7 +81,7 @@ void func_L01_004749D8(Moby *moby) {
         drag = 0;
         slow = vu0_set_w(slow, vu0_w_bits(0x3F547AE1));
         drag = slow;
-        color = func_00453C68(0x10FF6020, 0x20FF6020, func_004725D8(0.0f, 1.0f));
+        color = color_mix(0x10FF6020, 0x20FF6020, rand_range(0.0f, 1.0f));
         func_L00_006093E8(&spot, &speed, &drag, color, color, delay, life, fade, 0x1003E);
     }
 }

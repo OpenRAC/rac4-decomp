@@ -1,0 +1,16 @@
+#include "common.h"
+typedef long long s128;
+extern s32 func_0056EE18(s128, void *, s128, s128 *, s128 *, void *);
+
+/* Picks a point from a cell list for two mobys, using both positions and the second one's
+   rotation. Returns 0 when either moby is missing. */
+s32 func_L01_0056F250(void *from_moby, void *list, void *target_moby, s128 *output, void *weights)
+{
+    s128 angles;
+    if (!from_moby || !target_moby)
+        return 0;
+    angles = *(s128 *)((u8 *)target_moby + 0xF0);
+    return func_0056EE18(*(s128 *)((u8 *)from_moby + 0x10), list,
+                           *(s128 *)((u8 *)target_moby + 0x10), &angles,
+                           output, weights);
+}

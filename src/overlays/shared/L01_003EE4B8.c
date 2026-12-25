@@ -1,8 +1,9 @@
 /* cflags: -fno-gcse */
 #include "common.h"
+#include "names/game.h"
 
 extern void func_L01_00586E80(u8 *);
-extern void func_00473868(void *, s32, s32, f32);
+extern void moby_set_anim(void *, s32, s32, f32);
 extern void func_L00_00520F68(u8 *);
 
 // Update of a moby tied to an owner of class 0x18DF (vars[0]): frees it when the owner is gone
@@ -31,7 +32,7 @@ void func_L01_003EE4B8(u8 *moby) {
     case 0:
         if (moby[0x55] & 2) {
             if (moby[0x54] != 1) {
-                func_00473868(moby, 1, 10, 0.0f);
+                moby_set_anim(moby, 1, 10, 0.0f);
             }
             moby[0x20] = 1;
             *(f32 *)(moby + 0x48) = 1.0f;
@@ -40,13 +41,13 @@ void func_L01_003EE4B8(u8 *moby) {
     case 1:
         if (owner[0x20] == 2) {
             if (moby[0x54] != 3) {
-                func_00473868(moby, 3, 10, 0.0f);
+                moby_set_anim(moby, 3, 10, 0.0f);
             }
             moby[0x20] = 3;
             *(f32 *)(moby + 0x48) = 1.0f;
         } else if (owner[0x20] == 8) {
             if (moby[0x54] != 2) {
-                func_00473868(moby, 2, 10, 0.0f);
+                moby_set_anim(moby, 2, 10, 0.0f);
             }
             moby[0x20] = 2;
             *(f32 *)(moby + 0x48) = 1.0f;
@@ -61,7 +62,7 @@ void func_L01_003EE4B8(u8 *moby) {
     case 3:
         if (moby[0x55] & 2) {
             if (moby[0x54] != 4) {
-                func_00473868(moby, 4, 10, 0.0f);
+                moby_set_anim(moby, 4, 10, 0.0f);
             }
             moby[0x20] = 4;
         }
@@ -69,7 +70,7 @@ void func_L01_003EE4B8(u8 *moby) {
     case 4:
         if (owner[0x20] >= 3 && owner[0x20] < 6) {
             if (moby[0x54] != 5) {
-                func_00473868(moby, 5, 10, 0.0f);
+                moby_set_anim(moby, 5, 10, 0.0f);
             }
             moby[0x20] = 5;
         }
@@ -81,7 +82,7 @@ void func_L01_003EE4B8(u8 *moby) {
         if (vars[0][0x20] >= 6 && vars[0][0x20] < 8) {
             *(f32 *)(moby + 0x48) = 1.0f;
             if (moby[0x54] != 7) {
-                func_00473868(moby, 7, 10, 0.0f);
+                moby_set_anim(moby, 7, 10, 0.0f);
             }
             moby[0x20] = 7;
         }
@@ -94,7 +95,7 @@ void func_L01_003EE4B8(u8 *moby) {
         }
     default:
         if (moby[0x54] != 1) {
-            func_00473868(moby, 1, 10, 0.0f);
+            moby_set_anim(moby, 1, 10, 0.0f);
         }
         moby[0x20] = 1;
         break;

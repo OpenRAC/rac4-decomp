@@ -1,6 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_41.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Moby Moby;
 
@@ -48,17 +51,17 @@ typedef struct {
     s32 f0, f4;
 } Pair;
 
-extern s32 D_0021DE40;
-extern u8 *D_0021E078;
+extern s32 game_frame_count;
+extern u8 *match_rules;
 extern Player *D_00344C38[];
-extern Pair D_003982C8[];
+extern Pair team_colors[];
 
 extern void func_0046C6B0(Moby *);
 extern Moby *func_L41_003E3230(vu0_q, s32, s32);
-extern f32 func_004748C0(vu0_q, s32, f32, f32, s32);
+extern f32 collision_ground_height(vu0_q, s32, f32, f32, s32);
 extern Moby *func_0046C1F0(s32, s32);
 extern void func_0047C2F0(void *, void *);
-extern void func_00453E20(void *, s32, s32);
+extern void fill_words(void *, s32, s32);
 extern void func_004E29B8(Moby *, s32);
 extern void func_L00_005C1980(Moby *, s32, s32);
 extern void func_L01_005A45A0(void *, void *, s32, s32, f32);
@@ -73,7 +76,7 @@ static __inline__ s32 team_needed(Vars *vars) {
     s32 i;
     Player *player;
 
-    func_00453E20(seen, 0, 10);
+    fill_words(seen, 0, 10);
     player = D_00344C38[0];
     for (i = 0; i < 10; player = D_00344C38[++i]) {
         if (player != NULL) {
@@ -127,7 +130,7 @@ void func_L41_003E34A0(Moby *moby) {
         f32 height;
 
         func_0046C6B0(moby);
-        if (D_0021E078[0x12] == 0) {
+        if (match_rules[0x12] == 0) {
             return;
         }
         moby = func_L41_003E3230(position, team, count);
@@ -139,7 +142,7 @@ void func_L41_003E34A0(Moby *moby) {
         had = moby->f98 != 0;
         moby->f98 = 0;
         moby->f9C |= 1;
-        height = func_004748C0(moby->f10, 0, 1.0f, 32.0f, 0) + 0.15f;
+        height = collision_ground_height(moby->f10, 0, 1.0f, 32.0f, 0) + 0.15f;
         moby->f10 = vu0_set_z(moby->f10, vu0_float_x(height));
         if (had) {
             moby->f98 = moby->f24->f10;
@@ -167,7 +170,7 @@ void func_L41_003E34A0(Moby *moby) {
         moby->f20++;
         return;
     }
-    if ((D_0021DE40 & 0xF) == (((s32)moby >> 8) & 0xF) && !team_needed(vars)) {
+    if ((game_frame_count & 0xF) == (((s32)moby >> 8) & 0xF) && !team_needed(vars)) {
         if (vars->f10 != NULL) {
             Part *part = vars->f10->fAC;
 
@@ -193,6 +196,6 @@ void func_L41_003E34A0(Moby *moby) {
         return;
     }
     func_L00_005C1980(moby, 0x13, vars->f0 == 10 ? -1 : vars->f0);
-    func_L01_005A45A0(moby, vars->f1C, D_003982C8[vars->f0].f0, D_003982C8[vars->f0].f4, 0.12566371f);
+    func_L01_005A45A0(moby, vars->f1C, team_colors[vars->f0].f0, team_colors[vars->f0].f4, 0.12566371f);
     func_L41_003E3A48(moby);
 }

@@ -1,0 +1,105 @@
+/* cflags: -mvu0-use-vf0-vf8 */
+#include "common.h"
+#include "vu0.h"
+#include "names/game.h"
+
+typedef struct {
+    u8 pad0[0x10];
+    union {
+        vu0_q q;
+        struct {
+            f32 x;
+            f32 y;
+            f32 z;
+        } f;
+    } pos;
+    u8 pad20[0xBC - 0x20];
+    s16 oclass;
+} Moby;
+
+typedef struct {
+    s32 f0;
+    s32 color;
+} Particle;
+
+extern s32 D_00222010;
+extern f32 rand_range(f32, f32);
+extern f32 rand_range_signed(f32, f32);
+extern f32 rand_angle(void);
+extern s32 rand_int(s32, s32);
+extern vu0_q vector_from_angles(void *, f32, f32, f32);
+extern vu0_q func_004FE8D8(void *, f32, f32);
+extern void func_00492248(vu0_q *, vu0_q *, s32, s32, s32, f32);
+extern Particle *func_00494CA8(vu0_q *, vu0_q *, s32);
+extern void func_00431EF8(void *, vu0_q *, vu0_q *);
+extern void func_0042ED30(void *);
+
+static inline void put_x(vu0_q *v, f32 x) {
+    *v = vu0_set_x(*v, vu0_float_x(x));
+}
+
+static inline void put_y(vu0_q *v, f32 y) {
+    *v = vu0_set_y(*v, vu0_float_x(y));
+}
+
+static inline void put_z(vu0_q *v, f32 z) {
+    *v = vu0_set_z(*v, vu0_float_x(z));
+}
+
+static inline void lift(vu0_q *v, f32 z) {
+    *v = vu0_add_z(*v, vu0_float_x(z));
+}
+
+static inline void add_to(vu0_q *v, vu0_q other) {
+    *v = vu0_add_xyz(*v, other);
+}
+
+/* Bursts a destroyed object apart: glowing sparks, a cloud of colored particles and, when big,
+   extra debris. */
+void func_0042F0C0(Moby *moby, s32 big) {
+    vu0_q velocity;
+    vu0_q drift;
+    vu0_q place;
+    vu0_q out;
+    vu0_q debrisPlace;
+    vu0_q debrisOut;
+    Particle *particle;
+    s32 color;
+    s32 i;
+    s32 n;
+    f32 a;
+
+    for (i = 0; i < (big ? 40 : 20);) {
+        i++;
+        velocity = vector_from_angles(&D_00222010, rand_range(0.0f, 0.37f), rand_angle(), rand_angle());
+        lift(&velocity, rand_range(0.35f, 0.6f));
+        add_to(&velocity, moby->pos.q);
+        drift = vector_from_angles(&D_00222010, rand_range(0.0016666668f, 0.016666668f), rand_angle(), rand_angle());
+        func_00492248(&velocity, &drift, 0x4F20507F, 0x102F, rand_int(30, 57), 150000.0f);
+    }
+    color = (moby->oclass == 0x1BC3 || moby->oclass == 0x10E) ? 0x7F306060 : 0x7F606060;
+    for (i = 0; i < (big ? 40 : 20); i++) {
+        put_x(&place, vu0_load_f(&moby->pos.f.x) + rand_range_signed(0.0f, 0.15f));
+        put_y(&place, vu0_lane_y(moby->pos.q) + rand_range_signed(0.0f, 0.15f));
+        put_z(&place, vu0_lane_z(moby->pos.q) + rand_range_signed(0.0f, 0.15f));
+        a = rand_range(0.9f, 1.1f) * 0.13333334f;
+        out = func_004FE8D8(&D_00222010, a, rand_angle());
+        put_z(&out, rand_range(0.9f, 1.1f) * 0.15f);
+        particle = func_00494CA8(&place, &out, 300);
+        if (particle) {
+            particle->color = color;
+        }
+    }
+    if (big) {
+        for (n = 0; n < 8; n++) {
+            put_x(&debrisPlace, vu0_load_f(&moby->pos.f.x) + rand_range_signed(0.0f, 0.2f));
+            put_y(&debrisPlace, vu0_lane_y(moby->pos.q) + rand_range_signed(0.0f, 0.2f));
+            put_z(&debrisPlace, vu0_lane_z(moby->pos.q) + rand_range_signed(0.0f, 0.2f));
+            a = rand_range(0.9f, 1.1f) * 0.05833333730697632f;
+            debrisOut = func_004FE8D8(&D_00222010, a, rand_angle());
+            put_z(&debrisOut, rand_range(0.9f, 1.1f) * 0.075f);
+            func_00431EF8(moby, &debrisPlace, &debrisOut);
+        }
+    }
+    func_0042ED30(moby);
+}

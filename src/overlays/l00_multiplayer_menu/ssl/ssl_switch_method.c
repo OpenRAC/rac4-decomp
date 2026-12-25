@@ -1,0 +1,35 @@
+/* cflags: @ee29 @eeas -O2 -G8 -fno-strict-aliasing */
+/* C adapted from rac3 func_L39_004C4908 (L39); names from relocations vs retail. */
+#include "common.h"
+#include "names/levels.h"
+
+
+typedef struct V_004C4908 {
+    s32 id;
+    s32 (*f4)(void *);
+    void (*f8)(void *);
+    void (*fC)(void *);
+} V_004C4908;
+typedef struct {
+    char _p0[8];
+    V_004C4908 *f8;
+} C_004C4908;
+
+/* Changes the connection's method. When the protocol version differs, frees the old state and
+   creates the new one. Then runs the method's clear slot and returns the creation result (1
+   otherwise). */
+s32 ssl_switch_method(C_004C4908 *ssl, V_004C4908 *method) {
+    s32 ret = 1;
+
+    if (ssl->f8 != method) {
+        if (ssl->f8->id == method->id) {
+            ssl->f8 = method;
+        } else {
+            ssl->f8->fC(ssl);
+            ssl->f8 = method;
+            ret = method->f4(ssl);
+        }
+    }
+    ssl->f8->f8(ssl);
+    return ret;
+}

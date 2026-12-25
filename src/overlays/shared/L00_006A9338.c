@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad0[0x160A];
@@ -27,45 +28,45 @@ typedef struct {
     u8 f1A9;
 } Settings;
 
-extern Settings *D_0021DFE8;
-extern Options *D_0021DFF0;
-extern s32 *D_0021DDA4;
-extern s32 D_0021DE10;
-extern Costs D_00172160;
+extern Settings *match_setup;
+extern Options *match_rules;
+extern s32 *hero_count_ptr;
+extern s32 current_level;
+extern Costs online_session_state;
 s32 D_0021DF60 = 60;
 
 /* Adds up what the current game settings cost and picks the frame time: 30 when the sum is over the limit, else 60. */
 void func_L00_006A9338(void) {
-    s32 count = D_0021DFE8->f1A8;
-    s32 mode = D_0021DFE8->f1A9;
-    s32 cost = count * D_00172160.perPlayer;
+    s32 count = match_setup->f1A8;
+    s32 mode = match_setup->f1A9;
+    s32 cost = count * online_session_state.perPlayer;
     s32 i;
 
-    cost += D_00172160.mode[mode];
+    cost += online_session_state.mode[mode];
     if (mode == 0) {
-        cost += count * D_00172160.perPlayerSingle;
+        cost += count * online_session_state.perPlayerSingle;
     }
     for (i = 0; i < 9; i++) {
-        if (D_0021DFF0->f3C & 1) {
-            cost += D_00172160.common[i];
+        if (match_rules->f3C & 1) {
+            cost += online_session_state.common[i];
         }
     }
-    if (D_0021DFF0->f2) {
-        cost += D_00172160.option[0];
+    if (match_rules->f2) {
+        cost += online_session_state.option[0];
     }
-    if (D_0021DFF0->f0) {
-        cost += D_00172160.option[1];
+    if (match_rules->f0) {
+        cost += online_session_state.option[1];
     }
-    if (D_0021DFF0->f1) {
-        cost += D_00172160.option[2];
+    if (match_rules->f1) {
+        cost += online_session_state.option[2];
     }
-    if (D_0021DFF0->f3) {
-        cost += D_00172160.option[3];
+    if (match_rules->f3) {
+        cost += online_session_state.option[3];
     }
-    if (D_0021DE10 >= 41 && D_0021DE10 < 60) {
-        cost += D_00172160.stage[D_0021DE10 - 40];
+    if (current_level >= 41 && current_level < 60) {
+        cost += online_session_state.stage[current_level - 40];
     }
-    if (cost > D_00172160.limit || *D_0021DDA4 >= 2) {
+    if (cost > online_session_state.limit || *hero_count_ptr >= 2) {
         D_0021DF60 = 30;
     } else {
         D_0021DF60 = 60;

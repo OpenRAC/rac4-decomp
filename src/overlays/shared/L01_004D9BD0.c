@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
 
 typedef struct Vars Vars;
 
@@ -59,15 +62,15 @@ typedef struct {
 
 extern Word D_0021E824;
 extern s32 D_00222A98;
-extern Moby *D_00247800[];
+extern Moby *sphere_hit_mobys[];
 
-extern void func_004493E8(void *, void (*)(Moby *), Moby *);
-extern s32 func_00453C68(s32, s32, f32);
-extern void func_0046BDD0(Moby *);
-extern void *func_0046D428(s32, s32, s32);
-extern void func_00473A88(Moby *, s32, s32);
+extern void callback_list_append(void *, void (*)(Moby *), Moby *);
+extern s32 color_mix(s32, s32, f32);
+extern void moby_delete(Moby *);
+extern void *class_vtable_get(s32, s32, s32);
+extern void moby_set_state(Moby *, s32, s32);
 extern s32 func_0053CC88(Moby *);
-extern s32 func_L00_005A7230(vu0_q *, f32, s32, Moby *, void *);
+extern s32 coll_test_sphere(vu0_q *, f32, s32, Moby *, void *);
 extern s32 func_L00_005E8130(Moby *);
 extern void func_L01_004DA958(Moby *);
 extern void func_L01_004DA9C8(Moby *);
@@ -101,28 +104,28 @@ void func_L01_004D9BD0(Moby *moby) {
             vars->f8 = 0.0f;
         }
         if (vars->f0 == 0) {
-            func_00473A88(moby, 4, -1);
+            moby_set_state(moby, 4, -1);
         } else {
             vars->f8 += 0.008333334f;
             if (vars->f8 > 1.0f) {
                 vars->f8 = 1.0f;
                 if (D_0021E824.f0 == 1) {
-                    count = func_L00_005A7230(&vars->f0->f270, vars->f14 + 0.5f, 1, vars->f4, 0);
+                    count = coll_test_sphere(&vars->f0->f270, vars->f14 + 0.5f, 1, vars->f4, 0);
                 } else {
-                    count = func_L00_005A7230(&vars->f0->f270, vars->f14, 1, vars->f4, 0);
+                    count = coll_test_sphere(&vars->f0->f270, vars->f14, 1, vars->f4, 0);
                 }
                 if (count != 0) {
                     for (i = 0; i < count; i++) {
-                        if (func_0053CC88(D_00247800[i])) {
+                        if (func_0053CC88(sphere_hit_mobys[i])) {
                             break;
                         }
-                        if (D_00247800[i]->fBC == 0x2039 || D_00247800[i]->fBC == 0x205E ||
-                            D_00247800[i]->fBC == 0x2722 || D_00247800[i]->fBC == 0x2737) {
+                        if (sphere_hit_mobys[i]->fBC == 0x2039 || sphere_hit_mobys[i]->fBC == 0x205E ||
+                            sphere_hit_mobys[i]->fBC == 0x2722 || sphere_hit_mobys[i]->fBC == 0x2737) {
                             break;
                         }
-                        if (func_L00_005E8130(D_00247800[i]) && !func_0046D428(D_00247800[i]->fBC, 7, 0xC) &&
-                            (D_00247800[i]->f24 == 0 ||
-                             (D_00247800[i]->f24->f46 != 0 && D_00247800[i]->f24->f46 != 0x16))) {
+                        if (func_L00_005E8130(sphere_hit_mobys[i]) && !class_vtable_get(sphere_hit_mobys[i]->fBC, 7, 0xC) &&
+                            (sphere_hit_mobys[i]->f24 == 0 ||
+                             (sphere_hit_mobys[i]->f24->f46 != 0 && sphere_hit_mobys[i]->f24->f46 != 0x16))) {
                             break;
                         }
                     }
@@ -133,16 +136,16 @@ void func_L01_004D9BD0(Moby *moby) {
                 if (count != 0) {
                     vars->f0->f2D0 = 0xF0;
                 } else {
-                    func_00473A88(moby, 2, -1);
+                    moby_set_state(moby, 2, -1);
                 }
             }
         }
         if (vars->f8 < 1.0f) {
-            vars->f4->f60 = func_00453C68(vars->f4->f60, vars->f1C, vars->f8);
+            vars->f4->f60 = color_mix(vars->f4->f60, vars->f1C, vars->f8);
         } else {
             vars->f4->f60 = vars->f1C;
         }
-        func_004493E8(&D_00222A98, func_L01_004DA958, moby);
+        callback_list_append(&D_00222A98, func_L01_004DA958, moby);
         break;
     case 2:
         if (enter_state(moby)) {
@@ -152,12 +155,12 @@ void func_L01_004D9BD0(Moby *moby) {
         if (vars->f8 > 1.0f) {
             moby->f10 = vars->f20;
             vars->f8 = 1.0f;
-            func_00473A88(moby, 3, -1);
+            moby_set_state(moby, 3, -1);
         } else {
             moby->f10 = vu0_sub_xyz(vars->f20, vu0_scale_xyz(moby->fE0, vu0_float_x(vars->f14 * 1.41f * (1.0f - vars->f8))));
         }
         vars->f4->f60 = vars->f1C;
-        func_004493E8(&D_00222A98, func_L01_004DA9C8, moby);
+        callback_list_append(&D_00222A98, func_L01_004DA9C8, moby);
         break;
     case 3:
         if (enter_state(moby)) {
@@ -169,10 +172,10 @@ void func_L01_004D9BD0(Moby *moby) {
         vars->f8 += 0.033333335f;
         if (vars->f8 > 1.0f) {
             vars->f8 = 1.0f;
-            func_00473A88(moby, 4, -1);
+            moby_set_state(moby, 4, -1);
         }
         vars->f4->f60 = vars->f1C;
-        func_004493E8(&D_00222A98, func_L01_004DAA50, moby);
+        callback_list_append(&D_00222A98, func_L01_004DAA50, moby);
         break;
     case 4:
         if (enter_state(moby)) {
@@ -186,10 +189,10 @@ void func_L01_004D9BD0(Moby *moby) {
         }
         vars->f8 += 0.008333334f;
         if (vars->f8 > 1.0f) {
-            func_0046BDD0(moby);
+            moby_delete(moby);
         } else {
-            vars->f4->f60 = func_00453C68(vars->f1C, vars->f4->f60, vars->f8);
-            func_004493E8(&D_00222A98, func_L01_004DAAE0, moby);
+            vars->f4->f60 = color_mix(vars->f1C, vars->f4->f60, vars->f8);
+            callback_list_append(&D_00222A98, func_L01_004DAAE0, moby);
         }
         break;
     }

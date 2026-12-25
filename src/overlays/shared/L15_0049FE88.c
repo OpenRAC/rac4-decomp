@@ -1,10 +1,11 @@
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct Obj Obj;
-extern void func_0046BDD0(Obj *);
-extern f32 func_004539F0(f32, f32);
-extern void func_00473A88(Obj *, u8, s32);
+extern void moby_delete(Obj *);
+extern f32 math_atan2(f32, f32);
+extern void moby_set_state(Obj *, u8, s32);
 extern u8 *D_00222694;
 extern u8 *D_002941C0[];
 
@@ -25,7 +26,7 @@ void func_L15_0049FE88(u8 *obj)
 
     state = *(u8 **)(obj + 0xAC);
     if (*(s32 *)(state + 0x194) == -1 || *(s32 *)(state + 0x190) == -1) {
-        func_0046BDD0((Obj *)obj);
+        moby_delete((Obj *)obj);
         return;
     }
     timing = state + 0x50;
@@ -46,7 +47,7 @@ void func_L15_0049FE88(u8 *obj)
     here = (u8 *)((u32)D_00222694 + ((u32)slot << 8));
     a = *(vu0_q *)(here + 0x10);
     b = *(vu0_q *)(there + 0x10);
-    *(f32 *)(state + 0x198) = func_004539F0(vec_x(b) - vec_x(a), vec_y(b) - vec_y(a));
+    *(f32 *)(state + 0x198) = math_atan2(vec_x(b) - vec_x(a), vec_y(b) - vec_y(a));
     *(u32 *)(state + 0x1A8) = 0xFFFFFFFF;
-    func_00473A88((Obj *)obj, 1, -1);
+    moby_set_state((Obj *)obj, 1, -1);
 }

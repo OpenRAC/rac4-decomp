@@ -1,8 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "vu0.h"
+#include "names/pal/game.h"
 
 extern void func_L01_005A7B30(void *, s32, s32, s32, void *);
-extern void func_00473A88(u8 *, s32, s32);
+extern void moby_set_state(u8 *, s32, s32);
 
 /* Initialize the three axes and switch to state 1. */
 void func_L02_004D1318(u8 *arg0)
@@ -18,5 +19,5 @@ void func_L02_004D1318(u8 *arg0)
     vec2 = vu0_rotate_lanes(vec1);
     *(vu0_q *)(arg0 + 0xD0) = vec1;
     *(vu0_q *)(arg0 + 0xC0) = vec2;
-    func_00473A88(arg0, 1, -1);
+    moby_set_state(arg0, 1, -1);
 }

@@ -1,6 +1,9 @@
-/* Adapted from the PAL subtitle update in merged src/pal/game/0045D968.c.
+/* Adapted from the PAL subtitle update in merged src/pal/game/ui/hud/0045D968.c.
  * Regional NTSC-U uses eight duration ticks per character rather than the PAL rate. */
 #include "common.h"
+#include "names/core.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 typedef struct Type001F1480 {
     u16 f0;
     u8 pad2[2];
@@ -8,7 +11,7 @@ typedef struct Type001F1480 {
     u32 f8;
 } Type001F1480;
 
-extern Type001F1480 D_001F1400[];
+extern Type001F1480 message_records[];
 extern u8 *D_00362C78[];
 enum { PLAYER_SLOT_COUNT = 10 };
 
@@ -53,41 +56,41 @@ typedef struct {
 extern State D_002478A0[];
 extern Queue D_002478C8;
 extern Options D_00171D38;
-extern s32 D_0021DDB4, D_0021DE10;
+extern s32 game_state, current_level;
 extern u32 D_0021DA70;
 
 extern Message *D_002226A4;
 extern Slot D_003AFB48[];
 
-extern s32 func_00453508(s16 *);
+extern s32 timer_tick_short(s16 *);
 extern void func_0045E1F8(void);
 extern void func_0045E1E0(s32);
-extern u32 func_0045E748(void);
-extern s32 func_0045E360(s32);
-extern void func_0045E710(void);
+extern u32 message_queue_next_index(void);
+extern s32 message_index_find(s32);
+extern void message_queue_pop(void);
 extern s32 func_0045E020(s32);
 extern s32 func_0045E250(s32);
 extern void func_0048ACC0(s32, s32, s32, s32 *, s32 *, s32);
-extern u32 func_0048A120(s32, s32, s32, void *, u32);
+extern u32 voice_stream_play(s32, s32, s32, void *, u32);
 extern s32 func_0048A3C0(f32, f32, void *, u32);
 extern s32 func_0048A430(s32, s32, f32, f32);
-extern s32 func_0011AB04(char *);
-extern s32 func_0045E780(void);
+extern s32 libc_strlen(char *);
+extern s32 message_queue_is_empty(void);
 extern s32 func_0047B7F8(s32, s32, s32);
 extern s32 func_0045E0D0(void);
 extern s32 func_0045E160(void);
-extern void func_0045DE38(void);
-extern void func_0045DEE0(void);
+extern void message_cancel_current(void);
+extern void message_clear_pending(void);
 
 static inline void updateRecord(s32 record) {
-    Type001F1480 *base = D_001F1400;
+    Type001F1480 *base = message_records;
     Type001F1480 *rec = base + record;
     u32 current;
 
     if (rec->f0 <= 0xFFFE) rec->f0++;
     current = D_0021DA70;
     if (rec->f4 < current) rec->f4 = current;
-    rec->f8 = rec->f8 | (1 << ((D_0021DE10 - 1) % 20)) | 0x80000000;
+    rec->f8 = rec->f8 | (1 << ((current_level - 1) % 20)) | 0x80000000;
 }
 
 
@@ -95,16 +98,17 @@ extern s32 D_0021E6F4, D_0021E6F8;
 extern u8 *D_00362C78[];
 extern s32 D_00222878;
 
-/* Process the next frontend message and its sound and subtitle timers. */
+/* Per-frame update of the queued messages: takes the next one, picks its variant, starts its
+   voice and subtitle, and ends it when its sound is over. */
 void func_L02_00521B68(void)
 {
     if (!D_002478A0[0].active) {
-        if (func_00453508(&D_002478A0[0].wait)) {
+        if (timer_tick_short(&D_002478A0[0].wait)) {
             D_002478A0[0].active = 1;
         }
         return;
     }
-    if (D_0021DDB4 != 0 && D_0021DDB4 != 4) return;
+    if (game_state != 0 && game_state != 4) return;
     if (!D_00171D38.sound) func_0045E1F8();
     D_002478A0[0].age++;
     switch (D_002478A0[0].mode) {
@@ -113,10 +117,10 @@ void func_L02_00521B68(void)
             func_0045E1E0(2);
             return;
         }
-        while (!func_0045E780()) {
-            s32 index = func_0045E748();
-            if (D_002478C8.events[index].id == -1 || (D_002478A0[0].index = func_0045E360(D_002478C8.events[index].id)) == -1) {
-                func_0045E710();
+        while (!message_queue_is_empty()) {
+            s32 index = message_queue_next_index();
+            if (D_002478C8.events[index].id == -1 || (D_002478A0[0].index = message_index_find(D_002478C8.events[index].id)) == -1) {
+                message_queue_pop();
                 continue;
             }
 
@@ -124,7 +128,7 @@ void func_L02_00521B68(void)
             D_002478A0[0].record = D_002478C8.events[index].record;
             D_002478A0[0].line = -1;
             if (!D_00171D38.layout && D_002226A4[D_002478A0[0].index].single != -1) {
-                D_002478A0[0].line = func_0045E360(D_002226A4[D_002478A0[0].index].single);
+                D_002478A0[0].line = message_index_find(D_002226A4[D_002478A0[0].index].single);
                 if (func_0045E020(D_002478C8.events[index].id)) {
                     func_0045E250(D_002478C8.events[index].id);
                 } else if (D_002478A0[0].line != -1) {
@@ -132,7 +136,7 @@ void func_L02_00521B68(void)
                 }
             }
             if (D_002478A0[0].line == -1 && D_0021E6F4 == 0 && D_0021E6F8 == 1 && D_002226A4[D_002478A0[0].index].special != -1) {
-                D_002478A0[0].line = func_0045E360(D_002226A4[D_002478A0[0].index].special);
+                D_002478A0[0].line = message_index_find(D_002226A4[D_002478A0[0].index].special);
                 if (func_0045E020(D_002478C8.events[index].id)) {
                     func_0045E250(D_002478C8.events[index].id);
                 } else if (D_002478A0[0].line != -1) {
@@ -140,7 +144,7 @@ void func_L02_00521B68(void)
                 }
             }
             if (D_002478A0[0].line == -1 && D_002226A4[D_002478A0[0].index].normal != -1) {
-                D_002478A0[0].line = func_0045E360(D_002226A4[D_002478A0[0].index].normal);
+                D_002478A0[0].line = message_index_find(D_002226A4[D_002478A0[0].index].normal);
                 if (func_0045E020(D_002478C8.events[index].id)) {
                     func_0045E250(D_002478C8.events[index].id);
                 } else if (D_002478A0[0].line != -1) {
@@ -169,7 +173,7 @@ void func_L02_00521B68(void)
 
                     func_0048ACC0((s32)&D_00222878, id, 2, &available, &size, 0);
                     if (available) {
-                        D_002478A0[0].handle = func_0048A120((s32)&D_00222878, id, 2, source, flag);
+                        D_002478A0[0].handle = voice_stream_play((s32)&D_00222878, id, 2, source, flag);
                         if (D_002478A0[0].handle != 0xFFFFFFFFu && source) {
                             func_0048A3C0(D_002478C8.events[index].x, D_002478C8.events[index].y, &D_00222878, D_002478A0[0].handle);
                             func_0048A430((s32)&D_00222878, D_002478A0[0].handle, D_002478C8.events[index].nearDist, D_002478C8.events[index].farDist);
@@ -180,10 +184,10 @@ void func_L02_00521B68(void)
             if (D_002478A0[0].record >= 0) {
                 updateRecord(D_002478A0[0].record);
             }
-            func_0045E710();
+            message_queue_pop();
             if ((D_00171D38.text && D_002478A0[0].line != -1) || D_002478A0[0].handle != 0xFFFFFFFFu) {
                 if (D_002478A0[0].line != -1) {
-                    u32 length = func_0011AB04(D_002226A4[D_002478A0[0].line].text);
+                    u32 length = libc_strlen(D_002226A4[D_002478A0[0].line].text);
                     D_002478A0[0].duration = length << 3;
                 }
                 func_0045E1E0(1);
@@ -193,12 +197,12 @@ void func_L02_00521B68(void)
         break;
     case 1:
         if (D_002478A0[0].line != -1) func_0047B7F8(0, 17, 0);
-        if (func_0045E0D0() || func_0045E160()) func_0045DE38();
+        if (func_0045E0D0() || func_0045E160()) message_cancel_current();
         break;
     case 2:
-        if (!D_002478A0[0].pending || func_00453508(&D_002478A0[0].delay)) {
+        if (!D_002478A0[0].pending || timer_tick_short(&D_002478A0[0].delay)) {
             func_0045E1E0(0);
-            func_0045DEE0();
+            message_clear_pending();
         }
         break;
     }

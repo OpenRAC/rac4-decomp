@@ -1,16 +1,17 @@
 /* cflags: -mvu0-use-vf0-vf2 -fno-sched-interblock */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 /* Returns the new particle or NULL if allocation fails. */
 extern u8 *func_004932F0(vu0_q *position, s32 type, f32 start, f32 end, u32 color,
                          s32 mode, s32 side, vu0_q direction, f32 rotation, s32 count);
 
 extern s32 D_00223450;
-extern f32 func_004725D8(f32 low, f32 high);
-extern s32 func_00472560(s32 limit);
-extern f32 func_00472690(void);
-extern vu0_q func_004FE850(void *, f32, f32, f32);
+extern f32 rand_range(f32 low, f32 high);
+extern s32 rand_below(s32 limit);
+extern f32 rand_angle(void);
+extern vu0_q vector_from_angles(void *, f32, f32, f32);
 extern vu0_q func_L00_005EC1D0(f32, f32);
 
 /* Spawn eight pairs at jittered positions, keeping the input W lane. */
@@ -19,8 +20,8 @@ void func_L41_00416E38(const vu0_q *origin, u32 color)
     s32 i;
 
     for (i = 7; i >= 0; i--) {
-        f32 size = func_004725D8(1.0f, 6.0f);
-        s32 side = func_00472560(2);
+        f32 size = rand_range(1.0f, 6.0f);
+        s32 side = rand_below(2);
         f32 speed, angleA, angleB;
         vu0_q direction, position, offset;
         u8 *particle;
@@ -33,10 +34,10 @@ void func_L41_00416E38(const vu0_q *origin, u32 color)
             side--;
         }
 
-        speed = func_004725D8(0.5f, 6.0f) * speedScale;
-        angleA = func_00472690();
-        angleB = func_00472690();
-        direction = func_004FE850(&D_00223450, speed, angleA, angleB);
+        speed = rand_range(0.5f, 6.0f) * speedScale;
+        angleA = rand_angle();
+        angleB = rand_angle();
+        direction = vector_from_angles(&D_00223450, speed, angleA, angleB);
 
         position = *origin;
         offset = func_L00_005EC1D0(zero, jitter);

@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/levels.h"
 
 extern void func_L00_005DD4A0(void *);
 extern s32 func_L01_0056CDB0(u8 *object);
 extern void func_L01_0056E7F8(void *);
-extern void func_L01_00588B08(void *);
+extern void moby_pool_release(void *);
 extern void func_L01_00591BD8(void *, s32, s32);
 extern void func_L01_005A8928(void *);
 
@@ -16,7 +17,7 @@ void func_L10_004D44D0(void *object, s32 skipCleanup) {
     *(s32 *)(state + 0x444) = 0;
     func_L01_00591BD8(object, 1, 0);
     if (state[0x3F8] == 0) {
-        func_L01_00588B08(object);
+        moby_pool_release(object);
     } else if (skipCleanup == 0) {
         func_L00_005DD4A0(object);
     }

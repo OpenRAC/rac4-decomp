@@ -2,11 +2,13 @@
 
 extern void *func_00476ED0(void *);
 
-s32 func_L01_005B93B8(void *arg0, s32 arg1)
+/* Stores value in the word at +0x58 of the moby's pvar header block; returns 0 if the moby has
+   none. */
+s32 func_L01_005B93B8(void *moby, s32 value)
 {
-    u8 *state = func_00476ED0(arg0);
-    if (!state)
+    u8 *block = func_00476ED0(moby);
+    if (!block)
         return 0;
-    *(s32 *)(state + 0x58) = arg1;
+    *(s32 *)(block + 0x58) = value;
     return 1;
 }

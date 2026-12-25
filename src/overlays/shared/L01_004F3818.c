@@ -2,6 +2,9 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/resident_data.h"
 
 typedef struct {
     f32 x, y, z, w;
@@ -29,65 +32,65 @@ struct MobyType {
 typedef struct { vu0_q q; } Quad;
 typedef struct { u8 b; } Flag;
 
-typedef struct Vars Vars;
+typedef struct WalkerVars WalkerVars;
 
 typedef struct {
     u8 pad0[0x40];
     vu0_q *(*get)(struct MobyType *);
 } Vt;
 
-struct Vars {
+struct WalkerVars {
     u8 pad0[0x14];
-    f32 f14;
+    f32 body_z;
     f32 f18;
     u8 pad1C[0x30 - 0x1C];
-    f32 f30;
+    f32 max_speed;
     u8 pad34[0x3A - 0x34];
-    u8 f3A;
+    u8 sound_timer;
     u8 pad3B;
     f32 f3C;
     u8 pad40[0x4C - 0x40];
     Vt *vt;
-    s32 foot[2];       /* 0x50 */
-    s32 timer[2];      /* 0x58 */
-    f32 f60[2];        /* 0x60 */
-    f32 f68[2];        /* 0x68 */
-    f32 f70[2];        /* 0x70 */
-    s32 f78[2];        /* 0x78 */
-    Vec f80[2];      /* 0x80 */
-    Vec fA0[2];      /* 0xA0 */
+    s32 stepping_leg[2];     /* 0x50 */
+    s32 step_frames[2];      /* 0x58 */
+    f32 lift_z[2];           /* 0x60 */
+    f32 vertical_speed[2];   /* 0x68 */
+    f32 horizontal_speed[2]; /* 0x70 */
+    s32 target_surface[2];   /* 0x78 */
+    Vec step_point[2];       /* 0x80 */
+    Vec step_target[2];      /* 0xA0 */
     u8 padC0[0xC8 - 0xC0];
     s16 surface[4];    /* 0xC8 */
     u8 padD0[0x230 - 0xD0];
-    Vec f230[4];     /* 0x230 */
-    Vec f270[4];     /* 0x270 */
-    u8 grounded[4];    /* 0x2B0 */
-    f32 ground[4];     /* 0x2B4 */
-    s8 owner[4];       /* 0x2C4 */
+    Vec rest_offsets[4]; /* 0x230 */
+    Vec feet[4];         /* 0x270 */
+    u8 grounded[4];      /* 0x2B0 */
+    f32 ground[4];       /* 0x2B4 */
+    s8 owner[4];         /* 0x2C4 */
     u8 pad2C8[0x2D8 - 0x2C8];
-    f32 f2D8[4];       /* 0x2D8 */
+    f32 impact[4];       /* 0x2D8 */
     u8 pad2E8[0x3F8 - 0x2E8];
-    f32 f3F8;
+    f32 turn_rate;
 };
 
-extern s32 D_0021DDB8;
-extern u8 *D_00222D14;
-extern s32 D_003ABA90[][2];
+extern s32 game_frame_count;
+extern u8 *moby_array;
+extern s32 walker_leg_pairs[][2];
 extern s32 func_00453568(void *);
-extern s32 func_004534D0(void *);
-extern s32 func_00472590(s32, s32);
-extern f32 func_004756D0(f32, f32, f32);
-extern void func_00475AD0(f32 *, f32 *, f32, f32, f32, f32);
+extern s32 timer_tick(void *);
+extern s32 rand_int(s32, s32);
+extern f32 lerp_float(f32, f32, f32);
+extern void math_approach_accel(f32 *, f32 *, f32, f32, f32, f32);
 extern void func_00476158(f32 *, f32, f32, f32, f32);
-extern s32 func_004E1F90(s32, s32, void *);
-extern vu0_q func_004FE080(vu0_q, f32);
+extern s32 sound_play_moby(s32, s32, void *);
+extern vu0_q vector_limit_length(vu0_q, f32);
 extern void func_004FE1F0(Matrix *, f32);
 extern f32 func_L01_004EE5D8(void *, void *);
 extern f32 func_L01_004F3028(vu0_q, s32 *, f32);
 extern s32 func_L01_004F3128(void *, s32, s32 *);
-extern void func_L01_004F32D0(Moby *, Vars *, vu0_q *);
-extern void func_L01_004F5B18(Moby *, Vars *, s32, s32);
-extern void func_L01_004F6448(Moby *, Vars *, s32);
+extern void func_L01_004F32D0(Moby *, WalkerVars *, vu0_q *);
+extern void func_L01_004F5B18(Moby *, WalkerVars *, s32, s32);
+extern void func_L01_004F6448(Moby *, WalkerVars *, s32);
 
 /* A vector of an array as a quadword, by address. */
 static __inline__ vu0_q *at(Vec *v) {
@@ -170,14 +173,14 @@ static __inline__ vu0_q get(const Vec *v) {
 
 /* The number of the moby in the table. */
 static __inline__ s32 indexOf(Moby *moby) {
-    return ((u8 *)moby - D_00222D14) >> 8;
+    return ((u8 *)moby - moby_array) >> 8;
 }
 
 /* Whether the side may step in this frame: the sides take turns. */
 static __inline__ s32 isParity(s32 side) {
     s32 turn;
 
-    if (D_0021DDB8 % 2 == side) {
+    if (game_frame_count % 2 == side) {
         turn = 1;
     } else {
         turn = 0;
@@ -189,7 +192,7 @@ static __inline__ s32 isParity(s32 side) {
 static __inline__ s32 isTurn(Moby *moby, s32 side) {
     s32 turn;
 
-    if ((D_0021DDB8 + indexOf(moby)) % 4 == side * 2) {
+    if ((game_frame_count + indexOf(moby)) % 4 == side * 2) {
         turn = 1;
     } else {
         turn = 0;
@@ -293,7 +296,7 @@ static __inline__ vu0_q flattened(vu0_q a) {
  * point is from where it should stand, steps the feet that are under way, drops the points that carry no foot, and picks
  * the pair of points to lift next.
  */
-void func_L01_004F3818(Moby *moby, Vars *vars) {
+void func_L01_004F3818(Moby *moby, WalkerVars *vars) {
     f32 weight[4];
     Matrix turn;
     s32 surf;
@@ -305,66 +308,66 @@ void func_L01_004F3818(Moby *moby, Vars *vars) {
     Quad delta;
     Quad side;
     Quad other;
-    vu0_q *up;
+    vu0_q *velocity;
     vu0_q *m;
-    Quad drag;
+    Quad lead;
     s32 i;
     s32 k;
     s32 s;
-    s32 any;
-    f32 r1;
-    f32 r2;
-    f32 r3;
+    s32 stepping;
+    f32 total_threshold;
+    f32 urgent_weight;
+    f32 partner_weight;
     f32 speed;
     f32 lag;
     f32 near_;
     f32 far_;
     f32 total;
-    f32 most;
-    f32 stride;
-    f32 rise;
+    f32 most_weight;
+    f32 swing_scale;
+    f32 lift_scale;
     f32 d;
 
-    up = vars->vt->get(moby->fB8);
-    func_00453568(&vars->f3A);
-    r1 = func_004756D0(150.0f, 1.0f, vars->f3C);
-    r2 = func_004756D0(350.0f, 15.0f, vars->f3C);
-    r3 = func_004756D0(300.0f, 0.1f, vars->f3C);
-    speed = ratio(lengthXY(*up), 0.10000001f);
+    velocity = vars->vt->get(moby->fB8);
+    func_00453568(&vars->sound_timer);
+    total_threshold = lerp_float(150.0f, 1.0f, vars->f3C);
+    urgent_weight = lerp_float(350.0f, 15.0f, vars->f3C);
+    partner_weight = lerp_float(300.0f, 0.1f, vars->f3C);
+    speed = ratio(lengthXY(*velocity), 0.10000001f);
     best = -1;
-    speed = speed / vars->f30;
+    speed = speed / vars->max_speed;
     speed = speed < 1.0f ? speed : 1.0f;
     lag = 1.0f - speed * 0.8f;
     far_ = lag * 2.1f;
-    drag.q = func_004FE080(flattened(vu0_scale_xyz(*up, vu0_const_x(0x41700000))), (1.0f - lag) * 2.1f);
-    any = 0;
+    lead.q = vector_limit_length(flattened(vu0_scale_xyz(*velocity, vu0_const_x(0x41700000))), (1.0f - lag) * 2.1f);
+    stepping = 0;
     m = moby->mtx.r;
-    foot.q = drag.q;
+    foot.q = lead.q;
     total = 0.0f;
-    most = 0.0f;
-    d = func_004756D0(70.0f, 50.0f, vars->f3C);
-    func_004FE1F0(&turn, d * vars->f3F8);
+    most_weight = 0.0f;
+    d = lerp_float(70.0f, 50.0f, vars->f3C);
+    func_004FE1F0(&turn, d * vars->turn_rate);
     near_ = lag * 0.6f;
 
     for (i = 0; i < 4; i++) {
         if (vars->owner[i] >= 0) {
-            any = 1;
+            stepping = 1;
         } else {
             f32 far;
             s32 acc;
 
-            target.q = Q(vars->f230[i]);
+            target.q = Q(vars->rest_offsets[i]);
             target.q = vu0_sub_z(target.q, vu0_load_x(vars->f18));
             target.q = vu0_turn4_row(target.q, moby->mtx.r[0], m[1], m[2], vu0_unit_r(), acc);
             side.q = target.q;
-            target.q = added(target.q, added(moby->pos, drag.q));
-            far = lengthXY(apart(target.q, Q(vars->f270[i])));
+            target.q = added(target.q, added(moby->pos, lead.q));
+            far = lengthXY(apart(target.q, Q(vars->feet[i])));
             if (far < near_) {
                 weight[i] = 0.0f;
             } else {
                 weight[i] = (far - near_) / (far_ - near_) * 100.0f;
-                other.q = added(turned(side.q, turn.r), added(moby->pos, drag.q));
-                far = lengthXY(apart(other.q, Q(vars->f270[i])));
+                other.q = added(turned(side.q, turn.r), added(moby->pos, lead.q));
+                far = lengthXY(apart(other.q, Q(vars->feet[i])));
                 if (far < near_) {
                     target.q = other.q;
                     weight[i] = 0.0f;
@@ -384,7 +387,7 @@ void func_L01_004F3818(Moby *moby, Vars *vars) {
                 func_L01_004F32D0(moby, vars, &point.q);
                 reach = point.q;
                 if (0.01f < squaredOf(apart(target.q, reach))) {
-                    reach = apart(reach, Q(vars->f270[i]));
+                    reach = apart(reach, Q(vars->feet[i]));
                     far = lengthXY(reach);
                     if (far < near_) {
                         weight[i] = 0.0f;
@@ -396,33 +399,33 @@ void func_L01_004F3818(Moby *moby, Vars *vars) {
                      * (nothing reads far from here on). flow deletes the arm and jump2 the branch; without the test
                      * the compare goes too.
                      */
-                    if (isLess(0.0f, dotXYZ1(reach, *up))) {
+                    if (isLess(0.0f, dotXYZ1(reach, *velocity))) {
                         far = -far;
                     }
                 }
             }
             total += weight[i];
-            if (most < weight[i]) {
+            if (most_weight < weight[i]) {
                 best = i;
-                most = weight[i];
+                most_weight = weight[i];
             }
         }
     }
 
-    d = total * most * 0.0001f;
-    rise = d * 0.5f + 1.0f;
-    stride = d * 0.25f + 1.0f;
-    stride = stride < 2.0f ? stride : 2.0f;
-    rise = rise < 2.0f ? rise : 2.0f;
-    rise += func_004756D0(1.0f, 5.0f, vars->f3C);
-    stride += func_004756D0(1.0f, 4.0f, vars->f3C);
-    if (any) {
-        target.q = drag.q;
-        foot.q = added(func_004FE080(flattened(vu0_scale_xyz(*up, vu0_const_x(0x41A00000))), (1.0f - lag) * 2.1f), target.q);
+    d = total * most_weight * 0.0001f;
+    lift_scale = d * 0.5f + 1.0f;
+    swing_scale = d * 0.25f + 1.0f;
+    swing_scale = swing_scale < 2.0f ? swing_scale : 2.0f;
+    lift_scale = lift_scale < 2.0f ? lift_scale : 2.0f;
+    lift_scale += lerp_float(1.0f, 5.0f, vars->f3C);
+    swing_scale += lerp_float(1.0f, 4.0f, vars->f3C);
+    if (stepping) {
+        target.q = lead.q;
+        foot.q = added(vector_limit_length(flattened(vu0_scale_xyz(*velocity, vu0_const_x(0x41A00000))), (1.0f - lag) * 2.1f), target.q);
     }
 
     for (j = 0; j < 2; j++) {
-        s = vars->foot[j];
+        s = vars->stepping_leg[j];
         if (s != -1) {
             Quad point;
             f32 low;
@@ -433,83 +436,83 @@ void func_L01_004F3818(Moby *moby, Vars *vars) {
             s32 down;
             f32 height;
 
-            vars->timer[j]++;
-            if (vu0_lane_w(Q(vars->fA0[j])) < 0.0f) {
+            vars->step_frames[j]++;
+            if (vu0_lane_w(Q(vars->step_target[j])) < 0.0f) {
                 hit = 1;
             } else if (moby->fB8->fBC == 0x2722) {
                 hit = isTurn(moby, j);
             } else {
                 hit = isParity(j);
             }
-            if (r2 < most && vars->timer[j] >= 16) {
-                vars->f60[j] = 0.0f;
+            if (urgent_weight < most_weight && vars->step_frames[j] >= 16) {
+                vars->lift_z[j] = 0.0f;
             }
-            low = stride * 0.0055555557f;
-            mid = stride * 0.008333334f;
-            high = stride * 0.6666667f;
+            low = swing_scale * 0.0055555557f;
+            mid = swing_scale * 0.008333334f;
+            high = swing_scale * 0.6666667f;
             if (hit) {
-                point.q = apart(Q(vars->f80[j]), moby->pos);
+                point.q = apart(Q(vars->step_point[j]), moby->pos);
                 point.q = turned(point.q, turn.r);
                 point.q = added(point.q, added(moby->pos, foot.q));
                 func_L01_004F32D0(moby, vars, &point.q);
-                *at(&vars->fA0[j]) = point.q;
+                *at(&vars->step_target[j]) = point.q;
             } else {
-                point.q = *at(&vars->fA0[j]);
+                point.q = *at(&vars->step_target[j]);
             }
-            delta.q = apart(point.q, Q(vars->f270[s]));
+            delta.q = apart(point.q, Q(vars->feet[s]));
             delta.q = vu0_set_z(delta.q, nil());
-            func_00476158(&vars->f70[j], lengthXY(delta.q), low, mid, high);
-            step.q = vu0_resize_xy(&delta.q, vars->f70[j]);
-            Q(vars->f270[s]) = addedXY(Q(vars->f270[s]), step.q);
+            func_00476158(&vars->horizontal_speed[j], lengthXY(delta.q), low, mid, high);
+            step.q = vu0_resize_xy(&delta.q, vars->horizontal_speed[j]);
+            Q(vars->feet[s]) = addedXY(Q(vars->feet[s]), step.q);
             done.b = 0;
-            if (vars->f60[j] <= vec_z(Q(vars->f270[s])) && squaredOf(apart(Q(vars->f270[s]), target.q)) < 0.15f / lag) {
-                done.b = isLessInt((s32)(lag * 15.0f), vars->timer[j]);
+            if (vars->lift_z[j] <= vec_z(Q(vars->feet[s])) && squaredOf(apart(Q(vars->feet[s]), target.q)) < 0.15f / lag) {
+                done.b = isLessInt((s32)(lag * 15.0f), vars->step_frames[j]);
             }
             if (done.b) {
-                vars->f60[j] = 0.0f;
+                vars->lift_z[j] = 0.0f;
             }
-            if (isMore(vars->f60[j], vu0_lane_z(Q(vars->f270[s])))) {
-                func_00475AD0(&vars->f270[s].z, &vars->f68[j], vars->f60[j], rise * 0.0027777778f, rise * 0.0069444445f, rise * 0.25f);
+            if (isMore(vars->lift_z[j], vu0_lane_z(Q(vars->feet[s])))) {
+                math_approach_accel(&vars->feet[s].z, &vars->vertical_speed[j], vars->lift_z[j], lift_scale * 0.0027777778f, lift_scale * 0.0069444445f, lift_scale * 0.25f);
             } else {
                 f32 fall;
 
-                vars->f60[j] = 0.0f;
-                low = rise * 0.0069444445f;
-                high = -(rise * 0.6666667f);
-                fall = vars->f68[j] - low;
-                vars->f68[j] = fall < high ? high : fall;
-                Q(vars->f270[s]) = vu0_add_z(Q(vars->f270[s]), vu0_float_x(vars->f68[j]));
+                vars->lift_z[j] = 0.0f;
+                low = lift_scale * 0.0069444445f;
+                high = -(lift_scale * 0.6666667f);
+                fall = vars->vertical_speed[j] - low;
+                vars->vertical_speed[j] = fall < high ? high : fall;
+                Q(vars->feet[s]) = vu0_add_z(Q(vars->feet[s]), vu0_float_x(vars->vertical_speed[j]));
             }
             if (hit) {
-                f32 ground = func_L01_004F3028(Q(vars->f270[s]), &surf, vars->f18 + 1.5f);
+                f32 ground = func_L01_004F3028(Q(vars->feet[s]), &surf, vars->f18 + 1.5f);
 
                 vars->ground[s] = ground;
-                *at(&vars->fA0[j]) = withW(*at(&vars->fA0[j]), vu0_w_float(ground));
-                vars->f78[j] = surf;
+                *at(&vars->step_target[j]) = withW(*at(&vars->step_target[j]), vu0_w_float(ground));
+                vars->target_surface[j] = surf;
             } else {
-                vars->ground[s] = vu0_lane_w(Q(vars->fA0[j]));
-                surf = vars->f78[j];
+                vars->ground[s] = vu0_lane_w(Q(vars->step_target[j]));
+                surf = vars->target_surface[j];
             }
-            if (isLessEq(vu0_lane_z(Q(vars->f270[s])), vars->ground[s] + 0.001f)) {
+            if (isLessEq(vu0_lane_z(Q(vars->feet[s])), vars->ground[s] + 0.001f)) {
                 /*
                  * FAKEMATCH: nothing reads down. It is set in both arms, so loop.c neither hoists its 1 nor joins it with
                  * the 1 of hit, and the disc makes the 1 here, behind the address.
                  */
                 vars->grounded[s] = down = 1;
                 vars->surface[s] = surf;
-                Q(vars->f270[s]) = withZ(Q(vars->f270[s]), vu0_load_x(vars->ground[s]));
-                if (vars->f68[j] < 0.0f) {
-                    vars->f2D8[s] = vars->f68[j] * -0.3f;
+                Q(vars->feet[s]) = withZ(Q(vars->feet[s]), vu0_load_x(vars->ground[s]));
+                if (vars->vertical_speed[j] < 0.0f) {
+                    vars->impact[s] = vars->vertical_speed[j] * -0.3f;
                 }
-                if (isLessEq(vars->f60[j], vu0_lane_z(Q(vars->f270[s])))) {
-                    if (vars->f68[j] < 0.0f) {
+                if (isLessEq(vars->lift_z[j], vu0_lane_z(Q(vars->feet[s])))) {
+                    if (vars->vertical_speed[j] < 0.0f) {
                         func_L01_004F5B18(moby, vars, s, surf);
-                        if (!vars->f3A) {
-                            func_004E1F90(0, 0, moby);
-                            vars->f3A = 10;
+                        if (!vars->sound_timer) {
+                            sound_play_moby(0, 0, moby);
+                            vars->sound_timer = 10;
                         }
                     }
-                    vars->foot[j] = -1;
+                    vars->stepping_leg[j] = -1;
                 }
             } else {
                 vars->grounded[s] = down = 0;
@@ -519,25 +522,25 @@ void func_L01_004F3818(Moby *moby, Vars *vars) {
                     vars->surface[s] = noSurface();
                 }
                 if (surf == 14) {
-                    if (isLessEq(vu0_lane_z(Q(vars->f270[s])), vars->ground[s] + 0.2f)) {
+                    if (isLessEq(vu0_lane_z(Q(vars->feet[s])), vars->ground[s] + 0.2f)) {
                         func_L01_004F6448(moby, vars, s);
                     }
                 }
             }
-            height = vu0_lane_z(Q(vars->f270[s]));
-            if (isLess(func_L01_004EE5D8(moby, vars), vars->f14 - height)) {
-                f32 top = vars->f14 - func_L01_004EE5D8(moby, vars);
+            height = vu0_lane_z(Q(vars->feet[s]));
+            if (isLess(func_L01_004EE5D8(moby, vars), vars->body_z - height)) {
+                f32 top = vars->body_z - func_L01_004EE5D8(moby, vars);
 
-                Q(vars->f270[s]) = withZ(Q(vars->f270[s]), vu0_float_x(top));
+                Q(vars->feet[s]) = withZ(Q(vars->feet[s]), vu0_float_x(top));
                 vars->grounded[s] = 0;
                 if (!func_L01_004F3128(vars, s, 0)) {
                     vars->surface[s] = noSurface();
                 }
-                vars->foot[j] = -1;
+                vars->stepping_leg[j] = -1;
             }
-            if (vars->foot[j] == -1) {
+            if (vars->stepping_leg[j] == -1) {
                 vars->owner[s] = -1;
-                vars->timer[j] = func_00472590(12, 30);
+                vars->step_frames[j] = rand_int(12, 30);
             }
         }
     }
@@ -545,10 +548,10 @@ void func_L01_004F3818(Moby *moby, Vars *vars) {
     if (moby->f20 != 3) {
         for (i = 0; i < 4; i++) {
             if (vars->owner[i] == -1 && !vars->grounded[i]) {
-                f32 ground = func_L01_004F3028(Q(vars->f270[i]), &surf, 0.6f);
+                f32 ground = func_L01_004F3028(Q(vars->feet[i]), &surf, 0.6f);
                 vars->ground[i] = ground;
-                if (__builtin_fabsf(ground - vec_z(Q(vars->f270[i]))) < 0.5f) {
-                    Q(vars->f270[i]) = withZ(Q(vars->f270[i]), vu0_float_x(ground));
+                if (__builtin_fabsf(ground - vec_z(Q(vars->feet[i]))) < 0.5f) {
+                    Q(vars->feet[i]) = withZ(Q(vars->feet[i]), vu0_float_x(ground));
                     vars->grounded[i] = 1;
                     vars->surface[i] = surf;
                 } else {
@@ -557,15 +560,15 @@ void func_L01_004F3818(Moby *moby, Vars *vars) {
                     } else if (!func_L01_004F3128(vars, i, 0)) {
                         vars->surface[i] = -1;
                     }
-                    if (isLess(vars->ground[i], vec_z(Q(vars->f270[i])))) {
+                    if (isLess(vars->ground[i], vec_z(Q(vars->feet[i])))) {
                         f32 h;
 
                         step.q = vu0_const_x(0x3E088889);
-                        Q(vars->f270[i]) = vu0_sub_z(Q(vars->f270[i]), step.q);
-                        h = vec_z(Q(vars->f270[i]));
-                        if (isLess(func_L01_004EE5D8(moby, vars), vars->f14 - h)) {
-                            f32 top = vars->f14 - func_L01_004EE5D8(moby, vars);
-                            Q(vars->f270[i]) = withZ(Q(vars->f270[i]), vu0_float_x(top));
+                        Q(vars->feet[i]) = vu0_sub_z(Q(vars->feet[i]), step.q);
+                        h = vec_z(Q(vars->feet[i]));
+                        if (isLess(func_L01_004EE5D8(moby, vars), vars->body_z - h)) {
+                            f32 top = vars->body_z - func_L01_004EE5D8(moby, vars);
+                            Q(vars->feet[i]) = withZ(Q(vars->feet[i]), vu0_float_x(top));
                         }
                     }
                 }
@@ -573,44 +576,44 @@ void func_L01_004F3818(Moby *moby, Vars *vars) {
         }
     }
 
-    if (0.0f < most) {
+    if (0.0f < most_weight) {
         s32 count = 1;
 
         for (j = 0; j < 2; j++) {
-            if (vars->foot[j] >= 0) {
+            if (vars->stepping_leg[j] >= 0) {
                 for (k = 0; k < 2; k++) {
-                    if (k != j && D_003ABA90[vars->foot[j]][k] == best) {
+                    if (k != j && walker_leg_pairs[vars->stepping_leg[j]][k] == best) {
                         j = 2;
                         break;
                     }
                 }
                 break;
             }
-            func_004534D0(&vars->timer[j]);
-            count = count < vars->timer[j] ? vars->timer[j] : count;
+            timer_tick(&vars->step_frames[j]);
+            count = count < vars->step_frames[j] ? vars->step_frames[j] : count;
         }
-        if (j == 2 && (r1 < total || count == 0)) {
+        if (j == 2 && (total_threshold < total || count == 0)) {
             s32 played = 0;
 
             for (j = 0; j < 2; j++) {
                 f32 height;
                 f32 along;
 
-                i = D_003ABA90[best][j];
-                if ((vars->foot[j] < 0 || vars->foot[j] == i) && (i != best && weight[i] < r3) == 0) {
+                i = walker_leg_pairs[best][j];
+                if ((vars->stepping_leg[j] < 0 || vars->stepping_leg[j] == i) && (i != best && weight[i] < partner_weight) == 0) {
                     if (!played) {
-                        func_004E1F90(2, 0, moby);
+                        sound_play_moby(2, 0, moby);
                         played = 1;
                     }
-                    vars->timer[j] = 0;
-                    vars->foot[j] = i;
-                    vars->f68[j] = 0.0f;
-                    vars->f70[j] = 0.0f;
+                    vars->step_frames[j] = 0;
+                    vars->stepping_leg[j] = i;
+                    vars->vertical_speed[j] = 0.0f;
+                    vars->horizontal_speed[j] = 0.0f;
                     vars->owner[i] = j;
                     if (vars->grounded[i]) {
-                        along = dotXYZ(apart(get(&vars->f270[i]), moby->pos), *up);
-                        vars->f60[j] = vu0_lane_z(Q(vars->f270[i]));
-                        height = vu0_lane_z(Q(vars->f270[i])) - vars->f14;
+                        along = dotXYZ(apart(get(&vars->feet[i]), moby->pos), *velocity);
+                        vars->lift_z[j] = vu0_lane_z(Q(vars->feet[i]));
+                        height = vu0_lane_z(Q(vars->feet[i])) - vars->body_z;
                         if (height < 0.0f) {
                             height = -height;
                             if (0.0f < along) {
@@ -624,7 +627,7 @@ void func_L01_004F3818(Moby *moby, Vars *vars) {
                             height = 1.0f - height * 3.0f;
                         }
                     } else {
-                        vars->f60[j] = vars->f14;
+                        vars->lift_z[j] = vars->body_z;
                         height = 0.0f;
                     }
                     {
@@ -633,14 +636,14 @@ void func_L01_004F3818(Moby *moby, Vars *vars) {
 
                         lift = lift < 1.5f ? lift : 1.5f;
                         lift = lift > 0.375f ? lift : 0.375f;
-                        vars->f60[j] += lift;
+                        vars->lift_z[j] += lift;
                     }
-                    Q(vars->f80[j]) = vu0_turn_point(Q(vars->f230[i]), moby->mtx.r, moby->pos);
-                    Q(vars->f80[j]) = withZ(Q(vars->f80[j]), vu0_load_x(vars->f60[j]));
-                    func_L01_004F32D0(moby, vars, &Q(vars->f80[j]));
-                    Q(vars->fA0[j]) = Q(vars->f80[j]);
-                    Q(vars->fA0[j]) = withW(Q(vars->fA0[j]), vu0_w_const(0xBF80));
-                    vars->f78[j] = -1;
+                    Q(vars->step_point[j]) = vu0_turn_point(Q(vars->rest_offsets[i]), moby->mtx.r, moby->pos);
+                    Q(vars->step_point[j]) = withZ(Q(vars->step_point[j]), vu0_load_x(vars->lift_z[j]));
+                    func_L01_004F32D0(moby, vars, &Q(vars->step_point[j]));
+                    Q(vars->step_target[j]) = Q(vars->step_point[j]);
+                    Q(vars->step_target[j]) = withW(Q(vars->step_target[j]), vu0_w_const(0xBF80));
+                    vars->target_surface[j] = -1;
                 }
             }
         }

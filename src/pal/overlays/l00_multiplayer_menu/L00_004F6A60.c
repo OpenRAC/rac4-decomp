@@ -2,19 +2,21 @@
 /* Ported from rac3-decomp's func_L39_004BA760 (src/levels/39_multiplayer_menu/L39_004B9C88.c, GPL-3.0), with the European server names. */
 #include "common.h"
 #include "dnas.h"
+#include "names/pal/core.h"
+#include "names/pal/levels.h"
 
 /* the library's driver: driver(block, k1, k2, k3) (include/dnas.h) */
 extern void func_L00_004F9650(s32, s32, s32, u32);
 
 extern s32 func_L00_0050CF78(void);
 extern void *func_L00_00508B00(void);
-extern void func_L00_00508B10(void *, void *, s32);
-extern s32 func_L00_004F8208(void *);
-extern void *func_L00_004F8250(void *, s32);
+extern void X509_NAME_oneline(void *, void *, s32);
+extern s32 ssl_dispatch_name_count(void *);
+extern void *ssl_dispatch_name_entry(void *, s32);
 extern s32 func_L00_004F8298(void *, s32, s32 *, s64 *, s32 *, char **, s32 *);
 extern char *func_L00_004F87F8(s32, s64, s32);
-extern s32 func_0011A8A0(char *, char *);
-extern void func_0011AFC8(void *, void *, s32);
+extern s32 libc_strcmp(char *, char *);
+extern void libc_strncpy(void *, void *, s32);
 extern char D_004AC028[];
 extern char D_004AC038[];
 
@@ -44,12 +46,12 @@ s32 func_L00_004F6A60(void *cert) {
     char *attribute;
 
     subject = func_L00_00508B00();
-    func_L00_00508B10(subject, subject_text, 0x2000);
-    count = func_L00_004F8208(subject);
+    X509_NAME_oneline(subject, subject_text, 0x2000);
+    count = ssl_dispatch_name_count(subject);
     for (i = 0; i < count; i++) {
-        if (func_L00_004F8298(func_L00_004F8250(subject, i), 0, &oid_length, &oid, &value_type, &value, &value_length)) {
+        if (func_L00_004F8298(ssl_dispatch_name_entry(subject, i), 0, &oid_length, &oid, &value_type, &value, &value_length)) {
             attribute = func_L00_004F87F8(oid_length, oid, 0);
-            if (func_0011A8A0(attribute ? attribute : D_004AC028, D_004AC038) == 0) {
+            if (libc_strcmp(attribute ? attribute : D_004AC028, D_004AC038) == 0) {
                 break;
             }
         }
@@ -58,10 +60,10 @@ s32 func_L00_004F6A60(void *cert) {
         ret = -1;
     } else {
         DNAS_BEGIN(func_L00_004F6A60, 0, func_L00_004F9650);
-        func_0011AFC8(expected, DNAS_STRING("gate1.eu.dnas.playstation.org"), 0x100);
+        libc_strncpy(expected, DNAS_STRING("gate1.eu.dnas.playstation.org"), 0x100);
         DNAS_END(func_L00_004F6A60, 0, func_L00_004F9650);
         ret = 0;
-        if (func_0011A8A0(value, (char *)expected) != 0) {
+        if (libc_strcmp(value, (char *)expected) != 0) {
             ret = -1;
         }
     }

@@ -12,6 +12,7 @@ struct Type1 {
 };
 /* Return an observed field or field-derived value through the documented pointer offsets. */
 
-s32 func_L41_003BD8D0(Type1 *arg0) {
-    return arg0->fAC->f2E0;
+/* Returns the word at +0x268 of the moby's private data. */
+s32 func_L41_003BD8D0(Type1 *moby) {
+    return moby->fAC->f2E0;
 }

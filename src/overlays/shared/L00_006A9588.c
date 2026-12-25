@@ -15,6 +15,8 @@ extern void func_L00_006F17F0(void);
 extern void func_L00_006EBE20(void);
 extern void func_L00_006F5998(void);
 
+/* Sets D_0021DDC8 to 5, installs two callbacks, then runs a series of setup routines and clears
+   D_00220490. */
 void func_L00_006A9588(void) {
     D_00171DF4[0] = 0;
     D_0021DDC8 = 5;

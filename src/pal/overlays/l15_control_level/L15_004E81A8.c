@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf10 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Vars Vars;
 
@@ -40,7 +42,7 @@ typedef struct {
 } Damage;
 
 s32 D_0022221C = 0;
-extern s32 D_0021DE40;
+extern s32 game_frame_count;
 extern s32 D_002227E0;
 extern Moby *D_00222794;
 extern u16 *D_00288C20[];
@@ -48,12 +50,12 @@ extern s32 D_002225D0[2];
 extern s32 D_00222518;
 
 extern s32 func_00472E40(s32);
-extern s32 func_004E3078(s32, s32, Moby *, s32, s32);
+extern s32 sound_play_class_at(s32, s32, Moby *, s32, s32);
 extern void func_00474368(Moby *, s32, s32);
 extern void func_00474E58(Moby *, Moby *, s32, f32, vu0_q, vu0_q);
 extern void func_00474B88(Damage *, Moby *, s32, vu0_q, f32);
 extern f32 func_00454328(f32, f32);
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, Moby *, Damage *);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, Damage *);
 extern void func_00449A28(void *, void (*)(Moby *), Moby *);
 extern void func_L15_004E8670(Moby *);
 
@@ -111,10 +113,10 @@ void func_L15_004E81A8(Moby *self, s32 group) {
     s32 count;
     s32 lowest;
 
-    if (D_0022221C == D_0021DE40) {
+    if (D_0022221C == game_frame_count) {
         return;
     }
-    D_0022221C = D_0021DE40;
+    D_0022221C = game_frame_count;
     idle = 1;
     busy = 0;
     count = 0;
@@ -165,7 +167,7 @@ void func_L15_004E81A8(Moby *self, s32 group) {
             turn = 0.7853982f;
         }
         back = -turn;
-        func_004E3078(1, 0, vars->fF0, 0, 0x26A8);
+        sound_play_class_at(1, 0, vars->fF0, 0, 0x26A8);
         FOR_GROUP(entry, group, first(group)) {
             moby = moby_at(*entry & 0x7FFF);
             if (moby == NULL) {
@@ -195,7 +197,7 @@ void func_L15_004E81A8(Moby *self, s32 group) {
             start.q = moby->f10;
             set_level(&end.q, func_00454328(moby->fF8, state->f104), 12.0f);
             end.q = vu0_add_xyz(end.q, moby->f10);
-            func_004416B0(&start.q, &end.q, 0, moby, &damage);
+            coll_test_line(&start.q, &end.q, 0, moby, &damage);
         }
     }
     func_00449A28(&D_00222518, func_L15_004E8670, self);

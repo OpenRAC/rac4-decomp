@@ -14,22 +14,22 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x250];
-    vu0_q f250;
+    vu0_q velocity;
     u8 pad260[0x50];
     Held *f2B0;
 } Body;
 
 typedef struct {
     u8 pad0[0xA0];
-    vu0_q fA0;
+    vu0_q position;
     u8 padB0[0x2E40];
-    void *f2EF0;
+    void *moby;
     Body *f2EF4;
 } Player;
 
 typedef struct {
     u8 pad0[0x10];
-    vu0_q f10;
+    vu0_q position;
 } Moby;
 
 typedef struct {
@@ -101,7 +101,7 @@ s32 func_L02_004CE680(Moby *moby) {
             if (player->f2EF4 != 0 && player->f2EF4->f2B0 != 0 && player->f2EF4->f2B0->fBC == 0x20AE) {
                 range = 6.0f;
             }
-            if (within(player->fA0, moby->f10, range)) {
+            if (within(player->position, moby->position, range)) {
                 s32 step;
                 s32 pass;
                 Held *held;
@@ -138,7 +138,7 @@ s32 func_L02_004CE680(Moby *moby) {
                                     pos = vu0_add_xyz(pos, offset);
                                     n = func_00472F10(2.0f, 5.0f);
                                     size = func_00472EB8(0.8f, 1.3f) * radius;
-                                    drift = player->f2EF4->f250;
+                                    drift = player->f2EF4->velocity;
                                     drift = resize_limited(&drift, 0.3f, 1.0f);
                                     func_L00_0061AB40(&pos, &drift, (func_00472E70(20, 30) * 5 + 2) / 6, 0x102080, n, 0x7F, 0x7F,
                                                       size * 210000.0f, 0.02f * 210000.0f, -0.0012f, 1);
@@ -166,7 +166,7 @@ s32 func_L02_004CE680(Moby *moby) {
                                     n = func_00472F10(2.0f, 5.0f);
                                     size = func_00472EB8(0.8f, 1.3f) * radius;
                                     func_00473078(&offset, 0.0f, radius * 0.4f);
-                                    drift = player->f2EF4->f250;
+                                    drift = player->f2EF4->velocity;
                                     drift = resize_limited(&drift, 0.3f, 1.0f);
                                     func_L00_0061AB40(&pos, &drift, (func_00472E70(20, 30) * 5 + 2) / 6, 0x102080, n, 0x7F, 0x7F,
                                                       size * 210000.0f, 0.02f * 210000.0f, -0.0012f, 1);
@@ -182,7 +182,7 @@ s32 func_L02_004CE680(Moby *moby) {
                     }
                 }
                 for (pass = 0; pass < 8; pass++) {
-                    count = func_0046CE70(player->f2EF0, 0);
+                    count = func_0046CE70(player->moby, 0);
                     if (count != 0) {
                         Shape *shape = (Shape *)0x70000000;
                         s32 k;
@@ -209,7 +209,7 @@ s32 func_L02_004CE680(Moby *moby) {
                                 func_00473078(&offset, 0.0f, radius * 0.4f);
                                 way = (vu0_q *)D_002226D0;
                                 if (player->f2EF4 != 0) {
-                                    way = &player->f2EF4->f250;
+                                    way = &player->f2EF4->velocity;
                                 }
                                 drift = *way;
                                 drift = resize_limited(&drift, 0.3f, 1.0f);
@@ -242,7 +242,7 @@ s32 func_L02_004CE680(Moby *moby) {
                                 func_00473078(&offset, 0.0f, radius * 0.4f);
                                 way = (vu0_q *)D_002226D0;
                                 if (player->f2EF4 != 0) {
-                                    way = &player->f2EF4->f250;
+                                    way = &player->f2EF4->velocity;
                                 }
                                 drift = *way;
                                 drift = resize_limited(&drift, 0.3f, 1.0f);

@@ -1,5 +1,6 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 -malign-loops=2 */
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     u8 pad000[0x1D4];
@@ -19,8 +20,8 @@ typedef struct {
     PositionVars *vars;
 } PositionObject;
 
-extern s32 func_00487920(u8 *);
-extern void func_00477AD0(u8 *, u8 *);
+extern s32 moby_motion_update(u8 *);
+extern void moby_update_tint(u8 *, u8 *);
 extern void func_L01_005AC970(u8 *, s32, s32);
 extern s32 func_L01_005B93B8(void *, s32);
 extern s32 func_L01_00598028(void *, f32, f32, f32);
@@ -35,8 +36,8 @@ s32 func_L01_00493280(u8 *object)
     if (self->state == 12 || self->state == 13) {
         return 0;
     }
-    func_00487920(object);
-    func_00477AD0(object, NULL);
+    moby_motion_update(object);
+    moby_update_tint(object, NULL);
     if ((self->flags ^ 1) & 1) {
         func_L01_005AC970(object, 5, -1);
     }

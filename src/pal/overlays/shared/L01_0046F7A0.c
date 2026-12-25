@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct Moby Moby;
 
@@ -78,22 +80,22 @@ extern s32 D_002204B0;
 f32 D_L01_00221994 = 12.0f;
 f32 D_L01_00221998 = 1e-05f;
 f32 D_L01_0022199C = 35.0f;
-f32 D_L01_002219A0 = 15.0f;
+f32 lob_throw_speed = 15.0f;
 extern vu0_q D_00239860;
-extern vu0_q D_00239880;
+extern vu0_q coll_normal;
 extern s32 D_L01_0039C4A0[];
 extern u8 D_L01_003A97F0[];
 extern s32 func_00439330(void *, void *);
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, Moby *, s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
 extern void func_0046D258(Moby *, s32, vu0_q *);
 extern void func_00473078(vu0_q *, f32, f32);
 extern void func_00474260(Moby *, s32, s32, s32, f32);
 extern s32 func_004E2EF0(s32, s32, Moby *);
 extern void func_004EA3C8(Player *, vu0_q *, vu0_q *, Moby *, s32, f32, f32, f32, f32);
-extern Body *func_00512138(s32);
+extern Body *guber_find_by_id(s32);
 extern void func_005176C8(Player *, s32);
 extern s32 func_00547E88(s32);
-extern void func_0054B328(s32, s32, s32, s32);
+extern void omega_mod_unlock(s32, s32, s32, s32);
 extern s32 func_0054B6F8(s32, s32);
 extern s32 func_0054BD48(s32, s32);
 extern s32 func_L01_00471AA0(Moby *, vu0_q *, vu0_q *, Player *);
@@ -112,7 +114,7 @@ static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
 
 /* Finds the moby of a network id. */
 static __inline__ Moby *moby_of(s32 id) {
-    Body *body = func_00512138(id);
+    Body *body = guber_find_by_id(id);
 
     return body ? body->f14->f10(body) : 0;
 }
@@ -158,7 +160,7 @@ void func_L01_0046F7A0(Moby *moby, Player *player, Shot *shot, vu0_q muzzle) {
             u8 level = shot->level / 10;
 
             if (level != 0 && func_0054BD48(player->items, 9) != level && func_0054B6F8(9, level) != 0) {
-                func_0054B328(player->items, level, -1, 9);
+                omega_mod_unlock(player->items, level, -1, 9);
             }
         }
     }
@@ -169,7 +171,7 @@ void func_L01_0046F7A0(Moby *moby, Player *player, Shot *shot, vu0_q muzzle) {
     } else {
         Moby *target = target_of(VEC(shot->point), shot->id);
 
-        func_004EA3C8(player, &velocity, &place, target, 0, D_L01_00221998, D_L01_00221994, D_L01_002219A0 * 0.020000001f, D_L01_0022199C * 0.00040000002f);
+        func_004EA3C8(player, &velocity, &place, target, 0, D_L01_00221998, D_L01_00221994, lob_throw_speed * 0.020000001f, D_L01_0022199C * 0.00040000002f);
     }
     way = velocity;
     if (vars->near_wall) {
@@ -177,10 +179,10 @@ void func_L01_0046F7A0(Moby *moby, Player *player, Shot *shot, vu0_q muzzle) {
 
         start.q = vu0_sub_xyz(muzzle, vu0_scale_xyz(player->front, one()));
         end.q = vu0_add_xyz(muzzle, vu0_scale_xyz(player->front, vu0_const_x(0x3E800000)));
-        if (func_004416B0(&start.q, &end.q, 0, vars->player->moby, 0)) {
+        if (coll_test_line(&start.q, &end.q, 0, vars->player->moby, 0)) {
             vu0_q away;
 
-            normal = D_00239880;
+            normal = coll_normal;
             vu0_normalize(&normal);
             away = normal;
             spot = vu0_add_xyz(D_00239860, vu0_scale_xyz(away, vu0_const_x(0x3DCCCCCD)));

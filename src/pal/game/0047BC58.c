@@ -2,6 +2,7 @@
 #include "common.h"
 #include "stack_args.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef void (*Fn)(s32, s32 *, s32, s32, s32, f32, f32);
 
@@ -10,8 +11,8 @@ extern void func_0046CAB8(u8 *, s32 *, s32 *);
 extern f32 func_00472F70(void);
 extern f32 func_00472EB8(f32, f32);
 extern s32 func_00472E70(s32, s32);
-extern s32 func_0043E118(void *, s32, s32, s32, vu0_q, void *, vu0_q, s32, f32, f32, s32, s32, s32, s32);
-extern Fn *func_0046DCE8(s32, s32);
+extern s32 moby_spawn_debris(void *, s32, s32, s32, vu0_q, void *, vu0_q, s32, f32, f32, s32, s32, s32, s32);
+extern Fn *class_vtable_get_kind0(s32, s32);
 
 /* The sum of two velocities. */
 static __inline__ vu0_q add_velocity(vu0_q velocity, const vu0_q *base) {
@@ -66,14 +67,14 @@ void func_0047BC58(u8 *moby, s32 mask, vu0_q base, f32 speed_min, f32 speed_max,
             piece_spin = func_00472EB8(spin * 0.75f, spin * 1.25f);
         }
         life = limit_life(life);
-        piece = func_0043E118(parent, 2, *(s16 *)(moby + 0xBC), i, *(vu0_q *)(moby + 0x10), (spot.q = *(vu0_q *)(moby + 0xF0), &spot), velocity, type, piece_size, piece_spin, life, color, 0x80, flags);
+        piece = moby_spawn_debris(parent, 2, *(s16 *)(moby + 0xBC), i, *(vu0_q *)(moby + 0x10), (spot.q = *(vu0_q *)(moby + 0xF0), &spot), velocity, type, piece_size, piece_spin, life, color, 0x80, flags);
         pieces[count] = piece;
         if (piece) {
             count++;
         }
     }
     if (is_reported) {
-        callback = func_0046DCE8(0x1CD7, 4);
+        callback = class_vtable_get_kind0(0x1CD7, 4);
         if (callback) {
             (*callback)(count, pieces, reason, 7, 5, strength, -100000.0f);
         }

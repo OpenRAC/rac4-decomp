@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 typedef struct {
     vu0_q corner[4];
@@ -28,17 +30,19 @@ f32 D_002221A4 = 0.0f;
 extern s32 D_00222910;
 extern f32 D_003ADE58[][2];
 extern u64 func_00448F98(s32, s32);
-extern void func_0044DB58(void *, Quad *, vu0_q *, s32);
+extern void gfx_draw_textured_quad(void *, Quad *, vu0_q *, s32);
 extern void func_L05_004D66C0(Data *, Quad *, f32, f32);
-extern void func_L05_004D6798(Quad *, u32, u32, f32);
-extern void func_L05_004D6808(Quad *, u32);
+extern void quad_set_blended_color(Quad *, u32, u32, f32);
+extern void quad_set_color(Quad *, u32);
 
+/* Returns the vector (0, 0, 0, 1). */
 static __inline__ vu0_q unit_w(void) {
     vu0_q v;
     __asm__("vmove.xyzw %0, $vf0" : "=j"(v));
     return v;
 }
 
+/* Writes the 4 by 4 identity matrix. */
 static __inline__ void unit_matrix(vu0_q *matrix) {
     vu0_q w = unit_w();
     vu0_q z = vu0_rotate_lanes(w);
@@ -86,40 +90,40 @@ void func_L05_004D6830(Moby *moby) {
     case 3:
         if (t >= 0.0f && t < 0.5f) {
             blend = (t - 0.0f) * 2.0f;
-            func_L05_004D6798(&quad, 0x20C03030, 0x80C03030, blend);
+            quad_set_blended_color(&quad, 0x20C03030, 0x80C03030, blend);
             rest = 1.0f - blend;
             func_L05_004D66C0(data, &quad, D_002221A4 + rest * D_002221A4 * 0.5f, moby->angle + rest * 0.7853981852531433f);
-            func_0044DB58(&D_00222910, &quad, matrix, 0);
+            gfx_draw_textured_quad(&D_00222910, &quad, matrix, 0);
             func_L05_004D66C0(data, &quad, D_002221A4 - rest * D_002221A4 * 0.5f, moby->angle + rest * -0.7853981852531433f);
-            func_0044DB58(&D_00222910, &quad, matrix, 0);
+            gfx_draw_textured_quad(&D_00222910, &quad, matrix, 0);
         }
         if (t >= 0.5f && t < 0.9f) {
             blend = (t - 0.5f) / 0.3999999761581421f;
-            func_L05_004D6798(&quad, 0x6000F0F0, 0x0000F0F0, blend);
+            quad_set_blended_color(&quad, 0x6000F0F0, 0x0000F0F0, blend);
             func_L05_004D66C0(data, &quad, D_002221A4 + blend * D_002221A4 * 0.05f, moby->angle);
-            func_0044DB58(&D_00222910, &quad, matrix, 0);
+            gfx_draw_textured_quad(&D_00222910, &quad, matrix, 0);
         }
         if (t >= 0.5f && t < 1.0f) {
             blend = (t - 0.5f) * 2.0f;
-            func_L05_004D6798(&quad, 0x80800080, 0x04F00060, blend);
+            quad_set_blended_color(&quad, 0x80800080, 0x04F00060, blend);
             func_L05_004D66C0(data, &quad, D_002221A4 + blend * D_002221A4 * 0.25f, moby->angle + blend * 0.2617993950843811f);
-            func_0044DB58(&D_00222910, &quad, matrix, 0);
+            gfx_draw_textured_quad(&D_00222910, &quad, matrix, 0);
             func_L05_004D66C0(data, &quad, D_002221A4 - blend * D_002221A4 * 0.25f, moby->angle + blend * -0.2617993950843811f);
-            func_0044DB58(&D_00222910, &quad, matrix, 0);
+            gfx_draw_textured_quad(&D_00222910, &quad, matrix, 0);
         }
         if (t >= 0.5f && t < 0.7f) {
-            func_L05_004D6798(&quad, 0x102040D0, 0x802050F0, (t - 0.5f) / 0.19999998807907104f);
+            quad_set_blended_color(&quad, 0x102040D0, 0x802050F0, (t - 0.5f) / 0.19999998807907104f);
             func_L05_004D66C0(data, &quad, D_002221A4, moby->angle);
-            func_0044DB58(&D_00222910, &quad, matrix, 0);
+            gfx_draw_textured_quad(&D_00222910, &quad, matrix, 0);
         }
         if (t < 0.7f) {
             break;
         }
     case 4:
     case 5:
-        func_L05_004D6808(&quad, 0x802050F0);
+        quad_set_color(&quad, 0x802050F0);
         func_L05_004D66C0(data, &quad, D_002221A4, moby->angle);
-        func_0044DB58(&D_00222910, &quad, matrix, 0);
+        gfx_draw_textured_quad(&D_00222910, &quad, matrix, 0);
         break;
     }
 }

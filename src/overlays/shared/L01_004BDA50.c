@@ -9,37 +9,39 @@ typedef u8 _BYTE; typedef u16 _WORD; typedef s32 _DWORD; typedef u64 _QWORD; typ
 typedef u8 _BOOL1; typedef u16 _BOOL2; typedef u32 _BOOL4; typedef u64 _BOOL8;
 int func_0056FBC0(int arg0);
 extern u8 D_003AAED8[];
-int func_L01_004BDA50(int a1)
+/* Returns 1 when func_0056FBC0 is true for any of the three entries (other than -1) in the row
+   of D_003AAED8 picked by pvar 0x380, else 0. */
+int func_L01_004BDA50(int moby)
 {
-  int v1; // $s0
-  int v2; // $s1
+  int slot; // $s0
+  int pvars; // $s1
   int i; // $v0
   int *entry;
   int off;
   int *base = (int *)D_003AAED8;
-  bool v4; // dc
+  bool found; // dc
   int result; // $v0
 
-  v1 = (s32)(0);
-  v2 = *(_DWORD *)(a1 + 172);
+  slot = (s32)(0);
+  pvars = *(_DWORD *)(moby + 172);
   for (;;)
   {
-    off = v1 * 4;
-    i = *(_DWORD *)(v2 + 896);
+    off = slot * 4;
+    i = *(_DWORD *)(pvars + 896);
     entry = (int *)((off + i * 24) + (unsigned int)base);
     if (*entry == -1)
     {
-      v1 = (int)v1 + 1;
+      slot = (int)slot + 1;
     }
     else
     {
-      v4 = func_0056FBC0(*(__int16 *)entry) != 0;
+      found = func_0056FBC0(*(__int16 *)entry) != 0;
       result = 1;
-      if ( v4 )
+      if ( found )
         return result;
-      v1 = (int)v1 + 1;
+      slot = (int)slot + 1;
     }
-    if ( v1 >= 3 )
+    if ( slot >= 3 )
       break;
   }
   return 0;

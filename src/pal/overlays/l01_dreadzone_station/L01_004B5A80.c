@@ -25,7 +25,8 @@ extern u8 D_L01_0024B0A0[];
 extern s32 func_L01_00573B80(Vec3Obj *record, f32 x, f32 y, f32 size);
 extern s32 func_L01_00572B30(u8 *record, u8 *test, f32 z, s32 value);
 
-/* Mark the vars and update the shape at this station position. */
+/* Draw-queue callback of a trooper: sets the byte at pvars +0x482 and paints a circle of radius
+   2.5 around the moby onto the tactical map; returns the paint result. */
 void func_L01_004B5A80(void *data, s32 value)
 {
     StationObject *object = data;

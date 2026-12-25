@@ -1,5 +1,8 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 #include "common.h"
+#include "names/core.h"
+#include "names/level_00.h"
+#include "names/levels.h"
 
 typedef struct HashNode {
     union {
@@ -40,13 +43,13 @@ typedef struct HashTable {
     u32 allocationFailures;
 } HashTable;
 
-extern void *func_L00_004FACD8(s32 size);
+extern void *crypto_malloc(s32 size);
 extern void *func_L00_004FAD00(void *buffer, u32 newSize, u32 oldSize);
-extern void func_L00_004FAD28(void *memory);
-extern void *func_L00_004F8B28(HashTable *table, void *key);
-extern void func_L00_004F8CD8(HashTable *table);
+extern void crypto_free(void *memory);
+extern void *lh_delete(HashTable *table, void *key);
+extern void lh_expand(HashTable *table);
 extern void func_L00_004F8E50(HashTable *table);
-extern HashNode **func_L00_004F8F78(HashTable *table, s32 key, u64 *hash);
+extern HashNode **lh_find_slot(HashTable *table, s32 key, u64 *hash);
 #include "menu_entry_array.h"
 
 typedef struct {
@@ -69,14 +72,15 @@ typedef struct {
     PalRegisteredEntries entries;
 } PalRegisteredRecord;
 
-extern MenuEntryArray *D_004A1B00[];
-extern s32 func_L00_0051AA08(s32 index, MenuEntryArray **table, s64 key, s32 a, s32 b, s32 c, s32 d);
-extern void *func_0011A518(void *, s32, u32);
-extern void func_L00_0051AD48(MenuEntryArray *table, void *record, MenuEntryArray **entries);
-extern void func_L00_0051AC70(MenuEntryArray *table, void *record, MenuEntryArray **entries);
+extern MenuEntryArray *x509_store_ctx_ex_data_methods[];
+extern s32 crypto_set_ex_index(s32 index, MenuEntryArray **table, s64 key, s32 a, s32 b, s32 c, s32 d);
+extern void *libc_memset(void *, s32, u32);
+extern void crypto_new_ex_data(MenuEntryArray *table, void *record, MenuEntryArray **entries);
+extern void crypto_free_ex_data(MenuEntryArray *table, void *record, MenuEntryArray **entries);
 extern void func_L00_00508310(MenuEntryArray *array, MenuEntryRelease release);
-extern void func_L00_00530618(void *entry);
+extern void X509_free(void *entry);
 
+/* Returns the word at offset 0x28 of the record. */
 s32 func_L00_0052DD48(const PalRegisteredRecord *record)
 {
     return record->f28;

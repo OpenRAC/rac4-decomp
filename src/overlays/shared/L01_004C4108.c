@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
@@ -14,13 +16,13 @@ extern void func_004844E0(u8 *, void *, s32);
 extern void func_L01_005BAEC0(u8 *, u8 *, s32, f32, f32);
 extern void func_0047BC38(u8 *, s32);
 extern void func_L01_005B0B70(u8 *, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void func_00473A88(u8 *, s32, s32);
+extern void moby_set_state(u8 *, s32, s32);
 extern void func_L01_0056E7F8(u8 *);
-extern void func_L01_00588B08(u8 *);
+extern void moby_pool_release(u8 *);
 extern void func_L01_005A8928(u8 *);
-extern f32 func_00472630(f32, f32);
-extern s32 func_00472590(s32, s32);
-extern f32 func_004725D8(f32, f32);
+extern f32 rand_range_signed(f32, f32);
+extern s32 rand_int(s32, s32);
+extern f32 rand_range(f32, f32);
 
 // In state 0: sets up the moby's parameters (vars+0xF0..+0x114, +0x348..+0x37E, +0xE0..+0xE8),
 // picks state 1 if vars[0x460] is set, else runs three setup calls and picks state 3; keeps
@@ -64,23 +66,23 @@ s32 func_L01_004C4108(u8 *moby) {
     vars[0xE0] = 0;
     *(u16 *)(moby + 0x36) |= 0x10;
     if (vars[0x460] != 0) {
-        func_00473A88(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
     } else {
         func_L01_0056E7F8(moby);
-        func_L01_00588B08(moby);
+        moby_pool_release(moby);
         func_L01_005A8928(moby);
-        func_00473A88(moby, 3, -1);
+        moby_set_state(moby, 3, -1);
     }
     t = *(f32 *)(vars + 0x494);
     *(u128 *)(vars + 0x4B0) = *(u128 *)(moby + 0x10);
     if (t != -1.0f) {
         r = t;
     } else {
-        r = func_00472630(10.0f, 30.0f);
+        r = rand_range_signed(10.0f, 30.0f);
     }
     *(f32 *)(vars + 0x494) = r;
-    *(s32 *)(vars + 0x49C) = func_00472590(0, 1);
-    *(f32 *)(vars + 0x498) = func_004725D8(1.7f, 2.3f);
+    *(s32 *)(vars + 0x49C) = rand_int(0, 1);
+    *(f32 *)(vars + 0x498) = rand_range(1.7f, 2.3f);
     *(s16 *)(moby + 0x74) = 0;
     return 1;
 }

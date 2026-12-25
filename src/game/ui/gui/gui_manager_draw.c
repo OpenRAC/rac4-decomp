@@ -1,0 +1,14 @@
+/* cflags: -G0 */
+/* C adapted from rac3-decomp func_003E6F70 (NTSC-U func_003E6E28, commit 403f30a9) */
+#include "common.h"
+#include "names/game.h"
+
+extern void func_00501850();
+extern void gui_page_draw(s32);
+extern void func_005018D0(void);
+typedef struct { s32 a[5]; s32 idx; } Type1;
+typedef struct { s32 pad; Type1 *q; } Type2;
+/* Draws the manager's current page, if any, between the GUI draw setup and teardown. */
+void gui_manager_draw(Type2 *manager) {
+    s32 page; func_00501850(manager); page = manager->q->a[manager->q->idx]; if (page) gui_page_draw(page); func_005018D0();
+}

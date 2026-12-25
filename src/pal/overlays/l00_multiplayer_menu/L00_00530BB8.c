@@ -1,6 +1,7 @@
 /* cflags: @ee296 @eeas -O2 -G0 */
 /* RAC3 reference: OpenRAC/rac3-decomp func_L39_004F48B8. */
 #include "common.h"
+#include "names/pal/game.h"
 
 typedef struct PalRecordInstaller PalRecordInstaller;
 typedef struct PalRecordContext PalRecordContext;
@@ -59,10 +60,10 @@ extern const PalRecordRegistration *D_L00_004A1C98[];
 
 extern s32 func_L00_00533630(const PalRecordRegistration **, const PalRecordRegistration **, const u8 *);
 extern s32 func_L00_00533958(const u8 *);
-extern s32 func_003FE8B0(s32, s32 *, s32);
-extern s32 func_003FE928(s32, s32 *, s32, s32);
+extern s32 crypto_pool_alloc(s32, s32 *, s32);
+extern s32 pool_alloc_copy(s32, s32 *, s32, s32);
 extern s32 func_003FE788__pal(const PalRecordContext *, void **, const void *);
-extern s32 func_003FE6F0(PalRecordContext *, s32, s32);
+extern s32 entry_list_append(PalRecordContext *, s32, s32);
 
 /* Install both record handlers, then append the prepared record to the context. */
 s32 func_L00_00530BB8(void *target, PalRecordContext *context, const PalRecordConfig *config)
@@ -88,13 +89,13 @@ s32 func_L00_00530BB8(void *target, PalRecordContext *context, const PalRecordCo
     if (final->kind == 2 && second->kind != 6 && second->kind != 7) {
         return 0x201;
     }
-    status = func_003FE8B0((s32)context, (s32 *)&prepared, sizeof(*prepared));
+    status = crypto_pool_alloc((s32)context, (s32 *)&prepared, sizeof(*prepared));
     if (status != 0) {
         return status;
     }
 
     prepared->finalKind = final->kind;
-    status = func_003FE928((s32)context, &prepared->firstNameAddress, config->firstNameAddress,
+    status = pool_alloc_copy((s32)context, &prepared->firstNameAddress, config->firstNameAddress,
                            func_L00_00533958((const u8 *)config->firstNameAddress) + 1);
     if (status != 0) {
         return status;
@@ -109,7 +110,7 @@ s32 func_L00_00530BB8(void *target, PalRecordContext *context, const PalRecordCo
         return status;
     }
 
-    status = func_003FE928((s32)context, &prepared->secondNameAddress, config->secondNameAddress,
+    status = pool_alloc_copy((s32)context, &prepared->secondNameAddress, config->secondNameAddress,
                            func_L00_00533958((const u8 *)config->secondNameAddress) + 1);
     if (status != 0) {
         return status;
@@ -125,11 +126,11 @@ s32 func_L00_00530BB8(void *target, PalRecordContext *context, const PalRecordCo
         return status;
     }
 
-    status = func_003FE928((s32)context, &prepared->finalNameAddress, config->finalNameAddress,
+    status = pool_alloc_copy((s32)context, &prepared->finalNameAddress, config->finalNameAddress,
                            func_L00_00533958((const u8 *)config->finalNameAddress) + 1);
     if (status != 0) {
         return status;
     }
     context->flags |= 8;
-    return func_003FE6F0(context, (s32)target, (s32)prepared);
+    return entry_list_append(context, (s32)target, (s32)prepared);
 }

@@ -1,6 +1,10 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef struct Vars Vars;
 
@@ -85,24 +89,24 @@ extern void func_L01_004BBFC0(Moby *, s32);
 extern void func_L01_004BC030(Moby *);
 extern void func_L01_00591C70(Moby *, s32);
 extern s32 func_L01_00626740(s32, Moby *);
-extern s32 func_004E1F90(s32, s32, Moby *);
-extern void func_004E19D8(s32, Moby *);
-extern s32 func_00472590(s32, s32);
-extern f32 func_00472690(void);
-extern s32 func_004534D0(s32 *);
-extern void func_00473A88(Moby *, s32, s32);
-extern void func_00473868(Moby *, s32, s32, f32);
-extern f32 func_00475F00(f32 *, f32, f32 *, f32, f32, f32, s32);
-extern f32 func_004539F0(f32, f32);
-extern f32 func_00453BF8(f32, f32);
-extern void func_0046C978(Moby *, s32, vu0_q *);
-extern void func_0046C880(Moby *, s32, vu0_q *);
-extern void *func_L01_00484570(void *, vu0_q *, vu0_q *, s32, s32, f32, f32, void *, s32, s32, f32);
-extern void func_0051FDC0(Player *, void *, void *, s32, s32, s32, s32, s32);
+extern s32 sound_play_moby(s32, s32, Moby *);
+extern void sound_stop_by_index(s32, Moby *);
+extern s32 rand_int(s32, s32);
+extern f32 rand_angle(void);
+extern s32 timer_tick(s32 *);
+extern void moby_set_state(Moby *, s32, s32);
+extern void moby_set_anim(Moby *, s32, s32, f32);
+extern f32 angle_approach_accel(f32 *, f32, f32 *, f32, f32, f32, s32);
+extern f32 math_atan2(f32, f32);
+extern f32 angle_distance(f32, f32);
+extern void moby_joint_world_position(Moby *, s32, vu0_q *);
+extern void moby_joint_world_matrix(Moby *, s32, vu0_q *);
+extern void *shot_1b1e_spawn(void *, vu0_q *, vu0_q *, s32, s32, f32, f32, void *, s32, s32, f32);
+extern void hero_teleport(Player *, void *, void *, s32, s32, s32, s32, s32);
 
-extern s32 D_0021DE10;
-extern s32 D_0021EBD8;
-extern Player *D_003660F8[];
+extern s32 current_level;
+extern s32 current_mission;
+extern Player *hero_pointers[];
 
 /* 1 the first time it is asked in a state. */
 static __inline__ s32 state_begins(Moby *moby) {
@@ -140,7 +144,7 @@ static __inline__ f32 distance(vu0_q a, vu0_q b) {
 
 /* The heading from one point to another. */
 static __inline__ f32 heading_to(vu0_q to, vu0_q from) {
-    return func_004539F0(vec_x(to) - vec_x(from), vec_y(to) - vec_y(from));
+    return math_atan2(vec_x(to) - vec_x(from), vec_y(to) - vec_y(from));
 }
 
 /* The size of the object against its model's own. */
@@ -173,60 +177,60 @@ void func_L01_004BAC20(Moby *moby) {
     case 1:
     case 8:
         if (state_begins(moby)) {
-            vars->f2B0 = func_00472590(15, 60);
+            vars->f2B0 = rand_int(15, 60);
         }
         if (moby->step != 0 && moby->step != 6) {
             func_L01_00591C70(moby, 6);
         }
-        if (vars->seen && func_004534D0(&vars->f2B0) && moby->step == 0) {
-            func_00473A88(moby, 3, -1);
+        if (vars->seen && timer_tick(&vars->f2B0) && moby->step == 0) {
+            moby_set_state(moby, 3, -1);
         }
         break;
     case 2:
         if (state_begins(moby)) {
-            vars->f2B0 = func_00472590(15, 60);
-            vars->f2AC = func_00472590(300, 600);
-            vars->f2A8 = func_00472590(60, 120);
+            vars->f2B0 = rand_int(15, 60);
+            vars->f2AC = rand_int(300, 600);
+            vars->f2A8 = rand_int(60, 120);
             vars->heading = moby->yaw;
         }
         if (moby->step == 0) {
             func_L01_00591C70(moby, 1);
         }
         if (moby->step == 2) {
-            func_00475F00(&moby->yaw, vars->heading, &vars->turn, 0.00698131742f, 0.00349065871f, 0.157079637f, 0);
-            if (func_004534D0(&vars->f2A8)) {
-                vars->f2A8 = func_00472590(60, 120);
-                vars->heading = func_00472690();
+            angle_approach_accel(&moby->yaw, vars->heading, &vars->turn, 0.00698131742f, 0.00349065871f, 0.157079637f, 0);
+            if (timer_tick(&vars->f2A8)) {
+                vars->f2A8 = rand_int(60, 120);
+                vars->heading = rand_angle();
             }
-            if (func_004534D0(&vars->f2AC)) {
-                func_00473A88(moby, 1, -1);
+            if (timer_tick(&vars->f2AC)) {
+                moby_set_state(moby, 1, -1);
             }
-            if (func_004534D0(&vars->f2B0) && vars->seen) {
-                func_00473A88(moby, 3, -1);
+            if (timer_tick(&vars->f2B0) && vars->seen) {
+                moby_set_state(moby, 3, -1);
             }
         }
         break;
     case 3:
         if (state_begins(moby)) {
-            vars->f2AC = func_00472590(300, 600);
+            vars->f2AC = rand_int(300, 600);
         }
         active = 0;
         if (moby->step == 0) {
             func_L01_00591C70(moby, 1);
         }
         if (!vars->seen) {
-            if (func_004534D0(&vars->f2AC) && moby->step == 2) {
-                func_00473A88(moby, 2, -1);
+            if (timer_tick(&vars->f2AC) && moby->step == 2) {
+                moby_set_state(moby, 2, -1);
                 break;
             }
         } else {
-            vars->f2AC = func_00472590(5, 15);
+            vars->f2AC = rand_int(5, 15);
         }
         if (moby->step >= 2 && moby->step <= 4) {
-            func_00475F00(&moby->yaw, heading_to(vars->look, moby->position), &vars->turn, 0.00698131742f, 0.00349065871f,
+            angle_approach_accel(&moby->yaw, heading_to(vars->look, moby->position), &vars->turn, 0.00698131742f, 0.00349065871f,
                           0.157079637f, 0);
-            vars->pitch = -func_004539F0(distance_xy(vars->look, moby->position), vu0_lane_z(vars->look) - vu0_lane_z(moby->position));
-            if (moby->step == 2 && func_00453BF8(moby->yaw, heading_to(vars->look, moby->position)) < 0.052359879f) {
+            vars->pitch = -math_atan2(distance_xy(vars->look, moby->position), vu0_lane_z(vars->look) - vu0_lane_z(moby->position));
+            if (moby->step == 2 && angle_distance(moby->yaw, heading_to(vars->look, moby->position)) < 0.052359879f) {
                 func_L01_00591C70(moby, 3);
             }
         }
@@ -234,7 +238,7 @@ void func_L01_004BAC20(Moby *moby) {
     case 5:
         if (state_begins(moby)) {
             func_L01_004BBAE0(moby);
-            func_00473A88(moby, 5, -1);
+            moby_set_state(moby, 5, -1);
             state_begins(moby);
             if (vars->child != 0) {
                 set_size(moby, 0.0f);
@@ -244,10 +248,10 @@ void func_L01_004BAC20(Moby *moby) {
             moby->scale = moby->model->scale * (moby->scale / moby->model->scale) + 0.01f;
             if (size_of(moby) >= size_of(vars->child)) {
                 set_size(moby, size_of(vars->child));
-                func_00473A88(moby, 1, -1);
+                moby_set_state(moby, 1, -1);
             }
         } else {
-            func_00473A88(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
         }
         break;
     case 4:
@@ -261,15 +265,15 @@ void func_L01_004BAC20(Moby *moby) {
         break;
     }
     if (vars->turn > 0.00290888222f && !func_L01_00626740(1, moby)) {
-        func_004E1F90(1, 4, moby);
+        sound_play_moby(1, 4, moby);
     } else if (vars->turn <= 0.00290888222f) {
-        func_004E19D8(1, moby);
+        sound_stop_by_index(1, moby);
     }
     if (moby->state != 4 && moby->state < 7) {
         switch (moby->step) {
         case 0:
             if (moby->clip != 0) {
-                func_00473868(moby, 0, 0, 0.0f);
+                moby_set_anim(moby, 0, 0, 0.0f);
                 moby->f55 &= ~0x10;
                 moby->f34 &= ~0x1000;
             }
@@ -277,16 +281,16 @@ void func_L01_004BAC20(Moby *moby) {
             break;
         case 1:
             if (!func_L01_00626740(0, moby)) {
-                func_004E1F90(0, 4, moby);
+                sound_play_moby(0, 4, moby);
             }
             if (moby->clip != 1) {
-                func_00473868(moby, 1, 0, 0.0f);
+                moby_set_anim(moby, 1, 0, 0.0f);
                 moby->f55 |= 0x10;
                 moby->f34 &= ~0x1000;
             }
             moby->f98 = 0;
             if (moby->f55 & 2) {
-                for (i = 0, player = D_003660F8[0]; i < 10; player = D_003660F8[++i]) {
+                for (i = 0, player = hero_pointers[0]; i < 10; player = hero_pointers[++i]) {
                     if (player != 0) {
                         vu0_q middle = moby->position;
                         f32 reach, far;
@@ -300,22 +304,22 @@ void func_L01_004BAC20(Moby *moby) {
                             f32 pair[2];
                             Vector to;
                             s32 vf15;
-                            f32 angle = func_00472690();
+                            f32 angle = rand_angle();
 
                             vu0_sin_cos(angle, pair, vf15);
                             to.q = vu0_set_xyz(to.q, vu0_join(vu0_quad_floats(pair[1] * reach, pair[0] * reach), vu0_pair_const(0, 0)));
                             to.q = vu0_add_xyz(to.q, player->position);
-                            func_0051FDC0(player, &to.q, &player->rotation, -1, 1, 1, 0, 1);
+                            hero_teleport(player, &to.q, &player->rotation, -1, 1, 1, 0, 1);
                         }
                     }
                 }
-                func_004E19D8(0, moby);
+                sound_stop_by_index(0, moby);
                 func_L01_00591C70(moby, 2);
             }
             break;
         case 2:
             if (moby->clip != 2) {
-                func_00473868(moby, 2, 0, 0.0f);
+                moby_set_anim(moby, 2, 0, 0.0f);
                 moby->f55 &= ~0x10;
                 moby->f34 |= 0x1000;
             }
@@ -326,12 +330,12 @@ void func_L01_004BAC20(Moby *moby) {
                 vars->f2B4 = vars->f28C;
             }
             if (moby->clip != 2) {
-                func_00473868(moby, 2, 0, 0.0f);
+                moby_set_anim(moby, 2, 0, 0.0f);
                 moby->f55 &= ~0x10;
                 moby->f34 |= 0x1000;
             }
             moby->f98 = moby->model->f10;
-            if (func_004534D0(&vars->f2B4)) {
+            if (timer_tick(&vars->f2B4)) {
                 func_L01_00591C70(moby, 4);
             }
             break;
@@ -340,30 +344,30 @@ void func_L01_004BAC20(Moby *moby) {
                 vars->shots = vars->f290;
                 moby->f34 |= 0x1000;
             }
-            if (moby->clip != 3 && func_004534D0(&vars->f294)) {
+            if (moby->clip != 3 && timer_tick(&vars->f294)) {
                 vu0_q rows[4];
                 vu0_q at;
                 vu0_q way;
 
                 if (moby->clip != 3) {
-                    func_00473868(moby, 3, 0, 0.0f);
+                    moby_set_anim(moby, 3, 0, 0.0f);
                 }
                 moby->f55 &= ~0x10;
                 vars->f2B4 = vars->f294;
-                func_0046C978(moby, vars->barrel, &at);
-                func_0046C880(moby, vars->barrel, rows);
+                moby_joint_world_position(moby, vars->barrel, &at);
+                moby_joint_world_matrix(moby, vars->barrel, rows);
                 way = vu0_scale_xyz(rows[0], vu0_float_x(vars->speed * 0.0166666675f));
                 vars->barrel++;
                 if (vars->barrel >= 4) {
                     vars->barrel = 0;
                 }
                 vars->shots--;
-                func_L01_00484570(moby, &at, &way, vars->fF8, 0x808080, vars->f2A0, vars->f298 * 0.104719765f, vars->target,
-                                  (D_0021DE10 == 5 || D_0021DE10 == 25) && D_0021EBD8 == 8 ? 180 : 90, 10, 1.0f);
-                func_004E1F90(2, 0, moby);
+                shot_1b1e_spawn(moby, &at, &way, vars->fF8, 0x808080, vars->f2A0, vars->f298 * 0.104719765f, vars->target,
+                                  (current_level == 5 || current_level == 25) && current_mission == 8 ? 180 : 90, 10, 1.0f);
+                sound_play_moby(2, 0, moby);
             } else if (moby->f55 & 2) {
                 if (moby->clip != 2) {
-                    func_00473868(moby, 2, 0, 0.0f);
+                    moby_set_anim(moby, 2, 0, 0.0f);
                 }
             }
             moby->f98 = moby->model->f10;
@@ -377,28 +381,28 @@ void func_L01_004BAC20(Moby *moby) {
                 moby->f34 |= 0x1000;
             }
             if (moby->clip != 2) {
-                func_00473868(moby, 2, 0, 0.0f);
+                moby_set_anim(moby, 2, 0, 0.0f);
                 moby->f55 &= ~0x10;
             }
             moby->f98 = moby->model->f10;
-            if (func_004534D0(&vars->f2B4)) {
+            if (timer_tick(&vars->f2B4)) {
                 func_L01_00591C70(moby, 2);
             }
             break;
         case 6:
             if (!func_L01_00626740(0, moby)) {
-                func_004E1F90(0, 4, moby);
+                sound_play_moby(0, 4, moby);
             }
-            func_00475F00(&moby->yaw, vars->f2A4, &vars->turn, 0.00698131742f, 0.00349065871f, 0.157079637f, 0);
-            if (func_00453BF8(moby->yaw, vars->f2A4) < 0.052359879f) {
+            angle_approach_accel(&moby->yaw, vars->f2A4, &vars->turn, 0.00698131742f, 0.00349065871f, 0.157079637f, 0);
+            if (angle_distance(moby->yaw, vars->f2A4) < 0.052359879f) {
                 if (moby->clip != 4) {
-                    func_00473868(moby, 4, 0, 0.0f);
+                    moby_set_anim(moby, 4, 0, 0.0f);
                     moby->f55 |= 0x10;
                     moby->f34 &= ~0x1000;
                 }
                 moby->f98 = 0;
                 if (moby->f55 & 2) {
-                    func_004E19D8(0, moby);
+                    sound_stop_by_index(0, moby);
                     func_L01_00591C70(moby, 0);
                 }
             }

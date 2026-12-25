@@ -1,7 +1,8 @@
 /* cflags: -O2 -G8 -Wuninitialized */
 #include "common.h"
+#include "names/core.h"
 
-extern s32 func_0011D920(s8 *, s8 *, ...);
+extern s32 libc_sprintf(s8 *, s8 *, ...);
 extern void func_004B01F0(s32 **, s32 **);
 extern u8 D_0021F050[];
 extern u8 D_00310190[];
@@ -29,6 +30,6 @@ void func_L41_0055B130(s32 index, f32 value) {
             entry[0x10] = 0;
             return;
         }
-        func_0011D920((s8 *)(offset + D_00310190 + 0x10), (s8 *)D_0021F050, integer);
+        libc_sprintf((s8 *)(offset + D_00310190 + 0x10), (s8 *)D_0021F050, integer);
     }
 }

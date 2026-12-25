@@ -224,7 +224,7 @@ def load(cls):
 def already_done():
     done = set()
     for p in (ROOT / "src").rglob("*.c"):
-        done.update(re.findall(r"\b(func_(?:L\d\d_)?[0-9A-F]{8})\s*\(", p.read_text(errors="ignore")))
+        done.update(re.findall(r"\b(func_(?:L\d\d_)?[0-9A-F]{8})\s*\(", layout.address_names(p.read_text(errors="ignore"))))
     return done
 
 

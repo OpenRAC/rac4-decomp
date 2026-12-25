@@ -1,6 +1,10 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_05.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef struct {
     f32 x, y, z, w;
@@ -25,14 +29,14 @@ typedef struct {
     s32 f53C;           /* 0x53C */
     u8 pad540[9];
     u8 variant;         /* 0x549 */
-    u8 f54A;
+    u8 fight_started;
     u8 f54B;
     u8 pad54C[0xC];
     s32 stage;          /* 0x558 */
-    s32 broke;          /* 0x55C */
+    s32 pieces_thrown;  /* 0x55C */
     u8 pad560[0xC];
     s32 timer;          /* 0x56C */
-    s32 f570;           /* 0x570 */
+    s32 voice_muted;    /* 0x570 */
 } Vars;
 
 typedef struct {
@@ -48,11 +52,11 @@ typedef struct {
     u8 pad55[0x12];
     u8 f67;             /* 0x67 */
     u8 pad68;
-    u8 f69;             /* 0x69 */
+    u8 mode;             /* 0x69 */
     u8 pad6A[0xA];
-    u16 mask;           /* 0x74 */
+    u16 part_mask;           /* 0x74 */
     u8 pad76[0x22];
-    s32 f98;            /* 0x98 */
+    s32 collision;            /* 0x98 */
     u8 pad9C[0x10];
     Vars *vars;         /* 0xAC */
     u8 padB0[0xC];
@@ -87,33 +91,33 @@ extern s64 func_L05_004DB948(void *);
 extern s32 func_L01_004B3C90(void *);
 extern void func_L01_004E35D0(void *);
 extern void func_L01_004E38D0(void *);
-extern s32 func_L01_005AE158(void *);
-extern void func_004771B0(void *, s32);
-extern void func_004E1F90(s32, s32, void *);
-extern f32 func_004756D0(f32, f32, f32);
-extern f32 func_00472630(f32, f32);
-extern f32 func_00453B10(f32, f32);
-extern f32 func_004725D8(f32, f32);
-extern Piece *func_0043DAF0(void *, s32, s32, s32, vu0_q, void *, vu0_q, f32, f32, s32, s32, s32, s32, s32);
+extern s32 moby_handle_hit(void *);
+extern void moby_update_tint(void *, s32);
+extern void sound_play_moby(s32, s32, void *);
+extern f32 lerp_float(f32, f32, f32);
+extern f32 rand_range_signed(f32, f32);
+extern f32 angle_add(f32, f32);
+extern f32 rand_range(f32, f32);
+extern Piece *moby_spawn_debris(void *, s32, s32, s32, vu0_q, void *, vu0_q, f32, f32, s32, s32, s32, s32, s32);
 extern void func_L00_0061E8A8(f32);
 extern void func_L00_005EBBE8(void *, s32, s32);
-extern s32 func_004534D0(void *);
-extern s32 func_00472560(s32);
-extern void func_0045D7B0(s16, s16, s16, s32, f32, f32, f32, f32);
+extern s32 timer_tick(void *);
+extern s32 rand_below(s32);
+extern void message_request(s16, s16, s16, s32, f32, f32, f32, f32);
 extern void func_004E1A58(void *, s32);
-extern void func_00473868(void *, s32, f32, s32);
-extern void func_00473A88(void *, s32, s32);
+extern void moby_set_anim(void *, s32, f32, s32);
+extern void moby_set_state(void *, s32, s32);
 extern void func_L01_005A1B38(void *);
 extern void func_L00_005F15B8(void *);
 
-extern Hud *D_00363038[];
+extern Hud *hero_list[];
 extern s32 D_0021E694;
 extern s32 D_0021E698;
 extern f32 D_003A6F00[];
 extern f32 D_003A6F18[];
 extern Cam D_0022CFC0;
 extern s32 D_00171C20[];
-extern s32 *D_0021DDA4;
+extern s32 *hero_count_ptr;
 extern Slot D_0022D1C0[];
 extern void func_003C1D28(void);
 
@@ -150,7 +154,7 @@ static __inline__ Piece *spawn(Moby *moby, s32 id, s32 part, vu0_q pos, vu0_q ro
     vu0_q dir[1];
 
     dir[0] = rot;
-    return func_0043DAF0(moby, 1, id, part, pos, dir, vel, size, time, 0xFF, 0x3C, 0, 0x80, 0);
+    return moby_spawn_debris(moby, 1, id, part, pos, dir, vel, size, time, 0xFF, 0x3C, 0, 0x80, 0);
 }
 
 /* Throws one part of the model off to a side of the camera, as a piece of its own. */
@@ -176,17 +180,17 @@ static __inline__ Piece *spawn(Moby *moby, s32 id, s32 part, vu0_q pos, vu0_q ro
 static __inline__ void show(Moby *moby) {
     moby->flags &= 0xFFBE;
     moby->flags |= moby->cls->f44 & 0x1000;
-    moby->f98 = moby->cls->f10;
+    moby->collision = moby->cls->f10;
 }
 
 static __inline__ void show_still(Moby *moby) {
     moby->flags &= 0xFFBE;
     moby->flags |= moby->cls->f44 & 0x1000;
-    moby->f98 = 0;
+    moby->collision = 0;
 }
 
 static __inline__ void hide(Moby *moby) {
-    moby->f98 = 0;
+    moby->collision = 0;
     moby->flags = (moby->flags | 0x41) & 0xEFFF;
     func_004E1A58(moby, 1);
 }
@@ -195,8 +199,10 @@ static __inline__ s64 is_on(s32 mask) {
     return (D_00171C20[0] & mask) != 0;
 }
 
-/* Updates a breakable enemy: throws pieces off when its health runs low, drives its sounds and handles its death. vel in
- * throw_piece is read before it is set, as on the disc: only its w is left. */
+/* Updates the boss's health side: handles hits, throws off body parts when health falls below a
+   tenth, plays its hurt voice lines, hides or shows it, and starts the death states at zero
+   health. Always returns 0; vel in throw_piece is read before it is set, so only its w is left
+   over. */
 s32 func_L05_004DA3E0(Moby *moby) {
     Vars *vars = moby->vars;
 
@@ -205,121 +211,121 @@ s32 func_L05_004DA3E0(Moby *moby) {
         return 0;
     }
     {
-        s32 old;
-        s32 active;
-        f32 frac;
+        s32 old_health;
+        s32 take_hits;
+        f32 health_fraction;
         f32 scale;
-        f32 rest;
+        f32 health_left;
 
         if (vars->variant >= 2 && vars->f53C == -1) moby->f67 = 1;
         func_L01_004E38D0(moby);
-        active = 1;
-        old = (s32)vars->health;
-        if (D_00363038[0]->health <= 0.0f) {
-            if (D_0021E694 != 0 || (D_0021E698 == 1 && D_00363038[1]->health <= 0.0f))
-                active = 0;
+        take_hits = 1;
+        old_health = (s32)vars->health;
+        if (hero_list[0]->health <= 0.0f) {
+            if (D_0021E694 != 0 || (D_0021E698 == 1 && hero_list[1]->health <= 0.0f))
+                take_hits = 0;
             else if (D_0021E694 != 0 || D_0021E698 != 1)
-                active = 0;
+                take_hits = 0;
         }
-        if (active) func_L01_005AE158(moby);
-        func_004771B0(moby, 0);
-        if (vars->health < (f32)old && moby->state != 3) func_004E1F90(0xD, 0, moby);
-        frac = vars->health / (f32)vars->max;
-        scale = func_004756D0(D_003A6F18[vars->variant], D_003A6F00[vars->variant], frac);
-        if (vars->broke == 0 && frac < 0.1f) {
+        if (take_hits) moby_handle_hit(moby);
+        moby_update_tint(moby, 0);
+        if (vars->health < (f32)old_health && moby->state != 3) sound_play_moby(0xD, 0, moby);
+        health_fraction = vars->health / (f32)vars->max;
+        scale = lerp_float(D_003A6F18[vars->variant], D_003A6F00[vars->variant], health_fraction);
+        if (vars->pieces_thrown == 0 && health_fraction < 0.1f) {
             switch (vars->stage) {
             case 0:
                 throw_piece(moby, 0xE);
-                moby->mask &= 0xBFFF;
+                moby->part_mask &= 0xBFFF;
                 break;
             case 1:
                 throw_piece(moby, 0xC);
-                moby->mask &= 0xEFFF;
+                moby->part_mask &= 0xEFFF;
                 throw_piece(moby, 0xD);
-                moby->mask &= 0xDFFF;
+                moby->part_mask &= 0xDFFF;
                 break;
             case 2:
                 throw_piece(moby, 6);
-                moby->mask &= 0xFFBF;
+                moby->part_mask &= 0xFFBF;
                 throw_piece(moby, 7);
-                moby->mask &= 0xFF7F;
+                moby->part_mask &= 0xFF7F;
                 break;
             case 3:
                 throw_piece(moby, 0xA);
-                moby->mask &= 0xFBFF;
+                moby->part_mask &= 0xFBFF;
                 break;
             case 4:
                 throw_piece(moby, 8);
-                moby->mask &= 0xFEFF;
+                moby->part_mask &= 0xFEFF;
                 throw_piece(moby, 9);
-                moby->mask &= 0xFDFF;
+                moby->part_mask &= 0xFDFF;
                 break;
             case 5:
                 throw_piece(moby, 0xB);
-                moby->mask &= 0xF7FF;
+                moby->part_mask &= 0xF7FF;
                 break;
             }
-            vars->broke = 1;
+            vars->pieces_thrown = 1;
         }
-        if (moby->f69 != 0) {
+        if (moby->mode != 0) {
             func_L00_0061E8A8(scale);
             func_L00_005EBBE8(moby, 0x11, -1);
         }
-        rest = vars->health / (f32)vars->max;
-        if (rest > 0.25f && moby->state != 3) {
-            if (moby->f69 != 0 && vars->f570 == 0 && vars->health > 0.0f && moby->f69 == 1 &&
-                func_004534D0(&vars->timer)) {
+        health_left = vars->health / (f32)vars->max;
+        if (health_left > 0.25f && moby->state != 3) {
+            if (moby->mode != 0 && vars->voice_muted == 0 && vars->health > 0.0f && moby->mode == 1 &&
+                timer_tick(&vars->timer)) {
                 vars->timer = 0xA8C;
-                switch (func_00472560(5)) {
+                switch (rand_below(5)) {
                 case 0:
-                    func_0045D7B0(0x2AF1, 0x445, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
+                    message_request(0x2AF1, 0x445, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
                     break;
                 case 1:
-                    func_0045D7B0(0x2AF2, 0x446, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
+                    message_request(0x2AF2, 0x446, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
                     break;
                 case 2:
-                    func_0045D7B0(0x2AF8, 0x44C, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
+                    message_request(0x2AF8, 0x44C, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
                     break;
                 case 3:
-                    func_0045D7B0(0x2AFC, 0x450, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
+                    message_request(0x2AFC, 0x450, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
                     break;
                 case 4:
-                    func_0045D7B0(0x2AFE, 0x452, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
+                    message_request(0x2AFE, 0x452, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);
                     break;
                 }
             }
         }
         if (vars->variant == 0) {
-            if (moby->f69 != 2) {
+            if (moby->mode != 2) {
                 s64 on = is_on(0x20000000);
                 if (!on)
                     hide(moby);
-                else if ((u8)on && vars->f54A == 0)
+                else if ((u8)on && vars->fight_started == 0)
                     show_still(moby);
-                else if (vars->f54A != 0)
+                else if (vars->fight_started != 0)
                     show(moby);
             }
-        } else if (moby->f69 != 2) {
-            if (vars->f54B != 0 && vars->f54A == 0)
+        } else if (moby->mode != 2) {
+            if (vars->f54B != 0 && vars->fight_started == 0)
                 hide(moby);
             else
                 show(moby);
         }
         if (vars->health <= 0.0f && moby->state != 3) {
-            if (moby->anim != 0xD) func_00473868(moby, 0xD, 0.0f, 0xA);
-            func_00473A88(moby, 0x11, -1);
+            if (moby->anim != 0xD) moby_set_anim(moby, 0xD, 0.0f, 0xA);
+            moby_set_state(moby, 0x11, -1);
             if (vars->f53C != -1) {
-                if (moby->anim != 0x18) func_00473868(moby, 0x18, 0.0f, 6);
-                func_00473A88(moby, 3, -1);
-                func_004E1F90(7, 0, moby);
+                if (moby->anim != 0x18) moby_set_anim(moby, 0x18, 0.0f, 6);
+                moby_set_state(moby, 3, -1);
+                sound_play_moby(7, 0, moby);
             }
         }
-        if (vars->f54B == 0 || vars->f54A != 0) func_L00_005EBBE8(moby, 5, -1);
+        if (vars->f54B == 0 || vars->fight_started != 0) func_L00_005EBBE8(moby, 5, -1);
         func_L01_005A1B38(moby);
         func_L00_005F15B8(moby);
         if (moby->state >= 3) {
             s32 i;
-            for (i = 0; i < *D_0021DDA4; i++) {
+            for (i = 0; i < *hero_count_ptr; i++) {
                 Slot *slot = &D_0022D1C0[i];
                 if (slot->moby == 0) {
                     slot->moby = moby;

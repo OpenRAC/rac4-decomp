@@ -1,0 +1,11 @@
+#include "common.h"
+#include "names/game.h"
+
+s32 fill_words(void *, s32, s32);
+extern s32 D_31E898_[];
+#define D_31E898 (D_31E898_[0])
+
+/* Zeroes the 0x14A0 bytes of state of the four leaderboard screens (probably a money ranking). */
+void func_004D73A0(void) {
+    fill_words(&D_31E898, 0, 0x14A0);
+}

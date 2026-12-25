@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -43,15 +46,15 @@ typedef struct {
     Entry entries[28];
 } Zone;
 
-extern s32 D_0021DDB8;
+extern s32 game_frame_count;
 extern s32 D_0021E894;
 extern f32 D_00222B8C;
 extern Zone *D_00222C14;
 extern s32 D_002239D0[2];
 extern Moby *D_00247BC0[];
-extern s32 func_00453508(s16 *);
+extern s32 timer_tick_short(s16 *);
 extern Query *func_0047BBD8(Moby *);
-extern s32 func_004FE948(s32 *, s32, s32, s32);
+extern s32 int_wrap_range(s32 *, s32, s32, s32);
 extern s32 func_L00_005A00F8(void);
 extern void func_L00_005F1430(Moby *);
 extern void func_L00_005F1498(Moby *);
@@ -59,7 +62,7 @@ extern void func_L00_00710C08(void);
 extern void func_L00_00710C10(void);
 extern s32 func_L01_0056E6F0(Moby *);
 extern void func_L01_005A1370(s32);
-extern s32 func_L01_005A1778(Moby *, Query *, Moby *, s32);
+extern s32 target_query_accepts(Moby *, Query *, Moby *, s32);
 extern void func_L01_005A1958(Query *, Moby *, s32, vu0_q, s32);
 extern Moby *func_L01_005A2570(Moby *);
 
@@ -91,19 +94,19 @@ Moby *func_L01_005A1B38(Moby *moby) {
         query->age++;
     }
     mask = 3;
-    func_00453508(&query->any);
-    func_00453508(&query->hold);
+    timer_tick_short(&query->any);
+    timer_tick_short(&query->hold);
     if (D_00222B8C > 0.95f) {
         mask = 7;
     }
     free = 0;
-    if ((D_0021DDB8 & mask) == (((s32)moby >> 8) & mask)) {
+    if ((game_frame_count & mask) == (((s32)moby >> 8) & mask)) {
         s32 i;
 
         for (i = 0; i < 8; i++) {
             if (query->slots[i] == 0) {
                 free++;
-            } else if (func_L01_005A1778(moby, query, query->slots[i], 0) == 0) {
+            } else if (target_query_accepts(moby, query, query->slots[i], 0) == 0) {
                 if (query->chosen == query->slots[i]) {
                     if (query->mode == 2 && !(query->flags & 1)) {
                         continue;
@@ -115,8 +118,8 @@ Moby *func_L01_005A1B38(Moby *moby) {
                 free++;
             }
         }
-        if ((D_0021DDB8 & mask) == (((s32)moby >> 8) & mask)
-            && ((query->flags & 0x20) || query->mode != 2 || (D_0021DDB8 & 0x7F) == (((s32)moby >> 8) & 0x7F))) {
+        if ((game_frame_count & mask) == (((s32)moby >> 8) & mask)
+            && ((query->flags & 0x20) || query->mode != 2 || (game_frame_count & 0x7F) == (((s32)moby >> 8) & 0x7F))) {
             if (query->zone >= 0 && query->any == 0) {
                 if (free > 0) {
                     Entry *entry;
@@ -129,7 +132,7 @@ Moby *func_L01_005A1B38(Moby *moby) {
                         for (j = 0; j < 8 && !found; j++) {
                             found |= query->slots[j] == entry->moby;
                         }
-                        if (!found && func_L01_005A1778(moby, query, entry->moby, 1)) {
+                        if (!found && target_query_accepts(moby, query, entry->moby, 1)) {
                             for (j = 0; j < 8; j++) {
                                 if (query->slots[j] == 0) {
                                     query->slots[j] = entry->moby;
@@ -156,7 +159,7 @@ Moby *func_L01_005A1B38(Moby *moby) {
                         for (j = 0; j < 8 && !found; j++) {
                             found |= query->slots[j] == D_00247BC0[i];
                         }
-                        if (!found && func_L01_005A1778(moby, query, D_00247BC0[i], 0)) {
+                        if (!found && target_query_accepts(moby, query, D_00247BC0[i], 0)) {
                             for (j = 0; j < 8; j++) {
                                 if (query->slots[j] == 0) {
                                     query->slots[j] = D_00247BC0[i];
@@ -178,18 +181,18 @@ Moby *func_L01_005A1B38(Moby *moby) {
         func_L00_00710C10();
     }
     if ((query->flags & 0x40) || query->mode != 2) {
-        if ((D_0021DDB8 & mask) == (((s32)moby >> 8) & mask)) {
+        if ((game_frame_count & mask) == (((s32)moby >> 8) & mask)) {
             u8 first = query->next;
             u8 index;
 
             do {
-                query->next = index = func_004FE948(D_002239D0, query->next + 1, 0, 7);
+                query->next = index = int_wrap_range(D_002239D0, query->next + 1, 0, 7);
             } while (index != first && query->slots[index] == 0);
             if (query->slots[index] != 0) {
                 func_L01_005A1958(query, query->slots[index], index, position, mask);
             }
         }
-    } else if ((D_0021DDB8 & 7) == (((s32)moby >> 8) & 7)) {
+    } else if ((game_frame_count & 7) == (((s32)moby >> 8) & 7)) {
         func_L01_005A1958(query, query->chosen, query->index, position, 7);
     }
     if (query->flags & 0x400) {
@@ -198,14 +201,14 @@ Moby *func_L01_005A1B38(Moby *moby) {
     if (query->mode == 2 && query->hold == 0 && query->scores[query->index] < query->limit && (query->flags & 1)) {
         func_L00_005F1430(moby);
     }
-    if ((D_0021DDB8 & mask) == (((s32)moby >> 8) & mask)) {
+    if ((game_frame_count & mask) == (((s32)moby >> 8) & mask)) {
         target = func_L01_005A2570(moby);
     } else {
         target = query->chosen;
     }
     if (target != 0) {
-        query->seen = D_0021DDB8;
-    } else if (query->seen > D_0021DDB8) {
+        query->seen = game_frame_count;
+    } else if (query->seen > game_frame_count) {
         query->seen = 0;
     }
     return target;

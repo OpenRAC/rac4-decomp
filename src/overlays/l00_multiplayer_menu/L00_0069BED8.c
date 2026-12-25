@@ -1,10 +1,11 @@
 /* cflags: -O2 -G8 -Wuninitialized -Wreturn-type */
-/* C from the PAL source src/pal/overlays/shared/L00_0069F6B8.c (same code), renamed to the US addresses retail uses. */
+/* C from the PAL source src/pal/overlays/l00_multiplayer_menu/L00_0069F6B8.c (same code), renamed to the US addresses retail uses. */
 #include "common.h"
 
 #include "pal/object_lookup_types.h"
+#include "names/level_00.h"
 
-extern Manager D_00223148[];
+extern Manager gui_manager_level[];
 extern void *func_005010E0(void);
 extern void *func_005005E8(void *, u32);
 extern u32 D_002203D0;
@@ -13,8 +14,8 @@ static inline Object *resolve(s32 handle)
     Manager *m;
     Object *obj;
     void *world;
-    if (D_00223148[0].context)
-        m = D_00223148;
+    if (gui_manager_level[0].context)
+        m = gui_manager_level;
     else
         m = func_005010E0();
     world = 0;
@@ -29,6 +30,8 @@ static inline Object *resolve(s32 handle)
 typedef s32 (*Callback)(Object *, f32, f32);
 extern char D_00343620[];
 extern s32 func_L00_0069FE90(void *, s32);
+/* Resolves the handle to an object of the wanted class, looks up the callback registered for its
+   type and calls it with the two floats. Returns its result, or 0. */
 s32 func_L00_0069BED8(s32 handle, f32 a, f32 b)
 {
     s32 result = 0;

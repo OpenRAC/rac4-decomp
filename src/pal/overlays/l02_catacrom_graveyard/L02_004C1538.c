@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     vu0_q f0;
@@ -44,7 +45,7 @@ extern s32 D_00222C50[2];
 
 extern s32 func_00476ED0(Moby *);
 extern void func_00432E90(Trail *, s32);
-extern s32 func_0041B550(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32,
+extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
 extern void func_0047BFE0(Moby *, s32, vu0_q, s32, s32, f32, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32);
 extern s32 func_004E2EF0(s32, s32, Moby *);
@@ -116,7 +117,7 @@ void func_L02_004C1538(Moby *moby) {
             *(f32 *)(piece + 0x70) *= func_00472EB8(0.75f, 1.25f);
         }
     }
-    func_0041B550(pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 2.0f, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0, 0x80800,
+    explosion_spawn(pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 2.0f, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0, 0x80800,
                   0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0,
                   *color);
     func_0047BFE0(moby, 0xFFFF, *color, 1, 0x23, -1.0f, 8.0f, 12.0f, 9.0f, 15.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0);

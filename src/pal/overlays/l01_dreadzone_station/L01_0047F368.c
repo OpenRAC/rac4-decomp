@@ -1,5 +1,6 @@
 /* cflags: -O2 -G8 */
 #include "pal/moby_color_vars.h"
+#include "names/pal/levels.h"
 
 extern u8 D_L01_00221AF0[];
 void *D_L01_00221B00 = D_L01_00221AF0;
@@ -9,7 +10,7 @@ f32 D_L01_00221B10[2] __attribute__((aligned(8))) = { 1.0f, 0.0f };
 f32 D_L01_00221B18[2] __attribute__((aligned(8))) = { 6.0f, 0.0f };
 f32 D_L01_00221B20[2] __attribute__((aligned(8))) = { 4.0f, 0.0f };
 
-extern s32 func_L01_00588B08(void *object);
+extern s32 moby_pool_release(void *object);
 extern void func_L01_00516098(u8 *obj);
 
 /* Initialise a station block the first time, then always run the second update. */
@@ -22,7 +23,7 @@ void func_L01_0047F368(u8 *obj)
         obj[0x20] = 1;
         pal_init_moby_color_vars(block, D_L01_00221B10, D_L01_00221B18, 1,
             &D_L01_00221B00, &D_L01_00221B04, &D_L01_00221B08, D_L01_00221B20);
-        func_L01_00588B08(obj);
+        moby_pool_release(obj);
     }
     func_L01_00516098(obj);
 }

@@ -1,11 +1,13 @@
 /* cflags: -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
 
-extern s32 D_00222B28;
+extern s32 draw_camera;
 extern f32 func_00453BA0(f32);
-extern f32 func_00453940(f32);
-extern void func_0046C880(void *, s32, vu0_q *);
+extern f32 math_sin(f32);
+extern void moby_joint_world_matrix(void *, s32, vu0_q *);
 extern void func_L00_005B7820(s32 *, vu0_q *, s32, f32, s32, s32, s32);
 extern void func_L01_004C8158(u8 *);
 
@@ -25,7 +27,7 @@ void func_L01_004C8258(u8 *moby) {
     radius = 0.65f;
     fade = 1.0f;
     *(f32 *)(vars + 0x8A4) += 0.08f;
-    wave = func_00453940(func_00453BA0(*(f32 *)(vars + 0x8A4)));
+    wave = math_sin(func_00453BA0(*(f32 *)(vars + 0x8A4)));
     level = 20.0f;
     level = 40.0f - wave * level;
     color = ((u32)(u8)(0xFF - (s32)level) << 24) | 0x1020FF;
@@ -33,16 +35,16 @@ void func_L01_004C8258(u8 *moby) {
     color = (0xFF - (s32)level) | (color & 0xFFFFFF00);
     radius += wave * 0.055f;
     size = vu0_float_x(radius * *(f32 *)(vars + 0x8A0));
-    func_0046C880(moby, 1, m);
+    moby_joint_world_matrix(moby, 1, m);
     m[3] = vu0_add_xyz(m[3], vu0_scale_xyz(m[0], vu0_const_x(0xBF000000)));
     m[0] = vu0_scale_xyz(m[0], size);
     m[1] = vu0_scale_xyz(m[1], size);
     m[2] = vu0_scale_xyz(m[2], size);
-    func_L00_005B7820(&D_00222B28, m, 0x16, fade, color, 10, 1);
-    func_0046C880(moby, 0, m);
+    func_L00_005B7820(&draw_camera, m, 0x16, fade, color, 10, 1);
+    moby_joint_world_matrix(moby, 0, m);
     m[3] = vu0_add_xyz(m[3], vu0_scale_xyz(m[0], vu0_const_x(0x3F000000)));
     m[0] = vu0_scale_xyz(m[0], size);
     m[1] = vu0_scale_xyz(m[1], size);
     m[2] = vu0_scale_xyz(m[2], size);
-    func_L00_005B7820(&D_00222B28, m, 0x16, fade, color, 10, 1);
+    func_L00_005B7820(&draw_camera, m, 0x16, fade, color, 10, 1);
 }

@@ -2,6 +2,8 @@
 #include "common.h"
 
 #include "display_setup.h"
+#include "names/core.h"
+#include "names/resident_data.h"
 
 extern Clip D_FB_00237040;
 extern u64 D_FB_0023AA00[];
@@ -26,7 +28,7 @@ void func_FB_004479D0(s32 clear)
         D_001DFCF0[1] = 0x1E0000;
         D_001DFCF0[3] = 0x2C0000;
         func_00457F50(512, 448, 512, 512, 4, 0);
-    } else if (D_0021DE6C) {
+    } else if (progressive_scan) {
         D_001DFCF0[0] = 0;
         D_001DFCF0[2] = 0x118000;
         D_001DFCF0[1] = 0x1E8000;
@@ -49,33 +51,33 @@ void func_FB_004479D0(s32 clear)
     D_001DFCF0[10] = D_001DFCF0[3] + 0x2500;
     D_001DFCF0[11] = D_001DFCF0[3] + 0x3100;
 
-    w = D_00206A40.width;
-    h = D_00206A40.height;
-    D_001D3F40[0] = w;
-    D_001D3F40[1] = h;
-    D_001D3F40[2] = w >> 1;
-    D_001D3F40[3] = h >> 1;
-    D_001D3F40[4] = (2048 - D_001D3F40[2]) << 4;
-    D_001D3F40[5] = (2048 - D_001D3F40[3]) << 4;
-    D_001D3F40[6] = (2048 + D_001D3F40[2]) << 4;
-    D_001D3F40[7] = (2048 + D_001D3F40[3]) << 4;
+    w = display_settings.width;
+    h = display_settings.height;
+    screen_info[0] = w;
+    screen_info[1] = h;
+    screen_info[2] = w >> 1;
+    screen_info[3] = h >> 1;
+    screen_info[4] = (2048 - screen_info[2]) << 4;
+    screen_info[5] = (2048 - screen_info[3]) << 4;
+    screen_info[6] = (2048 + screen_info[2]) << 4;
+    screen_info[7] = (2048 + screen_info[3]) << 4;
 
     func_00447008();
     D_FB_00237040.left = 0;
-    D_FB_00237040.right = D_001D3F40[0] - 1;
+    D_FB_00237040.right = screen_info[0] - 1;
     D_FB_00237040.top = 0;
-    D_FB_00237040.bottom = D_001D3F40[1] - 1;
+    D_FB_00237040.bottom = screen_info[1] - 1;
 
-    D_001714F0[4] = D_001714F0[2] = ((s64)D_001DFCF0[1] >> 13) | ((u64)(D_001D3F40[0] >> 6) << 16);
+    D_001714F0[4] = D_001714F0[2] = ((s64)D_001DFCF0[1] >> 13) | ((u64)(screen_info[0] >> 6) << 16);
     D_001714F0[8] = D_001714F0[6] = (D_001DFCF0[2] >> 13) | 0x1000000;
-    D_001714F0[10] = (u64)D_001D3F40[4] | ((u64)D_001D3F40[5] << 32);
-    D_001714F0[12] = (u64)D_001D3F40[4] | ((u64)D_001D3F40[5] << 32);
+    D_001714F0[10] = (u64)screen_info[4] | ((u64)screen_info[5] << 32);
+    D_001714F0[12] = (u64)screen_info[4] | ((u64)screen_info[5] << 32);
     D_00171580[2] = ((u64)D_FB_00237040.right << 16) | ((u64)D_FB_00237040.bottom << 48);
     D_00171580[4] = ((u64)D_FB_00237040.right << 16) | ((u64)D_FB_00237040.bottom << 48);
     D_00171760[0] = D_001716F0[0] = D_001714F0[6] | ((u64)1 << 32);
 
     if (clear) {
-        D_0021DA34 = D_0021DA30 = D_001DFCF0[11];
+        vram_alloc_base = vram_alloc_ptr = D_001DFCF0[11];
         func_00126E20(0);
         func_00131A08(0, 0);
         func_00126E20(0);
@@ -85,11 +87,11 @@ void func_FB_004479D0(s32 clear)
         func_00131A08(0, 0);
         func_00458A88();
         func_00452C88(D_FB_0023AA00, 0, 0x1000);
-        count = (D_00206A40.bufferWidth * D_00206A40.bufferHeight) >> 10;
+        count = (display_settings.bufferWidth * display_settings.bufferHeight) >> 10;
         for (i = 0; i < count; i++) {
             func_00138E08(image, i << 4, 1, 0, 0, 0, 32, 32);
             func_00126E20(0);
-            func_00139130(image, D_FB_0023AA00);
+            sceGsExecLoadImage(image, D_FB_0023AA00);
             func_00131A08(0, 0);
         }
     }

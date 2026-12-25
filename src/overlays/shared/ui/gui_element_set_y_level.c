@@ -1,0 +1,59 @@
+#include "common.h"
+#include "names/level_00.h"
+#include "names/levels.h"
+typedef struct GuiElement GuiElement;
+typedef struct {
+    char pad[0x14];
+    s32 (*isType)(GuiElement *, u32);
+} GuiElementVtable;
+struct GuiElement {
+    char pad[8];
+    GuiElementVtable *vtable;
+    char padC[0xC];
+    f32 value;
+};
+typedef struct {
+    s32 pad;
+    char *table;
+} GuiManager;
+extern GuiManager gui_manager_level[];
+extern u32 gui_element_type_level;
+extern GuiManager *func_005010E0(void);
+extern GuiElement *func_005005E8(void *, u32);
+/* Returns the GUI manager, initializing it first when it has no data. */
+static inline GuiManager *getManager(void)
+{
+    GuiManager *manager = gui_manager_level;
+    if (manager->table)
+        return manager;
+    return func_005010E0();
+}
+/* Returns the element when it passes its type check, else 0. */
+static inline GuiElement *valid(GuiElement *element)
+{
+    if (element && element->vtable->isType(element, gui_element_type_level))
+        return element;
+    return 0;
+}
+/* Looks up an element by id on the current page; returns it when it has the wanted type, else 0. */
+static inline GuiElement *getTyped(u32 id)
+{
+    GuiManager *manager = getManager();
+    char *data = manager->table;
+    void *page = 0;
+    if (data)
+        page = *(void **)(data + (*(s32 *)(data + 0x14) << 2));
+    return valid(func_005005E8(page, id));
+}
+/* Sets the y position (+0x18) of the element with this id. Returns 1 when there is such a plain
+   element, else 0. */
+s32 gui_element_set_y_level(u32 element_id, f32 y)
+{
+    s32 result = 0;
+    GuiElement *element = getTyped(element_id);
+    if (element) {
+        element->value = y;
+        result = 1;
+    }
+    return result;
+}

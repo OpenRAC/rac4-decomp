@@ -1,9 +1,10 @@
 /* cflags: -mvu0-use-vf0-vf5 -ffast-math @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 extern vu0_q func_004FE0E0(vu0_q, vu0_q);
-extern void func_004757A0(f32 *, f32, f32);
+extern void math_approach(f32 *, f32, f32);
 
 /* The length of v. */
 static __inline__ f32 length(vu0_q v) {
@@ -32,7 +33,7 @@ s32 func_0043F9C8(vu0_q *v, vu0_q *normal, vu0_q *up, f32 loss, f32 min_loss) {
     if (0.7f < dot(*up, *normal)) {
         drop = speed * loss;
         drop = drop < min_loss ? min_loss : drop;
-        func_004757A0(&speed, 0.0f, drop);
+        math_approach(&speed, 0.0f, drop);
         *v = vu0_resize_copy(*v, speed);
     }
     return speed != 0.0f;

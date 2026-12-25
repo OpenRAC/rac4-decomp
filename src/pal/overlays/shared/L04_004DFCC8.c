@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/game.h"
 
 typedef struct {
     u8 pad0[0x7E];
@@ -43,7 +44,7 @@ typedef struct {
 extern Type1 *D_00222490;
 extern Ent D_0022CE80[];
 
-extern void *func_00510BE8(s32 player);
+extern void *local_hero_get(s32 player);
 extern void func_0043A710(s32, s32, s32, f32, f32, f32, f32);
 
 // Unless the player of moby->f94 has 0x2EF4 set and 0x2F18 == 5, clears fields of its D_0022CE80 entry and slot, then calls func_0043A710(idx, 0x1E, 3, ...).
@@ -55,7 +56,7 @@ void func_L04_004DFCC8(Moby *moby)
     Ent *e;
 
     idx = moby->f94;
-    player = func_00510BE8(idx);
+    player = local_hero_get(idx);
     slots = D_00222490[moby->f84].f1C;
     if (player->f2EF4 != 0 && player->f2F18 == 5) {
         return;

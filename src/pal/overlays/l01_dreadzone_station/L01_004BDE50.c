@@ -1,5 +1,7 @@
 #include "pal/player_slots.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct {
     s32 enterRegion, stayRegion, linkedIndex, tableIndex;
@@ -32,7 +34,7 @@ typedef struct {
 
 extern s32 D_0021E8A4, D_0021E8A8, D_0021DE3C;
 extern u32 D_00171C94[];
-extern StationObject *D_00222E14[1];
+extern StationObject *moby_array[1];
 extern s32 func_L01_004BC7A0(StationObject *);
 extern s32 func_L01_004BE4B0(StationObject *);
 extern s64 func_L01_004BE7C0(StationObject *);
@@ -41,7 +43,7 @@ extern s32 func_00453CE8(s32 *);
 extern f32 func_00454208(f32, f32);
 extern s32 func_L01_0056DB18(s32);
 extern s32 func_00472518(s32, s32, void *);
-extern s32 func_00472590(s32, s32);
+extern s32 rand_int(s32, s32);
 extern void func_00474148(StationObject *, s32, s32, f32);
 extern void func_L01_00591BD8(u8 *, s32, s32);
 /* The level entry takes pos, vel, mode in a0-a2 and the four floats
@@ -69,7 +71,7 @@ static inline s32 first_state(StationObject *o)
 
 static inline void refresh_station(StationObject *o, StationObjectState *v)
 {
-    v->updateTimer = (s32)(func_00472590(7, 9) * 50.0f);
+    v->updateTimer = (s32)(rand_int(7, 9) * 50.0f);
     func_L01_004BE810(o);
 }
 
@@ -94,13 +96,13 @@ void func_L01_004BDE50__pal(StationObject *o)
     if (D_0021DE3C == 2) {
         o->visible = 0;
         o->flags |= 1;
-        D_00222E14[0][v->linkedIndex].flags |= 1;
-        D_00222E14[0][v->linkedIndex].visible = 0;
+        moby_array[0][v->linkedIndex].flags |= 1;
+        moby_array[0][v->linkedIndex].visible = 0;
     } else {
         o->visible = 1;
         o->flags &= ~1;
-        D_00222E14[0][v->linkedIndex].flags &= ~1;
-        D_00222E14[0][v->linkedIndex].visible = 1;
+        moby_array[0][v->linkedIndex].flags &= ~1;
+        moby_array[0][v->linkedIndex].visible = 1;
     }
 
     switch (o->phase) {
@@ -112,12 +114,12 @@ void func_L01_004BDE50__pal(StationObject *o)
     case 1:
         if (first_update(o, 2)) {
             refresh_station(o, v);
-            v->checkTimer = (s32)(func_00472590(20, 40) * 50.0f);
+            v->checkTimer = (s32)(rand_int(20, 40) * 50.0f);
         }
         if (o->state == 1) {
             if (func_00453CE8(&v->updateTimer)) refresh_station(o, v);
             if (o->state == 1 && func_00453CE8(&v->checkTimer) && station_angle(o, v) < 3.0f) {
-                v->checkTimer = (s32)(func_00472590(20, 40) * 50.0f);
+                v->checkTimer = (s32)(rand_int(20, 40) * 50.0f);
                 if (func_L01_004BE4B0(o)) func_L01_00591BD8((u8 *)o, 2, -1);
             }
         }
@@ -128,17 +130,17 @@ void func_L01_004BDE50__pal(StationObject *o)
     switch (o->state) {
     case 1:
         if (first_state(o)) {
-            v->animationTimer = (s32)(func_00472590(3, 6) * 50.0f);
+            v->animationTimer = (s32)(rand_int(3, 6) * 50.0f);
             func_00474148(o, 0, 8, 0.0f);
         }
         if (func_00453CE8(&v->animationTimer)) {
-            v->animationTimer = (s32)(func_00472590(3, 6) * 50.0f);
-            func_00474148(o, func_00472590(0, 2), 8, 0.0f);
+            v->animationTimer = (s32)(rand_int(3, 6) * 50.0f);
+            func_00474148(o, rand_int(0, 2), 8, 0.0f);
         }
         break;
     case 2:
         if (first_state(o)) func_00474148(o, 3, 8, 0.0f);
-        for (i = 0, player = D_003660F8[0]; i < PAL_PLAYER_SLOT_COUNT; player = D_003660F8[++i]) {
+        for (i = 0, player = hero_pointers[0]; i < PAL_PLAYER_SLOT_COUNT; player = hero_pointers[++i]) {
             if (player && func_00472518((s32)(player + 0xA0), v->stayRegion, NULL)) {
                 v->target = *(vu0_q *)(player + 0xA0);
                 break;
@@ -150,5 +152,5 @@ void func_L01_004BDE50__pal(StationObject *o)
     targetAngle = station_angle(o, v);
     func_004767E0__pal(&o->transform.angles[2], targetAngle, &v->angularVelocity,
                   0.0050265486f, 0.0050265486f, 0.18849558f, 0);
-    D_00222E14[0][v->linkedIndex].transform.rotation = o->transform.rotation;
+    moby_array[0][v->linkedIndex].transform.rotation = o->transform.rotation;
 }

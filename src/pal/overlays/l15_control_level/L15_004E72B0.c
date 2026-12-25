@@ -1,6 +1,8 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
 
 typedef struct Moby Moby;
 
@@ -75,18 +77,18 @@ extern f32 func_004543B8(f32);
 extern s32 func_00472E70(s32, s32);
 extern f32 func_00472EB8(f32, f32);
 extern void func_00474368(Moby *, s32, s32);
-extern f32 func_004748C0(vu0_q, s32, s32, f32, f32);
-extern Hit *func_004756A8__pal(Moby *, s32, s32);
+extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
+extern Hit *moby_damage_get(Moby *, s32, s32);
 extern f32 func_00476080(f32 *, f32, f32);
-extern f32 func_004763B0(f32 *, f32 *, f32, f32, f32, f32);
+extern f32 math_approach_accel(f32 *, f32 *, f32, f32, f32, f32);
 extern f32 func_004767E0(f32 *, f32, f32 *, f32, f32, f32, s32);
 extern void func_00483248(Moby *, f32 *, Hit *);
 extern void func_004E29B8(Moby *, s32);
-extern void func_004E2A48(s32);
+extern void sound_stop_handle(s32);
 extern s32 func_004E2EF0(s32, s32, Moby *);
 extern void func_L00_006215A0__pal(Moby *, s32, s32);
-extern void func_L01_0059B2A0(Moby *, vu0_q, vu0_q *, f32, f32, s32, s32, s32, s32, s32, s32, s32, u8, s32, f32, f32, f32, f32, f32);
-extern void func_L15_004E7E80(Moby *);
+extern void explosion_spawn_full(Moby *, vu0_q, vu0_q *, f32, f32, s32, s32, s32, s32, s32, s32, s32, u8, s32, f32, f32, f32, f32, f32);
+extern void moby_approach_goal(Moby *);
 extern void func_L15_004E81A8(Moby *, s32);
 extern void func_L15_004E8CC0(Moby *, s32, f32 *, f32 *);
 
@@ -152,7 +154,7 @@ static __inline__ Hit *hit_of(Moby *moby) {
     Hit *hit = 0;
 
     if (moby->hit != 0xFF && (&D_002424C0[moby->hit])->moby == moby) {
-        hit = func_004756A8__pal(moby, -1, 0);
+        hit = moby_damage_get(moby, -1, 0);
     }
     return hit;
 }
@@ -207,7 +209,7 @@ void func_L15_004E72B0(Moby *moby) {
 
         goal_at(vars, func_00454328(within(func_00454370(vars->angle, away), 0.7853982f), away), 8.0f);
         vars->goal = vu0_set_z(vars->goal, vu0_const_x(0x43FAC000));
-        func_L15_004E7E80(moby);
+        moby_approach_goal(moby);
         face_target(moby, vars);
         if (ground_distance(moby->pos, vars->goal) < 2.0f) {
             func_00474368(moby, 3, -1);
@@ -219,10 +221,10 @@ void func_L15_004E72B0(Moby *moby) {
         func_L15_004E81A8(moby, vars->group);
         goal_at(vars, vars->angle, 8.0f);
         vars->goal = vu0_set_z(vars->goal, vu0_const_x(0x43FAC000));
-        func_L15_004E7E80(moby);
+        moby_approach_goal(moby);
         face_target(moby, vars);
         if (moby->state == 4 && moby->time >= 5) {
-            func_004763B0(&vars->f104, &vars->f124, vars->f120, 0.0025132743f, 0.0025132743f, 0.015707964f);
+            math_approach_accel(&vars->f104, &vars->f124, vars->f120, 0.0025132743f, 0.0025132743f, 0.015707964f);
             if (vars->f104 == vars->f120) {
                 func_00474368(moby, 3, -1);
             }
@@ -242,7 +244,7 @@ void func_L15_004E72B0(Moby *moby) {
             way = func_00454328(angle, func_004543B8(spread));
             length = func_00472EB8(8.0f, 12.0f);
             goal_at(vars, way, length);
-            z = func_004748C0(vars->goal, 0, 0, 0.5f, 32.0f);
+            z = collision_ground_height(vars->goal, 0, 0, 0.5f, 32.0f);
             z += func_00472EB8(2.5f, 5.0f);
             vars->goal = vu0_set_z(vars->goal, vu0_float_x(z));
             vars->timer = (func_00472E70(45, 90) * 5 + 2) / 6;
@@ -269,9 +271,9 @@ void func_L15_004E72B0(Moby *moby) {
     if (hit != 0 && (hit->source == 0 || hit->source->class_id != moby->class_id) && damage > 0.0f) {
         func_00476080(&vars->health, 0.0f, damage);
         if (vars->health == 0.0f) {
-            func_L01_0059B2A0(moby, vu0_join(vu0_pair_const_q(0, 0), vu0_pair_const_q(0, 0)), 0, 0.0f, 0.0f, 10, 3, 16, -1, 1, 1, -1, 0, 0x80801, 4.0f, 2.0f, 9.0f, 1.0f, 15.0f);
+            explosion_spawn_full(moby, vu0_join(vu0_pair_const_q(0, 0), vu0_pair_const_q(0, 0)), 0, 0.0f, 0.0f, 10, 3, 16, -1, 1, 1, -1, 0, 0x80801, 4.0f, 2.0f, 9.0f, 1.0f, 15.0f);
             if (vars->sound != -1) {
-                func_004E2A48(vars->sound);
+                sound_stop_handle(vars->sound);
             }
             vars->sound = -1;
             func_004E2EF0(0, 0, moby);

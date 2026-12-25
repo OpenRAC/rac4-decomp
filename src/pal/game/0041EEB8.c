@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/game_data.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Moby Moby;
 typedef struct Hero Hero;
@@ -136,11 +139,11 @@ typedef struct {
     s16 indices[64];
 } List;
 
-extern s32 D_0021DE40;
-extern s32 D_0021EE54[1];
+extern s32 game_frame_count;
+extern s32 is_online_game[1];
 extern s32 D_L00_00222390[2];
-extern List D_0026FB38[];
-extern Counts D_00354630;
+extern List mine_lists[];
+extern Counts match_stats;
 extern u8 D_003CD620[];
 
 extern void func_0041A4F0(vu0_q *, Moby *, vu0_q *);
@@ -158,8 +161,8 @@ extern vu0_q func_0041EB28(Moby *);
 extern u8 *func_0042A0A0(Moby *);
 extern s32 func_00439330(void *, void *);
 extern void func_00439550(s32, void *);
-extern s32 func_00453D20(s16 *);
-extern void func_00453F30(void *, const void *, u32);
+extern s32 timer_tick_short(s16 *);
+extern void copy_aligned(void *, const void *, u32);
 extern f32 func_0046C940(Moby *);
 extern void func_0046D258(Moby *, s32, vu0_q *);
 extern s32 func_00472E40(s32);
@@ -168,9 +171,9 @@ extern void func_00474260(Moby *, s32, s32, s32, f32);
 extern void func_00474368(Moby *, s32, s32);
 extern void func_004783C0(Moby *, s16 *, s16);
 extern void func_004E29B8(Moby *, s32);
-extern void func_004E2A48(s32);
+extern void sound_stop_handle(s32);
 extern s32 func_004E2EF0(s32, s32, Moby *);
-extern void func_00511F00(Moby *, Hero **);
+extern void hero_find_moby_owner(Moby *, Hero **);
 extern void func_005176C8(Hero *, s32);
 extern void func_005179B0(Hero *);
 extern s32 func_00523BD8(Hero *, s32, s32, Shot *);
@@ -178,9 +181,9 @@ extern s32 func_00547E88(u32);
 extern s32 func_005492C0(u8 *, s32);
 extern s32 func_00549430__pal(u8 *, s32);
 extern Info *func_0054A290__pal(s32, s32);
-extern void func_0054B328(u8 *, s32, s32, s32);
+extern void omega_mod_unlock(u8 *, s32, s32, s32);
 extern s32 func_0054B6F8(s32, s32);
-extern s32 func_0054BCF0(const u8 *, s32, s32);
+extern s32 alpha_mod_installed_count(const u8 *, s32, s32);
 extern s32 func_0054BD48(u8 *, s32);
 
 /* True the first time it is asked in a state. */
@@ -197,7 +200,7 @@ static __inline__ void wait_pose(Moby *moby) {
     if (moby->f55 & 2) {
         if (moby->f54 != 1) {
             func_00474260(moby, 1, 2, 0, 0.0f);
-        } else if (D_0021EE54[0] == 1) {
+        } else if (is_online_game[0] == 1) {
             moby->f48 = 0;
         }
     }
@@ -234,7 +237,7 @@ static __inline__ void start_blinks(Vars *vars) {
 static __inline__ void start_pause(Moby *moby) {
     Vars *vars = moby->vars;
     f32 time = func_0054A290__pal(6, 0)->f4C;
-    s32 level = func_0054BCF0(vars->hero->f26E4, 6, 1);
+    s32 level = alpha_mod_installed_count(vars->hero->f26E4, 6, 1);
 
     if (level != 0) {
         time *= 1.0f - level * 0.05f;
@@ -258,7 +261,7 @@ static __inline__ void wait_empty(Moby *moby, Vars *vars, Hero *hero) {
         func_004E2EF0(2, 0, moby);
     }
     if (vars->f30 != -1) {
-        func_004E2A48(vars->f30);
+        sound_stop_handle(vars->f30);
         vars->f30 = -1;
     }
     wait_pose(moby);
@@ -302,15 +305,15 @@ static __inline__ void wait_ready(Moby *moby, Vars *vars, Hero *hero) {
         }
     }
     if (fire) {
-        func_00453F30(&vars->shot, &shot, 0x50);
+        copy_aligned(&vars->shot, &shot, 0x50);
     }
     if ((ready && vars->f2C) || (!special && fire)) {
         vars->f8 = vars->shot.f32;
-        if (D_0021EE54[0] == 1 && hero->f266D == 0) {
+        if (is_online_game[0] == 1 && hero->f266D == 0) {
             u8 level = vars->shot.f28 / 10u;
 
             if (level != 0 && func_0054BD48(hero->f26E4, 6) != level && func_0054B6F8(6, level)) {
-                func_0054B328(hero->f26E4, level, -1, 6);
+                omega_mod_unlock(hero->f26E4, level, -1, 6);
             }
         }
         if (vars->shot.f34 >= 0.0f) {
@@ -349,13 +352,13 @@ void func_0041EEB8(Moby *moby) {
         vars->f28 = 0;
         vars->f24 = -1;
         vars->f30 = -1;
-        func_00511F00(moby, &vars->hero);
+        hero_find_moby_owner(moby, &vars->hero);
     }
     hero = vars->hero;
     if (hero == 0) {
         return;
     }
-    func_00453D20(&vars->f4);
+    timer_tick_short(&vars->f4);
     if (hero->f25CC == 1) {
         hero->f14->f3C(hero, 0x1D, 1, 0, 1);
     }
@@ -411,7 +414,7 @@ void func_0041EEB8(Moby *moby) {
         if (IS_GONE(vars->held)) {
             vars->held = 0;
         }
-        if (func_00453D20(&vars->f6)) {
+        if (timer_tick_short(&vars->f6)) {
             vars->held = 0;
             if (func_00549430__pal(vars->hero->f26E4, 6)) {
                 hero->f2665 = 0;
@@ -442,7 +445,7 @@ void func_0041EEB8(Moby *moby) {
             start_blinks(vars);
             func_0046D258(moby, 1, &center);
             func_0046D258(moby, 0, &base);
-            held = func_0041A7F8(moby, hero, &base, D_L00_00222390, D_0021DE40, 0xFFFFFFFF);
+            held = func_0041A7F8(moby, hero, &base, D_L00_00222390, game_frame_count, 0xFFFFFFFF);
             if (held == 0) {
                 break;
             }
@@ -475,14 +478,14 @@ void func_0041EEB8(Moby *moby) {
             func_00474148(moby, 2, 8, 0.0f);
             func_005176C8(hero, -1);
             vars->f24 = func_00439330(D_003CD620, hero->f2F00);
-            D_00354630.f210[vars->hero->f2F10][func_00547E88(6)]++;
+            match_stats.f210[vars->hero->f2F10][func_00547E88(6)]++;
             func_004E2EF0(1, 0, moby);
             velocity = func_0041EB28(moby);
             held_vars->velocity = velocity;
             func_0041A4F0(&held->position, held, &velocity);
             held->f9C = 1;
             start_pause(moby);
-            func_004783C0(held, D_0026FB38[hero->f2F10].indices, 0x3F);
+            func_004783C0(held, mine_lists[hero->f2F10].indices, 0x3F);
             vars->held->f23 = 0xFF;
             vars->held = 0;
             func_00474368(moby, 6, -1);

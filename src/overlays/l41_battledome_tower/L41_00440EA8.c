@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/resident_data.h"
 
 typedef struct {
     s32 f0;
@@ -20,11 +21,11 @@ typedef struct {
 } Settings;
 
 extern s32 D_0021E694;
-extern Settings *D_0021DFF0;
+extern Settings *match_rules;
 
 /* Whether an object is off: always while the setting is on, but for kind 10, else by its lowest flag. */
 s32 func_L41_00440EA8(Moby *moby) {
-    if (D_0021E694 == 1 && D_0021DFF0->f9 != 0 && D_0021DFF0->f23 != 0) {
+    if (D_0021E694 == 1 && match_rules->f9 != 0 && match_rules->f23 != 0) {
         if (moby->vars->f4 == 10) {
             return moby->flags & 1;
         }

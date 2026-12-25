@@ -1,6 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf5 @divpad */
 #include "common.h"
 #include "vu0_acc.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
 
 typedef struct Hero Hero;
 typedef struct Moby Moby;
@@ -76,27 +79,27 @@ extern u8 D_00220645;
 extern u8 D_00220648[4];
 extern vu0_q D_00220EB0;
 vu0_q *D_00220EC0 = &D_00220EB0;
-extern u8 D_00222A9C[4];
+extern u8 draw_callbacks[4];
 extern u8 D_003A4D50[];
 
 extern s32 func_004369B0(s32);
 extern s32 func_00438D38(void *, s32);
 extern void func_00438F58(s32, s32);
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, Moby *, s32);
-extern void func_004493E8(void *, void (*)(void *), void *);
-extern s32 func_004534D0(s32 *);
-extern void func_0046C978(Moby *, s32, vu0_q *);
-extern Hook *func_0046D428(s32, s32, s32);
-extern void func_00473980(Moby *, s32, s32, s32, f32);
-extern void func_00473A88(Moby *, s32, s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
+extern void callback_list_append(void *, void (*)(void *), void *);
+extern s32 timer_tick(s32 *);
+extern void moby_joint_world_position(Moby *, s32, vu0_q *);
+extern Hook *class_vtable_get(s32, s32, s32);
+extern void moby_set_anim_flags(Moby *, s32, s32, s32, f32);
+extern void moby_set_state(Moby *, s32, s32);
 extern s32 func_0048F808(s32);
-extern s32 func_004E1F90(s32, s32, Moby *);
-extern void func_00510E28(Moby *, Hero **);
+extern s32 sound_play_moby(s32, s32, Moby *);
+extern void hero_find_moby_owner(Moby *, Hero **);
 extern void func_005165F8(Hero *, s32);
 extern s32 func_005229A0(Hero *, s32, s32, s32);
 extern s32 func_005229E0(Hero *, s32, s32, Aim *);
 extern s32 func_L00_006231E8(s32);
-extern s32 func_L00_006CA288(Hero *, s32, s32);
+extern s32 hero_action_history_has(Hero *, s32, s32);
 extern s32 func_L00_006CB920(Hero *, s32);
 extern Moby *func_L01_003F4C10(Moby *, vu0_q);
 extern void func_L01_003F5620(void *);
@@ -111,11 +114,11 @@ static __inline__ s32 is_clear(vu0_q point, const vu0_q *way) {
 
     line[0] = vu0_add_xyz(point, vu0_scale_xyz(*way, reach));
     line[1] = vu0_sub_xyz(point, vu0_scale_xyz(*way, reach));
-    hook = func_0046D428(0x260A, 0, 4);
+    hook = class_vtable_get(0x260A, 0, 4);
     if (hook != 0) {
         hook->f0(0);
     }
-    if (func_00441088(&line[0], &line[1], 0x82, 0, 0)) {
+    if (coll_test_line(&line[0], &line[1], 0x82, 0, 0)) {
         clear = 0;
     }
     if (hook != 0) {
@@ -128,7 +131,7 @@ static __inline__ s32 is_clear(vu0_q point, const vu0_q *way) {
 static __inline__ s32 pressed(Hero *hero) {
     s32 r = 0;
 
-    if (func_L00_006CA288(hero, 0x2B, 10) || func_L00_006CA288(hero, 0x2C, 10)) {
+    if (hero_action_history_has(hero, 0x2B, 10) || hero_action_history_has(hero, 0x2C, 10)) {
         r = 1;
     }
     return r;
@@ -162,21 +165,21 @@ void func_L01_003F50A0(Moby *moby) {
     Moby *target;
 
     if (moby->state == 0) {
-        func_00510E28(moby, &vars->hero);
+        hero_find_moby_owner(moby, &vars->hero);
         vars->icon = -1;
         if (vars->hero != 0) {
-            func_004E1F90(0, 0, moby);
+            sound_play_moby(0, 0, moby);
         }
     }
     hero = vars->hero;
-    func_0046C978(moby, 0, muzzle);
+    moby_joint_world_position(moby, 0, muzzle);
     /* The turned point is not used: only its steps in ACC are left, as on the disc. */
     vu0_turn_held(*D_00220EC0, moby->basis);
     if (moby->f55 & 2) {
-        func_00473980(moby, 1, 3, 0, 0.0f);
+        moby_set_anim_flags(moby, 1, 3, 0, 0.0f);
     }
     if (hero->state == 0x1D) {
-        func_004534D0(&hero->f2E10);
+        timer_tick(&hero->f2E10);
     } else {
         hero->f2E10 = 0x28;
     }
@@ -191,14 +194,14 @@ void func_L01_003F50A0(Moby *moby) {
     }
     vars->target = target;
     if (target != 0 && hero->f2EF4 == 0) {
-        func_004493E8(D_00222A9C, func_L01_003F5620, moby);
+        callback_list_append(draw_callbacks, func_L01_003F5620, moby);
     }
     switch (moby->state) {
     case 0:
         vars->f48 = 1;
         vars->target = 0;
         hero->f2665 = 0;
-        func_00473A88(moby, 1, -1);
+        moby_set_state(moby, 1, -1);
     case 1: {
         s32 input, clear, recent;
 
@@ -217,7 +220,7 @@ void func_L01_003F50A0(Moby *moby) {
         }
         if (hero->f266D != 0 && hero->f2665 != 0 && (func_0048F808(hero->f2F00) & hero->f2300) && vars->f5C == 0 &&
             hero->f265A == 0 && hero->state != 0x22) {
-            func_004E1F90(3, 0, moby);
+            sound_play_moby(3, 0, moby);
             vars->f5C = 1;
         }
         if (!(func_0048F808(hero->f2F00) & hero->f2300)) {
@@ -227,19 +230,19 @@ void func_L01_003F50A0(Moby *moby) {
             func_005165F8(hero, -1);
         }
         if (hero->f266D != 0 && input == 4) {
-            func_004E1F90(1, 0, moby);
+            sound_play_moby(1, 0, moby);
         }
         if (input == 8) {
             vu0_q from, way;
 
-            func_004E1F90(2, 0, moby);
+            sound_play_moby(2, 0, moby);
             vars->icon = func_00438D38(D_003A4D50, hero->f2F00);
             from = vu0_load_pair(aim.from[0], aim.from[1]);
             from = vu0_join(from, vu0_load_pair(aim.from[2], 0.0f));
             way = vu0_load_pair(aim.way[0], aim.way[1]);
             way = vu0_join(way, vu0_load_pair(aim.way[2], 0.0f));
             func_L01_004182F0(moby, hero, from, way, 1.0f, 0);
-            func_00473980(moby, 2, 2, 0, 0.0f);
+            moby_set_anim_flags(moby, 2, 2, 0, 0.0f);
             moby->state = 3;
             vars->timer = 0x2D;
         }
@@ -249,7 +252,7 @@ void func_L01_003F50A0(Moby *moby) {
         break;
     }
     case 3:
-        if (func_004534D0(&vars->timer)) {
+        if (timer_tick(&vars->timer)) {
             moby->state = 1;
         }
         break;

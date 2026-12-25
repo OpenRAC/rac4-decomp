@@ -1,6 +1,7 @@
 #include "common.h"
+#include "names/resident_data.h"
 
-extern s32 D_0021DE10;
+extern s32 current_level;
 extern s32 D_003D9DE0[];
 extern s32 D_00221E28;
 extern s32 D_0021EDEC;
@@ -13,7 +14,7 @@ void func_004E7520(void)
     s32 value = 0x160000;
     s32 mode;
     D_00221E28 = value;
-    mode = D_0021DE10;
+    mode = current_level;
     if (mode > 0) {
         if (mode < 20) {
             D_00221E28 = D_003D9DE0[mode];

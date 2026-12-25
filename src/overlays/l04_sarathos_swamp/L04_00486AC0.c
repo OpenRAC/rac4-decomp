@@ -1,5 +1,6 @@
 #include "common.h"
 
-void func_L04_00486AC0(u8 *a0) {
-    *(s32 *)(*(u8 **)(a0 + 0xAC) + 0x94) = 0;
+/* Clears the word at +0x94 of the moby's private data. */
+void func_L04_00486AC0(u8 *moby) {
+    *(s32 *)(*(u8 **)(moby + 0xAC) + 0x94) = 0;
 }

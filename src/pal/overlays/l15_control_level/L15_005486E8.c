@@ -3,6 +3,8 @@
 extern u64 D_L15_002665E0[];
 u8 D_L15_0021EA40[8] = PAL_TEXTURE_INDEX_INITIALIZER;
 
+/* Reads texture bank id from disc into buffer slot which (0 or 1), uploads every image and its
+   palette to video memory and records each texture register value. */
 void func_L15_005486E8(s32 id, s32 which)
 {
     u64 gs[12];

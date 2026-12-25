@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
 
 typedef struct Moby Moby;
 typedef struct Vars Vars;
@@ -59,39 +62,39 @@ typedef struct {
     vu0_q f40;
 } Hit;
 
-extern Hit D_00242340;
-extern Hero *D_003660F8[];
+extern Hit trace_result;
+extern Hero *hero_pointers[];
 extern s32 D_002239D0;
 extern s32 D_00222B50[2];
-extern s32 D_00222A9C;
+extern s32 draw_callbacks;
 s32 D_00221B40 = 6;
 
-extern void func_0046C880(Moby *, s32, vu0_q *);
-extern vu0_q func_004FE080(vu0_q, f32);
-extern s32 func_00472590(s32, s32);
-extern f32 func_004725D8(f32, f32);
-extern s32 func_00453C68(s32, s32, f32);
-extern f32 func_00472690(void);
-extern vu0_q func_004FE850(void *, f32, f32, f32);
-extern u8 *func_L00_00617B48(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-extern f32 func_004539F0(f32, f32);
+extern void moby_joint_world_matrix(Moby *, s32, vu0_q *);
+extern vu0_q vector_limit_length(vu0_q, f32);
+extern s32 rand_int(s32, s32);
+extern f32 rand_range(f32, f32);
+extern s32 color_mix(s32, s32, f32);
+extern f32 rand_angle(void);
+extern vu0_q vector_from_angles(void *, f32, f32, f32);
+extern u8 *particle_type_61_spawn(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern f32 math_atan2(f32, f32);
 extern f32 func_L01_0064EEA8(f32);
-extern f32 func_004757A0(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern void func_004742B0(void *, void *, s32, vu0_q, f32);
 extern void func_004EE000(s32);
 extern void func_004EE150(void);
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, void *, void *);
-extern void func_00473A88(void *, s32, s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, void *);
+extern void moby_set_state(void *, s32, s32);
 extern s32 func_L01_00627B10(s32, vu0_q *, vu0_q *);
-extern s32 func_00472560(s32);
+extern s32 rand_below(s32);
 extern u8 *func_004932F0(vu0_q *, s32, f32, f32, u32, s32, s32, vu0_q, f32, s32);
 extern void func_00494210(vu0_q *, s32, f32, f32, u32, s32, s32, vu0_q *, s32, s32, s32, s32);
-extern void func_004493E8(void *, void (*)(void *), void *);
-extern void func_L01_00488010(void *);
+extern void callback_list_append(void *, void (*)(void *), void *);
+extern void sparking_beam_draw(void *);
 
 /* Reads a bone's matrix and returns its position. */
 static __inline__ vu0_q bone(Moby *moby, s32 n, vu0_q *m) {
-    func_0046C880(moby, n, m);
+    moby_joint_world_matrix(moby, n, m);
     return m[3];
 }
 
@@ -104,11 +107,11 @@ static __inline__ f32 length_xy(vu0_q v) {
 
 /* Lets the beam grow and returns it along the direction v. */
 static __inline__ vu0_q grow(Vars *vars, vu0_q v) {
-    f32 yaw = func_004539F0(vec_x(v), vec_y(v));
-    f32 pitch = func_004539F0(length_xy(v), vec_z(v));
+    f32 yaw = math_atan2(vec_x(v), vec_y(v));
+    f32 pitch = math_atan2(length_xy(v), vec_z(v));
 
-    func_004757A0(&vars->f2CC, vars->f294, func_L01_0064EEA8(1.1166667f));
-    return func_004FE850(&D_002239D0, vars->f2CC, yaw, pitch);
+    math_approach(&vars->f2CC, vars->f294, func_L01_0064EEA8(1.1166667f));
+    return vector_from_angles(&D_002239D0, vars->f2CC, yaw, pitch);
 }
 
 /* Whether m is a live object of one of two classes. */
@@ -131,10 +134,10 @@ static __inline__ s32 trace(vu0_q *from, vu0_q *to, s32 mode, Moby *ignore, void
     s32 hit;
 
     func_004EE000(-1);
-    hit = func_00441088(from, to, mode, ignore, record);
+    hit = coll_test_line(from, to, mode, ignore, record);
     if (hit != 0) {
-        if (is_pod(D_00242340.f18) && in_state(D_00242340.f18, 3)) {
-            func_00473A88(D_00242340.f18, 4, -1);
+        if (is_pod(trace_result.f18) && in_state(trace_result.f18, 3)) {
+            moby_set_state(trace_result.f18, 4, -1);
         }
     }
     func_004EE150();
@@ -160,24 +163,24 @@ void func_L01_004876C8(Moby *moby, f32 charge) {
         vu0_q place, speed;
 
         place = vars->f310;
-        speed = func_004FE080(vu0_sub_xyz(vu0_sub_xyz(vars->f2F0, place), vars->f300), vars->f29C * 0.00027777778f);
-        speed = func_004FE080(vu0_add_xyz(vars->f300, speed), vars->f298 * 0.016666668f);
+        speed = vector_limit_length(vu0_sub_xyz(vu0_sub_xyz(vars->f2F0, place), vars->f300), vars->f29C * 0.00027777778f);
+        speed = vector_limit_length(vu0_add_xyz(vars->f300, speed), vars->f298 * 0.016666668f);
         vars->f300 = speed;
         place = vu0_add_xyz(vars->f310, speed);
         vars->f310 = place;
     }
     for (i = 0; i < 3; i++) {
         vu0_q offset, point, way;
-        s32 life = func_00472590(15, 30);
-        s32 color = func_00453C68(0x402040FF, 0x402040FF, func_004725D8(0.0f, 1.0f));
-        f32 size = func_004725D8(0.7f, 0.9f);
+        s32 life = rand_int(15, 30);
+        s32 color = color_mix(0x402040FF, 0x402040FF, rand_range(0.0f, 1.0f));
+        f32 size = rand_range(0.7f, 0.9f);
         f32 rate = size / (f32)life;
-        f32 yaw = func_00472690();
+        f32 yaw = rand_angle();
 
-        offset = func_004FE850(&D_002239D0, size, yaw, func_00472690());
+        offset = vector_from_angles(&D_002239D0, size, yaw, rand_angle());
         point = vu0_add_xyz(end, offset);
         way = vu0_resize_copy(vu0_sub_xyz(end, point), rate);
-        func_L00_00617B48(&point, &way, life, color, 0, 0x40, 0x80, 42000.0f, 63000.004f, 0.0f, D_00221B40);
+        particle_type_61_spawn(&point, &way, life, color, 0, 0x40, 0x80, 42000.0f, 63000.004f, 0.0f, D_00221B40);
     }
     if (charge < 1.0f) {
         vars->f2D1 = (s32)(charge * 255.0f);
@@ -198,17 +201,17 @@ void func_L01_004876C8(Moby *moby, f32 charge) {
                 vars->f320 = vu0_add_xyz(pos, aim);
                 hit = trace(&pos, &vars->f320, 0, moby, &damage);
                 if (hit) {
-                    vu0_q *point = &D_00242340.f20;
+                    vu0_q *point = &trace_result.f20;
 
                     vars->f320 = point[0];
                     vars->f330 = point[2];
                     vars->f2D2 = 1;
-                    if (D_00242340.f18 != 0) {
+                    if (trace_result.f18 != 0) {
                         vars->f2D0 = 0;
-                        if (D_00242340.f18->fBC == 0x23F7) {
+                        if (trace_result.f18->fBC == 0x23F7) {
                             vars->f2B4 = vars->f2B4 > 40 ? 40 : vars->f2B4;
-                            for (n = 0, hero = D_003660F8[0]; n < 10; hero = D_003660F8[++n]) {
-                                if (hero != 0 && hero->moby == D_00242340.f18) {
+                            for (n = 0, hero = hero_pointers[0]; n < 10; hero = hero_pointers[++n]) {
+                                if (hero != 0 && hero->moby == trace_result.f18) {
                                     hero->f412 = 20;
                                 }
                             }
@@ -222,7 +225,7 @@ void func_L01_004876C8(Moby *moby, f32 charge) {
             }
         }
         func_L01_00627B10(vars->f2A0, &pos, &vars->f320);
-        if (func_00472560(4) == 0) {
+        if (rand_below(4) == 0) {
             func_004932F0(&end, 0x1C, 3.5f, 0.1f, 0xBF204080, 2, 1, *(vu0_q *)D_00222B50, 0.0f, 1);
             func_004932F0(&end, 0x1C, 2.5f, 0.1f, 0xBF2040A0, 2, -1, *(vu0_q *)D_00222B50, 0.0f, 1);
             func_004932F0(&end, 0x1C, 1.75f, 0.1f, 0xC0FFFFFF, 2, 1, *(vu0_q *)D_00222B50, 0.0f, 1);
@@ -231,21 +234,21 @@ void func_L01_004876C8(Moby *moby, f32 charge) {
             func_00494210(&end, 0x28, 1.1305001f, 0.4655f, 0x46787878, 2, -1, (vu0_q *)D_00222B50, 1, 2, 6, 1);
             func_00494210(&end, 0x28, 1.33f, 0.99750006f, 0x2D787878, 2, 1, (vu0_q *)D_00222B50, 1, 2, 6, 1);
         }
-        func_004493E8(&D_00222A9C, func_L01_00488010, moby);
+        callback_list_append(&draw_callbacks, sparking_beam_draw, moby);
     }
     if (vars->f2D2 != 0 && 1.0f <= charge) {
         for (i = 0; i < 3; i++) {
-            s32 life = func_00472590(15, 30);
-            s32 color = func_00453C68(0x801020FF, 0x801020FF, func_004725D8(0.0f, 1.0f));
-            f32 size = func_004725D8(0.25f, 0.7f);
+            s32 life = rand_int(15, 30);
+            s32 color = color_mix(0x801020FF, 0x801020FF, rand_range(0.0f, 1.0f));
+            f32 size = rand_range(0.25f, 0.7f);
             f32 rate = size / (f32)life;
-            f32 yaw = func_00472690();
+            f32 yaw = rand_angle();
             vu0_q offset, from, way;
 
-            offset = func_004FE850(&D_002239D0, size, yaw, func_00472690());
+            offset = vector_from_angles(&D_002239D0, size, yaw, rand_angle());
             from = vars->f320;
             way = vu0_resize_copy(offset, rate);
-            func_L00_00617B48(&from, &way, life, color, 0, 0xC0, 0, 21000.0f, 42000.0f, 0.0f, D_00221B40);
+            particle_type_61_spawn(&from, &way, life, color, 0, 0xC0, 0, 21000.0f, 42000.0f, 0.0f, D_00221B40);
         }
     }
 }

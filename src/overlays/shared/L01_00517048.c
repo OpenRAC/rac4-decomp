@@ -2,6 +2,10 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef struct {
     f32 x, y;
@@ -55,21 +59,21 @@ typedef struct {
     vu0_q axes[3];
 } Moby;
 
-extern s32 D_0021DDB8;
-extern s32 D_0021DE10;
-extern vu0_q *D_00222B10;
-extern s32 *D_00222B14;
-extern void *D_00222B18;
-extern s32 D_00222B28;
-extern vu0_q D_002301E0[3];
+extern s32 game_frame_count;
+extern s32 current_level;
+extern vu0_q *quad_corners;
+extern s32 *quad_colors;
+extern void *quad_uvs;
+extern s32 draw_camera;
+extern vu0_q camera_basis[3];
 extern vu0_q D_003AC880[];
-extern u8 D_003AC8C0[];
-extern void func_0044D2B8(void *, s32, s32, s32);
-extern void func_0044D538(void *, s32);
-extern void func_0044DAB0(void *, s32);
-extern void func_00453718(void *, const void *, u32);
-extern s32 func_00453C68(s32, s32, f32);
-extern void func_L01_00555628(void *, vu0_q *, Ring *, s32, s32, f32, f32, s32, s32, s32);
+extern u8 strip_texcoord_sets[];
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void gs_set_texture(void *, s32);
+extern void draw_buffers_submit_quad(void *, s32);
+extern void copy_aligned(void *, const void *, u32);
+extern s32 color_mix(s32, s32, f32);
+extern void draw_glow_tube(void *, vu0_q *, Ring *, s32, s32, f32, f32, s32, s32, s32);
 
 /* A sprite kind's texture coordinates in the table. */
 static __inline__ const u8 *entry(const u8 *table, s32 index) {
@@ -137,7 +141,7 @@ static __inline__ vu0_q resized(vu0_q v, f32 length) {
 
 /* Draws a sheet that faces the camera. */
 static __inline__ void draw_sheet(const vu0_q *at) {
-    vu0_q *camera = D_002301E0;
+    vu0_q *camera = camera_basis;
     vu0_q m[4];
     vu0_q *rows = m;
     vu0_q scale = vu0_const_x(0x3F800000);
@@ -156,7 +160,7 @@ static __inline__ void draw_sheet(const vu0_q *at) {
     for (i = 0; i < 4; i++) {
         const vu0_q *p = m;
 
-        transform(&D_00222B10[i], corner(i), p[0], p);
+        transform(&quad_corners[i], corner(i), p[0], p);
     }
 }
 
@@ -164,20 +168,20 @@ static __inline__ void draw_sheet(const vu0_q *at) {
 static __inline__ void draw_light(Vars *vars, const vu0_q *base) {
     s32 color;
 
-    func_00453718(D_00222B18, entry(D_003AC8C0, 3), 0x20);
-    func_0044D538(&D_00222B10, 0x31);
-    func_0044D2B8(&D_00222B10, 1, 1, 1);
-    color = func_00453C68(0xFF208020, 0x208020, vars->timer / 15.0f);
-    D_00222B14[0] = color;
-    D_00222B14[1] = color;
-    D_00222B14[2] = color;
-    D_00222B14[3] = color;
+    copy_aligned(quad_uvs, entry(strip_texcoord_sets, 3), 0x20);
+    gs_set_texture(&quad_corners, 0x31);
+    gs_set_blend_mode(&quad_corners, 1, 1, 1);
+    color = color_mix(0xFF208020, 0x208020, vars->timer / 15.0f);
+    quad_colors[0] = color;
+    quad_colors[1] = color;
+    quad_colors[2] = color;
+    quad_colors[3] = color;
     {
         vu0_q at = vu0_add_xyz(*base, join(vu0_xy_const(0, 0), vu0_z_const(0xC0E00000)));
 
         draw_sheet(&at);
     }
-    func_0044DAB0(&D_00222B10, 1);
+    draw_buffers_submit_quad(&quad_corners, 1);
 }
 
 /* The object's own variables. */
@@ -187,7 +191,7 @@ static __inline__ Vars *vars_of(const Links *links) {
 
 /* Draws the beam of light over the object: it appears, stays and is drawn in again as the timer runs down. */
 void func_L01_00517048(Moby *moby) {
-    if (D_0021DE10 == 1 || D_0021DE10 == 0x15) {
+    if (current_level == 1 || current_level == 0x15) {
         Vars *vars;
         Pair from, to;
         vu0_q m[4];
@@ -248,10 +252,10 @@ void func_L01_00517048(Moby *moby) {
             return;
         }
         if (vars->timer >= 0x65 || vars->timer == -0x50) {
-            rings[0].color = func_00453C68(0xFF208020, 0x208020, (abs_asm(vars->timer) - 100.0f) / 40.0f);
+            rings[0].color = color_mix(0xFF208020, 0x208020, (abs_asm(vars->timer) - 100.0f) / 40.0f);
         } else if (vars->timer >= 0x3D) {
             rings[0].color = 0xFF208020;
-            rings[1].color = func_00453C68(0xFF208020, 0x208020, (vars->timer - 60.0f) / 40.0f);
+            rings[1].color = color_mix(0xFF208020, 0x208020, (vars->timer - 60.0f) / 40.0f);
         } else if (vars->timer >= 0x10) {
             vars->player->f2EF0->f23 = 0;
             vars->player->f2662 = 1;
@@ -275,6 +279,6 @@ void func_L01_00517048(Moby *moby) {
             rings[1].size = 15.0f - (1.0f - vars->timer / 15.0f) * 8.6f;
             draw_light(vars, &m[3]);
         }
-        func_L01_00555628(&D_00222B28, m, rings, 2, 0x20, (D_0021DDB8 % 60) / 60.0f, 0.0f, 1, 0x10, 1);
+        draw_glow_tube(&draw_camera, m, rings, 2, 0x20, (game_frame_count % 60) / 60.0f, 0.0f, 1, 0x10, 1);
     }
 }

@@ -1,6 +1,7 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
 #include "cpu.h"
+#include "names/core.h"
 
 typedef struct {
     u8 pad[0x30];
@@ -29,13 +30,13 @@ typedef struct {
 } RingLockConfig;
 extern char D_001A4638[];
 extern u8 D_001BB840[];
-extern void func_001294F0(const char *, ...);
+extern void kprintf(const char *, ...);
 extern s32 func_00126BA0(void *);
 extern s32 func_00126BE0(s32);
 extern s32 func_00126BB0(s32);
-extern RingPacketSlot *func_00155C20(RingPacketPool *);
-extern void func_00155CC8(RingPacketHeader *);
-extern s32 func_00129B18(s32, s32, s32, s32, s32, s32);
+extern RingPacketSlot *get_available_rpc_packet(RingPacketPool *);
+extern void sif_rpc_free_packet(RingPacketHeader *);
+extern s32 sceSifSendCmd(s32, s32, s32, s32, s32, s32);
 typedef struct {
     s32 packet;
     s32 id;
@@ -76,20 +77,20 @@ s32 func_00156120(RingRpcClient *client, s32 procedure, s32 mode, void *send, s3
     s32 replySemaphore;
 
     if (mode != 0) {
-        func_001294F0(D_001A4638);
+        kprintf(D_001A4638);
         return -1;
     }
     func_00126BE0(state->lock);
     /* Both DMA buffers must be aligned to 64 bytes. */
     if ((u32)send & 0x3F) {
-        func_001294F0(D_001A4690, D_001A46C8, send);
+        kprintf(D_001A4690, D_001A46C8, send);
         return -1;
     }
     if ((u32)recv & 0x3F) {
-        func_001294F0(D_001A46D8, D_001A46C8, recv);
+        kprintf(D_001A46D8, D_001A46C8, recv);
         return -1;
     }
-    callPacket = (RingCallPacket *)func_00155C20(D_001BB840);
+    callPacket = (RingCallPacket *)get_available_rpc_packet(D_001BB840);
     if (callPacket == 0) {
         return -1;
     }
@@ -123,8 +124,8 @@ s32 func_00156120(RingRpcClient *client, s32 procedure, s32 mode, void *send, s3
             callPacket->requestReply = 1;
         }
         state->replySemaphore = -1;
-        if (func_00129B18(0x8000001A, (s32)callPacket, 0x40, (s32)send, state->destination, sendBytes) == 0) {
-            func_00155CC8((s32)callPacket);
+        if (sceSifSendCmd(0x8000001A, (s32)callPacket, 0x40, (s32)send, state->destination, sendBytes) == 0) {
+            sif_rpc_free_packet((s32)callPacket);
             return -2;
         }
         return 0;
@@ -135,12 +136,12 @@ s32 func_00156120(RingRpcClient *client, s32 procedure, s32 mode, void *send, s3
     replySemaphore = func_00126BA0(&config);
     state->replySemaphore = replySemaphore;
     if (replySemaphore < 0) {
-        func_00155CC8((s32)callPacket);
+        sif_rpc_free_packet((s32)callPacket);
         return -3;
     }
     callPacket->requestReply = 1;
-    if (func_00129B18(0x8000001A, (s32)callPacket, 0x40, (s32)send, state->destination, sendBytes) == 0) {
-        func_00155CC8((s32)callPacket);
+    if (sceSifSendCmd(0x8000001A, (s32)callPacket, 0x40, (s32)send, state->destination, sendBytes) == 0) {
+        sif_rpc_free_packet((s32)callPacket);
         func_00126BB0(replySemaphore);
         return -2;
     }

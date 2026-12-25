@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     vu0_q f0;
@@ -28,10 +29,10 @@ typedef struct {
     Moby *f1C;
 } Sound;
 
-extern Sound *func_00453EB0(s16);
-extern void func_00473A88(Moby *, s32, s32);
+extern Sound *sound_from_handle(s16);
+extern void moby_set_state(Moby *, s32, s32);
 extern void func_004DFF28(s32 *, Moby *, s32);
-extern void func_004E1AE8(s32);
+extern void sound_stop_handle(s32);
 extern s32 func_L07_0049A6C0(Moby *);
 extern s32 func_L07_0049A860(Moby *);
 
@@ -42,10 +43,10 @@ static __inline__ vu0_q four(vu0_q xy, vu0_q zw) {
 
 /* Stops the moby's own sound if it still plays. */
 static __inline__ void stop_sound(Moby *moby, s32 *handle) {
-    Sound *sound = func_00453EB0(*handle);
+    Sound *sound = sound_from_handle(*handle);
 
     if (sound != 0 && moby == sound->f1C && sound->f10 != 0) {
-        func_004E1AE8(*handle);
+        sound_stop_handle(*handle);
         *handle = -1;
     }
 }
@@ -79,7 +80,7 @@ void func_L07_0049A460(Moby *moby) {
         start = vars->f0;
         moby->f10 = vu0_add_xyz(vu0_scale_xyz(vu0_sub_xyz(vars->f10, start), vu0_load_x(vars->f20)), start);
         if (moby->f69 != 1 && func_L07_0049A860(moby) != 0) {
-            func_00473A88(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         }
         break;
     case 2:
@@ -93,9 +94,9 @@ void func_L07_0049A460(Moby *moby) {
         start = vars->f0;
         moby->f10 = vu0_add_xyz(vu0_scale_xyz(vu0_sub_xyz(vars->f10, start), vu0_load_x(vars->f20)), start);
         if (moby->f69 == 1) {
-            func_00473A88(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
         } else if (vars->f24 == 0 && func_L07_0049A860(moby) == 0) {
-            func_00473A88(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
         }
         break;
     }

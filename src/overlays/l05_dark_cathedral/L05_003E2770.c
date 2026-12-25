@@ -1,10 +1,11 @@
 #include "common.h"
-s32 func_L05_003E2770(void *arg0) {
-    s32 var_v1;
+/* Returns 1 when the charge level at +4 of the moby's private data is at least 1. */
+s32 func_L05_003E2770(void *moby) {
+    s32 charged;
 
-    var_v1 = 1;
-    if (!((*(f32 *)((u8 *)((*(void **)((u8 *)(arg0) + 0xAC))) + 4)) >= 1.0f)) {
-        var_v1 = 0;
+    charged = 1;
+    if (!((*(f32 *)((u8 *)((*(void **)((u8 *)(moby) + 0xAC))) + 4)) >= 1.0f)) {
+        charged = 0;
     }
-    return var_v1;
+    return charged;
 }

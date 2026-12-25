@@ -1,5 +1,5 @@
 /* cflags: @ee29 -O2 -G16 */
-/* Adapted from the PAL C in src/pal/overlays/shared/L01_004C45F0.c. */
+/* Adapted from the PAL C in src/pal/overlays/shared/enemies/L01_004C45F0.c. */
 #include "common.h"
 
 extern s32 D_L01_00222030;
@@ -17,7 +17,9 @@ extern u8 D_L01_00223B28[16];
         *(size) = sizeof(table);     \
         return &(table);
 
-void *func_L05_004F1BD0(void *arg0, s32 kind, s32 *size)
+/* Returns the address of the level's table for kind 13, 14 or 15 and writes its size in bytes;
+   returns NULL for any other kind. */
+void *func_L05_004F1BD0(void *moby, s32 kind, s32 *size)
 {
     switch (kind) {
     TABLE_CASE(14, D_L01_003A72F0, size)

@@ -1,0 +1,58 @@
+#include "common.h"
+#include "names/game.h"
+#include "names/level_00.h"
+#include "names/levels.h"
+typedef struct GuiElement GuiElement;
+typedef struct {
+    char pad[0x14];
+    s32 (*isType)(GuiElement *, u32);
+} GuiElementVtable;
+struct GuiElement {
+    char pad[8];
+    GuiElementVtable *vtable;
+};
+typedef struct {
+    s32 pad;
+    char *table;
+} GuiManager;
+extern GuiManager gui_manager_level[];
+extern u32 gui_group_type_level;
+extern GuiManager *func_005010E0(void);
+extern GuiElement *func_005005E8(void *, u32);
+extern void gui_group_set_flag_bits(GuiElement *, s32, s32);
+/* Returns the GUI manager, initializing it first when it has no data. */
+static inline GuiManager *getManager(void)
+{
+    GuiManager *manager = gui_manager_level;
+    if (manager->table)
+        return manager;
+    return func_005010E0();
+}
+/* Returns the element when it passes its type check, else 0. */
+static inline GuiElement *valid(GuiElement *element)
+{
+    if (element && element->vtable->isType(element, gui_group_type_level))
+        return element;
+    return 0;
+}
+/* Looks up an element by id on the current page; returns it when it has the wanted type, else 0. */
+static inline GuiElement *getTyped(u32 id)
+{
+    GuiManager *manager = getManager();
+    char *data = manager->table;
+    void *page = 0;
+    if (data)
+        page = *(void **)(data + (*(s32 *)(data + 0x14) << 2));
+    return valid(func_005005E8(page, id));
+}
+/* Sets or clears bits of the flag byte of the group with this id. Returns 1 when it exists. */
+s32 gui_group_set_flag_level(u32 group_id, s32 mask, s32 enabled)
+{
+    s32 result = 0;
+    GuiElement *group = getTyped(group_id);
+    if (group) {
+        gui_group_set_flag_bits(group, mask, enabled);
+        result = 1;
+    }
+    return result;
+}

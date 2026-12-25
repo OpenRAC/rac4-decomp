@@ -2,12 +2,14 @@
 
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 typedef struct {
     u8 pad00[0x10];
     vu0_q position;
     u8 pad20[0xC];
-    u8 f2C;
+    u8 hit_index;
     u8 pad2D[0x43];
     f32 scale;
     u8 pad74[0x4C];
@@ -29,15 +31,15 @@ typedef struct {
 extern HitSlot D_0023F100[];
 extern s32 D_00222720[2];
 
-extern void func_0046BDD0(Moby *);
+extern void moby_delete(Moby *);
 extern void func_0046C1D8(Moby *, s32 *, s32 *);
-extern f32 func_004725D8(f32, f32);
-extern Hit *func_00474DD0(Moby *, s32, s32);
+extern f32 rand_range(f32, f32);
+extern Hit *moby_damage_get(Moby *, s32, s32);
 extern void func_0047B320(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32);
-extern s32 func_004E1F90(s32, s32, Moby *);
-extern vu0_q func_004FE080(vu0_q, f32);
+extern s32 sound_play_moby(s32, s32, Moby *);
+extern vu0_q vector_limit_length(vu0_q, f32);
 extern void func_L00_005F08A0(Moby *);
-extern void func_L01_00552B30(void *, vu0_q, vu0_q, f32, f32, s32, s32, s32, s32, f32, s32);
+extern void effect_spawn_spark_burst(void *, vu0_q, vu0_q, f32, f32, s32, s32, s32, s32, f32, s32);
 extern vu0_q func_L01_0059EF68(Moby *, vu0_q, f32, f32, f32);
 
 /* A vector with length one. */
@@ -78,33 +80,33 @@ static __inline__ void lean(vu0_q *up, const vu0_q *m, vu0_q *saved, vu0_q *clea
 void func_L10_003F2498(Moby *moby) {
     Hit *hit;
 
-    if (moby->f2C == 0xFF || (&D_0023F100[0] + moby->f2C)->moby != moby) {
+    if (moby->hit_index == 0xFF || (&D_0023F100[0] + moby->hit_index)->moby != moby) {
         hit = 0;
     } else {
-        hit = func_00474DD0(moby, 0x0FFFFFFF, 0);
+        hit = moby_damage_get(moby, 0x0FFFFFFF, 0);
     }
     if (hit != 0) {
         f32 speed = hit->damage * 9.0f;
-        vu0_q way;
+        vu0_q throw_velocity;
         vu0_q saved[2];
         vu0_q at[1];
-        s32 a, b;
-        vu0_q up;
+        s32 color, shift;
+        vu0_q spark_velocity;
 
-        speed = func_004725D8(speed * 0.75f, speed * 1.25f);
-        way = func_004FE080(vu0_resize_copy_in(hit->velocity, speed * 0.016666668f, saved), 0.28333336f);
-        func_0046C1D8(moby, &a, &b);
+        speed = rand_range(speed * 0.75f, speed * 1.25f);
+        throw_velocity = vector_limit_length(vu0_resize_copy_in(hit->velocity, speed * 0.016666668f, saved), 0.28333336f);
+        func_0046C1D8(moby, &color, &shift);
         at[0] = func_L01_0059EF68(moby, at[0], 0.0f, 0.0f, moby->scale * 20.0f);
-        lean(&up, moby->basis, saved, &saved[1]);
-        up = vu0_resize_copy_in(up, 0.083333336f, saved);
-        func_L01_00552B30(D_00222720, at[0], up, 0.2f, 0.2f, 0x28, 0xA, 0x3C, 0xFF1010, 0.0f, 0);
+        lean(&spark_velocity, moby->basis, saved, &saved[1]);
+        spark_velocity = vu0_resize_copy_in(spark_velocity, 0.083333336f, saved);
+        effect_spawn_spark_burst(D_00222720, at[0], spark_velocity, 0.2f, 0.2f, 0x28, 0xA, 0x3C, 0xFF1010, 0.0f, 0);
         at[0] = func_L01_0059EF68(moby, at[0], moby->scale * 1.5f, 0.0f, moby->scale * 22.0f);
-        func_L01_00552B30(D_00222720, at[0], up, 0.2f, 0.2f, 0x28, 0xA, 0x3C, 0xFF1010, 0.0f, 0);
+        effect_spawn_spark_burst(D_00222720, at[0], spark_velocity, 0.2f, 0.2f, 0x28, 0xA, 0x3C, 0xFF1010, 0.0f, 0);
         at[0] = func_L01_0059EF68(moby, at[0], moby->scale * -1.75f, 0.0f, moby->scale * 18.0f);
-        func_L01_00552B30(D_00222720, at[0], up, 0.2f, 0.2f, 0x28, 0xA, 0x3C, 0xFF1010, 0.0f, 0);
-        func_0047B320(moby, a, way, 0.0f, 0.0f, 0.0f, 0.0f, 0xFF, 0xB4, 0, 0, 20.0f, -1.0f, 1.0f, 1.0f, 0x23, 0, 3, 0, 0);
+        effect_spawn_spark_burst(D_00222720, at[0], spark_velocity, 0.2f, 0.2f, 0x28, 0xA, 0x3C, 0xFF1010, 0.0f, 0);
+        func_0047B320(moby, color, throw_velocity, 0.0f, 0.0f, 0.0f, 0.0f, 0xFF, 0xB4, 0, 0, 20.0f, -1.0f, 1.0f, 1.0f, 0x23, 0, 3, 0, 0);
         func_L00_005F08A0(moby);
-        func_004E1F90(0, 0, moby);
-        func_0046BDD0(moby);
+        sound_play_moby(0, 0, moby);
+        moby_delete(moby);
     }
 }

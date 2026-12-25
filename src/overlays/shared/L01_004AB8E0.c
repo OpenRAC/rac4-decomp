@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     vu0_q velocity;
@@ -34,11 +35,11 @@ typedef struct Moby {
     vu0_q fF0;
 } Moby;
 
-extern Moby *func_0046B930(s32 classId, s32 size);
+extern Moby *moby_spawn(s32 classId, s32 size);
 
 /* Spawns a beam at position with the given velocity and damage, owned by parent. */
 Moby *func_L01_004AB8E0(Moby *parent, vu0_q *velocity, vu0_q *position, s32 variant, f32 damage) {
-    Moby *beam = func_0046B930(0x1939, 0x80);
+    Moby *beam = moby_spawn(0x1939, 0x80);
     if (beam != 0) {
         BeamVars *vars;
         beam->alpha = 0xFF;

@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/core.h"
+#include "names/game.h"
 
-extern s32 func_0011D920(s8 *arg0, s8 *arg1, ...);
-extern s32 func_0045E038(s32);
+extern s32 libc_sprintf(s8 *arg0, s8 *arg1, ...);
+extern s32 text_get(s32);
 
 typedef struct {
     s32 f0;
@@ -31,7 +33,7 @@ s8 *func_00496310(s8 *buf, s32 id)
         break;
     }
     if (!skip) {
-        func_0011D920(buf, D_0021F540, func_0045E038(id >= 0 ? D_0021F530[id % 80].f4 : 0));
+        libc_sprintf(buf, D_0021F540, text_get(id >= 0 ? D_0021F530[id % 80].f4 : 0));
     }
     return buf;
 }

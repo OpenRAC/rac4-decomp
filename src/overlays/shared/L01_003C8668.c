@@ -1,26 +1,29 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/resident_data.h"
 
 typedef struct { u8 bytes[0x20]; } Instance;
 typedef struct { u8 bytes[0x30]; vu0_q position; u8 pad40[0]; } Geometry;
 
-extern s32 D_0021DDB4;
-extern s32 D_0021DE10;
+extern s32 game_state;
+extern s32 current_level;
 extern s16 **D_0021E884;
 extern s32 D_0021E888;
-extern s32 D_00222A9C;
+extern s32 draw_callbacks;
 extern f32 D_00222B88;
 extern f32 D_00222B8C;
 extern Instance *D_00223688;
 extern Geometry *D_00223690;
-extern u8 D_002301C0[];
-extern void func_004493E8(void *, void (*)(u8 *), u8 *);
-extern f32 func_00453940(f32);
-extern f32 func_00453B10(f32, f32);
+extern u8 camera_position[];
+extern void callback_list_append(void *, void (*)(u8 *), u8 *);
+extern f32 math_sin(f32);
+extern f32 angle_add(f32, f32);
 extern f32 func_00453BA0(f32);
-extern s32 func_00453C68(s32, s32, f32);
-extern void func_0046BDD0(u8 *);
+extern s32 color_mix(s32, s32, f32);
+extern void moby_delete(u8 *);
 extern s32 func_00472518(void *, s32, s32);
 extern s32 func_L01_00598418(vu0_q);
 extern void func_L01_003C8D28(u8 *);
@@ -39,15 +42,15 @@ static __inline__ f32 dot_xyz(const vu0_q *a, const vu0_q *b, vu0_q *saved) {
 void func_L01_003C8668(u8 *obj) {
     u8 *p = *(u8 **)(obj + 0xAC);
 
-    if (D_0021DE10 == 7 && !func_L01_00598418(*(vu0_q *)(obj + 0x10))) return;
+    if (current_level == 7 && !func_L01_00598418(*(vu0_q *)(obj + 0x10))) return;
     if (*(s32 *)(p + 0x80)) return;
-    if (*(s32 *)(p + 0x84) && D_0021DDB4) return;
-    if (obj[0x20] && (D_00222B8C > 0.98f || D_00222B88 > 0.98f) && D_0021DE10 != 8) return;
+    if (*(s32 *)(p + 0x84) && game_state) return;
+    if (obj[0x20] && (D_00222B8C > 0.98f || D_00222B88 > 0.98f) && current_level != 8) return;
     switch (obj[0x20]) {
     case 0: {
         f32 radians, speed;
         if (*(s32 *)p >= D_0021E888 || !D_0021E884[*(s32 *)p] || *(s32 *)p == -1) {
-            func_0046BDD0(obj);
+            moby_delete(obj);
             return;
         }
         radians = 0.017453292f;
@@ -68,7 +71,7 @@ void func_L01_003C8668(u8 *obj) {
         if (*(f32 *)(p + 0x40) == 0.0f && *(f32 *)(p + 0x44) == 0.0f && *(f32 *)(p + 0x48) == 0.0f) {
             *(s32 *)(p + 0x6C) = 1;
         }
-        func_004493E8(&D_00222A9C, func_L01_003C8D28, obj);
+        callback_list_append(&draw_callbacks, func_L01_003C8D28, obj);
         obj[0x20] = 3;
         return;
     }
@@ -77,16 +80,16 @@ void func_L01_003C8668(u8 *obj) {
         s32 old, red, green, blue;
         Instance *target;
         f32 phase;
-        if (*(s32 *)(p + 0x64) != -1 && !func_00472518(D_002301C0, *(s32 *)(p + 0x64), 0)) break;
-        phase = func_00453B10(*(f32 *)(p + 0xC), *(f32 *)(p + 4));
+        if (*(s32 *)(p + 0x64) != -1 && !func_00472518(camera_position, *(s32 *)(p + 0x64), 0)) break;
+        phase = angle_add(*(f32 *)(p + 0xC), *(f32 *)(p + 4));
         *(f32 *)(p + 0xC) = phase;
         old = *(s32 *)(p + 0x10);
         if (*(f32 *)(p + 8) != 0.0f) {
             s32 selected = *(s32 *)(p + 0x14);
             if (phase > *(f32 *)(p + 8)) selected = *(s32 *)(p + 0x18);
-            *(s32 *)(p + 0x10) = func_00453C68(old, selected, 0.1f);
+            *(s32 *)(p + 0x10) = color_mix(old, selected, 0.1f);
         } else {
-            *(s32 *)(p + 0x10) = func_00453C68(*(s32 *)(p + 0x14), *(s32 *)(p + 0x18), func_00453940(phase) * 0.5f + 0.5f);
+            *(s32 *)(p + 0x10) = color_mix(*(s32 *)(p + 0x14), *(s32 *)(p + 0x18), math_sin(phase) * 0.5f + 0.5f);
         }
         if (*(s32 *)(p + 0x10) != old) {
             red = *(s32 *)(p + 0x10) & 255;
@@ -111,12 +114,12 @@ void func_L01_003C8668(u8 *obj) {
         u16 index;
         f32 angle, value;
 
-        if (*(s32 *)(p + 0x64) != -1 && !func_00472518(D_002301C0, *(s32 *)(p + 0x64), 0)) break;
+        if (*(s32 *)(p + 0x64) != -1 && !func_00472518(camera_position, *(s32 *)(p + 0x64), 0)) break;
         facing = *(vu0_q *)(p + 0x70);
         unit = vu0_resize_in(facing, 1.0f / vu0_read_w(facing), saved);
         value = *(f32 *)(p + 0xC);
         direction[0] = unit;
-        *(f32 *)(p + 0xC) = func_00453B10(value, *(f32 *)(p + 4));
+        *(f32 *)(p + 0xC) = angle_add(value, *(f32 *)(p + 4));
         item = D_0021E884[*(s32 *)p];
         for (;;) {
             goto test_item;
@@ -130,9 +133,9 @@ void func_L01_003C8668(u8 *obj) {
                 if (angle > 2.1415927f) value = 3.1415927f - angle;
                 value = value < 1.0f ? value : 1.0f;
                 value = value > 0.0f ? value : 0.0f;
-                *(s32 *)(p + 0x10) = func_00453C68(*(s32 *)(p + 0x18), *(s32 *)(p + 0x14), value);
+                *(s32 *)(p + 0x10) = color_mix(*(s32 *)(p + 0x18), *(s32 *)(p + 0x14), value);
             } else {
-                *(s32 *)(p + 0x10) = func_00453C68(*(s32 *)(p + 0x14), *(s32 *)(p + 0x18), func_00453940(angle) * 0.5f + 0.5f);
+                *(s32 *)(p + 0x10) = color_mix(*(s32 *)(p + 0x14), *(s32 *)(p + 0x18), math_sin(angle) * 0.5f + 0.5f);
             }
             func_L01_0062F6A8(target, p[0x10], p[0x11], p[0x12]);
             item++;
@@ -146,8 +149,8 @@ void func_L01_003C8668(u8 *obj) {
         }
     }
     case 3:
-        if (*(s32 *)(p + 0x64) != -1 && !func_00472518(D_002301C0, *(s32 *)(p + 0x64), 0)) break;
-        func_004493E8(&D_00222A9C, func_L01_003C8D28, obj);
+        if (*(s32 *)(p + 0x64) != -1 && !func_00472518(camera_position, *(s32 *)(p + 0x64), 0)) break;
+        callback_list_append(&draw_callbacks, func_L01_003C8D28, obj);
         return;
     }
 }

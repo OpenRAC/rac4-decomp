@@ -1,9 +1,10 @@
 /* cflags: -G16 -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 typedef int PalEffectQuad __attribute__((mode(TI)));
 
-s32 func_0041B550(PalEffectQuad, s32, s32, s32, s32, s32, s32, s32,
+s32 explosion_spawn(PalEffectQuad, s32, s32, s32, s32, s32, s32, s32,
                   f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32,
                   s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                   PalEffectQuad);
@@ -81,7 +82,7 @@ void func_L15_004A25C0(vu0_q position) {
             *(f32 *)(part + 0x70) *= func_00472EB8(0.900000036f, 1.5f);
         }
     }
-    func_0041B550(position, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 2.0f, 0.0f, 0.0f, 2.0f,
+    explosion_spawn(position, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 2.0f, 0.0f, 0.0f, 2.0f,
                   0, 1, 0, 0, 0, 0, 0x80800, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF,
                   0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, D_002225D0);
 }

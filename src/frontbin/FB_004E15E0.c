@@ -16,17 +16,19 @@ typedef struct {
 } Record;
 extern Record D_00323480[];
 
+/* Clears the first two words of 64 records, copies the first word at D_001DFA70 to its saved
+   slot and zeroes the slot after it. Returns -1. */
 s32 func_FB_004E15E0(void) {
-    Record *record = D_00323480;
-    s32 count = 63;
+    Record *entry = D_00323480;
+    s32 remaining = 63;
 
     D_001DFA70.clear = 0;
     D_001DFA70.saved = D_001DFA70.first;
     do {
-        record->first = 0;
-        count--;
-        record->second = 0;
-        record++;
-    } while (count >= 0);
-    return count;
+        entry->first = 0;
+        remaining--;
+        entry->second = 0;
+        entry++;
+    } while (remaining >= 0);
+    return remaining;
 }

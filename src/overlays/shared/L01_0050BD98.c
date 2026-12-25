@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/resident_data.h"
 
 extern s32 D_0021E824;
 extern s32 D_0021E828;
-extern s32 D_0021DDB8;
+extern s32 game_frame_count;
 extern s16 D_24AD4C[];
 extern void *func_L00_005F2FB8(void);
 
@@ -33,8 +34,8 @@ void func_L01_0050BD98(void *object) {
                 id = 0x28A4;
             }
             if (id >= 0) {
-                *(s32 *)(state + 0x18) = D_0021DDB8;
-                *(s32 *)(linked + 0x810) = D_0021DDB8;
+                *(s32 *)(state + 0x18) = game_frame_count;
+                *(s32 *)(linked + 0x810) = game_frame_count;
                 *(s32 *)(linked + 0x828) = dir;
             }
         }

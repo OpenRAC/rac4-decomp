@@ -1,5 +1,6 @@
 /* cflags: -G16 */
 #include "pal/effect_0041B550.h"
+#include "names/pal/game.h"
 
 typedef struct {
     PalEffectQuad position;
@@ -27,9 +28,9 @@ typedef struct {
 
 extern PalEffectQuad D_00222C50;
 extern TrailEffect D_003A6320;
-extern s32 func_004E1F90(s32, s32, void *);
+extern s32 sound_play_moby(s32, s32, void *);
 extern PalEffectQuad func_0047B5F8(PalEffectQuad, s32);
-extern f32 func_004725D8(f32, f32);
+extern f32 rand_range(f32, f32);
 extern void func_00432E90(TrailEffect *, s32);
 
 /* Emit a coloured burst at the supplied position, then start five trails there. */
@@ -38,13 +39,13 @@ void func_L11_003FE800(void *moby, PalEffectQuad *position)
     PalEffectQuad direction;
     TrailEffect fx;
 
-    func_004E1F90(1, 0, moby);
-    func_0041B550(*position, 1, 25, 20, 20, 20, 35, 2, 1.5f, 0.0f, 5.0f, 6.0f,
+    sound_play_moby(1, 0, moby);
+    explosion_spawn(*position, 1, 25, 20, 20, 20, 35, 2, 1.5f, 0.0f, 5.0f, 6.0f,
                   0, 1, 0, 0, 0, 0, 0x80800, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF,
                   0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, D_00222C50);
     direction = func_0047B5F8(*position, 1);
     fx = D_003A6320;
-    fx.f38 = func_004725D8(1.2f, 3.0f);
+    fx.f38 = rand_range(1.2f, 3.0f);
     fx.f34 = 4.0f;
     fx.f74 = 3.0f;
     fx.direction = direction;

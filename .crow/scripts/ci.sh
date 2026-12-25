@@ -166,6 +166,38 @@ newlib_headers() {
     echo "newlib headers: from the cache"
 }
 
+# COUNT Wine prefixes, each with a server that stays, and a `wine` in front of PATH that takes one of
+# them by chance: a server has one thread, and a single one holds up every compiler of the run.
+wine_servers() {
+    local count=$1 real i dir=$out/wine-servers
+    real=$(command -v wine)
+    rm -rf "$dir"
+    mkdir -p "$dir/bin"
+    wineserver -w
+    for ((i = 0; i < count; i++)); do
+        cp -a "$WINEPREFIX" "$dir/$i"
+        WINEPREFIX=$dir/$i wineserver -p
+    done
+    # A server under load now and then drops a client ("wine client error"), which has nothing to do
+    # with the C: that run is made again with another server, three times at most.
+    { printf '#!/bin/bash\ndir=%q count=%d real=%q\n' "$dir" "$count" "$real"; cat <<'EOF'
+errors=$(mktemp) || exit 1
+trap 'rm -f "$errors"' EXIT
+for try in 1 2 3; do
+    WINEPREFIX=$dir/$((RANDOM % count)) "$real" "$@" 2> "$errors"
+    code=$?
+    cat "$errors" >&2
+    if [ "$code" = 0 ] || ! grep -q '^wine client error' "$errors"; then
+        break
+    fi
+done
+exit "$code"
+EOF
+    } > "$dir/bin/wine"
+    chmod +x "$dir/bin/wine"
+    export PATH=$dir/bin:$PATH
+}
+
 # Both discs' programs built as tools/build_all.sh builds them: the game C, libgcc and libm, the
 # byte audit, then both maps and reports made again. Everything must equal what is committed.
 # Nothing from a disc leaves the agent.
@@ -203,8 +235,7 @@ job_build() {
     newlib_headers
     quiet asm bash tools/setup_asm.sh
     echo "asm/ made"
-    # One Wine server for the run, so the SN tools do not start one each.
-    wineserver -p
+    wine_servers 16
     say "Game, libraries and both reports (tools/build_all.sh)"
     # Every processor: build_all.sh stops at eight when JOBS is unset. The game C's objects are
     # kept on the agent (lib.sh, kept) and the unchanged ones taken back (tools/build.sh, OBJ_CACHE).

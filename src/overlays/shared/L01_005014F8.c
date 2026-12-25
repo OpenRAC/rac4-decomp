@@ -42,14 +42,14 @@ static __inline__ void flat_direction(vu0_q *v, vu0_q to, vu0_q from) {
 /* Whether an object and another one near its target see the target in about the same direction. */
 s32 func_L01_005014F8(Moby *moby, Moby *other) {
     vu0_q target = *func_0047BBD8(moby->vars->target);
-    vu0_q way, other_way;
+    vu0_q from_self, from_other;
 
     if (length2_xy(vu0_sub_xyz(target, other->position)) > 25.0f) {
         return 0;
     }
-    flat_direction(&way, target, moby->position);
-    flat_direction(&other_way, target, other->position);
-    if (dot(way, other_way) < 0.5f) {
+    flat_direction(&from_self, target, moby->position);
+    flat_direction(&from_other, target, other->position);
+    if (dot(from_self, from_other) < 0.5f) {
         return 0;
     }
     return 1;

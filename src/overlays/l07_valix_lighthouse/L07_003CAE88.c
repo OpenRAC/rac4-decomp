@@ -2,6 +2,8 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 typedef struct {
     u8 pad00[0x14];
@@ -18,9 +20,9 @@ typedef struct {
 extern s32 D_0021EA58;
 extern s32 D_00222410[2];
 extern s32 D_00222428[2];
-extern void func_0044D2B8(void *, s32, s32, s32);
-extern void func_0044D538(void *, s32);
-extern void func_L01_00555028(void *, const vu0_q *, s32, s32, f32, f32, s32, f32, s32, s32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void gs_set_texture(void *, s32);
+extern void draw_disc_rim_band(void *, const vu0_q *, s32, s32, f32, f32, s32, f32, s32, s32);
 
 /* Draws the beam: from its fourth second on it grows within a second to its full length, longer in one of the views. */
 void func_L07_003CAE88(Moby *moby) {
@@ -46,7 +48,7 @@ void func_L07_003CAE88(Moby *moby) {
     m[1] = vu0_scale_xyz(m[1], wide);
     m[2] = vu0_scale_xyz(m[2], vu0_float_x(length));
     m[3] = vu0_add_xyz(vars->position, vu0_pack(vu0_pair_const(0, 0), vu0_pair_const(0xC0000000, 0x3F800000)));
-    func_0044D2B8(D_00222410, 1, 1, 1);
-    func_0044D538(D_00222410, 0x16);
-    func_L01_00555028(D_00222428, m, 0xFF808080, 0xFF808080, 0.0f, 0.0f, 0x10, 1.0f, 0, 1);
+    gs_set_blend_mode(D_00222410, 1, 1, 1);
+    gs_set_texture(D_00222410, 0x16);
+    draw_disc_rim_band(D_00222428, m, 0xFF808080, 0xFF808080, 0.0f, 0.0f, 0x10, 1.0f, 0, 1);
 }

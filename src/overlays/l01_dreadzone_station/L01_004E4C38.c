@@ -1,6 +1,8 @@
 #include "common.h"
 #include "dreadzone_station_target.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 typedef struct {
     DreadzoneTargetVars base;
@@ -21,12 +23,12 @@ typedef struct {
     f32 yaw;
 } SpinningTarget;
 
-extern s32 D_0021DDB8;
+extern s32 game_frame_count;
 extern f32 func_L01_004E4E00(DreadzoneTarget *object);
-extern u32 func_00453C68(u32 from, u32 to, f32 blend);
-extern f32 func_00453B10(f32 angle, f32 step);
-extern f32 func_004756D0(f32 first, f32 last, f32 fraction);
-extern f32 func_00475F00(f32 *pos, f32 target, f32 *vel, f32 step,
+extern u32 color_mix(u32 from, u32 to, f32 blend);
+extern f32 angle_add(f32 angle, f32 step);
+extern f32 lerp_float(f32 first, f32 last, f32 fraction);
+extern f32 angle_approach_accel(f32 *pos, f32 target, f32 *vel, f32 step,
                              f32 accel, f32 maxSpeed, s32 mode);
 
 /* Pulse the target color over 60 frames and scale spin speed with depletion. */
@@ -54,15 +56,15 @@ void func_L01_004E4C38(void *arg)
         to = 0x1F00004F;
     }
 
-    blend = fabs_asm(1.0f - (f32)(D_0021DDB8 % 60) / 30.0f);
-    color = func_00453C68(from, to, blend);
+    blend = fabs_asm(1.0f - (f32)(game_frame_count % 60) / 30.0f);
+    color = color_mix(from, to, blend);
     currentMode = object->mode;
     object->color = color;
     if (currentMode != 1) {
-        f32 target = func_00453B10(object->yaw, 50.2654839f);
-        f32 speed = func_004756D0(0.0f, 1440.0f, func_L01_004E4E00(arg));
+        f32 target = angle_add(object->yaw, 50.2654839f);
+        f32 speed = lerp_float(0.0f, 1440.0f, func_L01_004E4E00(arg));
 
-        func_00475F00(&object->yaw, target, &vars->angularVelocity,
+        angle_approach_accel(&object->yaw, target, &vars->angularVelocity,
                            0.00698131723f, 0.00698131723f,
                            speed * 0.0174532924f * 0.0166666675f, -1);
     }

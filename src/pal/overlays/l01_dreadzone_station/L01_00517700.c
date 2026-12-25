@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     s32 first;
@@ -26,8 +27,8 @@ typedef struct {
 } Board;
 
 extern Offer D_003AC180[42];
-extern Slot D_001F1480[];
-extern s32 D_00171BCC[];
+extern Slot message_records[];
+extern s32 player_bolts[];
 extern s32 D_0021DAF0;
 
 extern s32 func_0045E478(s16, s16);
@@ -54,12 +55,12 @@ void func_L01_00517700(Board *board, s32 done) {
         group = 3;
     } else {
         group = 1;
-        if (D_00171BCC[0] >= 15000) {
+        if (player_bolts[0] >= 15000) {
             group = 2;
         }
     }
     for (i = 0; i < 42; i++) {
-        if (D_003AC180[i].tier == 0 && D_001F1480[D_003AC180[i].first].pending == 0) {
+        if (D_003AC180[i].tier == 0 && message_records[D_003AC180[i].first].pending == 0) {
             func_0045E478(D_003AC180[i].first, D_003AC180[i].second);
             state->ready = 1;
         }
@@ -67,9 +68,9 @@ void func_L01_00517700(Board *board, s32 done) {
     count = 0;
     for (j = 0; j < 42; j++) {
         if (D_003AC180[j].tier == 2 && D_003AC180[j].group == group) {
-            if (D_001F1480[D_003AC180[j].second].pending == 0
-                || (u32)(D_0021DAF0 - D_001F1480[D_003AC180[j].second].time) >= 0xBB8) {
-                D_001F1480[D_003AC180[j].second].pending = 0;
+            if (message_records[D_003AC180[j].second].pending == 0
+                || (u32)(D_0021DAF0 - message_records[D_003AC180[j].second].time) >= 0xBB8) {
+                message_records[D_003AC180[j].second].pending = 0;
                 list[count++] = j;
             }
         }
@@ -78,7 +79,7 @@ void func_L01_00517700(Board *board, s32 done) {
         for (k = 0; k < 42; k++) {
             if (D_003AC180[k].tier == 2 && D_003AC180[k].group == group) {
                 list[count++] = k;
-                D_001F1480[D_003AC180[k].second].pending = 0;
+                message_records[D_003AC180[k].second].pending = 0;
             }
         }
     }

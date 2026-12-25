@@ -1,11 +1,12 @@
 #include "common.h"
 #include "pal/object_data.h"
+#include "names/game.h"
 
-extern f32 func_00473FE8(vu0_q, s32, s32, f32, f32);
+extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
 
 /* Writes a target position to out: the f10 vector of vars->f1FC when set,
  * else the first vector of the linked object's data with z replaced by
- * func_00473FE8's height. Returns 0 unless state 3 and type 8 or 9. */
+ * `collision_ground_height`'s height. Returns 0 unless state 3 and type 8 or 9. */
 s32 func_L01_00501DC8(u8 *obj, vu0_q *out)
 {
     u8 *vars = *(u8 **)(obj + 0xAC);
@@ -20,7 +21,7 @@ s32 func_L01_00501DC8(u8 *obj, vu0_q *out)
         } else {
             vu0_q base = *info;
             *out = base;
-            z = func_00473FE8(base, 0, 0, 0.5f, 32.0f);
+            z = collision_ground_height(base, 0, 0, 0.5f, 32.0f);
             /* qmtc2 takes a 64-bit GPR: widen the bits of z to 64 bits. */
             __asm__ __volatile__("lqc2 $vf1, 0(%0)\n"
                                  "\tqmtc2.ni %1, $vf2\n"

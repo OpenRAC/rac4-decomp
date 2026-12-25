@@ -1,26 +1,27 @@
 #include "common.h"
+#include "names/game.h"
 
-void *func_00510BE8();
+void *local_hero_get();
 
-/* Returns 1 when the object's byte at 0x2E4 equals the word at 0x2F14 of func_00510BE8's result and its type field at 0xBC is 0x2075, otherwise 0. */
-s32 func_0047EC08(s32 arg0, void *arg1) {
-    s32 var_s1;
-    void *temp_v0;
-    u32 word;
-    s32 byte;
+/* Returns 1 when the object's byte at 0x2E4 equals the word at 0x2F14 of `local_hero_get`'s result and its type field at 0xBC is 0x2075, otherwise 0. */
+s32 func_0047EC08(s32 arg0, void *moby) {
+    s32 matches;
+    void *hero;
+    u32 hero_word;
+    s32 moby_byte;
 
-    var_s1 = 0;
-    if (arg1 == NULL) {
+    matches = 0;
+    if (moby == NULL) {
         return 0;
     }
-    temp_v0 = func_00510BE8();
-    if (temp_v0 == NULL) {
+    hero = local_hero_get();
+    if (hero == NULL) {
         return 0;
     }
-    word = *(u32 *)((u8 *)temp_v0 + 0x2F14);
-    if (*(s16 *)((u8 *)arg1 + 0xBC) == 0x2075) {
-        byte = *(u8 *)(*(u8 **)((u8 *)arg1 + 0xAC) + 0x2E4);
-        var_s1 = byte == word;
+    hero_word = *(u32 *)((u8 *)hero + 0x2F14);
+    if (*(s16 *)((u8 *)moby + 0xBC) == 0x2075) {
+        moby_byte = *(u8 *)(*(u8 **)((u8 *)moby + 0xAC) + 0x2E4);
+        matches = moby_byte == hero_word;
     }
-    return var_s1;
+    return matches;
 }

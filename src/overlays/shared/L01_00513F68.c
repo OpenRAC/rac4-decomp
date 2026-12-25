@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/levels.h"
 
 #ifndef L01_00513F68_CALLBACKDATA_DEFINED
 #define L01_00513F68_CALLBACKDATA_DEFINED
@@ -14,7 +15,7 @@ typedef struct {
 } L01_00513F68_CallbackData;
 #endif
 
-void func_L01_0055C108(
+void draw_moby_point_strips(
     void *object,
     void *entry,
     s32 flag,
@@ -26,24 +27,25 @@ void func_L01_0055C108(
     f32 value3
 );
 
-void func_L01_00513F68(void *object)
+/* Scrolls the value down by 0.1 (wrapping at -8) and draws each entry of the list with it. */
+void func_L01_00513F68(void *moby)
 {
     L01_00513F68_CallbackData *data;
-    f32 value;
+    f32 scroll;
     s32 i;
 
-    data = *(L01_00513F68_CallbackData **)((u8 *)object + 0xAC);
+    data = *(L01_00513F68_CallbackData **)((u8 *)moby + 0xAC);
 
-    value = data->value - 0.1f;
-    data->value = value;
+    scroll = data->value - 0.1f;
+    data->value = scroll;
 
-    if (value <= -8.0f) {
-        data->value = value + 8.0f;
+    if (scroll <= -8.0f) {
+        data->value = scroll + 8.0f;
     }
 
     for (i = 0; i < data->count; i++) {
-        func_L01_0055C108(
-            object,
+        draw_moby_point_strips(
+            moby,
             data->entries + (i * 16),
             1,
             data->arg18,

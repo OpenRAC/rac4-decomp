@@ -1,6 +1,7 @@
 /* cflags: */
 /* C from the PAL source src/pal/game/004470B0.c (same code), renamed to the US addresses retail uses. */
 #include "common.h"
+#include "names/game_data.h"
 extern s32 D_002214D0;
 
 typedef struct {
@@ -31,7 +32,7 @@ typedef struct {
 } Type3;
 
 extern Type1 D_00235940;
-extern Type3 D_00235CD8;
+extern Type3 timed_entries;
 extern s32 D_0021EB28;
 extern s32 func_00446B68(void);
 extern s32 func_0048A2F8(void *manager, u32 id, f32 duration);
@@ -42,16 +43,16 @@ void func_00446A70(void) {
     s32 kind;
 
     if (func_00446B68() != 0) {
-        kind = D_00235CD8.f0[D_00235940.f22].f18;
+        kind = timed_entries.f0[D_00235940.f22].f18;
         if (kind == 0) {
-            D_00235940.f2C = D_00235CD8.f0[D_00235940.f22].f48;
+            D_00235940.f2C = timed_entries.f0[D_00235940.f22].f48;
         } else if (kind >= 0) {
             if (kind < 3) {
-                D_00235940.f2C = D_00235940.f37C + D_00235940.f378 * (D_00235CD8.f0[D_00235940.f22].f1C - 1);
+                D_00235940.f2C = D_00235940.f37C + D_00235940.f378 * (timed_entries.f0[D_00235940.f22].f1C - 1);
             }
         }
         D_00235940.f30 = D_00235940.f2C;
-        if (D_00235940.f22 >= D_00235CD8.f1300 - 1) {
+        if (D_00235940.f22 >= timed_entries.f1300 - 1) {
             func_0048A2F8(&D_002214D0, D_0021EB28, 8.5f);
         }
     } else {

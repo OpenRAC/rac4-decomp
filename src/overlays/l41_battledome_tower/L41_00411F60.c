@@ -1,6 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad0[0xE0];
@@ -44,17 +47,17 @@ typedef struct {
 } Player;
 
 extern HitSlot D_0023F980[];
-extern s32 D_00172378[];
+extern s32 level_game_time[];
 extern Player *D_00344C38[];
 
-extern Hit *func_00474DD0(Moby *, s32, s32);
+extern Hit *moby_damage_get(Moby *, s32, s32);
 extern void func_L41_00413148(Moby *, s32, Hit *);
-extern void func_00473A88(Moby *, s32, s32);
+extern void moby_set_state(Moby *, s32, s32);
 extern Player *func_00510FB8(s32);
-extern s32 func_L41_00411778(Moby *);
+extern s32 pickup_event_pending_open(Moby *);
 extern void func_L41_004117A0(Moby *, Player *);
 extern s32 func_L41_00411C20(Player *, Moby *);
-extern void func_L41_00411960(Moby *, s32);
+extern void pickup_event_send_player(Moby *, s32);
 extern s32 func_L01_004CA708(Moby *);
 extern void func_L01_00426E70(Moby *);
 
@@ -63,7 +66,7 @@ static __inline__ Hit *get_hit(Moby *moby) {
     if (moby->f2C == 0xFF || (D_0023F980 + moby->f2C)->f3C != moby) {
         return 0;
     }
-    return func_00474DD0(moby, 0x581801, 0);
+    return moby_damage_get(moby, 0x581801, 0);
 }
 
 /* The square of the distance. */
@@ -85,7 +88,7 @@ static __inline__ void look_for_player(Moby *moby) {
 
         if (player != 0 && distance2(player->fA0, moby->f10) < 4.5f && func_L41_00411C20(player, moby) &&
             player->f2E20 > 0.0f) {
-            func_L41_00411960(moby, player->f0);
+            pickup_event_send_player(moby, player->f0);
             break;
         }
     }
@@ -108,10 +111,10 @@ s32 func_L41_00411F60(Moby *moby) {
         look_for_player(moby);
         break;
     case 1:
-        if (hit != 0 && hit->f2C > 0.0f && func_L41_00411778(moby) == 0) {
+        if (hit != 0 && hit->f2C > 0.0f && pickup_event_pending_open(moby) == 0) {
             func_L41_00413148(moby, 0, hit);
             use = 1;
-            func_00473A88(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
             player = 0;
             if (hit->f20 != 0) {
                 player = func_00510FB8(hit->f20);
@@ -129,7 +132,7 @@ s32 func_L41_00411F60(Moby *moby) {
         look_for_player(moby);
         break;
     case 6:
-        if (vars->fF4 != 0 && vars->fE0 > 0 && vars->fE0 < D_00172378[0] - vars->fE4) {
+        if (vars->fF4 != 0 && vars->fE0 > 0 && vars->fE0 < level_game_time[0] - vars->fE4) {
             if (func_L01_004CA708(moby) == 0) {
                 func_L01_00426E70(moby);
             }

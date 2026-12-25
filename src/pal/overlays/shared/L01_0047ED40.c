@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 pad0[0x20];
@@ -37,19 +40,19 @@ typedef struct {
     u8 pad18[0x18];
 } Damage;
 
-extern s32 D_0021DE40;
+extern s32 game_frame_count;
 extern vu0_q D_L01_00221AB0[];
 extern vu0_q D_L01_00221AD0[];
 vu0_q *D_L01_00221AC0 = D_L01_00221AB0;
 vu0_q *D_L01_00221AE0 = D_L01_00221AD0;
 
-extern s32 func_00453D20(s16 *);
+extern s32 timer_tick_short(s16 *);
 extern s32 func_00453D80(void *);
 extern void func_0046C6B0(void *);
 extern f32 func_00472EB8(f32, f32);
 extern f32 func_00472F70(void);
 extern void func_00474368(void *, s32, s32);
-extern void func_00474D60(Moby *, Damage *);
+extern void moby_damage_queue(Moby *, Damage *);
 extern s32 func_004E2EF0(s32, s32, void *);
 extern vu0_q func_004FF150(vu0_q, vu0_q);
 extern Moby **func_L01_004763C0(void);
@@ -60,7 +63,7 @@ extern void func_L01_00476390(void);
 extern vu0_q func_L01_004763A8(void);
 extern void func_L01_0047C6C0(Moby *, Damage *, vu0_q);
 extern void func_L01_0047C848(Moby *);
-extern void func_L01_0047CC48(Moby *);
+extern void moby_throw_sparks(Moby *);
 extern void func_L01_0047CE28(Moby *, vu0_q);
 extern void func_L01_0047ECE0(Moby *);
 
@@ -108,7 +111,7 @@ void func_L01_0047ED40(Moby *moby) {
         if (first(moby)) {
             vars->f20 = 0x21;
         }
-        if (!func_00453D20(&vars->f20)) {
+        if (!timer_tick_short(&vars->f20)) {
             func_L01_0047ECE0(moby);
             break;
         }
@@ -127,7 +130,7 @@ void func_L01_0047ED40(Moby *moby) {
             vars->f28 = func_00472EB8(3.5f, 6.0f);
             func_L01_0047C848(moby);
             func_L01_0047CE28(moby, way);
-            func_L01_0047CC48(moby);
+            moby_throw_sparks(moby);
             if (vars->f31 < 7) {
                 func_004E2EF0(0, 0, moby);
             }
@@ -144,7 +147,7 @@ void func_L01_0047ED40(Moby *moby) {
             vars->f2D = vars->f2E = vars->f2E + 1;
         }
         func_L01_0047ECE0(moby);
-        if (func_00453D20(&vars->f20)) {
+        if (timer_tick_short(&vars->f20)) {
             func_00474368(moby, 4, -1);
         }
         break;
@@ -156,7 +159,7 @@ void func_L01_0047ED40(Moby *moby) {
         func_00453D80(&vars->f23);
         func_00453D80(&vars->f2F);
         func_L01_0047ECE0(moby);
-        if (func_00453D20(&vars->f20)) {
+        if (timer_tick_short(&vars->f20)) {
             func_00474368(moby, 5, -1);
         }
         break;
@@ -166,7 +169,7 @@ void func_L01_0047ED40(Moby *moby) {
         }
         func_00453D80(&vars->f23);
         func_00453D80(&vars->f2F);
-        if (func_00453D20(&vars->f20)) {
+        if (timer_tick_short(&vars->f20)) {
             if (vars->f2C) {
                 func_00474368(moby, 6, -1);
             } else {
@@ -180,7 +183,7 @@ void func_L01_0047ED40(Moby *moby) {
         if (first(moby)) {
             vars->f20 = 0x19;
         }
-        if (!func_00453D20(&vars->f20)) {
+        if (!timer_tick_short(&vars->f20)) {
             func_L01_0047ECE0(moby);
             break;
         }
@@ -194,11 +197,11 @@ void func_L01_0047ED40(Moby *moby) {
         if (func_L00_005C9B30()) {
             break;
         }
-        if (D_0021DE40 < func_L01_004763A0()) {
+        if (game_frame_count < func_L01_004763A0()) {
             func_L01_00476390();
             break;
         }
-        reach = ((f32)D_0021DE40 - (f32)(func_L01_004763A0() + 0x3A)) / 29.0f;
+        reach = ((f32)game_frame_count - (f32)(func_L01_004763A0() + 0x3A)) / 29.0f;
         if (reach <= 0.0f) {
             break;
         } else {
@@ -230,7 +233,7 @@ void func_L01_0047ED40(Moby *moby) {
                         other->class_id == 0x2606 || other->class_id == 0x260B || other->class_id == 0x260C) {
                         damage.flags &= ~0x2000000;
                     }
-                    func_00474D60(other, &damage);
+                    moby_damage_queue(other, &damage);
                     list[i] = 0;
                 }
             }

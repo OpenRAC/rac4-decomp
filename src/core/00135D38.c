@@ -1,5 +1,6 @@
 /* cflags: @ee29 -O2 -G2 */
 #include "common.h"
+#include "names/core.h"
 
 typedef struct {
     s32 type;
@@ -10,8 +11,8 @@ typedef struct {
     s32 error;
 } MathException;
 
-extern double func_00131E80(double, double);
-extern double func_001353B8(double);
+extern double ieee754_pow(double, double);
+extern double libm_rint(double);
 extern s32 func_00135338(double);
 extern s32 func_00135358(double);
 extern s32 func_00135390(MathException *);
@@ -27,7 +28,7 @@ double func_00135D38(double x, double y)
     double z;
     MathException exc;
 
-    z = func_00131E80(x, y);
+    z = ieee754_pow(x, y);
     if (D_00193ED8 == -1 || func_00135358(y))
         return z;
     if (func_00135358(x)) {
@@ -105,12 +106,12 @@ double func_00135D38(double x, double y)
                 if (D_00193ED8 == 0) {
                     exc.result = 3.40282346638528860e+38;
                     y *= 0.5;
-                    if (x < 0.0 && func_001353B8(y) != y)
+                    if (x < 0.0 && libm_rint(y) != y)
                         exc.result = -3.40282346638528860e+38;
                 } else {
                     exc.result = D_00193ED0;
                     y *= 0.5;
-                    if (x < 0.0 && func_001353B8(y) != y)
+                    if (x < 0.0 && libm_rint(y) != y)
                         exc.result = -D_00193ED0;
                 }
                 if (D_00193ED8 == 2 || !func_00135390(&exc))

@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/pal/game.h"
+#include "names/pal/resident_data.h"
 
 typedef struct E12 {
     u8 pad0[8];
@@ -13,9 +15,9 @@ typedef struct Row {
 } Row;
 
 typedef struct Ent {
-    u8 b0;
-    u8 b1;
-    u8 b2;
+    u8 locked;
+    u8 completed;
+    u8 is_new;
     u8 pad3;
     s32 id;
     s32 done;
@@ -51,7 +53,7 @@ typedef struct Inf {
 
 extern Obj D_0032FDD8[];
 extern Ent D_00330030[];
-extern Row D_001F8878[];
+extern Row level_progress[];
 extern s32 D_00222C20;
 s32 D_0021F2A4 = 0;
 u8 D_0021F2A8 = 0;
@@ -61,7 +63,7 @@ u8 D_0021F2AB = 0;
 
 static inline Row *row(s32 lv)
 {
-    return &D_001F8878[(lv - 1) % 20];
+    return &level_progress[(lv - 1) % 20];
 }
 
 static inline void setfl(Obj *p)
@@ -85,27 +87,27 @@ extern s32 func_004A2798(s32 *, s32);
 extern s32 func_00506000(s32, s32);
 extern s32 func_L00_006A0DB8__pal(s32, s32);
 extern s32 func_L00_006A0BE8(s32, s32);
-extern s32 func_00507270(u32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern s32 func_005060D8(u32, s32);
+extern s32 gui_text_box_set_options(u32, s32, s32, s32, s32, s32, s32, s32, s32);
+extern s32 gui_element_set_shadow(u32, s32);
 extern s32 func_005074A0(u32, s32, s32, f32);
 extern void func_004A1F78(List *, s32);
 extern s32 func_004C0140(void);
 
-// Rebuilds the per-entry flags of D_00330030 (one 12-byte entry per arena slot, n = func_004BFBC0()),
+// Rebuilds the per-entry flags of D_00330030 (one 12-byte entry per arena slot, cup_count = func_004BFBC0()),
 // fills the list at D_0032FDD8[func_00506BB8()].list, then refreshes widget 0x13 of D_00222C20
 // and restores the list selection from D_0021F2A4 / the pending flags D_0021F2A8..D_0021F2AB.
 void func_L11_005AEE30(void)
 {
-    Obj *o;
-    s32 n;
+    Obj *context;
+    s32 cup_count;
     s32 i;
     s32 f;
 
     i = 0;
-    o = &D_0032FDD8[func_00506BB8()];
-    func_004A1EA8(&o->list);
-    n = func_004BFBC0();
-    for (; i < n; i++) {
+    context = &D_0032FDD8[func_00506BB8()];
+    func_004A1EA8(&context->list);
+    cup_count = func_004BFBC0();
+    for (; i < cup_count; i++) {
         s32 off = i * 12;
         s32 done = D_00330030[i].done;
         s32 id;
@@ -129,17 +131,17 @@ void func_L11_005AEE30(void)
             f >>= 2;
             f &= 1;
             f ^= 1;
-            e->b2 = f;
-            e->b1 = a;
-            e->b0 = b;
+            e->is_new = f;
+            e->completed = a;
+            e->locked = b;
             one = 1;
             if (id == one || id == 0x15) {
                 s32 j;
                 for (j = 0; j < 8; j++) {
                     Inf *p = func_0054BF00(func_0054C070(id, j));
-                    s32 g = ((E12 *)((id - 1) % 20 * 0x304 + j * 12 + (u8 *)D_001F8878))->x8;
+                    s32 g = ((E12 *)((id - 1) % 20 * 0x304 + j * 12 + (u8 *)level_progress))->x8;
                     if (((g >> 1) & 1) && p->x14 == 0 && !((g >> 2) & 1)) {
-                        D_00330030[i].b2 = 1;
+                        D_00330030[i].is_new = 1;
                         break;
                     }
                 }
@@ -149,17 +151,17 @@ void func_L11_005AEE30(void)
             s32 t;
             off += (s32)D_00330030;
             e = (Ent *)off;
-            e->b0 = func_004BFDA8(id);
-            e->b1 = func_004BFE48(id);
+            e->locked = func_004BFDA8(id);
+            e->completed = func_004BFE48(id);
             if (*pid == 0 && (t = row(14)->x300, (t >> 3) & 1)) {
-                e->b2 = 1;
+                e->is_new = 1;
             } else {
-                D_00330030[i].b2 = func_004BFDF8(id);
+                D_00330030[i].is_new = func_004BFDF8(id);
             }
         }
         if (((id != 0xE || (row(14)->x300 & 1)) && (id != 0x22 || (row(34)->x300 & 1)))
             || func_0045D348() != 0) {
-            List *l = &o->list;
+            List *l = &context->list;
             Ent *e = &D_00330030[i];
             Item *it;
             s32 k;
@@ -171,9 +173,9 @@ void func_L11_005AEE30(void)
             } else {
                 it = &l->rows[k];
             }
-            if (e->b0) goto on;
-            if (e->b1) goto on;
-            if (e->b2) {
+            if (e->locked) goto on;
+            if (e->completed) goto on;
+            if (e->is_new) {
                 s32 h;
             on:
                 h = func_004C1DE0(e, 0);
@@ -192,25 +194,25 @@ void func_L11_005AEE30(void)
             }
         }
     }
-    func_00507270(func_004A2798(&D_00222C20, 0x13), 1, 1, 1, 0, 0, 0, 0, 0);
-    func_005060D8(func_004A2798(&D_00222C20, 0x13), 1);
+    gui_text_box_set_options(func_004A2798(&D_00222C20, 0x13), 1, 1, 1, 0, 0, 0, 0, 0);
+    gui_element_set_shadow(func_004A2798(&D_00222C20, 0x13), 1);
     func_005074A0(func_004A2798(&D_00222C20, 0x13), 0xB4, 10, 0.00031f);
     if (D_0021F2A8 != 0) {
         if (D_0021F2A9 != 0) {
             D_0021F2A8 = 0;
             D_0021F2A9 = 0;
-            func_004A1F78(&o->list, D_0021F2A4);
+            func_004A1F78(&context->list, D_0021F2A4);
         } else if (D_0021F2AA != 0) {
-            func_004A1F78(&o->list, func_004C0140());
+            func_004A1F78(&context->list, func_004C0140());
             D_0021F2AA = 0;
         }
     } else {
         s32 v = func_004C0140();
-        func_004A1F78(&o->list, v);
+        func_004A1F78(&context->list, v);
     }
     if (D_0021F2AB != 0) {
         D_0021F2AB = 0;
-        func_004A1F78(&o->list, D_0021F2A4);
+        func_004A1F78(&context->list, D_0021F2A4);
     }
-    setfl(o);
+    setfl(context);
 }

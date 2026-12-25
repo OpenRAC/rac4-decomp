@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 
+/* Dot product of the xyz of two vectors. */
 static __inline__ f32 dot(vu0_q a, vu0_q b) {
     union { vu0_q q; f32 x; } sum;
     vu0_q products = vu0_mul(a, b);
@@ -12,9 +13,9 @@ static __inline__ f32 dot(vu0_q a, vu0_q b) {
 }
 
 /* Tells how far along a line from a start place a point lies, as a share of its length from 0 to 1. */
-f32 func_L10_004D4678(vu0_q from, vu0_q line, vu0_q point, f32 length) {
-    f32 share = dot(vu0_sub_xyz(point, from), line) / (length * length);
+f32 func_L10_004D4678(vu0_q from, vu0_q segment, vu0_q point, f32 length) {
+    f32 fraction = dot(vu0_sub_xyz(point, from), segment) / (length * length);
 
-    share = share > 1.0f ? 1.0f : share;
-    return share < 0.0f ? 0.0f : share;
+    fraction = fraction > 1.0f ? 1.0f : fraction;
+    return fraction < 0.0f ? 0.0f : fraction;
 }

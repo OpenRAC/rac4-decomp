@@ -1,12 +1,13 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
-extern f32 func_00472690(void);
+extern f32 rand_angle(void);
 extern f32 func_L01_00590080(f32);
 /* Stores a level vector of random direction and the length for a. */
 void func_L01_005900D8(vu0_q *out, f32 a) {
-    f32 angle = func_00472690();
+    f32 angle = rand_angle();
     f32 length = func_L01_00590080(a);
     f32 r[2];
     s32 vf15;

@@ -2,6 +2,8 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 typedef struct {
     vu0_q velocity;
@@ -29,10 +31,10 @@ typedef struct {
     Vars *vars;
 } Moby;
 
-extern Moby *func_0046B930(s32, s32);
-extern f32 func_004725D8(f32, f32);
+extern Moby *moby_spawn(s32, s32);
+extern f32 rand_range(f32, f32);
 extern s32 D_002224A0;
-extern void func_L01_00552B30(void *, vu0_q, vu0_q, s32, f32, f32, f32, s32, s32, s32, s32);
+extern void effect_spawn_spark_burst(void *, vu0_q, vu0_q, s32, f32, f32, f32, s32, s32, s32, s32);
 
 static __inline__ void set_w(vu0_q *v, f32 w) {
     *v = vu0_set_w(*v, vu0_w_float(w));
@@ -40,39 +42,39 @@ static __inline__ void set_w(vu0_q *v, f32 w) {
 
 /* Throws a spinning piece of debris from a position with a velocity, leaving a trail; it is gone below its floor. */
 Moby *func_L15_004EA890(vu0_q *position, vu0_q *velocity, vu0_q *origin, s32 a, s32 b) {
-    Moby *moby = func_0046B930(0x26B2, 0x80);
+    Moby *moby = moby_spawn(0x26B2, 0x80);
 
     if (moby != 0) {
-        Vars *vars;
+        Vars *pvars;
         f32 x, y, z, height;
 
         moby->f32 = 0;
         moby->f30 = 0xFF;
         moby->f31 = 0;
         moby->f20 = 0;
-        vars = moby->vars;
+        pvars = moby->vars;
         moby->position = *position;
-        vars->origin = *origin;
-        qzero_r(&vars->f20);
-        qzero_r(&vars->f30);
-        qzero_r(&vars->f40);
-        x = func_004725D8(180.0f, 360.0f);
-        y = func_004725D8(180.0f, 360.0f);
-        z = func_004725D8(180.0f, 360.0f);
-        vars->spin = vu0_join(vu0_quad_floats(x, y), vu0_quad_floats(z, func_004725D8(180.0f, 360.0f)));
-        set_w(&vars->f20, func_004725D8(-3.1415927f, 3.1415927f));
-        set_w(&vars->f30, func_004725D8(-3.1415927f, 3.1415927f));
-        set_w(&vars->f40, func_004725D8(-3.1415927f, 3.1415927f));
-        set_w(&vars->origin, func_004725D8(-3.1415927f, 3.1415927f));
-        vars->velocity = vu0_resize_at(velocity, func_004725D8(0.6666667f, 0.75000006f));
-        func_L01_00552B30(&D_002224A0, *position, vars->velocity, 0x1E, 0.01f, 0.1f, 2.0f, 0x1E, 0x3C, -1, 0);
-        vars->f60 = func_004725D8(5.0f, 10.0f);
-        vars->f68 = a;
+        pvars->origin = *origin;
+        qzero_r(&pvars->f20);
+        qzero_r(&pvars->f30);
+        qzero_r(&pvars->f40);
+        x = rand_range(180.0f, 360.0f);
+        y = rand_range(180.0f, 360.0f);
+        z = rand_range(180.0f, 360.0f);
+        pvars->spin = vu0_join(vu0_quad_floats(x, y), vu0_quad_floats(z, rand_range(180.0f, 360.0f)));
+        set_w(&pvars->f20, rand_range(-3.1415927f, 3.1415927f));
+        set_w(&pvars->f30, rand_range(-3.1415927f, 3.1415927f));
+        set_w(&pvars->f40, rand_range(-3.1415927f, 3.1415927f));
+        set_w(&pvars->origin, rand_range(-3.1415927f, 3.1415927f));
+        pvars->velocity = vu0_resize_at(velocity, rand_range(0.6666667f, 0.75000006f));
+        effect_spawn_spark_burst(&D_002224A0, *position, pvars->velocity, 0x1E, 0.01f, 0.1f, 2.0f, 0x1E, 0x3C, -1, 0);
+        pvars->f60 = rand_range(5.0f, 10.0f);
+        pvars->f68 = a;
         height = vu0_lane_z(*origin);
-        vars->height = height + func_004725D8(6.0f, 10.0f);
-        vars->f6C = b;
-        vars->f70 = -1;
-        vars->velocity = vu0_set_w(vars->velocity, vu0_w_bits(0));
+        pvars->height = height + rand_range(6.0f, 10.0f);
+        pvars->f6C = b;
+        pvars->f70 = -1;
+        pvars->velocity = vu0_set_w(pvars->velocity, vu0_w_bits(0));
     }
     return moby;
 }

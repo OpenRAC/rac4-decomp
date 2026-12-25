@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf3 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad000[0x450];
@@ -16,8 +17,8 @@ typedef struct {
     f32 heading;
 } Moby;
 
-extern f32 func_004539F0(f32, f32);
-extern f32 func_00453B58(f32, f32);
+extern f32 math_atan2(f32, f32);
+extern f32 angle_sub(f32, f32);
 
 /* The length of v's x and y, through the stack. */
 static __inline__ f32 length_xy(vu0_q v) {
@@ -31,6 +32,6 @@ void func_L10_004D5498(Moby *moby, Vars *vars, vu0_q direction) {
     vars->timer = 60;
     vars->slot = (vars->slot + 1) & 1;
     vars->life[vars->slot] = 60;
-    vars->pitch[vars->slot] = func_004539F0(length_xy(direction), vec_z(direction));
-    vars->yaw[vars->slot] = func_00453B58(moby->heading, func_004539F0(vec_x(direction), vec_y(direction)));
+    vars->pitch[vars->slot] = math_atan2(length_xy(direction), vec_z(direction));
+    vars->yaw[vars->slot] = angle_sub(moby->heading, math_atan2(vec_x(direction), vec_y(direction)));
 }

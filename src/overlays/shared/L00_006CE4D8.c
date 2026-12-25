@@ -2,6 +2,9 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef struct Object Object;
 
@@ -72,14 +75,14 @@ typedef struct {
     Object *f2EF0;
 } Hero;
 
-extern f32 D_0021DDF8;
+extern f32 seconds_per_frame_squared;
 extern Mesh *func_00477FE0(Object *);
-extern f32 func_00453B10(f32, f32);
-extern f32 func_00453B58(f32, f32);
-extern f32 func_004539F0(f32, f32);
-extern f32 func_004757A0(f32 *, f32, f32);
+extern f32 angle_add(f32, f32);
+extern f32 angle_sub(f32, f32);
+extern f32 math_atan2(f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern s32 func_00478018(Object *, Object *, vu0_q, void *, vu0_q *, void *);
-extern s32 func_L00_005ED5A0(Object *, Object *, vu0_q, void *, vu0_q *, void *);
+extern s32 joint_to_local_frame(Object *, Object *, vu0_q, void *, vu0_q *, void *);
 extern s32 func_L00_005ED210(Object *, Object *, vu0_q, void *, vu0_q *, void *);
 
 /* The length of a vector. */
@@ -192,19 +195,19 @@ void func_L00_006CE4D8(Hero *hero) {
                     vu0_q point, other;
 
                     start(&point, hero->f1DA0);
-                    vu0_sin_cos(func_00453B10(hero->f1DC4, 3.1415925f), pair, vf15);
+                    vu0_sin_cos(angle_add(hero->f1DC4, 3.1415925f), pair, vf15);
                     push(&point, pair[1] * hero->f204, pair[0] * hero->f204);
                     point = vu0_sub_z(point, vu0_const_x(0xBFB70A3D));
                     func_00478018(hero->f2EF0, hero->f360, hero->f1DA0, hero->fB0, &other, &spare);
                     func_00478018(hero->f2EF0, hero->f360, point, hero->fB0, &point, &spare);
-                    func_L00_005ED5A0(hero->f2EF0, hero->f360, hero->f1DA0, hero->fB0, &hero->f310, &spare);
-                    func_L00_005ED5A0(hero->f2EF0, hero->f360, point, hero->fB0, &hero->f330, &spare);
+                    joint_to_local_frame(hero->f2EF0, hero->f360, hero->f1DA0, hero->fB0, &hero->f310, &spare);
+                    joint_to_local_frame(hero->f2EF0, hero->f360, point, hero->fB0, &hero->f330, &spare);
                 }
             } else if (mesh->f3C & 4) {
                 {
                     Angles spare;
 
-                    func_L00_005ED5A0(hero->f2EF0, hero->f360, hero->fA0, hero->fB0, &hero->f310, &spare);
+                    joint_to_local_frame(hero->f2EF0, hero->f360, hero->fA0, hero->fB0, &hero->f310, &spare);
                 }
             } else {
                 {
@@ -212,7 +215,7 @@ void func_L00_006CE4D8(Hero *hero) {
                     vu0_q point;
 
                     func_00478018(hero->f2EF0, hero->f360, hero->fA0, hero->fB0, &point, &angles);
-                    func_L00_005ED5A0(hero->f2EF0, hero->f360, point, &angles, &hero->f310, &spare);
+                    joint_to_local_frame(hero->f2EF0, hero->f360, point, &angles, &hero->f310, &spare);
                 }
             }
             hero->f364.word |= 1;
@@ -225,7 +228,7 @@ void func_L00_006CE4D8(Hero *hero) {
         if (!(hero->f364.word & 2)) {
             vu0_q point;
 
-            func_L00_005ED5A0(hero->f2EF0, hero->f360, hero->fA0, hero->fB0, &point, &hero->f320);
+            joint_to_local_frame(hero->f2EF0, hero->f360, hero->fA0, hero->fB0, &point, &hero->f320);
             hero->f364.word |= 2;
         }
     } else {
@@ -250,13 +253,13 @@ void func_L00_006CE4D8(Hero *hero) {
             if (flags & 0x10) {
                 rate = 20.0f;
             }
-            rate = rate * D_0021DDF8 * hero->f25C4;
+            rate = rate * seconds_per_frame_squared * hero->f25C4;
             {
                 f32 fall = 25.0f;
 
-                func_004757A0(&rise, 0.0f, D_0021DDF8 * fall * hero->f25C4 * air);
+                math_approach(&rise, 0.0f, seconds_per_frame_squared * fall * hero->f25C4 * air);
             }
-            func_004757A0(&length, 0.0f, rate * air);
+            math_approach(&length, 0.0f, rate * air);
             carry = vu0_resize_xy(&hero->f350, length);
             carry = vu0_set_z(carry, vu0_load_x(rise));
         } else if (hero->f360 != 0) {
@@ -305,7 +308,7 @@ void func_L00_006CE4D8(Hero *hero) {
                     point = vu0_add_z(point, vu0_const_x(0xBFB70A3D));
                     carry = vu0_sub_xyz(place, hero->fA0);
                     hero->f1DA0 = point;
-                    hero->f1DC4 = func_004539F0(vec_x(pin) - vec_x(tip), vec_y(pin) - vec_y(tip));
+                    hero->f1DC4 = math_atan2(vec_x(pin) - vec_x(tip), vec_y(pin) - vec_y(tip));
                 }
             } else {
                 carry = offset(hero->fA0, pin);
@@ -332,6 +335,6 @@ void func_L00_006CE4D8(Hero *hero) {
         hero->f350 = carry;
     }
     hero->f140 = vu0_add_xyz(hero->f140, carry);
-    old_yaw = func_00453B58(hero->fB8, old_yaw);
+    old_yaw = angle_sub(hero->fB8, old_yaw);
     hero->f140 = vu0_set_w(hero->f140, vu0_w_float(old_yaw));
 }

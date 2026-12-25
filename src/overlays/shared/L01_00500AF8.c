@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/levels.h"
 
 typedef struct {
     s32 count;
@@ -23,7 +24,7 @@ typedef struct {
     Vars *vars;
 } Moby;
 
-extern s32 func_L01_005D4E18(vu0_q, Path *, s32);
+extern s32 path_find_nearest_point(vu0_q, Path *, s32);
 
 /* The square of a vector's length on the ground. */
 static __inline__ f32 length_squared_xy(vu0_q v) {
@@ -39,7 +40,7 @@ void func_L01_00500AF8(Moby *moby, Path *path) {
     Vars *vars = moby->vars;
 
     if (vars->path != path) {
-        vars->index = func_L01_005D4E18(moby->position, path, 1);
+        vars->index = path_find_nearest_point(moby->position, path, 1);
         if ((path->count >> 1) < vars->index) {
             vars->step = -1;
         } else {

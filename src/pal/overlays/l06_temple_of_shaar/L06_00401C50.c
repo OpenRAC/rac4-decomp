@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     f32 height;
@@ -28,16 +30,16 @@ extern struct {
     Uv *uv;
 } D_00222494;
 extern Moby *D_00222694;
-extern s32 D_0021DE40[1];
+extern s32 game_frame_count[1];
 extern Uv D_003A52A0[];
 extern void func_0044DBE0(void *, s32);
-extern void func_0044D960(void *, s32, s32, s32);
-extern void func_00453F30(void *, const void *, u32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void copy_aligned(void *, const void *, u32);
 extern void func_0044E158(void *, s32);
 
 /* The four picture corners of the table from `first` on into the quad. */
 static __inline__ void load(const Uv *table, s32 first) {
-    func_00453F30(D_00222494.uv, table + first, 0x20);
+    copy_aligned(D_00222494.uv, table + first, 0x20);
 }
 
 /* The same corners moved by (du, dv). */
@@ -63,7 +65,7 @@ void func_L06_00401C50(Moby *moby) {
 
     up = vu0_join(vu0_pair_const(0, 0), vu0_pair_mixed((fmax_asm(vars->open, theirs->open) - 1.0f) * -11.0f, 0.0f));
     func_0044DBE0(&D_00222490, 0x20);
-    func_0044D960(&D_00222490, 1, 1, 1);
+    gs_set_blend_mode(&D_00222490, 1, 1, 1);
     D_00222494.colors[0] = 0xB8051215;
     D_00222494.colors[1] = 0xB8051215;
     D_00222494.colors[2] = 0xB8051215;
@@ -76,7 +78,7 @@ void func_L06_00401C50(Moby *moby) {
     D_00222490[2] = corner;
     D_00222490[3] = vu0_add_xyz(corner, up);
     period = 150;
-    shift = (f32)(D_0021DE40[0] % period) / (f32)period;
+    shift = (f32)(game_frame_count[0] % period) / (f32)period;
     scroll(D_003A52A0, 12, shift, 0.0f);
     func_0044E158(&D_00222490, 1);
     scroll(D_003A52A0, 16, -shift, 0.0f);

@@ -16,6 +16,7 @@ extern M2C_UNK D_0022CA10;
 extern M2C_UNK D_003ACE90;
 extern M2C_UNK D_003ACF00;
 
+/* Sets the two pointers at D_0022CA10 and D_0022CA10+8 to two fixed tables. */
 void func_L02_004E3CE8(void) {
     M2C_FIELD(&D_0022CA10, M2C_UNK **, 0) = &D_003ACE90;
     M2C_FIELD(&D_0022CA10, M2C_UNK **, 8) = &D_003ACF00;

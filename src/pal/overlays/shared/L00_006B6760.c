@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "pal/category_record.h"
+#include "names/pal/game.h"
 
 typedef union {
     vu0_q aligned[11];
@@ -49,7 +50,7 @@ void func_L00_006B6760(Owner *p, Object *obj)
     Matrix *m;
     if (!obj) obj = p->parent;
     if (p->selection) {
-        Descriptor desc = *(Descriptor *)func_00548D28(p->selection, 0);
+        Descriptor desc = *(Descriptor *)weapon_def_get(p->selection, 0);
         if (desc.fields.index != D_L00_00220598[0]) {
             D_L00_00220598[0] = desc.fields.index;
         }

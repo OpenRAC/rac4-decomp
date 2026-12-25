@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad000[0x1A0];
@@ -38,10 +39,10 @@ typedef struct {
     Vars *vars;
 } Moby;
 
-extern void func_00473868(void *, s32, s32, f32);
-extern void func_004737F0(void *, s32, f32);
-extern s32 func_004534D0(s32 *);
-extern void func_0046C880(void *, s32, vu0_q *);
+extern void moby_set_anim(void *, s32, s32, f32);
+extern void moby_set_anim_frame(void *, s32, f32);
+extern s32 timer_tick(s32 *);
+extern void moby_joint_world_matrix(void *, s32, vu0_q *);
 extern void func_00438C90(s32, void *);
 extern s32 func_L01_006B5358(void *, s32, u8, s32, vu0_q *, s32);
 
@@ -76,21 +77,21 @@ void func_L01_004D6BA0(Moby *moby) {
     Player *player = vars->f268->f2B8;
 
     if ((player->f2F00->f1A4 & 0xA8) && vars->f24C == 0) {
-        func_00473868(moby, vars->f248, 6, 2.0f);
+        moby_set_anim(moby, vars->f248, 6, 2.0f);
     } else if (player->f2F00->f1A0 & 0xA8) {
         if (vars->f24C == 6 && moby->f54 != (vars->f248 ^ 1)) {
-            func_00473868(moby, vars->f248 ^ 1, 4, 4.0f);
+            moby_set_anim(moby, vars->f248 ^ 1, 4, 4.0f);
         }
     } else if (moby->f55 & 2) {
-        func_004737F0(moby, 2, 0.0f);
+        moby_set_anim_frame(moby, 2, 0.0f);
     }
-    if (func_004534D0(&vars->f24C) && (player->f2F00->f1A0 & 0xA8)) {
+    if (timer_tick(&vars->f24C) && (player->f2F00->f1A0 & 0xA8)) {
         vu0_q m[4];
         vu0_q aim, way, first, second;
         f32 speed = 1.2500001f;
         f32 along;
 
-        func_0046C880(moby, vars->f248 + 2, m);
+        moby_joint_world_matrix(moby, vars->f248 + 2, m);
         way = vu0_sub_xyz(vars->f380, m[3]);
         aim = way;
         first = vu0_ones();

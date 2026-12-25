@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 unused[0x170];
@@ -9,9 +10,9 @@ typedef struct {
 extern Sheets D_00298958;
 extern u8 D_00222B50[8];
 
-extern void func_0046C978(u8 *, s32, void *);
-extern s32 func_00472560(s32);
-extern f32 func_00472630(f32, f32);
+extern void moby_joint_world_position(u8 *, s32, void *);
+extern s32 rand_below(s32);
+extern f32 rand_range_signed(f32, f32);
 extern u8 *func_00492EC8(vu0_q *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern vu0_q func_L00_005EC1D0(f32, f32);
 extern void func_00472798(vu0_q *, f32, f32);
@@ -29,13 +30,13 @@ void func_L01_0042C1C8(u8 *moby)
     s32 j;
 
     if (*(u8 **)(moby + 0xB8)) {
-        func_0046C978(*(u8 **)(moby + 0xB8), 0, moby + 0x10);
+        moby_joint_world_position(*(u8 **)(moby + 0xB8), 0, moby + 0x10);
     }
     position = *(vu0_q *)(moby + 0x10);
     start = &position;
     duration = 157500.0f;
-    if (func_00472560(2)) {
-        particle = func_00492EC8(start, D_00222B50, 5, 6, 0x409020, (s32)func_00472630(1.0f, -1.0f),
+    if (rand_below(2)) {
+        particle = func_00492EC8(start, D_00222B50, 5, 6, 0x409020, (s32)rand_range_signed(1.0f, -1.0f),
                                  630000.0f, 500.0f, 1.0f, 0.0f, 0.0f);
         if (particle) {
             particle[2] = D_00298958.f170[1];
@@ -44,10 +45,10 @@ void func_L01_0042C1C8(u8 *moby)
     offset = func_L00_005EC1D0(0.0f, 0.01f);
     jitter = vu0_add_xyz(position, offset);
     for (i = 1; i >= 0; i--) {
-        particle = func_00492EC8(&jitter, D_00222B50, 5, 0x7F, 0x408020, (s32)func_00472630(1.0f, -1.0f),
+        particle = func_00492EC8(&jitter, D_00222B50, 5, 0x7F, 0x408020, (s32)rand_range_signed(1.0f, -1.0f),
                                  duration * 2.4f, 500.0f, 1.0f, 0.0f, 0.0f);
         if (particle) {
-            particle[3] = func_00472560(2) ? 0x48 : 0x44;
+            particle[3] = rand_below(2) ? 0x48 : 0x44;
             particle[2] = D_00298958.f170[0];
         }
     }

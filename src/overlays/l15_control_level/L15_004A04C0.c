@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     f32 u, v;
@@ -21,9 +22,9 @@ typedef struct {
     Vars *fAC;
 } Moby;
 
-extern void func_0044D2B8(void *, s32, s32, s32);
-extern void func_0044D538(void *, s32);
-extern void func_0044DAB0(void *, s32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void gs_set_texture(void *, s32);
+extern void draw_buffers_submit_quad(void *, s32);
 extern vu0_q *D_00222490;
 extern struct {
     u32 *colors;
@@ -88,7 +89,7 @@ static __inline__ void draw_strip(const vu0_q *from, const vu0_q *to, f32 width,
     D_00222490[1] = vu0_add_xyz(*from, far_side);
     D_00222490[2] = vu0_add_xyz(*to, near_side);
     D_00222490[3] = vu0_add_xyz(*to, far_side);
-    func_0044DAB0(&D_00222490, 1);
+    draw_buffers_submit_quad(&D_00222490, 1);
 }
 
 /* Draws a beam between two points as two strips whose textures scroll along it. */
@@ -97,16 +98,16 @@ void func_L15_004A04C0(Moby *moby) {
     f32 scale;
 
     scroll(&vars->f1A0, 0.2f);
-    func_0044D2B8(&D_00222490, 1, 1, 1);
-    func_0044D538(&D_00222490, 0x1F);
+    gs_set_blend_mode(&D_00222490, 1, 1, 1);
+    gs_set_texture(&D_00222490, 0x1F);
     set_color(0x80808080);
     scale = vars->f19C * 0.5f;
     scale = fmin_asm(scale, 12.0f);
     set_corners(entry(D_003AAEA0, 1), 1.0f, scale, 0.0f, vars->f1A0);
     draw_strip(&vars->f170, &vars->f180, 0.15f, 0.0f);
     scroll(&vars->f1A4, 0.06f);
-    func_0044D2B8(&D_00222490, 1, 1, 1);
-    func_0044D538(&D_00222490, 0xE);
+    gs_set_blend_mode(&D_00222490, 1, 1, 1);
+    gs_set_texture(&D_00222490, 0xE);
     set_color(0x80204080);
     scale = vars->f19C * 0.2f;
     scale = fmin_asm(scale, 12.0f);

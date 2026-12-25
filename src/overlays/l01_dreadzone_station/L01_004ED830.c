@@ -3,9 +3,11 @@
 
 extern u8 D_00223D68[];
 
-int func_L01_004ED830(int a1, int a2, u32 *a3) {
-    if (a2 != 15)
+/* Answers query 15 with the block at D_00223D68 (size 16); returns the block, or 0 for any other
+   query. */
+int func_L01_004ED830(int a1, int query, u32 *size_out) {
+    if (query != 15)
         return 0;
-    *a3 = 16;
+    *size_out = 16;
     return (u32)D_00223D68;
 }

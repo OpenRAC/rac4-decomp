@@ -1,0 +1,13 @@
+/* cflags: -mvu0-use-vf0-vf2 */
+#include "common.h"
+#include "vu0.h"
+extern int func_0047C6F8(vu0_q, f32, f32 *);
+
+/* Returns 1 when a sphere at the moby position with radius 96 passes the camera sphere test. */
+int func_L41_0044A188(const vu0_q *moby_data)
+{
+    vu0_q w = vu0_w_const(0x40C0);
+    if (func_0047C6F8(vu0_set_w(moby_data[1], w), 96.0f, NULL) >= 0)
+        return 1;
+    return 0;
+}

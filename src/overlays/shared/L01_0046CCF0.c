@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf3 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     vu0_q pos;
@@ -36,8 +37,8 @@ typedef struct {
 
 extern Spark D_00399C90[];
 
-extern f32 func_00453B10(f32, f32);
-extern s32 func_004534D0(s32 *);
+extern f32 angle_add(f32, f32);
+extern s32 timer_tick(s32 *);
 
 /* Moves the object's sparks: they fade over their life, spin, and are pushed away from the target's
  * direction; a spark that has faded is freed. */
@@ -54,12 +55,12 @@ void func_L01_0046CCF0(Moby *moby) {
             f32 left = (f32)spark->life / (f32)spark->startLife;
 
             spark->alpha = spark->startAlpha * left;
-            spark->angle = func_00453B10(spark->angle, spark->spin);
+            spark->angle = angle_add(spark->angle, spark->spin);
             spark->pos = vu0_add_xyz(spark->pos, spark->velocity);
             push = vars->target->direction;
             vu0_normalize(&push);
             spark->velocity = vu0_add_xyz(spark->velocity, vu0_scale_xyz(push, vu0_lit_x(-0.0009f)));
-            if (func_004534D0(&spark->life)) {
+            if (timer_tick(&spark->life)) {
                 if (spark->alpha > 0) {
                     spark->alpha--;
                 } else {

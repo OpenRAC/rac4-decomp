@@ -1,0 +1,36 @@
+#include "common.h"
+
+extern s32 D_0021DE3C;
+extern f32 func_00454208(f32, f32);
+
+/* Returns the direction of the hero's stick in degrees, or 360 when the stick is near center. In
+   mode 4 or with button 0x10 held, a second axis pair is added. */
+f32 func_004A91A0(const void *hero)
+{
+    const u8 *pad;
+    const u8 *pad_data;
+    f32 result;
+    f32 length_squared;
+    f32 x;
+    f32 y;
+
+    result = 360.0f;
+    pad = *(const u8 **)((const u8 *)hero + 0x2F00);
+    length_squared = *(f32 *)(pad + 0x140) * *(f32 *)(pad + 0x140) +
+               *(f32 *)(pad + 0x144) * *(f32 *)(pad + 0x144);
+    if (D_0021DE3C == 4 || (*(s32 *)(pad + 0x1A0) & 0x10) != 0) {
+        length_squared += *(f32 *)(pad + 0x148) * *(f32 *)(pad + 0x148) +
+                    *(f32 *)(pad + 0x14C) * *(f32 *)(pad + 0x14C);
+    }
+    if (0.95f < length_squared) {
+        pad_data = *(const u8 **)((const u8 *)hero + 0x2F00);
+        x = *(f32 *)(pad_data + 0x140);
+        y = *(f32 *)(pad_data + 0x144);
+        if (D_0021DE3C == 4 || (*(s32 *)(pad_data + 0x1A0) & 0x10) != 0) {
+            x += *(f32 *)(pad_data + 0x148);
+            y += *(f32 *)(pad_data + 0x14C);
+        }
+        result = func_00454208(x, y) * 180.0f / 3.1415927f;
+    }
+    return result;
+}

@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/pal/game.h"
 
 typedef struct {
     u8 pad0[0xAC];
@@ -48,11 +49,11 @@ extern Hit D_00239840;
 extern vu0_q D_00239860;
 extern vu0_q D_00239870;
 
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, void *, s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern s32 func_00444060(vu0_q *, f32, s32, void *, s32);
 extern s32 func_004452C0(vu0_q *, vu0_q *);
-extern f32 func_004750F0(f32, vu0_q, vu0_q, s32, void *);
-extern void func_004763B0(f32 *, f32 *, f32, f32, f32, f32);
+extern f32 collision_sweep_sphere(f32, vu0_q, vu0_q, s32, void *);
+extern void math_approach_accel(f32 *, f32 *, f32, f32, f32, f32);
 
 /* The length of a vector. */
 static __inline__ f32 length_of(vu0_q v) {
@@ -120,7 +121,7 @@ void func_00458708(Camera *camera, vu0_q eye, vu0_q pivot) {
 
     if (player->f1AFC < 1.15f) {
         if (fabs_asm(squared(vu0_sub_xyz(eye, pivot))) > 0.01f) {
-            f32 reach = func_004750F0(D_0021ED7C, pivot, eye, 0x10004, camera->moby);
+            f32 reach = collision_sweep_sphere(D_0021ED7C, pivot, eye, 0x10004, camera->moby);
 
             if (reach < 1.0f) {
                 if (D_00239840.moby == 0 || reach > 0.0f)
@@ -134,19 +135,19 @@ void func_00458708(Camera *camera, vu0_q eye, vu0_q pivot) {
     }
     if (camera->flags & 4) {
         camera->flags &= ~4;
-        func_004763B0(&camera->distance, &camera->speed, 0.0f, 0.032f, 0.064f, 1.6000001f);
+        math_approach_accel(&camera->distance, &camera->speed, 0.0f, 0.032f, 0.064f, 1.6000001f);
     } else {
         back = vu0_turn(camera->offset, camera->m);
         back = vu0_resize_at(&back, length + 0.5f);
         back = vu0_add_xyz(back, start);
-        if (func_004416B0(&eye, &back, 4, camera->moby, 0)) {
+        if (coll_test_line(&eye, &back, 4, camera->moby, 0)) {
             const vu0_q *at = &D_00239840.point;
             vu0_q point = *at;
 
             if (D_00239840.moby != 0 && D_00239840.moby->classId != 0xD54 && D_00239840.moby->classId != 0x268B && D_00239840.moby->classId != 0x2667 &&
                 func_00444060(&camera->pos, 0.51f, 0, camera->moby, 0)) {
                 distance = length_acc(vu0_sub_xyz(start, point)) - 0.5f;
-            } else if (func_004416B0(&eye, &back, 2, camera->moby, 0)) {
+            } else if (coll_test_line(&eye, &back, 2, camera->moby, 0)) {
                 if (D_00239840.moby == 0 || D_00239840.moby->classId != 0x2667)
                     distance = length_acc(vu0_sub_xyz(start, D_00239840.point)) - 0.5f;
             }
@@ -167,7 +168,7 @@ void func_00458708(Camera *camera, vu0_q eye, vu0_q pivot) {
             camera->speed = 0.0f;
         } else if (distance > camera->distance) {
             camera->speed = camera->speed > 0.0f ? camera->speed : 0.0f;
-            func_004763B0(&camera->distance, &camera->speed, distance, 0.008f, 0.008f, 0.40000004f);
+            math_approach_accel(&camera->distance, &camera->speed, distance, 0.008f, 0.008f, 0.40000004f);
         }
     }
     camera->pos = vu0_turn(camera->offset, camera->m);
@@ -176,7 +177,7 @@ void func_00458708(Camera *camera, vu0_q eye, vu0_q pivot) {
     camera->pos = vu0_add_xyz(camera->pos, start);
     beside = vu0_add_xyz(near, eye);
     if (player->f2318 == 0xD && player->f22F0->fAC[0x12]) {
-        if (func_004750F0(D_0021ED80, beside, camera->pos, 0x20004, camera->moby) < 1.0f)
+        if (collision_sweep_sphere(D_0021ED80, beside, camera->pos, 0x20004, camera->moby) < 1.0f)
             camera->pos = D_00239870;
     }
     {

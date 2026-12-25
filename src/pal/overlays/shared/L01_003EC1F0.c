@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
 
 typedef struct Moby Moby;
 typedef struct Hero Hero;
@@ -76,14 +78,14 @@ extern void func_00439550(s32, void *);
 extern void func_00474260(Moby *, s32, s32, s32, f32);
 extern void func_00474368(Moby *, s32, s32);
 extern s32 func_004E2EF0(s32, s32, Moby *);
-extern void func_00511F00(Moby *, Hero **);
+extern void hero_find_moby_owner(Moby *, Hero **);
 extern void func_005179B0(Hero *);
 extern void func_00523B20(Hero *, u8, s32, s16, s32, void *);
 extern s32 func_00523B98(Hero *, s32, s32, s32);
 extern s32 func_00523BD8(Hero *, s32, s32, u8 *);
 extern s32 func_L00_006CF328(Hero *, s32);
 extern void func_L01_003EB020(Moby *, Hero *, u8 *);
-extern void func_L01_003EB5A8(Moby *, Hero *);
+extern void hero_gun_aim_update(Moby *, Hero *);
 extern s32 func_L01_00535D10(s32, void *);
 
 /* Updates a gun that a hero holds: aims it, counts and fires its shots, and runs its sounds and the pad's rumble. */
@@ -97,7 +99,7 @@ void func_L01_003EC1F0__pal(Moby *moby) {
         moby->f30 = 0xFF;
         vars->f42 = 0;
         vars->rumble = -1;
-        func_00511F00(moby, &vars->hero);
+        hero_find_moby_owner(moby, &vars->hero);
         vars->f56 = 1;
         func_00474368(moby, 1, -1);
     }
@@ -118,7 +120,7 @@ void func_L01_003EC1F0__pal(Moby *moby) {
         }
     }
     vars->muzzle = vu0_add_xyz(vu0_turn(*D_L01_00220E70, moby->fC0), moby->position);
-    func_L01_003EB5A8(moby, hero);
+    hero_gun_aim_update(moby, hero);
     if (moby->f67 == 1) {
         kind = func_00523BD8(hero, 0, 1, event);
     }

@@ -1,8 +1,10 @@
 /* cflags: @divpad -O2 -G8 -fopt-stack -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_05.h"
 /* The level05 routines traverse64pointer entries at this address. */
-extern void *D_0038D700[];
+extern void *collision_toggle_mobys[];
 
 typedef struct {
     u8 pad0[0x10];
@@ -51,11 +53,11 @@ typedef struct {
     vu0_q fE0;
 } Type1;
 
-extern u8 *func_0046B930(s32 classId, s32 privateSize);
+extern u8 *moby_spawn(s32 classId, s32 privateSize);
 extern void func_L01_006518F8(vu0_q *matrix);
-extern void func_004706F0(void *object);
+extern void moby_update_bounds(void *object);
 
-/* Spawns a class 0x20BA child at self's position and basis, sized from priv->f11C (minimum 1.755), and records it in the first free slot of D_0038D700. */
+/* Spawns a class 0x20BA child at self's position and basis, sized from priv->f11C (minimum 1.755), and records it in the first free slot of `collision_toggle_mobys`. */
 void func_L05_003E6710(Type1 *self)
 {
     Type2 *priv = self->fAC;
@@ -64,7 +66,7 @@ void func_L05_003E6710(Type1 *self)
     f32 k;
     s32 i;
 
-    priv->f124 = (Type3 *)func_0046B930(0x20BA, 0x80);
+    priv->f124 = (Type3 *)moby_spawn(0x20BA, 0x80);
     if (priv->f124 == NULL) {
         return;
     }
@@ -97,10 +99,10 @@ void func_L05_003E6710(Type1 *self)
                 : "r"((s64)*(s32 *)&k));
     }
     for (i = 0; i < 64; i++) {
-        if (D_0038D700[i] == NULL) {
-            D_0038D700[i] = priv->f124;
+        if (collision_toggle_mobys[i] == NULL) {
+            collision_toggle_mobys[i] = priv->f124;
             break;
         }
     }
-    func_004706F0(priv->f124);
+    moby_update_bounds(priv->f124);
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/resident_data.h"
 
 typedef union {
     u8 b[8];
@@ -19,7 +20,7 @@ typedef struct {
 } BootSettings;
 
 extern BootSettings D_00171D38;
-extern s32 D_0021DE6C;
+extern s32 progressive_scan;
 extern s32 D_0021DAA8;
 extern s32 D_0021DAAC;
 
@@ -51,7 +52,7 @@ void func_00157B30(char *text) {
     bits_from_3 = (s32)(packed.q >> 3);
     bits_from_14 = (s32)(packed.q >> 14);
     bits_from_25 = (s32)(packed.q >> 25);
-    D_0021DE6C = bits_from_1 & 1;
+    progressive_scan = bits_from_1 & 1;
     D_00171D38.xB3 = packed.f.a;
     D_00171D38.x8 = bits_from_2 & 1;
     D_00171D38.xC = bits_from_3 & 0x7FF;

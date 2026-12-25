@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 typedef struct {
     u8 p0[0x123];
@@ -36,15 +38,15 @@ typedef struct {
 extern s32 func_L01_004C4108(Moby *);
 extern s32 func_L01_004C45A0(Moby *);
 extern s32 func_00483368(Moby *);
-extern s32 func_00472590(s32, s32);
+extern s32 rand_int(s32, s32);
 extern void func_00472798(vu0_q *, f32, f32);
-extern f32 func_00473FE8(vu0_q, s32, Moby *, f32, f32);
+extern f32 collision_ground_height(vu0_q, s32, Moby *, f32, f32);
 extern void func_00480EC8(Moby *, vu0_q, f32);
 extern Motion *func_004765F0(Moby *);
-extern void func_00473A88(Moby *, s32, s32);
-extern s32 func_004534D0(s32 *);
+extern void moby_set_state(Moby *, s32, s32);
+extern s32 timer_tick(s32 *);
 extern s32 func_L01_004C43C0(Moby *);
-extern void func_L00_00531480(Moby *);
+extern void des_method_set_decrypt_key(Moby *);
 extern void func_L00_00687838(Moby *, s32);
 extern void func_L01_004C4618(Moby *);
 
@@ -78,10 +80,10 @@ void func_L01_004C3EF0(Moby *moby) {
             if (is_first(moby)) {
                 f32 ground;
 
-                vars->f4A0 = func_00472590(0x78, 0x168);
+                vars->f4A0 = rand_int(0x78, 0x168);
                 func_00472798(&vars->f4C0, -vars->f490, vars->f490);
                 vars->f4C0 = vu0_add_xyz(vars->f4C0, vars->f4B0);
-                ground = func_00473FE8(vars->f4C0, 0, moby, 0.5f, 32.0f);
+                ground = collision_ground_height(vars->f4C0, 0, moby, 0.5f, 32.0f);
                 vars->f4C0 = vu0_set_z(vars->f4C0, vu0_float_x(ground));
             }
             if (vars->f123 == 0) {
@@ -89,10 +91,10 @@ void func_L01_004C3EF0(Moby *moby) {
                 if (((func_004765F0(moby)->f4 & 4) && func_004765F0(moby)->fDC == 0.0f &&
                      func_004765F0(moby)->fD8 == 0.0f) ||
                     vars->f4A0 == 0) {
-                    func_00473A88(moby, moby->f20, -1);
+                    moby_set_state(moby, moby->f20, -1);
                 }
             }
-            func_004534D0(&vars->f4A0);
+            timer_tick(&vars->f4A0);
         }
         break;
     case 2:
@@ -103,7 +105,7 @@ void func_L01_004C3EF0(Moby *moby) {
     case 3:
         break;
     }
-    func_L00_00531480(moby);
+    des_method_set_decrypt_key(moby);
     func_L00_00687838(moby, shown);
     func_L01_004C4618(moby);
 }

@@ -1,8 +1,10 @@
 #include "common.h"
+#include "names/pal/core.h"
+#include "names/pal/levels.h"
 
-extern s32 func_0011AB04(s8 *);
-extern void func_L00_005C2000(void);
-extern s32 func_L00_005C24C0(u8);
+extern s32 libc_strlen(s8 *);
+extern void charset_setup_mp(void);
+extern s32 ucs2_to_charset_char_mp(u8);
 
 // text conversion
 void func_L00_005C29E0(u8 *dst, s8 *src, s32 max) {
@@ -15,16 +17,16 @@ void func_L00_005C29E0(u8 *dst, s8 *src, s32 max) {
     u8 hi;
 
     i = 0;
-    len = func_0011AB04(src);
+    len = libc_strlen(src);
     n = (len < max) ? len : max;
-    func_L00_005C2000();
+    charset_setup_mp();
     for (j = 0; j < n; j++) {
         if (*src >= 0) {
             if (i < max) {
                 dst[i++] = *(u8 *)src;
             }
         } else {
-            w = func_L00_005C24C0(*(u8 *)src);
+            w = ucs2_to_charset_char_mp(*(u8 *)src);
             lo = w;
             hi = w >> 8;
             if (i < max) {

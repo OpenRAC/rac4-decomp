@@ -1,6 +1,10 @@
 /* cflags: @divpad -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/core.h"
+#include "names/game.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 /* A point of a texture. */
 typedef struct {
@@ -28,7 +32,7 @@ typedef struct {
     u8 pad20[8];
 } Kind;
 
-extern s32 D_0021DDB8;
+extern s32 game_frame_count;
 extern vu0_q *D_00222590;
 extern s32 *D_00222594;
 extern Vec2 *D_00222598;
@@ -36,16 +40,16 @@ extern s32 D_002225A8;
 extern Kind D_0039D600[];
 extern f32 D_003A6720[];
 extern f32 D_003A6750[];
-extern void *func_0011A518(void *, s32, s32);
-extern void func_0044D2B8(void *, s32, s32, s32);
-extern void func_0044D538(void *, s32);
-extern void func_0044D938(void *, s32, s32, s32);
+extern void *libc_memset(void *, s32, s32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void gs_set_texture(void *, s32);
+extern void draw_buffers_submit(void *, s32, s32, s32);
 extern void func_0044DDA0(void *, f32, f32, u64, s32, Vec2 *);
 extern s32 func_00452D98(void *, vu0_q *, f32, f32);
-extern s32 func_00453C68(s32, s32, f32);
-extern f32 func_004756D0(f32, f32, f32);
-extern void func_L01_00550260(void *, f32, u64, s32, Vec2 *);
-extern void func_L02_00503360(void *, s32, Vec2 *, f32, f32);
+extern s32 color_mix(s32, s32, f32);
+extern f32 lerp_float(f32, f32, f32);
+extern void points_rotate_about_center(void *, f32, u64, s32, Vec2 *);
+extern void offset_float_pairs(void *, s32, Vec2 *, f32, f32);
 
 /* Scales texture coordinates about a centre. */
 static __inline__ void scale_points(void *strip, Centre centre, f32 x, f32 y, s32 count, Vec2 *points) {
@@ -59,7 +63,7 @@ static __inline__ void scale_strip(Centre centre, f32 scale, s32 count) {
 
 /* Turns texture coordinates about a centre. */
 static __inline__ void turn_points(void *strip, Centre centre, f32 angle, s32 count, Vec2 *points) {
-    func_L01_00550260(strip, angle, (u64)centre.words.high << 32 | centre.words.low, count, points);
+    points_rotate_about_center(strip, angle, (u64)centre.words.high << 32 | centre.words.low, count, points);
 }
 
 /* Turns the texture coordinates of the strip that is being drawn. */
@@ -95,13 +99,13 @@ void func_L02_00402DF0(vu0_q *rows, s32 index, f32 size, f32 angle) {
     m[2] = rows[2];
     m[3] = rows[3];
     rows = m;
-    radius = func_004756D0(kind->near_size, kind->far_size, square);
+    radius = lerp_float(kind->near_size, kind->far_size, square);
     if (func_00452D98(&D_002225A8, &m[3], 1000.0f, radius) == -1) {
         return;
     }
-    func_0011A518(&centre, 0, 8);
+    libc_memset(&centre, 0, 8);
     n = 0;
-    color = func_00453C68(kind->color & 0xFF000000, kind->color, size);
+    color = color_mix(kind->color & 0xFF000000, kind->color, size);
     edge = color & 0xFFFFFF;
     at = &slide.point;
     {
@@ -124,17 +128,17 @@ void func_L02_00402DF0(vu0_q *rows, s32 index, f32 size, f32 angle) {
             n++;
         }
     }
-    zoom = func_004756D0(kind->near_zoom, kind->far_zoom, square);
+    zoom = lerp_float(kind->near_zoom, kind->far_zoom, square);
     {
         scale_strip(centre, zoom, n);
     }
     if (kind->period_x) {
-        slide.point.x = (f32)D_0021DDB8 / (f32)kind->period_x;
+        slide.point.x = (f32)game_frame_count / (f32)kind->period_x;
     } else {
         slide.point.x = 0;
     }
     if (kind->period_y) {
-        slide.point.y = (f32)D_0021DDB8 / (f32)kind->period_y;
+        slide.point.y = (f32)game_frame_count / (f32)kind->period_y;
     } else {
         slide.point.y = 0;
     }
@@ -143,9 +147,9 @@ void func_L02_00402DF0(vu0_q *rows, s32 index, f32 size, f32 angle) {
     }
     slide.point.x -= (s32)slide.point.x;
     slide.point.y -= (s32)slide.point.y;
-    func_L02_00503360(&D_00222590, n, D_00222598, slide.point.x, slide.point.y);
+    offset_float_pairs(&D_00222590, n, D_00222598, slide.point.x, slide.point.y);
     turn_strip(slide, angle, n);
-    func_0044D2B8(&D_00222590, 0, 1, 1);
-    func_0044D538(&D_00222590, kind->texture);
-    func_0044D938(&D_00222590, n, 1, 1);
+    gs_set_blend_mode(&D_00222590, 0, 1, 1);
+    gs_set_texture(&D_00222590, kind->texture);
+    draw_buffers_submit(&D_00222590, n, 1, 1);
 }

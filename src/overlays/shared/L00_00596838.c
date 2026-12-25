@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/level_00.h"
+#include "names/resident_data.h"
 
 typedef struct {
     s32 pad[5];
@@ -6,20 +8,20 @@ typedef struct {
 } Game;
 
 extern void func_00453658(void *, u32);
-extern u8 D_0021DE30[8];
+extern u8 cheat_values[8];
 extern u8 D_0021DE40[8];
-extern u8 *D_00222DD8;
-extern s32 D_00222DE4;
+extern u8 *tie_instances;
+extern s32 tie_count;
 extern u8 *D_00222E30[];
 extern s32 D_002202CC;
-extern Game D_00172160;
+extern Game online_session_state;
 u8 D_0021E1F4 = 1;
 
 /* Flips the setting bit of every entry of a list. */
 static inline void flip(u8 *entry) {
     s32 i;
 
-    for (i = 0; i < D_00222DE4; i++, entry += 0x20) {
+    for (i = 0; i < tie_count; i++, entry += 0x20) {
         entry[0x1E] ^= 8;
     }
 }
@@ -42,18 +44,18 @@ void func_L00_00596838(s32 force) {
         func_00453658(D_0021DE40, 0xE);
         D_0021E1F4 = 0;
     }
-    if (D_0021DE30[1] != D_0021DE40[1]) {
-        flip(D_00222DD8);
-        if (D_00172160.count > 1) {
-            for (j = 1; j < D_00172160.count; j++) {
+    if (cheat_values[1] != D_0021DE40[1]) {
+        flip(tie_instances);
+        if (online_session_state.count > 1) {
+            for (j = 1; j < online_session_state.count; j++) {
                 flip(D_00222E30[j]);
             }
         }
     }
-    if (D_0021DE30[7] != 0) {
+    if (cheat_values[7] != 0) {
         D_002202CC = 0xBE;
     } else {
         D_002202CC = 0x80;
     }
-    copy(D_0021DE40, D_0021DE30);
+    copy(D_0021DE40, cheat_values);
 }

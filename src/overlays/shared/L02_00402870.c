@@ -1,6 +1,8 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 /* What the falling object keeps: its size, its speed and the frames until it starts. */
 typedef struct {
@@ -39,24 +41,24 @@ typedef struct {
     f32 f24;
 } Kind;
 
-extern s32 *D_0021DDA4;
+extern s32 *hero_count_ptr;
 /* A count of frames. */
 typedef struct {
     s32 n;
 } Count;
 
-extern Count D_0021DE10;
+extern Count current_level;
 extern vu0_q D_0022CD60[4];
 extern Player D_0022CE00[];
 extern Kind D_0039D600[];
-extern Moby *func_0046B930(s32, s32);
-extern f32 func_004725D8(f32, f32);
-extern s32 func_00472560(s32);
-extern f32 func_004539F0(f32, f32);
-extern f32 func_004756D0(f32, f32, f32);
-extern f32 func_00453B10(f32, f32);
-extern f32 func_00472690(void);
-extern void func_00473A88(void *, s32, s32);
+extern Moby *moby_spawn(s32, s32);
+extern f32 rand_range(f32, f32);
+extern s32 rand_below(s32);
+extern f32 math_atan2(f32, f32);
+extern f32 lerp_float(f32, f32, f32);
+extern f32 angle_add(f32, f32);
+extern f32 rand_angle(void);
+extern void moby_set_state(void *, s32, s32);
 
 /* The rows of a moby's matrix from its three angles. */
 static __inline__ void euler_moby(Moby *moby, const f32 *angle) {
@@ -151,7 +153,7 @@ Moby *func_L02_00402870(s32 kind, s32 at_once, f32 height, f32 size, f32 scale) 
     f32 near, far, heading, spread, t;
     vu0_q offset;
 
-    moby = func_0046B930(0x2620, 0x10);
+    moby = moby_spawn(0x2620, 0x10);
     if (moby == 0) {
         return 0;
     }
@@ -159,11 +161,11 @@ Moby *func_L02_00402870(s32 kind, s32 at_once, f32 height, f32 size, f32 scale) 
     moby->f31 = 0;
     moby->f30 = 0xFF;
     vars = moby->vars;
-    near = func_004725D8(0.0f, 1.0f);
+    near = rand_range(0.0f, 1.0f);
     far = 1.2f - near * near;
     near = 1.0f - near * near;
-    moby->position = D_0022CE00[func_00472560(*D_0021DDA4)].position;
-    heading = func_004539F0(vec_x(D_0022CD60[0]), vec_y(D_0022CD60[0]));
+    moby->position = D_0022CE00[rand_below(*hero_count_ptr)].position;
+    heading = math_atan2(vec_x(D_0022CD60[0]), vec_y(D_0022CD60[0]));
     t = vu0_lane_z(D_0022CD60[0]);
     if (t > 0.8f) {
         far = near * 100.0f;
@@ -173,23 +175,23 @@ Moby *func_L02_00402870(s32 kind, s32 at_once, f32 height, f32 size, f32 scale) 
         spread = 0.61086524f;
     } else {
         t = (t - 0.3f) * 2.0f;
-        far = func_004756D0(far, near, t);
-        far *= func_004756D0(300.0f, 100.0f, t);
-        spread = func_004756D0(0.61086524f, 3.14159274f, t * t * t * t);
+        far = lerp_float(far, near, t);
+        far *= lerp_float(300.0f, 100.0f, t);
+        spread = lerp_float(0.61086524f, 3.14159274f, t * t * t * t);
     }
     far *= D_0039D600[kind].f24;
-    set_level(&offset, func_00453B10(heading, func_004725D8(-spread, spread)), far);
+    set_level(&offset, angle_add(heading, rand_range(-spread, spread)), far);
     moby->position = vu0_add_xyz(moby->position, offset);
     moby->position = vu0_set_z(moby->position, vu0_float_x(height));
     set_angle(moby->angle, 0.0f, -1.57079637f, 0.0f);
     euler_moby(moby, moby->angle);
-    moby->angle[2] = func_00472690();
+    moby->angle[2] = rand_angle();
     vars->fC = kind;
     vars->fC = to_kind(kind);
     vars->f0 = size;
     vars->f4 = 0.0f;
     vars->f8 = scale;
-    if (at_once || size * 0.8f > func_004725D8(vars->f4, 1.0f)) {
+    if (at_once || size * 0.8f > rand_range(vars->f4, 1.0f)) {
         s32 wait;
         f32 rest = length(offset) - 300.0f;
 
@@ -197,12 +199,12 @@ Moby *func_L02_00402870(s32 kind, s32 at_once, f32 height, f32 size, f32 scale) 
         wait = (s32)(rest * 0.05f);
         vars->fE = wait;
         vars->fE = to_wait(wait);
-        if ((D_0021DE10.n - 1) % 20 == 11 && (at_once || func_004725D8(0.0f, 1.0f) < 0.05f)) {
+        if ((current_level.n - 1) % 20 == 11 && (at_once || rand_range(0.0f, 1.0f) < 0.05f)) {
             vars->fE = vars->fE > 30 ? 30 : vars->fE;
         }
     } else {
         vars->fE = 0;
     }
-    func_00473A88(moby, 1, -1);
+    moby_set_state(moby, 1, -1);
     return moby;
 }

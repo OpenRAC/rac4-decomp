@@ -426,8 +426,8 @@ static __inline__ vu0_q up_axis(void) {
     return axis[0];
 }
 
-/* Updates the wrench moby: the melee swing's sparks and hits, and the thrown wrench's flight and return. The offset of the wall
- * test and the direction of a hit (dir) are read before they are set, as on the disc: only their w is left over. */
+/* Updates the wrench moby: the melee swing sparks and hits, and the thrown wrench flight and
+   return. */
 void func_L01_00461818(Moby *wrench)
 {
     Hero *hero = func_00512138(wrench->f90);

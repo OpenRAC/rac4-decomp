@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -24,7 +25,7 @@ typedef struct {
     Vars *vars;
 } Moby;
 
-extern void func_00473A88(Moby *, s32, s32);
+extern void moby_set_state(Moby *, s32, s32);
 extern s32 D_00222614;
 
 /* The vector (0, 0, 0, 0) from one pair of constants. */
@@ -48,6 +49,6 @@ s32 func_L07_0049A2A8(Moby *moby) {
         }
         vars->last = -1;
     }
-    func_00473A88(moby, 1, -1);
+    moby_set_state(moby, 1, -1);
     return 1;
 }

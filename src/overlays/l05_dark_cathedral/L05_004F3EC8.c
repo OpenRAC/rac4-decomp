@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf7 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     s32 count;
@@ -37,8 +38,8 @@ typedef struct Moby {
 } Moby;
 
 extern f32 func_00453958(f32);
-extern f32 func_004539F0(f32, f32);
-extern void func_0046C978(Moby *, s32, vu0_q *);
+extern f32 math_atan2(f32, f32);
+extern void moby_joint_world_position(Moby *, s32, vu0_q *);
 extern Path *D_002945C0[];
 extern Track *D_002229F4;
 
@@ -116,10 +117,10 @@ void func_L05_004F3EC8(Moby *moby) {
     moby->position = vu0_add_z(moby->position, vu0_const_x(0xBF000000));
     step = vu0_sub_xyz(b, a);
     moby->angle[1] = -func_00453958(vec_z(step) / length_xyz(vu0_set_z(step, vu0_const_x(0))));
-    moby->angle[2] = func_004539F0(vec_x(step), vec_y(step));
+    moby->angle[2] = math_atan2(vec_x(step), vec_y(step));
     euler_basis(moby, moby->angle);
-    func_0046C978(moby, 1, &start);
-    func_0046C978(moby, 0, &end);
+    moby_joint_world_position(moby, 1, &start);
+    moby_joint_world_position(moby, 0, &end);
     now = length_xyz(away(end, start));
     if (now != 0.0f) {
         moby->basis[0] = vu0_scale_xyz(moby->basis[0], vu0_float_x(length / now));

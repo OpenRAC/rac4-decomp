@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/pal/game.h"
 
 typedef struct {
     vu0_q q;
@@ -33,7 +34,7 @@ extern void func_0043FCA8(Moby *, vu0_q *, vu0_q *);
 extern vu0_q func_0047B5F8(vu0_q, s32);
 extern f32 func_00476080(f32 *, f32, f32);
 extern vu0_q func_004FF150__pal(vu0_q, vu0_q);
-extern vu0_q func_004FF298(vu0_q, vu0_q, f32);
+extern vu0_q quat_nlerp_shortest(vu0_q, vu0_q, f32);
 extern s32 func_004E2EF0(s32, s32, Moby *);
 extern s32 func_004E3298(s32, const Vector *);
 extern Vector D_00239880;
@@ -109,7 +110,7 @@ s32 func_0043EB28(Moby *moby) {
                     vu0_resize4_to(roll, axis, sine, acc);
                     roll = vu0_set_w(roll, vu0_w_float(vec_w_r(w)));
                 }
-                vars->turn = func_004FF298(vars->turn, roll, 0.1f);
+                vars->turn = quat_nlerp_shortest(vars->turn, roll, 0.1f);
             }
             if (0.040000003f <= fabs_asm(fall)) {
                 s32 sound = -1;

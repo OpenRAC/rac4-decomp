@@ -1,6 +1,11 @@
 /* cflags: @divpad -G16 -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_00.h"
+#include "names/levels.h"
+#include "names/net.h"
+#include "names/resident_data.h"
 
 typedef struct Hero Hero;
 
@@ -227,53 +232,53 @@ typedef struct {
 } Settings;
 
 extern Settings D_00171D38;
-extern Session D_00172160;
+extern Session online_session_state;
 extern s32 D_0021211C[];
-extern Count D_0021DDA4;
-extern s32 D_0021DDB8;
-extern s32 D_0021DE10;
-extern RulesRef D_0021DFF0;
-extern s32 D_0021E6B4;
+extern Count hero_count_ptr;
+extern s32 game_frame_count;
+extern s32 current_level;
+extern RulesRef match_rules;
+extern s32 is_multiplayer;
 extern u32 D_0021E6B8;
 extern s32 D_0021E734;
 extern s32 D_0021EA58;
 f32 D_00220680[4] = { 0 };
 s32 D_00220690[2] = { 0 };
 s32 D_0022069C = 0;
-extern Hero *D_00343E78[];
-extern Hero D_00346BE0[];
+extern Hero *hero_by_player[];
+extern Hero hero_list[];
 extern Request D_004C8A98[];
 
 extern s32 func_L00_0061E4A8(s32);
 extern void func_L00_006EA5B8(Hero *);
-extern void func_L00_006EA670(Hero *);
+extern void hero_net_camera_pivot_delayed(Hero *);
 extern void func_L00_006CC380(Hero *);
-extern char *func_0045E038(s32);
+extern char *text_get(s32);
 extern void func_L00_0061E508(char *, s32);
 extern s32 func_00526470(Hero *);
-extern void func_L00_006BF300(Hero *);
+extern void hero_update(Hero *);
 extern void func_L00_006B57D8(Hero *);
-extern void func_00514AA0(Hero *, vu0_q *, vu0_q *, void *);
-extern void func_L00_006B6D50(Hero *);
-extern void func_L00_006C9EE8(Hero *);
-extern void func_L00_006C9BB8(Hero *, s32);
+extern void hero_find_ledge(Hero *, vu0_q *, vu0_q *, void *);
+extern void hero_check_rail(Hero *);
+extern void hero_find_grapple_target(Hero *);
+extern void hero_find_swingshot_target(Hero *, s32);
 extern void func_005168E0(Hero *);
 extern void func_00534D70(Hero *);
 extern void func_L00_006B7048(Hero *);
 extern void func_L00_006C69F0(Hero *);
 extern void func_L00_006B5158(Hero *);
 extern s32 func_00525190(Hero *);
-extern void func_L00_006B3F90(Hero *);
-extern void func_L00_006B45D0(Hero *);
+extern void hero_update_weapon_pitch(Hero *);
+extern void hero_update_head_look(Hero *);
 extern void func_L00_006B4A50(Hero *);
 extern void func_L00_006AD270(Hero *);
-extern void func_L00_006C4B70(Hero *);
+extern void hero_update_lean(Hero *);
 extern void func_L00_006ACE58(Hero *);
-extern void func_L00_006B8FD8(Hero *);
+extern void hero_update_anim_layers(Hero *);
 extern void func_005133C8(Hero *);
 extern void func_L00_006B2E80(Hero *, s32);
-extern void func_L00_006BB188(Hero *);
-extern void func_L00_006EA978(Hero *);
+extern void hero_update_equipment(Hero *);
+extern void hero_trail_update(Hero *);
 extern void func_L00_006D1EF8(Hero *);
 extern void func_L00_006D1BC0(Hero *);
 extern void func_00523780(Hero *);
@@ -283,9 +288,9 @@ extern void func_L00_006EA9B0(Hero *);
 extern void func_L00_006EA9C0(Hero *);
 extern void func_00512DC0(Hero *);
 extern void func_L00_006CEE20(Hero *);
-extern void func_L00_005DF428(Moby *);
+extern void moby_update_volume_light(Moby *);
 extern void func_004700C8(Moby *, s32 *, s32 *, s32 *);
-extern void func_L00_006ADAA0(Hero *);
+extern void hero_update_state_flash(Hero *);
 extern void func_L00_006B1C60(Hero *);
 extern s32 func_L00_006F3958(Hero *);
 extern void func_L00_005F4610(Moby *, s32, s32);
@@ -293,12 +298,12 @@ extern s32 func_00512748(Hero *);
 extern void func_00513018(Hero *);
 extern s32 func_004908D0(s32, s32);
 extern s32 func_L00_006F7218(u8 *, u8 *);
-extern void func_00453718(void *, const void *, u32);
+extern void copy_aligned(void *, const void *, u32);
 extern void func_L00_005EE078(vu0_q, s32 *);
-extern void func_01E9E270(s32, s32, s32, s32, s32, void *);
+extern void dme_send_app(s32, s32, s32, s32, s32, void *);
 extern void func_L00_00702C68(s32, s32);
 extern void func_L00_00702C48(s32, s32);
-extern Hook *func_0046D428(s32, s32, s32);
+extern Hook *class_vtable_get(s32, s32, s32);
 extern void func_L00_006EAA88(Hero *);
 extern void func_L00_007029A0(Hero *);
 extern void func_L00_006FF3C8(Inventory *, u8 *, s32);
@@ -320,9 +325,9 @@ static __inline__ void mark_others(Hero *hero) {
     s32 i;
 
     for (i = 0; i < 10; i++) {
-        if (D_00343E78[i] != 0 && D_00343E78[i] != hero && D_00343E78[i]->f2EF0 != 0) {
-            D_00343E78[i]->f2EF0->f64 = 0x10;
-            D_00343E78[i]->f2EF0->f65 = 0x20;
+        if (hero_by_player[i] != 0 && hero_by_player[i] != hero && hero_by_player[i]->f2EF0 != 0) {
+            hero_by_player[i]->f2EF0->f64 = 0x10;
+            hero_by_player[i]->f2EF0->f65 = 0x20;
         }
     }
 }
@@ -375,7 +380,7 @@ void func_L00_006E8DC8(Hero *hero) {
         hero->fA0 = last;
     }
     func_L00_006EA5B8(hero);
-    func_L00_006EA670(hero);
+    hero_net_camera_pivot_delayed(hero);
     hero->f25C8 = 0;
     hero->f25C9 = 0;
     hero->f25CA = 0;
@@ -385,13 +390,13 @@ void func_L00_006E8DC8(Hero *hero) {
     }
     func_L00_006CC380(hero);
     if (D_0021E734 != 0) {
-        func_L00_0061E508(func_0045E038(0x1280), 5);
+        func_L00_0061E508(text_get(0x1280), 5);
     } else if (func_00526470(hero) == 0) {
         hero->f2F00->f1CC = 1;
         hero->f3BA = 2;
         D_004C8A98[hero->f2F10].f0 = 5;
         D_004C8A98[hero->f2F10].f8 = 2;
-        func_L00_0061E508(func_0045E038(0x18D2), 5);
+        func_L00_0061E508(text_get(0x18D2), 5);
     }
     if (hero->f2ED6 != 0) {
         hero->f2F00->f1CC = 1;
@@ -401,14 +406,14 @@ void func_L00_006E8DC8(Hero *hero) {
         D_004C8A98[hero->f2F10].f8 = 2;
     }
     hero->f14->f30(hero);
-    func_L00_006BF300(hero);
+    hero_update(hero);
     func_L00_006B57D8(hero);
-    func_00514AA0(hero, &hero->fA0, &hero->fB0, hero->f1DA0);
-    if (D_0021E6B4 != 1) {
-        func_L00_006B6D50(hero);
-        func_L00_006C9EE8(hero);
+    hero_find_ledge(hero, &hero->fA0, &hero->fB0, hero->f1DA0);
+    if (is_multiplayer != 1) {
+        hero_check_rail(hero);
+        hero_find_grapple_target(hero);
     }
-    if (D_0021DE10 == 0x2E || D_0021DE10 == 0x42) {
+    if (current_level == 0x2E || current_level == 0x42) {
         limit = 3.6000001f;
         if (hero->f430 == -1) {
             limit = 6.0f;
@@ -419,7 +424,7 @@ void func_L00_006E8DC8(Hero *hero) {
             limit = 6.0f;
         }
     }
-    if (D_0021DE10 == 2 && D_0021EA58 == 1) {
+    if (current_level == 2 && D_0021EA58 == 1) {
         limit = 4.0f;
     }
     airborne = 0;
@@ -427,7 +432,7 @@ void func_L00_006E8DC8(Hero *hero) {
         airborne = 1;
     }
     if (hero->f25D4 != 0x14 && hero->f25CC != 0x83 && hero->f2ED6 == 0 && (hero->f2318 == 0xE || airborne)) {
-        func_L00_006C9BB8(hero, airborne);
+        hero_find_swingshot_target(hero, airborne);
         if (hero->f2318 != 0xE && airborne && (hero->f2666 == 0 || hero->f2EE8 != 0) && hero->f2663 == 0 &&
             (hero->f1EDE != 0 || hero->f1EA8 != 0)) {
             func_005168E0(hero);
@@ -438,29 +443,29 @@ void func_L00_006E8DC8(Hero *hero) {
         hero->f1ED0 = 0;
     }
     func_00534D70(hero);
-    if (D_0021E6B4 == 0) {
+    if (is_multiplayer == 0) {
         func_L00_006B7048(hero);
     }
     func_L00_006C69F0(hero);
     func_L00_006B5158(hero);
     if (hero->f2660 != 0 || func_00525190(hero) || hero->f25CC == 1 || hero->f25CC == 0x1D ||
-        (hero->f2F10 & 7) == (D_0021DDB8 & 7)) {
-        func_L00_006B3F90(hero);
+        (hero->f2F10 & 7) == (game_frame_count & 7)) {
+        hero_update_weapon_pitch(hero);
     }
-    func_L00_006B45D0(hero);
+    hero_update_head_look(hero);
     func_L00_006B4A50(hero);
     func_L00_006AD270(hero);
-    func_L00_006C4B70(hero);
+    hero_update_lean(hero);
     func_L00_006ACE58(hero);
-    func_L00_006B8FD8(hero);
+    hero_update_anim_layers(hero);
     func_005133C8(hero);
     func_L00_006B2E80(hero, 0);
-    func_L00_006BB188(hero);
-    if (D_0021E6B4 == 0 && D_0021E6B8 < 2) {
+    hero_update_equipment(hero);
+    if (is_multiplayer == 0 && D_0021E6B8 < 2) {
         D_00220690[hero->f2FEA] = hero->f2318;
     }
-    if (D_0021E6B4 == 0) {
-        func_L00_006EA978(hero);
+    if (is_multiplayer == 0) {
+        hero_trail_update(hero);
     }
     func_L00_006D1EF8(hero);
     func_L00_006D1BC0(hero);
@@ -475,11 +480,11 @@ void func_L00_006E8DC8(Hero *hero) {
     func_L00_006EA9C0(hero);
     func_00512DC0(hero);
     func_L00_006CEE20(hero);
-    if ((hero->f2F10 & 3) == (D_0021DDB8 & 3)) {
-        func_L00_005DF428(hero->f2EF0);
+    if ((hero->f2F10 & 3) == (game_frame_count & 3)) {
+        moby_update_volume_light(hero->f2EF0);
         func_004700C8(hero->f2EF0, &hero->f2E88, &hero->f2E8C, &hero->f2E90);
     }
-    func_L00_006ADAA0(hero);
+    hero_update_state_flash(hero);
     if (hero->f25D4 != 0xF) {
         func_L00_006B1C60(hero);
     }
@@ -488,8 +493,8 @@ void func_L00_006E8DC8(Hero *hero) {
     } else if (hero->f2DDC == 0x20) {
         hero->f2DDC = 0;
     }
-    if (D_0021E6B4 != 1 || D_0021DFF0.rules->f32 == 0) {
-        if (D_0021E6B4 != 1 || (hero->f2EE8 == 0 && CAN_ACT(hero))) {
+    if (is_multiplayer != 1 || match_rules.rules->f32 == 0) {
+        if (is_multiplayer != 1 || (hero->f2EE8 == 0 && CAN_ACT(hero))) {
             if (hero->f2EF4 == 0) {
                 func_L00_005F4610(hero->f2EF0, 0, hero->f2F14);
             }
@@ -521,7 +526,7 @@ void func_L00_006E8DC8(Hero *hero) {
             packet.held = 0;
             if (hero->f25CC == 0x31 && !(is_held(hero, 0x31) & 0xFF)) {
                 packet.held = 1;
-                func_00453718(&packet, hero->f2FFC, 8);
+                copy_aligned(&packet, hero->f2FFC, 8);
             } else {
                 s32 k;
 
@@ -542,10 +547,10 @@ void func_L00_006E8DC8(Hero *hero) {
 
                 hero->f31CF = 5;
                 func_L00_005EE078(hero->fB0, &angles);
-                func_00453718(&packet.data[size], &angles, 4);
+                copy_aligned(&packet.data[size], &angles, 4);
                 size += 4;
                 packet.data[size++] = hero->f25CC;
-                func_00453718(&packet.data[size], &hero->fA0, 12);
+                copy_aligned(&packet.data[size], &hero->fA0, 12);
                 size += 12;
                 packet.has_state = 1;
             } else {
@@ -555,8 +560,8 @@ void func_L00_006E8DC8(Hero *hero) {
             packet.number = hero->f31CD++;
             packet.buttons = (u8)buttons;
             hero->f31CE = 0;
-            if (D_00172160.f258 == 0) {
-                func_01E9E270(D_00172160.f7F8, D_00172160.f8, -1, D_0021211C[0], size + 0x18, &packet);
+            if (online_session_state.f258 == 0) {
+                dme_send_app(online_session_state.f7F8, online_session_state.f8, -1, D_0021211C[0], size + 0x18, &packet);
             }
         } else {
             hero->f31CE++;
@@ -564,12 +569,12 @@ void func_L00_006E8DC8(Hero *hero) {
     }
     hero->f2F28->fA99 = hero->f31CE;
     hero->f2FC6 = hero->f31CE + (hero->f31CD << 2);
-    for (i = 0; i < *D_0021DDA4.players; i++) {
-        if (&D_00346BE0[i] == hero) {
+    for (i = 0; i < *hero_count_ptr.players; i++) {
+        if (&hero_list[i] == hero) {
             break;
         }
     }
-    if (i < *D_0021DDA4.players) {
+    if (i < *hero_count_ptr.players) {
         if (hero->f25D4 == 0x14) {
             func_L00_00702C68(i, 1);
             func_L00_00702C48(i, 1);
@@ -578,10 +583,10 @@ void func_L00_006E8DC8(Hero *hero) {
             func_L00_00702C48(i, 0);
         }
     }
-    if (D_0021E6B4 == 1) {
-        hook = func_0046D428(0x1AFC, 0, 0xC);
+    if (is_multiplayer == 1) {
+        hook = class_vtable_get(0x1AFC, 0, 0xC);
         if (hook != 0 && hook->f4 != 0 && hook->f8 != 0) {
-            for (i = 0; i < *D_0021DDA4.players; i++) {
+            for (i = 0; i < *hero_count_ptr.players; i++) {
                 if (0.0f < D_00220680[i]) {
                     D_00220680[i] -= 0.03f;
                     if (D_00220680[i] <= 0.0f) {
@@ -594,12 +599,12 @@ void func_L00_006E8DC8(Hero *hero) {
             }
         }
     }
-    if (hero->f2F28 != 0 && D_0021E6B4 == 1) {
+    if (hero->f2F28 != 0 && is_multiplayer == 1) {
         func_L00_006EAA88(hero);
         hero->f2F28->f4->f48 = hero->f2318;
         func_L00_007029A0(hero);
         hero->f2F28->f4->fB8 = 0;
-        if (D_0021DFF0.rules->f20 != 0) {
+        if (match_rules.rules->f20 != 0) {
             hero->f2F28->f4->fB8 = 0x9FFD;
         } else {
             Inventory *items = hero->f26E4;
@@ -656,8 +661,8 @@ void func_L00_006E8DC8(Hero *hero) {
         hero->f2F04[2] = vec_z(place);
     }
     *func_00476690(hero->f2EF0) = hero->f2E20;
-    if (D_0021DE10 == 0x36 || D_0021DE10 == 0x4A) {
-        if (hero->f2EF0 != 0 && !(D_0021DFF0.rules->f32 != 0 && D_0021DFF0.rules->f34 != 0 && hero->f2F14 == 1)) {
+    if (current_level == 0x36 || current_level == 0x4A) {
+        if (hero->f2EF0 != 0 && !(match_rules.rules->f32 != 0 && match_rules.rules->f34 != 0 && hero->f2F14 == 1)) {
             func_0047ECC8(hero->f2EF0);
             if (hero->f22F0 != 0) {
                 func_0047ECC8(hero->f22F0);

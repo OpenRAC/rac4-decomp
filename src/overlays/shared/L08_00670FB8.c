@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/game.h"
+#include "names/level_08.h"
 
 typedef struct {
     s32 f0;
@@ -11,8 +13,8 @@ typedef struct {
     void (*f1C)(void *);
 } ActionCallback;
 
-extern void *func_0046D428(s32 object_class, s32 selector, s32 unused);
-extern u8 *D_00222694;
+extern void *class_vtable_get(s32 object_class, s32 selector, s32 unused);
+extern u8 *moby_list;
 extern s32 D_002226E0;
 extern u16 *D_L08_00288A20[];
 
@@ -36,11 +38,11 @@ void func_L08_00670FB8(s32 a) {
         return;
     }
     do {
-        obj = D_00222694 + ((*p & 0x7FFF) << 8);
+        obj = moby_list + ((*p & 0x7FFF) << 8);
         if (obj == 0) {
             return;
         }
-        cb = func_0046D428(*(s16 *)(obj + 0xBC), 0xC, 0x28);
+        cb = class_vtable_get(*(s16 *)(obj + 0xBC), 0xC, 0x28);
         if (cb != 0) {
             if (cb->fC(obj) == 0) {
                 cb->f1C(obj);

@@ -2,6 +2,8 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct Moby Moby;
 
@@ -71,11 +73,11 @@ typedef struct {
 
 extern void func_004E0E88(s32 *, Moby *, s32);
 extern s32 func_004E2EF0(s32, s32, Moby *);
-extern vu0_q func_00475FC0(vu0_q, vu0_q, f32);
+extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
 extern void func_00474B88(void *, Moby *, s32, vu0_q, f32);
-extern void func_00474BB0(Moby *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
+extern void moby_damage_sphere(Moby *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
 extern void func_004EF038(s32);
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, Moby *, void *);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, void *);
 extern void func_004EF188(void);
 extern void func_00474368(Moby *, s32, s32);
 extern void func_00449A28(void *, void (*)(Moby *), Moby *);
@@ -85,24 +87,24 @@ extern f32 func_00472EB8(f32, f32);
 extern s32 func_00472E40(s32);
 extern s32 func_00472E70(s32, s32);
 extern void func_00473078(vu0_q *, f32, f32);
-extern s32 func_00493528(vu0_q *, vu0_q *, s32, s32, s32, f32, f32);
+extern s32 particle_spawn_streak(vu0_q *, vu0_q *, s32, s32, s32, f32, f32);
 extern u8 *func_00493A18(vu0_q *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern u8 *func_00495C00(vu0_q *, vu0_q *, s32, s32, u32, u32, f32, f32, f32, s32);
-extern Sound *func_004546C8(s16);
-extern void func_004E2A48(s32);
+extern Sound *sound_from_handle(s16);
+extern void sound_stop_handle(s32);
 extern void func_0046C6B0(Moby *);
 extern vu0_q func_004FF150__pal(vu0_q, vu0_q);
 extern f32 func_00454208(f32, f32);
 extern f32 func_00454328(f32, f32);
 extern void func_00470990(Moby *, s32, s32, s32);
-extern s32 func_0041B550(vu0_q, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, s32, s32, s32, s32, s32,
+extern s32 explosion_spawn(vu0_q, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
 extern Hit D_00242440;
 extern vu0_q D_00242460;
 extern Player *D_L01_0021E888;
-extern Player *D_003660F8[];
+extern Player *hero_pointers[];
 extern s32 D_00222C50[2];
-extern s32 D_00222B9C;
+extern s32 draw_callbacks;
 extern u8 *D_00298A58[];
 extern u8 *D_00298AB4[];
 
@@ -228,10 +230,10 @@ static __inline__ s32 enter_state(Moby *moby) {
 
 /* Ends the sound of its flight. */
 static __inline__ void stop_sound(Moby *moby, Vars *vars) {
-    Sound *sound = func_004546C8(vars->sound);
+    Sound *sound = sound_from_handle(vars->sound);
 
     if (sound != 0 && moby == sound->moby && sound->active != 0) {
-        func_004E2A48(vars->sound);
+        sound_stop_handle(vars->sound);
         vars->sound = -1;
     }
 }
@@ -240,8 +242,8 @@ static __inline__ void stop_sound(Moby *moby, Vars *vars) {
 static __inline__ void note_goal(Vars *vars) {
     if (vars->target == D_L01_0021E888->moby) {
         vars->goal = D_L01_0021E888->chest;
-    } else if (D_003660F8[1] != 0 && vars->target == D_003660F8[1]->moby) {
-        vars->goal = D_003660F8[1]->chest;
+    } else if (hero_pointers[1] != 0 && vars->target == hero_pointers[1]->moby) {
+        vars->goal = hero_pointers[1]->chest;
     } else {
         vars->goal = vars->target->position;
     }
@@ -267,7 +269,7 @@ static __inline__ s32 trace(vu0_q *from, vu0_q *to, s32 mode, Moby *ignore, void
     s32 hit;
 
     func_004EF038(-1);
-    hit = func_004416B0(from, to, mode, ignore, record);
+    hit = coll_test_line(from, to, mode, ignore, record);
     if (hit != 0) {
         if (is_pod(D_00242440.moby) && in_state(D_00242440.moby, 3)) {
             func_00474368(D_00242440.moby, 4, -1);
@@ -295,7 +297,7 @@ void func_L01_00505B80(Moby *moby) {
     if (moby->age >= 0x110) {
         stop_sound(moby, vars);
         func_004E2EF0(0, 0, moby);
-        func_0041B550(moby->position, 1.0f, 0, 6, 6, 6, 6, 10, 0, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0, 0x80800, 0, 0x388EF7,
+        explosion_spawn(moby->position, 1.0f, 0, 6, 6, 6, 6, 10, 0, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0, 0x80800, 0, 0x388EF7,
                       0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0,
                       *(vu0_q *)D_00222C50);
         func_0046C6B0(moby);
@@ -319,18 +321,18 @@ void func_L01_00505B80(Moby *moby) {
                 way = way_from(&vars->goal, &moby->position);
             } else if (vars->target == D_L01_0021E888->moby) {
                 way = way_from(&D_L01_0021E888->chest, &moby->position);
-            } else if (D_003660F8[1] != 0 && vars->target == D_003660F8[1]->moby) {
-                way = way_from(&D_003660F8[1]->chest, &moby->position);
+            } else if (hero_pointers[1] != 0 && vars->target == hero_pointers[1]->moby) {
+                way = way_from(&hero_pointers[1]->chest, &moby->position);
             } else {
                 way = way_from(&vars->target->position, &moby->position);
             }
             if (flat_length(vu0_sub_xyz(moby->position, vars->target->position)) < 10.0f) {
                 note_goal(vars);
             }
-            vars->way = func_00475FC0(vars->way, way, 0.1f);
+            vars->way = vector_lerp(vars->way, way, 0.1f);
         }
         if (moby->age >= 0x3D && vars->mode != 0) {
-            vars->velocity = func_00475FC0(vars->velocity, vars->way, 0.005f);
+            vars->velocity = vector_lerp(vars->velocity, vars->way, 0.005f);
             if (length(vars->velocity) > 2.0000002f) {
                 vars->velocity = vu0_resize_copy(vars->velocity, 2.0000002f);
             }
@@ -395,7 +397,7 @@ void func_L01_00505B80(Moby *moby) {
                         velocity = vu0_add_xyz(base, offset);
                         func_00473078(&start, 0.0f, 0.1f);
                         move(&start, &position);
-                        func_00493528(&start, &velocity, pal_frames(func_00472E70(30, 60)) & 0xFF, 0x804065FF, 2, 0.0072000003f, 0.0f);
+                        particle_spawn_streak(&start, &velocity, pal_frames(func_00472E70(30, 60)) & 0xFF, 0x804065FF, 2, 0.0072000003f, 0.0f);
                     }
                 }
                 if (flat_length(vu0_sub_xyz(moby->position, vars->target->position)) < 6.0f) {
@@ -419,7 +421,7 @@ void func_L01_00505B80(Moby *moby) {
         }
         vars->frames++;
         if (vars->frames >= 4) {
-            func_00449A28(&D_00222B9C, D_00505AF8, moby);
+            func_00449A28(&draw_callbacks, D_00505AF8, moby);
         }
     } else if (moby->state == 1) {
         if (enter_state(moby)) {
@@ -434,10 +436,10 @@ void func_L01_00505B80(Moby *moby) {
             f32 size = 1.5f;
 
             func_004E2EF0(0, 0, moby);
-            func_0041B550(moby->position, size, 0, 6, 6, 6, 6, 10, 0, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0, 0x80800, 0, 0x388EF7,
+            explosion_spawn(moby->position, size, 0, 6, 6, 6, 6, 10, 0, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0, 0x80800, 0, 0x388EF7,
                           0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0,
                           *(vu0_q *)D_00222C50);
-            func_00474BB0(moby, moby->position, 1, 0, size, vars->damage, 1.0f, 1, 0);
+            moby_damage_sphere(moby, moby->position, 1, 0, size, vars->damage, 1.0f, 1, 0);
             func_0046C6B0(moby);
             return;
         }

@@ -1,5 +1,6 @@
 /* cflags: -ffast-math */
 #include "common.h"
+#include "names/pal/game.h"
 
 typedef struct {
     u8 pad0[0x1C];
@@ -44,7 +45,7 @@ extern Row80 D_L00_003DF5D0[];
 
 extern s32 func_L00_005736E8(void);
 extern u8 *func_0046C1F0(s32 classId, s32 privateSize);
-extern s32 func_00461970(const void *position, f32 x, f32 y, f32 z, f32 w, f32 size);
+extern s32 point_light_add(const void *position, f32 x, f32 y, f32 z, f32 w, f32 size);
 
 /* Update the player value and create a single effect with two child objects per slot. */
 void func_L00_00573998(Player *player)
@@ -86,7 +87,7 @@ void func_L00_00573998(Player *player)
     for (i = 63; i >= 0; i--) {
         D_L00_003DF5D0[i].active = 0;
     }
-    state->handle = func_00461970(state->owner->object + 0x10, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    state->handle = point_light_add(state->owner->object + 0x10, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
     state->first = func_0046C1F0(0xCEB, 0x80);
     state->second = func_0046C1F0(0xCEC, 0x80);
     if (state->first) {

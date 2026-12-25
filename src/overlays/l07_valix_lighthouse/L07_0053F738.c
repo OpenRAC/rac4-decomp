@@ -1,5 +1,6 @@
 /* cflags: @divpad */
 #include "common.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -25,7 +26,7 @@ typedef struct {
 
 extern u8 D_00267F50[];
 extern MobyClass *D_00267400[];
-extern void func_004737F0(void *, s32, f32);
+extern void moby_set_anim_frame(void *, s32, f32);
 extern void func_L00_00507EA8(u8 *);
 
 /* Change object class while preserving scale relative to the class default. */
@@ -37,7 +38,7 @@ void func_L07_0053F738(ClassObject *object, s32 id)
     if (id == -1)
         return;
 
-    func_004737F0(object, 0, 0.0f);
+    moby_set_anim_frame(object, 0, 0.0f);
     scale = object->scale / object->resource->scale;
     object->classId = (s16)id;
     object->scale = scale;
@@ -48,6 +49,6 @@ void func_L07_0053F738(ClassObject *object, s32 id)
     object->field56 = 0xFF;
     object->scale = scale;
     object->data = resource->data;
-    func_004737F0(object, 0, 0.0f);
+    moby_set_anim_frame(object, 0, 0.0f);
     func_L00_00507EA8((u8 *)object);
 }

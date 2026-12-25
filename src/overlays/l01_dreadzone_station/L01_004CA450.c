@@ -1,5 +1,8 @@
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/resident_data.h"
 
 typedef struct {
     s32 interval;
@@ -24,15 +27,15 @@ typedef struct {
     s16 f42;
 } Item;
 
-extern s32 D_0021DDB8[1];
-extern Player *D_003660F8[];
+extern s32 game_frame_count[1];
+extern Player *hero_pointers[];
 
 extern s32 func_00547AC8(s32);
-extern s32 func_00547E00(s32, s32);
-extern void func_00547F58(s32, s32, s32);
-extern void func_00547FF8(s32, s32, s32);
-extern s32 func_00548018(s32);
-extern Item *func_00548D28(s32, s32);
+extern s32 weapon_get_ammo(s32, s32);
+extern void weapon_add_ammo(s32, s32, s32);
+extern void weapon_remove_ammo(s32, s32, s32);
+extern s32 weapon_is_ammoless(s32);
+extern Item *weapon_def_get(s32, s32);
 extern void func_L00_00652E40(s32, s32);
 
 /* Marks a new state as entered; whether it was new. */
@@ -57,7 +60,7 @@ void func_L01_004CA450(Moby *moby) {
     s32 i, n, item;
 
     if (enter_state(moby)) {
-        for (i = 0, other = D_003660F8[0]; i < 10; i++, other = D_003660F8[i]) {
+        for (i = 0, other = hero_pointers[0]; i < 10; i++, other = hero_pointers[i]) {
             if (other != 0) {
                 if (vars->interval > 0) {
                     func_L00_00652E40(i, -1);
@@ -67,21 +70,21 @@ void func_L01_004CA450(Moby *moby) {
             }
         }
     }
-    for (n = 0, player = D_003660F8[0]; n < 10; n++, player = D_003660F8[n]) {
+    for (n = 0, player = hero_pointers[0]; n < 10; n++, player = hero_pointers[n]) {
         if (player != 0) {
             s32 items = player->f26E4;
 
             for (item = 2; item < 20; item++) {
-                if (func_00547AC8(item) && !func_00548018(item)) {
-                    if ((vars->interval > 0 && func_00547E00(items, item) && player->f2318 == item) || vars->interval < 0) {
+                if (func_00547AC8(item) && !weapon_is_ammoless(item)) {
+                    if ((vars->interval > 0 && weapon_get_ammo(items, item) && player->f2318 == item) || vars->interval < 0) {
                         s32 interval = abs_asm(vars->interval);
-                        s32 step = (s32)((f32)interval * 60.0f) / func_00548D28(item, 0)->f42;
+                        s32 step = (s32)((f32)interval * 60.0f) / weapon_def_get(item, 0)->f42;
 
-                        if (D_0021DDB8[0] % step == 0) {
+                        if (game_frame_count[0] % step == 0) {
                             if (vars->interval > 0) {
-                                func_00547FF8(items, item, 1);
+                                weapon_remove_ammo(items, item, 1);
                             } else {
-                                func_00547F58(items, item, 1);
+                                weapon_add_ammo(items, item, 1);
                             }
                         }
                     }

@@ -1,0 +1,273 @@
+/* cflags: @divpad -mvu0-use-vf0-vf3 */
+#include "common.h"
+#include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
+
+struct Vars;
+
+typedef struct Crate {
+    u8 pad00[0x10];
+    vu0_q position;
+    u8 f20;
+    u8 f21;
+    u8 pad22[0xC];
+    s16 f2E;
+    u8 f30;
+    u8 pad31[0x63];
+    u16 f94;
+    u8 pad96[0x16];
+    struct Vars *pvars;
+    u8 padB0[0xC];
+    s16 class_id;
+    u8 padBE[0x22];
+    vu0_q fE0;
+    f32 fF0;
+    f32 fF4;
+    f32 fF8;
+} Crate;
+
+typedef struct Vars {
+    u8 pad00[0x130];
+    Crate *crate_above;
+    Crate *crate_below;
+    u8 pad138[0x4];
+    s32 f13C;
+    f32 f140;
+    u8 pad144[0x10];
+    s32 f154;
+    s16 f158;
+    s16 f15A;
+    u8 pad15C[0x14];
+    vu0_q f170;
+    vu0_q f180;
+    Crate *platform;
+    f32 f194;
+} Vars;
+
+typedef struct {
+    s32 f0;
+    s32 pad04[3];
+    struct {
+        s32 pad00[3];
+        s32 fC;
+    } f10[1];
+} Route;
+
+typedef struct {
+    u8 pad00[0x18];
+    Crate *f18;
+    u8 pad1C[0x4];
+    vu0_q f20;
+} Hit;
+
+extern Hit trace_result;
+extern Route *level_splines[];
+
+s32 rand_below(s32);
+f32 angle_add(f32, f32);
+s32 coll_test_line(vu0_q *, vu0_q *, s32, Crate *, s32);
+s32 func_004776D8(Crate *);
+s32 func_00477FE0(Crate *);
+void joint_to_local_frame(Crate *, Crate *, vu0_q, f32 *, vu0_q *, vu0_q *);
+s32 moby_group_get_first(Crate **, s32, s32, s32);
+s32 moby_group_get_next(Crate **, Crate *, s32, s32);
+
+static __inline__ void clear_w(vu0_q *v) {
+    *v = vu0_set_w(*v, vu0_w_bits(0));
+}
+
+static __inline__ f32 length(vu0_q v) {
+    vu0_q saved[2];
+    s32 acc;
+    vu0_q sum = vu0_sum_acc(vu0_mul(v, v), vu0_ones(), acc);
+
+    saved[1] = vu0_sqrt_slot_x(sum, &saved[0]);
+    return vec_x(saved[1]);
+}
+
+static __inline__ f32 distance(vu0_q a, vu0_q b) {
+    return length(vu0_sub_xyz(b, a));
+}
+
+/* Settles a crate or its whole group into stacks: finds the ground under each, links it to the
+   crate below, passes a moving platform up the stack and updates the route counter for some
+   crates. */
+/* Settles a crate, or its whole group, into stacks: looks for the ground under each one, links it
+   to the crate below and passes a moving ground up the stack. A single crate has no member slot yet
+   when it is fixed to the ground; the callee does not read that argument. start, the crate given, is
+   used again further down for the vars of the crate below. The
+   do { } while (0) round the attach call is there for the registers only. */
+void crate_stack_settle(void *first_crate) {
+    vu0_q top, bottom;
+    Crate *crate = first_crate;
+    Crate *member;
+    vu0_q up, down;
+    Crate *other;
+    Vars *pvars;
+    Vars *below_pvars;
+    vu0_q *at;
+    Route *route;
+    s32 group_index, i, kind;
+
+    pvars = crate->pvars;
+    group_index = crate->f21;
+    *(s32 *)((u8 *)pvars + 0x13C) |= 4;
+    if (group_index == 0xFF) {
+        if (crate->class_id == 0x1F4 && rand_below(2) != 0 && crate->fF0 == 0.0f && crate->fF4 == 0.0f) {
+            crate->fF8 = angle_add(crate->fF8, 1.5707964f);
+        }
+        *(s16 *)((u8 *)pvars + 0x158) = crate->f94;
+        *(f32 *)((u8 *)pvars + 0x140) = 1.0f;
+        *(s32 *)((u8 *)pvars + 0x13C) |= 1;
+        at = &crate->position;
+        top = *at;
+        bottom = *at;
+        top = vu0_add_z(top, vu0_float_x(*(f32 *)((u8 *)pvars + 0x140) * 0.5f));
+        bottom = vu0_set_z(bottom, vu0_lit_x(0.1f));
+        if (coll_test_line(&top, &bottom, 2, 0, 0) == 0) {
+            pvars->crate_below = 0;
+            return;
+        }
+        if (trace_result.f18 == 0) {
+            crate->position = vu0_copy_z(crate->position, trace_result.f20);
+            pvars->crate_below = 0;
+            return;
+        }
+        if (func_004776D8(trace_result.f18) != 0)
+            return;
+        pvars->crate_below = 0;
+        *(s32 *)((u8 *)pvars + 0x13C) |= 8;
+        if (func_00477FE0(trace_result.f18) != 0) {
+            do {
+                if (crate != 0) crate->f2E = 0x7F80;
+                joint_to_local_frame(member, trace_result.f18, crate->position, &crate->fF0, &pvars->f170, &pvars->f180);
+                pvars->f194 = 0;
+            } while (0);
+            pvars->platform = trace_result.f18;
+        }
+        return;
+    }
+
+    moby_group_get_first(&crate, group_index, 0, 0);
+    while (crate != 0) {
+        pvars = crate->pvars;
+        if (func_004776D8(crate) != 0) {
+            if (crate->class_id == 0x1F4 && rand_below(2) != 0 && crate->fF0 == 0.0f && crate->fF4 == 0.0f) {
+                crate->fF8 = angle_add(crate->fF8, 1.5707964f);
+            }
+            *(s16 *)((u8 *)pvars + 0x158) = crate->f94;
+            *(f32 *)((u8 *)pvars + 0x140) = 1.0f;
+            *(s32 *)((u8 *)pvars + 0x13C) |= 1;
+            at = &crate->position;
+            top = *at;
+            bottom = *at;
+            top = vu0_add_z(top, vu0_float_x(*(f32 *)((u8 *)pvars + 0x140) * 0.5f));
+            bottom = vu0_set_z(bottom, vu0_lit_x(0.1f));
+            if (coll_test_line(&top, &bottom, 2, 0, 0) == 0) {
+                pvars->crate_below = 0;
+            } else if (trace_result.f18 == 0) {
+                crate->position = vu0_copy_z(crate->position, trace_result.f20);
+                pvars->crate_below = 0;
+            } else if (func_004776D8(trace_result.f18) == 0 && (u16)(trace_result.f18->class_id - 0x128) >= 2) {
+                pvars->crate_below = 0;
+                crate->f30 = 0xFF;
+                *(s32 *)((u8 *)pvars + 0x13C) |= 8;
+            } else if (trace_result.f18->pvars == 0) {
+                pvars->crate_below = 0;
+            } else if (trace_result.f18->f21 != crate->f21) {
+                pvars->crate_below = 0;
+            } else if (func_004776D8(trace_result.f18) != 0) {
+                pvars->crate_below = trace_result.f18;
+                crate->position = trace_result.f18->position;
+                crate->position = vu0_add_xyz(crate->position, trace_result.f18->fE0);
+                pvars = trace_result.f18->pvars;
+                if (func_004776D8(crate) != 0) {
+                    pvars->crate_above = crate;
+                } else {
+                    pvars->crate_above = 0;
+                }
+            } else {
+                pvars->crate_below = 0;
+                crate->position = vu0_copy_z(crate->position, trace_result.f20);
+            }
+        }
+        moby_group_get_next(&crate, crate, 0, 0);
+    }
+    moby_group_get_first(&member, group_index, 0, 0);
+    while (member != 0) {
+        pvars = member->pvars;
+        if (func_004776D8(member) != 0 && pvars->crate_below == 0) {
+            at = &member->position;
+            up = *at;
+            down = *at;
+            up = vu0_add_z(up, vu0_float_x(*(f32 *)((u8 *)pvars + 0x140) * 0.5f));
+            down = vu0_set_z(down, vu0_lit_x(0.1f));
+            if (coll_test_line(&up, &down, 2, crate, 0) != 0) {
+                if (trace_result.f18 != 0 && func_00477FE0(trace_result.f18) != 0) {
+                    if (crate != 0) crate->f2E = 0x7F80;
+                    joint_to_local_frame(member, trace_result.f18, member->position, &member->fF0, &pvars->f170, &pvars->f180);
+                    pvars->f194 = 0;
+                    pvars->platform = trace_result.f18;
+                    *(s32 *)((u8 *)pvars + 0x13C) |= 8;
+                }
+            }
+            for (crate = member; crate != 0; crate = pvars->crate_above) {
+                pvars = crate->pvars;
+                first_crate = pvars->crate_below != 0 ? pvars->crate_below->pvars : 0;
+                below_pvars = first_crate;
+                if (below_pvars != 0) {
+                    if (below_pvars->platform != 0) {
+                        crate->f30 = 0xFF;
+                        *(s32 *)((u8 *)pvars + 0x13C) |= 8;
+                        pvars->f170 = below_pvars->f170;
+                        pvars->f180 = below_pvars->f180;
+                        pvars->platform = below_pvars->platform;
+                        pvars->f194 = below_pvars->f194 + 1.0f;
+                    }
+                }
+                if ((pvars->f15A != 0 || crate->class_id == 0x1F5 || crate->class_id == 0x200) && pvars->crate_above != 0 &&
+                    pvars->f154 != -1) {
+                    route = level_splines[pvars->f154];
+                    if (route->f0 == 0) {
+                        pvars->f154 = -1;
+                    } else {
+                        kind = route->f10[0].fC;
+                        if (kind == 1 || kind == 3) {
+                            pvars->f154 = -1;
+                        } else if (kind == 0x111) {
+                            pvars->f154 = -1;
+                        } else if ((u32)(kind - 0x11) < 0x100) {
+                            if (kind - 0x10 >= route->f0) {
+                                pvars->f154 = -1;
+                            } else {
+                                route->f10[0].fC = kind + 1;
+                            }
+                        } else {
+                            route->f10[0].fC = 0x11;
+                            for (i = 0; i < level_splines[pvars->f154]->f0; i++) {
+                                clear_w((vu0_q *)&level_splines[pvars->f154]->f10[i]);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        moby_group_get_next(&member, member, 0, 0);
+    }
+
+    moby_group_get_first(&crate, group_index, 0, 0);
+    while (crate != 0) {
+        if (func_004776D8(crate) != 0) {
+            moby_group_get_next(&other, crate, 0, 0);
+            while (other != 0) {
+                if (func_004776D8(other) != 0) {
+                    distance(other->position, crate->position);
+                }
+                moby_group_get_next(&other, other, 0, 0);
+            }
+        }
+        moby_group_get_next(&crate, crate, 0, 0);
+    }
+}

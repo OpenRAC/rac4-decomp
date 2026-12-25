@@ -2,6 +2,7 @@
  * src/frontbin/3B3050.c func_003B3910.
  * Independently reconstructed from RAC4 PAL retail. */
 #include "common.h"
+#include "names/pal/game.h"
 
 s32 D_0021FC28 = 0;
 extern void func_004D49F0(void);
@@ -11,7 +12,7 @@ extern void func_004D4A88(void);
 extern void func_004D4C10(void);
 extern void func_004D4CD0(void);
 extern void func_004D48B8(void);
-extern void func_004D4818(void);
+extern void card_screen_run_callback(void);
 extern s32 func_004800B0(s32, s32);
 void func_004D4D38(void)
 {
@@ -38,7 +39,7 @@ void func_004D4D38(void)
         func_004D48B8();
         break;
     case 6:
-        func_004D4818();
+        card_screen_run_callback();
         break;
     case 0:
     default:

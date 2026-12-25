@@ -1,6 +1,8 @@
 /* cflags: @divpad -O2 -G8 -fopt-stack -mvu0-use-vf0-vf5 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct {
     vu0_q row[4];
@@ -23,17 +25,17 @@ typedef struct {
     Vars *vars;
 } Moby;
 
-extern Entry D_003A6BE0[];
+extern Entry turret_attack_weights[];
 extern s32 D_002239D0[2];
 
 extern s32 func_L01_0045B5F8(u32);
 extern s32 func_L01_0045A430(Moby *);
-extern void func_0046C880(u8 *, s32, vu0_q *);
+extern void moby_joint_world_matrix(u8 *, s32, vu0_q *);
 extern f32 func_L01_0064EEA8(f32);
-extern vu0_q func_004FE850(void *, f32, f32, f32);
-extern f32 func_004539F0(f32, f32);
-extern f32 func_00453B58(f32, f32);
-extern f32 func_00453B10(f32, f32);
+extern vu0_q vector_from_angles(void *, f32, f32, f32);
+extern f32 math_atan2(f32, f32);
+extern f32 angle_sub(f32, f32);
+extern f32 angle_add(f32, f32);
 
 /* The length of a vector's x and y. */
 static __inline__ f32 length_xy(vu0_q v) {
@@ -61,28 +63,28 @@ void func_L01_0045C038__pal(Moby *moby, s32 kind, vu0_q target, vu0_q *position,
     f32 turn;
     f32 tilt;
 
-    func_0046C880(vars->f5F0, func_L01_0045B5F8(kind), frame.row);
+    moby_joint_world_matrix(vars->f5F0, func_L01_0045B5F8(kind), frame.row);
     if (pose != NULL) {
         *pose = frame;
     }
     *position = frame.row[3];
     *velocity = vu0_sub_xyz(target, frame.row[3]);
     if (func_L01_0045A430(moby)) {
-        *velocity = vu0_resize_at(velocity, func_L01_0064EEA8(D_003A6BE0[kind].fC * 0.020000001f));
+        *velocity = vu0_resize_at(velocity, func_L01_0064EEA8(turret_attack_weights[kind].fC * 0.020000001f));
     } else {
         dir = vu0_neg_xyz(frame.row[1]);
-        yaw = func_004539F0(vec_x(dir), vec_y(dir));
-        pitch = func_004539F0(length_xy(dir), vec_z(dir));
-        aim_yaw = func_004539F0(vec_x(*velocity), vec_y(*velocity));
-        aim_pitch = func_004539F0(length_xy(*velocity), vu0_lane_z(*velocity));
-        turn = func_00453B58(aim_yaw, yaw);
+        yaw = math_atan2(vec_x(dir), vec_y(dir));
+        pitch = math_atan2(length_xy(dir), vec_z(dir));
+        aim_yaw = math_atan2(vec_x(*velocity), vec_y(*velocity));
+        aim_pitch = math_atan2(length_xy(*velocity), vu0_lane_z(*velocity));
+        turn = angle_sub(aim_yaw, yaw);
         turn = yaw_limit < turn ? yaw_limit : turn;
         turn = -yaw_limit > turn ? -yaw_limit : turn;
-        tilt = func_00453B58(aim_pitch, pitch);
+        tilt = angle_sub(aim_pitch, pitch);
         tilt = pitch_limit < tilt ? pitch_limit : tilt;
         tilt = -pitch_limit > tilt ? -pitch_limit : tilt;
-        turn = func_00453B10(yaw, turn);
-        tilt = func_00453B10(pitch, tilt);
-        *velocity = func_004FE850(D_002239D0, func_L01_0064EEA8(D_003A6BE0[kind].fC * 0.020000001f), turn, tilt);
+        turn = angle_add(yaw, turn);
+        tilt = angle_add(pitch, tilt);
+        *velocity = vector_from_angles(D_002239D0, func_L01_0064EEA8(turret_attack_weights[kind].fC * 0.020000001f), turn, tilt);
     }
 }

@@ -2,6 +2,8 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_axis.h"
+#include "names/pal/game.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 pad0[0x100];
@@ -76,10 +78,10 @@ typedef struct {
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
 extern Settings D_00171DB8;
-extern s32 D_00171EF8[][10];
+extern s32 camera_invert_yaw[][10];
 extern f32 func_00476080(f32 *, f32, f32);
 extern f32 func_00454328(f32 angle, f32 change);
-extern f32 func_00476678(f32 *position, f32 *velocity, f32 target, f32 acceleration, f32 damping, f32 limit, s32 mode);
+extern f32 angle_spring_step(f32 *position, f32 *velocity, f32 target, f32 acceleration, f32 damping, f32 limit, s32 mode);
 
 /* A vector of four floats. */
 static __inline__ vu0_q make(f32 x, f32 y, f32 z, f32 w) {
@@ -158,7 +160,7 @@ void func_L05_00467F18(Moby *moby) {
         index = vars->status->hero->index;
         set = D_00171DB8.invert[index];
         sign = 1.0f;
-        if (D_00171EF8[set][index] != 0) {
+        if (camera_invert_yaw[set][index] != 0) {
             sign = -1.0f;
         }
         if (set == 0) {
@@ -194,8 +196,8 @@ void func_L05_00467F18(Moby *moby) {
     } else {
         turn = 0.0f;
     }
-    func_00476678(&vars->angle[1], &vars->f218, turn, 0.028800001f, 0.21600002f, 0.03490659f, 0);
-    func_00476678(&vars->angle[2], &vars->f21C, -lean, 0.011520001f, 0.28800002f, 0.03490659f, 0);
+    angle_spring_step(&vars->angle[1], &vars->f218, turn, 0.028800001f, 0.21600002f, 0.03490659f, 0);
+    angle_spring_step(&vars->angle[2], &vars->f21C, -lean, 0.011520001f, 0.28800002f, 0.03490659f, 0);
     vars->turn_3B0 = vars->turn_370 = euler_quat(vars->angle);
     if (pad) {
         turn = func_00454328(vars->f2C4, vars->heading) * -0.75f;
@@ -205,6 +207,6 @@ void func_L05_00467F18(Moby *moby) {
     } else {
         turn = 0.0f;
     }
-    func_00476678(&vars->f200, &vars->f204, turn, 0.0216f, 0.14400001f, 0.02792527f, 0);
+    angle_spring_step(&vars->f200, &vars->f204, turn, 0.0216f, 0.14400001f, 0.02792527f, 0);
     vars->turn_430 = vars->turn_3F0 = axis_turn(1, vars->f200, &vf15);
 }

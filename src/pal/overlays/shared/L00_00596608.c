@@ -1,15 +1,18 @@
 #include "common.h"
+#include "names/pal/core.h"
+#include "names/pal/level_00.h"
+#include "names/pal/resident_data.h"
 
 extern s32 D_00171DB8[];
 extern u8 D_001721E0[];
 extern s8 D_L00_0023BF91[];
 extern s32 D_0021DE3C;
-extern s32 D_0021DFE8;
+extern s32 match_setup;
 s32 D_0021E258 = 0;
 s32 D_0021E25C = 0;
-extern s32 D_0021EE54;
-extern s32 D_002212CC;
-extern s32 func_00138D70(s32);
+extern s32 is_multiplayer;
+extern s32 level_frame_count;
+extern s32 sce_gs_sync_v(s32);
 extern void func_00161D00(void);
 extern void func_00162728(void);
 extern void func_0015BC08(void);
@@ -29,7 +32,7 @@ void func_L00_00596608(void) {
     if (D_00171DB8[0] == 2) {
         D_0021E258 = 2;
         D_0021E25C = 0;
-    } else if (D_0021EE54 == 1 && D_0021DFE8 == 0x1E) {
+    } else if (is_multiplayer == 1 && match_setup == 0x1E) {
         D_0021E258 = 2;
         D_0021E25C = 0;
     } else if (D_0021E258 == 0) {
@@ -53,10 +56,10 @@ void func_L00_00596608(void) {
     }
     D_0021E25C++;
     if (D_0021E258 == 0) {
-        func_00138D70(0);
-        D_002212CC++;
+        sce_gs_sync_v(0);
+        level_frame_count++;
     } else if (D_0021E258 == 1) {
-        D_002212CC++;
+        level_frame_count++;
     } else if (D_0021E258 == 2) {
         done = 0;
         if (lim < timer) {
@@ -66,7 +69,7 @@ void func_L00_00596608(void) {
             func_00161D00();
             func_00491360();
             if (D_00171DB8[0] != 2) {
-                if (D_0021DFE8 == 0x1E) {
+                if (match_setup == 0x1E) {
                     D_001721E0[0x1680] = 1;
                     func_00162728();
                     func_0015BC08();
@@ -77,7 +80,7 @@ void func_L00_00596608(void) {
                 D_001721E0[0x1680] = 0;
                 func_L00_0059ACB0();
                 func_00161D00();
-                if (D_0021DFE8 == 0x1E) {
+                if (match_setup == 0x1E) {
                     s32 end = D_00171DB8[0] != 0 ? 0x5352 : 0x456E;
                     s32 now = *(volatile s32 *)0x10000800;
 
@@ -105,13 +108,13 @@ void func_L00_00596608(void) {
             func_L00_0059ACB0();
         }
         if (D_00171DB8[0] == 2 && timer < (s32)((u32)lim >> 1)) {
-            func_00138D70(0);
+            sce_gs_sync_v(0);
         }
-        func_00138D70(0);
-        D_002212CC++;
+        sce_gs_sync_v(0);
+        level_frame_count++;
     } else if (D_0021E258 == 3) {
-        func_00138D70(0);
-        func_00138D70(0);
-        D_002212CC++;
+        sce_gs_sync_v(0);
+        sce_gs_sync_v(0);
+        level_frame_count++;
     }
 }

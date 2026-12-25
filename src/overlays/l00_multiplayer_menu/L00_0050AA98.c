@@ -2,12 +2,13 @@
 /* Ported from rac3-decomp's func_L39_004CEC98 (src/levels/39_multiplayer_menu/L39_004CCE58.c, GPL-3.0), the same code in both games. */
 #include "common.h"
 #include "dnas.h"
+#include "names/levels.h"
 
 /* the library's driver: driver(block, k1, k2, k3) (include/dnas.h) */
-extern void func_L00_005336A0(s32, s32, s32, u32);
+extern void dnas_block_driver_mp_menu(s32, s32, s32, u32);
 
-extern s32 func_L00_0050C3D8(u8 *, s32, s32);
-extern s32 func_L00_0050CA78(void);
+extern s32 dnas_driver_query_menu(u8 *, s32, s32);
+extern s32 dnas_random_menu(void);
 
 /* Copy n bytes from the source to the destination. */
 static __inline__ void copy(u8 *dst, u8 *src, s32 n) {
@@ -21,7 +22,7 @@ static __inline__ void copy(u8 *dst, u8 *src, s32 n) {
 static __inline__ void randfill(u8 *dst, u32 n) {
     u32 i;
     for (i = 0; i < n; i++) {
-        dst[i] = (u32)((f32)func_L00_0050CA78() / 2147483520.0f * 256.0f);
+        dst[i] = (u32)((f32)dnas_random_menu() / 2147483520.0f * 256.0f);
     }
 }
 
@@ -32,7 +33,7 @@ s32 func_L00_0050AA98(u8 *out) {
     s32 ret;
 
     DNAS_BEGIN(func_L00_0050AA98, 0, func_L00_005336A0);
-    if (func_L00_0050C3D8(record, 9, 0xC9C69) < 0) {
+    if (dnas_driver_query_menu(record, 9, 0xC9C69) < 0) {
         ret = 0;
     } else {
         ret = *(s32 *)record;

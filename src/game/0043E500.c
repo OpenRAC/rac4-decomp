@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
 
 typedef struct {
     vu0_q q;
@@ -31,11 +32,11 @@ extern void func_0043EA08(Moby *);
 extern s32 func_0043F1A8(Moby *);
 extern void func_0043F680(Moby *, vu0_q *, vu0_q *);
 extern vu0_q func_0047ACC0(vu0_q, s32);
-extern f32 func_004757A0(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern vu0_q func_004FE0E0(vu0_q, vu0_q);
-extern vu0_q func_004FE228(vu0_q, vu0_q, f32);
-extern s32 func_004E1F90(s32, s32, Moby *);
-extern s32 func_004E2338(s32, const Vector *);
+extern vu0_q quat_nlerp_shortest(vu0_q, vu0_q, f32);
+extern s32 sound_play_moby(s32, s32, Moby *);
+extern s32 sound_set_offset(s32, const Vector *);
 extern Vector D_00239780;
 
 /* Sets a vector to another one scaled to length 1; a zero vector stays zero. */
@@ -96,7 +97,7 @@ s32 func_0043E500(Moby *moby) {
                 s32 acc;
 
                 vu0_store_x(&speed, length_xyz(vars->normal.q));
-                func_004757A0(&speed, 0.033333335f, 0.0019444445f);
+                math_approach(&speed, 0.033333335f, 0.0019444445f);
                 axis = vu0_resize_at(&vars->normal.q, speed);
                 vars->normal.q = axis;
                 vu0_cross_to(spin, D_00239780.q, axis);
@@ -109,16 +110,16 @@ s32 func_0043E500(Moby *moby) {
                     vu0_resize4_to(roll, axis, sine, acc);
                     roll = vu0_set_w(roll, vu0_w_float(vec_w_r(w)));
                 }
-                vars->turn = func_004FE228(vars->turn, roll, 0.1f);
+                vars->turn = quat_nlerp_shortest(vars->turn, roll, 0.1f);
             }
             if (0.033333335f <= fabs_asm(fall)) {
                 s32 sound = -1;
 
                 if (vars->sound != 0xFF) {
-                    sound = func_004E1F90(vars->sound, 0, moby);
+                    sound = sound_play_moby(vars->sound, 0, moby);
                 }
                 if (sound != -1) {
-                    func_004E2338(sound, &vars->ball.v);
+                    sound_set_offset(sound, &vars->ball.v);
                 }
             }
         } else {

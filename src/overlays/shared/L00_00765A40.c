@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/levels.h"
 
-s32 func_L00_00765DA8();
+s32 mp_account_logout();
 
-s32 func_L00_00765A40(s32 a1) {
-    return func_L00_00765DA8(a1, 0);
+/* Calls `mp_account_logout` with a zero second argument and returns its result. */
+s32 func_L00_00765A40(s32 screen) {
+    return mp_account_logout(screen, 0);
 }

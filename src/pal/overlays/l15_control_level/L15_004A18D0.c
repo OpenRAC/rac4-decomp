@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     u8 pad00[0x58];
@@ -43,7 +44,7 @@ extern vu0_q func_L15_005A9188(s32 *, s32, f32);
 extern s32 func_L01_0062CA90(s32, vu0_q *, vu0_q *);
 extern f32 func_00475FB0(f32, f32, f32);
 extern void func_00474B88(void *, void *, s32, f32, vu0_q);
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, void *, void *);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, void *);
 extern u8 *func_00495C00(vu0_q *, void *, s32, s32, u32, u32, f32, f32, f32, s32);
 extern f32 func_00454208(f32, f32);
 extern void func_00449A28(void *, void (*)(Moby *), Moby *);
@@ -97,7 +98,7 @@ void func_L15_004A18D0(Moby *moby) {
 
         func_00474B88(&damage, moby, 0x11, vars->power, vu0_resize_at_slot(&way, 5.0f));
         damage.f19 = 2;
-        hit = func_004416B0(&vars->start, &target, 0, moby, &damage);
+        hit = coll_test_line(&vars->start, &target, 0, moby, &damage);
     }
     if (hit) {
         vu0_q *spot = &D_0023EF60;

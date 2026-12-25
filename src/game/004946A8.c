@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf5 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     f32 x, y, z;
@@ -22,8 +23,8 @@ typedef struct {
 } Particle;
 
 extern s32 D_0021EE28;
-extern s32 func_00453508(s16 *);
-extern void func_00490AC8(Particle *);
+extern s32 timer_tick_short(s16 *);
+extern void particle_free(Particle *);
 extern void func_004EA490(s32, vu0_q *, vu0_q *);
 extern void func_004EDD90(vu0_q *, vu0_q *, s32);
 
@@ -36,8 +37,8 @@ static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
 void func_004946A8(Particle *p) {
     vu0_q down;
 
-    if (func_00453508(&p->life)) {
-        func_00490AC8(p);
+    if (timer_tick_short(&p->life)) {
+        particle_free(p);
     } else {
         Vars *vars = &p->vars;
 

@@ -1,5 +1,7 @@
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 typedef struct {
     s32 base;
@@ -26,22 +28,22 @@ typedef struct {
 } Moby;
 
 Moby *D_002227C8 = 0;
-extern s32 D_0021DE10;
+extern s32 current_level;
 extern s32 D_0021E824;
 extern s32 D_0021E828;
 extern s16 D_003BAB60[];
-extern u32 D_00171C08[];
+extern u32 tip_seen_bits[];
 extern u8 D_001F8DF4[];
-extern void func_00473A88(void *object, u8 state, s32 type);
+extern void moby_set_state(void *object, u8 state, s32 type);
 
 /* Whether an item has been taken. */
 static __inline__ s32 is_taken(u32 id) {
-    return (D_00171C08[id >> 5] & (1 << (id & 0x1F))) != 0;
+    return (tip_seen_bits[id >> 5] & (1 << (id & 0x1F))) != 0;
 }
 
 /* The number of the first item of the level that is running. */
 static __inline__ s16 first_item(void) {
-    return D_003BAB60[D_0021E824 == 0 && D_0021E828 == 1 ? D_0021DE10 - 20 : D_0021DE10];
+    return D_003BAB60[D_0021E824 == 0 && D_0021E828 == 1 ? current_level - 20 : current_level];
 }
 
 /* Whether bit 2 of the flags is set. */
@@ -65,10 +67,10 @@ s32 func_L01_00516CE8(Moby *moby) {
     vars->height = vu0_lane_z(moby->position);
     vars->f28 = -1;
     if (vars->f8 && (!vars->fB || is_taken(first_item() + vars->base)
-        || ((D_0021DE10 == 1 || D_0021DE10 == 0x15) && is_flag_set(D_001F8DF4[0])))) {
-        func_00473A88(moby, 1, -1);
+        || ((current_level == 1 || current_level == 0x15) && is_flag_set(D_001F8DF4[0])))) {
+        moby_set_state(moby, 1, -1);
     } else {
-        func_00473A88(moby, 4, -1);
+        moby_set_state(moby, 4, -1);
     }
     return 1;
 }

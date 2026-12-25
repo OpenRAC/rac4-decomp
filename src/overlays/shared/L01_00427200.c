@@ -1,6 +1,8 @@
 /* cflags: -G16 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u32 kind;
@@ -58,7 +60,7 @@ typedef struct {
 } Mode;
 
 extern s32 *D_00220890[1];
-extern Mode *D_0021DFF0;
+extern Mode *match_rules;
 extern void func_00430C10(void);
 extern void func_00430D08(void);
 extern void func_00430DF0(void);
@@ -67,20 +69,20 @@ void (*D_00221200[3])(void) = {func_00430C10, func_00430D08, func_00430DF0};
 extern f32 D_00220800[2];
 extern void func_0053CB20(Msg *, void *, s32);
 extern void func_L01_00427140(vu0_q *, vu0_q *);
-extern void func_00476D60(vu0_q *, vu0_q *);
+extern void matrix_get_euler_angles(vu0_q *, vu0_q *);
 extern Hero *func_00510C58(s32);
-extern void func_004E2038(s32, s32, Moby *, s32);
+extern void sound_play_class_on_moby(s32, s32, Moby *, s32);
 extern s32 func_00548DA0(s32, s32);
 extern void func_00522AF8(Hero *, s32, s32, s32);
-extern s32 func_00547E30(s32, s32);
-extern void func_00547DC8(s32, s32, s32);
+extern s32 weapon_get_max_ammo(s32, s32);
+extern void weapon_set_ammo(s32, s32, s32);
 extern void func_00549458(s32, s32, s32);
 extern void func_00496CB0(s32, s32);
 extern void func_L01_004281E8(Moby *, s32);
 extern void func_L01_004282D8(Moby *, s32);
-extern void func_0045D950(s32, s32, s32);
+extern void message_request_once(s32, s32, s32);
 extern void func_L01_00427EF0(Moby *);
-extern void func_00473A88(Moby *, s32, s32);
+extern void moby_set_state(Moby *, s32, s32);
 
 /* Whether a message comes from the host of the game. */
 static __inline__ s32 is_from_host(Msg *msg) {
@@ -120,7 +122,7 @@ void func_L01_00427200(Moby *moby, Msg *msg) {
                 quad = vu0_join(turn_xy, turn_zw);
             }
             func_L01_00427140(moby->rot, &quad);
-            func_00476D60(moby->rot, &moby->fF0);
+            matrix_get_euler_angles(moby->rot, &moby->fF0);
             func_0053CB20(msg, &vars->fC, 4);
             func_0053CB20(msg, &vars->f10, 4);
         }
@@ -133,26 +135,26 @@ void func_L01_00427200(Moby *moby, Msg *msg) {
             hero = func_00510C58(owner);
             if (hero) {
                 if (hero->f266D) {
-                    func_004E2038(0, 0, moby, 0x1AFC);
+                    sound_play_class_on_moby(0, 0, moby, 0x1AFC);
                 }
                 vars->f4 = owner;
                 D_002211F8 = 0;
                 for (i = 2; i < 0x14; i++) {
-                    if (i == 0xD && D_0021DFF0->f1C == 0) {
+                    if (i == 0xD && match_rules->f1C == 0) {
                         continue;
                     }
                     if (vars->fC >> i & 1) {
                         if (!(u8)func_00548DA0(hero->f26E4, i)) {
                             func_00522AF8(hero, i, 0, -1);
                         } else {
-                            s32 n = func_00547E30(hero->f26E4, i);
+                            s32 n = weapon_get_max_ammo(hero->f26E4, i);
 
                             if (n) {
-                                func_00547DC8(hero->f26E4, i, n);
+                                weapon_set_ammo(hero->f26E4, i, n);
                             }
                         }
                     }
-                    if ((vars->f10 >> i & 1) && D_0021DFF0->f32 == 0) {
+                    if ((vars->f10 >> i & 1) && match_rules->f32 == 0) {
                         func_00549458(hero->f26E4, i, hero->f2318 == i ? hero->f22F0 : 0);
                     }
                 }
@@ -163,20 +165,20 @@ void func_L01_00427200(Moby *moby, Msg *msg) {
                     func_L01_004281E8(moby, slot);
                     func_L01_004282D8(moby, slot);
                     D_00220800[slot] = 6.0f;
-                    func_0045D950(0x29A2, 0x319, 2);
+                    message_request_once(0x29A2, 0x319, 2);
                 }
-                func_00473A88(moby, 3, -1);
+                moby_set_state(moby, 3, -1);
             }
             break;
         case 1:
             func_0053CB20(msg, &vars->fC, 4);
             func_0053CB20(msg, &vars->f10, 4);
             func_L01_00427EF0(moby);
-            func_00473A88(moby, 5, -1);
+            moby_set_state(moby, 5, -1);
             break;
         case 2:
             func_L01_00427EF0(moby);
-            func_00473A88(moby, 5, -1);
+            moby_set_state(moby, 5, -1);
             break;
         }
     }

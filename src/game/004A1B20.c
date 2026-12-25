@@ -1,8 +1,0 @@
-/* cflags: -mno-split-addresses */
-#include "common.h"
-
-extern void func_0049B0D8(s32);
-
-void func_004A1B20(s32 arg0) {
-    func_0049B0D8(arg0);
-}

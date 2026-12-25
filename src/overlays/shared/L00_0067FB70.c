@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/game.h"
+#include "names/level_00.h"
+#include "names/resident_data.h"
 
 typedef struct Object {
     u8 pad00[0x20];
@@ -14,13 +17,13 @@ typedef struct Object {
 } Object;
 
 extern s32 D_00171FC8[];
-extern s32 D_0021DDB4;
+extern s32 game_state;
 extern s32 D_0021EC14;
 extern s32 D_00222548;
 extern void *D_00222478;
-extern Object *D_00222474;
-extern void func_00510BE8(s32);
-extern void func_004593D8(s32, s32, s32);
+extern Object *moby_active_list;
+extern void local_hero_get(s32);
+extern void gfx_set_fill_color(s32, s32, s32);
 extern s32 func_004E0858(void);
 extern void func_001634F0(f32);
 extern s32 func_0048A230(s32, s32, void *);
@@ -32,7 +35,7 @@ extern void func_004E5590(void);
 extern void func_004FE4A0(void);
 extern s32 func_L00_005E3940(void *);
 extern void func_004FE4D8(void);
-extern void func_004706F0(Object *);
+extern void moby_update_bounds(Object *);
 extern void func_0046E728(Object *);
 extern void func_004EB388(s32);
 extern void func_00490BC8(void);
@@ -44,9 +47,9 @@ void func_L00_0067FB70(s32 pass) {
     s32 status;
 
     if (pass == 0) {
-        func_00510BE8(0);
+        local_hero_get(0);
     }
-    func_004593D8(0, 0, 0);
+    gfx_set_fill_color(0, 0, 0);
     D_00171FC8[0] = 0x400;
     D_00171FC8[1] = 0x400;
     func_004E0858();
@@ -54,7 +57,7 @@ void func_L00_0067FB70(s32 pass) {
     if (func_0048A230((s32)&D_00222548, D_0021EC14, &status) != 0 && status == 4) {
         func_0048A290((s32)&D_00222548, D_0021EC14);
     }
-    if (func_L00_005D6FC8() == 3 && D_0021DDB4 == 0) {
+    if (func_L00_005D6FC8() == 3 && game_state == 0) {
         if (func_0047F568(4, 1, 1, 0, 0) == 0) {
             return;
         }
@@ -64,20 +67,20 @@ void func_L00_0067FB70(s32 pass) {
     }
     func_004E5590();
     func_004FE4A0();
-    D_00222474 = (Object *)func_L00_005E3940(&D_00222478);
+    moby_active_list = (Object *)func_L00_005E3940(&D_00222478);
     func_004FE4D8();
-    object = D_00222474;
+    object = moby_active_list;
     while (object != 0) {
         if (object->state >= 0) {
             if (object->classId == 0xDC1) {
                 object->update(object);
                 if (!(object->flags & 4)) {
-                    func_004706F0(object);
+                    moby_update_bounds(object);
                 }
             } else if (object->classId == 0xCB2 || object->classId == 0xB02 || object->classId == 0x259 ||
                        object->classId == 0xA5C || object->classId == 0x1192) {
                 func_0046E728(object);
-                func_004706F0(object);
+                moby_update_bounds(object);
             }
         }
         object = object->next;

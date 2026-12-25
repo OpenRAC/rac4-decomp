@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 f0;
@@ -45,22 +48,22 @@ typedef struct {
     u8 padF0[0x10];
 } Moby;
 
-extern Moby *D_00222D14;
-extern s32 D_0021DDB8;
+extern Moby *moby_array;
+extern s32 game_frame_count;
 extern vu0_q func_L01_00440A60(Moby *, s32);
 extern void func_L01_00440D88(Moby *);
 extern s32 func_L01_00440FC0(Moby *);
 extern void func_L01_00441060(Moby *, f32);
 extern void func_L01_0043FD08(Moby *);
-extern f32 func_004725D8(f32, f32);
-extern s32 func_004E1F90(s32, s32, Moby *);
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, Moby *, s32);
-extern s32 func_00453508(s16 *);
-extern s32 func_00472590(s32, s32);
-extern void func_00473A88(Moby *, s32, s32);
+extern f32 rand_range(f32, f32);
+extern s32 sound_play_moby(s32, s32, Moby *);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
+extern s32 timer_tick_short(s16 *);
+extern s32 rand_int(s32, s32);
+extern void moby_set_state(Moby *, s32, s32);
 extern void func_004E1A58(Moby *, s32);
 extern void func_0046C7D0(Moby *, Part *);
-extern void func_0046BDD0(Moby *);
+extern void moby_delete(Moby *);
 
 /* Says once for each state that it has just begun. */
 static __inline__ s32 first_time(Moby *moby) {
@@ -120,8 +123,8 @@ void func_L01_004410C8(Moby *moby) {
             for (i = 0; i < 4; i++) {
                 vars->fD0[i] = func_L01_00440A60(moby, i);
             }
-            vars->f4C = func_004725D8(0.997f, 0.999f);
-            func_004E1F90(0, 4, moby);
+            vars->f4C = rand_range(0.997f, 0.999f);
+            sound_play_moby(0, 4, moby);
             vars->f58 = 1.003f;
             vars->f5C = dot(vars->fB0, rows[2], ones, saved) * 1.07f;
         }
@@ -132,7 +135,7 @@ void func_L01_004410C8(Moby *moby) {
         }
         from[0] = vu0_add_xyz(moby->f10, reach(&rows[2], tenth, five));
         to[0] = vu0_sub_xyz(moby->f10, reach(&rows[2], tenth, five));
-        if (((moby - D_00222D14 + D_0021DDB8) & 3) == 0 && func_00441088(from, to, 0, moby, 0) == 0) {
+        if (((moby - moby_array + game_frame_count) & 3) == 0 && coll_test_line(from, to, 0, moby, 0) == 0) {
             func_L01_0043FD08(moby);
             break;
         }
@@ -142,19 +145,19 @@ void func_L01_004410C8(Moby *moby) {
     }
         /* fallthrough */
     case 5:
-        if (func_00453508(&vars->f48) != 0) {
+        if (timer_tick_short(&vars->f48) != 0) {
             func_L01_0043FD08(moby);
         }
         break;
     case 7:
         if (first_time(moby)) {
-            vars->f45 = func_00472590(1, 3);
+            vars->f45 = rand_int(1, 3);
         }
         moby->f23 -= vars->f45;
         moby->f70 *= 0.997f;
         if (moby->f23 == 0 || moby->f23 >= 0x80) {
             moby->f23 = 0;
-            func_00473A88(moby, 8, -1);
+            moby_set_state(moby, 8, -1);
         }
         func_L01_00441060(moby, -1.0f);
         break;
@@ -168,7 +171,7 @@ void func_L01_004410C8(Moby *moby) {
                 func_0046C7D0(moby, &vars->f110[i]);
             }
         }
-        func_0046BDD0(moby);
+        moby_delete(moby);
         break;
     }
     }

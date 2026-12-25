@@ -1,6 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -76,27 +79,27 @@ typedef struct {
 } Stat;
 
 extern u8 D_00171E60[];
-extern Stat D_001F1480[];
+extern Stat message_records[];
 extern u32 D_0021DAF0;
-extern s32 D_0021DE98;
+extern s32 current_level;
 extern s32 D_0021E8A4;
 extern s32 D_0021E8A8;
 extern s32 D_0021E97C;
-extern s32 D_0021EC58;
-extern Moby *D_00222E14;
+extern s32 current_mission;
+extern Moby *moby_array;
 extern s32 D_00222E60;
-extern u16 *D_0028C0E0[];
-extern Player *D_003660F8[];
+extern u16 *moby_group_lists[];
+extern Player *hero_pointers[];
 
 extern s32 func_00453CE8(s32 *);
 extern s32 func_0045E168(s16, s16, s32);
 extern s32 func_0045E1E0__pal(s16, s16, s32);
-extern s32 func_0045E288(s16, s16, u32, s32);
+extern s32 message_request_once_after_delay(s16, s16, u32, s32);
 extern void func_0045E6A0(void);
 extern Handler *func_0046DD08(s32, s32, s32);
 extern s32 func_00472DF8(void *, s32, s32);
 extern void func_00474368(Moby *, s32, s32);
-extern f32 func_004744E8(f32, f32, f32);
+extern f32 math_lerp_cosine(f32, f32, f32);
 extern Player *func_00511CC0(s32);
 extern s32 func_005167E8(Player *);
 extern s32 func_00523A60(Player *, s32);
@@ -138,7 +141,7 @@ static __inline__ void start(s32 *time, f32 *step, s32 n) {
 
 /* Counts an event and notes its time. */
 static __inline__ void record(s32 idx) {
-    Stat *stat = &D_001F1480[idx];
+    Stat *stat = &message_records[idx];
     u32 now;
 
     if (stat->count <= 0xFFFE) {
@@ -148,22 +151,22 @@ static __inline__ void record(s32 idx) {
     if (stat->f4 < now) {
         stat->f4 = now;
     }
-    stat->f8 = stat->f8 | (1 << ((D_0021DE98 - 1) % 20)) | 0x80000000;
+    stat->f8 = stat->f8 | (1 << ((current_level - 1) % 20)) | 0x80000000;
 }
 
 /* Moves the objects of a list to the height of the moment between two heights. */
 static __inline__ void move_group(Vars *vars, f32 from, f32 to) {
-    u16 *member = D_0028C0E0[vars->f1C];
+    u16 *member = moby_group_lists[vars->f1C];
 
     while ((vars->f1C & 0xFF) != 0xFF && vars->f1C <= D_00222E60 && member != NULL
-           && ((s16)member[-1] >= 0 || member == D_0028C0E0[vars->f1C])) {
-        Moby *rider = D_00222E14 + (*member & 0x7FFF);
+           && ((s16)member[-1] >= 0 || member == moby_group_lists[vars->f1C])) {
+        Moby *rider = moby_array + (*member & 0x7FFF);
 
         member++;
         if (rider == NULL) {
             break;
         }
-        set_height(&rider->f10, func_004744E8(from, to, vars->f24 * vars->f28));
+        set_height(&rider->f10, math_lerp_cosine(from, to, vars->f24 * vars->f28));
     }
 }
 
@@ -174,7 +177,7 @@ void func_L01_00460070(Moby *moby) {
     if (func_L01_00460AC8(moby)) {
         return;
     }
-    if (D_0021EC58 == 8) {
+    if (current_mission == 8) {
         func_00511CC0(0)->f2E24 *= 10.0f;
         func_00511CC0(0)->f2E28 *= 10.0f;
     }
@@ -185,19 +188,19 @@ void func_L01_00460070(Moby *moby) {
 
             if (vars->f0 != -1) {
                 Handler *handler = func_0046DD08(0xF6E, 0x14, 8);
-                if (handler != NULL && handler->f4 != NULL && !handler->f4(D_00222E14 + vars->f0)) {
+                if (handler != NULL && handler->f4 != NULL && !handler->f4(moby_array + vars->f0)) {
                     break;
                 }
             }
             record(0x668);
             func_L01_00572880(0x2F92, 1);
-            func_0045E288(0x2F46, 0x628, 0x4B, 2);
+            message_request_once_after_delay(0x2F46, 0x628, 0x4B, 2);
             all = 1;
             {
                 Player *player;
                 s32 i;
 
-                for (i = 0, player = D_003660F8[0]; i < 10; player = D_003660F8[++i]) {
+                for (i = 0, player = hero_pointers[0]; i < 10; player = hero_pointers[++i]) {
                     if (player != NULL && !func_00472DF8(&player->fA0, vars->f4, 0)) {
                         all = 0;
                     }
@@ -210,13 +213,13 @@ void func_L01_00460070(Moby *moby) {
         break;
     case 1:
     case 2:
-        func_0045E288(0x2F46, 0x628, 0x4B, 2);
+        message_request_once_after_delay(0x2F46, 0x628, 0x4B, 2);
         if (claim(&moby->fBE, 2)) {
             {
                 Player *player;
                 s32 i;
 
-                for (i = 0, player = D_003660F8[0]; i < 10; player = D_003660F8[++i]) {
+                for (i = 0, player = hero_pointers[0]; i < 10; player = hero_pointers[++i]) {
                     if (player != NULL) {
                         vars->f2C.f2C[i] = player->f2318;
                     }
@@ -228,7 +231,7 @@ void func_L01_00460070(Moby *moby) {
             Player *player;
             s32 i;
 
-            for (i = 0, player = D_003660F8[0]; i < 10; player = D_003660F8[++i]) {
+            for (i = 0, player = hero_pointers[0]; i < 10; player = hero_pointers[++i]) {
                 if (player != NULL) {
                     if (vars->f2C.f2C[i] != player->f2318) {
                         vars->f24 = 0;
@@ -251,7 +254,7 @@ void func_L01_00460070(Moby *moby) {
                 Player *player;
                 s32 i;
 
-                for (i = 0, player = D_003660F8[0]; i < 10; player = D_003660F8[++i]) {
+                for (i = 0, player = hero_pointers[0]; i < 10; player = hero_pointers[++i]) {
                     if (player != NULL) {
                         func_00523A60(player, 1);
                     }
@@ -259,13 +262,13 @@ void func_L01_00460070(Moby *moby) {
             }
         }
         handler = func_0046DD08(0x20DC, 0x13, 0xC);
-        if (handler != NULL && handler->f8 != NULL && !handler->f8(D_00222E14 + vars->f8)) {
+        if (handler != NULL && handler->f8 != NULL && !handler->f8(moby_array + vars->f8)) {
             func_00474368(moby, 3, 2);
         }
         break;
     }
     case 3:
-        if (func_L01_0056E308(D_00222E14[vars->fC].fAC)) {
+        if (func_L01_0056E308(moby_array[vars->fC].fAC)) {
             func_00474368(moby, 4, -1);
         }
         break;
@@ -274,7 +277,7 @@ void func_L01_00460070(Moby *moby) {
         if (D_0021E8A4 != 0 || D_0021E8A8 != 1) {
             func_0045E168(0x331E, 0x769, 2);
         }
-        if (func_L01_0056E308(D_00222E14[vars->f10].fAC)) {
+        if (func_L01_0056E308(moby_array[vars->f10].fAC)) {
             func_00474368(moby, 5, -1);
         }
         break;
@@ -291,7 +294,7 @@ void func_L01_00460070(Moby *moby) {
             Player *player;
             s32 i;
 
-            for (i = 0, player = D_003660F8[0]; i < 10; player = D_003660F8[++i]) {
+            for (i = 0, player = hero_pointers[0]; i < 10; player = hero_pointers[++i]) {
                 if (player != NULL && player->f2318 == 2) {
                     found = 1;
                 }
@@ -300,7 +303,7 @@ void func_L01_00460070(Moby *moby) {
         if ((D_0021E8A4 != 0 || D_0021E8A8 != 1) && !found) {
             func_L00_005CABB0(0x309C, 0x6D6, 0x5DC, 2);
         }
-        if (func_L01_0056E308(D_00222E14[vars->f14].fAC)) {
+        if (func_L01_0056E308(moby_array[vars->f14].fAC)) {
             func_00474368(moby, 6, -1);
         }
         break;
@@ -309,10 +312,10 @@ void func_L01_00460070(Moby *moby) {
         if (claim_first(&moby->fBE)) {
             func_0045E6A0();
         }
-        if ((D_0021E8A4 != 0 || D_0021E8A8 != 1) && func_005167E8(D_003660F8[0]) != 3) {
+        if ((D_0021E8A4 != 0 || D_0021E8A8 != 1) && func_005167E8(hero_pointers[0]) != 3) {
             func_0045E168(0x309E, 0x6D8, 2);
         }
-        if (func_L01_0056E170(D_00222E14[vars->f18].fAC)) {
+        if (func_L01_0056E170(moby_array[vars->f18].fAC)) {
             func_00474368(moby, 7, -1);
         }
         break;
@@ -324,13 +327,13 @@ void func_L01_00460070(Moby *moby) {
             if (vars->f2C.s.f30 != -1) {
                 Handler *handler = func_0046DD08(0xF6E, 0x13, 0xC);
                 if (handler != NULL && handler->f4 != NULL) {
-                    handler->f4(D_00222E14 + vars->f2C.s.f30);
+                    handler->f4(moby_array + vars->f2C.s.f30);
                 }
             }
         }
         handler = func_0046DD08(0xF6E, 0x14, 8);
         if (vars->f2C.s.f30 != -1 && handler != NULL && handler->f4 != NULL
-            && !handler->f4(D_00222E14 + vars->f2C.s.f30)) {
+            && !handler->f4(moby_array + vars->f2C.s.f30)) {
             break;
         }
         func_00511CC0(0)->f2E24 *= 10.0f;
@@ -356,21 +359,21 @@ void func_L01_00460070(Moby *moby) {
             Moby *lead;
 
             start(&vars->f24, &vars->f28, 50);
-            lead = D_00222E14 + vars->f20;
+            lead = moby_array + vars->f20;
             lead->f10 = vu0_set_z(lead->f10, vu0_const_x(0x4346B9DB));
             lead->f98 = lead->f24->f10;
             lead->f31 = 1;
             lead->f34 &= 0xFFFC;
         }
         move_group(vars, 200.5f, 198.5f);
-        set_height(&D_00222E14[vars->f20].f10, func_004744E8(200.72600f, 198.72600f, vars->f24 * vars->f28));
-        func_L00_00621708(D_00222E14 + vars->f20, 0x11, -1);
+        set_height(&moby_array[vars->f20].f10, math_lerp_cosine(200.72600f, 198.72600f, vars->f24 * vars->f28));
+        func_L00_00621708(moby_array + vars->f20, 0x11, -1);
         if (func_00453CE8(&vars->f24)) {
             func_00474368(moby, 10, 4);
         }
         break;
     case 10:
-        func_L00_00621708(D_00222E14 + vars->f20, 0x11, -1);
+        func_L00_00621708(moby_array + vars->f20, 0x11, -1);
         break;
     }
 }

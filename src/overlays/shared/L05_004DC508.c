@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf7 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_05.h"
 
 typedef struct Moby Moby;
 
@@ -38,16 +40,16 @@ f32 D_L05_002221F0 = 10.0f;
 u32 D_L05_00222210 = 0x80103080;
 u32 D_L05_00222214 = 0xffffffff;
 extern s32 D_0022289C[2];
-extern s32 D_00222950[2];
+extern s32 zero_vector[2];
 extern Moby *D_0023F298[];
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, void *, void *);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, void *);
 extern s32 func_004420A0(vu0_q *, s32, void *, f32);
-extern void func_004493E8(void *, void (*)(void *), void *);
-extern void func_0046BDD0(void *);
-extern f32 func_004725D8(f32, f32);
-extern void func_00473A88(void *, s32, s32);
+extern void callback_list_append(void *, void (*)(void *), void *);
+extern void moby_delete(void *);
+extern f32 rand_range(f32, f32);
+extern void moby_set_state(void *, s32, s32);
 extern void func_004742B0(void *, void *, s32, f32, vu0_q);
-extern void func_004742D8(void *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
+extern void moby_damage_sphere(void *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
 extern void func_004932F0(vu0_q *, s32, f32, f32, u32, s32, s32, vu0_q, f32, s32);
 extern void func_L05_004DC928(void *);
 
@@ -83,8 +85,8 @@ void func_L05_004DC508(Moby *moby) {
 
     vars->frames++;
     if (vars->frames > 240) {
-        func_004742D8(moby, moby->position, 0x801, 0, 0.6f, vars->damage, 0.0f, 1, 0);
-        func_00473A88(moby, 1, -1);
+        moby_damage_sphere(moby, moby->position, 0x801, 0, 0.6f, vars->damage, 0.0f, 1, 0);
+        moby_set_state(moby, 1, -1);
     }
     switch (moby->state) {
     case 0: {
@@ -94,10 +96,10 @@ void func_L05_004DC508(Moby *moby) {
         next.q = vu0_add_xyz(moby->position, vars->velocity);
         func_004742B0(&record, moby, 1, vars->damage, vars->velocity);
         record.f1A = moby->fBC;
-        if (func_00441088(&moby->position, &next.q, 0, moby, &record) || func_004420A0(&moby->position, 0, moby, 0.3f)) {
+        if (coll_test_line(&moby->position, &next.q, 0, moby, &record) || func_004420A0(&moby->position, 0, moby, 0.3f)) {
             if (D_0023F298[0] == 0 || D_0023F298[0] != vars->target) {
-                func_004742D8(moby, moby->position, 0x801, 0, 0.6f, vars->damage, 0.0f, 1, 0);
-                func_00473A88(moby, 1, -1);
+                moby_damage_sphere(moby, moby->position, 0x801, 0, 0.6f, vars->damage, 0.0f, 1, 0);
+                moby_set_state(moby, 1, -1);
                 return;
             }
         }
@@ -105,15 +107,15 @@ void func_L05_004DC508(Moby *moby) {
         break;
     }
     case 1: {
-        f32 size = func_004725D8(8.0f, 10.0f);
+        f32 size = rand_range(8.0f, 10.0f);
 
-        func_004932F0(&moby->position, 15, size * 0.3f, size, D_L05_00222210, 0, 10, *(vu0_q *)D_00222950, 0.0f, 0);
-        func_004932F0(&moby->position, 15, size * 0.04f, size * 0.4f, D_L05_00222214, 1, -10, *(vu0_q *)D_00222950, 0.0f, 0);
-        func_0046BDD0(moby);
+        func_004932F0(&moby->position, 15, size * 0.3f, size, D_L05_00222210, 0, 10, *(vu0_q *)zero_vector, 0.0f, 0);
+        func_004932F0(&moby->position, 15, size * 0.04f, size * 0.4f, D_L05_00222214, 1, -10, *(vu0_q *)zero_vector, 0.0f, 0);
+        moby_delete(moby);
         return;
     }
     }
     turn_about(&moby->axes[2], moby->axes[2], moby->axes[1], D_L05_002221F0 * 0.017453292f);
     turn_about(&moby->axes[0], moby->axes[0], moby->axes[1], D_L05_002221F0 * 0.017453292f);
-    func_004493E8(D_0022289C, func_L05_004DC928, moby);
+    callback_list_append(D_0022289C, func_L05_004DC928, moby);
 }

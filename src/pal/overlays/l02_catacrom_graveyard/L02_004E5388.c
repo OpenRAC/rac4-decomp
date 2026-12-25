@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf12 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/resident_data.h"
 
 typedef struct {
     u8 p0[0x10];
@@ -24,7 +25,7 @@ typedef struct {
     u8 f9;
 } Particle;
 
-extern s32 D_0021DE24;
+extern s32 current_view;
 f32 D_0021E334 = 10.0f;
 f32 D_0021E338 = 10.0f;
 f32 D_0021E33C = 4.0f;
@@ -66,7 +67,7 @@ void func_L02_004E5388(Moby *moby, vu0_q pos) {
             vu0_q velocity;
             Params params;
 
-            heading = func_00454208(vec_x(D_00230380[D_0021DE24].pos) - vec_x(moby->pos), vec_y(D_00230380[D_0021DE24].pos) - vec_y(moby->pos));
+            heading = func_00454208(vec_x(D_00230380[current_view].pos) - vec_x(moby->pos), vec_y(D_00230380[current_view].pos) - vec_y(moby->pos));
             speed = func_00472EB8(D_0021E334 * 0.3f, D_0021E334) * 0.020000001f;
             pitch = func_00472F10(0.0f, 1.3962634f);
             velocity = func_004FF8C0(&D_00223220, speed, func_00454328(heading, func_00472F10(0.0f, 1.5707964f)), pitch);

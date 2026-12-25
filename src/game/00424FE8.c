@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf2 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0x54];
@@ -40,11 +41,11 @@ extern void func_00424C78(void *);
 extern void func_00424DD0(Object *);
 extern void func_00424F40(Object *);
 extern void func_004252C0(Object *);
-extern void func_004493E8(void *, void (*)(void *), void *);
-extern s32 func_004534D0(s32 *);
+extern void callback_list_append(void *, void (*)(void *), void *);
+extern s32 timer_tick(s32 *);
 extern s32 func_00453CB0(vu0_q *, f32);
-extern void func_0046BDD0(Object *);
-extern void func_00473A88(Object *, s32, s32);
+extern void moby_delete(Object *);
+extern void moby_set_state(Object *, s32, s32);
 extern void func_004EDD90(vu0_q *, vu0_q *, s32);
 extern s16 func_004EDE40(s32);
 
@@ -68,22 +69,22 @@ void func_00424FE8(Object *self) {
     switch (self->f20) {
     case 0:
         vars->f58 -= 0.13f;
-        func_004534D0(&vars->f54);
+        timer_tick(&vars->f54);
         if (vars->f54 >= 0x5B) {
             vars->f74 += 0.1f;
-            func_004493E8(&D_00221218, func_00424708, self);
+            callback_list_append(&D_00221218, func_00424708, self);
         } else {
-            func_00473A88(self, 1, -1);
+            moby_set_state(self, 1, -1);
         }
         func_00424490(self);
         break;
     case 1:
-        func_004534D0(&vars->f54);
+        timer_tick(&vars->f54);
         if (vars->f54 >= 0x58) {
             func_00424790(self);
         } else {
             func_004249C8(self);
-            func_00473A88(self, 2, -1);
+            moby_set_state(self, 2, -1);
         }
         break;
     case 2:
@@ -92,7 +93,7 @@ void func_00424FE8(Object *self) {
         D_0021E664.value += 0.7f;
         vars->f58 = vars->f58 < 1.6f ? vars->f58 : 1.6f;
         func_00424578(self);
-        func_004534D0(&vars->f5C);
+        timer_tick(&vars->f5C);
         if (vars->f5C > 0) {
             place = self->f10;
             place = vu0_set_w(place, vu0_w_const(0x4000));
@@ -101,11 +102,11 @@ void func_00424FE8(Object *self) {
                 if (vars->f60 < 0) {
                     vars->f60 = 0;
                 }
-                func_004493E8(&D_00221218, func_00424C78, self);
+                callback_list_append(&D_00221218, func_00424C78, self);
             }
             func_004252C0(self);
         } else {
-            func_00473A88(self, 3, -1);
+            moby_set_state(self, 3, -1);
         }
         break;
     case 3:
@@ -114,13 +115,13 @@ void func_00424FE8(Object *self) {
             vars->f6C = 0.3f;
         }
         if (vars->f6C > 20.0f) {
-            func_00473A88(self, 4, -1);
+            moby_set_state(self, 4, -1);
         }
         func_00424F40(self);
         vars->f6C += 0.5f;
         break;
     case 4:
-        func_0046BDD0(self);
+        moby_delete(self);
         break;
     }
 }

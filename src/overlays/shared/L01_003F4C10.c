@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0x20];
@@ -45,9 +46,9 @@ typedef struct {
 } Point;
 
 extern Hit D_00242360;
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, void *, s32);
-extern Hook *func_0046D428(s32, s32, s32);
-extern vu0_q func_004756E0(vu0_q, vu0_q, f32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
+extern Hook *class_vtable_get(s32, s32, s32);
+extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
 extern void func_004EA490(Player *, vu0_q *, vu0_q *);
 
 /* A direction made four units long. */
@@ -70,7 +71,7 @@ static __inline__ void unit_at(vu0_q *to, vu0_q v) {
 /* A direction turned a fifth of the way to another. */
 static __inline__ vu0_q turned(vu0_q from, vu0_q to) {
     vu0_normalize(&to);
-    return func_004756E0(from, to, 0.2f);
+    return vector_lerp(from, to, 0.2f);
 }
 
 /* The square of a length. */
@@ -108,11 +109,11 @@ s32 func_L01_003F4C10(Moby *moby, vu0_q eye) {
     hit = 0;
     from.q = vu0_add_xyz(place, by_four(vars->player->up));
     to.q = vu0_sub_xyz(place, by_four(vars->player->up));
-    hook = func_0046D428(0x260A, 0, 4);
+    hook = class_vtable_get(0x260A, 0, 4);
     if (hook) {
         hook->run(0);
     }
-    if (func_00441088(&from.q, &to.q, 0x82, 0, 0) != 0) {
+    if (coll_test_line(&from.q, &to.q, 0x82, 0, 0) != 0) {
         hit = 1;
         valid = 1;
         vars->place = vu0_add_xyz(D_00242360.point, lift);
@@ -126,12 +127,12 @@ s32 func_L01_003F4C10(Moby *moby, vu0_q eye) {
             vu0_q off = vu0_sub_xyz(point, place);
             if (squared(off) < 12.0f) {
                 vars->normal = turned(vars->normal, D_00242360.normal);
-                vars->point = func_004756E0(vars->point, point, 0.5f);
+                vars->point = vector_lerp(vars->point, point, 0.5f);
             } else {
                 vars->normal = vars->player->up;
                 from.q = eye;
                 to.q = place;
-                if (func_00441088(&from.q, &to.q, 0x82, 0, 0) != 0) {
+                if (coll_test_line(&from.q, &to.q, 0x82, 0, 0) != 0) {
                     vars->point = D_00242360.point;
                 } else {
                     vars->point = place;

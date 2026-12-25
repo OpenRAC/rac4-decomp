@@ -1,19 +1,20 @@
 #include "common.h"
+#include "names/level_00.h"
 
 extern s32 func_005015B0(s32 arg0, s32 arg1);
 s32 D_00220488 = 0;
-extern s32 D_00220468;
-// Return 1 when arg1 equals D_00220488 or D_00220468, else the helper result masked to a byte.
-s32 func_L00_006A8B10(s32 arg0, s32 arg1) {
-    s32 var_v0;
+extern s32 gui_element_type_level;
+// Return 1 when type_id equals D_00220488 or `gui_element_type_level`, else the helper result masked to a byte.
+s32 func_L00_006A8B10(s32 object, s32 type_id) {
+    s32 result;
 
-    if (arg1 != D_00220488) {
-        if (D_00220468 == arg1) {
-            var_v0 = 1;
+    if (type_id != D_00220488) {
+        if (gui_element_type_level == type_id) {
+            result = 1;
         } else {
-            var_v0 = func_005015B0(arg0, arg1);
+            result = func_005015B0(object, type_id);
         }
-        return var_v0 & 0xFF;
+        return result & 0xFF;
     }
     return 1;
 }

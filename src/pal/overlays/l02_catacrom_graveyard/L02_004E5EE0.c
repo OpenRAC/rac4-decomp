@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -25,14 +27,14 @@ typedef struct {
     u8 pad20C[0x21C - 0x20C];
     Moby *f21C;
     Moby *f220;
-} Scene;
+} ScriptedScene;
 
-extern Scene D_0023C280;
+extern ScriptedScene D_0023C280;
 extern s32 D_002226A0[2];
 extern s32 D_002226D0[2];
 extern vu0_q D_0022CF00[];
 
-extern s32 func_0041B550(vu0_q, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32,
+extern s32 explosion_spawn(vu0_q, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32,
     s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
 extern f32 func_00454208(f32, f32);
 extern f32 func_00454328(f32, f32);
@@ -43,10 +45,10 @@ extern f32 func_00472EB8(f32, f32);
 extern f32 func_00472F10(f32, f32);
 extern void func_0047BC58(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32,
     s32, s32, s32);
-extern s32 func_0047EDF8(Moby *, vu0_q *, s32, s32);
+extern s32 moby_get_random_surface_points(Moby *, vu0_q *, s32, s32);
 extern void func_00492D48(vu0_q *, vu0_q *, s32, s32, f32, s32);
 extern void *func_00495548(vu0_q *, vu0_q *, s32);
-extern void func_L01_00555640(void *, vu0_q, vu0_q, f32, f32, f32, s32, s32, s32, s32, s32);
+extern void effect_spawn_spark_burst(void *, vu0_q, vu0_q, f32, f32, f32, s32, s32, s32, s32, s32);
 extern void func_L02_004E51B8(Moby *, s32, vu0_q, s32);
 
 /* A vector of its two halves. */
@@ -107,13 +109,13 @@ void func_L02_004E5EE0(void)
         s32 i;
         s32 n;
 
-        func_0041B550(ABOVE(D_0023C280.f21C->position), 1.0f, 1, 25, 20, 0, 20, 45, 2, 0.0f, 0.0f, 2.0f, 1, 1, 1, 0,
+        explosion_spawn(ABOVE(D_0023C280.f21C->position), 1.0f, 1, 25, 20, 0, 20, 45, 2, 0.0f, 0.0f, 2.0f, 1, 1, 1, 0,
             1, 0, 0x80800, 0, 0x88EEF7, 0xEEEEEE, 0x4007FF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F7F7F7F, 0x28EEEEEE,
             0x303030, 0, 0, 0, *(vu0_q *)D_002226D0);
         moby = D_0023C280.f21C;
         for (n = 39; n != -1; n--) {
         }
-        func_0047EDF8(moby, points, 40, -1);
+        moby_get_random_surface_points(moby, points, 40, -1);
         for (i = 39; i >= 0; i--) {
             f32 angle = angle_xy(D_0022CF00[0], moby->position);
 
@@ -134,7 +136,7 @@ void func_L02_004E5EE0(void)
         Moby *piece;
 
         place = vu0_add_xyz(join(level, vu0_z_const(0x40000000)), D_0023C280.f1F0->position);
-        func_0041B550(place, 1.0f, 0, 15, 15, 15, 15, 30, 3, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0, 0x800, 0, 0xF78E38,
+        explosion_spawn(place, 1.0f, 0, 15, 15, 15, 15, 30, 3, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0, 0x800, 0, 0xF78E38,
             0xF76300, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, *(vu0_q
             *)D_002226D0);
         piece = func_0046C1F0(0x2130, 0x80);
@@ -161,7 +163,7 @@ void func_L02_004E5EE0(void)
         Moby *piece;
 
         place = vu0_add_xyz(join(level, vu0_z_const(0x40000000)), D_0023C280.f1F4->position);
-        func_0041B550(place, 1.0f, 0, 15, 15, 15, 15, 30, 3, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0, 0x800, 0, 0xF78E38,
+        explosion_spawn(place, 1.0f, 0, 15, 15, 15, 15, 30, 3, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0, 0x800, 0, 0xF78E38,
             0xF76300, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, *(vu0_q
             *)D_002226D0);
         piece = func_0046C1F0(0x2130, 0x80);
@@ -188,7 +190,7 @@ void func_L02_004E5EE0(void)
         Moby *piece;
 
         place = vu0_add_xyz(join(level, vu0_z_const(0x40000000)), D_0023C280.f1F8->position);
-        func_0041B550(place, 1.0f, 0, 15, 15, 15, 15, 30, 3, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0, 0x800, 0, 0xF78E38,
+        explosion_spawn(place, 1.0f, 0, 15, 15, 15, 15, 30, 3, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 0, 0x800, 0, 0xF78E38,
             0xF76300, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, *(vu0_q
             *)D_002226D0);
         piece = func_0046C1F0(0x2130, 0x80);
@@ -250,14 +252,14 @@ void func_L02_004E5EE0(void)
         position = vu0_add_xyz(join(vu0_pair_const_q(0, 0), vu0_pair_const_q(0x3E19999A, 0)), position);
         velocity = join(vu0_xy_const(0x3CF5C28F, 0), vu0_z_const(0x3CF5C28F));
         if (D_0023C280.clock == 0x2B8) {
-            func_L01_00555640(D_002226A0, position, vu0_neg_xyz(velocity), 0.05f, 0.020000001f, 0.0f, 10, 12, 25,
+            effect_spawn_spark_burst(D_002226A0, position, vu0_neg_xyz(velocity), 0.05f, 0.020000001f, 0.0f, 10, 12, 25,
                 0x40003CFF, 0);
         }
         if (D_0023C280.clock == 0x2DA) {
-            func_L01_00555640(D_002226A0, position, velocity, 0.05f, 0.020000001f, 0.0f, 10, 12, 25, 0x40003CFF, 0);
+            effect_spawn_spark_burst(D_002226A0, position, velocity, 0.05f, 0.020000001f, 0.0f, 10, 12, 25, 0x40003CFF, 0);
         }
         if (D_0023C280.clock == 0x2F6) {
-            func_L01_00555640(D_002226A0, position, vu0_neg_xyz(velocity), 0.05f, 0.002f, 0.0f, 5, 12, 25,
+            effect_spawn_spark_burst(D_002226A0, position, vu0_neg_xyz(velocity), 0.05f, 0.002f, 0.0f, 5, 12, 25,
                 0x40003CFF, 0);
         }
     }

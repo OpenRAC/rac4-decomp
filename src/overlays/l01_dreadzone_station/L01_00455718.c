@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0000[0xA0];
@@ -38,9 +39,9 @@ typedef union {
     f32 f[4];
 } Vec;
 
-extern f32 func_004539F0(f32, f32);
-extern f32 func_00453BF8(f32, f32);
-extern f32 func_00475F00(f32 *, f32 *, s32, f32, f32, f32, f32);
+extern f32 math_atan2(f32, f32);
+extern f32 angle_distance(f32, f32);
+extern f32 angle_approach_accel(f32 *, f32 *, s32, f32, f32, f32, f32);
 extern Player *func_L00_00508518(void);
 
 /* The length of a vector on the ground. */
@@ -92,7 +93,7 @@ static __inline__ f32 yaw_to_target(Vars *vars) {
     if (player == NULL) player = func_L00_00508518();
     to = target->position;
     from = player->position;
-    return func_004539F0(vec_x(to) - vec_x(from), vec_y(to) - vec_y(from));
+    return math_atan2(vec_x(to) - vec_x(from), vec_y(to) - vec_y(from));
 }
 
 /* The pitch from the player to the target. */
@@ -101,7 +102,7 @@ static __inline__ f32 pitch_to_target(Vars *vars) {
     Player *player = vars->player;
 
     if (player == NULL) player = func_L00_00508518();
-    return -func_004539F0(flat_length(vu0_sub_xyz(player->position, target->position)),
+    return -math_atan2(flat_length(vu0_sub_xyz(player->position, target->position)),
                           vu0_lane_z(target->position) - vu0_lane_z(player->position));
 }
 
@@ -112,12 +113,12 @@ s32 func_L01_00455718(Moby *moby, s32 axis) {
     if (vars->target == NULL) return 1;
     if (axis == 0) {
         vars->angle = vars->player->yaw;
-        if (func_00453BF8(yaw_to_target(vars), vars->angle) < 0.01f) return 1;
+        if (angle_distance(yaw_to_target(vars), vars->angle) < 0.01f) return 1;
         {
             f32 *angle = &vars->angle;
             f32 target = yaw_to_target(vars);
 
-            func_00475F00(angle, &vars->speed, 0, target, 0.0034906587f, 0.0034906587f, 0.15707964f);
+            angle_approach_accel(angle, &vars->speed, 0, target, 0.0034906587f, 0.0034906587f, 0.15707964f);
         }
         {
             vu0_q basis[4];
@@ -128,16 +129,16 @@ s32 func_L01_00455718(Moby *moby, s32 axis) {
             euler_basis(basis, angle.f);
             vars->player->look = basis[0];
             vars->player->yaw = vars->angle;
-            return func_00453BF8(yaw_to_target(vars), vars->angle) < 0.01f;
+            return angle_distance(yaw_to_target(vars), vars->angle) < 0.01f;
         }
     } else {
         vars->angle = vars->player->pitch;
-        if (func_00453BF8(pitch_to_target(vars), vars->angle) < 0.01f) return 1;
+        if (angle_distance(pitch_to_target(vars), vars->angle) < 0.01f) return 1;
         {
             f32 *angle = &vars->angle;
             f32 target = pitch_to_target(vars);
 
-            func_00475F00(angle, &vars->speed, 0, target, 0.0034906587f, 0.0034906587f, 0.15707964f);
+            angle_approach_accel(angle, &vars->speed, 0, target, 0.0034906587f, 0.0034906587f, 0.15707964f);
         }
         {
             vu0_q basis[4];
@@ -148,7 +149,7 @@ s32 func_L01_00455718(Moby *moby, s32 axis) {
             euler_basis(basis, angle.f);
             vars->player->look = basis[0];
             vars->player->pitch = vars->angle;
-            return func_00453BF8(pitch_to_target(vars), vars->angle) < 0.01f;
+            return angle_distance(pitch_to_target(vars), vars->angle) < 0.01f;
         }
     }
 }

@@ -1,5 +1,8 @@
 #include "common.h"
 #include "vu0.h"
+#include "names/level_00.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad0[0x20];
@@ -38,14 +41,14 @@ typedef struct {
     s32 offset_y;
 } Screen;
 
-extern Player D_00346BE0[];
+extern Player hero_list[];
 extern MarkerList D_0022DC80;
-extern Screen D_001D3F40;
-extern s32 D_0021E6A8;
+extern Screen screen_info;
+extern s32 split_screen_layout;
 
 extern void func_L00_0059F1D8(s32);
 extern vu0_q func_L00_005AB750(vu0_q);
-extern void func_L00_0059EEB0(Marker *, f32, f32);
+extern void reticle_marker_draw(Marker *, f32, f32);
 
 /* Makes a value a quarter smaller. */
 static __inline__ void dim(f32 *shade) {
@@ -65,7 +68,7 @@ void func_L00_0059F8E8(s32 view) {
     Marker *marker;
     vu0_q screen;
 
-    if (D_00346BE0[view].state == 0x71) {
+    if (hero_list[view].state == 0x71) {
         D_0022DC80.n = 0;
         return;
     }
@@ -80,15 +83,15 @@ void func_L00_0059F8E8(s32 view) {
 
         if (marker->f24 != 0) {
             screen = func_L00_005AB750(marker->pos);
-            screen = point_at((vec_x(screen) - (f32)D_001D3F40.offset_x) * 0.0625f,
-                              (vec_y(screen) - (f32)D_001D3F40.offset_y) * 0.0625f);
+            screen = point_at((vec_x(screen) - (f32)screen_info.offset_x) * 0.0625f,
+                              (vec_y(screen) - (f32)screen_info.offset_y) * 0.0625f);
         } else {
-            screen = point_at((f32)D_001D3F40.width * marker->f30, (f32)D_001D3F40.height * marker->f34);
+            screen = point_at((f32)screen_info.width * marker->f30, (f32)screen_info.height * marker->f34);
         }
 
-        if (D_0021E6A8 != 0) dim(&marker->f10);
-        func_L00_0059EEB0(marker, vec_x(screen), vec_y(screen));
+        if (split_screen_layout != 0) dim(&marker->f10);
+        reticle_marker_draw(marker, vec_x(screen), vec_y(screen));
     }
 
-    if (D_0021E6A8 == 0) D_0022DC80.n = 0;
+    if (split_screen_layout == 0) D_0022DC80.n = 0;
 }

@@ -1,0 +1,36 @@
+/* cflags: @ee296 -O2 -G0 */
+#include "common.h"
+#include "names/game.h"
+
+// Methods of a menu channel. A channel (Channel) has its connection at +0x28 and state flags at
+// +0x2C; the connection's operations are at its +0xC. The (method, channel, value) handlers
+// reserve a record with `crypto_pool_alloc`, fill it and pass it on with `entry_list_append`.
+
+typedef struct Connection Connection;
+
+typedef struct {
+    void (*f0)(Connection *);
+    char _p4[4];
+    s32 (*f8)(Connection *, s32, s32, s32);
+    s32 (*fC)(Connection *, s32, s32, s32);
+    s32 (*f10)(Connection *, s32, s32, s32, s32, s32, s32, s32);
+    s32 (*f14)(Connection *, s32, s32, s32, s32, s32, s32, s32);
+    s32 (*f18)(Connection *, s32, s32, s32, s32, s32);
+    s32 (*f1C)(Connection *, s32, s32, s32, s32, s32);
+} Operations;
+
+struct Connection {
+    char _p0[8];
+    Connection *f8; /* reply of the last operation: two words, read as s32 */
+    Operations *fC;
+    char _p10[0x20];
+    void *f30;
+    char f34[8];
+};
+
+/* Calls the first method of an algorithm object on itself. Its address also serves as the type
+   tag that the context checks compare. */
+void alg_obj_type_tag(Connection *method)
+{
+    method->fC->f0(method);
+}

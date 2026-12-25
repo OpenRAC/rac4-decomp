@@ -4,6 +4,8 @@
 extern u64 D_L05_002669E0[];
 u8 D_L05_0021EA00[8] = PAL_TEXTURE_INDEX_INITIALIZER;
 
+/* Reads one of two texture banks from disc, uploads each image and its palette to GS memory and
+   records the resulting texture register values. `which` picks the bank slot. */
 void func_L05_005500E8(s32 id, s32 which)
 {
     u64 gs[12];

@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     u8 p0[0x123];
@@ -38,13 +40,13 @@ extern s32 func_L01_004C64A0(Moby *);
 extern s32 func_00483D30(Moby *);
 extern s32 func_00472E70(s32, s32);
 extern void func_00473078(vu0_q *, f32, f32);
-extern f32 func_004748C0(vu0_q, s32, Moby *, f32, f32);
+extern f32 collision_ground_height(vu0_q, s32, Moby *, f32, f32);
 extern void func_00481810(Moby *, vu0_q, f32);
 extern Motion *func_00476ED0(Moby *);
 extern void func_00474368(Moby *, s32, s32);
 extern s32 func_00453CE8(s32 *);
 extern s32 func_L01_004C62C0(Moby *);
-extern void func_L00_00531980(Moby *);
+extern void des_method_set_decrypt_key(Moby *);
 extern void func_L01_004C6608(Moby *, s32);
 extern void func_L01_004C6518(Moby *);
 
@@ -81,7 +83,7 @@ void func_L01_004C5DD8(Moby *moby) {
                 vars->f4A0 = (func_00472E70(0x64, 0x12C) * 5 + 2) / 6;
                 func_00473078(&vars->f4C0, -vars->f490, vars->f490);
                 vars->f4C0 = vu0_add_xyz(vars->f4C0, vars->f4B0);
-                ground = func_004748C0(vars->f4C0, 0, moby, 0.5f, 32.0f);
+                ground = collision_ground_height(vars->f4C0, 0, moby, 0.5f, 32.0f);
                 vars->f4C0 = vu0_set_z(vars->f4C0, vu0_float_x(ground));
             }
             if (vars->f123 == 0) {
@@ -103,7 +105,7 @@ void func_L01_004C5DD8(Moby *moby) {
     case 3:
         break;
     }
-    func_L00_00531980(moby);
+    des_method_set_decrypt_key(moby);
     func_L01_004C6608(moby, shown);
     func_L01_004C6518(moby);
 }

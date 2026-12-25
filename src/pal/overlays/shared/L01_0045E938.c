@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "vu0.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     vu0_q pos;
@@ -41,7 +42,7 @@ extern void func_L01_005B4F98(Moby *, s32, s32, s32, s32, s32, s32, s32, s32);
 extern s32 func_L01_0045D418(Moby *, s32);
 extern s32 func_L01_005B04F8(Moby *, vu0_q, f32);
 extern void func_L01_005530A0(void *, Moby *, void *, void *, s32, s32);
-extern void func_L01_0045B5B0(Moby *);
+extern void bot_choose_next_state(Moby *);
 extern s32 D_221280[2];
 
 void func_L01_0045E938(Moby *moby, u32 msg, void *data) {
@@ -75,7 +76,7 @@ void func_L01_0045E938(Moby *moby, u32 msg, void *data) {
         break;
     case 4:
         func_L01_005530A0(D_221280, moby, &moby->pos, &moby->rot, 0, 0);
-        func_L01_0045B5B0(moby);
+        bot_choose_next_state(moby);
         break;
     case 5:
         moby->pos = ((MsgSpawn *)data)->pos;

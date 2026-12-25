@@ -1,6 +1,10 @@
 /* cflags: @divpad -mvu0-use-vf0-vf7 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_15.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 /*
  * The colours and the texture corners of the quad that is drawn.
@@ -14,13 +18,13 @@ typedef struct {
     u8 pad0[0x108];
     u8 *bones;
     u8 pad10C[0x1B4 - 0x10C];
-    f32 f1B4;
+    f32 power;
     u8 pad1B8[0x2B0 - 0x1B8];
-    vu0_q f2B0;
-    vu0_q f2C0;
+    vu0_q end_a;
+    vu0_q end_b;
 } Vars;
 
-extern s32 D_0021DDB8;
+extern s32 game_frame_count;
 
 /*
  * The quad that is drawn: its four points, then its colours and texture corners.
@@ -48,30 +52,30 @@ extern vu0_q D_0039A950;
 extern vu0_q D_0039A960;
 
 /* The shape of the beams, 16 numbers for each of the four that are drawn. */
-extern f32 D_0039ABD0[];
-extern f32 D_0039AA50[];
-extern f32 D_0039AD50[];
+extern f32 wave_band_scrolls[];
+extern f32 wave_band_phases[];
+extern f32 wave_band_phase_speeds[];
 
-s32 D_00222130 = 0;
+s32 beam_gun_frame = 0;
 
 extern s32 func_001633D0(void);
-extern void func_0044D2B8(void *, s32, s32, s32);
-extern void func_0044D538(void *context, s32 texture);
-extern void func_0044DAB0(void *p, s32 flags);
-extern void func_00453718(
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void gs_set_texture(void *context, s32 texture);
+extern void draw_buffers_submit_quad(void *p, s32 flags);
+extern void copy_aligned(
     s32 *to,
     void *from,
     s32 bytes
 );
-extern f32 func_00453940(f32);
-extern s32 func_00453C68(
+extern f32 math_sin(f32);
+extern s32 color_mix(
     s32 from,
     s32 to,
     f32 part
 );
-extern void func_0046C978(void *, s32, vu0_q *);
-extern f32 func_004725D8(f32, f32);
-extern vu0_q func_004756E0(
+extern void moby_joint_world_position(void *, s32, vu0_q *);
+extern f32 rand_range(f32, f32);
+extern vu0_q vector_lerp(
     vu0_q from,
     vu0_q to,
     f32 part
@@ -79,7 +83,7 @@ extern vu0_q func_004756E0(
 extern void func_L15_004DEB98(u8 *, s32, f32);
 extern void func_L15_004DF5A8(u8 *, s32);
 extern void func_L15_004DFDB8(vu0_q);
-extern void func_L15_004E0980(
+extern void wave_band_draw(
     vu0_q start,
     vu0_q end,
     s32 points,
@@ -138,7 +142,7 @@ static __inline__ void draw_quad(const vu0_q *pos, f32 length, vu0_q size) {
     for (i = 0; i < 4; i++) {
         transform(&D_00222490[i], m, D_003AAE60[i]);
     }
-    func_0044DAB0(&D_00222490, 1);
+    draw_buffers_submit_quad(&D_00222490, 1);
 }
 
 /* Entry i of a table of 0x20 byte entries. */
@@ -160,93 +164,93 @@ static __inline__ vu0_q inner_size(void) {
  * set, as on the disc: the first four stores put an unset $s7 into the colours of the quad, which are set again later.
  */
 void func_L15_004E0C40(u8 *moby) {
-    vu0_q v0;
-    vu0_q v1;
-    Vars *pv = *(Vars **)(moby + 0xAC);
-    f32 glow, width, len, size;
+    vu0_q left_point;
+    vu0_q right_point;
+    Vars *pvars = *(Vars **)(moby + 0xAC);
+    f32 pulse, width, push, scale;
     s32 colour;
     s32 vf15;
 
     if (moby[0x69] == 3) {
-        func_0046C978(pv->bones, 8, &v0);
-        func_0046C978(pv->bones, 9, &v1);
-        if (!(D_00222130 & 7)) {
-            func_L15_004DEB98(moby, 0, pv->f1B4);
-            func_L15_004DEB98(moby, 1, pv->f1B4);
+        moby_joint_world_position(pvars->bones, 8, &left_point);
+        moby_joint_world_position(pvars->bones, 9, &right_point);
+        if (!(beam_gun_frame & 7)) {
+            func_L15_004DEB98(moby, 0, pvars->power);
+            func_L15_004DEB98(moby, 1, pvars->power);
         }
-        func_L15_004E0980(v1, pv->f2C0, 0x66, 0x10, D_0039ABD0, D_0039AA50, D_0039AD50, 0xA0FF1F7F, 0.75f);
-        func_L15_004E0980(v0, pv->f2B0, 0x66, 0x10, D_0039ABD0 + 16, D_0039AA50 + 16, D_0039AD50 + 16, 0xA0FF1F7F, 0.75f);
-        func_L15_004E0980(v1, pv->f2C0, 0x66, 0x10, D_0039ABD0 + 32, D_0039AA50 + 32, D_0039AD50 + 32, 0xA0FF7F7F, 0.525f);
-        func_L15_004E0980(v0, pv->f2B0, 0x66, 0x10, D_0039ABD0 + 48, D_0039AA50 + 48, D_0039AD50 + 48, 0xA0FF7F7F, 0.525f);
+        wave_band_draw(right_point, pvars->end_b, 0x66, 0x10, wave_band_scrolls, wave_band_phases, wave_band_phase_speeds, 0xA0FF1F7F, 0.75f);
+        wave_band_draw(left_point, pvars->end_a, 0x66, 0x10, wave_band_scrolls + 16, wave_band_phases + 16, wave_band_phase_speeds + 16, 0xA0FF1F7F, 0.75f);
+        wave_band_draw(right_point, pvars->end_b, 0x66, 0x10, wave_band_scrolls + 32, wave_band_phases + 32, wave_band_phase_speeds + 32, 0xA0FF7F7F, 0.525f);
+        wave_band_draw(left_point, pvars->end_a, 0x66, 0x10, wave_band_scrolls + 48, wave_band_phases + 48, wave_band_phase_speeds + 48, 0xA0FF7F7F, 0.525f);
     } else {
-        func_0046C978(moby, 3, &v1);
-        func_0046C978(moby, 2, &v0);
-        func_L15_004E0980(v1, pv->f2C0, 0x66, 0x10, D_0039ABD0, D_0039AA50, D_0039AD50, 0xA0FF0000, 0.5f);
-        func_L15_004E0980(v0, pv->f2B0, 0x66, 0x10, D_0039ABD0 + 16, D_0039AA50 + 16, D_0039AD50 + 16, 0xA0FF0000, 0.5f);
-        func_L15_004E0980(v1, pv->f2C0, 0x66, 0x10, D_0039ABD0 + 32, D_0039AA50 + 32, D_0039AD50 + 32, 0xFFFF7F7F, 0.35f);
-        func_L15_004E0980(v0, pv->f2B0, 0x66, 0x10, D_0039ABD0 + 48, D_0039AA50 + 48, D_0039AD50 + 48, 0xFFFF7F7F, 0.35f);
+        moby_joint_world_position(moby, 3, &right_point);
+        moby_joint_world_position(moby, 2, &left_point);
+        wave_band_draw(right_point, pvars->end_b, 0x66, 0x10, wave_band_scrolls, wave_band_phases, wave_band_phase_speeds, 0xA0FF0000, 0.5f);
+        wave_band_draw(left_point, pvars->end_a, 0x66, 0x10, wave_band_scrolls + 16, wave_band_phases + 16, wave_band_phase_speeds + 16, 0xA0FF0000, 0.5f);
+        wave_band_draw(right_point, pvars->end_b, 0x66, 0x10, wave_band_scrolls + 32, wave_band_phases + 32, wave_band_phase_speeds + 32, 0xFFFF7F7F, 0.35f);
+        wave_band_draw(left_point, pvars->end_a, 0x66, 0x10, wave_band_scrolls + 48, wave_band_phases + 48, wave_band_phase_speeds + 48, 0xFFFF7F7F, 0.35f);
     }
     func_L15_004DF5A8(moby, 0);
     func_L15_004DF5A8(moby, 1);
     func_L15_004DF5A8(moby, 0);
     func_L15_004DF5A8(moby, 1);
-    D_00222130++;
+    beam_gun_frame++;
     if (func_001633D0() & 1) {
-        if (D_00222130 & 1) {
-            f32 t = func_004725D8(0.0f, 1.0f);
+        if (beam_gun_frame & 1) {
+            f32 t = rand_range(0.0f, 1.0f);
 
-            func_L15_004DFDB8(func_004756E0(v1, pv->f2C0, t));
+            func_L15_004DFDB8(vector_lerp(right_point, pvars->end_b, t));
         } else {
-            f32 t = func_004725D8(0.0f, 1.0f);
+            f32 t = rand_range(0.0f, 1.0f);
 
-            func_L15_004DFDB8(func_004756E0(v0, pv->f2B0, t));
+            func_L15_004DFDB8(vector_lerp(left_point, pvars->end_a, t));
         }
     }
-    func_004756E0(v0, v1, 0.5f);
+    vector_lerp(left_point, right_point, 0.5f);
     if (moby[0x69] == 3) {
         vu0_q pair;
         f32 sc[2];
 
-        func_0046C978(pv->bones, 8, &v0);
-        func_0046C978(pv->bones, 9, &v1);
+        moby_joint_world_position(pvars->bones, 8, &left_point);
+        moby_joint_world_position(pvars->bones, 9, &right_point);
         pair = vu0_call_c60(*(f32 *)(moby + 0xF8), vf15);
         sc[0] = vec_x(pair);
         sc[1] = vec_x(__builtin_prot3w(pair));
-        func_004756E0(v0, v1, 0.5f);
+        vector_lerp(left_point, right_point, 0.5f);
     } else {
         vu0_q pair;
         f32 sc[2];
 
-        func_0046C978(moby, 2, &v0);
-        func_0046C978(moby, 3, &v1);
+        moby_joint_world_position(moby, 2, &left_point);
+        moby_joint_world_position(moby, 3, &right_point);
         pair = vu0_call_c60(*(f32 *)(moby + 0xF8), vf15);
         sc[0] = vec_x(pair);
         sc[1] = vec_x(__builtin_prot3w(pair));
-        func_004756E0(v0, v1, 0.5f);
+        vector_lerp(left_point, right_point, 0.5f);
     }
 
-    glow = func_00453940((f32)(D_0021DDB8 % 10) / 10.0f * 2.0f * 3.14159265f - 3.14159265f) * 0.5f + 0.5f;
-    width = (glow * 0.5f + 0.5f + 0.5f) * 0.75f;
-    func_0044D2B8(&D_00222490, 1, 1, 1);
-    func_0044D538(&D_00222490, 0x4B);
+    pulse = math_sin((f32)(game_frame_count % 10) / 10.0f * 2.0f * 3.14159265f - 3.14159265f) * 0.5f + 0.5f;
+    width = (pulse * 0.5f + 0.5f + 0.5f) * 0.75f;
+    gs_set_blend_mode(&D_00222490, 1, 1, 1);
+    gs_set_texture(&D_00222490, 0x4B);
     D_00222494.f0[0] = colour;
     D_00222494.f0[1] = colour;
     D_00222494.f0[2] = colour;
     D_00222494.f0[3] = colour;
-    func_00453718(D_00222494.f4, entry(D_003AAEA0, 3), 0x20);
+    copy_aligned(D_00222494.f4, entry(D_003AAEA0, 3), 0x20);
     if (moby[0x69] == 3) {
-        len = 0.25f;
-        colour = func_00453C68(0x7FFF1F7F, 0xFFFF1F7F, glow);
-        size = 1.5f;
+        push = 0.25f;
+        colour = color_mix(0x7FFF1F7F, 0xFFFF1F7F, pulse);
+        scale = 1.5f;
     } else {
-        len = 0.0f;
-        colour = func_00453C68(0x7FFF2F2F, 0xFFFF2F2F, glow);
-        size = 1.0f;
+        push = 0.0f;
+        colour = color_mix(0x7FFF2F2F, 0xFFFF2F2F, pulse);
+        scale = 1.0f;
     }
-    draw_quad(&v0, len, vu0_float_x(width * size));
-    draw_quad(&v1, len, vu0_float_x(width * size));
-    draw_quad(&pv->f2B0, 0.0f, outer_size());
-    draw_quad(&pv->f2C0, 0.0f, outer_size());
+    draw_quad(&left_point, push, vu0_float_x(width * scale));
+    draw_quad(&right_point, push, vu0_float_x(width * scale));
+    draw_quad(&pvars->end_a, 0.0f, outer_size());
+    draw_quad(&pvars->end_b, 0.0f, outer_size());
     if (moby[0x69] == 3) {
         draw_quad(&D_0039A950, 0.0f, vu0_float_x(width));
         draw_quad(&D_0039A930, 0.0f, vu0_float_x(width));
@@ -259,10 +263,10 @@ void func_L15_004E0C40(u8 *moby) {
     D_00222494.f0[1] = colour;
     D_00222494.f0[2] = colour;
     D_00222494.f0[3] = colour;
-    draw_quad(&v0, len, vu0_float_x(width * 0.8f * size));
-    draw_quad(&v1, len, vu0_float_x(width * 0.8f * size));
-    draw_quad(&pv->f2B0, 0.0f, inner_size());
-    draw_quad(&pv->f2C0, 0.0f, inner_size());
+    draw_quad(&left_point, push, vu0_float_x(width * 0.8f * scale));
+    draw_quad(&right_point, push, vu0_float_x(width * 0.8f * scale));
+    draw_quad(&pvars->end_a, 0.0f, inner_size());
+    draw_quad(&pvars->end_b, 0.0f, inner_size());
     if (moby[0x69] == 3) {
         draw_quad(&D_0039A950, 0.0f, vu0_float_x(width * 0.8f));
         draw_quad(&D_0039A930, 0.0f, vu0_float_x(width * 0.8f));

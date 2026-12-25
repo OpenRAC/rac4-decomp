@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct Moby Moby;
 typedef struct Player Player;
@@ -63,17 +65,17 @@ typedef struct {
     vu0_q q;
 } Point;
 
-extern View D_00230380[];
+extern View cameras[];
 extern u8 *D_00298A58[];
 extern u8 D_L01_003A6970[];
 extern s32 func_00439330(void *, void *);
 extern f32 func_00454328(f32, f32);
 extern s32 func_00472E70(s32, s32);
 extern f32 func_00472EB8(f32, f32);
-extern s32 func_0047F640(s32);
+extern s32 color_cycle_get(s32);
 extern s32 func_004E2F98(s32, s32, Moby *, s32);
 extern void *func_0054A290__pal(s32, s32);
-extern s32 func_0054BCF0(s32, s32, s32);
+extern s32 alpha_mod_installed_count(s32, s32, s32);
 extern s32 func_0054BD48(s32, s32);
 extern u8 *func_L00_0061AB40(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 extern void func_L01_0044F9B8(Moby *, vu0_q, vu0_q);
@@ -103,7 +105,7 @@ static __inline__ vu0_q unit_of(vu0_q v) {
 
 /* The view of a player. */
 static __inline__ View *view_of(Player *player) {
-    return &D_00230380[player->f14->f4C(player)];
+    return &cameras[player->f14->f4C(player)];
 }
 
 /* An angle turned by a step. */
@@ -156,7 +158,7 @@ void func_L01_00451B60(Moby *moby, vu0_q position, vu0_q direction) {
         color = 0x804020;
     }
     if (vars->f37E == 2) {
-        color = func_0047F640(0);
+        color = color_cycle_get(0);
     }
     count = func_L01_0067D0D8(vars->player) * 10;
     for (i = 0; i < count; i++) {
@@ -174,7 +176,7 @@ void func_L01_00451B60(Moby *moby, vu0_q position, vu0_q direction) {
         }
     }
     func_0054A290__pal(15, 0);
-    func_0054BCF0(vars->player->f26E4, 15, 4);
+    alpha_mod_installed_count(vars->player->f26E4, 15, 4);
     vars->f32A = 15;
     vars->f370 = 2.0f;
 }

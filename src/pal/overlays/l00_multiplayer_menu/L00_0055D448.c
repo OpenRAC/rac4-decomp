@@ -15,6 +15,7 @@ s32 func_L00_0055D548(void)
     return 9;
 }
 
+/* Stores 16 in size_out and returns 0; self is unused. */
 s32 func_L00_0055D550(void *context, s32 *size)
 {
     *size = 16;
@@ -37,6 +38,7 @@ s32 func_L00_0055D660(struct Context *ctx, u32 *out, const u32 *in)
     return 9;
 }
 
+/* Stores 16 in size_out and returns 0; self is unused. */
 s32 func_L00_0055D668(void *context, s32 *size)
 {
     *size = 16;

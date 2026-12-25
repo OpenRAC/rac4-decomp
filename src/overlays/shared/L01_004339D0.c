@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf11 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/resident_data.h"
 
 /* An object. */
 typedef struct {
@@ -8,19 +11,19 @@ typedef struct {
     vu0_q position;
 } Moby;
 
-extern s32 D_0021DDB8;
-extern vu0_q *D_00222B10;
-extern u32 *D_00222B14;
-extern s32 D_00222B18;
-extern vu0_q D_002301E0[];
-extern u8 D_003AC8C0[];
+extern s32 game_frame_count;
+extern vu0_q *quad_corners;
+extern u32 *quad_colors;
+extern s32 quad_uvs;
+extern vu0_q camera_basis[];
+extern u8 strip_texcoord_sets[];
 extern vu0_q D_003AC880[];
-extern void func_0044D2B8(void *, s32, s32, s32);
-extern void func_0044D538(void *, s32);
-extern void func_0044D938(void *, s32, s32, s32);
-extern void func_00453718(s32, void *, s32);
-extern f32 func_004725D8(f32, f32);
-extern f32 func_00472690(void);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void gs_set_texture(void *, s32);
+extern void draw_buffers_submit(void *, s32, s32, s32);
+extern void copy_aligned(s32, void *, s32);
+extern f32 rand_range(f32, f32);
+extern f32 rand_angle(void);
 
 /* An address in a table. */
 static __inline__ u32 address(u32 base, u32 offset) {
@@ -42,13 +45,13 @@ static __inline__ vu0_q scaled(vu0_q v, f32 scale) {
 
 /* The camera's axes turned about the first one, two of them scaled, put a little in front of a point. */
 static __inline__ void face(const vu0_q *position, vu0_q *out, f32 angle, f32 height, f32 width, f32 lift) {
-    vu0_q quat = axis_quat(D_002301E0[0], angle * 0.5f);
+    vu0_q quat = axis_quat(camera_basis[0], angle * 0.5f);
     vu0_q x, y, z;
     s32 acc;
 
-    x = vu0_spin_acc(D_002301E0[0], vu0_scale(quat, vu0_root2_x()), acc);
-    y = vu0_spin_acc(D_002301E0[1], vu0_scale(quat, vu0_root2_x()), acc);
-    z = vu0_spin_acc(D_002301E0[2], vu0_scale(quat, vu0_root2_x()), acc);
+    x = vu0_spin_acc(camera_basis[0], vu0_scale(quat, vu0_root2_x()), acc);
+    y = vu0_spin_acc(camera_basis[1], vu0_scale(quat, vu0_root2_x()), acc);
+    z = vu0_spin_acc(camera_basis[2], vu0_scale(quat, vu0_root2_x()), acc);
     y = scaled(y, width);
     z = scaled(z, height);
     {
@@ -100,30 +103,30 @@ void func_L01_004339D0(Moby *moby) {
     s32 i;
     f32 height, width, tall, wide;
 
-    func_0044D2B8(&D_00222B10, 1, 1, 1);
-    func_00453718(D_00222B18, (void *)address((u32)D_003AC8C0, 0x60), 0x20);
-    D_00222B14[0] = faded(0xFF8040, func_004725D8(0.1f, 0.3f));
-    D_00222B14[1] = faded(0xFF8040, func_004725D8(0.1f, 0.3f));
-    D_00222B14[2] = faded(0xFF8040, func_004725D8(0.1f, 0.3f));
-    D_00222B14[3] = faded(0xFF8040, func_004725D8(0.1f, 0.3f));
-    height = func_004725D8(1.0f, 1.5f);
-    width = func_004725D8(1.0f, 1.5f);
-    face(&moby->position, m, func_00472690(), height, width, 0.0f);
+    gs_set_blend_mode(&quad_corners, 1, 1, 1);
+    copy_aligned(quad_uvs, (void *)address((u32)strip_texcoord_sets, 0x60), 0x20);
+    quad_colors[0] = faded(0xFF8040, rand_range(0.1f, 0.3f));
+    quad_colors[1] = faded(0xFF8040, rand_range(0.1f, 0.3f));
+    quad_colors[2] = faded(0xFF8040, rand_range(0.1f, 0.3f));
+    quad_colors[3] = faded(0xFF8040, rand_range(0.1f, 0.3f));
+    height = rand_range(1.0f, 1.5f);
+    width = rand_range(1.0f, 1.5f);
+    face(&moby->position, m, rand_angle(), height, width, 0.0f);
     for (i = 0; i < 4; i++) {
-        put(D_00222B10, i, D_003AC880[i], m);
+        put(quad_corners, i, D_003AC880[i], m);
     }
-    func_0044D538(&D_00222B10, 0x1B);
-    func_0044D938(&D_00222B10, 4, 1, 1);
-    D_00222B14[0] = 0xFF40FF40;
-    D_00222B14[1] = 0xFF40FF40;
-    D_00222B14[2] = 0xFF40FF40;
-    D_00222B14[3] = 0xFF40FF40;
-    tall = func_004725D8(0.2f, 0.5f);
-    wide = func_004725D8(0.2f, 0.5f);
-    face(&moby->position, m, (f32)(D_0021DDB8 % 120 * 3) * 0.017453292f, tall, wide, 0.0f);
+    gs_set_texture(&quad_corners, 0x1B);
+    draw_buffers_submit(&quad_corners, 4, 1, 1);
+    quad_colors[0] = 0xFF40FF40;
+    quad_colors[1] = 0xFF40FF40;
+    quad_colors[2] = 0xFF40FF40;
+    quad_colors[3] = 0xFF40FF40;
+    tall = rand_range(0.2f, 0.5f);
+    wide = rand_range(0.2f, 0.5f);
+    face(&moby->position, m, (f32)(game_frame_count % 120 * 3) * 0.017453292f, tall, wide, 0.0f);
     for (i = 0; i < 4; i++) {
-        put(D_00222B10, i, D_003AC880[i], m);
+        put(quad_corners, i, D_003AC880[i], m);
     }
-    func_0044D538(&D_00222B10, 0x2A);
-    func_0044D938(&D_00222B10, 4, 1, 1);
+    gs_set_texture(&quad_corners, 0x2A);
+    draw_buffers_submit(&quad_corners, 4, 1, 1);
 }

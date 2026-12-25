@@ -29,27 +29,29 @@ extern void func_L01_00429818(void *, s32);
 extern void func_L01_00429858(void *, s32);
 extern void func_L01_004425F0(s32, u128, u128 *, s32, u32, u32, f32, f32, f32);
 
-void func_L01_0045B7F8(Moby *m) {
-    Vars *v = m->xAC;
+/* Plays sounds chosen by the moby class and fires a shot with about 3 degrees of spread at the
+   aim position; on success sets up the shot and its beam effect. Damage comes from pvars +0x288. */
+void func_L01_0045B7F8(Moby *moby) {
+    Vars *pvars = moby->xAC;
     u128 a[1];
     u128 b[1];
     Info c;
-    void *r;
+    void *shot;
 
-    if (m->xBC == 0x26D1 || m->xBC == 0x26D7) {
-        func_004E2EF0(0xD, 0, m);
+    if (moby->xBC == 0x26D1 || moby->xBC == 0x26D7) {
+        func_004E2EF0(0xD, 0, moby);
     }
-    if (m->xBC == 0x26CF || m->xBC == 0x26D3) {
-        func_004E2EF0(0xC, 0, m);
+    if (moby->xBC == 0x26CF || moby->xBC == 0x26D3) {
+        func_004E2EF0(0xC, 0, moby);
     } else {
-        func_004E2EF0(5, 0, m);
+        func_004E2EF0(5, 0, moby);
     }
-    func_L01_0045C038(m, 0, func_L01_0045C5D8(m), a, b, 0, 0.052359879f, 0.052359879f);
+    func_L01_0045C038(moby, 0, func_L01_0045C5D8(moby), a, b, 0, 0.052359879f, 0.052359879f);
     c.x0 = 0x80000000;
-    r = func_L01_00429658(1.6f, a, b, m, 1, &c, -1, 0xFFFFFFFF, (f32)v->x288);
-    if (r != 0) {
-        func_L01_00429818(r, 3);
-        func_L01_00429858(r, 0x12C);
-        func_L01_004425F0(v->x5F0, a[0], b, -1, 0x84304080, 0x84304080, 0.5f, 1.0f, 1.25f);
+    shot = func_L01_00429658(1.6f, a, b, moby, 1, &c, -1, 0xFFFFFFFF, (f32)pvars->x288);
+    if (shot != 0) {
+        func_L01_00429818(shot, 3);
+        func_L01_00429858(shot, 0x12C);
+        func_L01_004425F0(pvars->x5F0, a[0], b, -1, 0x84304080, 0x84304080, 0.5f, 1.0f, 1.25f);
     }
 }

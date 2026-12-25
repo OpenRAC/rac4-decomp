@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf2 -fno-sched-interblock */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -22,10 +23,10 @@ typedef struct {
 } Vector;
 
 extern s32 D_002239D0[2];
-extern f32 func_004725D8(f32, f32);
-extern f32 func_00472690(void);
-extern s32 func_00472590(s32, s32);
-extern vu0_q func_004FE850(void *, f32, f32, f32);
+extern f32 rand_range(f32, f32);
+extern f32 rand_angle(void);
+extern s32 rand_int(s32, s32);
+extern vu0_q vector_from_angles(void *, f32, f32, f32);
 extern u8 *func_004932F0(vu0_q *, s32, f32, f32, u32, s32, s32, vu0_q, f32, s32);
 
 /* Throws five pairs of sparks at random points round the object that is held. */
@@ -40,21 +41,21 @@ void func_L01_0046C5C0(Object *object)
 
     origin.q = object->vars->holder->position;
     for (i = 0; i < 5; i++) {
-        f32 radius = func_004725D8(0.01f, 0.8f);
-        f32 yaw = func_00472690();
+        f32 radius = rand_range(0.01f, 0.8f);
+        f32 yaw = rand_angle();
         vu0_q offset;
         s32 alpha;
         u8 *spark;
 
-        offset = func_004FE850(D_002239D0, radius, yaw, func_004725D8(0.0f, 3.1415927f));
+        offset = vector_from_angles(D_002239D0, radius, yaw, rand_range(0.0f, 3.1415927f));
         position = offset;
         position = vu0_add_xyz(position, origin.q);
-        alpha = func_00472590(0, 111);
-        spark = func_004932F0(&position, func_00472590(12, 20), 0.13375f, 0.2675f, inner | (alpha << 24), 0, 1, zero, 0.0f, 0);
+        alpha = rand_int(0, 111);
+        spark = func_004932F0(&position, rand_int(12, 20), 0.13375f, 0.2675f, inner | (alpha << 24), 0, 1, zero, 0.0f, 0);
         if (spark != 0) {
             spark[9] = 0x74;
         }
-        spark = func_004932F0(&position, func_00472590(12, 20), 0.0875f, 0.175f, outer | (alpha << 24), 1, 1, zero, 0.0f, 0);
+        spark = func_004932F0(&position, rand_int(12, 20), 0.0875f, 0.175f, outer | (alpha << 24), 1, 1, zero, 0.0f, 0);
         if (spark != 0) {
             spark[9] = 0x74;
         }

@@ -1,6 +1,7 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     vu0_q f0;
@@ -62,20 +63,20 @@ extern Hit D_0023F900;
 extern s32 D_002225D0;
 extern s32 D_0022251C;
 
-extern f32 func_00472690(void);
+extern f32 rand_angle(void);
 extern u8 *func_00492EC8(vu0_q *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void func_004742B0(Damage *, Moby *, s32, f32, vu0_q);
 extern void func_004EE000(s32);
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, void *, void *);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, void *);
 extern void func_004EE150(void);
-extern void func_00473A88(Moby *, s32, s32);
-extern void func_004493E8(void *, void (*)(void *), void *);
+extern void moby_set_state(Moby *, s32, s32);
+extern void callback_list_append(void *, void (*)(void *), void *);
 extern void func_L41_003E27B8(vu0_q *, s32, s32, f32);
 extern void func_L41_003E2240(void *);
-extern void func_0046BDD0(void *);
+extern void moby_delete(void *);
 extern s32 func_0047BDC0(vu0_q, f32, f32 *);
 extern Object *func_005112C8(Moby *);
-extern void func_004742D8(Moby *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
+extern void moby_damage_sphere(Moby *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
 extern void func_L00_00599920(vu0_q *);
 
 /* The distance from a to b on the ground plane. */
@@ -126,10 +127,10 @@ static __inline__ s32 trace(vu0_q *from, vu0_q *to, s32 mode, Moby *ignore, void
     s32 hit;
 
     func_004EE000(team);
-    hit = func_00441088(from, to, mode, ignore, record);
+    hit = coll_test_line(from, to, mode, ignore, record);
     if (hit != 0) {
         if (is_pod(D_0023F900.f18) && in_state(D_0023F900.f18, 3)) {
-            func_00473A88(D_0023F900.f18, 4, -1);
+            moby_set_state(D_0023F900.f18, 4, -1);
         }
     }
     func_004EE150();
@@ -158,7 +159,7 @@ void func_L41_003E1918(Moby *bolt) {
     }
     head = &vars->f10;
     if (func_0047BDC0(vu0_set_w(*head, vu0_w_bits(0x3F000000)), 16.0f, 0) != -1) {
-        func_00492EC8(head, &D_002225D0, 4, 0x60, vars->f44, (s32)func_00472690(), bolt->f70 * 210000.0f, 200.0f, 0.95f, 0.0f, 0.0f);
+        func_00492EC8(head, &D_002225D0, 4, 0x60, vars->f44, (s32)rand_angle(), bolt->f70 * 210000.0f, 200.0f, 0.95f, 0.0f, 0.0f);
     }
     if (vars->f38 < 15.0f) {
         vars->f34 += vars->f4C * (1.0f / 60.0f);
@@ -190,16 +191,16 @@ void func_L41_003E1918(Moby *bolt) {
                             func_L41_003E27B8(point, 0x14, vars->f48, bolt->f70);
                             bolt->fBE |= 4;
                             if (is_wall) {
-                                func_004742D8(bolt, *point, 0x801, 0, 0.75f, damage, 1.0f, 1, 0);
+                                moby_damage_sphere(bolt, *point, 0x801, 0, 0.75f, damage, 1.0f, 1, 0);
                             }
                         }
-                        func_0046BDD0(bolt);
+                        moby_delete(bolt);
                         return;
                     }
                 }
             }
         }
-        func_004493E8(&D_0022251C, func_L41_003E2240, bolt);
+        callback_list_append(&D_0022251C, func_L41_003E2240, bolt);
     } else if (vars->f38 < 38.0f) {
         if (is_behind(vars)) {
             vars->f34 += vars->f4C * (1.0f / 60.0f);
@@ -233,10 +234,10 @@ void func_L41_003E1918(Moby *bolt) {
                                     func_L41_003E27B8(point, 0x14, vars->f48, bolt->f70);
                                     bolt->fBE |= 4;
                                     if (is_wall) {
-                                        func_004742D8(bolt, *point, 0x801, 0, 0.75f, damage, 1.0f, 1, 0);
+                                        moby_damage_sphere(bolt, *point, 0x801, 0, 0.75f, damage, 1.0f, 1, 0);
                                     }
                                 }
-                                func_0046BDD0(bolt);
+                                moby_delete(bolt);
                                 return;
                             }
                         }
@@ -245,11 +246,11 @@ void func_L41_003E1918(Moby *bolt) {
                     vars->f0 = vu0_add_xyz(vars->f0, step);
                 }
             }
-            func_004493E8(&D_0022251C, func_L41_003E2240, bolt);
+            callback_list_append(&D_0022251C, func_L41_003E2240, bolt);
         }
     } else {
         func_L00_00599920(head);
-        func_0046BDD0(bolt);
+        moby_delete(bolt);
         return;
     }
     bolt->pos = vars->f0;

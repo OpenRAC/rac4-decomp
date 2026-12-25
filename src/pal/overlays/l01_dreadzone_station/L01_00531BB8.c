@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct {
     u8 pad00[0x60];
@@ -18,13 +20,13 @@ typedef struct {
     vu0_q row[4];
 } Matrix;
 
-extern Arena D_0023F700;
+extern Arena scripted_scene;
 s32 D_0021E3C4 = -1;
 f32 D_0021E344 = 0;
-extern s32 D_00222B9C;
+extern s32 draw_callbacks;
 
 extern void func_L00_005E3980(Matrix *, Moby *, s32);
-extern f32 func_00454158(f32);
+extern f32 math_sin(f32);
 extern s32 func_00454480(s32, s32, f32);
 extern void *func_L00_006195F0__pal(vu0_q *, s32, s32, s32, s32, f32, f32, s32, s32, s32, f32, s32, s32);
 extern void func_0046D258(Moby *, s32, vu0_q *);
@@ -40,7 +42,7 @@ static inline s32 frame_of(const Arena *arena)
 /* Once a frame: the four lamps of the ship, two and two in turn, the spray of its two engines while they burn, and its trail. */
 void func_L01_00531BB8(void)
 {
-    Arena *arena = &D_0023F700;
+    Arena *arena = &scripted_scene;
     vu0_q place[4];
     vu0_q found[4];
     vu0_q at;
@@ -61,7 +63,7 @@ void func_L01_00531BB8(void)
     func_L00_005E3980((Matrix *)found, moby, 0);
     *(Matrix *)place = *(Matrix *)found;
     phase = (f32)(arena->frame % 42) / 42.0f;
-    glow = (func_00454158((phase - 0.5f) * 3.1415927f * 2.0f) + 1.0f) * 0.5f;
+    glow = (math_sin((phase - 0.5f) * 3.1415927f * 2.0f) + 1.0f) * 0.5f;
     phase += 0.5f;
     zw = vu0_pair_const_q(0x40266666, 0x3F800000);
     found[0] = vu0_turn4(vu0_join(vu0_pair_const_q(0x3F333333, 0x3F0CCCCD), zw), m);
@@ -71,7 +73,7 @@ void func_L01_00531BB8(void)
     at = found[0];
     func_L00_006195F0__pal(&at, 0, func_00454480(0x60202080, 0x80808080, glow), -1, 1, 105000.0f, 0.15f, 2, 0, -1, 1.0f, 0, 0);
     if (phase > 1.0f) phase -= 1.0f;
-    glow = (func_00454158((phase - 0.5f) * 3.1415927f * 2.0f) + 1.0f) * 0.5f;
+    glow = (math_sin((phase - 0.5f) * 3.1415927f * 2.0f) + 1.0f) * 0.5f;
     found[0] = vu0_turn4(vu0_join(vu0_pair_const_q(0x3F333333, 0xBF0CCCCD), zw), m);
     at = found[0];
     func_L00_006195F0__pal(&at, 0, func_00454480(0x60202080, 0x80808080, glow), -1, 1, 105000.0f * 1.2f, 0.15f, 2, 0, -1, 1.0f, 0, 0);
@@ -94,12 +96,12 @@ void func_L01_00531BB8(void)
         found[2] = moby->rows[2];
         func_L01_005301B0(at, rows);
     }
-    if (frame_of(&D_0023F700) >= 9) {
-        if (D_0023F700.frame >= 43) {
+    if (frame_of(&scripted_scene) >= 9) {
+        if (scripted_scene.frame >= 43) {
             D_0021E344 = 1.0f;
         } else {
-            D_0021E344 = (f32)(D_0023F700.frame - 8) / 33.0f;
+            D_0021E344 = (f32)(scripted_scene.frame - 8) / 33.0f;
         }
-        func_00449A28(&D_00222B9C, func_L01_00530428, moby);
+        func_00449A28(&draw_callbacks, func_L01_00530428, moby);
     }
 }

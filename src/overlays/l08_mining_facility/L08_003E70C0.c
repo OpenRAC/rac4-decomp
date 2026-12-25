@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 typedef struct {
     void (*fn)(u8 *);
@@ -6,12 +8,12 @@ typedef struct {
 
 typedef struct {
     s32 x0[2];
-    s32 x8;
-    s32 xC;
+    s32 group_a;
+    s32 group_b;
     s32 x10;
     s32 x14;
     u8 pad18[0x20 - 0x18];
-    s32 x20;
+    s32 timer;
 } Vars;
 
 typedef struct {
@@ -23,67 +25,70 @@ typedef struct {
 extern Moby *D_L08_00222694;
 
 extern s32 func_L08_003E74D0(u8 *);
-extern s32 func_00472590(s32, s32);
-extern void func_004737F0(void *, s32, f32);
+extern s32 rand_int(s32, s32);
+extern void moby_set_anim_frame(void *, s32, f32);
 extern s32 func_L08_00670C30(s32);
-extern s32 func_L08_00670D50(s32);
-extern void func_00473A88(u8 *, s32, s32);
+extern s32 moby_group_any_callback_true(s32);
+extern void moby_set_state(u8 *, s32, s32);
 extern void func_L08_00670FB8(s32);
 extern void func_L08_006710E8(s32);
 extern void func_L01_005241D8(s32);
 extern void func_L01_00591C70(u8 *, s32);
 extern s32 func_L01_005243A8(s32);
-extern s32 func_004534D0(void *);
-extern Hook *func_0046D428(s32, s32, s32);
+extern s32 timer_tick(void *);
+extern Hook *class_vtable_get(s32, s32, s32);
 extern void func_L08_003E7578(u8 *);
 
+/* Waits for its moby groups, then depending on the mode byte at +0x67 activates two linked
+   objects, calls func_L08_003E7578, or raises the value at +0x48 to 1; delays are counted down
+   first. */
 void func_L08_003E70C0(u8 *moby) {
     Vars *vars = *(Vars **)(moby + 0xAC);
     s32 first;
-    u8 f;
+    u8 flags;
     s32 i;
-    Hook *h;
-    f32 t;
+    Hook *hook;
+    f32 progress;
 
     if (func_L08_003E74D0(moby) != 0) {
         return;
     }
     switch (moby[0x20]) {
     case 1:
-        f = moby[0xBE];
-        if ((f ^ 1) & 1) {
-            moby[0xBE] = f | 1;
+        flags = moby[0xBE];
+        if ((flags ^ 1) & 1) {
+            moby[0xBE] = flags | 1;
             first = 1;
         } else {
             first = 0;
         }
         if (first) {
-            func_004737F0(moby, 0, func_00472590(0, 0x19));
+            moby_set_anim_frame(moby, 0, rand_int(0, 0x19));
             *(s32 *)(moby + 0x48) = 0;
         }
-        if ((vars->x8 != -1 && func_L08_00670C30(vars->x8) != 0) ||
-            (vars->xC != -1 && func_L08_00670C30(vars->xC) != 0)) {
-            if (vars->x14 != -1 && (vars->x8 == -1 || func_L08_00670D50(vars->x8) == 0) &&
-                (vars->xC == -1 || func_L08_00670D50(vars->xC) == 0)) {
-                func_00473A88(moby, 3, -1);
+        if ((vars->group_a != -1 && func_L08_00670C30(vars->group_a) != 0) ||
+            (vars->group_b != -1 && func_L08_00670C30(vars->group_b) != 0)) {
+            if (vars->x14 != -1 && (vars->group_a == -1 || moby_group_any_callback_true(vars->group_a) == 0) &&
+                (vars->group_b == -1 || moby_group_any_callback_true(vars->group_b) == 0)) {
+                moby_set_state(moby, 3, -1);
             } else {
-                func_00473A88(moby, 2, -1);
+                moby_set_state(moby, 2, -1);
             }
         } else {
             return;
         }
     case 2:
     case 3:
-        f = moby[0xBE];
-        if ((f ^ 1) & 1) {
-            moby[0xBE] = f | 1;
+        flags = moby[0xBE];
+        if ((flags ^ 1) & 1) {
+            moby[0xBE] = flags | 1;
             first = 1;
         } else {
             first = 0;
         }
         if (first) {
-            func_L08_00670FB8(vars->x8);
-            func_L08_00670FB8(vars->xC);
+            func_L08_00670FB8(vars->group_a);
+            func_L08_00670FB8(vars->group_b);
             func_L08_006710E8(vars->x10);
             if (moby[0x20] == 3) {
                 func_L01_005241D8(vars->x14);
@@ -95,22 +100,22 @@ void func_L08_003E70C0(u8 *moby) {
         }
         switch (moby[0x67]) {
         case 0:
-            f = moby[0xBE];
-            if (!(f & 0x20)) {
-                moby[0xBE] = f | 0x20;
+            flags = moby[0xBE];
+            if (!(flags & 0x20)) {
+                moby[0xBE] = flags | 0x20;
                 first = 1;
             } else {
                 first = 0;
             }
             if (first) {
-                vars->x20 = (moby[0x20] == 2) ? 15 : 90;
+                vars->timer = (moby[0x20] == 2) ? 15 : 90;
             }
-            if (func_004534D0(&vars->x20) != 0) {
+            if (timer_tick(&vars->timer) != 0) {
                 for (i = 0; i < 2; i++) {
                     if (vars->x0[i] != -1) {
-                        h = func_0046D428(D_L08_00222694[vars->x0[i]].oclass, 0x13, 0xC);
-                        if (h != NULL && h->fn != NULL) {
-                            h->fn((u8 *)&D_L08_00222694[vars->x0[i]]);
+                        hook = class_vtable_get(D_L08_00222694[vars->x0[i]].oclass, 0x13, 0xC);
+                        if (hook != NULL && hook->fn != NULL) {
+                            hook->fn((u8 *)&D_L08_00222694[vars->x0[i]]);
                         }
                     }
                 }
@@ -118,47 +123,47 @@ void func_L08_003E70C0(u8 *moby) {
             }
             break;
         case 1:
-            f = moby[0xBE];
-            if (!(f & 0x20)) {
-                moby[0xBE] = f | 0x20;
+            flags = moby[0xBE];
+            if (!(flags & 0x20)) {
+                moby[0xBE] = flags | 0x20;
                 first = 1;
             } else {
                 first = 0;
             }
             if (first) {
-                vars->x20 = (moby[0x20] == 2) ? 30 : 60;
+                vars->timer = (moby[0x20] == 2) ? 30 : 60;
             }
-            if (func_004534D0(&vars->x20) != 0) {
+            if (timer_tick(&vars->timer) != 0) {
                 func_L08_003E7578(moby);
                 func_L01_00591C70(moby, 2);
             }
             break;
         case 2:
-            f = moby[0xBE];
-            if (!(f & 0x20)) {
-                moby[0xBE] = f | 0x20;
+            flags = moby[0xBE];
+            if (!(flags & 0x20)) {
+                moby[0xBE] = flags | 0x20;
                 first = 1;
             } else {
                 first = 0;
             }
             if (first) {
-                vars->x20 = (moby[0x20] == 2) ? 15 : 240;
+                vars->timer = (moby[0x20] == 2) ? 15 : 240;
             }
-            if (func_004534D0(&vars->x20) != 0) {
-                t = *(f32 *)(moby + 0x48) + 0.01f;
-                *(f32 *)(moby + 0x48) = t;
-                if (1.0f <= t) {
+            if (timer_tick(&vars->timer) != 0) {
+                progress = *(f32 *)(moby + 0x48) + 0.01f;
+                *(f32 *)(moby + 0x48) = progress;
+                if (1.0f <= progress) {
                     *(f32 *)(moby + 0x48) = 1.0f;
-                    func_00473A88(moby, 4, -1);
+                    moby_set_state(moby, 4, -1);
                 }
             }
             break;
         }
         break;
     case 4:
-        f = moby[0xBE];
-        if ((f ^ 1) & 1) {
-            moby[0xBE] = f | 1;
+        flags = moby[0xBE];
+        if ((flags ^ 1) & 1) {
+            moby[0xBE] = flags | 1;
             first = 1;
         } else {
             first = 0;

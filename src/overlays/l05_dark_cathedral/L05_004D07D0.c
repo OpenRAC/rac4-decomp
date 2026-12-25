@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf5 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/level_05.h"
+#include "names/levels.h"
 
 typedef struct {
     s32 pad0[6];
@@ -27,11 +29,12 @@ typedef struct {
     u16 classId;
 } Moby;
 
-extern Target *D_00363038[10];
+extern Target *hero_list[10];
 
 extern void func_004742B0(Damage *, Moby *, s32, vu0_q, f32);
-extern s32 func_L00_005A7230(vu0_q *, s32, Moby *, Damage *, f32);
+extern s32 coll_test_sphere(vu0_q *, s32, Moby *, Damage *, f32);
 
+/* Returns the dot product of two vectors in the x lane. */
 static __inline__ vu0_q dot(vu0_q a, vu0_q b) {
     vu0_q saved[1];
     s32 acc;
@@ -58,7 +61,7 @@ void func_L05_004D07D0(Moby *moby, vu0_q from, vu0_q to) {
     along = vu0_scale_xyz(line, dot(vu0_sub_xyz(to, vars->pos), line));
     pos = vars->pos;
     pos = vu0_add_xyz(pos, along);
-    for (i = 0, target = D_00363038[0]; i < 10; i++, target = D_00363038[i]) {
+    for (i = 0, target = hero_list[0]; i < 10; i++, target = hero_list[i]) {
         if (target != NULL && vec_x(dot(vu0_sub_xyz(target->center, pos), line)) > 0.0f) {
             Damage damage;
             vu0_q push = vu0_scale_xyz(line, vu0_lit_x(-3.0f));
@@ -70,7 +73,7 @@ void func_L05_004D07D0(Moby *moby, vu0_q from, vu0_q to) {
             damage.f19 = 1;
             damage.classId = moby->classId;
             hit = vu0_add_xyz(target->center, line);
-            func_L00_005A7230(&hit, 0, moby, &damage, 1.5f);
+            coll_test_sphere(&hit, 0, moby, &damage, 1.5f);
         }
     }
 }

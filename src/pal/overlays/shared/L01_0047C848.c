@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/level_01.h"
 
 typedef struct Player Player;
 typedef struct {
@@ -26,12 +27,12 @@ typedef struct {
     u8 pad30[0x470 - 0x30];
 } Slot;
 
-extern Player *D_003660F8[];
-extern Slot D_00230380[];
+extern Player *hero_pointers[];
+extern Slot cameras[];
 
 static __inline__ Slot *playerSlot(Player *player)
 {
-    return &D_00230380[player->methods->index(player)];
+    return &cameras[player->methods->index(player)];
 }
 
 /* Set three fields of the slot of every active player within 50 units. */
@@ -42,8 +43,8 @@ void func_L01_0047C848(vu0_q *object)
     s32 i;
 
     ones = vu0_ones();
-    player = D_003660F8[0];
-    for (i = 0; i < 10; player = D_003660F8[++i]) {
+    player = hero_pointers[0];
+    for (i = 0; i < 10; player = hero_pointers[++i]) {
         if (player && player->active) {
             vu0_q delta = vu0_sub_xyz(player->position, object[1]);
 

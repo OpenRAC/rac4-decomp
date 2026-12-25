@@ -1,13 +1,14 @@
 /* cflags: -mno-split-addresses -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef int PalEffectQuad __attribute__((mode(TI)));
 
 extern s32 func_L02_004C5190(u8 *);
 extern s32 func_L02_004C5218(u8 *);
 extern void func_L01_005A45A0(u8 *, void *, s32, s32, f32);
-extern s32 func_0041B550(PalEffectQuad, s32, s32, s32, s32, s32, s32, s32,
+extern s32 explosion_spawn(PalEffectQuad, s32, s32, s32, s32, s32, s32, s32,
                       f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32,
                       s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                       PalEffectQuad);
@@ -26,7 +27,7 @@ void func_L02_004C4FB0(u8 *moby) {
         func_L01_005A45A0(moby, vars + 0xF4, 0x803F3F3F, 0x80AFAFAF, 0.12566371f);
         break;
     case 2:
-        func_0041B550(vu0_add_z(*(vu0_q *)(moby + 0x10), vu0_const_x(0x3F800000)),
+        explosion_spawn(vu0_add_z(*(vu0_q *)(moby + 0x10), vu0_const_x(0x3F800000)),
                       0, 0x19, 0x14, 0x14, 0x14, 0x14, 0, 1.25f, 0.0f, 0.0f, 2.0f,
                       0, 1, 0, 0, 0, 1, 0x80800, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF,
                       0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, D_00222C50);

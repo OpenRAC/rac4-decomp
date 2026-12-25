@@ -8,11 +8,11 @@ typedef struct {
     s32 from;
     s32 to;
     s32 f10;
-    s32 base;
+    s32 base_moby;
     s32 duration;
     s32 timer;
     s32 watchers;
-    f32 height;
+    f32 sink_height;
 } Vars;
 
 typedef struct {
@@ -24,7 +24,7 @@ typedef struct {
     u8 pad36[0x6E - 0x36];
     s16 sound;
     u8 pad70[0x98 - 0x70];
-    s32 f98;
+    s32 collision;
     u8 pad9C[0xAC - 0x9C];
     Vars *vars;
     u8 padB0[0xBC - 0xB0];
@@ -85,8 +85,8 @@ void func_L13_004DE138(Moby *moby) {
     Vars *vars = moby->vars;
     Moby *member;
     s16 *p, *q, *v, *r, *t, *u;
-    s32 ready, on, duration;
-    vu0_q pos;
+    s32 all_on, still_on, duration;
+    vu0_q part_position;
 
     switch (moby->state) {
     case 0:
@@ -105,7 +105,7 @@ void func_L13_004DE138(Moby *moby) {
                 func_0046DD08(member->class, 0xC, 0x28)->start(member);
             }
         }
-        ready = 1;
+        all_on = 1;
         for (q = D_L13_00288DA0[vars->buttons];
              (vars->buttons & 0xFF) != 0xFF && vars->buttons <= D_L13_002229E0 && q != 0 &&
              (q[-1] >= 0 || q == D_L13_00288DA0[vars->buttons]);
@@ -115,11 +115,11 @@ void func_L13_004DE138(Moby *moby) {
                 break;
             }
             if (!(member->marks & 4)) {
-                ready = 0;
+                all_on = 0;
                 break;
             }
         }
-        if (ready) {
+        if (all_on) {
             func_00474368(moby, 2, -1);
         }
         if (moby->sound == -1) {
@@ -132,7 +132,7 @@ void func_L13_004DE138(Moby *moby) {
         }
         vars->timer++;
         duration = (vars->duration * 5 + 2) / 6;
-        on = 1;
+        still_on = 1;
         for (v = D_L13_00288DA0[vars->buttons];
              (vars->buttons & 0xFF) != 0xFF && vars->buttons <= D_L13_002229E0 && v != 0 &&
              (v[-1] >= 0 || v == D_L13_00288DA0[vars->buttons]);
@@ -142,11 +142,11 @@ void func_L13_004DE138(Moby *moby) {
                 break;
             }
             if (!(member->marks & 4)) {
-                on = 0;
+                still_on = 0;
                 break;
             }
         }
-        pos = between(D_L13_00222A20[vars->from].pos, D_L13_00222A20[vars->to].pos, (f32)vars->timer / (f32)duration);
+        part_position = between(D_L13_00222A20[vars->from].pos, D_L13_00222A20[vars->to].pos, (f32)vars->timer / (f32)duration);
         for (r = D_L13_00288DA0[vars->parts];
              (vars->parts & 0xFF) != 0xFF && vars->parts <= D_L13_002229E0 && r != 0 &&
              (r[-1] >= 0 || r == D_L13_00288DA0[vars->parts]);
@@ -155,7 +155,7 @@ void func_L13_004DE138(Moby *moby) {
             if (member == 0) {
                 break;
             }
-            set(&member->pos, &pos);
+            set(&member->pos, &part_position);
         }
         if (vars->timer >= duration) {
             for (t = D_L13_00288DA0[vars->parts];
@@ -168,7 +168,7 @@ void func_L13_004DE138(Moby *moby) {
                 }
                 member->marks |= 4;
             }
-            D_002214F4[vars->base].marks |= 4;
+            D_002214F4[vars->base_moby].marks |= 4;
             for (p = D_L13_00288DA0[vars->watchers];
                  (vars->watchers & 0xFF) != 0xFF && vars->watchers <= D_L13_002229E0 && p != 0 &&
                  (p[-1] >= 0 || p == D_L13_00288DA0[vars->watchers]);
@@ -182,7 +182,7 @@ void func_L13_004DE138(Moby *moby) {
             func_004E29B8(moby, 1);
             func_004E2EF0(2, 0, moby);
             func_00474368(moby, 3, -1);
-        } else if (!on) {
+        } else if (!still_on) {
             func_00474368(moby, 1, -1);
         }
         break;
@@ -199,15 +199,15 @@ void func_L13_004DE138(Moby *moby) {
                 func_L01_005A89C0(part);
             }
         }
-        vars->height -= 1.0000001f;
-        if (vars->height < 0.0f) {
-            vars->height = 0.0f;
+        vars->sink_height -= 1.0000001f;
+        if (vars->sink_height < 0.0f) {
+            vars->sink_height = 0.0f;
             func_00474368(moby, 4, -1);
         }
         break;
     case 4:
         moby->flags |= 2;
-        moby->f98 = 0;
+        moby->collision = 0;
         break;
     }
     func_00449A28(&D_L01_00222B98, func_L13_004DE970, moby);

@@ -1,12 +1,13 @@
 #include "common.h"
-extern unsigned int *D_00222EE0;
+#include "names/level_00.h"
+extern unsigned int *dma_packet_ptr;
 extern char D_0020BCB0[];
 
 /* Writes four command words and advances the output pointer. */
 void func_L00_005C50F8(void) {
-    D_00222EE0[0] = 0x30000026;
-    D_00222EE0[1] = (unsigned int)D_0020BCB0;
-    D_00222EE0[2] = 0;
-    D_00222EE0[3] = 0x50000026;
-    D_00222EE0 += 4;
+    dma_packet_ptr[0] = 0x30000026;
+    dma_packet_ptr[1] = (unsigned int)D_0020BCB0;
+    dma_packet_ptr[2] = 0;
+    dma_packet_ptr[3] = 0x50000026;
+    dma_packet_ptr += 4;
 }

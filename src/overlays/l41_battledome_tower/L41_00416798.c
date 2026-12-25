@@ -2,6 +2,8 @@
 #include "common.h"
 #include "stack_args.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 typedef struct {
     vu0_q points[4];
@@ -15,21 +17,21 @@ typedef struct {
     u8 pad10[0x460];
 } View;
 
-extern s32 D_0021DD9C;
+extern s32 current_view;
 extern u8 D_00222590;
 extern View D_0022CDC0[];
 
 extern void func_L01_0055B1C0(Quad *, s32, s32, s32);
-extern void func_0044DB58(void *, Quad *, vu0_q *, s32);
-extern void func_0044DE80(void *, s32, u64, s32);
-extern s32 func_00453C68(s32, s32, f32);
+extern void gfx_draw_textured_quad(void *, Quad *, vu0_q *, s32);
+extern void gs_set_register_cached(void *, s32, u64, s32);
+extern s32 color_mix(s32, s32, f32);
 
 void func_L41_00416798(vu0_q *points, s32 total, s32 texture, s32 glow_texture, s32 end_color, s32 color, s32 glow_end_color,
                        s32 glow_color, s32 start, s32 end, s32 count, f32 width, f32 glow_width, f32 overlap) STACK_ARGS;
 
 /* The way from the camera to one of the points. */
 static __inline__ vu0_q from_camera_to(vu0_q *points, s32 i) {
-    return vu0_sub_xyz(points[i], D_0022CDC0[D_0021DD9C].position);
+    return vu0_sub_xyz(points[i], D_0022CDC0[current_view].position);
 }
 
 /* The length of a vector. */
@@ -105,9 +107,9 @@ void func_L41_00416798(vu0_q *points, s32 total, s32 texture, s32 glow_texture, 
         way = vu0_resize_slot(way, width);
         quad.points[2] = vu0_add_xyz(points[i], way);
         quad.points[3] = vu0_sub_xyz(points[i], way);
-        quad.colors[2] = quad.colors[3] = func_00453C68(color, end_color, t);
+        quad.colors[2] = quad.colors[3] = color_mix(color, end_color, t);
         t += step;
-        func_0044DB58(&D_00222590, &quad, NULL, 0);
+        gfx_draw_textured_quad(&D_00222590, &quad, NULL, 0);
         last = i;
         i = (i + 1) % total;
         quad.points[0] = quad.points[2];
@@ -127,30 +129,30 @@ void func_L41_00416798(vu0_q *points, s32 total, s32 texture, s32 glow_texture, 
         length = length_of(from_camera);
         if (last_length < length) {
             longer = at_distance(last_from_camera, last_length, length, from_camera);
-            near = vu0_add_xyz(D_0022CDC0[D_0021DD9C].position, from_camera);
-            far = vu0_add_xyz(D_0022CDC0[D_0021DD9C].position, longer);
+            near = vu0_add_xyz(D_0022CDC0[current_view].position, from_camera);
+            far = vu0_add_xyz(D_0022CDC0[current_view].position, longer);
         } else {
             longer = at_distance(from_camera, length, last_length, last_from_camera);
-            near = vu0_add_xyz(D_0022CDC0[D_0021DD9C].position, longer);
-            far = vu0_add_xyz(D_0022CDC0[D_0021DD9C].position, last_from_camera);
+            near = vu0_add_xyz(D_0022CDC0[current_view].position, longer);
+            far = vu0_add_xyz(D_0022CDC0[current_view].position, last_from_camera);
         }
         side = vu0_sub_xyz(far, near);
         shift = vu0_scale_xyz(side, vu0_load_x_spilled(overlap));
         far_edge = vu0_add_xyz(far, shift);
         start_edge = vu0_sub_xyz(near, shift);
-        view = vu0_sub_xyz(D_0022CDC0[D_0021DD9C].position, start_edge);
+        view = vu0_sub_xyz(D_0022CDC0[current_view].position, start_edge);
         cross = vu0_cross_xyz(view, side, view);
         vu0_resize_into(side, cross, glow_width);
         glow.points[0] = vu0_add_xyz(start_edge, side);
         glow.points[1] = vu0_sub_xyz(start_edge, side);
         glow.points[2] = vu0_add_xyz(far_edge, side);
         glow.points[3] = vu0_sub_xyz(far_edge, side);
-        glow.colors[2] = glow.colors[3] = func_00453C68(glow_color, glow_end_color, t);
+        glow.colors[2] = glow.colors[3] = color_mix(glow_color, glow_end_color, t);
         t += step;
-        func_0044DB58(&D_00222590, &glow, NULL, 0);
+        gfx_draw_textured_quad(&D_00222590, &glow, NULL, 0);
         last_length = length;
         last_from_camera = from_camera;
         glow.colors[0] = glow.colors[1] = glow.colors[2];
     }
-    func_0044DE80(&D_00222590, 0x47, 0x5360B, 0);
+    gs_set_register_cached(&D_00222590, 0x47, 0x5360B, 0);
 }

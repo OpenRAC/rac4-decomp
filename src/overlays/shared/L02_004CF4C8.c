@@ -2,22 +2,23 @@
 
 extern void func_L01_00591BD8(u8 *object, s32 new_state, s32 param);
 
-// When the byte at +0x20 is zero, set +0x30 to 0xFF, clear the +4 word of the linked record, clamp its +0 word and call func_L01_00591BD8.
-void func_L02_004CF4C8(u8 *arg0) {
-    s32 temp_v0;
-    u8 temp_v1;
-    u8 *temp_t0;
+/* In state 0, sets the update distance to 0xFF, clears the pvars word at +4, raises the word at
+   +0 to 1 if it is not positive, and enters state 1. */
+void func_L02_004CF4C8(u8 *moby) {
+    s32 value;
+    u8 state;
+    u8 *pvars;
 
-    temp_v1 = arg0[0x20];
-    temp_t0 = *(u8 **)(arg0 + 0xAC);
-    if (temp_v1 == 0) {
-        arg0[0x30] = 0xFF;
-        *(s32 *)(temp_t0 + 4) = 0;
-        temp_v0 = *(s32 *)temp_t0;
-        if ((s32)temp_v1 >= temp_v0) {
-            temp_v0 = 1;
+    state = moby[0x20];
+    pvars = *(u8 **)(moby + 0xAC);
+    if (state == 0) {
+        moby[0x30] = 0xFF;
+        *(s32 *)(pvars + 4) = 0;
+        value = *(s32 *)pvars;
+        if ((s32)state >= value) {
+            value = 1;
         }
-        *(s32 *)temp_t0 = temp_v0;
-        func_L01_00591BD8(arg0, 1, -1);
+        *(s32 *)pvars = value;
+        func_L01_00591BD8(moby, 1, -1);
     }
 }

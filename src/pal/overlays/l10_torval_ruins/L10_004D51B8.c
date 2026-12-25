@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct Moby Moby;
 
@@ -42,7 +43,7 @@ extern s16 *D_00288DA0[];
 extern void func_00474368(Moby *, s32, s32);
 extern s32 func_00481900(Moby *, s32, s32, s32, s32, s32, f32);
 extern s32 func_00483D08(Moby *);
-extern void func_00487920(Moby *);
+extern void moby_motion_update(Moby *);
 extern void func_00489398(Moby *, f32, f32, f32, f32, f32, f32, f32);
 extern void func_00489438(Moby *, f32, f32, f32);
 extern void func_L00_005FCB68(Moby *, s32, s32);
@@ -254,7 +255,7 @@ void func_L10_004D51B8(Moby *moby) {
         break;
     }
     if (moby->f20 != 1) {
-        func_00487920(moby);
+        moby_motion_update(moby);
         if ((u8)sunk(moby, vars->f134)) {
             moby->f10 = vu0_set_z(moby->f10, vu0_float_x(vars->f134 + 0.5f));
         }

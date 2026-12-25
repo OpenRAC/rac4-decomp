@@ -1,7 +1,9 @@
 #include "common.h"
+#include "names/levels.h"
 
-void func_L00_00566BF0();                              /* extern */
+void net_errno_ptr_mp();                              /* extern */
 
+/* Calls `net_errno_ptr_mp`, the accessor for the network error number. */
 void func_L00_00566230(void) {
-    func_L00_00566BF0();
+    net_errno_ptr_mp();
 }

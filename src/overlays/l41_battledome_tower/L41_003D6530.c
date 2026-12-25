@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0x218];
@@ -52,7 +53,7 @@ typedef struct {
 extern Player *D_00344C38[10];
 
 extern void func_L00_005F1778(void *, void *, s32);
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, void *, s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern Unit *func_0053CC58(s32);
 extern s32 func_L01_00642A08(void);
 extern s32 func_0053F550(void *);
@@ -122,7 +123,7 @@ Moby *func_L41_003D6530(Moby *moby, vu0_q *from) {
                 step = vu0_sub_xyz(point, *from);
                 step = vu0_resize_at(&step, 0.5f);
                 start = vu0_add_xyz(*from, step);
-                if (func_00441088(&start, &point, 0x1002, target, 0) == 0) {
+                if (coll_test_line(&start, &point, 0x1002, target, 0) == 0) {
                     nearest = length2;
                     best = target;
                 }
@@ -165,7 +166,7 @@ Moby *func_L41_003D6530(Moby *moby, vu0_q *from) {
                 step = vu0_sub_xyz(point, *from);
                 step = vu0_resize_at(&step, 0.5f);
                 start = vu0_add_xyz(*from, step);
-                if (func_00441088(&start, &point, 0x1002, target, 0) == 0) {
+                if (coll_test_line(&start, &point, 0x1002, target, 0) == 0) {
                     nearest = length2;
                     best = target;
                 }

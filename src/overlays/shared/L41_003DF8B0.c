@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/level_41.h"
 
 extern u8 *func_005CD3D0();
 extern s32 func_L41_003E06E8(u8 *, u8 *);
-extern u8 *D_00222794;
+extern u8 *moby_array_start;
 
 // Check whether an object's owner team (by object type) matches the current player's.
 s32 func_L41_003DF8B0(s32 arg0, u8 *obj, u8 *other) {
@@ -25,7 +26,7 @@ s32 func_L41_003DF8B0(s32 arg0, u8 *obj, u8 *other) {
     if (type != 0x10C3) {
         if (type == 0x2075) {
             idx = func_L41_003E06E8(other, obj);
-            if (idx >= 0 && D_00222794 + (idx << 8) != other) {
+            if (idx >= 0 && moby_array_start + (idx << 8) != other) {
                 p = *(u8 **)(obj + 0xAC);
                 value = p[0x2E4];
                 result = value == team;

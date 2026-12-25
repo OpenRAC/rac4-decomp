@@ -8,13 +8,13 @@ typedef struct {
     f32 initialZ;
     u8 direction;
     u8 pad19[7];
-    s32 target;
-    s32 delay;
+    s32 group;
+    s32 wave;
     s32 timer;
     u8 active;
     u8 pending;
-    u8 done;
-} MoverState;
+    u8 step;
+} SpawnerVars;
 
 typedef struct {
     u8 pad00[0x18];
@@ -22,23 +22,25 @@ typedef struct {
     u8 pad1C[0x14];
     u8 marker;
     u8 pad31[0x7B];
-    MoverState *state;
-} Mover;
+    SpawnerVars *state;
+} SpawnerMoby;
 
-s32 func_L05_004C1EA8(Mover *mover, s32 target, s32 delay)
+/* Starts a wave on an idle spawner: stores the two arguments (group and wave), resets its timer,
+   step and flags and keeps it updating at any distance. Returns 0 when one is already running. */
+s32 func_L05_004C1EA8(SpawnerMoby *spawner, s32 group, s32 wave)
 {
-    MoverState *state = mover->state;
+    SpawnerVars *vars = spawner->state;
 
-    if (state->target != 0)
+    if (vars->group != 0)
         return 0;
 
-    mover->marker = 0xFF;
-    state->target = target;
-    state->delay = delay;
-    state->active = 1;
-    state->pending = 0;
-    state->direction = 0;
-    state->timer = 0;
-    state->done = 0;
+    spawner->marker = 0xFF;
+    vars->group = group;
+    vars->wave = wave;
+    vars->active = 1;
+    vars->pending = 0;
+    vars->direction = 0;
+    vars->timer = 0;
+    vars->step = 0;
     return 1;
 }

@@ -4,12 +4,14 @@
 s32 func_01EF3690(s32);
 extern s32 D_0016FF28[];
 
-void func_00156B14(void **arg0, s32 arg1) {
-    s32 temp_a1;
+/* C++ destructor: points the object's vtable at offset 0 back at D_0016FF28 and, when bit 0 of
+   flags is set, frees the object with func_01EF3690. */
+void func_00156B14(void **object, s32 flags) {
+    s32 should_free;
 
-    temp_a1 = arg1 & 1;
-    *arg0 = D_0016FF28;
-    if (temp_a1 != 0) {
-        func_01EF3690(arg0);
+    should_free = flags & 1;
+    *object = D_0016FF28;
+    if (should_free != 0) {
+        func_01EF3690(object);
     }
 }

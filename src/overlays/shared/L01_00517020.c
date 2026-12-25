@@ -7,14 +7,15 @@ struct Type1 {
     u8 f20;
 };
 
-s32 func_L01_00517020(Type1 *arg0) {
-    s32 var_a0;
-    u8 temp_v1;
+/* Returns 1 when the moby is in state 1 or 4. */
+s32 func_L01_00517020(Type1 *moby) {
+    s32 result;
+    u8 state;
 
-    temp_v1 = arg0->f20;
-    var_a0 = 0;
-    if ((temp_v1 == 1) || (temp_v1 == 4)) {
-        var_a0 = 1;
+    state = moby->f20;
+    result = 0;
+    if ((state == 1) || (state == 4)) {
+        result = 1;
     }
-    return var_a0;
+    return result;
 }

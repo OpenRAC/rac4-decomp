@@ -1,6 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/core.h"
+#include "names/pal/game.h"
+#include "names/pal/level_08.h"
 
 typedef struct {
     s32 f0;
@@ -43,20 +46,20 @@ typedef struct {
     f32 (*f0)(Moby *);
 } Hook;
 
-extern Moby *D_002214F4;
+extern Moby *moby_list;
 extern s32 D_00222760;
 extern s16 *D_00288AA0[];
 extern Hero *D_00362AB8[];
 
-extern void *func_0011A518(void *, s32, s32);
+extern void *libc_memset(void *, s32, s32);
 extern s32 func_00453CE8(s32 *);
 extern f32 func_00454208(f32, f32);
-extern f32 func_00454410(f32, f32);
+extern f32 angle_distance(f32, f32);
 extern void func_0046C6B0(Moby *);
 extern Hook *func_0046DD08(s32, s32, s32);
 extern void func_00474368(Moby *, s32, s32);
-extern f32 func_004748C0(vu0_q, s32, f32, f32, s32);
-extern void func_00520F80(Hero *, vu0_q *, vu0_q *, s32, s32, s32, s32, s32);
+extern f32 collision_ground_height(vu0_q, s32, f32, f32, s32);
+extern void hero_teleport(Hero *, vu0_q *, vu0_q *, s32, s32, s32, s32, s32);
 extern void func_L01_005264B8(s32);
 extern s32 func_L01_00526688(s32);
 extern void func_L01_0058A700(Moby *, s32);
@@ -93,7 +96,7 @@ static inline s32 group_ready(Moby *moby) {
     for (p = D_00288AA0[moby->group];
          (moby->group & 0xFF) != 0xFF && moby->group <= D_00222760 && p != 0 && (p[-1] >= 0 || p == D_00288AA0[moby->group]);
          p++) {
-        Moby *member = &D_002214F4[*p & 0x7FFF];
+        Moby *member = &moby_list[*p & 0x7FFF];
 
         if (member == 0) {
             break;
@@ -132,7 +135,7 @@ void func_L08_004CDF00(Moby *moby) {
         if (first(moby)) {
             if (func_L01_0058A760(moby)) {
                 if (vars->f8 != -1) {
-                    func_L08_004A15F0(&D_002214F4[vars->f8]);
+                    func_L08_004A15F0(&moby_list[vars->f8]);
                 }
                 func_0046C6B0(moby);
             } else {
@@ -142,7 +145,7 @@ void func_L08_004CDF00(Moby *moby) {
                 vars->f28 = 0;
             }
         } else {
-            if (func_0046DD08(D_002214F4[vars->f0].fBC, 5, 0x10) != 0) {
+            if (func_0046DD08(moby_list[vars->f0].fBC, 5, 0x10) != 0) {
                 func_00474368(moby, 1, -1);
             } else {
                 func_00474368(moby, 4, -1);
@@ -150,9 +153,9 @@ void func_L08_004CDF00(Moby *moby) {
         }
         break;
     case 1: {
-        Hook *hook = func_0046DD08(D_002214F4[vars->f0].fBC, 5, 0x10);
+        Hook *hook = func_0046DD08(moby_list[vars->f0].fBC, 5, 0x10);
 
-        if (hook->f0(&D_002214F4[vars->f0]) >= 1.0f) {
+        if (hook->f0(&moby_list[vars->f0]) >= 1.0f) {
             s32 ready = group_ready(moby);
 
             func_L01_0058A700(moby, 1);
@@ -171,7 +174,7 @@ void func_L08_004CDF00(Moby *moby) {
         }
         if (func_00453CE8(&vars->f18)) {
             if (func_L08_004CE6C8(moby)) {
-                func_L08_004B8E48(&D_002214F4[vars->fC]);
+                func_L08_004B8E48(&moby_list[vars->fC]);
                 func_00474368(moby, 4, -1);
             }
         }
@@ -190,29 +193,29 @@ void func_L08_004CDF00(Moby *moby) {
 
                 for (j = 0, hero = D_00362AB8[0]; j < 10; hero = D_00362AB8[++j]) {
                     if (hero != 0) {
-                        Moby *at = &D_002214F4[vars->f8];
+                        Moby *at = &moby_list[vars->f8];
                         Moby *links[3];
 
-                        func_0011A518(links, 0, sizeof(links));
+                        libc_memset(links, 0, sizeof(links));
                         while (at != 0) {
                             Vars *av = at->vars;
 
-                            links[0] = av->f0 != -1 ? &D_002214F4[av->f0] : 0;
-                            links[1] = av->f4 != -1 ? &D_002214F4[av->f4] : links[1];
-                            links[2] = av->f8 != -1 ? &D_002214F4[av->f8] : links[2];
+                            links[0] = av->f0 != -1 ? &moby_list[av->f0] : 0;
+                            links[1] = av->f4 != -1 ? &moby_list[av->f4] : links[1];
+                            links[2] = av->f8 != -1 ? &moby_list[av->f8] : links[2];
                             if (hero->f2F0 >= 2 && hero->f2EC == at) {
                                 u8 taken[4];
                                 s32 i;
                                 s32 side;
 
-                                func_0011A518(taken, 0, sizeof(taken));
+                                libc_memset(taken, 0, sizeof(taken));
                                 for (i = 0; i < 3; i++) {
                                     if (links[i] != 0) {
                                         for (side = 0; side < 4; side++) {
                                             f32 angle = func_00454208(vec_x(links[i]->pos) - vec_x(at->pos),
                                                                       vec_y(links[i]->pos) - vec_y(at->pos));
 
-                                            if (func_00454410(angle, side * 90.0f * 0.017453292f) < 0.7853982f) {
+                                            if (angle_distance(angle, side * 90.0f * 0.017453292f) < 0.7853982f) {
                                                 taken[side] = 1;
                                                 break;
                                             }
@@ -229,8 +232,8 @@ void func_L08_004CDF00(Moby *moby) {
                                         set_flat(&place, pair[1] * 3.0f, pair[0] * 3.0f);
                                         add_to(&place, at->pos);
                                         at = 0;
-                                        set_height(&place, func_004748C0(place, 2, 3.0f, 32.0f, 0));
-                                        func_00520F80(hero, &place, &hero->fB0, -1, 1, 1, 0, 1);
+                                        set_height(&place, collision_ground_height(place, 2, 3.0f, 32.0f, 0));
+                                        hero_teleport(hero, &place, &hero->fB0, -1, 1, 1, 0, 1);
                                         links[0] = 0;
                                         break;
                                     }
@@ -245,7 +248,7 @@ void func_L08_004CDF00(Moby *moby) {
             }
             if (func_00453CE8(&vars->f18)) {
                 if (func_L08_004CE6C8(moby)) {
-                    func_L08_004B8E48(&D_002214F4[vars->fC]);
+                    func_L08_004B8E48(&moby_list[vars->fC]);
                     func_00474368(moby, 4, -1);
                 }
             }

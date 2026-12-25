@@ -1,0 +1,77 @@
+/* cflags: @divpad -mvu0-use-vf0-vf5 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad00[0xC];
+    f32 fC;
+} Body;
+
+typedef struct {
+    s32 f00;
+    Body *model;
+    u8 pad08[0x18];
+    vu0_q velocity;
+} Vars;
+
+typedef struct {
+    u8 pad00[0x10];
+    vu0_q position;
+    u8 pad20[0x8C];
+    Vars *vars;
+} Moby;
+
+extern vu0_q D_L01_00242470;
+extern vu0_q D_L01_00242480;
+
+extern s32 func_004426C8(vu0_q *, f32, s32, s32);
+
+/* A vector scaled to length 1; a zero vector stays zero. */
+static __inline__ vu0_q unit_of(vu0_q v) {
+    vu0_q r = v;
+
+    vu0_normalize(&r);
+    return r;
+}
+
+static __inline__ f32 dot(vu0_q a, vu0_q b) {
+    vu0_q saved[1];
+    s32 acc;
+    vu0_q sum = vu0_sum_acc(vu0_mul(a, b), vu0_ones(), acc);
+
+    saved[0] = sum;
+    return vu0_read_x(sum);
+}
+
+/* Moves a falling object one step: it stops on flat ground (1) and bounces off a slope. */
+s32 func_L01_004B1960(Moby *moby) {
+    Vars *vars = moby->vars;
+    f32 radius;
+    vu0_q position, centre, next;
+
+    vars->velocity = vu0_add_z(vars->velocity, vu0_const_x(0xBB807358));
+    radius = vars->model->fC * 0.0009765625f;
+    next = vu0_add_xyz(moby->position, vars->velocity);
+    position = vu0_to_quad(next);
+    centre = position;
+    centre = vu0_add_z(next, vu0_float_x(radius));
+    if (func_004426C8(&centre, radius, 0x1022, 0)) {
+        vu0_q normal = unit_of(D_L01_00242480);
+        f32 speed;
+
+        moby->position = D_L01_00242470;
+        moby->position = vu0_sub_z(moby->position, vu0_float_x(radius));
+        if (vec_z(normal) > 0.70710677f) {
+            return 1;
+        }
+        speed = dot(vars->velocity, normal);
+        if (speed < 0.0f) {
+            vu0_q bounce = vu0_resize_at(&normal, speed * -1.3f);
+
+            vars->velocity = vu0_add_xyz(vars->velocity, bounce);
+        }
+    } else {
+        moby->position = position;
+    }
+    return 0;
+}

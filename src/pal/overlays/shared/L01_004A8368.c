@@ -1,13 +1,15 @@
 /* cflags: -mvu0-use-vf0-vf5 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/level_01.h"
+#include "names/pal/resident_data.h"
 
-extern s32 D_0021DE40;
+extern s32 game_frame_count;
 extern vu0_q D_L01_00221DC0[];
 vu0_q *D_L01_00221DD0 = D_L01_00221DC0;
 extern vu0_q D_L01_00221DE0[];
 vu0_q *D_L01_00221DF0 = D_L01_00221DE0;
-extern s32 D_00222C28;
+extern s32 draw_camera;
 extern s32 func_004535C0(void *context, const vu0_q *position, f32 radius, f32 value);
 extern f32 func_00475FB0(f32, f32, f32);
 extern void func_0046D160(void *, s32, vu0_q *);
@@ -33,8 +35,8 @@ void func_L01_004A8368(u8 *moby) {
     s32 i, color, alpha, lo;
 
     pos[0] = vu0_turn_point(*D_L01_00221DF0, (vu0_q *)(moby + 0xC0), *(vu0_q *)(moby + 0x10));
-    if (func_004535C0(&D_00222C28, pos, (f32)*(s16 *)(moby + 0x32), 4.0f) != -1) {
-        scroll = fraction(D_0021DE40 % 5, 5);
+    if (func_004535C0(&draw_camera, pos, (f32)*(s16 *)(moby + 0x32), 4.0f) != -1) {
+        scroll = fraction(game_frame_count % 5, 5);
         side_mul = func_00475FB0(0.75f, 1.0f, 1.0f);
         len_mul = func_00475FB0(0.0f, 1.0f, 1.0f);
         alpha_mul = func_00475FB0(0.5f, 1.0f, 1.0f);
@@ -46,7 +48,7 @@ void func_L01_004A8368(u8 *moby) {
         nozzle[0] = vu0_turn4(*D_L01_00221DD0, m);
         m[3] = vu0_add_xyz(m[3], nozzle[0]);
         for (i = 0; i < 4; i++) {
-            age = fraction((D_0021DE40 + i * 4) % 17, 17);
+            age = fraction((game_frame_count + i * 4) % 17, 17);
             age *= age;
             side = (age * -0.25f + 0.35f) * side_mul;
             reach = age * 1.25f;
@@ -77,7 +79,7 @@ void func_L01_004A8368(u8 *moby) {
                 q[3] = d;
                 q[2] = c;
             }
-            func_L00_005B89A0(&D_00222C28, q, 0x15, color, 5, 1, scroll + age);
+            func_L00_005B89A0(&draw_camera, q, 0x15, color, 5, 1, scroll + age);
         }
     }
 }

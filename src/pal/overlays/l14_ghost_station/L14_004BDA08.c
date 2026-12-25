@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 -mno-split-addresses */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/levels.h"
 
 typedef struct Vars {
     s32 f0;
@@ -19,7 +20,7 @@ extern f32 func_00472EB8(f32, f32);
 extern void func_0046CAB8(Moby *, s32 *, s32 *);
 extern void func_0047BC58(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32);
 extern void func_L00_005F32B0(Moby *);
-extern void func_L01_005A4DB0(Moby *, s32, s32);
+extern void moby_spawn_copy(Moby *, s32, s32);
 extern void func_L14_0055CEE0(Moby *, s32);
 extern s32 func_004E2EF0(s32, s32, Moby *);
 extern void func_0046C6B0(Moby *);
@@ -35,7 +36,7 @@ void func_L14_004BDA08(Moby *moby) {
         func_0046CAB8(moby, &color, &glow);
         func_0047BC58(moby, color, D_002226D0, 1.0f, 2.0f, 1.0f, 2.0f, 0xFF, 0xB4, 0, 0, 20.0f, -1.0f, 1.0f, 1.0f, 0x23, 0, 3, 0, 0);
         func_L00_005F32B0(moby);
-        func_L01_005A4DB0(moby, 0x26AF, 0);
+        moby_spawn_copy(moby, 0x26AF, 0);
         if (vars->f0 != -1) {
             func_L14_0055CEE0(moby, vars->f0);
         }

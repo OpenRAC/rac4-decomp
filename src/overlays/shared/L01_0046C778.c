@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     vu0_q dir;
@@ -30,9 +31,9 @@ typedef struct {
 } Moby;
 
 extern Spiral D_00399A50[];
-extern f32 func_00472690(void);
-extern f32 func_00472630(f32, f32);
-extern f32 func_004725D8(f32, f32);
+extern f32 rand_angle(void);
+extern f32 rand_range_signed(f32, f32);
+extern f32 rand_range(f32, f32);
 
 /* v made one long. */
 static __inline__ vu0_q unit_of(vu0_q v) {
@@ -54,10 +55,10 @@ void func_L01_0046C778(Moby *moby) {
             vu0_q pos, end, cross;
 
             slot->owner = moby;
-            slot->spin = func_00472690();
-            slot->speed = func_00472630(1200.0f, 1400.0f) * 0.017453292f * 0.016666668f;
+            slot->spin = rand_angle();
+            slot->speed = rand_range_signed(1200.0f, 1400.0f) * 0.017453292f * 0.016666668f;
             slot->life = 0x25;
-            slot->scale = func_004725D8(0.3f, 0.4f);
+            slot->scale = rand_range(0.3f, 0.4f);
             end = unit_of(vars->body->axis);
             pos = moby->pos;
             end = vu0_add_xyz(pos, end);

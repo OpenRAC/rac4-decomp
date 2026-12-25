@@ -1,6 +1,8 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
 
 typedef struct Player Player;
 
@@ -108,10 +110,10 @@ extern f32 func_00476080(f32 *, f32, f32);
 extern Record *func_00476ED0(Moby *);
 extern Record *func_00476F40(Moby *);
 extern Body *func_00476F70(Moby *);
-extern void func_004E2938(s32, Moby *);
-extern s32 func_004E3078(s32, s32, Moby *, vu0_q *, s32);
+extern void sound_stop_by_index(s32, Moby *);
+extern s32 sound_play_class_at(s32, s32, Moby *, vu0_q *, s32);
 extern Player *func_00511EB8(Moby *);
-extern void func_00511F00(Moby *, Vars *);
+extern void hero_find_moby_owner(Moby *, Vars *);
 extern void func_005176C8(Player *, s32);
 extern void func_005179B0(Player *);
 extern s32 func_00523BD8(Player *, s32, s32, u8 *);
@@ -121,8 +123,8 @@ extern void func_L01_00475A28(Moby *);
 extern s32 func_L01_00475A50(Moby *, Moby *);
 extern vu0_q func_L01_00475B80(Moby *);
 extern void func_L01_00475ED0(Moby *, Moby *);
-extern void func_L01_00475D18(Moby *);
-extern void func_L01_004761B8(Moby *, Moby *, vu0_q *, vu0_q *);
+extern void target_shell_draw(Moby *);
+extern void target_pick_near_point(Moby *, Moby *, vu0_q *, vu0_q *);
 extern void func_L01_0053C428(s32, Moby *, s32, f32, vu0_q *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
 
 extern s32 D_0021E8A4__pal;
@@ -200,7 +202,7 @@ void func_L01_00475190(Moby *moby) {
     switch (moby->state) {
     case 0:
         moby->f30 = 0xFF;
-        func_00511F00(moby, vars);
+        hero_find_moby_owner(moby, vars);
         moby->fBE &= 0xFB;
         moby->flags |= 8;
         vars->fC = -1;
@@ -248,7 +250,7 @@ void func_L01_00475190(Moby *moby) {
                     vars->player->f1848 = target;
                 }
             }
-            func_L01_004761B8(moby, target, &point, &dir.v);
+            target_pick_near_point(moby, target, &point, &dir.v);
             held = held_button(player);
             if (func_L01_00475A50(moby, vars->target) && (func_L00_006CF328(player, 0) || held == 8 || held == 4)) {
                 if (vars->fE == 0) {
@@ -275,7 +277,7 @@ void func_L01_00475190(Moby *moby) {
         vu0_q place;
 
         func_00476080(&vars->f10, 1.0f, 0.41666666f);
-        func_00449A28(D_00222B9C__pal, func_L01_00475D18, moby);
+        func_00449A28(D_00222B9C__pal, target_shell_draw, moby);
         place = func_L01_00475B80(vars->target);
         if (vars->f1C == 0 || vars->f1C->state == 0xFE || vars->f1C->state == 0xFD) {
             vars->f1C = func_0046C1F0(0x2748, 0);
@@ -303,7 +305,7 @@ void func_L01_00475190(Moby *moby) {
         } else {
             func_00476080(&vars->f10, 0.0f, 0.35833335f);
             if (vars->f10 > 0.0f)
-                func_00449A28(D_00222B9C__pal, func_L01_00475D18, moby);
+                func_00449A28(D_00222B9C__pal, target_shell_draw, moby);
         }
     }
     if (vars->fF == 0 && vars->f1C != 0) {
@@ -333,8 +335,8 @@ void func_L01_00475190(Moby *moby) {
                 other->f39C = 2;
         }
         if (vars->f18 == -1)
-            vars->f18 = func_004E3078(1, 4, moby, &vars->target->position, 0x260A);
+            vars->f18 = sound_play_class_at(1, 4, moby, &vars->target->position, 0x260A);
     } else {
-        func_004E2938(1, moby);
+        sound_stop_by_index(1, moby);
     }
 }

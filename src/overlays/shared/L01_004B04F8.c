@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad0[0xA0];
@@ -77,7 +80,7 @@ typedef struct {
     Moby *moby;
 } Sound;
 
-extern s32 D_0021DDB4, D_0021E824[1], D_0021E828;
+extern s32 game_state, D_0021E824[1], D_0021E828;
 f32 D_00221DF0[2] = {1.5f, 2.0f};
 f32 D_00221DF8[2] = {3.0f, 4.0f};
 s32 D_00221E00[2] = {0x80505050, 0x80C0C0C0};
@@ -85,19 +88,19 @@ f32 D_00221E08 = 240.0f;
 extern f32 D_00221E80[2];
 extern s32 D_00222A98;
 extern f32 D_003B2E00[];
-extern Player *D_003660F8[];
-extern f32 func_004725D8(f32, f32);
-extern void func_00473A88(Moby *, s32, s32);
-extern void func_0046BDD0(Moby *);
-extern Sound *func_00453EB0(s16);
-extern void func_004E1AE8(s16);
-extern s32 func_004E1F90(s32, s32, Moby *);
-extern s32 func_004534D0(s32 *);
-extern f32 func_00453B10(f32, f32);
-extern f32 func_00453940(f32);
-extern s32 func_00453C68(s32, s32, f32);
-extern void func_004493E8(void *, void (*)(Moby *), Moby *);
-extern s32 func_0045D950(s32, s32, s32);
+extern Player *hero_pointers[];
+extern f32 rand_range(f32, f32);
+extern void moby_set_state(Moby *, s32, s32);
+extern void moby_delete(Moby *);
+extern Sound *sound_from_handle(s16);
+extern void sound_stop_handle(s16);
+extern s32 sound_play_moby(s32, s32, Moby *);
+extern s32 timer_tick(s32 *);
+extern f32 angle_add(f32, f32);
+extern f32 math_sin(f32);
+extern s32 color_mix(s32, s32, f32);
+extern void callback_list_append(void *, void (*)(Moby *), Moby *);
+extern s32 message_request_once(s32, s32, s32);
 extern s32 func_L01_00524350(s32);
 extern s32 func_L01_005243A8(s32);
 extern s32 func_L01_00524428(s32);
@@ -119,7 +122,7 @@ static inline s32 just_entered(Moby *moby) {
 /* Whether the moby's own sound still plays. */
 static inline s32 sounds(Moby *moby) {
     s32 on = 0;
-    Sound *sound = func_00453EB0(moby->sound);
+    Sound *sound = sound_from_handle(moby->sound);
 
     if (sound && moby == sound->moby) {
         if (sound->playing) {
@@ -133,17 +136,17 @@ static inline s32 sounds(Moby *moby) {
 static inline void pulse(Moby *moby, Vars *vars) {
     f32 wave;
 
-    vars->phase = func_00453B10(vars->phase, D_00221E08 * 0.017453292f * 0.016666668f);
-    wave = func_00453940(vars->phase);
+    vars->phase = angle_add(vars->phase, D_00221E08 * 0.017453292f * 0.016666668f);
+    wave = math_sin(vars->phase);
     wave *= wave;
     wave *= wave;
-    moby->color = func_00453C68(D_00221E00[0], D_00221E00[1], wave * wave);
+    moby->color = color_mix(D_00221E00[0], D_00221E00[1], wave * wave);
 }
 
 /* Draws the pad's sparks now and its glow later in the frame. */
 static inline void draw(Moby *moby) {
     func_L01_004B0F78(moby);
-    func_004493E8(&D_00222A98, func_L01_004B11C8, moby);
+    callback_list_append(&D_00222A98, func_L01_004B11C8, moby);
 }
 
 /* The length of a vector on the ground plane. */
@@ -216,7 +219,7 @@ static inline s32 shown_to(Moby *moby, Vars *vars, Player *player, s32 drawn) {
 void func_L01_004B04F8(Moby *moby) {
     Vars *vars = moby->vars;
 
-    if (D_0021DDB4 == 2) {
+    if (game_state == 2) {
         return;
     }
     switch (moby->state) {
@@ -234,20 +237,20 @@ void func_L01_004B04F8(Moby *moby) {
         }
         for (i = 0; i < 4; i++) {
             vars->spark_phase[i] = i * 0.25f;
-            vars->spark_rate[i] = func_004725D8(D_00221DF0[0], D_00221DF0[1]) * 0.016666668f;
-            vars->spark_height[i] = func_004725D8(D_00221DF8[0], D_00221DF8[1]);
+            vars->spark_rate[i] = rand_range(D_00221DF0[0], D_00221DF0[1]) * 0.016666668f;
+            vars->spark_height[i] = rand_range(D_00221DF8[0], D_00221DF8[1]);
         }
         for (j = 0; j < 10; j++) {
             vars->turn[j] = (moby->id + j) % 8;
             vars->flying[j] = NULL;
         }
         if (vars->off) {
-            func_00473A88(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
         } else {
-            func_00473A88(moby, 3, -1);
+            moby_set_state(moby, 3, -1);
         }
         if (vars->active && (D_0021E824[0] != 0 || D_0021E828 != 1)) {
-            func_0046BDD0(moby);
+            moby_delete(moby);
         }
         break;
     }
@@ -256,7 +259,7 @@ void func_L01_004B04F8(Moby *moby) {
             vars->height = 0.0f;
         }
         if (sounds(moby)) {
-            func_004E1AE8(moby->sound);
+            sound_stop_handle(moby->sound);
             moby->sound = -1;
         }
         moby->color = 0x800F0F0F;
@@ -265,16 +268,16 @@ void func_L01_004B04F8(Moby *moby) {
         if (just_entered(moby)) {
             vars->timer = (s32)(vars->delay * 60.0f);
         }
-        if (func_L01_005243A8(vars->group) && func_004534D0(&vars->timer)) {
+        if (func_L01_005243A8(vars->group) && timer_tick(&vars->timer)) {
             if (!sounds(moby)) {
-                moby->sound = func_004E1F90(0, 4, moby);
+                moby->sound = sound_play_moby(0, 4, moby);
             }
             if (moby->visible) {
                 pulse(moby, vars);
                 draw(moby);
             }
         } else if (func_L01_00524428(vars->group)) {
-            func_00473A88(moby, 3, -1);
+            moby_set_state(moby, 3, -1);
         }
         break;
     case 3: {
@@ -283,10 +286,10 @@ void func_L01_004B04F8(Moby *moby) {
         Player *player;
 
         if (!sounds(moby)) {
-            moby->sound = func_004E1F90(0, 4, moby);
+            moby->sound = sound_play_moby(0, 4, moby);
         }
         drawn = 0;
-        for (i = 0, player = D_003660F8[0]; i < 10; player = D_003660F8[++i]) {
+        for (i = 0, player = hero_pointers[0]; i < 10; player = hero_pointers[++i]) {
             if (player) {
                 if (vars->flying[i] == player) {
                     if (player->state == 0x83) {
@@ -314,10 +317,10 @@ void func_L01_004B04F8(Moby *moby) {
                         player->height = vars->height;
                     }
                     if (D_0021E824[0] == 1 && player->local) {
-                        func_0045D950(0x29A3, 0x31A, 2);
+                        message_request_once(0x29A3, 0x31A, 2);
                     }
                     if (player->state == 0x83 && player->f370 == 1) {
-                        func_004E1F90(1, 0, moby);
+                        sound_play_moby(1, 0, moby);
                         if (vars->target_id != -1) {
                             f32 radius, slow, angle, far;
                             vu0_q offset;
@@ -350,7 +353,7 @@ void func_L01_004B04F8(Moby *moby) {
             pulse(moby, vars);
         }
         if (vars->group != -1 && func_L01_00524350(vars->group)) {
-            func_00473A88(moby, 2, -1);
+            moby_set_state(moby, 2, -1);
         }
         break;
     }

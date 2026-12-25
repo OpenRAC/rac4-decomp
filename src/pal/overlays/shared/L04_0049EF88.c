@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 /* What the vehicle does at the moment. The smoke reads how fast it goes. */
 typedef struct {
@@ -46,7 +47,7 @@ extern s32 func_00472E70(s32, s32);
 extern f32 func_00472EB8(f32, f32);
 
 /* Three kinds of particles: a spark, a small cloud and a cloud that grows. */
-extern u8 *func_00492678(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32);
+extern u8 *particle_spawn_smoke_puff(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32);
 extern void func_00492D48(vu0_q *, vu0_q *, s32, s32, f32, s32);
 extern u8 *func_00492E68(vu0_q *, f32, f32, f32, f32, s32, vu0_q *, s32, s32);
 
@@ -150,7 +151,7 @@ void func_L04_0049EF88(Moby *moby) {
                     u8 *puff;
 
                     point = vu0_sub_xyz(point, step);
-                    puff = func_00492678(&point, &speed, 0x30FFFFFF, 0x288F8F8F, 2, size, grow, 1);
+                    puff = particle_spawn_smoke_puff(&point, &speed, 0x30FFFFFF, 0x288F8F8F, 2, size, grow, 1);
                     if (puff != 0) {
                         puff[2] = D_00295558.f16C[0];
                     }

@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     vu0_q f0;
@@ -64,14 +65,14 @@ typedef struct {
 extern Trail D_003A6320;
 
 extern void func_004329D8(Trail *, s32);
-extern s32 func_0054A788(s32, s32, s32);
+extern s32 alpha_mod_installed_count(s32, s32, s32);
 extern s16 func_0054A7E0(s32, s32);
 extern f32 func_00548478(s32, s32, s32, s32);
 extern Level *func_L00_00701450(s32);
 extern s32 func_L01_003EEA20(vu0_q *, f32, f32, s32, Moby *, s32);
-extern f32 func_004725D8(f32, f32);
-extern s32 func_00472590(s32, s32);
-extern s32 func_00472560(s32);
+extern f32 rand_range(f32, f32);
+extern s32 rand_int(s32, s32);
+extern s32 rand_below(s32);
 extern u8 *func_00414308(vu0_q *, vu0_q *, s32, s32, s32, s32);
 
 /* Explosion of a shot: a trail burst, three to seven pieces thrown away from the ground, and a blast whose
@@ -85,7 +86,7 @@ void func_L01_00416110(Moby *moby, vu0_q forward) {
     s32 upgrades;
 
     trail = D_003A6320;
-    trail.f38 = func_004725D8(0.4f, 1.0f);
+    trail.f38 = rand_range(0.4f, 1.0f);
     if (vars->f41 != 0) {
         trail.f38 = trail.f38 * 0.5f;
     }
@@ -104,7 +105,7 @@ void func_L01_00416110(Moby *moby, vu0_q forward) {
     trail.f50 = 2.0f;
     trail.f0 = moby->pos;
     func_004329D8(&trail, 5);
-    count = func_00472590(3, 7);
+    count = rand_int(3, 7);
     for (i = 0; i < count; i++) {
         u32 basis = (u32)moby->basis;
         vu0_q a;
@@ -115,18 +116,18 @@ void func_L01_00416110(Moby *moby, vu0_q forward) {
 
         velocity = vu0_scale_xyz(forward, vu0_lit_x(0.002777778f));
         a = *(vu0_q *)(basis + 0x20);
-        velocity = vu0_scale_xyz(a, vu0_float_x(func_004725D8(3.0f, 7.0f) * 0.016666668f));
+        velocity = vu0_scale_xyz(a, vu0_float_x(rand_range(3.0f, 7.0f) * 0.016666668f));
         b = *(vu0_q *)(basis + 0x10);
-        velocity = vu0_scale_xyz(b, vu0_float_x(func_004725D8(5.0f, -5.0f) * 0.016666668f));
+        velocity = vu0_scale_xyz(b, vu0_float_x(rand_range(5.0f, -5.0f) * 0.016666668f));
         up = &vars->up;
         velocity = vu0_scale_xyz(*up, vu0_lit_x(0.083333336f));
-        mode = func_00472560(3) ? 0 : 2;
-        piece = func_00414308(&moby->pos, &velocity, func_00472590(0x78, 0x96), mode, 0, 1);
+        mode = rand_below(3) ? 0 : 2;
+        piece = func_00414308(&moby->pos, &velocity, rand_int(0x78, 0x96), mode, 0, 1);
         if (piece != NULL) {
-            *(f32 *)(piece + 0x70) *= func_004725D8(0.75f, 1.25f);
+            *(f32 *)(piece + 0x70) *= rand_range(0.75f, 1.25f);
         }
     }
-    upgrades = func_0054A788(vars->owner->inventory, 5, 5);
+    upgrades = alpha_mod_installed_count(vars->owner->inventory, 5, 5);
     if (upgrades > 0) {
         s32 flags = 0x801;
         f32 size;

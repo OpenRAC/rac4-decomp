@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 typedef struct {
     vu0_q pos;
@@ -21,9 +23,9 @@ typedef struct {
     Vars *vars;
 } Moby;
 
-extern void func_0046C978(Moby *, s32, vu0_q *);
+extern void moby_joint_world_position(Moby *, s32, vu0_q *);
 extern s32 func_L01_0047EC80(void);
-extern s32 func_L01_00440B80(Moby *, vu0_q);
+extern s32 moby_local_point_is_clear(Moby *, vu0_q);
 extern void func_L01_00440C48(Moby *, s32);
 
 /* Moves the object's four loose shots along their velocity (w is the speed per second); the one that is this
@@ -37,7 +39,7 @@ void func_L01_00440C68(Moby *moby) {
         if (vars->loose[i] == 0) {
             vu0_q joint;
 
-            func_0046C978(moby, i, &joint);
+            moby_joint_world_position(moby, i, &joint);
         } else {
             vu0_q step = vars->velocity[i];
             vu0_q pos = shot->pos;
@@ -45,7 +47,7 @@ void func_L01_00440C68(Moby *moby) {
             step = vu0_scale_xyz(step, vu0_float_x(vec_w(step) * 0.016666668f));
             step = vu0_scale_xyz(step, vu0_lit_x(1024.0f));
             pos = vu0_add_xyz(pos, step);
-            if (i == func_L01_0047EC80() && func_L01_00440B80(moby, pos)) {
+            if (i == func_L01_0047EC80() && moby_local_point_is_clear(moby, pos)) {
                 func_L01_00440C48(moby, i);
                 return;
             }

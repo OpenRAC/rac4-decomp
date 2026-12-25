@@ -1,0 +1,15 @@
+#include "pal/menu_record_validation.h"
+#include "names/game.h"
+extern char D_003CBCCC[];
+static __inline__ int eq(Node *a, Node *b) { return a == b; }
+/* Returns 0 when node is a live cipher context (it points to itself and holds the expected
+   marker), otherwise 0x204. */
+int crypto_handle_validate(Node *node) {
+    Node *self_pointer;
+    if (!node) goto error;
+    self_pointer = node->self;
+    if (!eq(self_pointer, node)) goto error;
+    if (self_pointer->value == D_003CBCCC) node = 0;
+    else error: node = (Node *)0x204;
+    return (int)node;
+}

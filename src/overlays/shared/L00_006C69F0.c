@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/game.h"
 
 extern void func_00512D50(void *self, s32 a, s32 b, s32 en, s32 t);
-extern void func_0051FCA8(void *self, s32 type, s32 arg);
-extern s32 func_00453508(s16 *timer);
+extern void hero_play_sound(void *self, s32 type, s32 arg);
+extern s32 timer_tick_short(s16 *timer);
 typedef struct {
     s16 active;
     s16 type;
@@ -20,12 +21,12 @@ typedef struct {
 void func_L00_006C69F0(Self_6379E8 *self) {
     s32 i;
     for (i = 0; i < 2; i++) {
-        if (func_00453508(&self->slots[i].timer) == 2) {
+        if (timer_tick_short(&self->slots[i].timer) == 2) {
             self->slots[i].active = 0;
             if (self->slots[i].type == 28) {
                 func_00512D50(self, self->b1083, 1, 1, 50);
             } else {
-                func_0051FCA8(self, self->slots[i].type, self->slots[i].arg);
+                hero_play_sound(self, self->slots[i].type, self->slots[i].arg);
             }
         }
     }

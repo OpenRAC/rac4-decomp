@@ -1,6 +1,10 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/core.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
 
 typedef struct Moby {
     vu0_q f0;
@@ -51,17 +55,17 @@ typedef struct {
 } Player;
 
 extern s32 D_0021E824;
-extern Player *D_003660F8[];
-extern void *func_0011A518(void *, s32, u32);
-extern f32 func_004725D8(f32, f32);
+extern Player *hero_pointers[];
+extern void *libc_memset(void *, s32, u32);
+extern f32 rand_range(f32, f32);
 extern Body *func_00476690(Moby *);
 extern Contact *func_0047BBD8(Moby *);
 extern s16 func_0047BC10(void *);
 extern void func_L00_005F1430(Moby *);
 extern s32 func_L01_00569CB0(Moby *, Moby *);
 extern void func_L01_005A2230(Moby *, Contact *, s32);
-extern s32 func_L01_005A2B28(Moby *, vu0_q, f32, f32);
-extern vu0_q func_L01_005A6D08(void *, s32);
+extern s32 shot_path_is_clear(Moby *, vu0_q, f32, f32);
+extern vu0_q moby_random_volume_point(void *, s32);
 
 /* v with 1 in its w lane. */
 static __inline__ vu0_q set_w1(vu0_q v) {
@@ -92,7 +96,7 @@ static __inline__ void pick_by_chance(Moby *moby, Contact *contact) {
     f32 total = 0.0f;
     s32 i;
 
-    func_0011A518(chance, 0, 32);
+    libc_memset(chance, 0, 32);
     for (i = 0; i < 8; i++) {
         if (contact->f50[i] != 0 && (!(contact->f70[i] <= contact->f48) || !(contact->f1C & 0x100))) {
             Body *body = func_00476690(contact->f50[i]);
@@ -107,7 +111,7 @@ static __inline__ void pick_by_chance(Moby *moby, Contact *contact) {
         func_L00_005F1430(moby);
     } else {
         s32 picked = 0;
-        f32 roll = func_004725D8(0.0f, total);
+        f32 roll = rand_range(0.0f, total);
         s32 i;
 
         for (i = 0; i < 8 && !picked; i++) {
@@ -205,7 +209,7 @@ Moby *func_L01_005A2570(Moby *moby) {
         kind = func_0047BC10(contact->f10);
         if (kind == 1 && D_0021E824 != 1) {
             Player *player;
-            for (i = 0, player = D_003660F8[0]; i < 10; i++, player = D_003660F8[i]) {
+            for (i = 0, player = hero_pointers[0]; i < 10; i++, player = hero_pointers[i]) {
                 if (player != 0 && contact->f10 == player->f2EF0) {
                     contact->f0 = player->fE0;
                 }
@@ -214,10 +218,10 @@ Moby *func_L01_005A2570(Moby *moby) {
             contact->f0 = vu0_scale_xyz(contact->f10->f0, vu0_const_x(0x3A800000));
             contact->f0 = set_w1(contact->f0);
         } else {
-            contact->f0 = func_L01_005A6D08(contact->f10, func_00476690(contact->f10)->f74);
+            contact->f0 = moby_random_volume_point(contact->f10, func_00476690(contact->f10)->f74);
         }
         if (contact->f1C & 0x800) {
-            contact->f3F = func_L01_005A2B28(moby, contact->f0, contact->f20, 0.3f);
+            contact->f3F = shot_path_is_clear(moby, contact->f0, contact->f20, 0.3f);
         }
         return contact->f10;
     } else {

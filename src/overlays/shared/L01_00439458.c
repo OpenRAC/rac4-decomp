@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 typedef struct Vars Vars;
 
@@ -102,25 +104,25 @@ extern s32 func_L01_0043AB40(Moby *, s32);
 extern s32 func_L01_0043AF78(Moby *, s32);
 extern s32 func_L01_0043B020(Moby *, s32);
 extern u8 func_00483368(Moby *);
-extern u8 func_00483340(Moby *);
-extern s32 func_00472590(s32, s32);
+extern u8 moby_get_action(Moby *);
+extern s32 rand_int(s32, s32);
 extern void func_00472798(vu0_q *, f32, f32);
-extern f32 func_00473FE8(vu0_q, s32, Moby *, f32, f32);
+extern f32 collision_ground_height(vu0_q, s32, Moby *, f32, f32);
 extern void func_00480EC8(Moby *, vu0_q, f32);
 extern Motion *func_004765F0(Moby *);
-extern s32 func_004534D0(s32 *);
-extern s32 func_00480FB8(Moby *, s32, s32 (*)(Moby *, s32), s32, s32, s32, f32);
+extern s32 timer_tick(s32 *);
+extern s32 moby_start_action(Moby *, s32, s32 (*)(Moby *, s32), s32, s32, s32, f32);
 extern s32 func_00480F40(Moby *);
-extern void func_00473A88(Moby *, s32, s32);
+extern void moby_set_state(Moby *, s32, s32);
 extern s32 func_L01_005B4EB0(Moby *, Moby *);
 extern s32 func_L01_005AB0C0(Moby *, vu0_q, f32, f32);
 extern s32 func_00510CA8(Moby *);
 extern Guber *func_005112C8(Moby *);
 extern s32 func_0048EB48(u16);
-extern f32 func_L01_005D4BF0(vu0_q *, vu0_q *, void *, s32, f32, s32);
+extern f32 path_find_best_point_by_id(vu0_q *, vu0_q *, void *, s32, f32, s32);
 extern s32 func_L01_005AB670(Moby *, s32, f32);
-extern f32 func_004725D8(f32, f32);
-extern s32 func_0047BA40(vu0_q, s32);
+extern f32 rand_range(f32, f32);
+extern s32 area_contains_point(vu0_q, s32);
 extern void func_L01_0056E200(void *, void *, void *);
 extern void func_L01_00550790(void *, Moby *, vu0_q *, vu0_q *, s32, s32, s32);
 extern void func_L01_0055B180(Moby *, vu0_q *, vu0_q *, s32, s32, s32, s32, s32, u32, u32);
@@ -164,7 +166,7 @@ static __inline__ void pick_goal(Moby *moby, Vars *vars) {
 
     func_00472798(&vars->goal, -vars->roam, vars->roam);
     vars->goal = vu0_add_xyz(vars->goal, vars->home);
-    height = func_00473FE8(vars->goal, 0, moby, 0.5f, 32.0f);
+    height = collision_ground_height(vars->goal, 0, moby, 0.5f, 32.0f);
     vars->goal = vu0_set_z(vars->goal, vu0_float_x(height));
 }
 
@@ -200,8 +202,8 @@ void func_L01_00439458(Moby *moby) {
             break;
         }
         if (state_begins(moby)) {
-            vars->rest = func_00472590(15, 60);
-            vars->wait = func_00472590(120, 360);
+            vars->rest = rand_int(15, 60);
+            vars->wait = rand_int(120, 360);
             pick_goal(moby, vars);
         }
         if (moby->state == 1 && func_L01_0043AA40(moby, 1)) {
@@ -210,38 +212,38 @@ void func_L01_00439458(Moby *moby) {
         if (vars->action == 0) {
             func_00480EC8(moby, vars->goal, vars->turn * 0.0166666675f);
             if (((func_004765F0(moby)->flags & 4) && func_004765F0(moby)->fDC == 0.0f && func_004765F0(moby)->fD8 == 0.0f)
-                || func_004534D0(&vars->wait)) {
-                func_00480FB8(moby, func_00472590(1, 3), 0, 0, 0, 0, 0.0f);
+                || timer_tick(&vars->wait)) {
+                moby_start_action(moby, rand_int(1, 3), 0, 0, 0, 0, 0.0f);
                 pick_goal(moby, vars);
-                vars->wait = func_00472590(120, 360);
+                vars->wait = rand_int(120, 360);
             }
         } else if (vars->action != 11) {
             func_00480F40(moby);
         }
-        func_004534D0(&vars->rest);
+        timer_tick(&vars->rest);
         break;
     case 2:
         if (func_00483368(moby)) {
             break;
         }
         if (state_begins(moby)) {
-            vars->rest = func_00472590(0, 30);
-            vars->walk = func_00472590(100, 400);
-            vars->wait = func_00472590(2, 5) * 60.0f;
+            vars->rest = rand_int(0, 30);
+            vars->walk = rand_int(100, 400);
+            vars->wait = rand_int(2, 5) * 60.0f;
         }
         if (vars->action == 0 && vars->wait == 0) {
-            func_00480FB8(moby, func_00472590(1, 3), 0, 0, 0, 0, 0.0f);
-            vars->wait = func_00472590(2, 5) * 60.0f;
+            moby_start_action(moby, rand_int(1, 3), 0, 0, 0, 0, 0.0f);
+            vars->wait = rand_int(2, 5) * 60.0f;
         }
         if (vars->action == 0 && vars->walk == 0) {
-            func_00473A88(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
         }
         if (vars->action != 11) {
             func_00480F40(moby);
         }
-        func_004534D0(&vars->rest);
-        func_004534D0(&vars->walk);
-        func_004534D0(&vars->wait);
+        timer_tick(&vars->rest);
+        timer_tick(&vars->walk);
+        timer_tick(&vars->wait);
         func_L01_0043AA40(moby, 1);
         break;
     case 3:
@@ -250,14 +252,14 @@ void func_L01_00439458(Moby *moby) {
         }
         look = 0;
         if (state_begins(moby)) {
-            vars->walk = func_00472590(100, 400);
-            if (moby->kind != 3 && func_004725D8(0.0f, 1.0f) > 0.5f) {
-                func_00480FB8(moby, 7, 0, 0, 0, 0, 0.0f);
+            vars->walk = rand_int(100, 400);
+            if (moby->kind != 3 && rand_range(0.0f, 1.0f) > 0.5f) {
+                moby_start_action(moby, 7, 0, 0, 0, 0, 0.0f);
             }
         }
         if (vars->action == 0) {
             if (!func_L01_0043AA40(moby, 0)) {
-                vars->walk = func_00472590(100, 400);
+                vars->walk = rand_int(100, 400);
             }
             if (vars->target != 0) {
                 func_L01_005B4EB0(moby, vars->target);
@@ -281,7 +283,7 @@ void func_L01_00439458(Moby *moby) {
                             break;
                         }
                     }
-                    func_00480FB8(moby, 4, func_L01_0043AB40, 0, 0, 0, 0.0f);
+                    moby_start_action(moby, 4, func_L01_0043AB40, 0, 0, 0, 0.0f);
                 } else {
                     s32 close = 0;
 
@@ -289,7 +291,7 @@ void func_L01_00439458(Moby *moby) {
                         close = 1;
                     }
                     if ((u8)close) {
-                        func_00480FB8(moby, 4, func_L01_0043AB40, 0, 0, 0, 0.0f);
+                        moby_start_action(moby, 4, func_L01_0043AB40, 0, 0, 0, 0.0f);
                     }
                 }
             }
@@ -303,12 +305,12 @@ void func_L01_00439458(Moby *moby) {
         }
         look = 0;
         if (state_begins(moby)) {
-            func_L01_005D4BF0(&vars->goal, &moby->position, vars->f3E0, func_0048EB48(vars->sound), 0.0f, 0);
+            path_find_best_point_by_id(&vars->goal, &moby->position, vars->f3E0, func_0048EB48(vars->sound), 0.0f, 0);
         }
-        if (func_00483340(moby) != 11) {
+        if (moby_get_action(moby) != 11) {
             func_00480EC8(moby, vars->goal, vars->turn * 0.0166666675f);
             if ((func_004765F0(moby)->flags & 4) || (func_004765F0(moby)->flags & 0x200)) {
-                func_00480FB8(moby, 11, func_L01_0043AF78, 0, 0, 0, 0.0f);
+                moby_start_action(moby, 11, func_L01_0043AF78, 0, 0, 0, 0.0f);
             }
         }
         break;
@@ -316,9 +318,9 @@ void func_L01_00439458(Moby *moby) {
         if (func_00483368(moby)) {
             break;
         }
-        if (func_00483340(moby) != 11) {
-            func_L01_005D4BF0(&vars->goal, &moby->position, vars->f3E0, func_0048EB48(vars->sound), 0.0f, 0);
-            func_00480FB8(moby, 11, func_L01_0043B020, 0, 0, 0, 0.0f);
+        if (moby_get_action(moby) != 11) {
+            path_find_best_point_by_id(&vars->goal, &moby->position, vars->f3E0, func_0048EB48(vars->sound), 0.0f, 0);
+            moby_start_action(moby, 11, func_L01_0043B020, 0, 0, 0, 0.0f);
         }
         break;
     case 6:
@@ -327,7 +329,7 @@ void func_L01_00439458(Moby *moby) {
         }
         look = 0;
         if (func_L01_005AB670(moby, vars->f470, vars->turn * 0.0166666675f)) {
-            func_00473A88(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
         }
         break;
     case 7:
@@ -336,21 +338,21 @@ void func_L01_00439458(Moby *moby) {
         }
         look = 0;
         for (i = 0; i < 6; i++) {
-            if (vars->parts[i] == 10 && !func_0047BA40(vars->goal, vars->area)) {
+            if (vars->parts[i] == 10 && !area_contains_point(vars->goal, vars->area)) {
                 func_L01_0056E200(&D_00222C18->areas[vars->area], &vars->goal, 0);
             }
         }
         func_00480EC8(moby, vars->goal, vars->turn * 0.0166666675f);
         if ((u8)is_there(moby, vars)) {
-            func_00473A88(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
         }
         break;
     case 8:
         if (state_begins(moby)) {
-            vars->wait = func_00472590(0, 90);
+            vars->wait = rand_int(0, 90);
         }
         look = 0;
-        if (func_004534D0(&vars->wait)) {
+        if (timer_tick(&vars->wait)) {
             func_L01_0043A498(moby);
             func_L01_00550790(&D_00222B20, moby, &moby->position, &moby->rotation, 0, 0, 0);
             vars->f4B0 = 60;
@@ -359,10 +361,10 @@ void func_L01_00439458(Moby *moby) {
         break;
     case 9:
         if (state_begins(moby)) {
-            vars->wait = func_00472590(30, 60);
+            vars->wait = rand_int(30, 60);
         }
         func_00480F40(moby);
-        if (func_004534D0(&vars->wait)) {
+        if (timer_tick(&vars->wait)) {
             func_L01_0055B180(moby, &moby->position, &moby->rotation, 1, 2, 3, 45, 45, 0xFF8040, 0x8F1010);
         }
         break;

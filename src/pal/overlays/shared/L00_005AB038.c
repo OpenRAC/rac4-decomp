@@ -1,5 +1,6 @@
 /* cflags: -ffast-math @divpad */
 #include "common.h"
+#include "names/pal/level_00.h"
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -29,8 +30,8 @@ typedef struct Hdr {
     s32 x37C;
 } Hdr;
 
-extern Hdr D_0023A840;
-extern Ent D_0023ABD8[];
+extern Hdr text_screen_state;
+extern Ent text_screen_pages[];
 extern void *D_001DFD74[];
 s32 D_0021E458 = 0;
 extern f32 D_00222290;
@@ -51,18 +52,18 @@ void func_L00_005AB038(void) {
     f32 f;
     f32 a;
 
-    if (D_0023A840.x26 != 0) {
+    if (text_screen_state.x26 != 0) {
         func_004492A8(0);
-        func_004E8D80(D_0023A840.x0[(s16)(D_0023A840.x1C ^ 1)] + 0x10, D_001DFD74[0], 0x200, 0x1A0);
+        func_004E8D80(text_screen_state.x0[(s16)(text_screen_state.x1C ^ 1)] + 0x10, D_001DFD74[0], 0x200, 0x1A0);
         func_L00_005AC050();
-        switch (D_0023ABD8[D_0023A840.x22].x18) {
+        switch (text_screen_pages[text_screen_state.x22].x18) {
         case 0:
-            for (i = 0; i < D_0023ABD8[D_0023A840.x22].x1C; i++) {
+            for (i = 0; i < text_screen_pages[text_screen_state.x22].x1C; i++) {
                 n = (D_0021E458 * 5 + 2) / 6;
-                if (D_0023A840.x2C < n) {
-                    f = (f32)D_0023A840.x2C / (f32)n;
-                } else if (D_0023ABD8[D_0023A840.x22].x48 - n < D_0023A840.x2C) {
-                    f = (f32)(D_0023ABD8[D_0023A840.x22].x48 - D_0023A840.x2C) / (f32)n;
+                if (text_screen_state.x2C < n) {
+                    f = (f32)text_screen_state.x2C / (f32)n;
+                } else if (text_screen_pages[text_screen_state.x22].x48 - n < text_screen_state.x2C) {
+                    f = (f32)(text_screen_pages[text_screen_state.x22].x48 - text_screen_state.x2C) / (f32)n;
                 } else {
                     f = 1.0f;
                 }
@@ -71,21 +72,21 @@ void func_L00_005AB038(void) {
             break;
         case 1:
         case 2:
-            for (j = 0; j < D_0023ABD8[D_0023A840.x22].x1C; j = next) {
+            for (j = 0; j < text_screen_pages[text_screen_state.x22].x1C; j = next) {
                 next = j + 1;
-                func_L00_005AB510(j, 1.0f - ((f32)D_0023A840.x2C - (f32)(D_0023ABD8[D_0023A840.x22].x1C - next) * (f32)D_0023A840.x378) / (f32)D_0023A840.x37C);
+                func_L00_005AB510(j, 1.0f - ((f32)text_screen_state.x2C - (f32)(text_screen_pages[text_screen_state.x22].x1C - next) * (f32)text_screen_state.x378) / (f32)text_screen_state.x37C);
             }
             break;
         }
         a = 0.0f;
-        if (D_0023A840.x30 == 0) {
+        if (text_screen_state.x30 == 0) {
             a = 1.0f;
-        } else if (D_0023A840.x34 % 3 == 2 && D_0023A840.x2C < (n = (D_0021E458 * 5 + 2) / 6)) {
-            f32 num = D_0023A840.x2C - 1;
+        } else if (text_screen_state.x34 % 3 == 2 && text_screen_state.x2C < (n = (D_0021E458 * 5 + 2) / 6)) {
+            f32 num = text_screen_state.x2C - 1;
             f32 r = num / (f32)n;
             a = MAX(MIN(1.0f - r, 1.0f), 0.0f);
-        } else if (D_0023A840.x34 % 3 == 0 && D_0023A840.x30 - (n = (D_0021E458 * 5 + 2) / 6) < D_0023A840.x2C) {
-            f32 num = D_0023A840.x30 - D_0023A840.x2C - 1;
+        } else if (text_screen_state.x34 % 3 == 0 && text_screen_state.x30 - (n = (D_0021E458 * 5 + 2) / 6) < text_screen_state.x2C) {
+            f32 num = text_screen_state.x30 - text_screen_state.x2C - 1;
             f32 r = num / (f32)n;
             a = MAX(MIN(1.0f - r, 1.0f), 0.0f);
         }

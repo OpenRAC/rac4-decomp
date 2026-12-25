@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 /* A ball, or with a radius at the second point the space between two points. */
 typedef struct {
@@ -23,14 +24,14 @@ extern Textures D_00270918;
 extern s32 D_00222010[2];
 
 extern s32 func_0046C590(void *, s32);
-extern s32 func_00472560(s32);
-extern s32 func_00472590(s32, s32);
-extern f32 func_004725D8(f32, f32);
-extern f32 func_00472690(void);
+extern s32 rand_below(s32);
+extern s32 rand_int(s32, s32);
+extern f32 rand_range(f32, f32);
+extern f32 rand_angle(void);
 extern void func_00472798(vu0_q *, f32, f32);
-extern s32 func_00474EC8(void *, s32, void *, s32, f32);
+extern s32 moby_random_points_in_volumes(void *, s32, void *, s32, f32);
 extern Particle *func_00494FC8(vu0_q *, vu0_q *, s32, s32, u32, u32, f32, f32, f32, s32);
-extern vu0_q func_004FE850(void *, f32, f32, f32);
+extern vu0_q vector_from_angles(void *, f32, f32, f32);
 
 /* The vector with w = 1. */
 static __inline__ vu0_q with_w_one(vu0_q v) {
@@ -50,10 +51,10 @@ static __inline__ vu0_q moved(vu0_q v, const vu0_q *offset) {
 
 /* A random direction with a length. */
 static __inline__ vu0_q direction(f32 length) {
-    f32 yaw = func_00472690();
-    f32 pitch = func_00472690();
+    f32 yaw = rand_angle();
+    f32 pitch = rand_angle();
 
-    return func_004FE850(D_00222010, length, yaw, pitch);
+    return vector_from_angles(D_00222010, length, yaw, pitch);
 }
 
 /* A particle of the spray, with one of four textures. */
@@ -80,7 +81,7 @@ void func_0044E7C8(s32 unused, void *moby, vu0_q drift, s32 mask, s32 color, s32
         s32 i;
 
         for (i = 0; i < count; i++, volume++) {
-            if (chance >= 1.0f || func_004725D8(0.0f, 1.0f) < chance) {
+            if (chance >= 1.0f || rand_range(0.0f, 1.0f) < chance) {
                 if (vec_w(volume->to) == 0.0f) {
                     vu0_q offset;
 
@@ -93,18 +94,18 @@ void func_0044E7C8(s32 unused, void *moby, vu0_q drift, s32 mask, s32 color, s32
                     vu0_q from = volume->from;
                     f32 x, y, z, spread, t;
 
-                    t = func_004725D8(0.0f, 1.0f);
+                    t = rand_range(0.0f, 1.0f);
                     spread = ((f32 *)&volume->from)[3] * 0.4f;
                     pos = vu0_lerp_xyz(with_w_one(from), to, vu0_float_x(t));
-                    x = func_004725D8(-spread, spread);
-                    y = func_004725D8(-spread, spread);
-                    z = func_004725D8(-spread, spread);
+                    x = rand_range(-spread, spread);
+                    y = rand_range(-spread, spread);
+                    z = rand_range(-spread, spread);
                     pos = vu0_add_xyz(pos, vu0_join(vu0_xy_mixed(x, y), vu0_z_float_q(z)));
                 }
                 speed = moved(direction(0.0066666673f), &drift);
                 speed = vu0_add_z_lit(speed, 0.0066666673f);
-                emit(pos, speed, func_00472590(low, high), func_00472560(10), (color & 0xFFFFFF) | 0x7F000000, color & 0xFFFFFF,
-                     63000.00390625f, 105000.0f, 0.0f, func_00472560(4));
+                emit(pos, speed, rand_int(low, high), rand_below(10), (color & 0xFFFFFF) | 0x7F000000, color & 0xFFFFFF,
+                     63000.00390625f, 105000.0f, 0.0f, rand_below(4));
             }
         }
     } else {
@@ -113,14 +114,14 @@ void func_0044E7C8(s32 unused, void *moby, vu0_q drift, s32 mask, s32 color, s32
 
         for (k = 7; k != -1; k--) {
         }
-        count = func_00474EC8(moby, 8, points, mask, 6.0f);
+        count = moby_random_points_in_volumes(moby, 8, points, mask, 6.0f);
         if (count != 0) {
             for (i = 0; i < count; i++) {
-                if (chance >= 1.0f || func_004725D8(0.0f, 1.0f) < chance) {
+                if (chance >= 1.0f || rand_range(0.0f, 1.0f) < chance) {
                     speed = moved(direction(0.0066666673f), &drift);
                     speed = vu0_add_z_lit(speed, 0.0066666673f);
-                    emit(points[i], speed, func_00472590(low, high), func_00472560(10), (color & 0xFFFFFF) | 0x7F000000, color & 0xFFFFFF,
-                     42000.0f, 84000.0f, 0.0f, func_00472560(4));
+                    emit(points[i], speed, rand_int(low, high), rand_below(10), (color & 0xFFFFFF) | 0x7F000000, color & 0xFFFFFF,
+                     42000.0f, 84000.0f, 0.0f, rand_below(4));
                 }
             }
         }

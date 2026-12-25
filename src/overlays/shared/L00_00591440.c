@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf3 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_00.h"
 
 /* The square root of the x lane; the sum and the root stay on the stack. */
 static __inline__ vu0_q root_x(vu0_q sum) {
@@ -10,13 +12,13 @@ static __inline__ vu0_q root_x(vu0_q sum) {
     return root;
 }
 
-extern vu0_q D_0022C9C0[];
-extern u8 *D_002222EC;
-extern char *func_00453EB0(s16);
-extern s32 func_004534D0(s32 *);
+extern vu0_q camera_position[];
+extern u8 *sound_defs;
+extern char *sound_from_handle(s16);
+extern s32 timer_tick(s32 *);
 extern s32 func_L00_0066D510(s32, s32, void *, s32);
-extern s32 func_00472560(s32);
-extern void func_004E1AE8(s32);
+extern s32 rand_below(s32);
+extern void sound_stop_handle(s32);
 
 /* Per-frame update of a spherical ambient sound: plays within the radius and stops it outside. */
 void func_L00_00591440(u8 *self) {
@@ -27,7 +29,7 @@ void func_L00_00591440(u8 *self) {
     if (v[0] < 0) return;
     {
         vu0_q pos = *(vu0_q *)(self + 0x40);
-        vu0_q cam = D_0022C9C0[0];
+        vu0_q cam = camera_position[0];
         vu0_q ones = vu0_ones();
         vu0_q d = cam;
         __asm__("vsub.xyz %0, %0, %1" : "+j"(d) : "j"(pos));
@@ -40,18 +42,18 @@ void func_L00_00591440(u8 *self) {
         char *slot;
         s32 busy;
         flags = 0;
-        if (D_002222EC[v[0] * 32 + 0x18]) flags |= 4;
+        if (sound_defs[v[0] * 32 + 0x18]) flags |= 4;
         busy = 0;
-        slot = func_00453EB0(v[4]);
+        slot = sound_from_handle(v[4]);
         if (slot && self == *(u8 **)(slot + 0x40)) busy = *(u8 *)(slot + 0x10) != 0;
         if (busy) return;
-        if (!func_004534D0(v + 3)) return;
+        if (!timer_tick(v + 3)) return;
         v[4] = func_L00_0066D510(v[0], flags, self, 0x400);
-        if (v[2] > 0) v[3] = (s32)((v[1] + func_00472560(v[2] - v[1])) * 60.0f);
+        if (v[2] > 0) v[3] = (s32)((v[1] + rand_below(v[2] - v[1])) * 60.0f);
     } else if (*(f32 *)(self + 0xC) + 1.0f < dist) {
-        char *slot = func_00453EB0(v[4]);
+        char *slot = sound_from_handle(v[4]);
         if (slot && self == *(u8 **)(slot + 0x40) && *(u8 *)(slot + 0x10)) {
-            func_004E1AE8(v[4]);
+            sound_stop_handle(v[4]);
             v[4] = -1;
         }
     }

@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf7 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 /* The frames until the effect starts again. */
 s32 D_002223C4 = 0;
@@ -10,11 +12,11 @@ extern s32 D_002239D0[2];
 extern u8 D_003AB7C0[];
 
 extern void func_0044E100(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
-extern s32 func_004534D0(s32 *);
-extern s32 func_00472590(s32, s32);
-extern f32 func_004725D8(f32, f32);
-extern vu0_q func_004FE850(void *, f32, f32, f32);
-extern u8 *func_L00_00617B48(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern s32 timer_tick(s32 *);
+extern s32 rand_int(s32, s32);
+extern f32 rand_range(f32, f32);
+extern vu0_q vector_from_angles(void *, f32, f32, f32);
+extern u8 *particle_type_61_spawn(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
 /* Copies a vector. */
 static __inline__ void copy_to(vu0_q *out, const vu0_q *v) {
@@ -119,23 +121,23 @@ void func_L01_004E39E0(vu0_q place, f32 scale) {
     s32 i, j;
 
     step = vu0_join(vu0_pair_const_q(0, 0), vu0_pair_const_q(0, 0));
-    if (func_004534D0(&D_002223C4)) {
+    if (timer_tick(&D_002223C4)) {
         D_002223C4 = 0x168;
     }
     if (D_002223C4 == D_002223C4 / 4 * 4) {
         for (i = 0; i < 20; i++) {
-            f32 yaw = func_00472590(0, 0x168) * 0.017453292f;
-            f32 pitch = func_00472590(0, 0x168) * 0.017453292f;
-            vu0_q offset = func_004FE850(D_002239D0, scale * 0.43f, yaw, pitch);
+            f32 yaw = rand_int(0, 0x168) * 0.017453292f;
+            f32 pitch = rand_int(0, 0x168) * 0.017453292f;
+            vu0_q offset = vector_from_angles(D_002239D0, scale * 0.43f, yaw, pitch);
 
             start_spark(&step, &point, offset, place);
-            func_L00_00617B48(&point, &step, 10, 0x80404020, 0x23, 0x60, 0, scale * 0.3f * 210000.0f, scale * 0.1f * 210000.0f, 0.0f, 6);
+            particle_type_61_spawn(&point, &step, 10, 0x80404020, 0x23, 0x60, 0, scale * 0.3f * 210000.0f, scale * 0.1f * 210000.0f, 0.0f, 6);
         }
         {
             f32 pair[2];
             s32 vf15;
             f32 radius = scale * 0.2f;
-            vu0_q lanes = vu0_call_c60(func_004725D8(0.0f, 360.0f) * 0.017453292f, vf15);
+            vu0_q lanes = vu0_call_c60(rand_range(0.0f, 360.0f) * 0.017453292f, vf15);
             f32 x, y;
 
             pair[0] = vec_x(lanes);
@@ -143,7 +145,7 @@ void func_L01_004E39E0(vu0_q place, f32 scale) {
             y = pair[0] * radius;
             x = pair[1] * radius;
             rim = vu0_set_xyz(rim, vu0_join(vu0_quad_floats(x, y), vu0_pair_const_q(0, 0)));
-            turn_about_y(&rim, rim, func_004725D8(0.0f, 360.0f) * 0.017453292f);
+            turn_about_y(&rim, rim, rand_range(0.0f, 360.0f) * 0.017453292f);
         }
         turn_about_y(&point, rim, 3.1415927f);
         {
@@ -157,6 +159,6 @@ void func_L01_004E39E0(vu0_q place, f32 scale) {
         }
     }
     for (i = 0; i < 5; i++) {
-        func_L00_00617B48(&place, &step, 0x14, 0x80804020, 0x23, 0x60, 0, scale * 0.5f * 210000.0f, scale * 0.1f * 210000.0f, 0.0f, 2);
+        particle_type_61_spawn(&place, &step, 0x14, 0x80804020, 0x23, 0x60, 0, scale * 0.5f * 210000.0f, scale * 0.1f * 210000.0f, 0.0f, 2);
     }
 }

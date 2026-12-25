@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct Moby {
     u8 pad00[0xA8];
@@ -16,7 +17,7 @@ typedef struct {
 extern s32 D_0021EEA8[2];
 extern f32 func_00472F70(void);
 extern f32 func_00472EB8(f32, f32);
-extern Moby *func_0043E118(Moby *, s32, s32, s32, vu0_q, void *, vu0_q, s32, f32, f32, s32, s32, s32, s32);
+extern Moby *moby_spawn_debris(Moby *, s32, s32, s32, vu0_q, void *, vu0_q, s32, f32, f32, s32, s32, s32, s32);
 extern void func_L02_00403CE0(Moby *);
 
 static __inline__ void flat_direction(vu0_q *direction, f32 angle, f32 length) {
@@ -55,7 +56,7 @@ void func_L02_00555388(Moby *moby, s32 class_id, vu0_q position, Turn turn, vu0_
     }
     add_to(&velocity, offset);
     spin = func_00472EB8(90.0f, 270.0f);
-    piece = func_0043E118(moby, 2, class_id, arg5, position, &turn, velocity, 0xFF, spin, func_00472EB8(25.0f, 30.0f), 0xB4, 0, 0x80, 0);
+    piece = moby_spawn_debris(moby, 2, class_id, arg5, position, &turn, velocity, 0xFF, spin, func_00472EB8(25.0f, 30.0f), 0xB4, 0, 0x80, 0);
     if (piece != 0) {
         piece->update = func_L02_00403CE0;
     }

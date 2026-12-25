@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
 
 typedef struct {
     vu0_q f0;
@@ -44,21 +46,21 @@ typedef struct {
     vu0_q f20;
 } Hit;
 
-extern Hit D_00242340;
+extern Hit trace_result;
 extern s32 D_00222B50;
-extern s32 D_00222A9C;
+extern s32 draw_callbacks;
 
-extern f32 func_00472690(void);
+extern f32 rand_angle(void);
 extern u8 *func_00492EC8(vu0_q *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void func_004742B0(Damage *, Moby *, s32, f32, vu0_q);
 extern void func_004EE000(s32);
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, void *, void *);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, void *);
 extern void func_004EE150(void);
-extern void func_00473A88(Moby *, s32, s32);
-extern void func_004493E8(void *, void (*)(void *), void *);
+extern void moby_set_state(Moby *, s32, s32);
+extern void callback_list_append(void *, void (*)(void *), void *);
 extern void func_L01_004AB278(vu0_q *, s32);
 extern void func_L01_004AAD30(void *);
-extern void func_0046BDD0(void *);
+extern void moby_delete(void *);
 
 /* The distance from a to b on the ground plane. */
 static __inline__ f32 distance_xy(vu0_q a, vu0_q b) {
@@ -94,10 +96,10 @@ static __inline__ s32 trace(vu0_q *from, vu0_q *to, s32 mode, Moby *ignore, void
     s32 hit;
 
     func_004EE000(team);
-    hit = func_00441088(from, to, mode, ignore, record);
+    hit = coll_test_line(from, to, mode, ignore, record);
     if (hit != 0) {
-        if (is_pod(D_00242340.f18) && in_state(D_00242340.f18, 3)) {
-            func_00473A88(D_00242340.f18, 4, -1);
+        if (is_pod(trace_result.f18) && in_state(trace_result.f18, 3)) {
+            moby_set_state(trace_result.f18, 4, -1);
         }
     }
     func_004EE150();
@@ -118,7 +120,7 @@ void func_L01_004AA608(Moby *beam) {
     } else {
         previous = vars->f0;
     }
-    func_00492EC8(&vars->f10, &D_00222B50, 4, 0x60, 0x406080, (s32)func_00472690(), 168000.0f, 200.0f, 0.95f, 0.0f, 0.0f);
+    func_00492EC8(&vars->f10, &D_00222B50, 4, 0x60, 0x406080, (s32)rand_angle(), 168000.0f, 200.0f, 0.95f, 0.0f, 0.0f);
     if (vars->f38 < 50.0f) {
         vars->f34 += vars->f44;
         vars->f10 = vu0_resize_at(&vars->f20, vars->f34);
@@ -133,7 +135,7 @@ void func_L01_004AA608(Moby *beam) {
                 /* A point behind the head, which nothing reads. */
                 vu0_resize_at(&vars->f20, -vars->f44);
                 if (trace(&previous, &vars->f10, 0x1000, beam->owner, &record, -1)) {
-                    Hit *hit = &D_00242340;
+                    Hit *hit = &trace_result;
 
                     if (hit->f18 != beam->owner) {
                         vu0_q *point = &hit->f20;
@@ -143,13 +145,13 @@ void func_L01_004AA608(Moby *beam) {
                             func_L01_004AB278(point, 0x14);
                             beam->fBE |= 4;
                         }
-                        func_0046BDD0(beam);
+                        moby_delete(beam);
                         return;
                     }
                 }
             }
         }
-        func_004493E8(&D_00222A9C, func_L01_004AAD30, beam);
+        callback_list_append(&draw_callbacks, func_L01_004AAD30, beam);
     } else if (vars->f38 >= 50.0f && vars->f38 < 180.0f) {
         if (is_behind(vars)) {
             vars->f34 += vars->f44;
@@ -165,7 +167,7 @@ void func_L01_004AA608(Moby *beam) {
                     /* A point behind the head, which nothing reads. */
                     vu0_resize_at(&vars->f20, -vars->f44);
                     if (trace(&previous, &vars->f10, 0x1000, beam, &record, -1)) {
-                        Hit *hit = &D_00242340;
+                        Hit *hit = &trace_result;
 
                         if (hit->f18 != beam->owner) {
                             vu0_q *point = &hit->f20;
@@ -175,7 +177,7 @@ void func_L01_004AA608(Moby *beam) {
                                 func_L01_004AB278(point, 0x14);
                                 beam->fBE |= 4;
                             }
-                            func_0046BDD0(beam);
+                            moby_delete(beam);
                             return;
                         }
                     }
@@ -183,10 +185,10 @@ void func_L01_004AA608(Moby *beam) {
                     vars->f0 = vu0_add_xyz(vars->f0, step);
                 }
             }
-            func_004493E8(&D_00222A9C, func_L01_004AAD30, beam);
+            callback_list_append(&draw_callbacks, func_L01_004AAD30, beam);
         }
     } else {
         func_L01_004AB278(&vars->f10, 0x14);
-        func_0046BDD0(beam);
+        moby_delete(beam);
     }
 }

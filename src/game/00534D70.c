@@ -1,23 +1,27 @@
 /* cflags: -mvu0-use-vf0-vf6 -ffast-math @divpad -Wa,-mips4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/core.h"
+#include "names/game.h"
+#include "names/game_data.h"
+#include "names/resident_data.h"
 
-typedef struct Type1 Type1;
+typedef struct Hero Hero;
 typedef struct { u8 f0; } TypeL;
 typedef struct { char (*f0)[0x80]; } TypeH;
 typedef struct { s32 f0; } TypeI;
 typedef struct { f32 f0; } TypeJ;
-typedef struct Type2 Type2;
+typedef struct Moby Moby;
 typedef union { vu0_q q; f32 f[4]; } Vec;
 typedef struct {
     u8 pad0[0x3C];
-    s32 (*f3C)(Type1 *, s32, s32, s32, s32);
+    s32 (*set_state)(Hero *, s32, s32, s32, s32);
     u8 pad40[0xC];
-    s32 (*f4C)(Type1 *);
-    s32 (*f50)(Type1 *);
-} TypeOps;
+    s32 (*get_player_index)(Hero *);
+    s32 (*f50)(Hero *);
+} HeroMethods;
 typedef struct { u8 pad0[0x74]; s32 f74; } TypeAnim;
-struct Type2 {
+struct Moby {
     u8 pad0[0x23];
     u8 f23;
     TypeAnim *f24;
@@ -29,7 +33,7 @@ struct Type2 {
     f32 f44;
     s32 f48;
     u8 pad4C[8];
-    u8 f54;
+    u8 anim_id;
     u8 f55;
     u8 pad56[0x66];
     s16 fBC;
@@ -37,10 +41,10 @@ struct Type2 {
 };
 typedef struct { u8 pad0[0x1A0]; s32 f1A0; s32 f1A4; u8 pad1A8[0x18]; s32 f1C0; s32 f1C4; u8 pad1C8[0xC]; s32 f1D4; } TypePad;
 typedef struct {
-    Type2 *f0;
-    Type2 *f4;
+    Moby *moby;
+    Moby *second_moby;
     u8 pad8[8];
-    s32 f10;
+    s32 button_mask;
     u8 pad14[5];
     s8 f19;
     u8 f1A;
@@ -48,11 +52,11 @@ typedef struct {
     u8 f1C;
     u8 pad1D[7];
     s32 f24;
-    s32 f28;
+    s32 item_id;
     u8 pad2C[0x24];
-} Type4;
+} HeroGadgetSlot;
 typedef struct { s32 f0; s32 f4; f32 f8; s32 fC; } Type5;
-typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C[4]; } Type6;
+typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C[4]; } AttackTiming;
 typedef struct { vu0_q f0; vu0_q f10; } Type7;
 typedef struct { u8 pad0[0x18]; f32 f18; } Type8;
 typedef struct { s32 pad0; struct { u8 pad0[0x44]; f32 f44; } *f4; } Type9;
@@ -74,20 +78,20 @@ typedef struct { u8 pad0[0x24]; s8 f24; } TypeE;
 typedef struct { u8 pad0[0x18]; s32 f18; } TypeF;
 typedef struct { u8 pad0[0x11]; u8 f11; } TypeG;
 
-struct Type1 {
+struct Hero {
     u8 pad0[0x14];
-    TypeOps *f14;
+    HeroMethods *methods;
     u8 pad18[0x8];
     vu0_q f20;
     u8 pad30[0x10];
     vu0_q f40;
     u8 pad50[0x50];
-    Vec fA0;
-    Vec fB0;
+    Vec position;
+    Vec rotation;
     u8 padC0[0x30];
     vu0_q fF0;
     u8 pad100[0x30];
-    Vec f130;
+    Vec velocity;
     u8 pad140[0x10];
     Vec f150;
     u8 pad160[0x40];
@@ -99,7 +103,7 @@ struct Type1 {
     u8 pad21C[0xA];
     u8 f226;
     u8 pad227[0xA5];
-    f32 f2CC;
+    f32 ground_distance;
     u8 pad2D0[0x14];
     f32 f2E4;
     s32 f2E8;
@@ -109,9 +113,9 @@ struct Type1 {
     s16 f2F8;
     s16 f2FA;
     s16 f2FC;
-    s16 f2FE;
+    s16 airborne_frames;
     u8 pad300[0x70];
-    s32 f370;
+    s32 state_frames;
     u8 pad374[0x4];
     s32 f378;
     s32 f37C;
@@ -188,10 +192,10 @@ struct Type1 {
     u8 pad5F8[0x48];
     f32 f640;
     u8 pad644[0x4];
-    s32 f648;
+    s32 anim_flags;
     s32 f64C;
     u8 pad650[0x8];
-    f32 f658;
+    f32 anim_frame;
     u8 pad65C[0x36C];
     f32 f9C8;
     u8 pad9CC[0xA8];
@@ -201,7 +205,7 @@ struct Type1 {
     f32 f1780;
     f32 f1784;
     u8 pad1788[0x18];
-    f32 f17A0;
+    f32 stick_angle;
     u8 pad17A4[0x4];
     f32 f17A8;
     u8 pad17AC[0xA0];
@@ -274,19 +278,19 @@ struct Type1 {
     u8 pad1EA4[0x8];
     f32 f1EAC;
     u8 pad1EB0[0x60];
-    Type2 *f1F10;
+    Moby *f1F10;
     u8 pad1F14[0x8];
     s32 f1F1C;
     u8 pad1F20[0x50];
     s32 f1F70;
     u8 pad1F74[0x37C];
-    Type4 f22F0[6];
+    HeroGadgetSlot gadgets[6];
     u8 pad24D0[0xF4];
     f32 f25C4;
     u8 pad25C8[0x4];
-    u32 f25CC;
-    s32 f25D0;
-    s32 f25D4;
+    u32 state;
+    s32 sub_state;
+    s32 state_type;
     s32 f25D8;
     s32 f25DC;
     u8 pad25E0[0x78];
@@ -305,7 +309,7 @@ struct Type1 {
     u8 f2667;
     u8 pad2668[0x4];
     u8 f266C;
-    u8 f266D;
+    u8 is_local;
     u8 f266E;
     u8 pad266F[0x39];
     s32 f26A8;
@@ -325,11 +329,11 @@ struct Type1 {
     u8 pad2DE0[0x10];
     s32 f2DF0;
     u8 pad2DF4[0x14];
-    f32 f2E08;
+    f32 stick_magnitude;
     u8 pad2E0C[0x8];
     f32 f2E14;
     u8 pad2E18[0x8];
-    f32 f2E20;
+    f32 health;
     u8 pad2E24[0x8];
     s16 f2E2C;
     u8 pad2E2E[0x13];
@@ -348,12 +352,12 @@ struct Type1 {
     u8 pad2EE4[0x4];
     s32 f2EE8;
     u8 pad2EEC[0x4];
-    Type2 *f2EF0;
+    Moby *moby;
     u8 pad2EF4[0x8];
     Type8 *f2EFC;
-    TypePad *f2F00;
+    TypePad *pad;
     u8 pad2F04[0xC];
-    s32 f2F10;
+    s32 player_index;
     s32 f2F14;
     u8 pad2F18[0x10];
     Type9 *f2F28;
@@ -369,52 +373,52 @@ struct Type1 {
     u8 pad2FCC[0x201];
     u8 f31CD;
     u8 pad31CE[0x12];
-    Type2 *f31E0;
+    Moby *f31E0;
 };
 
-extern TypeI D_0021EDD4;
-extern s32 D_0021EDD8, D_0021DE10, D_002212E4, D_0021EE28, D_0021EE2C, D_0021F198, D_0021F19C, D_0021F1A4, D_0021DDB4;
+extern TypeI is_online_game;
+extern s32 D_0021EDD8, current_level, D_002212E4, D_0021EE28, D_0021EE2C, current_challenge_index, D_0021F19C, D_0021F1A4, game_state;
 extern s32 D_00354694[];
 extern u8 D_0021DE3C;
-extern f32 D_0022135C;
-extern TypeJ D_0021DDF4, D_0021DDF8;
-extern TypeE *D_0021DFF0;
+extern f32 level_death_height;
+extern TypeJ seconds_per_frame, seconds_per_frame_squared;
+extern TypeE *match_rules;
 extern char D_00220D48[], D_00220D58[], D_003392F8[][0x80];
 extern s32 D_00220BC0[2];
 extern s32 D_00220BC4;
 extern u8 D_0047EBC0[], D_0047EC08[];
 extern TypeA D_003D7D88[];
-extern Type6 D_003D3A28[];
+extern AttackTiming hero_attack_timings[];
 extern TypeB D_003D3858;
 extern TypeC D_00171D38;
 extern TypeF D_00339290;
-extern TypeG D_001711A8;
-extern Type1 *D_003367B8[];
-extern Type2 *D_00239758[];
+extern TypeG level_asset_load;
+extern Hero *hero_list[];
+extern Moby *D_00239758[];
 extern s8 D_003D7478[];
 
-s32 func_0011D920(char *, const char *, ...);
+s32 libc_sprintf(char *, const char *, ...);
 void func_001633C0(s32);
-s32 func_00441088(vu0_q *, vu0_q *, s32, s32, s32);
+s32 coll_test_line(vu0_q *, vu0_q *, s32, s32, s32);
 s32 func_004420A0(vu0_q *, f32, s32, s32);
 void func_004494E8(s32, s32);
-s32 func_004534D0(void *);
-s32 func_00453508(s16 *);
-f32 func_00453B10(f32, f32);
-f32 func_00453B58(f32, f32);
-f32 func_00453BF8(f32, f32);
+s32 timer_tick(void *);
+s32 timer_tick_short(s16 *);
+f32 angle_add(f32, f32);
+f32 angle_sub(f32, f32);
+f32 angle_distance(f32, f32);
 void func_00457D08(void *, vu0_q *, f32, f32);
-void func_0045D950(s32, s32, s32);
-char *func_0045E038(s32);
+void message_request_once(s32, s32, s32);
+char *text_get(s32);
 Type7 *func_0046B4E0(void *);
-void *func_0046D428(s32, s32, s32);
-s32 func_00472590(s32, s32);
-f32 func_00472690(void);
-void func_00473868(void *, s32, s32, f32);
+void *class_vtable_get(s32, s32, s32);
+s32 rand_int(s32, s32);
+f32 rand_angle(void);
+void moby_set_anim(void *, s32, s32, f32);
 f32 func_00473D78(vu0_q, vu0_q, s32, f32);
 f32 func_00474E20(vu0_q, vu0_q, s32, f32, f32);
-f32 func_004757A0(f32 *, f32, f32);
-Type2 *func_00476690(void *);
+f32 math_approach(f32 *, f32, f32);
+Moby *func_00476690(void *);
 s32 func_00478FF8(void *, f32);
 s32 func_0047EC78(s32);
 s32 func_0048F808(TypePad *);
@@ -435,32 +439,32 @@ s32 func_00496E38(s32);
 s32 func_00496E58(s32);
 void func_00497980(s32);
 void func_004A52C0(s32, f32);
-vu0_q func_004FE080(vu0_q, f32);
-Type1 *func_00510BE8(s32);
+vu0_q vector_limit_length(vu0_q, f32);
+Hero *local_hero_get(s32);
 s32 func_00512650(void *, s32);
-void func_005127A8(void *, f32);
+void hero_take_damage(void *, f32);
 void func_00512D08(void *);
 void func_00512D50(void *, s32, s32, s32, s32);
 void func_00512F70(void *);
 void func_00513628(void *, f32, f32, f32, f32);
 void func_005142D0(void *, s32, s32, s32);
-s32 func_005148B0(void *, f32 *, f32, f32);
-s32 func_00514AA0(void *, void *, void *, s32);
-s32 func_00515410(void *, vu0_q, s32 *, void *, s32 *, s32 *, s32 *, s32, s32, s32);
+s32 hero_check_obstacle_ahead(void *, f32 *, f32, f32);
+s32 hero_find_ledge(void *, void *, void *, s32);
+s32 hero_find_rail(void *, vu0_q, s32 *, void *, s32 *, s32 *, s32 *, s32, s32, s32);
 s32 func_00515718(void *);
 void func_005168E0(void *);
-s32 func_005185D0(void *, s32);
+s32 hero_handle_hit(void *, s32);
 void func_00519958(void *, s32);
-void func_0051A110(void *);
+void hero_respawn(void *);
 void func_0051A790(void *);
 s32 func_0051AE28(void *, f32);
 s32 func_0051B130(void *, f32);
-void func_0051B168(void *, s32, f32);
+void hero_read_stick_movement(void *, s32, f32);
 void func_0051D668(void *, f32);
-s32 func_0051FCA8(void *, s32, s32);
+s32 hero_play_sound(void *, s32, s32);
 void func_0051FCD0(void *, s32);
-void func_0051FDC0(void *, void *, void *, s32, s32, s32, s32, s32);
-void func_00520B18(void *);
+void hero_teleport(void *, void *, void *, s32, s32, s32, s32, s32);
+void hero_throw_held_item(void *);
 s32 func_00521078(void *);
 s32 func_005210B0(void *);
 s32 func_00521720(void *, s32, s32);
@@ -470,10 +474,10 @@ void func_00522118(void *);
 s32 func_00522380(void *);
 s32 func_00522438(void *);
 s32 func_005225D0(void *);
-void func_00522700(void *);
+void hero_update_target(void *);
 void func_00522BF8(void *, s32);
 void func_00522C70(void *);
-void func_00522E38(void *, s32, s32, f32, s32);
+void hero_set_anim(void *, s32, s32, f32, s32);
 void func_00523210(void *, s32, s32);
 f32 func_005232C0(void *, f32, f32, f32);
 void func_00523B00(void *, s32, s32, s32, s32, f32, f32);
@@ -486,51 +490,61 @@ void func_00534C40(void *);
 s32 func_0053B578(void *);
 s32 func_0053C3D8(void *);
 s32 func_0053C800(void *);
-TypeD *func_00548D28(s32, s32);
+TypeD *weapon_def_get(s32, s32);
 
 TypeH D_00220D40 = { D_003392F8 };
 
-static __inline__ s64 riding(Type1 *o) {
+/* Returns 1 when the hero is not in state 0x9B and the object at +0x2F28 has something at +4;
+   probably whether he is riding. */
+static __inline__ s64 riding(Hero *hero) {
     s64 r = 0;
-    if (o != NULL && o->f25CC != 0x9B && o->f2F28 != NULL) {
-        { s32 b = o->f2F28->f4 != NULL; r = b; }
+    if (hero != NULL && hero->state != 0x9B && hero->f2F28 != NULL) {
+        { s32 b = hero->f2F28->f4 != NULL; r = b; }
     }
     return r & 0xFF;
 }
 
-static __inline__ s64 strafing(Type1 *o) {
+/* Returns 1 in states 1 and 0x1D or when either of the flags at +0x2ECE and +0x2ED0 is set. */
+static __inline__ s64 strafing(Hero *hero) {
     s64 r = 0;
-    if (o->f25CC == 1 || o->f25CC == 0x1D || o->f2ECE != 0 || o->f2ED0 != 0) {
+    if (hero->state == 1 || hero->state == 0x1D || hero->f2ECE != 0 || hero->f2ED0 != 0) {
         r = 1;
     }
     return r & 0xFF;
 }
 
-static __inline__ s64 below_floor(Type1 *o, vu0_q pos) {
+/* Returns 1 when pos is under the level's death height, the hero is more than 2 units above
+   ground and none of a few excluded states is active. */
+static __inline__ s64 below_floor(Hero *hero, vu0_q pos) {
     s64 r = 0;
-    if (vec_z(pos) < D_0022135C && o->f2CC > 2.0f && o->f266E == 0 && o->f25CC != 0x76 && o->f25CC != 0x99 && o->f25CC != 0x7E && o->f25CC != 0x7A) {
-        { s32 b = o->f25CC != 0x31; r = b; }
+    if (vec_z(pos) < level_death_height && hero->ground_distance > 2.0f && hero->f266E == 0 && hero->state != 0x76 && hero->state != 0x99 && hero->state != 0x7E && hero->state != 0x7A) {
+        { s32 b = hero->state != 0x31; r = b; }
     }
     return r & 0xFF;
 }
 
-static __inline__ s32 firing(Type1 *o) {
+/* Returns 1 when both flags at +0x265A and +0x2658 are set and the hero's animation is the one
+   stored at +0x2DD4. */
+static __inline__ s32 firing(Hero *hero) {
     s32 r = 0;
-    if (o->f265A != 0 && o->f2658 != 0) {
-        { s32 b = o->f2EF0->f54 == o->f2DD4; r = b; }
+    if (hero->f265A != 0 && hero->f2658 != 0) {
+        { s32 b = hero->moby->anim_id == hero->f2DD4; r = b; }
     }
     return r;
 }
 
+/* Returns x times k. */
 static __inline__ f32 times(f32 x, f32 k) {
     return x * k;
 }
 
+/* Returns the length of the x and y parts of v. */
 static __inline__ f32 len_xy(vu0_q v) {
     vu0_q saved[2];
     return vu0_read_x(vu0_sqrt(vu0_sum_xy(vu0_square(v)), saved));
 }
 
+/* Returns the length of the x, y and z parts of v. */
 static __inline__ f32 len_xyz(vu0_q v) {
     vu0_q saved[2];
     s32 acc;
@@ -538,6 +552,7 @@ static __inline__ f32 len_xyz(vu0_q v) {
     return vu0_read_x(vu0_sqrt(vu0_sum_acc(vu0_mul(v, v), one, acc), saved));
 }
 
+/* Returns the distance between two points in x, y and z. */
 static __inline__ f32 dist_xyz(vu0_q *p, vu0_q *q) {
     vu0_q saved[5];
     vu0_q b = *q;
@@ -546,6 +561,7 @@ static __inline__ f32 dist_xyz(vu0_q *p, vu0_q *q) {
     return vu0_read_x(vu0_sqrt(vu0_sum_scheduled_xyz(vu0_mul(v, v), one), saved));
 }
 
+/* Returns v with its z raised to at least the x of low. */
 static __inline__ vu0_q max_z(vu0_q v, vu0_q low) {
     __asm__("vmaxx.z %0, %0, %1x" : "+j"(v) : "j"(low));
     return v;
@@ -585,53 +601,64 @@ static __inline__ void turn_yz(vu0_q *out, vu0_q v, f32 y, f32 z) {
     *out = vu0_turn(*out, m);
 }
 
+/* Returns v with the x and y of d added. */
 static __inline__ vu0_q add_xy(vu0_q v, vu0_q d) {
     __asm__("vadd.xy %0, %0, %1" : "+j"(v) : "j"(d));
     return v;
 }
 
+/* Returns a minus b in x, y and z. */
 static __inline__ vu0_q between(vu0_q b, vu0_q a) {
     return vu0_sub_xyz(a, b);
 }
 
-static __inline__ void add_polar(vu0_q *p, f32 angle, f32 r) {
+/* Moves the point p by distance r in the direction angle in the xy plane. */
+static __inline__ void add_polar(vu0_q *point, f32 angle, f32 distance) {
     f32 cs[2];
     s32 vf15;
     vu0_q q = vu0_call_c60(angle, vf15);
     cs[0] = vec_x(q);
     cs[1] = vec_x(__builtin_prot3w(q));
-    *p = add_xy(*p, pcpyld_asm(0, vu0_quad_xy(cs[1] * r, cs[0] * r)));
+    *point = add_xy(*point, pcpyld_asm(0, vu0_quad_xy(cs[1] * distance, cs[0] * distance)));
 }
 
-static __inline__ s32 blocked(Type1 *o) {
+/* Returns 1 when the hero moved less than three quarters as far as the velocity asked, or a
+   collision probe reports a hit. */
+static __inline__ s32 blocked(Hero *hero) {
     s32 r = 0;
-    f32 moved = len_xyz(o->f150.q);
-    if (moved < len_xyz(o->f130.q) * 0.75f || func_005148B0(o, NULL, 1.0f, 1.25f) != 0) {
+    f32 moved = len_xyz(hero->f150.q);
+    if (moved < len_xyz(hero->velocity.q) * 0.75f || hero_check_obstacle_ahead(hero, NULL, 1.0f, 1.25f) != 0) {
         r = 1;
     }
     return r & 0xFF;
 }
 
-static __inline__ s64 stalled(Type1 *o) {
+/* Returns 1 when, in state 0xA or 0x10 and close to a surface, the hero moves less than half as
+   fast as its velocity asks. */
+static __inline__ s64 stalled(Hero *hero) {
     s64 r = 0;
-    if (o->f1D0C == 0 && (o->f25CC == 0xA || o->f25CC == 0x10) && o->f218 < 0.9f && o->f226 != 0 && len_xyz(o->f130.q) > 0.116666675f
-        && len_xyz(o->f150.q) < len_xyz(o->f130.q) * 0.5f && o->f1DC8 == 0 && o->f2CC < 2.0f) {
+    if (hero->f1D0C == 0 && (hero->state == 0xA || hero->state == 0x10) && hero->f218 < 0.9f && hero->f226 != 0 && len_xyz(hero->velocity.q) > 0.116666675f
+        && len_xyz(hero->f150.q) < len_xyz(hero->velocity.q) * 0.5f && hero->f1DC8 == 0 && hero->ground_distance < 2.0f) {
         r = 1;
     }
     return r & 0xFF;
 }
 
-static __inline__ s64 fell(Type1 *o, s32 frames) {
+/* Returns 1 when the hero is more than 1.2 units under the height at +0x2E4 or has been in the
+   state for at least frames. */
+static __inline__ s64 fell(Hero *hero, s32 frames) {
     s64 r = 0;
-    if (vu0_lane_z(o->fA0.q) < o->f2E4 - 1.2f || o->f370 >= frames) {
+    if (vu0_lane_z(hero->position.q) < hero->f2E4 - 1.2f || hero->state_frames >= frames) {
         r = 1;
     }
     return r & 0xFF;
 }
 
-static __inline__ s64 sank(Type1 *o, vu0_q pos, s32 frames) {
+/* Returns 1 when pos is more than 1.2 units under the height at +0x2E4 or the hero has been in
+   the state for at least frames. */
+static __inline__ s64 sank(Hero *hero, vu0_q pos, s32 frames) {
     s64 r = 0;
-    if (vec_z(pos) < o->f2E4 - 1.2f || o->f370 >= frames) {
+    if (vec_z(pos) < hero->f2E4 - 1.2f || hero->state_frames >= frames) {
         r = 1;
     }
     return r & 0xFF;
@@ -713,14 +740,17 @@ static __inline__ void turn_about(vu0_q *out, vu0_q in, vu0_q axis, f32 angle) {
     *out = vu0_spin_back(in, scale_word(quat, 0x3FB504F3 /* the square root of 2 */));
 }
 
-static __inline__ u8 is_mine(Type1 *o) {
-    return o->f266D;
+/* Returns the hero's local-player flag. */
+static __inline__ u8 is_mine(Hero *hero) {
+    return hero->is_local;
 }
 
+/* Copies the vector s into d. */
 static __inline__ void copy_to(vu0_q *d, const vu0_q *s) {
     *d = *s;
 }
 
+/* Stores the x, y and z sum of a and b in d. */
 static __inline__ void add_to(vu0_q *d, const vu0_q *a, const vu0_q *b) {
     *d = vu0_add_xyz(*a, *b);
 }
@@ -735,10 +765,12 @@ static __inline__ vu0_q polar(f32 angle, f32 r) {
     return pcpyld_asm(0, vu0_quad_xy(cs[1] * r, cs[0] * r));
 }
 
+/* Stores in d the xy step of length r in the direction angle. */
 static __inline__ void polar_to(vu0_q *d, f32 angle, f32 r) {
     *d = polar(angle, r);
 }
 
+/* Stores a with the x and y of b added in d. */
 static __inline__ void add_xy_to(vu0_q *d, const vu0_q *a, const vu0_q *b) {
     __asm__("vadd.xy %0, %1, %2" : "=j"(*d) : "0"(*a), "j"(*b));
 }
@@ -752,220 +784,222 @@ static __inline__ void move_polar(vu0_q *p, f32 angle, f32 r) {
     copy_to(p, &sum);
 }
 
+/* Advances a position along a path through func_00495518 and returns 1 when it succeeds. */
 static __inline__ s32 rail_step(s32 path, vu0_q *p, s32 *idx, f32 *t, f32 step, s32 wrap) {
     return func_00495518(path, p, idx, t, step, wrap) != 0;
 }
 
 /* FAKEMATCH: the disc saves $s2, which holds the word of the root of 2, with sq. The word is a 32-bit variable (its place in the
  * register order shows it), and GCC saves with sq only a register that an insn sets in a 128-bit mode: no C form gives both. */
-void func_00534D70(Type1 *o) __attribute__((register_precision(s2, 128)));
+void func_00534D70(Hero *o) __attribute__((register_precision(s2, 128)));
 
-/* The hero's per-frame state machine: checks each state's way out and changes to the next one. */
-void func_00534D70(Type1 *o) {
-    Type2 *moby;
-    s32 state;
-    s32 sub;
-    s32 anim;
+/* The hero's per-frame state transitions: checks the ways out of the current movement state
+   (input, timers, animation end, falling, death) and changes to the next state. */
+void func_00534D70(Hero *hero) {
+    Moby *hero_moby;
+    s32 previous_state_type;
+    s32 previous_sub_state;
+    s32 previous_anim;
 
-    moby = o->f2EF0;
-    state = o->f25D4;
-    sub = o->f25D0;
-    anim = moby->f54;
-    if (func_005185D0(o, 1) != 0) {
+    hero_moby = hero->moby;
+    previous_state_type = hero->state_type;
+    previous_sub_state = hero->sub_state;
+    previous_anim = hero_moby->anim_id;
+    if (hero_handle_hit(hero, 1) != 0) {
         goto end;
     }
-    func_00522700(o);
-    if (o->f2E20 <= 0.0f) {
-        if (o->f266D != 0 || !riding(o) || o->f2F28->f4->f44 <= 0.0f) {
-            if (o->f25CC < 3 || o->f25CC == 0x7D || o->f25CC == 0x37 || o->f25CC == 0x1D || o->f25CC == 7 || o->f25CC == 0xB || o->f25CC == 0x11 || o->f25CC == 0x12 || o->f25CC == 0x17 || o->f25CC == 0x18 || o->f25CC == 0x13 || o->f25CC == 0x91 || o->f25CC == 0x95 || o->f25CC == 0x96 || o->f25CC == 0x97 || o->f25CC == 0x2B) {
-                o->f14->f3C(o, 0x39, 1, 0, 1);
+    hero_update_target(hero);
+    if (hero->health <= 0.0f) {
+        if (hero->is_local != 0 || !riding(hero) || hero->f2F28->f4->f44 <= 0.0f) {
+            if (hero->state < 3 || hero->state == 0x7D || hero->state == 0x37 || hero->state == 0x1D || hero->state == 7 || hero->state == 0xB || hero->state == 0x11 || hero->state == 0x12 || hero->state == 0x17 || hero->state == 0x18 || hero->state == 0x13 || hero->state == 0x91 || hero->state == 0x95 || hero->state == 0x96 || hero->state == 0x97 || hero->state == 0x2B) {
+                hero->methods->set_state(hero, 0x39, 1, 0, 1);
                 goto end;
             }
         }
     }
-    if (func_0053B578(o) != 0) {
+    if (func_0053B578(hero) != 0) {
         goto end;
     }
-    if (D_0021EDD4.f0 != 1) {
-        if (func_0053C3D8(o) != 0) {
+    if (is_online_game.f0 != 1) {
+        if (func_0053C3D8(hero) != 0) {
             goto end;
         }
-        if (func_0053C800(o) != 0) {
+        if (func_0053C800(hero) != 0) {
             goto end;
         }
     }
-    if ((o->f2F00->f1A4 & func_004908D0(0x10, 0)) || (o->f2F00->f1C4 & func_004908D0(0x10, 0))) {
-        if (o->f22F0[0].f1C != 2 && D_003D7D88[o->f2F10].f0 == 0 && D_002212E4 >= 8 && !strafing(o) && o->f25D4 != 0x14 && o->f266C == 0
-            && (o->f2664 == 0 || o->f38A != 0) && (o->f2666 == 0 || o->f38A != 0)) {
-            o->f2ED8 = 0x168;
+    if ((hero->pad->f1A4 & func_004908D0(0x10, 0)) || (hero->pad->f1C4 & func_004908D0(0x10, 0))) {
+        if (hero->gadgets[0].f1C != 2 && D_003D7D88[hero->player_index].f0 == 0 && D_002212E4 >= 8 && !strafing(hero) && hero->state_type != 0x14 && hero->f266C == 0
+            && (hero->f2664 == 0 || hero->f38A != 0) && (hero->f2666 == 0 || hero->f38A != 0)) {
+            hero->f2ED8 = 0x168;
         }
     }
-    if (below_floor(o, o->fA0.q)) {
-        if (D_0021DE10 % 20 == 5) {
-            o->f14->f3C(o, 0x7A, 1, 0, 1);
+    if (below_floor(hero, hero->position.q)) {
+        if (current_level % 20 == 5) {
+            hero->methods->set_state(hero, 0x7A, 1, 0, 1);
         } else {
-            o->f14->f3C(o, 0x76, 1, 0, 1);
+            hero->methods->set_state(hero, 0x76, 1, 0, 1);
         }
         goto end;
     }
-    switch (o->f25CC) {
+    switch (hero->state) {
     case 0x0: {
         s32 loose;
         s32 now;
         s32 go;
         s32 turned;
 
-        if (o->f2EE0 == 0) {
-            func_00534C40(o);
+        if (hero->f2EE0 == 0) {
+            func_00534C40(hero);
         }
         loose = 1;
-        o->f5F6 = 0;
-        if (o->f22F0[3].f24 == 2) {
-            if (o->f22F0[3].f0 != NULL && (o->f22F0[3].f0->f55 & 2) && o->f22F0[3].f0->f54 != 1) {
-                func_00473868(o->f22F0[3].f0, 1, 7, 0.0f);
+        hero->f5F6 = 0;
+        if (hero->gadgets[3].f24 == 2) {
+            if (hero->gadgets[3].moby != NULL && (hero->gadgets[3].moby->f55 & 2) && hero->gadgets[3].moby->anim_id != 1) {
+                moby_set_anim(hero->gadgets[3].moby, 1, 7, 0.0f);
             }
-            if (o->f22F0[3].f4 != NULL && (o->f22F0[3].f4->f55 & 2) && o->f22F0[3].f4->f54 != 1) {
-                func_00473868(o->f22F0[3].f4, 1, 7, 0.0f);
+            if (hero->gadgets[3].second_moby != NULL && (hero->gadgets[3].second_moby->f55 & 2) && hero->gadgets[3].second_moby->anim_id != 1) {
+                moby_set_anim(hero->gadgets[3].second_moby, 1, 7, 0.0f);
             }
         }
-        if (o->f22F0[0].f28 == 5) {
+        if (hero->gadgets[0].item_id == 5) {
             loose = 0;
         }
-        now = moby->f54;
-        if (now == func_00512650(o, 0) && loose) {
+        now = hero_moby->anim_id;
+        if (now == func_00512650(hero, 0) && loose) {
             s32 pick;
-            if (func_00521EB0(o, &pick) != 0) {
+            if (func_00521EB0(hero, &pick) != 0) {
                 Type5 *row;
-                o->f3CA = 0x78;
-                o->f2DD0 = pick;
-                row = &o->f2D78[pick];
+                hero->f3CA = 0x78;
+                hero->f2DD0 = pick;
+                row = &hero->f2D78[pick];
                 row->fC = row->f8 * 60.0f;
-                func_00522E38(o, row->f0, 0, 12.0f, 0);
+                hero_set_anim(hero, row->f0, 0, 12.0f, 0);
             }
-        } else if (o->f648 & 2) {
-            if (!firing(o)) {
-                o->f265A = 0;
-                if (o->f2EF0->f54 == o->f2DD4) {
-                    if (o->f22F0[0].f28 == 3) {
-                        func_00522E38(o, 0x3E, 0, -2.0f, 0);
-                        func_00473868(o->f22F0[0].f0, 4, -2, 0.0f);
+        } else if (hero->anim_flags & 2) {
+            if (!firing(hero)) {
+                hero->f265A = 0;
+                if (hero->moby->anim_id == hero->f2DD4) {
+                    if (hero->gadgets[0].item_id == 3) {
+                        hero_set_anim(hero, 0x3E, 0, -2.0f, 0);
+                        moby_set_anim(hero->gadgets[0].moby, 4, -2, 0.0f);
                     } else {
-                        func_00522E38(o, func_00512650(o, 0), 0, -2.0f, 0);
+                        hero_set_anim(hero, func_00512650(hero, 0), 0, -2.0f, 0);
                     }
                 } else {
-                    func_00522E38(o, func_00512650(o, 0), 0, -2.0f, 0);
+                    hero_set_anim(hero, func_00512650(hero, 0), 0, -2.0f, 0);
                 }
             }
         }
-        if (o->f370 >= 0xB) {
-            Type2 *item = o->f22F0[3].f4;
-            if (item != NULL && item->f54 == 1 && func_004534D0(&o->f265C) != 0 && o->fA78 < 0.55850536f && o->fA74 < 0.34906584f && o->f22F0[3].f24 == 2) {
-                o->f265C = func_00472590(0x6E, 0x10E);
-                func_00522C70(o);
+        if (hero->state_frames >= 0xB) {
+            Moby *item = hero->gadgets[3].second_moby;
+            if (item != NULL && item->anim_id == 1 && timer_tick(&hero->f265C) != 0 && hero->fA78 < 0.55850536f && hero->fA74 < 0.34906584f && hero->gadgets[3].f24 == 2) {
+                hero->f265C = rand_int(0x6E, 0x10E);
+                func_00522C70(hero);
             }
         }
-        if (o->f265A != 0 && o->f64C == 0 && o->f2658 != 0 && o->f2660 == 0) {
+        if (hero->f265A != 0 && hero->f64C == 0 && hero->f2658 != 0 && hero->f2660 == 0) {
             s32 item = -1;
-            if (o->f22F0[0].f24 == 2) {
-                item = o->f22F0[0].f28;
+            if (hero->gadgets[0].f24 == 2) {
+                item = hero->gadgets[0].item_id;
             }
-            if (item != o->f2DD8) {
-                func_005168E0(o);
+            if (item != hero->f2DD8) {
+                func_005168E0(hero);
             } else {
-                s16 a = func_00548D28(item, 0)->f30;
-                if (o->f2EF0->f54 != a) {
-                    o->f2DD4 = a;
-                    func_00522E38(o, a, 0, -4.0f, 0);
+                s16 a = weapon_def_get(item, 0)->f30;
+                if (hero->moby->anim_id != a) {
+                    hero->f2DD4 = a;
+                    hero_set_anim(hero, a, 0, -4.0f, 0);
                 }
             }
         }
-        func_0051B168(o, 0, 1.0f);
-        if (o->f438 != 0 && o->f2FC == 0) {
-            o->f14->f3C(o, 0x78, 1, 0, 1);
+        hero_read_stick_movement(hero, 0, 1.0f);
+        if (hero->f438 != 0 && hero->f2FC == 0) {
+            hero->methods->set_state(hero, 0x78, 1, 0, 1);
             break;
         }
-        if (o->f2FE >= 5 && o->f2CC > 0.4f) {
-            if (o->f25D8 != 8 || o->f370 >= 0xF) {
-                o->f14->f3C(o, 6, 1, 0, 1);
+        if (hero->airborne_frames >= 5 && hero->ground_distance > 0.4f) {
+            if (hero->f25D8 != 8 || hero->state_frames >= 0xF) {
+                hero->methods->set_state(hero, 6, 1, 0, 1);
             }
             break;
         }
-        if (o->f3BA != 0) {
+        if (hero->f3BA != 0) {
             break;
         }
-        if (D_0021EDD4.f0 == 1) {
-            s32 mask = D_00171D38.fA8[o->f2F10] != 0 ? 1 : 4;
-            if ((func_0048F808(o->f2F00) & mask) && o->f25CC != 1 && o->f25CC != 0x1D) {
-                if (func_0048F808(o->f2F00) & 0x20) {
-                    if (o->f2EE0 == 0) {
-                        func_00534A18(o);
+        if (is_online_game.f0 == 1) {
+            s32 mask = D_00171D38.fA8[hero->player_index] != 0 ? 1 : 4;
+            if ((func_0048F808(hero->pad) & mask) && hero->state != 1 && hero->state != 0x1D) {
+                if (func_0048F808(hero->pad) & 0x20) {
+                    if (hero->f2EE0 == 0) {
+                        func_00534A18(hero);
                     }
-                    o->f2EE0 = 5;
-                    if (o->f266D != 0) {
-                        func_00496BB0(o->f14->f4C(o), 2);
+                    hero->f2EE0 = 5;
+                    if (hero->is_local != 0) {
+                        func_00496BB0(hero->methods->get_player_index(hero), 2);
                     }
-                    o->f14->f3C(o, 0x95, 1, 0, 1);
+                    hero->methods->set_state(hero, 0x95, 1, 0, 1);
                     break;
                 }
-                if (func_0048F808(o->f2F00) & 0x10) {
-                    if (o->f2EE0 == 0) {
-                        func_00534A18(o);
+                if (func_0048F808(hero->pad) & 0x10) {
+                    if (hero->f2EE0 == 0) {
+                        func_00534A18(hero);
                     }
-                    o->f2EE0 = 5;
-                    if (o->f266D != 0) {
-                        func_00496BB0(o->f14->f4C(o), 2);
+                    hero->f2EE0 = 5;
+                    if (hero->is_local != 0) {
+                        func_00496BB0(hero->methods->get_player_index(hero), 2);
                     }
-                    o->f14->f3C(o, 0x96, 1, 0, 1);
+                    hero->methods->set_state(hero, 0x96, 1, 0, 1);
                     break;
                 }
-                if (func_0048F808(o->f2F00) & 0x40) {
-                    if (o->f2EE0 == 0) {
-                        func_00534A18(o);
+                if (func_0048F808(hero->pad) & 0x40) {
+                    if (hero->f2EE0 == 0) {
+                        func_00534A18(hero);
                     }
-                    o->f2EE0 = 5;
-                    if (o->f266D != 0) {
-                        func_00496BB0(o->f14->f4C(o), 2);
+                    hero->f2EE0 = 5;
+                    if (hero->is_local != 0) {
+                        func_00496BB0(hero->methods->get_player_index(hero), 2);
                     }
-                    o->f14->f3C(o, 0x97, 1, 0, 1);
+                    hero->methods->set_state(hero, 0x97, 1, 0, 1);
                     break;
                 }
             }
         }
         {
             s32 ok = 1;
-            if (o->f25D8 == 1 || o->f25D8 == 0x1D) {
-                if (o->f370 <= 4) {
+            if (hero->f25D8 == 1 || hero->f25D8 == 0x1D) {
+                if (hero->state_frames <= 4) {
                     ok = 0;
                 }
             }
-            if (ok && o->f2F8 != 1) {
-                if (func_00521720(o, o->f3BC != 0 ? 1 : 7, 0) != 0) {
+            if (ok && hero->f2F8 != 1) {
+                if (func_00521720(hero, hero->f3BC != 0 ? 1 : 7, 0) != 0) {
                     break;
                 }
             }
         }
-        if (o->f2F8 == 1 && D_0021EE2C == 0 && func_0048F878(func_004908D0(0x40, o->f2F10), 7, 0, o->f2F00) != 0) {
-            o->f14->f3C(o, 0x70, 1, 0, 1);
+        if (hero->f2F8 == 1 && D_0021EE2C == 0 && func_0048F878(func_004908D0(0x40, hero->player_index), 7, 0, hero->pad) != 0) {
+            hero->methods->set_state(hero, 0x70, 1, 0, 1);
             break;
         }
-        func_004908D0(8, o->f2F10);
-        if (o->f4AC != 0) {
-            o->f14->f3C(o, 0x27, 1, 0, 1);
+        func_004908D0(8, hero->player_index);
+        if (hero->f4AC != 0) {
+            hero->methods->set_state(hero, 0x27, 1, 0, 1);
             break;
         }
         go = 1;
-        if ((o->f25D8 == 1 || o->f25D8 == 0x1D) && o->f370 < 0x18 && o->f2F8 != 1) {
-            func_0051B168(o, 0, 1.0f);
-            if (func_00453BF8(o->f17A0, o->f2CE8) > 1.2217305f && dist_xyz(&o->fA0.q, &o->f2CD0) < 2.5f) {
+        if ((hero->f25D8 == 1 || hero->f25D8 == 0x1D) && hero->state_frames < 0x18 && hero->f2F8 != 1) {
+            hero_read_stick_movement(hero, 0, 1.0f);
+            if (angle_distance(hero->stick_angle, hero->f2CE8) > 1.2217305f && dist_xyz(&hero->position.q, &hero->f2CD0) < 2.5f) {
                 go = 0;
             }
         }
-        turned = func_0051AE28(o, 0.17453292f);
-        if (go && (turned != 0 || o->f2E08 > 0.22f)) {
-            u8 side = o->f43B;
-            func_00512D50(o, side, 0, 0, 0x1E);
-            func_00512D50(o, side, 1, 0, 0x1E);
-            o->f14->f3C(o, 2, 1, 0, 1);
+        turned = func_0051AE28(hero, 0.17453292f);
+        if (go && (turned != 0 || hero->stick_magnitude > 0.22f)) {
+            u8 side = hero->f43B;
+            func_00512D50(hero, side, 0, 0, 0x1E);
+            func_00512D50(hero, side, 1, 0, 0x1E);
+            hero->methods->set_state(hero, 2, 1, 0, 1);
             break;
         }
         break;
@@ -976,72 +1010,72 @@ void func_00534D70(Type1 *o) {
         s32 go;
         s32 turned;
 
-        if (o->f648 & 2) {
-            o->f14->f3C(o, 0, 1, 0, 1);
+        if (hero->anim_flags & 2) {
+            hero->methods->set_state(hero, 0, 1, 0, 1);
         }
-        if (o->f2FE >= 5 && o->f2CC > 0.4f) {
-            if (o->f25D8 != 8 || o->f370 >= 0xF) {
-                o->f14->f3C(o, 6, 1, 0, 1);
+        if (hero->airborne_frames >= 5 && hero->ground_distance > 0.4f) {
+            if (hero->f25D8 != 8 || hero->state_frames >= 0xF) {
+                hero->methods->set_state(hero, 6, 1, 0, 1);
             }
             break;
         }
         go = 1;
-        if ((o->f25D8 == 1 || o->f25D8 == 0x1D) && o->f370 < 0x18 && o->f2F8 != 1) {
-            func_0051B168(o, 0, 1.0f);
-            if (func_00453BF8(o->f17A0, o->f2CE8) > 1.2217305f && dist_xyz(&o->fA0.q, &o->f2CD0) < 2.5f) {
+        if ((hero->f25D8 == 1 || hero->f25D8 == 0x1D) && hero->state_frames < 0x18 && hero->f2F8 != 1) {
+            hero_read_stick_movement(hero, 0, 1.0f);
+            if (angle_distance(hero->stick_angle, hero->f2CE8) > 1.2217305f && dist_xyz(&hero->position.q, &hero->f2CD0) < 2.5f) {
                 go = 0;
             }
         }
-        turned = func_0051AE28(o, 0.17453292f);
-        if (go && (turned != 0 || o->f2E08 > 0.22f)) {
-            u8 side = o->f43B;
-            func_00512D50(o, side, 0, 0, 0x1E);
-            func_00512D50(o, side, 1, 0, 0x1E);
-            o->f14->f3C(o, 2, 1, 0, 1);
+        turned = func_0051AE28(hero, 0.17453292f);
+        if (go && (turned != 0 || hero->stick_magnitude > 0.22f)) {
+            u8 side = hero->f43B;
+            func_00512D50(hero, side, 0, 0, 0x1E);
+            func_00512D50(hero, side, 1, 0, 0x1E);
+            hero->methods->set_state(hero, 2, 1, 0, 1);
             break;
         }
         {
-            s32 mask = D_00171D38.fA8[o->f2F10] == 0 ? 4 : 1;
-            if ((func_0048F808(o->f2F00) & mask) && o->f25CC != 1 && o->f25CC != 0x1D) {
-                if (func_0048F808(o->f2F00) & 0x20) {
-                    o->f2EE0 = 5;
-                    if (o->f266D != 0) {
-                        func_00496BB0(o->f14->f4C(o), 2);
+            s32 mask = D_00171D38.fA8[hero->player_index] == 0 ? 4 : 1;
+            if ((func_0048F808(hero->pad) & mask) && hero->state != 1 && hero->state != 0x1D) {
+                if (func_0048F808(hero->pad) & 0x20) {
+                    hero->f2EE0 = 5;
+                    if (hero->is_local != 0) {
+                        func_00496BB0(hero->methods->get_player_index(hero), 2);
                     }
-                    o->f14->f3C(o, 0x95, 1, 0, 1);
+                    hero->methods->set_state(hero, 0x95, 1, 0, 1);
                     break;
                 }
-                if (func_0048F808(o->f2F00) & 0x10) {
-                    o->f2EE0 = 5;
-                    if (o->f266D != 0) {
-                        func_00496BB0(o->f14->f4C(o), 2);
+                if (func_0048F808(hero->pad) & 0x10) {
+                    hero->f2EE0 = 5;
+                    if (hero->is_local != 0) {
+                        func_00496BB0(hero->methods->get_player_index(hero), 2);
                     }
-                    o->f14->f3C(o, 0x96, 1, 0, 1);
+                    hero->methods->set_state(hero, 0x96, 1, 0, 1);
                     break;
                 }
-                if (func_0048F808(o->f2F00) & 0x40) {
-                    o->f2EE0 = 5;
-                    if (o->f266D != 0) {
-                        func_00496BB0(o->f14->f4C(o), 2);
+                if (func_0048F808(hero->pad) & 0x40) {
+                    hero->f2EE0 = 5;
+                    if (hero->is_local != 0) {
+                        func_00496BB0(hero->methods->get_player_index(hero), 2);
                     }
-                    o->f14->f3C(o, 0x97, 1, 0, 1);
+                    hero->methods->set_state(hero, 0x97, 1, 0, 1);
                     break;
                 }
             }
         }
         go = 1;
-        if ((o->f25D8 == 1 || o->f25D8 == 0x1D) && o->f370 < 0x18 && o->f2F8 != 1) {
-            func_0051B168(o, 0, 1.0f);
-            if (func_00453BF8(o->f17A0, o->f2CE8) > 1.2217305f && dist_xyz(&o->fA0.q, &o->f2CD0) < 2.5f) {
+        if ((hero->f25D8 == 1 || hero->f25D8 == 0x1D) && hero->state_frames < 0x18 && hero->f2F8 != 1) {
+            hero_read_stick_movement(hero, 0, 1.0f);
+            if (angle_distance(hero->stick_angle, hero->f2CE8) > 1.2217305f && dist_xyz(&hero->position.q, &hero->f2CD0) < 2.5f) {
                 go = 0;
             }
         }
-        turned = func_0051AE28(o, 0.17453292f);
-        if (go && (turned != 0 || o->f2E08 > 0.22f)) {
-            u8 side = o->f43B;
-            func_00512D50(o, side, 0, 0, 0x1E);
-            func_00512D50(o, side, 1, 0, 0x1E);
-            o->f14->f3C(o, 2, 1, 0, 1);
+        turned = func_0051AE28(hero, 0.17453292f);
+        if (go && (turned != 0 || hero->stick_magnitude > 0.22f)) {
+            u8 side = hero->f43B;
+            func_00512D50(hero, side, 0, 0, 0x1E);
+            func_00512D50(hero, side, 1, 0, 0x1E);
+            hero->methods->set_state(hero, 2, 1, 0, 1);
             break;
         }
         break;
@@ -1051,50 +1085,50 @@ void func_00534D70(Type1 *o) {
     case 0x7F:
     case 0x81:
     case 0x94: {
-        s32 kind = o->f25CC != 0x39 && o->f25CC != 0x94;
-        if ((o->f648 & 2) || o->f2667 != 0) {
+        s32 kind = hero->state != 0x39 && hero->state != 0x94;
+        if ((hero->anim_flags & 2) || hero->f2667 != 0) {
             s32 wait = 0x50;
-            if (D_0021EDD4.f0 == 1) {
+            if (is_online_game.f0 == 1) {
                 wait = 1;
             }
-            if (o->f3DC != 0) {
-                o->f640 = 0.0f;
-                o->f2667 = 1;
-                func_00453508(&o->f3DC);
+            if (hero->f3DC != 0) {
+                hero->f640 = 0.0f;
+                hero->f2667 = 1;
+                timer_tick_short(&hero->f3DC);
                 return;
             }
-            if (o->f370 > wait) {
-                func_00519958(o, kind);
+            if (hero->state_frames > wait) {
+                func_00519958(hero, kind);
             }
             return;
         }
-        if (func_004534D0(&o->f3F8) == 2) {
-            func_00519958(o, kind);
+        if (timer_tick(&hero->f3F8) == 2) {
+            func_00519958(hero, kind);
         }
         break;
     }
     case 0x99: {
-        s64 mine = is_mine(o);
+        s64 mine = is_mine(hero);
 
-        if (is_mine(o) == 0) {
-            if (o->f648 & 2) {
-                o->f640 = 0.0f;
+        if (is_mine(hero) == 0) {
+            if (hero->anim_flags & 2) {
+                hero->f640 = 0.0f;
             }
             return;
         }
-        if (D_0021EDD4.f0 == 1 && (D_00354694[0] != 0 || o->f3B2 < 0 || D_0021DFF0->f24 < 0) && (u8)mine) {
-            if (func_00496E38(o->f14->f4C(o)) != 0) {
-                func_00496E18(o->f14->f4C(o));
+        if (is_online_game.f0 == 1 && (D_00354694[0] != 0 || hero->f3B2 < 0 || match_rules->f24 < 0) && (u8)mine) {
+            if (func_00496E38(hero->methods->get_player_index(hero)) != 0) {
+                func_00496E18(hero->methods->get_player_index(hero));
             }
             return;
         }
-        if (D_0021EDD4.f0 != 0 || D_0021EDD8 != 1) {
-            if (o->f3B2 != 0) {
-                if (D_0021EDD4.f0 == 1 && o->f266D != 0 && o->f3B2 % 60 == 0) {
+        if (is_online_game.f0 != 0 || D_0021EDD8 != 1) {
+            if (hero->f3B2 != 0) {
+                if (is_online_game.f0 == 1 && hero->is_local != 0 && hero->f3B2 % 60 == 0) {
                     func_00497980(0x1C);
                 }
-                func_00453508(&o->f3B2);
-                if (D_0021EDD4.f0 == 1 && o->f266D != 0) {
+                timer_tick_short(&hero->f3B2);
+                if (is_online_game.f0 == 1 && hero->is_local != 0) {
                     s32 who;
                     s32 secs;
                     s32 cents;
@@ -1102,18 +1136,18 @@ void func_00534D70(Type1 *o) {
                     s32 lives;
                     s32 last;
 
-                    who = o->f14->f4C(o);
+                    who = hero->methods->get_player_index(hero);
                     D_00220D40.f0 = D_003392F8;
-                    if (o->f3B2 == 0) {
+                    if (hero->f3B2 == 0) {
                         func_00497980(0x1C);
                     }
                     if (func_00496B88(who) == 3 || func_00496B88(who) == 4) {
                         D_00220D40.f0 = &D_003392F8[who];
                     }
-                    secs = o->f3B2 / 60;
+                    secs = hero->f3B2 / 60;
                     rate = 60.0f;
-                    cents = (s32)(o->f3B2 / rate * 100.0f) % 100;
-                    func_0011D920(*D_00220D40.f0, D_00220D48, func_0045E038(0x25FB), secs, cents);
+                    cents = (s32)(hero->f3B2 / rate * 100.0f) % 100;
+                    libc_sprintf(*D_00220D40.f0, D_00220D48, text_get(0x25FB), secs, cents);
                     lives = func_0047EC78(who);
                     if (func_00496E38(who) != 0 && lives <= 0) {
                         func_00496E18(who);
@@ -1121,21 +1155,21 @@ void func_00534D70(Type1 *o) {
                     if (func_00496E38(who) != 0) {
                         func_00496DF8(who, *D_00220D40.f0);
                         last = lives < 2;
-                        func_00496DD8(who, last ? D_00220D58 : func_0045E038(0x25FA));
+                        func_00496DD8(who, last ? D_00220D58 : text_get(0x25FA));
                         if (!last) {
-                            func_0045D950(0x333D, 0x788, 2);
+                            message_request_once(0x333D, 0x788, 2);
                         }
                     } else {
-                        Type1 *p;
+                        Hero *p;
                         s32 shown = 0;
-                        p = func_00510BE8(who);
+                        p = local_hero_get(who);
                         if (p->f31E0 != NULL && p->f31E0->fBC == 0x2075) {
-                            s32 (**cb)(Type2 *) = func_0046D428(0x2075, 0, 0x24);
+                            s32 (**cb)(Moby *) = class_vtable_get(0x2075, 0, 0x24);
                             if (cb != NULL && *cb != NULL && p->f2F14 != (*cb)(p->f31E0)) {
                                 p->f31E0 = NULL;
                                 if (lives > 0) {
                                     func_00496DF8(who, *D_00220D40.f0);
-                                    func_00496DD8(who, lives < 2 ? D_00220D58 : func_0045E038(0x25FA));
+                                    func_00496DD8(who, lives < 2 ? D_00220D58 : text_get(0x25FA));
                                     shown = 1;
                                     func_00496DB0(who, 0x10, D_0047EBC0, D_0047EC08, 3, 0);
                                 }
@@ -1147,221 +1181,221 @@ void func_00534D70(Type1 *o) {
                     }
                     func_004A52C0(who, 2.0f);
                 }
-            } else if (D_0021EDD4.f0 == 1 && o->f266D != 0) {
+            } else if (is_online_game.f0 == 1 && hero->is_local != 0) {
                 s32 who;
-                who = o->f14->f4C(o);
+                who = hero->methods->get_player_index(hero);
                 if (func_00496E38(who) != 0 && func_0047EC78(who) <= 0) {
                     func_00496E18(who);
                 }
                 if (func_00496E38(who) != 0) {
-                    func_00496DF8(who, func_0045E038(0x12A5));
+                    func_00496DF8(who, text_get(0x12A5));
                 } else {
-                    Type1 *p = func_00510BE8(who);
+                    Hero *p = local_hero_get(who);
                     if (p != NULL && p->f31E0 == NULL) {
-                        func_00496C90(who, func_0045E038(0x12A5));
+                        func_00496C90(who, text_get(0x12A5));
                     }
                 }
             }
-            if (is_mine(o) != 0) {
+            if (is_mine(hero) != 0) {
                 s32 again = 0;
-                s32 who = o->f14->f4C(o);
+                s32 who = hero->methods->get_player_index(hero);
                 s32 mode;
                 if (func_00496C10(who) != 2) {
-                    again = (o->f2F00->f1A4 >> 6) & 1;
+                    again = (hero->pad->f1A4 >> 6) & 1;
                 }
-                mode = D_0021EDD4.f0;
+                mode = is_online_game.f0;
                 if (mode == 1) {
-                    Type1 *p = func_00510BE8(who);
+                    Hero *p = local_hero_get(who);
                     if (p != NULL && p->f31E0 != NULL) {
                         again = 1;
                     }
                 }
-                if (o->f3B2 == 0 && again) {
+                if (hero->f3B2 == 0 && again) {
                     if (func_00496E38(who) != 0) {
                         if (func_00496E58(who) == 0) {
                             func_00496E18(who);
                         }
                     } else {
-                        func_00525CB0(o);
-                        func_0051A110(o);
+                        func_00525CB0(hero);
+                        hero_respawn(hero);
                     }
                 }
             }
         } else {
-            if (o->f3B2 != 0) {
-                func_00453508(&o->f3B2);
-                if (D_0021DE10 != 0x1E || D_0021F198 != 4) {
-                    func_00496CF0(o->f2F10, func_0045E038(0x25FB), o->f3B2);
+            if (hero->f3B2 != 0) {
+                timer_tick_short(&hero->f3B2);
+                if (current_level != 0x1E || current_challenge_index != 4) {
+                    func_00496CF0(hero->player_index, text_get(0x25FB), hero->f3B2);
                 } else {
-                    o->f3B2 = 0x64;
+                    hero->f3B2 = 0x64;
                     D_0021F19C = 2;
                 }
                 {
                     s32 i;
-                    Type1 *other;
-                    for (i = 0, other = D_003367B8[0]; i < 10; i++, other = D_003367B8[i]) {
-                        if (other != NULL && other != o && other->f25CC == 0x99) {
+                    Hero *other;
+                    for (i = 0, other = hero_list[0]; i < 10; i++, other = hero_list[i]) {
+                        if (other != NULL && other != hero && other->state == 0x99) {
                             D_0021F1A4 = D_0021F1A4 + 1;
                             func_004494E8(0x10, 0);
                             D_00339290.f18 = 1;
-                            D_001711A8.f11 = 1;
+                            level_asset_load.f11 = 1;
                         }
                     }
                 }
             } else {
-                func_00525CB0(o);
-                func_0051A110(o);
-                o->f39C = 0x2F;
+                func_00525CB0(hero);
+                hero_respawn(hero);
+                hero->f39C = 0x2F;
             }
         }
         return;
     }
     case 0x36:
-        if (o->f3C4 == 0 && func_0048F878(func_004908D0(0x40, o->f2F10), 8, 0, o->f2F00) != 0 && o->f370 >= 0xB) {
-            o->f14->f3C(o, 0x12, 1, 0, 1);
+        if (hero->f3C4 == 0 && func_0048F878(func_004908D0(0x40, hero->player_index), 8, 0, hero->pad) != 0 && hero->state_frames >= 0xB) {
+            hero->methods->set_state(hero, 0x12, 1, 0, 1);
             break;
         }
-        o->f2666 = 1;
-        if (o->f2661 != 0 && o->f2E14 < 0.4f && o->f14->f3C(o, 0, 0, 0, 1) != 0) {
-            func_00522E38(o, func_00512650(o, 0), 0, 18.0f, 0);
+        hero->f2666 = 1;
+        if (hero->f2661 != 0 && hero->f2E14 < 0.4f && hero->methods->set_state(hero, 0, 0, 0, 1) != 0) {
+            hero_set_anim(hero, func_00512650(hero, 0), 0, 18.0f, 0);
         }
-        if (o->f2E08 > 0.2f && o->f370 >= 0xB) {
-            o->f14->f3C(o, 0x35, 1, 0, 1);
+        if (hero->stick_magnitude > 0.2f && hero->state_frames >= 0xB) {
+            hero->methods->set_state(hero, 0x35, 1, 0, 1);
         }
         break;
     case 0x35: {
         s32 a;
         vu0_q zero;
 
-        if (o->f3C4 == 0 && func_0048F878(func_004908D0(0x40, o->f2F10), 8, 0, o->f2F00) != 0) {
-            o->f14->f3C(o, 0x12, 1, 0, 1);
+        if (hero->f3C4 == 0 && func_0048F878(func_004908D0(0x40, hero->player_index), 8, 0, hero->pad) != 0) {
+            hero->methods->set_state(hero, 0x12, 1, 0, 1);
             break;
         }
-        if (o->f2661 != 0 && o->f2E14 < 0.7f) {
-            o->f14->f3C(o, 0x72, 0, 0, 1);
+        if (hero->f2661 != 0 && hero->f2E14 < 0.7f) {
+            hero->methods->set_state(hero, 0x72, 0, 0, 1);
             a = 0xB;
-            if (o->f2EF0->f24->f74 == 0) {
+            if (hero->moby->f24->f74 == 0) {
                 a = 6;
             }
-            func_00522E38(o, a, 0, 17.0f, 0);
+            hero_set_anim(hero, a, 0, 17.0f, 0);
             zero = vu0_const_x(0);
-            o->f130.q = vu0_set_z(o->f130.q, zero);
-            o->f150.q = vu0_set_z(o->f150.q, zero);
+            hero->velocity.q = vu0_set_z(hero->velocity.q, zero);
+            hero->f150.q = vu0_set_z(hero->f150.q, zero);
         }
-        if (o->f2E08 < 0.1f && o->f1784 == 0.0f && o->f1C48 == 0) {
-            o->f14->f3C(o, 0x36, 1, 0, 1);
+        if (hero->stick_magnitude < 0.1f && hero->f1784 == 0.0f && hero->f1C48 == 0) {
+            hero->methods->set_state(hero, 0x36, 1, 0, 1);
         }
         break;
     }
     case 0x74:
-        if (o->f370 >= 0x33) {
-            o->f14->f3C(o, 0x36, 0, 0, 1);
+        if (hero->state_frames >= 0x33) {
+            hero->methods->set_state(hero, 0x36, 0, 0, 1);
         }
         break;
     case 0x14: {
-        Type6 *row;
+        AttackTiming *row;
         s32 early;
 
-        if (o->f25CC == 0x14) {
-            s32 n = func_005232C0(o, 60.0f, scaled(D_0021DDF8.f0, 130.0f, o->f25C4), -1.0f);
+        if (hero->state == 0x14) {
+            s32 n = func_005232C0(hero, 60.0f, scaled(seconds_per_frame_squared.f0, 130.0f, hero->f25C4), -1.0f);
             s32 k = 0x1A;
-            if (o->f2FE != 0 && n >= 0x10) {
-                o->f640 = 0.01f;
-            } else if (o->f1850 == 0.0f) {
-                o->f640 = 0.33f;
-            } else if (o->f1850 != 0.0f && o->f2FE != 0 && n != 0 && k - o->f658 > 1.0f) {
-                func_00513628(o, k, n, 0.5f, -1.0f);
-                if (o->f2CC < 0.7f) {
-                    o->f640 = (o->f640 > 0.75f ? o->f640 : 0.75f);
+            if (hero->airborne_frames != 0 && n >= 0x10) {
+                hero->f640 = 0.01f;
+            } else if (hero->f1850 == 0.0f) {
+                hero->f640 = 0.33f;
+            } else if (hero->f1850 != 0.0f && hero->airborne_frames != 0 && n != 0 && k - hero->anim_frame > 1.0f) {
+                func_00513628(hero, k, n, 0.5f, -1.0f);
+                if (hero->ground_distance < 0.7f) {
+                    hero->f640 = (hero->f640 > 0.75f ? hero->f640 : 0.75f);
                 }
-            } else if (o->f2FE == 0 && o->f658 < k) {
-                o->f640 = 2.0f;
+            } else if (hero->airborne_frames == 0 && hero->anim_frame < k) {
+                hero->f640 = 2.0f;
             } else {
-                o->f640 = 1.0f;
+                hero->f640 = 1.0f;
             }
         }
-        row = &D_003D3A28[o->f184C];
-        early = ((s32)o->f658 - row->fC) * 2;
-        if (o->f2F0 != 0 && row->f14 < o->f658 && o->f64C == 0 && func_0048F878(func_004908D0(0x40, o->f2F10), early, 0, o->f2F00) != 0) {
-            func_004908D0(8, o->f2F10);
-            o->f14->f3C(o, 7, 1, 0, 1);
+        row = &hero_attack_timings[hero->f184C];
+        early = ((s32)hero->anim_frame - row->fC) * 2;
+        if (hero->f2F0 != 0 && row->f14 < hero->anim_frame && hero->f64C == 0 && func_0048F878(func_004908D0(0x40, hero->player_index), early, 0, hero->pad) != 0) {
+            func_004908D0(8, hero->player_index);
+            hero->methods->set_state(hero, 7, 1, 0, 1);
             break;
         }
-        if (o->f64C == 0 && row->f18 < o->f658) {
-            o->f14->f3C(o, 0, 0, 0, 1);
+        if (hero->f64C == 0 && row->f18 < hero->anim_frame) {
+            hero->methods->set_state(hero, 0, 0, 0, 1);
         }
         break;
     }
     case 0x91:
-        if (o->f22F0[0].f28 != 0xF) {
-            o->f14->f3C(o, 0, 1, 0, 1);
+        if (hero->gadgets[0].item_id != 0xF) {
+            hero->methods->set_state(hero, 0, 1, 0, 1);
             break;
         }
     case 0x13:
     case 0x15: {
-        Type6 *row = &D_003D3A28[o->f184C];
-        s32 early = ((s32)o->f658 - row->fC) * 2;
+        AttackTiming *row = &hero_attack_timings[hero->f184C];
+        s32 early = ((s32)hero->anim_frame - row->fC) * 2;
 
-        if (o->f25CC == 0x15) {
+        if (hero->state == 0x15) {
             early = 8;
         }
-        if (o->f2F0 != 0 && o->f2ECE == 0 && row->f14 < o->f658 && o->f64C == 0 && !(o->f25CC == 0x15 && o->f2F8 == 1)
-            && func_0048F878(func_004908D0(0x40, o->f2F10), early, 0, o->f2F00) != 0) {
-            func_004908D0(8, o->f2F10);
-            o->f14->f3C(o, 7, 1, 0, 1);
+        if (hero->f2F0 != 0 && hero->f2ECE == 0 && row->f14 < hero->anim_frame && hero->f64C == 0 && !(hero->state == 0x15 && hero->f2F8 == 1)
+            && func_0048F878(func_004908D0(0x40, hero->player_index), early, 0, hero->pad) != 0) {
+            func_004908D0(8, hero->player_index);
+            hero->methods->set_state(hero, 7, 1, 0, 1);
             break;
         }
-        if (o->f64C == 0 && o->f658 > 34.0f) {
-            if (o->f2ECE != 0) {
-                o->f14->f3C(o, 1, 1, 0, 1);
+        if (hero->f64C == 0 && hero->anim_frame > 34.0f) {
+            if (hero->f2ECE != 0) {
+                hero->methods->set_state(hero, 1, 1, 0, 1);
                 break;
             }
-            if (o->f2E08 > 0.9f) {
-                o->f14->f3C(o, 2, 0, 0, 1);
-                if (o->f25CC == 2) {
-                    func_00522E38(o, 6, D_00220BC0[o->f25D0], 13.0f, 0);
+            if (hero->stick_magnitude > 0.9f) {
+                hero->methods->set_state(hero, 2, 0, 0, 1);
+                if (hero->state == 2) {
+                    hero_set_anim(hero, 6, D_00220BC0[hero->sub_state], 13.0f, 0);
                 }
                 break;
             }
         }
-        if (o->f64C == 0 && row->f18 < o->f658) {
-            if (o->f2E08 > 0.8f) {
-                o->f14->f3C(o, 2, 1, 0, 1);
+        if (hero->f64C == 0 && row->f18 < hero->anim_frame) {
+            if (hero->stick_magnitude > 0.8f) {
+                hero->methods->set_state(hero, 2, 1, 0, 1);
                 break;
             }
-            if (row->f18 + 5 < o->f658 || (o->f648 & 2)) {
-                o->f14->f3C(o, 0, 0, 0, 1);
+            if (row->f18 + 5 < hero->anim_frame || (hero->anim_flags & 2)) {
+                hero->methods->set_state(hero, 0, 0, 0, 1);
             }
             break;
         }
-        if (o->f25CC == 0x15) {
-            if (o->f22F0[0].f28 != 1) {
-                o->f14->f3C(o, 0, 1, 0, 1);
+        if (hero->state == 0x15) {
+            if (hero->gadgets[0].item_id != 1) {
+                hero->methods->set_state(hero, 0, 1, 0, 1);
                 break;
             }
-            if (o->f22F0[0].f1A == 0 && o->f658 < 59.0f && o->f658 > 2.5f && o->f370 >= 0xA) {
-                func_00523210(o, 0x2D, 8);
+            if (hero->gadgets[0].f1A == 0 && hero->anim_frame < 59.0f && hero->anim_frame > 2.5f && hero->state_frames >= 0xA) {
+                func_00523210(hero, 0x2D, 8);
             }
         }
         break;
     }
     case 0x85:
-        if (o->f658 > 37.0f && o->f64C == 0 && func_0048F878(func_004908D0(0x40, o->f2F10), 7, 0, o->f2F00) != 0) {
-            func_004908D0(8, o->f2F10);
-            o->f14->f3C(o, 7, 1, 0, 1);
+        if (hero->anim_frame > 37.0f && hero->f64C == 0 && func_0048F878(func_004908D0(0x40, hero->player_index), 7, 0, hero->pad) != 0) {
+            func_004908D0(8, hero->player_index);
+            hero->methods->set_state(hero, 7, 1, 0, 1);
             break;
         }
-        if (o->f64C == 0 && o->f658 > 37.0f) {
-            o->f14->f3C(o, 0, 0, 0, 1);
-            func_00522E38(o, func_00512650(o, 0), 0, 15.0f, 0);
+        if (hero->f64C == 0 && hero->anim_frame > 37.0f) {
+            hero->methods->set_state(hero, 0, 0, 0, 1);
+            hero_set_anim(hero, func_00512650(hero, 0), 0, 15.0f, 0);
             break;
         }
-        if (o->f25CC == 0x15 && o->f370 >= 0x43 && o->f658 < 80.0f) {
+        if (hero->state == 0x15 && hero->state_frames >= 0x43 && hero->anim_frame < 80.0f) {
             break;
         }
     case 0x79:
-        if (o->f648 & 2) {
-            o->f14->f3C(o, 0, 1, 0, 1);
+        if (hero->anim_flags & 2) {
+            hero->methods->set_state(hero, 0, 1, 0, 1);
         }
         break;
     case 0x2:
@@ -1369,92 +1403,92 @@ void func_00534D70(Type1 *o) {
     case 0x72: {
         s32 frames;
 
-        if (D_0021EDD4.f0 != 1) {
-            func_00534C40(o);
+        if (is_online_game.f0 != 1) {
+            func_00534C40(hero);
         }
-        if (o->f1C8E != 0) {
-            o->f1C8E = 0;
+        if (hero->f1C8E != 0) {
+            hero->f1C8E = 0;
         }
-        if (o->f438 != 0 && o->f2FC == 0) {
-            o->f14->f3C(o, 0x78, 1, 0, 1);
+        if (hero->f438 != 0 && hero->f2FC == 0) {
+            hero->methods->set_state(hero, 0x78, 1, 0, 1);
             break;
         }
-        if (o->f2FE >= 7 && !(o->f25DC == 0x12 && o->f2661 != 0) && o->f2CC > 1.35f && func_00522438(o) == 0) {
-            o->f14->f3C(o, 6, 1, 0, 1);
+        if (hero->airborne_frames >= 7 && !(hero->f25DC == 0x12 && hero->f2661 != 0) && hero->ground_distance > 1.35f && func_00522438(hero) == 0) {
+            hero->methods->set_state(hero, 6, 1, 0, 1);
             break;
         }
-        frames = o->f3BC != 0 ? 1 : 9;
-        if (func_0048F878(func_004908D0(0x40, o->f2F10), frames, 0, o->f2F00) != 0 && (o->f2FE < 8 || o->f3C0 != 0)) {
-            func_0051B168(o, 0, 1.0f);
-            if (func_00521720(o, frames, 1) == 0) {
-                if (o->f2E08 > 0.85f) {
+        frames = hero->f3BC != 0 ? 1 : 9;
+        if (func_0048F878(func_004908D0(0x40, hero->player_index), frames, 0, hero->pad) != 0 && (hero->airborne_frames < 8 || hero->f3C0 != 0)) {
+            hero_read_stick_movement(hero, 0, 1.0f);
+            if (func_00521720(hero, frames, 1) == 0) {
+                if (hero->stick_magnitude > 0.85f) {
                     s32 kind;
-                    if (o->f5F4 != 0 || ((kind = o->f1AE0) == 1 && func_0048F878(0x28, 2, 0, o->f2F00) != 0 && func_00515718(o) != kind && func_00515718(o) != 0xF)) {
-                        if (o->f25CC != 0x10) {
-                            o->f14->f3C(o, 7, 1, 0, 1);
+                    if (hero->f5F4 != 0 || ((kind = hero->f1AE0) == 1 && func_0048F878(0x28, 2, 0, hero->pad) != 0 && func_00515718(hero) != kind && func_00515718(hero) != 0xF)) {
+                        if (hero->state != 0x10) {
+                            hero->methods->set_state(hero, 7, 1, 0, 1);
                             break;
                         }
                     }
-                    o->f14->f3C(o, 9, 1, 0, 1);
+                    hero->methods->set_state(hero, 9, 1, 0, 1);
                 } else {
-                    o->f14->f3C(o, 7, 1, 0, 1);
+                    hero->methods->set_state(hero, 7, 1, 0, 1);
                 }
                 break;
             }
             break;
         }
-        if (o->f2FE != 0) {
+        if (hero->airborne_frames != 0) {
             break;
         }
-        func_004908D0(8, o->f2F10);
-        if (o->f25CC == 2) {
-            if (o->f2661 != 0) {
-                o->f14->f3C(o, 0x72, 1, 0, 1);
+        func_004908D0(8, hero->player_index);
+        if (hero->state == 2) {
+            if (hero->f2661 != 0) {
+                hero->methods->set_state(hero, 0x72, 1, 0, 1);
             }
-        } else if (o->f25CC == 0x72 && o->f2661 == 0) {
-            o->f14->f3C(o, 2, 1, 0, 1);
+        } else if (hero->state == 0x72 && hero->f2661 == 0) {
+            hero->methods->set_state(hero, 2, 1, 0, 1);
         }
-        if (o->f4AC != 0) {
-            o->f14->f3C(o, 0x27, 1, 0, 1);
+        if (hero->f4AC != 0) {
+            hero->methods->set_state(hero, 0x27, 1, 0, 1);
             break;
         }
         {
-            s32 turned = func_0051AE28(o, 0.034906585f);
-            if (o->f25CC == 2) {
-                if ((o->f2E08 < 0.17f || o->f3BA != 0) && turned == 0 && (o->f1C90 == 0 || __builtin_fabsf(o->f17A8) < 0.017453292f)) {
-                    if (func_005225D0(o) != 0) {
+            s32 turned = func_0051AE28(hero, 0.034906585f);
+            if (hero->state == 2) {
+                if ((hero->stick_magnitude < 0.17f || hero->f3BA != 0) && turned == 0 && (hero->f1C90 == 0 || __builtin_fabsf(hero->f17A8) < 0.017453292f)) {
+                    if (func_005225D0(hero) != 0) {
                         break;
                     }
-                    if (o->f265A == 0 || o->f22F0[0].f28 == 2 || o->f22F0[0].f28 == 0xD || o->f22F0[0].f28 == 0xB) {
-                        if (o->f14->f3C(o, 0, 0, 0, 1) != 0) {
+                    if (hero->f265A == 0 || hero->gadgets[0].item_id == 2 || hero->gadgets[0].item_id == 0xD || hero->gadgets[0].item_id == 0xB) {
+                        if (hero->methods->set_state(hero, 0, 0, 0, 1) != 0) {
                             s32 a;
-                            o->f1A0 = func_004FE080(o->f1A0, 0.025000002f);
-                            o->f1784 = (o->f1784 < 0.025000002f ? o->f1784 : 0.025000002f);
-                            a = func_00512650(o, 0);
-                            if (o->f22F0[0].f28 == 5 && o->f5F7 < 2) {
-                                func_00522E38(o, a, 0, 16.0f, 0);
+                            hero->f1A0 = vector_limit_length(hero->f1A0, 0.025000002f);
+                            hero->f1784 = (hero->f1784 < 0.025000002f ? hero->f1784 : 0.025000002f);
+                            a = func_00512650(hero, 0);
+                            if (hero->gadgets[0].item_id == 5 && hero->f5F7 < 2) {
+                                hero_set_anim(hero, a, 0, 16.0f, 0);
                             } else {
-                                func_00522E38(o, a, 0, -1.0f, 0);
+                                hero_set_anim(hero, a, 0, -1.0f, 0);
                             }
                         }
                     } else {
-                        func_00521818(o);
+                        func_00521818(hero);
                     }
                 } else {
-                    func_00521818(o);
+                    func_00521818(hero);
                 }
-            } else if (o->f25CC == 0x72) {
-                if (o->f2F00->f1D4 != 0) {
-                    s32 slow = len_xy(o->f130.q) < scaled(D_0021DDF4.f0, 3.2f, o->f25C4);
-                    if ((slow & 0xFF) && o->f14->f3C(o, 0, 0, 0, 1) != 0) {
-                        func_00522E38(o, func_00512650(o, 0), 0, 17.0f, 0);
+            } else if (hero->state == 0x72) {
+                if (hero->pad->f1D4 != 0) {
+                    s32 slow = len_xy(hero->velocity.q) < scaled(seconds_per_frame.f0, 3.2f, hero->f25C4);
+                    if ((slow & 0xFF) && hero->methods->set_state(hero, 0, 0, 0, 1) != 0) {
+                        hero_set_anim(hero, func_00512650(hero, 0), 0, 17.0f, 0);
                     }
                 }
-                o->f640 = ((o->f1B0 * 35.0f > 0.6f ? o->f1B0 * 35.0f : 0.6f) < 1.05f ? (o->f1B0 * 35.0f > 0.6f ? o->f1B0 * 35.0f : 0.6f) : 1.05f);
+                hero->f640 = ((hero->f1B0 * 35.0f > 0.6f ? hero->f1B0 * 35.0f : 0.6f) < 1.05f ? (hero->f1B0 * 35.0f > 0.6f ? hero->f1B0 * 35.0f : 0.6f) : 1.05f);
             }
         }
-        if (o->f2F8 == 0 && o->f22F0[1].f28 == 0x12 && o->f26A8 != 0) {
-            o->f26C0 = 1;
+        if (hero->f2F8 == 0 && hero->gadgets[1].item_id == 0x12 && hero->f26A8 != 0) {
+            hero->f26C0 = 1;
         }
         break;
     }
@@ -1462,294 +1496,294 @@ void func_00534D70(Type1 *o) {
         s32 done;
 
         done = 0;
-        if (o->f2F8 != 0) {
+        if (hero->f2F8 != 0) {
             done = 1;
         }
-        if (o->f370 >= 0x3D) {
+        if (hero->state_frames >= 0x3D) {
             done = 1;
         }
-        if (o->f265A != 0) {
+        if (hero->f265A != 0) {
             done = 1;
         }
         if (done) {
-            if (o->f26A8 != 0) {
-                o->f26C0 = 1;
+            if (hero->f26A8 != 0) {
+                hero->f26C0 = 1;
             }
-            if (D_00171D38.fA8[o->f2F10] == 1) {
+            if (D_00171D38.fA8[hero->player_index] == 1) {
                 vu0_q dir;
-                dir = resized(o->f40, o->f1AFC);
-                dir = vu0_add_xyz(dir, o->fA0.q);
-                func_00457D08(&o->f1970, &dir, o->fB0.f[2], 0.0f);
+                dir = resized(hero->f40, hero->f1AFC);
+                dir = vu0_add_xyz(dir, hero->position.q);
+                func_00457D08(&hero->f1970, &dir, hero->rotation.f[2], 0.0f);
             }
-            func_0051FCA8(o, 9, 0);
-            o->f3BA = 0x1E;
-            o->f14->f3C(o, 3, 0, 0, 1);
-            func_00522E38(o, 0xA, 4, 11.0f, 0);
+            hero_play_sound(hero, 9, 0);
+            hero->f3BA = 0x1E;
+            hero->methods->set_state(hero, 3, 0, 0, 1);
+            hero_set_anim(hero, 0xA, 4, 11.0f, 0);
             break;
         }
-        if (o->f1E04 != 0) {
-            o->f14->f3C(o, 0, 0, 0, 1);
-            func_00522E38(o, func_00512650(o, 0), 0, -2.0f, 0);
+        if (hero->f1E04 != 0) {
+            hero->methods->set_state(hero, 0, 0, 0, 1);
+            hero_set_anim(hero, func_00512650(hero, 0), 0, -2.0f, 0);
             break;
         }
-        if (o->f226 != 0 && blocked(o)) {
-            if (D_00171D38.fA8[o->f2F10] == 1) {
+        if (hero->f226 != 0 && blocked(hero)) {
+            if (D_00171D38.fA8[hero->player_index] == 1) {
                 vu0_q dir;
-                dir = resized(o->f40, o->f1AFC);
-                dir = vu0_add_xyz(dir, o->fA0.q);
-                func_00457D08(&o->f1970, &dir, o->fB0.f[2], 0.0f);
+                dir = resized(hero->f40, hero->f1AFC);
+                dir = vu0_add_xyz(dir, hero->position.q);
+                func_00457D08(&hero->f1970, &dir, hero->rotation.f[2], 0.0f);
             }
-            o->f14->f3C(o, 0x79, 1, 0, 1);
+            hero->methods->set_state(hero, 0x79, 1, 0, 1);
         }
         break;
     }
     case 0x64:
         if (D_0021EE28 != 0) {
-            if (len_xyz(between(o->f1C10.q, o->fA0.q)) < 0.4f) {
-                if (o->f1B0 < scaled(D_0021DDF4.f0, 2.7f, o->f25C4)) {
-                    o->f14->f3C(o, 0x66, 1, 0, 1);
+            if (len_xyz(between(hero->f1C10.q, hero->position.q)) < 0.4f) {
+                if (hero->f1B0 < scaled(seconds_per_frame.f0, 2.7f, hero->f25C4)) {
+                    hero->methods->set_state(hero, 0x66, 1, 0, 1);
                 }
                 break;
             }
         } else {
-            if (len_xy(between(o->f1C10.q, o->fA0.q)) < 0.3f) {
-                if (o->f1B0 < scaled(D_0021DDF4.f0, 2.7f, o->f25C4) && func_00453BF8(o->fB0.f[2], vu0_lane_w(o->f1C10.q)) < 0.034906585f) {
-                    o->f14->f3C(o, 0x66, 1, 0, 1);
+            if (len_xy(between(hero->f1C10.q, hero->position.q)) < 0.3f) {
+                if (hero->f1B0 < scaled(seconds_per_frame.f0, 2.7f, hero->f25C4) && angle_distance(hero->rotation.f[2], vu0_lane_w(hero->f1C10.q)) < 0.034906585f) {
+                    hero->methods->set_state(hero, 0x66, 1, 0, 1);
                 }
                 break;
             }
         }
-        func_00521818(o);
+        func_00521818(hero);
         break;
     case 0x65:
-        if (o->f648 & 2) {
-            o->f14->f3C(o, 0x64, 1, 0, 1);
+        if (hero->anim_flags & 2) {
+            hero->methods->set_state(hero, 0x64, 1, 0, 1);
         }
         break;
     case 0x66:
         if (D_0021DE3C != 0) {
-            o->f14->f3C(o, 0, 1, 0, 1);
+            hero->methods->set_state(hero, 0, 1, 0, 1);
             break;
         }
-        if (o->f1C34 == 0 && ((o->f648 & 2) || o->f1C30 != 0)) {
-            o->f14->f3C(o, 0, 1, 0, 1);
+        if (hero->f1C34 == 0 && ((hero->anim_flags & 2) || hero->f1C30 != 0)) {
+            hero->methods->set_state(hero, 0, 1, 0, 1);
         }
-        if (o->f1C34 == 0 && len_xy(between(o->f1C10.q, o->fA0.q)) > 0.2f) {
-            o->f14->f3C(o, 0x64, 1, 0, 1);
+        if (hero->f1C34 == 0 && len_xy(between(hero->f1C10.q, hero->position.q)) > 0.2f) {
+            hero->methods->set_state(hero, 0x64, 1, 0, 1);
         }
         break;
     case 0x68: {
-        if (o->f1F70 < 3 && o->f370 > o->f1F70 * 7 + 0xA) {
+        if (hero->f1F70 < 3 && hero->state_frames > hero->f1F70 * 7 + 0xA) {
             vu0_q info;
-            if (func_0048F878(func_004908D0(0x40, o->f2F10), 7, &info, o->f2F00) != 0) {
-                o->f14->f3C(o, 0x69, 1, 0, 1);
+            if (func_0048F878(func_004908D0(0x40, hero->player_index), 7, &info, hero->pad) != 0) {
+                hero->methods->set_state(hero, 0x69, 1, 0, 1);
             }
         }
-        if (fell(o, 0xAB)) {
-            o->f2E20 = 0.0f;
-            if (D_0021EDD4.f0 == 1) {
-                func_0051FCA8(o, 0x3E, 0);
+        if (fell(hero, 0xAB)) {
+            hero->health = 0.0f;
+            if (is_online_game.f0 == 1) {
+                hero_play_sound(hero, 0x3E, 0);
             } else {
-                func_0051FCA8(o, 0x2B, 0);
+                hero_play_sound(hero, 0x2B, 0);
             }
-            func_00519958(o, 0);
+            func_00519958(hero, 0);
             return;
         }
         break;
     }
     case 0x7A:
-        if (sank(o, o->fA0.q, 0x97)) {
-            o->f2E20 = 0.0f;
-            func_00519958(o, 1);
+        if (sank(hero, hero->position.q, 0x97)) {
+            hero->health = 0.0f;
+            func_00519958(hero, 1);
             return;
         }
         break;
     case 0x7B:
-        if (sank(o, o->fA0.q, 0x65)) {
-            o->f2E20 = 0.0f;
-            func_00519958(o, 1);
+        if (sank(hero, hero->position.q, 0x65)) {
+            hero->health = 0.0f;
+            func_00519958(hero, 1);
             return;
         }
         break;
     case 0x92:
-        if (D_0021EDD4.f0 == 0) {
+        if (is_online_game.f0 == 0) {
             Type7 *spot;
-            Type2 *part;
+            Moby *part;
             s32 i;
 
-            if (o->f3B2 != 0) {
-                func_00453508(&o->f3B2);
+            if (hero->f3B2 != 0) {
+                timer_tick_short(&hero->f3B2);
                 return;
             }
-            o->f2662 = 0;
-            o->f2ED5 = -1;
-            o->f2EF0->f34 &= 0x7FFF;
-            o->f266E = 0;
-            func_0051A790(o);
-            o->f2DF0 = 0;
-            part = func_00476690(o->f2EF0);
+            hero->f2662 = 0;
+            hero->f2ED5 = -1;
+            hero->moby->f34 &= 0x7FFF;
+            hero->f266E = 0;
+            func_0051A790(hero);
+            hero->f2DF0 = 0;
+            part = func_00476690(hero->moby);
             if (part != NULL) {
                 part->f3C = 1;
             }
-            spot = func_0046B4E0(o);
+            spot = func_0046B4E0(hero);
             if (spot != NULL) {
-                func_0051FDC0(o, &spot->f0, &spot->f10, o->f3B2 != 0 ? 0 : 0x93, 1, 1, 1, 1);
+                hero_teleport(hero, &spot->f0, &spot->f10, hero->f3B2 != 0 ? 0 : 0x93, 1, 1, 1, 1);
             } else {
-                func_0051FDC0(o, &o->f2F70, &o->f2F80, o->f3B2 != 0 ? 0 : 0x93, 1, 1, 1, 1);
+                hero_teleport(hero, &hero->f2F70, &hero->f2F80, hero->f3B2 != 0 ? 0 : 0x93, 1, 1, 1, 1);
             }
-            if (o->f3B2 == 0) {
-                o->f3B2 = 0x14;
-                o->f2662 = 1;
+            if (hero->f3B2 == 0) {
+                hero->f3B2 = 0x14;
+                hero->f2662 = 1;
             } else {
-                o->f2EF0->f23 = 0x80;
+                hero->moby->f23 = 0x80;
                 for (i = 0; i < 6; i++) {
-                    Type1 *p = (Type1 *)((u8 *)o + i * 0x50);
-                    if (p->f22F0[0].f0 != NULL) {
-                        p->f22F0[0].f0->f23 = 0x80;
+                    Hero *p = (Hero *)((u8 *)hero + i * 0x50);
+                    if (p->gadgets[0].moby != NULL) {
+                        p->gadgets[0].moby->f23 = 0x80;
                     }
-                    if (p->f22F0[0].f4 != NULL) {
-                        p->f22F0[0].f4->f23 = 0x80;
+                    if (p->gadgets[0].second_moby != NULL) {
+                        p->gadgets[0].second_moby->f23 = 0x80;
                     }
                 }
             }
-            if (D_0021EDD4.f0 != 1) {
-                func_0051FCA8(o, 0x2A, 0x10);
+            if (is_online_game.f0 != 1) {
+                hero_play_sound(hero, 0x2A, 0x10);
             } else {
-                func_0051FCA8(o, 0x3B, 0x10);
+                hero_play_sound(hero, 0x3B, 0x10);
             }
         }
         return;
     case 0x93:
-        if (func_00453508(&o->f3B2) != 0 || D_0021DDB4 == 2) {
-            o->f14->f3C(o, 0, 1, 1, 1);
-            o->f39C = 0x2F;
+        if (timer_tick_short(&hero->f3B2) != 0 || game_state == 2) {
+            hero->methods->set_state(hero, 0, 1, 1, 1);
+            hero->f39C = 0x2F;
         }
         break;
     case 0x6F:
-        if (D_003D3A28[o->f184C].f18 < o->f658) {
-            o->f14->f3C(o, 0, 1, 0, 1);
+        if (hero_attack_timings[hero->f184C].f18 < hero->anim_frame) {
+            hero->methods->set_state(hero, 0, 1, 0, 1);
         }
         break;
     case 0x3:
-        func_00534C40(o);
-        if (o->f3BA == 0 && (o->f2F00->f1A4 & func_004908D0(0x40, o->f2F10))) {
-            o->f14->f3C(o, 7, 1, 0, 1);
+        func_00534C40(hero);
+        if (hero->f3BA == 0 && (hero->pad->f1A4 & func_004908D0(0x40, hero->player_index))) {
+            hero->methods->set_state(hero, 7, 1, 0, 1);
             break;
         }
-        if (o->f3BA == 0) {
-            func_004908D0(8, o->f2F10);
+        if (hero->f3BA == 0) {
+            func_004908D0(8, hero->player_index);
         }
-        if (o->f2FE >= 9 && o->f2CC > 0.3f) {
-            o->f14->f3C(o, 6, 1, 0, 1);
+        if (hero->airborne_frames >= 9 && hero->ground_distance > 0.3f) {
+            hero->methods->set_state(hero, 6, 1, 0, 1);
             break;
         }
-        if (o->f648 & 2) {
-            o->f14->f3C(o, 0, 1, 0, 1);
+        if (hero->anim_flags & 2) {
+            hero->methods->set_state(hero, 0, 1, 0, 1);
             break;
         }
-        if (o->f4AC != 0) {
-            o->f14->f3C(o, 0x27, 1, 0, 1);
+        if (hero->f4AC != 0) {
+            hero->methods->set_state(hero, 0x27, 1, 0, 1);
             break;
         }
-        if (o->f2E08 > 0.2f && o->f3BA == 0) {
-            o->f14->f3C(o, 0, 0, 0, 1);
+        if (hero->stick_magnitude > 0.2f && hero->f3BA == 0) {
+            hero->methods->set_state(hero, 0, 0, 0, 1);
         }
         break;
     case 0x4:
-        if (o->f3BA == 0 && (o->f2F00->f1A0 & func_004908D0(4, o->f2F10)) && func_004534D0(&o->f2F9C) != 0 && o->f370 > 0
-            && (D_00171D38.fA8[o->f2F10] != 2 || o->f22F0[0].f28 == 5) && o->f25D4 != 0x14 && o->f14->f50(o) == 0) {
-            o->f14->f3C(o, 1, 0, 0, 1);
+        if (hero->f3BA == 0 && (hero->pad->f1A0 & func_004908D0(4, hero->player_index)) && timer_tick(&hero->f2F9C) != 0 && hero->state_frames > 0
+            && (D_00171D38.fA8[hero->player_index] != 2 || hero->gadgets[0].item_id == 5) && hero->state_type != 0x14 && hero->methods->f50(hero) == 0) {
+            hero->methods->set_state(hero, 1, 0, 0, 1);
             break;
         }
-        if (!(o->f2F00->f1A0 & func_004908D0(4, o->f2F10)) && D_00171D38.fA8[o->f2F10] != 0) {
-            o->f2F9C = 0xA;
+        if (!(hero->pad->f1A0 & func_004908D0(4, hero->player_index)) && D_00171D38.fA8[hero->player_index] != 0) {
+            hero->f2F9C = 0xA;
         }
-        if (o->f438 != 0 && o->f2FC == 0) {
-            o->f14->f3C(o, 0x78, 1, 0, 1);
+        if (hero->f438 != 0 && hero->f2FC == 0) {
+            hero->methods->set_state(hero, 0x78, 1, 0, 1);
             break;
         }
-        if (func_00522380(o) != 0) {
+        if (func_00522380(hero) != 0) {
             break;
         }
-        if (func_0048F878(0x80, 0xF, 0, o->f2F00) != 0 && o->f22F0[0].f1A == 0 && o->f22F0[0].f28 == 1) {
-            if (o->f2EE8 != 0) {
-                func_00522BF8(o, 0);
+        if (func_0048F878(0x80, 0xF, 0, hero->pad) != 0 && hero->gadgets[0].f1A == 0 && hero->gadgets[0].item_id == 1) {
+            if (hero->f2EE8 != 0) {
+                func_00522BF8(hero, 0);
             } else {
-                o->f14->f3C(o, 0x15, 1, 0, 1);
+                hero->methods->set_state(hero, 0x15, 1, 0, 1);
             }
         }
-        if (o->f2FE >= 9 && (o->f25D8 != 8 || o->f370 >= 0xF)) {
-            o->f14->f3C(o, 6, 1, 0, 1);
+        if (hero->airborne_frames >= 9 && (hero->f25D8 != 8 || hero->state_frames >= 0xF)) {
+            hero->methods->set_state(hero, 6, 1, 0, 1);
         }
         break;
     case 0x8C:
-        if (o->f22F0[0].f28 != 0xE) {
-            o->f14->f3C(o, 0, 1, 0, 1);
+        if (hero->gadgets[0].item_id != 0xE) {
+            hero->methods->set_state(hero, 0, 1, 0, 1);
             break;
         }
-        if (o->f1F1C != 0) {
-            if (o->f1F10 != NULL) {
-                o->f1F10->fBE |= 4;
+        if (hero->f1F1C != 0) {
+            if (hero->f1F10 != NULL) {
+                hero->f1F10->fBE |= 4;
             }
-            o->f14->f3C(o, 0x8D, 1, 0, 1);
+            hero->methods->set_state(hero, 0x8D, 1, 0, 1);
         }
         break;
     case 0x8D:
-        if (o->f370 >= 0x5B) {
-            o->f14->f3C(o, 0, 1, 0, 1);
+        if (hero->state_frames >= 0x5B) {
+            hero->methods->set_state(hero, 0, 1, 0, 1);
         }
         break;
     case 0x23:
-        if (func_00478FF8(o->f2EF0, 8.0f) != 0) {
-            o->f14->f3C(o, 0x24, 1, 0, 1);
+        if (func_00478FF8(hero->moby, 8.0f) != 0) {
+            hero->methods->set_state(hero, 0x24, 1, 0, 1);
         }
         break;
     case 0x24: {
         s32 near;
 
-        func_00513628(o, 10.0f, o->f1EAC, 0.5f, -1.0f);
-        if (o->f1EAC < 22.0f && o->f1EAC < 30.0f) {
-            func_00522E38(o, 0x14, 0, 16.0f, 0);
+        func_00513628(hero, 10.0f, hero->f1EAC, 0.5f, -1.0f);
+        if (hero->f1EAC < 22.0f && hero->f1EAC < 30.0f) {
+            hero_set_anim(hero, 0x14, 0, 16.0f, 0);
         }
         near = 0;
-        if (o->f25D0 == 1 && o->f1EA0 < 0.06666667f) {
+        if (hero->sub_state == 1 && hero->f1EA0 < 0.06666667f) {
             near = 1;
         }
         if (near) {
-            o->f1784 = (o->f1EA0 < 0.116666675f ? o->f1EA0 : 0.116666675f);
-            if (o->f2CC < 0.3f) {
-                o->f14->f3C(o, 0, 0, 0, 1);
-                func_00522E38(o, func_00512650(o, 0), 0, 30.0f, 0);
+            hero->f1784 = (hero->f1EA0 < 0.116666675f ? hero->f1EA0 : 0.116666675f);
+            if (hero->ground_distance < 0.3f) {
+                hero->methods->set_state(hero, 0, 0, 0, 1);
+                hero_set_anim(hero, func_00512650(hero, 0), 0, 30.0f, 0);
                 break;
             }
-            if (o->f2EF0->f54 == 0x14) {
-                o->f14->f3C(o, 6, 0, 0, 1);
+            if (hero->moby->anim_id == 0x14) {
+                hero->methods->set_state(hero, 6, 0, 0, 1);
             } else {
-                o->f14->f3C(o, 6, 0, 0, 1);
-                func_00522E38(o, 0x14, 0, 17.0f, 0);
+                hero->methods->set_state(hero, 6, 0, 0, 1);
+                hero_set_anim(hero, 0x14, 0, 17.0f, 0);
             }
-            o->f1E84 = scaled(D_0021DDF8.f0, 42.0f, o->f25C4);
-            o->f2DDC = 0;
-            o->f1E80 = scaled(D_0021DDF8.f0, 29.0f, o->f25C4);
+            hero->f1E84 = scaled(seconds_per_frame_squared.f0, 42.0f, hero->f25C4);
+            hero->f2DDC = 0;
+            hero->f1E80 = scaled(seconds_per_frame_squared.f0, 29.0f, hero->f25C4);
         }
         break;
     }
     case 0x25:
-        if (!(o->f2F00->f1A0 & o->f22F0[0].f10)) {
-            o->f1784 = (o->f1EA0 < 0.116666675f ? o->f1EA0 : 0.116666675f);
-            if (o->f2CC < 0.4f) {
-                o->f14->f3C(o, 0, 1, 0, 1);
+        if (!(hero->pad->f1A0 & hero->gadgets[0].button_mask)) {
+            hero->f1784 = (hero->f1EA0 < 0.116666675f ? hero->f1EA0 : 0.116666675f);
+            if (hero->ground_distance < 0.4f) {
+                hero->methods->set_state(hero, 0, 1, 0, 1);
                 break;
             }
-            o->f14->f3C(o, 6, 1, 0, 1);
-            o->f2DDC = 0;
+            hero->methods->set_state(hero, 6, 1, 0, 1);
+            hero->f2DDC = 0;
         }
         break;
     case 0x2B:
-        if (!(o->f2F00->f1A0 & o->f22F0[0].f10) && o->f370 >= 0xB) {
-            o->f14->f3C(o, 0x2C, 1, 0, 1);
-            o->f1E84 = scaled(D_0021DDF8.f0, 7.0f, o->f25C4);
-            o->f1E80 = scaled(D_0021DDF8.f0, 27.0f, o->f25C4);
+        if (!(hero->pad->f1A0 & hero->gadgets[0].button_mask) && hero->state_frames >= 0xB) {
+            hero->methods->set_state(hero, 0x2C, 1, 0, 1);
+            hero->f1E84 = scaled(seconds_per_frame_squared.f0, 7.0f, hero->f25C4);
+            hero->f1E80 = scaled(seconds_per_frame_squared.f0, 27.0f, hero->f25C4);
         }
         break;
     case 0x27:
@@ -1758,23 +1792,23 @@ void func_00534D70(Type1 *o) {
     case 0x2A:
     case 0x3E:
     case 0x3F:
-        if (o->f25CC == 0x3E) {
-            o->f4FE = 0;
+        if (hero->state == 0x3E) {
+            hero->f4FE = 0;
         }
-        if (o->f25CC == 0x2A) {
-            o->f22F0[0].f19 = 2;
+        if (hero->state == 0x2A) {
+            hero->gadgets[0].f19 = 2;
         }
-        if (o->f25CC != 0x3E) {
+        if (hero->state != 0x3E) {
             s64 hit = 0;
-            if (o->f226 != 0) {
+            if (hero->f226 != 0) {
                 f32 radius = 0.5f;
                 f32 up = 0.02f;
                 vu0_q probe;
-                if (o->f25CC - 0x28 < 2) {
+                if (hero->state - 0x28 < 2) {
                     up = 0.45f;
                 }
-                turn_yz(&probe, vu0_join(vu0_pair_const_q(0x3E800000, 0), vu0_z_and_zero(up + radius)), -o->f4C0, o->f4BC);
-                probe = vu0_add_xyz(probe, o->fA0.q);
+                turn_yz(&probe, vu0_join(vu0_pair_const_q(0x3E800000, 0), vu0_z_and_zero(up + radius)), -hero->f4C0, hero->f4BC);
+                probe = vu0_add_xyz(probe, hero->position.q);
                 if (func_004420A0(&probe, radius, 2, 0) != 0) {
                     if (D_00239758[0] != NULL && D_00239758[0]->fBC == 0x1212) {
                         D_00239758[0]->fBE |= 4;
@@ -1782,98 +1816,98 @@ void func_00534D70(Type1 *o) {
                     hit = 1;
                 }
             }
-            if (hit || o->f4FE != 0) {
-                o->f4FE = 0;
-                o->f14->f3C(o, 0x3E, 1, 0, 1);
+            if (hit || hero->f4FE != 0) {
+                hero->f4FE = 0;
+                hero->methods->set_state(hero, 0x3E, 1, 0, 1);
                 break;
             }
         }
-        if (o->f25CC == 0x27) {
-            if (func_0048F878(func_004908D0(0x40, o->f2F10), 7, 0, o->f2F00) != 0) {
-                if (o->f4F8 != 0) {
-                    o->f500 = 1;
-                } else if (D_0021EDD4.f0 != 1) {
-                    o->f14->f3C(o, 0x28, 1, 0, 1);
+        if (hero->state == 0x27) {
+            if (func_0048F878(func_004908D0(0x40, hero->player_index), 7, 0, hero->pad) != 0) {
+                if (hero->f4F8 != 0) {
+                    hero->f500 = 1;
+                } else if (is_online_game.f0 != 1) {
+                    hero->methods->set_state(hero, 0x28, 1, 0, 1);
                 } else {
-                    o->f14->f3C(o, 7, 1, 0, 1);
+                    hero->methods->set_state(hero, 7, 1, 0, 1);
                 }
                 break;
             }
-            if (o->f4B0 >= 6 || o->f538 >= 6) {
-                if (o->f2CC > 8.0f) {
-                    o->f3BA = 0x46;
+            if (hero->f4B0 >= 6 || hero->f538 >= 6) {
+                if (hero->ground_distance > 8.0f) {
+                    hero->f3BA = 0x46;
                 }
-                o->f388 = 0x46;
-                o->f14->f3C(o, 6, 1, 0, 1);
-                o->f388 = 0x46;
-                o->f3FE = 8;
+                hero->f388 = 0x46;
+                hero->methods->set_state(hero, 6, 1, 0, 1);
+                hero->f388 = 0x46;
+                hero->f3FE = 8;
                 break;
             }
-            func_00453BF8(o->f2EFC->f18, func_00453B10(o->f4BC, o->f4C8));
-            if (func_00453BF8(o->f2EFC->f18, func_00453B10(o->f4BC, o->f4C8)) > 2.0943952f) {
-                if (func_00453B58(o->f17A0, func_00453B10(o->fB0.f[2], o->f9C8)) > 0.0f) {
-                    o->f53C = -1;
+            angle_distance(hero->f2EFC->f18, angle_add(hero->f4BC, hero->f4C8));
+            if (angle_distance(hero->f2EFC->f18, angle_add(hero->f4BC, hero->f4C8)) > 2.0943952f) {
+                if (angle_sub(hero->stick_angle, angle_add(hero->rotation.f[2], hero->f9C8)) > 0.0f) {
+                    hero->f53C = -1;
                 } else {
-                    o->f53C = 1;
+                    hero->f53C = 1;
                 }
-                o->f4C8 = func_00453B10(o->f4C8, 3.1415927f);
-                o->f14->f3C(o, 0x3F, 1, 0, 1);
+                hero->f4C8 = angle_add(hero->f4C8, 3.1415927f);
+                hero->methods->set_state(hero, 0x3F, 1, 0, 1);
                 break;
             }
-            if (o->f4B0 == 0 && o->f538 == 0) {
-                func_0048F878(0x80, 0xA, 0, o->f2F00);
+            if (hero->f4B0 == 0 && hero->f538 == 0) {
+                func_0048F878(0x80, 0xA, 0, hero->pad);
             }
-            if (o->f4FC != 0) {
-                if (o->f500 != 0) {
+            if (hero->f4FC != 0) {
+                if (hero->f500 != 0) {
                     f32 y;
-                    o->f14->f3C(o, 0x28, 1, 0, 1);
-                    o->f504 = 1;
-                    y = func_00474E20(o->fA0.q, o->f490, 0, o->f1B4, -o->f1D90);
+                    hero->methods->set_state(hero, 0x28, 1, 0, 1);
+                    hero->f504 = 1;
+                    y = func_00474E20(hero->position.q, hero->f490, 0, hero->f1B4, -hero->f1D90);
                     {
-                        y = func_00473D78(0, vu0_join(vu0_pair_const_q(0, 0), vu0_z_and_zero(y)), 0, o->f1D90);
+                        y = func_00473D78(0, vu0_join(vu0_pair_const_q(0, 0), vu0_z_and_zero(y)), 0, hero->f1D90);
                     }
-                    o->f1D78 = y;
-                    o->f1D90 = o->f508;
-                    o->f1D18 = y;
-                    o->f1D7C = y + 0.05f;
+                    hero->f1D78 = y;
+                    hero->f1D90 = hero->f508;
+                    hero->f1D18 = y;
+                    hero->f1D7C = y + 0.05f;
                 }
             }
-            o->f4F8 = 0;
-            o->f4FC = 0;
-        } else if (o->f25CC == 0x2A) {
-            if (func_0048F878(func_004908D0(0x40, o->f2F10), 5, 0, o->f2F00) != 0 && D_003D3A28[o->f184C].f14 <= o->f658) {
-                o->f14->f3C(o, 0x28, 1, 0, 1);
+            hero->f4F8 = 0;
+            hero->f4FC = 0;
+        } else if (hero->state == 0x2A) {
+            if (func_0048F878(func_004908D0(0x40, hero->player_index), 5, 0, hero->pad) != 0 && hero_attack_timings[hero->f184C].f14 <= hero->anim_frame) {
+                hero->methods->set_state(hero, 0x28, 1, 0, 1);
                 break;
             }
-            if (o->f4B0 == 0 && o->f538 == 0) {
-                func_0048F878(0x80, 0xA, 0, o->f2F00);
+            if (hero->f4B0 == 0 && hero->f538 == 0) {
+                func_0048F878(0x80, 0xA, 0, hero->pad);
             }
-            if (D_003D3A28[o->f184C].f18 < o->f658) {
-                o->f14->f3C(o, 0x27, 1, 0, 1);
+            if (hero_attack_timings[hero->f184C].f18 < hero->anim_frame) {
+                hero->methods->set_state(hero, 0x27, 1, 0, 1);
                 break;
             }
-            if (o->f4B0 >= 6 || o->f538 >= 6) {
-                o->f14->f3C(o, 6, 1, 0, 1);
-                o->f3FE = 8;
-                o->f388 = 0x46;
+            if (hero->f4B0 >= 6 || hero->f538 >= 6) {
+                hero->methods->set_state(hero, 6, 1, 0, 1);
+                hero->f3FE = 8;
+                hero->f388 = 0x46;
             }
-        } else if (o->f25CC - 0x28 < 2 || o->f25CC == 0x3F) {
-            if ((o->f4B0 >= 6 || o->f504 != 0) && o->f4AC != 0 && vu0_lane_z(o->fA0.q) - vu0_lane_z(o->f440.q) < 0.35f) {
-                o->f14->f3C(o, 0x27, 1, 0, 1);
+        } else if (hero->state - 0x28 < 2 || hero->state == 0x3F) {
+            if ((hero->f4B0 >= 6 || hero->f504 != 0) && hero->f4AC != 0 && vu0_lane_z(hero->position.q) - vu0_lane_z(hero->f440.q) < 0.35f) {
+                hero->methods->set_state(hero, 0x27, 1, 0, 1);
                 break;
             }
-            if (o->f4B0 >= 6) {
-                o->f14->f3C(o, 6, 1, 0, 1);
+            if (hero->f4B0 >= 6) {
+                hero->methods->set_state(hero, 6, 1, 0, 1);
                 break;
             }
-            if (o->f25CC == 0x28 && o->f370 < 0xA && o->f1D0E == 0 && o->f2E08 > 0.5f && o->f4D0 == 0) {
-                func_0051B168(o, 0, 1.0f);
-                if (func_00453BF8(func_00453BF8(o->f17A0, o->f4BC), 1.5707964f) < 1.2217305f) {
-                    f32 side = func_00453B10(o->f4BC, 1.5707964f);
+            if (hero->state == 0x28 && hero->state_frames < 0xA && hero->f1D0E == 0 && hero->stick_magnitude > 0.5f && hero->f4D0 == 0) {
+                hero_read_stick_movement(hero, 0, 1.0f);
+                if (angle_distance(angle_distance(hero->stick_angle, hero->f4BC), 1.5707964f) < 1.2217305f) {
+                    f32 side = angle_add(hero->f4BC, 1.5707964f);
                     f32 r;
                     f32 lim;
-                    if (func_00453BF8(o->f17A0, side) > 1.5707964f) {
-                        side = func_00453B10(o->f4BC, -1.5707964f);
+                    if (angle_distance(hero->stick_angle, side) > 1.5707964f) {
+                        side = angle_add(hero->f4BC, -1.5707964f);
                     }
                     lim = 4.5f;
                     for (r = 2.0f; r <= lim; r += 0.75f) {
@@ -1888,154 +1922,154 @@ void func_00534D70(Type1 *o) {
                         s32 e4;
                         s32 e8;
 
-                        copy_to(&p, &o->fA0.q);
-                        idx = o->f4A4;
-                        t = o->f4A8;
+                        copy_to(&p, &hero->position.q);
+                        idx = hero->f4A4;
+                        t = hero->f4A8;
                         /* FAKEMATCH: none is 0.0f. The disc multiplies by it, but -ffast-math makes GCC fold f1B0 * 0.0f in
                          * three passes, and loop.c moves a plain 0.0f in front of the loop. An empty asm with two outputs
                          * hides the value from both: the first alternative is taken, and loads it; the second one is never
                          * chosen ("!"), but keeps the 0.0f in the operand. */
                         __asm__("" : "=f,!r"(none), "=f,f"(unused) : "0,F"(0.0f));
-                        if (rail_step(o->f4A0, &p, &idx, &t, o->f1B0 * none, o->f4C4) != 0) {
-                            vu0_q ahead = vu0_scale_xyz(o->f150.q, vu0_lit_x(48.0f));
-                            add_to(&p, &o->fA0.q, &ahead);
+                        if (rail_step(hero->f4A0, &p, &idx, &t, hero->f1B0 * none, hero->f4C4) != 0) {
+                            vu0_q ahead = vu0_scale_xyz(hero->f150.q, vu0_lit_x(48.0f));
+                            add_to(&p, &hero->position.q, &ahead);
                         }
                         move_polar(&p, side, r);
-                        if (func_00515410(o, p, &path, &cross, &e0, &e4, &e8, o->f4A0, 0, 1) != 0) {
-                            o->f4D8 = o->f4A4;
-                            o->f4D4 = o->f4A0;
-                            o->f4DC = o->f4A8;
-                            o->f4E0 = o->f4C4;
-                            o->f480 = o->f440.q;
-                            o->f4A0 = path;
-                            o->f4C4 = e8;
-                            func_00495FB8(path, &o->fA0, &o->f440, &o->f4A4, &o->f4A8, e8, 999.0f, 2.0f, none);
-                            o->f4D0 = 1;
-                            o->f4E8 = 0;
-                            o->f14->f3C(o, 0x29, 1, 0, 1);
+                        if (hero_find_rail(hero, p, &path, &cross, &e0, &e4, &e8, hero->f4A0, 0, 1) != 0) {
+                            hero->f4D8 = hero->f4A4;
+                            hero->f4D4 = hero->f4A0;
+                            hero->f4DC = hero->f4A8;
+                            hero->f4E0 = hero->f4C4;
+                            hero->f480 = hero->f440.q;
+                            hero->f4A0 = path;
+                            hero->f4C4 = e8;
+                            func_00495FB8(path, &hero->position, &hero->f440, &hero->f4A4, &hero->f4A8, e8, 999.0f, 2.0f, none);
+                            hero->f4D0 = 1;
+                            hero->f4E8 = 0;
+                            hero->methods->set_state(hero, 0x29, 1, 0, 1);
                             break;
                         }
                     }
                 }
             }
-            if (o->f1D1C < o->f370 && func_00524B88(o, &o->f130) < 0.001f) {
-                o->f1D0E = 1;
+            if (hero->f1D1C < hero->state_frames && func_00524B88(hero, &hero->velocity) < 0.001f) {
+                hero->f1D0E = 1;
             }
-            if (o->f370 >= o->f1D1C + 1 && o->f370 < o->f1D1C + 9 && o->f1D0E == 0 && o->f64C == 0) {
+            if (hero->state_frames >= hero->f1D1C + 1 && hero->state_frames < hero->f1D1C + 9 && hero->f1D0E == 0 && hero->f64C == 0) {
                 s32 span;
-                func_00524F40(o, &o->fA0, &o->f130, &span, o->f1D90);
-                func_00513628(o, o->f1D38, span, 0.5f, 0.25f);
-                if (o->f4D0 != 0) {
-                    o->f640 = ((o->f640 < 2.0f ? o->f640 : 2.0f) > 0.5f ? (o->f640 < 2.0f ? o->f640 : 2.0f) : 0.5f);
+                func_00524F40(hero, &hero->position, &hero->velocity, &span, hero->f1D90);
+                func_00513628(hero, hero->f1D38, span, 0.5f, 0.25f);
+                if (hero->f4D0 != 0) {
+                    hero->f640 = ((hero->f640 < 2.0f ? hero->f640 : 2.0f) > 0.5f ? (hero->f640 < 2.0f ? hero->f640 : 2.0f) : 0.5f);
                 }
-            } else if (o->f1D0E != 0 && o->f1D0C == 0) {
-                o->f1D1E = 0x1E;
-                if (o->f4B0 == 0) {
-                    o->f1D1E = func_005232C0(o, 60.0f, o->f1D90, vu0_lane_z(o->f440.q));
+            } else if (hero->f1D0E != 0 && hero->f1D0C == 0) {
+                hero->f1D1E = 0x1E;
+                if (hero->f4B0 == 0) {
+                    hero->f1D1E = func_005232C0(hero, 60.0f, hero->f1D90, vu0_lane_z(hero->f440.q));
                 }
-                if (o->f1D1E != 0) {
-                    func_00513628(o, o->f1D3C, o->f1D1E, 0.5f, 0.25f);
+                if (hero->f1D1E != 0) {
+                    func_00513628(hero, hero->f1D3C, hero->f1D1E, 0.5f, 0.25f);
                 }
-                if (o->f4D0 != 0) {
-                    o->f640 = ((o->f640 < 2.0f ? o->f640 : 2.0f) > 0.5f ? (o->f640 < 2.0f ? o->f640 : 2.0f) : 0.5f);
+                if (hero->f4D0 != 0) {
+                    hero->f640 = ((hero->f640 < 2.0f ? hero->f640 : 2.0f) > 0.5f ? (hero->f640 < 2.0f ? hero->f640 : 2.0f) : 0.5f);
                 }
-                if (o->f4B0 == 0 && o->f538 == 0 && o->f2CC < 0.5f) {
-                    f32 z = vu0_lane_z(o->fA0.q);
-                    f32 next = z + vec_z(o->f130.q);
-                    f32 floor = vu0_lane_z(o->f440.q);
+                if (hero->f4B0 == 0 && hero->f538 == 0 && hero->ground_distance < 0.5f) {
+                    f32 z = vu0_lane_z(hero->position.q);
+                    f32 next = z + vec_z(hero->velocity.q);
+                    f32 floor = vu0_lane_z(hero->f440.q);
                     s32 landed = next < floor;
                     if (landed & 0xFF) {
-                        o->f640 = 1.0f;
-                        o->f1D0C = 1;
-                        o->f130.q = vu0_set_z(o->f130.q, vu0_float_x(floor - z));
+                        hero->f640 = 1.0f;
+                        hero->f1D0C = 1;
+                        hero->velocity.q = vu0_set_z(hero->velocity.q, vu0_float_x(floor - z));
                     }
                 }
-                if (vu0_lane_z(o->fA0.q) - vu0_lane_z(o->f440.q) < -2.5f) {
-                    o->f14->f3C(o, 6, 1, 0, 1);
-                    o->f3BA = 0x46;
-                    o->f3FE = 8;
-                    o->f388 = 0x46;
+                if (vu0_lane_z(hero->position.q) - vu0_lane_z(hero->f440.q) < -2.5f) {
+                    hero->methods->set_state(hero, 6, 1, 0, 1);
+                    hero->f3BA = 0x46;
+                    hero->f3FE = 8;
+                    hero->f388 = 0x46;
                     break;
                 }
             }
-            if (o->f56C != 0) {
-                o->f14->f3C(o, 0x73, 1, 0, 1);
+            if (hero->f56C != 0) {
+                hero->methods->set_state(hero, 0x73, 1, 0, 1);
                 break;
             }
-            if (o->f1D0C != 0) {
-                o->f25CC = 0x27;
-                o->f1D0C = o->f1D0C + o->f25C4;
-                func_00522E38(o, 0x6B, 0, 10.0f, 0);
-            } else if (o->f4B0 != 0 && o->f2FE == 0 && o->f14->f3C(o, 0, 0, 0, 1) != 0) {
-                func_00522E38(o, 0x15, 4, 6.0f, 0);
+            if (hero->f1D0C != 0) {
+                hero->state = 0x27;
+                hero->f1D0C = hero->f1D0C + hero->f25C4;
+                hero_set_anim(hero, 0x6B, 0, 10.0f, 0);
+            } else if (hero->f4B0 != 0 && hero->airborne_frames == 0 && hero->methods->set_state(hero, 0, 0, 0, 1) != 0) {
+                hero_set_anim(hero, 0x15, 4, 6.0f, 0);
             }
-        } else if (o->f25CC == 0x3E) {
+        } else if (hero->state == 0x3E) {
             s32 near;
-            if (vu0_lane_z(o->f130.q) > 0.0f) {
+            if (vu0_lane_z(hero->velocity.q) > 0.0f) {
                 s32 span;
-                f32 rate = scaled(D_0021DDF8.f0, 23.0f, o->f25C4);
-                func_00524F40(o, &o->fA0, &o->f130, &span, rate);
-                func_00513628(o, 9.0f, span, 0.5f, -1.0f);
+                f32 rate = scaled(seconds_per_frame_squared.f0, 23.0f, hero->f25C4);
+                func_00524F40(hero, &hero->position, &hero->velocity, &span, rate);
+                func_00513628(hero, 9.0f, span, 0.5f, -1.0f);
             }
-            if (o->f4B0 != 0 && o->f2F0 != 0) {
-                if (o->f14->f3C(o, 0, 0, 0, 1) != 0) {
-                    func_00522E38(o, 0x15, 4, 6.0f, 0);
+            if (hero->f4B0 != 0 && hero->f2F0 != 0) {
+                if (hero->methods->set_state(hero, 0, 0, 0, 1) != 0) {
+                    hero_set_anim(hero, 0x15, 4, 6.0f, 0);
                 }
                 break;
             }
-            if (o->f648 & 2) {
-                o->f14->f3C(o, 0x27, 1, 0, 1);
+            if (hero->anim_flags & 2) {
+                hero->methods->set_state(hero, 0x27, 1, 0, 1);
                 break;
             }
             near = 0;
-            if (o->f370 >= 0xB && vu0_lane_z(o->f130.q) < 0.0f && __builtin_fabsf(vu0_lane_z(o->fA0.q) - vu0_lane_z(o->f440.q)) < 0.3f) {
+            if (hero->state_frames >= 0xB && vu0_lane_z(hero->velocity.q) < 0.0f && __builtin_fabsf(vu0_lane_z(hero->position.q) - vu0_lane_z(hero->f440.q)) < 0.3f) {
                 near = 1;
             }
             if (near & 0xFF) {
-                o->f14->f3C(o, 0x27, 1, 0, 1);
+                hero->methods->set_state(hero, 0x27, 1, 0, 1);
             }
         }
         break;
     case 0x17:
-        if (o->f658 > 12.0f) {
-            o->f14->f3C(o, 0x18, 0, 0, 1);
+        if (hero->anim_frame > 12.0f) {
+            hero->methods->set_state(hero, 0x18, 0, 0, 1);
         }
         break;
     case 0x18: {
-        if ((o->f648 & 2) && o->f2EF0->f54 == 0x46) {
-            func_00522E38(o, 0x47, 0, 5.0f, 0);
+        if ((hero->anim_flags & 2) && hero->moby->anim_id == 0x46) {
+            hero_set_anim(hero, 0x47, 0, 5.0f, 0);
         }
-        func_0051B168(o, 0, 1.0f);
-        if (func_00514AA0(o, &o->fA0, &o->fB0, 0) == 0) {
-            o->f14->f3C(o, 6, 1, 0, 1);
-            o->f388 = 0x1E;
+        hero_read_stick_movement(hero, 0, 1.0f);
+        if (hero_find_ledge(hero, &hero->position, &hero->rotation, 0) == 0) {
+            hero->methods->set_state(hero, 6, 1, 0, 1);
+            hero->f388 = 0x1E;
             break;
         }
-        if ((o->f2E08 > 0.5f && func_0048F878(func_004908D0(0x40, o->f2F10), 9, 0, o->f2F00) != 0 && func_00453BF8(o->f17A0, o->fB0.f[2]) > 2.3561945f) || (o->f2F00->f1A4 & func_004908D0(8, o->f2F10))) {
-            o->f14->f3C(o, 6, 1, 0, 1);
-            o->f2663 = 1;
-            o->f388 = 0xA;
+        if ((hero->stick_magnitude > 0.5f && func_0048F878(func_004908D0(0x40, hero->player_index), 9, 0, hero->pad) != 0 && angle_distance(hero->stick_angle, hero->rotation.f[2]) > 2.3561945f) || (hero->pad->f1A4 & func_004908D0(8, hero->player_index))) {
+            hero->methods->set_state(hero, 6, 1, 0, 1);
+            hero->f2663 = 1;
+            hero->f388 = 0xA;
             break;
         }
-        if (func_0048F878(func_004908D0(0x40, o->f2F10), 0x11, 0, o->f2F00) != 0) {
-            o->f14->f3C(o, 0x1B, 1, 0, 1);
+        if (func_0048F878(func_004908D0(0x40, hero->player_index), 0x11, 0, hero->pad) != 0) {
+            hero->methods->set_state(hero, 0x1B, 1, 0, 1);
             break;
         }
-        if (o->f2E08 > 0.5f && func_00453BF8(o->f17A0, func_00453B10(o->fB0.f[2], 1.5707964f)) < 0.7853982f) {
+        if (hero->stick_magnitude > 0.5f && angle_distance(hero->stick_angle, angle_add(hero->rotation.f[2], 1.5707964f)) < 0.7853982f) {
             vu0_q p;
             vu0_q *q = &p;
-            p = o->fA0.q;
-            add_polar(q, func_00453B10(o->fB0.f[2], 1.5707964f), 0.3f);
-            if (func_00514AA0(o, q, &o->fB0, 0) != 0) {
-                o->f14->f3C(o, 0x19, 1, 0, 1);
+            p = hero->position.q;
+            add_polar(q, angle_add(hero->rotation.f[2], 1.5707964f), 0.3f);
+            if (hero_find_ledge(hero, q, &hero->rotation, 0) != 0) {
+                hero->methods->set_state(hero, 0x19, 1, 0, 1);
             }
-        } else if (o->f2E08 > 0.5f && func_00453BF8(o->f17A0, func_00453B10(o->fB0.f[2], -1.5707964f)) < 0.7853982f) {
+        } else if (hero->stick_magnitude > 0.5f && angle_distance(hero->stick_angle, angle_add(hero->rotation.f[2], -1.5707964f)) < 0.7853982f) {
             vu0_q p;
             vu0_q *q = &p;
-            p = o->fA0.q;
-            add_polar(q, func_00453B10(o->fB0.f[2], -1.5707964f), 0.3f);
-            if (func_00514AA0(o, q, &o->fB0, 0) != 0) {
-                o->f14->f3C(o, 0x1A, 1, 0, 1);
+            p = hero->position.q;
+            add_polar(q, angle_add(hero->rotation.f[2], -1.5707964f), 0.3f);
+            if (hero_find_ledge(hero, q, &hero->rotation, 0) != 0) {
+                hero->methods->set_state(hero, 0x1A, 1, 0, 1);
             }
         }
         break;
@@ -2046,229 +2080,229 @@ void func_00534D70(Type1 *o) {
         vu0_q p;
         vu0_q *q = &p;
 
-        p = o->fA0.q;
-        if (o->f25CC == 0x1A) {
+        p = hero->position.q;
+        if (hero->state == 0x1A) {
             side = -1.5707964f;
         }
-        add_polar(q, func_00453B10(o->fB0.f[2], side), 0.3f);
-        func_0051B168(o, 0, 1.0f);
-        if ((o->f2E08 < 0.5f || func_00453BF8(o->f17A0, func_00453B10(o->fB0.f[2], side)) > 0.7853982f || func_00514AA0(o, q, &o->fB0, 0) == 0)
-            && (o->f648 & 2)) {
-            o->f14->f3C(o, 0x18, 1, 0, 1);
+        add_polar(q, angle_add(hero->rotation.f[2], side), 0.3f);
+        hero_read_stick_movement(hero, 0, 1.0f);
+        if ((hero->stick_magnitude < 0.5f || angle_distance(hero->stick_angle, angle_add(hero->rotation.f[2], side)) > 0.7853982f || hero_find_ledge(hero, q, &hero->rotation, 0) == 0)
+            && (hero->anim_flags & 2)) {
+            hero->methods->set_state(hero, 0x18, 1, 0, 1);
             break;
         }
-        if (o->f2E08 > 0.5f && func_0048F878(func_004908D0(0x40, o->f2F10), 9, 0, o->f2F00) != 0 && func_00453BF8(o->f17A0, o->fB0.f[2]) > 2.3561945f) {
-            o->f14->f3C(o, 6, 1, 0, 1);
-            o->f2663 = 1;
-            o->f388 = 0x28;
+        if (hero->stick_magnitude > 0.5f && func_0048F878(func_004908D0(0x40, hero->player_index), 9, 0, hero->pad) != 0 && angle_distance(hero->stick_angle, hero->rotation.f[2]) > 2.3561945f) {
+            hero->methods->set_state(hero, 6, 1, 0, 1);
+            hero->f2663 = 1;
+            hero->f388 = 0x28;
             break;
         }
-        if (func_0048F878(func_004908D0(0x40, o->f2F10), 9, 0, o->f2F00) != 0) {
-            o->f14->f3C(o, 0x1B, 1, 0, 1);
+        if (func_0048F878(func_004908D0(0x40, hero->player_index), 9, 0, hero->pad) != 0) {
+            hero->methods->set_state(hero, 0x1B, 1, 0, 1);
         }
         break;
     }
     case 0x78:
-        if (o->f266D != 0 && o->f370 >= 0x12D) {
-            func_005127A8(o, 50.0f);
-            o->f14->f3C(o, 0x76, 0, 0, 0);
-            func_00519958(o, 1);
+        if (hero->is_local != 0 && hero->state_frames >= 0x12D) {
+            hero_take_damage(hero, 50.0f);
+            hero->methods->set_state(hero, 0x76, 0, 0, 0);
+            func_00519958(hero, 1);
         }
-        if (o->f438 == 0) {
-            if (o->f2FE != 0) {
-                o->f14->f3C(o, 6, 1, 0, 1);
+        if (hero->f438 == 0) {
+            if (hero->airborne_frames != 0) {
+                hero->methods->set_state(hero, 6, 1, 0, 1);
             } else {
-                o->f14->f3C(o, 0, 1, 0, 1);
+                hero->methods->set_state(hero, 0, 1, 0, 1);
             }
         }
         break;
     case 0x6:
     case 0x2C:
-        if (o->f25D0 == 0 && (o->f370 >= 0x12 || o->f2CC > 1.75f)) {
-            func_00522E38(o, 0x14, 0, 16.0f, 0);
-            o->f25D0 = 1;
-            if (o->f25CC == 0x2C) {
-                o->f2DDC = 7;
+        if (hero->sub_state == 0 && (hero->state_frames >= 0x12 || hero->ground_distance > 1.75f)) {
+            hero_set_anim(hero, 0x14, 0, 16.0f, 0);
+            hero->sub_state = 1;
+            if (hero->state == 0x2C) {
+                hero->f2DDC = 7;
             } else {
-                o->f2DDC = 0;
+                hero->f2DDC = 0;
             }
         }
-        if (o->f2FE == 0) {
+        if (hero->airborne_frames == 0) {
             s32 hard;
             vu0_q low;
 
-            func_00512D08(o);
+            func_00512D08(hero);
             low = vu0_const_x(0xBE19999A);
-            o->f150.q = max_z(o->f150.q, low);
-            o->f130.q = max_z(o->f130.q, low);
-            if (o->f2E20 <= 0.0f) {
-                o->f14->f3C(o, 0x39, 1, 0, 1);
+            hero->f150.q = max_z(hero->f150.q, low);
+            hero->velocity.q = max_z(hero->velocity.q, low);
+            if (hero->health <= 0.0f) {
+                hero->methods->set_state(hero, 0x39, 1, 0, 1);
                 break;
             }
             hard = 1;
-            if (o->f2EC != 0) {
+            if (hero->f2EC != 0) {
                 hard = 0;
             }
-            if (o->f370 >= 0x5A) {
-                if (o->f14->f3C(o, 0, 0, 0, 1) != 0) {
-                    func_00522E38(o, 0x15, 4, 6.0f, 0);
+            if (hero->state_frames >= 0x5A) {
+                if (hero->methods->set_state(hero, 0, 0, 0, 1) != 0) {
+                    hero_set_anim(hero, 0x15, 4, 6.0f, 0);
                 }
                 if (hard) {
-                    o->f3BA = 0x16;
+                    hero->f3BA = 0x16;
                 }
-                func_00523B00(o, 0xA, 4, 0, 1, 0.022f, 0.004f);
+                func_00523B00(hero, 0xA, 4, 0, 1, 0.022f, 0.004f);
                 break;
             }
-            if (o->f25D0 == 1) {
-                if (o->f14->f3C(o, 0, 0, 0, 1) != 0) {
-                    func_00522E38(o, 0x15, 9, -1.0f, 0);
+            if (hero->sub_state == 1) {
+                if (hero->methods->set_state(hero, 0, 0, 0, 1) != 0) {
+                    hero_set_anim(hero, 0x15, 9, -1.0f, 0);
                 }
-                func_00524BF0(o, &o->f1A0, &o->f1A0, 0.0f);
-                o->f1A0 = func_004FE080(o->f1A0, 0.116666675f);
-                o->f3BA = 7;
-                if (o->f25D8 == 0x2C) {
-                    o->f3BA = 0xA;
+                func_00524BF0(hero, &hero->f1A0, &hero->f1A0, 0.0f);
+                hero->f1A0 = vector_limit_length(hero->f1A0, 0.116666675f);
+                hero->f3BA = 7;
+                if (hero->f25D8 == 0x2C) {
+                    hero->f3BA = 0xA;
                 }
-                if (hard && o->f370 >= 0x33) {
-                    o->f3BA = 0x12;
+                if (hard && hero->state_frames >= 0x33) {
+                    hero->f3BA = 0x12;
                 }
-                func_00523B00(o, 0xA, 2, 0, 1, 0.019f, 0.002f);
+                func_00523B00(hero, 0xA, 2, 0, 1, 0.019f, 0.002f);
                 break;
             }
-            if (o->f2E08 > 0.5f && o->f3BA == 0) {
-                o->f14->f3C(o, 2, 1, 0, 1);
-                func_00523B00(o, 7, 2, 0, 1, 0.016f, 0.002f);
+            if (hero->stick_magnitude > 0.5f && hero->f3BA == 0) {
+                hero->methods->set_state(hero, 2, 1, 0, 1);
+                func_00523B00(hero, 7, 2, 0, 1, 0.016f, 0.002f);
                 break;
             }
-            if (o->f1B4 > 0.050000004f) {
-                if (o->f14->f3C(o, 3, 0, 0, 1) != 0) {
-                    func_00522E38(o, 0xA, 0, 12.0f, 0);
-                    o->f1A0 = func_004FE080(o->f1A0, 0.12833333f);
+            if (hero->f1B4 > 0.050000004f) {
+                if (hero->methods->set_state(hero, 3, 0, 0, 1) != 0) {
+                    hero_set_anim(hero, 0xA, 0, 12.0f, 0);
+                    hero->f1A0 = vector_limit_length(hero->f1A0, 0.12833333f);
                 }
                 break;
             }
-            o->f14->f3C(o, 0, 1, 0, 1);
-            func_00523B00(o, 5, 2, 0, 1, 0.016f, 0.002f);
+            hero->methods->set_state(hero, 0, 1, 0, 1);
+            func_00523B00(hero, 5, 2, 0, 1, 0.016f, 0.002f);
             break;
         }
-        if (o->f2E20 <= 0.0f) {
+        if (hero->health <= 0.0f) {
             break;
         }
-        if ((o->f2F00->f1A0 & func_004908D0(0x40, o->f2F10)) && o->f2E2C == 0 && o->f3BA == 0 && o->f2CC > 0.6f) {
-            o->f14->f3C(o, 8, 1, 0, 1);
+        if ((hero->pad->f1A0 & func_004908D0(0x40, hero->player_index)) && hero->f2E2C == 0 && hero->f3BA == 0 && hero->ground_distance > 0.6f) {
+            hero->methods->set_state(hero, 8, 1, 0, 1);
             break;
         }
-        if (o->f3C0 >= 0x15) {
-            if (func_00521720(o, o->f3BC != 0 ? 1 : 6, 0) != 0) {
+        if (hero->f3C0 >= 0x15) {
+            if (func_00521720(hero, hero->f3BC != 0 ? 1 : 6, 0) != 0) {
                 break;
             }
-            if (o->f266D != 0) {
+            if (hero->is_local != 0) {
                 s32 i;
                 for (i = 0; i < 10; i++) {
                     vu0_q dir;
                     vu0_q out;
                     f32 a;
-                    func_001633C0(o->f31CD);
+                    func_001633C0(hero->f31CD);
                     if (i < 4) {
                         a = i * 1.5707964f;
                     } else {
-                        a = func_00472690();
+                        a = rand_angle();
                     }
-                    turn_about(&dir, o->f20, o->f40, a);
+                    turn_about(&dir, hero->f20, hero->f40, a);
                     dir = resized(dir, 0.3f);
                     out = resized(dir, 0.75f);
-                    out = vu0_add_xyz(out, o->fF0);
-                    if (func_00441088(&o->fF0, &out, 2, 0, 0) == 0) {
-                        o->f2FCB = 1;
+                    out = vu0_add_xyz(out, hero->fF0);
+                    if (coll_test_line(&hero->fF0, &out, 2, 0, 0) == 0) {
+                        hero->f2FCB = 1;
                         dir = vu0_scale_xyz(dir, vu0_const_x(0xBF800000));
-                        o->f1E60 = dir;
+                        hero->f1E60 = dir;
                         break;
                     }
                 }
             }
         }
-        if (o->f1DC8 != 0) {
-            o->f14->f3C(o, 0x17, 1, 0, 1);
+        if (hero->f1DC8 != 0) {
+            hero->methods->set_state(hero, 0x17, 1, 0, 1);
             break;
         }
-        if (o->f4AC != 0) {
-            o->f14->f3C(o, 0x27, 1, 0, 1);
+        if (hero->f4AC != 0) {
+            hero->methods->set_state(hero, 0x27, 1, 0, 1);
         }
         break;
     case 0x76:
     case 0x7E:
-        if (o->f370 >= 0x79) {
-            o->f2E20 = 0.0f;
-            func_00519958(o, 1);
+        if (hero->state_frames >= 0x79) {
+            hero->health = 0.0f;
+            func_00519958(hero, 1);
             return;
         }
         break;
     case 0x8F:
-        if (o->f2CC < 3.0f) {
-            o->f14->f3C(o, 8, 1, 0, 1);
+        if (hero->ground_distance < 3.0f) {
+            hero->methods->set_state(hero, 8, 1, 0, 1);
         }
         break;
     case 0x8:
-        if (o->f370 >= 0x1F && o->f3FC == 0 && !(o->f2F00->f1A0 & func_004908D0(0x40, o->f2F10)) && !(o->f2F00->f1C0 & func_004908D0(0x40, o->f2F10))) {
-            o->f14->f3C(o, 6, 1, 0, 1);
+        if (hero->state_frames >= 0x1F && hero->f3FC == 0 && !(hero->pad->f1A0 & func_004908D0(0x40, hero->player_index)) && !(hero->pad->f1C0 & func_004908D0(0x40, hero->player_index))) {
+            hero->methods->set_state(hero, 6, 1, 0, 1);
             break;
         }
-        if (o->f1DC8 != 0) {
-            o->f14->f3C(o, 0x17, 1, 0, 1);
+        if (hero->f1DC8 != 0) {
+            hero->methods->set_state(hero, 0x17, 1, 0, 1);
             break;
         }
-        if (o->f2FE != 0) {
-            if (o->f2CC < 0.4f) {
+        if (hero->airborne_frames != 0) {
+            if (hero->ground_distance < 0.4f) {
             } else {
                 break;
             }
         }
-        if (o->f370 < 0xA) {
-            o->f3BC = 0xC - o->f370;
+        if (hero->state_frames < 0xA) {
+            hero->f3BC = 0xC - hero->state_frames;
         }
-        func_0051B168(o, 0, 1.0f);
-        if (o->f25D8 == 0x10 && o->f370 < 4) {
-            if (o->f14->f3C(o, 3, 0, 0, 1) != 0) {
-                func_00522E38(o, 9, 0, -1.0f, 0);
-                o->f3BA = 0x22;
+        hero_read_stick_movement(hero, 0, 1.0f);
+        if (hero->f25D8 == 0x10 && hero->state_frames < 4) {
+            if (hero->methods->set_state(hero, 3, 0, 0, 1) != 0) {
+                hero_set_anim(hero, 9, 0, -1.0f, 0);
+                hero->f3BA = 0x22;
             }
             break;
         }
-        if (D_003D3858.fC * o->f2FC0 < o->f1780 && func_00453BF8(o->f17A0, o->fB0.f[2]) < 1.5707964f) {
-            if (o->f432 != 0 || o->f2661 != 0) {
-                o->f14->f3C(o, 2, 1, 0, 1);
+        if (D_003D3858.fC * hero->f2FC0 < hero->f1780 && angle_distance(hero->stick_angle, hero->rotation.f[2]) < 1.5707964f) {
+            if (hero->f432 != 0 || hero->f2661 != 0) {
+                hero->methods->set_state(hero, 2, 1, 0, 1);
                 break;
             }
-            o->f14->f3C(o, 2, 0, 0, 1);
-            if (o->f25CC == 2) {
-                o->f25D0 = 1;
-                func_00522E38(o, 7, 2, 8.0f, 0);
-                o->f1C8E = 1;
+            hero->methods->set_state(hero, 2, 0, 0, 1);
+            if (hero->state == 2) {
+                hero->sub_state = 1;
+                hero_set_anim(hero, 7, 2, 8.0f, 0);
+                hero->f1C8E = 1;
             }
-            func_00523B00(o, 5, 2, 1, 0, 0.016f, 0.002f);
+            func_00523B00(hero, 5, 2, 1, 0, 0.016f, 0.002f);
             break;
         }
-        if (D_003D3858.fC * o->f2FC0 < o->f1780) {
-            if (o->f432 != 0 || o->f2661 != 0) {
-                o->f14->f3C(o, 2, 1, 0, 1);
+        if (D_003D3858.fC * hero->f2FC0 < hero->f1780) {
+            if (hero->f432 != 0 || hero->f2661 != 0) {
+                hero->methods->set_state(hero, 2, 1, 0, 1);
                 break;
             }
-            o->f14->f3C(o, 2, 0, 0, 1);
-            if (o->f25CC == 2) {
-                o->f25D0 = 1;
-                func_00522E38(o, 7, D_00220BC4, 12.0f, 0);
+            hero->methods->set_state(hero, 2, 0, 0, 1);
+            if (hero->state == 2) {
+                hero->sub_state = 1;
+                hero_set_anim(hero, 7, D_00220BC4, 12.0f, 0);
             }
-            func_00523B00(o, 5, 2, 1, 0, 0.016f, 0.002f);
+            func_00523B00(hero, 5, 2, 1, 0, 0.016f, 0.002f);
             break;
         }
-        if (o->f2FE == 0) {
-            if (o->f14->f3C(o, 0, 0, 0, 1) != 0) {
-                func_00522E38(o, func_00512650(o, 0), 0, -2.0f, 0);
-                func_00523B00(o, 5, 2, 0, 1, 0.016f, 0.002f);
+        if (hero->airborne_frames == 0) {
+            if (hero->methods->set_state(hero, 0, 0, 0, 1) != 0) {
+                hero_set_anim(hero, func_00512650(hero, 0), 0, -2.0f, 0);
+                func_00523B00(hero, 5, 2, 0, 1, 0.016f, 0.002f);
             }
-        } else if (o->f14->f3C(o, 0, 0, 0, 1) != 0) {
-            func_00522E38(o, 0xE, 0x17, 9.0f, 0);
-            func_00523B00(o, 5, 2, 0, 1, 0.016f, 0.002f);
+        } else if (hero->methods->set_state(hero, 0, 0, 0, 1) != 0) {
+            hero_set_anim(hero, 0xE, 0x17, 9.0f, 0);
+            func_00523B00(hero, 5, 2, 0, 1, 0.016f, 0.002f);
         }
         break;
     case 0x7:
@@ -2290,304 +2324,304 @@ void func_00534D70(Type1 *o) {
         s32 slam;
         s32 kind;
 
-        if (o->f1D9E != 0) {
-            s32 n = func_00521078(o);
-            if (n > 0 && (o->f370 < n || o->f1D0C != 0) && o->f2F0 != 0 && (o->f25CC != 0xB || func_0048F878(func_004908D0(0x40, o->f2F10), 7, 0, o->f2F00) != 0)) {
+        if (hero->f1D9E != 0) {
+            s32 n = func_00521078(hero);
+            if (n > 0 && (hero->state_frames < n || hero->f1D0C != 0) && hero->f2F0 != 0 && (hero->state != 0xB || func_0048F878(func_004908D0(0x40, hero->player_index), 7, 0, hero->pad) != 0)) {
                 s32 can = 1;
-                if (o->f25CC == 0x1B || o->f1D0C != 0) {
-                    can = func_0048F878(func_004908D0(0x40, o->f2F10), 7, 0, o->f2F00) == 0 ? 0 : can;
+                if (hero->state == 0x1B || hero->f1D0C != 0) {
+                    can = func_0048F878(func_004908D0(0x40, hero->player_index), 7, 0, hero->pad) == 0 ? 0 : can;
                 }
-                if (D_00171D38.fA8[o->f2F10] == 2) {
-                    can = o->f5F7 == 3 ? 0 : can;
+                if (D_00171D38.fA8[hero->player_index] == 2) {
+                    can = hero->f5F7 == 3 ? 0 : can;
                 }
-                if (o->f25CC == 0xB) {
-                    can = o->f1D0C == 0 ? 0 : can;
+                if (hero->state == 0xB) {
+                    can = hero->f1D0C == 0 ? 0 : can;
                 }
-                if (can && func_0048F878(0x1F000, 5, 0, o->f2F00) != 0) {
-                    func_004908D0(8, o->f2F10);
+                if (can && func_0048F878(0x1F000, 5, 0, hero->pad) != 0) {
+                    func_004908D0(8, hero->player_index);
                 }
             }
         }
-        if (o->f25CC == 0x1B && o->f370 >= 0x15 && o->f218 > 0.7f) {
-            o->f2663 = 0;
-            o->f2664 = 0;
+        if (hero->state == 0x1B && hero->state_frames >= 0x15 && hero->f218 > 0.7f) {
+            hero->f2663 = 0;
+            hero->f2664 = 0;
         }
-        if (o->f370 < 7) {
-            func_0048F878(func_004908D0(8, o->f2F10), 2, 0, o->f2F00);
+        if (hero->state_frames < 7) {
+            func_0048F878(func_004908D0(8, hero->player_index), 2, 0, hero->pad);
         }
-        if (o->f4AC != 0) {
-            o->f14->f3C(o, 0x27, 1, 0, 1);
+        if (hero->f4AC != 0) {
+            hero->methods->set_state(hero, 0x27, 1, 0, 1);
             break;
         }
-        if (o->f1D8A < o->f370 && o->f1D0C == 0) {
-            o->f14->f3C(o, 6, 1, 0, 1);
+        if (hero->f1D8A < hero->state_frames && hero->f1D0C == 0) {
+            hero->methods->set_state(hero, 6, 1, 0, 1);
             break;
         }
-        if (stalled(o)) {
-            func_0051FCD0(o, 0x19);
-            o->f14->f3C(o, 0x79, 1, 0, 1);
+        if (stalled(hero)) {
+            func_0051FCD0(hero, 0x19);
+            hero->methods->set_state(hero, 0x79, 1, 0, 1);
             break;
         }
         slam = 0;
-        if (o->f25CC == 0xE && o->f658 < 30.0f) {
+        if (hero->state == 0xE && hero->anim_frame < 30.0f) {
             slam = 1;
         }
-        if (o->f370 <= o->f1D1C) {
+        if (hero->state_frames <= hero->f1D1C) {
             break;
         }
-        if (o->f370 == o->f1D1C + 1) {
-            if (o->f1D0D != 0) {
-                f32 span = o->f1CA0 - o->f370;
+        if (hero->state_frames == hero->f1D1C + 1) {
+            if (hero->f1D0D != 0) {
+                f32 span = hero->f1CA0 - hero->state_frames;
                 if (span > 0.0f) {
-                    func_00513628(o, o->f1CA8, span, o->f1D84, -1.0f);
+                    func_00513628(hero, hero->f1CA8, span, hero->f1D84, -1.0f);
                 }
-            } else if (o->f25CC != 0xE) {
+            } else if (hero->state != 0xE) {
                 s32 n;
-                func_00524F40(o, &o->fA0, &o->f130, &n, o->f1D90);
-                func_00513628(o, o->f1D38, n, o->f1D84, -1.0f);
-                o->f640 = (o->f640 < 1.5f ? o->f640 : 1.5f);
+                func_00524F40(hero, &hero->position, &hero->velocity, &n, hero->f1D90);
+                func_00513628(hero, hero->f1D38, n, hero->f1D84, -1.0f);
+                hero->f640 = (hero->f640 < 1.5f ? hero->f640 : 1.5f);
             }
             break;
         }
-        if (o->f1D0D != 0 && o->f370 >= o->f1CA0 && o->f370 < o->f1CA4) {
-            f32 span = o->f1CB0 - o->f1CA0;
+        if (hero->f1D0D != 0 && hero->state_frames >= hero->f1CA0 && hero->state_frames < hero->f1CA4) {
+            f32 span = hero->f1CB0 - hero->f1CA0;
             if (span > 0.0f) {
-                func_00513628(o, o->f1D38, span, o->f1D84, -1.0f);
+                func_00513628(hero, hero->f1D38, span, hero->f1D84, -1.0f);
             }
             break;
         }
-        if (o->f2E8 == 1) {
-            func_0051FCA8(o, 0xC, 0);
-            func_005142D0(o, 3, 0x18, 1);
+        if (hero->f2E8 == 1) {
+            hero_play_sound(hero, 0xC, 0);
+            func_005142D0(hero, 3, 0x18, 1);
         }
-        if (o->f1D0C != 0) {
-            o->f1D0C = o->f1D0C + o->f25C4;
-        } else if (o->f2FE == 0 && o->f1D0E != 0 && !slam) {
-            func_00512D08(o);
-            o->f1D0C = 1;
-            o->f2E41 = 0;
-            if (o->f2E08 < 0.2f) {
-                o->f1784 = (o->f1784 < 0.041666668f ? o->f1784 : 0.041666668f);
+        if (hero->f1D0C != 0) {
+            hero->f1D0C = hero->f1D0C + hero->f25C4;
+        } else if (hero->airborne_frames == 0 && hero->f1D0E != 0 && !slam) {
+            func_00512D08(hero);
+            hero->f1D0C = 1;
+            hero->f2E41 = 0;
+            if (hero->stick_magnitude < 0.2f) {
+                hero->f1784 = (hero->f1784 < 0.041666668f ? hero->f1784 : 0.041666668f);
             }
-            func_00523B00(o, 5, 2, 0, 1, 0.016f, 0.002f);
+            func_00523B00(hero, 5, 2, 0, 1, 0.016f, 0.002f);
             {
-                s32 frame = (s32)o->f1D40 + 2;
-                if (o->f658 < o->f1D3C - 1.5f) {
-                    func_00522E38(o, moby->f54, frame, 7.0f, 0);
+                s32 frame = (s32)hero->f1D40 + 2;
+                if (hero->anim_frame < hero->f1D3C - 1.5f) {
+                    hero_set_anim(hero, hero_moby->anim_id, frame, 7.0f, 0);
                 }
             }
         }
-        if (o->f1D0C != 0) {
-            o->f640 = 1.0f;
+        if (hero->f1D0C != 0) {
+            hero->f640 = 1.0f;
         } else {
-            if (o->f1D0E != 0) {
-                if (moby->f44 < o->f1D40) {
-                    if (o->f25CC == 0xE && o->f658 < 37.0f) {
-                        func_004757A0(&o->f640, 1.0f, 0.15f);
+            if (hero->f1D0E != 0) {
+                if (hero_moby->f44 < hero->f1D40) {
+                    if (hero->state == 0xE && hero->anim_frame < 37.0f) {
+                        math_approach(&hero->f640, 1.0f, 0.15f);
                     } else {
-                        o->f1D1E = func_005232C0(o, 60.0f, o->f1D90, -1.0f);
-                        func_00513628(o, o->f1D3C, o->f1D1E, o->f1D84, 0.2f);
+                        hero->f1D1E = func_005232C0(hero, 60.0f, hero->f1D90, -1.0f);
+                        func_00513628(hero, hero->f1D3C, hero->f1D1E, hero->f1D84, 0.2f);
                     }
                     if (!slam) {
-                        s32 frame = (s32)o->f1D40 + 2;
-                        if (o->f640 > 1.8f) {
-                            func_00522E38(o, moby->f54, frame, o->f1D1E + 3, 0);
+                        s32 frame = (s32)hero->f1D40 + 2;
+                        if (hero->f640 > 1.8f) {
+                            hero_set_anim(hero, hero_moby->anim_id, frame, hero->f1D1E + 3, 0);
                         }
                     }
-                    o->f640 = ((o->f640 > 0.2f ? o->f640 : 0.2f) < 2.7f ? (o->f640 > 0.2f ? o->f640 : 0.2f) : 2.7f);
+                    hero->f640 = ((hero->f640 > 0.2f ? hero->f640 : 0.2f) < 2.7f ? (hero->f640 > 0.2f ? hero->f640 : 0.2f) : 2.7f);
                 }
-                if (o->f25CC == 9 && o->f1D3C - o->f658 > 6.0f && (moby->f54 == 0xC ? 1 : moby->f54 == 0xD)
-                    && o->f1780 < times(times(D_003D3858.f18, 0.016666668f), 0.1f) * o->f2FC0 && o->f1B4 < 0.041666668f) {
-                    f32 rate = 9.0f / o->f640;
-                    func_00522E38(o, 0xE, ((s32)o->f658 + 4) / 2, (rate < 10.0f ? rate : 10.0f), 0);
-                    o->f25CC = 7;
+                if (hero->state == 9 && hero->f1D3C - hero->anim_frame > 6.0f && (hero_moby->anim_id == 0xC ? 1 : hero_moby->anim_id == 0xD)
+                    && hero->f1780 < times(times(D_003D3858.f18, 0.016666668f), 0.1f) * hero->f2FC0 && hero->f1B4 < 0.041666668f) {
+                    f32 rate = 9.0f / hero->f640;
+                    hero_set_anim(hero, 0xE, ((s32)hero->anim_frame + 4) / 2, (rate < 10.0f ? rate : 10.0f), 0);
+                    hero->state = 7;
                 }
-                if ((s32)o->f658 == (s32)o->f1D3C) {
-                    if (o->f2CC > 1.25f) {
-                        o->f14->f3C(o, 6, 1, 0, 1);
+                if ((s32)hero->anim_frame == (s32)hero->f1D3C) {
+                    if (hero->ground_distance > 1.25f) {
+                        hero->methods->set_state(hero, 6, 1, 0, 1);
                     } else {
-                        o->f2EF0->f48 = 0;
-                        o->f640 = 0.0f;
+                        hero->moby->f48 = 0;
+                        hero->f640 = 0.0f;
                     }
                 }
             }
         }
-        if (o->f1D0C != 0) {
-            if (o->f25CC == 0xA) {
-                if (o->f14->f3C(o, 3, 0, 0, 1) != 0) {
-                    func_00522E38(o, 9, 0, -2.0f, 0);
-                    o->f1A0 = vu0_scale_xyz(o->f1A0, vu0_const_x(0x3F4CCCCD));
+        if (hero->f1D0C != 0) {
+            if (hero->state == 0xA) {
+                if (hero->methods->set_state(hero, 3, 0, 0, 1) != 0) {
+                    hero_set_anim(hero, 9, 0, -2.0f, 0);
+                    hero->f1A0 = vu0_scale_xyz(hero->f1A0, vu0_const_x(0x3F4CCCCD));
                 }
                 break;
             }
-            if (o->f438 == 0 && o->f3BA == 0 && func_0048F878(func_004908D0(0x40, o->f2F10), 8, 0, o->f2F00) != 0 && o->f2FE < 4) {
-                if ((o->f5F4 != 0 || ((kind = o->f1AE0) == 1 && func_0048F878(0x28, 2, 0, o->f2F00) != 0 && func_00515718(o) != kind && func_00515718(o) != 0xF)) && o->f25CC != 0x10 && o->f2E08 > 0.9f && func_005210B0(o) != 2 && (D_00171D38.fA8[o->f2F10] != 2 || o->f5F7 != 3)) {
-                    o->f14->f3C(o, 0xB, 1, 0, 1);
-                } else if (D_003D3858.fC * o->f2FC0 < o->f1780 && func_00453BF8(o->f17A0, o->fB0.f[2]) < 1.0471976f
-                           && times(times(D_003D3858.f18 * o->f2FC0, 0.016666668f), 0.85f) < o->f1B4) {
-                    o->f14->f3C(o, 9, 1, 0, 1);
+            if (hero->f438 == 0 && hero->f3BA == 0 && func_0048F878(func_004908D0(0x40, hero->player_index), 8, 0, hero->pad) != 0 && hero->airborne_frames < 4) {
+                if ((hero->f5F4 != 0 || ((kind = hero->f1AE0) == 1 && func_0048F878(0x28, 2, 0, hero->pad) != 0 && func_00515718(hero) != kind && func_00515718(hero) != 0xF)) && hero->state != 0x10 && hero->stick_magnitude > 0.9f && func_005210B0(hero) != 2 && (D_00171D38.fA8[hero->player_index] != 2 || hero->f5F7 != 3)) {
+                    hero->methods->set_state(hero, 0xB, 1, 0, 1);
+                } else if (D_003D3858.fC * hero->f2FC0 < hero->f1780 && angle_distance(hero->stick_angle, hero->rotation.f[2]) < 1.0471976f
+                           && times(times(D_003D3858.f18 * hero->f2FC0, 0.016666668f), 0.85f) < hero->f1B4) {
+                    hero->methods->set_state(hero, 9, 1, 0, 1);
                 } else {
-                    o->f14->f3C(o, 7, 1, 0, 1);
+                    hero->methods->set_state(hero, 7, 1, 0, 1);
                 }
                 break;
             }
         }
-        if (o->f1D0C >= 2 && o->f25CC != 0xA) {
-            func_00522118(o);
-        } else if (o->f1D0E != 0 && o->f370 >= o->f1D9A && o->f2CC > o->f1D80) {
-            o->f14->f3C(o, 6, 1, 0, 1);
+        if (hero->f1D0C >= 2 && hero->state != 0xA) {
+            func_00522118(hero);
+        } else if (hero->f1D0E != 0 && hero->state_frames >= hero->f1D9A && hero->ground_distance > hero->f1D80) {
+            hero->methods->set_state(hero, 6, 1, 0, 1);
         }
-        if (o->f25CC == 0x10 && o->f370 >= 0x3D && o->f2CC > 1.5f) {
-            o->f14->f3C(o, 6, 1, 0, 1);
+        if (hero->state == 0x10 && hero->state_frames >= 0x3D && hero->ground_distance > 1.5f) {
+            hero->methods->set_state(hero, 6, 1, 0, 1);
             break;
         }
-        if ((o->f25CC == 0xA || o->f25CC == 0x10) && o->f370 >= 0x1A && o->f2FA != 0) {
-            o->f1D96 = 0x14;
+        if ((hero->state == 0xA || hero->state == 0x10) && hero->state_frames >= 0x1A && hero->f2FA != 0) {
+            hero->f1D96 = 0x14;
         }
         {
-            s32 wait = o->f25CC == 0x10 ? 8 : 0x14;
+            s32 wait = hero->state == 0x10 ? 8 : 0x14;
             s32 n;
-            if (o->f25CC == 0xE && o->f2CC > 4.0f) {
-                if (o->f1D0E == 0 && o->f640 < 1.3f) {
-                    func_004757A0(&o->f640, 1.3f, 0.1f);
+            if (hero->state == 0xE && hero->ground_distance > 4.0f) {
+                if (hero->f1D0E == 0 && hero->f640 < 1.3f) {
+                    math_approach(&hero->f640, 1.3f, 0.1f);
                 }
                 wait = 0x11;
-                o->f1D96 = 0x11;
+                hero->f1D96 = 0x11;
             }
-            n = o->f370 - 4;
+            n = hero->state_frames - 4;
             n = n < 2 ? 2 : n;
             n = n > 0x1E ? 0x1E : n;
-            if (o->f1D0C == 0 && o->f1D0F == 0) {
-                if (func_0048F878(func_004908D0(0x40, o->f2F10), n, 0, o->f2F00) != 0 || o->f25CC == 0xE || o->f25CC == 0xF || o->f25CC == 0xD) {
-                if (o->f25CC != 0xE && (o->f438 == 0 || (o->f2CC < 0.4f) == 0) && o->f1D9F != 0
-                    && o->f370 >= 0xB && (o->f1D0E == 0 || (o->f2CC > 0.7f && fabs_asm(func_00524B88(o, &o->f130)) < 0.09666667f))) {
-                    o->f14->f3C(o, 0xE, 1, 0, 1);
-                } else if (o->f2E2C == 0 && (o->f2F00->f1A0 & func_004908D0(0x40, o->f2F10)) && wait < o->f370 && o->f1D96 < o->f370) {
+            if (hero->f1D0C == 0 && hero->f1D0F == 0) {
+                if (func_0048F878(func_004908D0(0x40, hero->player_index), n, 0, hero->pad) != 0 || hero->state == 0xE || hero->state == 0xF || hero->state == 0xD) {
+                if (hero->state != 0xE && (hero->f438 == 0 || (hero->ground_distance < 0.4f) == 0) && hero->f1D9F != 0
+                    && hero->state_frames >= 0xB && (hero->f1D0E == 0 || (hero->ground_distance > 0.7f && fabs_asm(func_00524B88(hero, &hero->velocity)) < 0.09666667f))) {
+                    hero->methods->set_state(hero, 0xE, 1, 0, 1);
+                } else if (hero->f2E2C == 0 && (hero->pad->f1A0 & func_004908D0(0x40, hero->player_index)) && wait < hero->state_frames && hero->f1D96 < hero->state_frames) {
                     f32 h = 0.6f;
-                    if (o->f25CC == 9 || o->f25CC == 7) {
+                    if (hero->state == 9 || hero->state == 7) {
                         h = 1.0f;
                     }
-                    if (o->f25CC == 0xE) {
+                    if (hero->state == 0xE) {
                         h = 1.5f;
                     }
-                    if (h < o->f2CC) {
-                        o->f14->f3C(o, 8, 1, 0, 1);
+                    if (h < hero->ground_distance) {
+                        hero->methods->set_state(hero, 8, 1, 0, 1);
                     }
                 }
                 }
             }
         }
-        if (o->f1DC8 != 0 && o->f25CC != 0xB) {
-            o->f14->f3C(o, 0x17, 1, 0, 1);
+        if (hero->f1DC8 != 0 && hero->state != 0xB) {
+            hero->methods->set_state(hero, 0x17, 1, 0, 1);
         }
         break;
     }
     case 0x90:
-        if (o->f370 >= 0x29) {
-            if (o->f2E20 <= 0.0f) {
-                o->f14->f3C(o, 0x39, 1, 0, 1);
+        if (hero->state_frames >= 0x29) {
+            if (hero->health <= 0.0f) {
+                hero->methods->set_state(hero, 0x39, 1, 0, 1);
             } else {
-                o->f14->f3C(o, 0, 1, 0, 1);
+                hero->methods->set_state(hero, 0, 1, 0, 1);
             }
         }
         break;
     case 0x16:
-        if (o->f658 > 16.0f && o->f2FE != 0 && o->f2CC > 1.0f) {
-            if (o->f25D8 == 0x8F) {
-                if (o->f2E20 <= 0.0f) {
-                    o->f14->f3C(o, 0x76, 1, 0, 1);
+        if (hero->anim_frame > 16.0f && hero->airborne_frames != 0 && hero->ground_distance > 1.0f) {
+            if (hero->f25D8 == 0x8F) {
+                if (hero->health <= 0.0f) {
+                    hero->methods->set_state(hero, 0x76, 1, 0, 1);
                     break;
                 }
-                o->f14->f3C(o, 0x8F, 0, 0, 1);
-                func_00522E38(o, 0x6F, 0, 11.0f, 0);
+                hero->methods->set_state(hero, 0x8F, 0, 0, 1);
+                hero_set_anim(hero, 0x6F, 0, 11.0f, 0);
                 break;
             }
-            o->f14->f3C(o, 6, 1, 0, 1);
+            hero->methods->set_state(hero, 6, 1, 0, 1);
             break;
         }
-        if (o->f370 >= 0x1C) {
-            if (o->f2E20 <= 0.0f) {
-                if (o->f435 != 0) {
-                    o->f14->f3C(o, 0x7B, 1, 0, 1);
-                } else if (o->f25D8 == 0x8F) {
-                    o->f14->f3C(o, 0x76, 1, 0, 1);
+        if (hero->state_frames >= 0x1C) {
+            if (hero->health <= 0.0f) {
+                if (hero->f435 != 0) {
+                    hero->methods->set_state(hero, 0x7B, 1, 0, 1);
+                } else if (hero->f25D8 == 0x8F) {
+                    hero->methods->set_state(hero, 0x76, 1, 0, 1);
                 } else {
-                    o->f14->f3C(o, 0x39, 1, 0, 1);
+                    hero->methods->set_state(hero, 0x39, 1, 0, 1);
                 }
                 break;
             }
-            if (o->f2ED0 != 0) {
-                o->f14->f3C(o, 0x1D, 1, 0, 1);
+            if (hero->f2ED0 != 0) {
+                hero->methods->set_state(hero, 0x1D, 1, 0, 1);
                 break;
             }
-            if (o->f25D8 == 0x8F) {
-                o->f14->f3C(o, 0x8F, 1, 0, 1);
+            if (hero->f25D8 == 0x8F) {
+                hero->methods->set_state(hero, 0x8F, 1, 0, 1);
                 break;
             }
-            func_0051D668(o, 0.2f);
-            o->f14->f3C(o, 0, 0, 0, 1);
+            func_0051D668(hero, 0.2f);
+            hero->methods->set_state(hero, 0, 0, 0, 1);
         }
         break;
     case 0x8E:
-        if (o->f648 & 2) {
-            func_00522E38(o, 0x36, 0, 2.0f, 0);
+        if (hero->anim_flags & 2) {
+            hero_set_anim(hero, 0x36, 0, 2.0f, 0);
         }
-        if (o->f370 >= 0x3D || (o->f266D == 0 && o->f370 >= 0x29)) {
-            func_00519958(o, 0);
+        if (hero->state_frames >= 0x3D || (hero->is_local == 0 && hero->state_frames >= 0x29)) {
+            func_00519958(hero, 0);
         }
         break;
     case 0x1:
     case 0x1D: {
         s32 now;
 
-        if (o->f2FE >= 5 && o->f2CC > 0.4f) {
-            if (o->f25D8 != 8 || o->f370 >= 0xF) {
-                o->f14->f3C(o, 6, 1, 0, 1);
+        if (hero->airborne_frames >= 5 && hero->ground_distance > 0.4f) {
+            if (hero->f25D8 != 8 || hero->state_frames >= 0xF) {
+                hero->methods->set_state(hero, 6, 1, 0, 1);
             }
             break;
         }
-        if (o->f2ECE != 0) {
-            if (o->f658 > 34.0f || o->f22F0[0].f28 != 1) {
-                o->f2ECE = 0;
+        if (hero->f2ECE != 0) {
+            if (hero->anim_frame > 34.0f || hero->gadgets[0].item_id != 1) {
+                hero->f2ECE = 0;
             }
-            if (func_0051B130(o, 32.0f) != 0) {
-                func_00520B18(o);
+            if (func_0051B130(hero, 32.0f) != 0) {
+                hero_throw_held_item(hero);
             }
             break;
         }
-        now = moby->f54;
-        if (now != func_00512650(o, 0) && (o->f648 & 2) && !firing(o)) {
-            o->f265A = 0;
-            func_00522E38(o, func_00512650(o, 0), 0, -2.0f, 0);
+        now = hero_moby->anim_id;
+        if (now != func_00512650(hero, 0) && (hero->anim_flags & 2) && !firing(hero)) {
+            hero->f265A = 0;
+            hero_set_anim(hero, func_00512650(hero, 0), 0, -2.0f, 0);
         }
-        if (o->f2658 == 0 || o->f2662 != 0) {
-            if (o->f2ECD == 0) {
-                func_004908D0(8, o->f2F10);
+        if (hero->f2658 == 0 || hero->f2662 != 0) {
+            if (hero->f2ECD == 0) {
+                func_004908D0(8, hero->player_index);
             }
-            if (!(o->f2F00->f1A0 & func_004908D0(8, o->f2F10)) && o->f2EF0->f54 != 0 && o->f2EF0->f54 != 6) {
-                o->f2ECD = 0;
+            if (!(hero->pad->f1A0 & func_004908D0(8, hero->player_index)) && hero->moby->anim_id != 0 && hero->moby->anim_id != 6) {
+                hero->f2ECD = 0;
             }
         }
-        if (!(o->f2F00->f1A0 & func_004908D0(4, o->f2F10)) || (o->f266D != 0 && func_00496E38(o->f14->f4C(o)) != 0)) {
+        if (!(hero->pad->f1A0 & func_004908D0(4, hero->player_index)) || (hero->is_local != 0 && func_00496E38(hero->methods->get_player_index(hero)) != 0)) {
             s32 want;
             s32 frames;
 
-            func_004908D0(8, o->f2F10);
-            if (D_00171D38.fA8[o->f2F10] != 0) {
-                o->f2F9C = 0x14;
+            func_004908D0(8, hero->player_index);
+            if (D_00171D38.fA8[hero->player_index] != 0) {
+                hero->f2F9C = 0x14;
             }
-            o->f14->f3C(o, 0, 0, 0, 1);
-            want = func_00512650(o, 1);
-            if (o->f22F0[0].f28 == 1) {
-                want = o->f22F0[0].f1A == 0 ? want : 0x2D;
+            hero->methods->set_state(hero, 0, 0, 0, 1);
+            want = func_00512650(hero, 1);
+            if (hero->gadgets[0].item_id == 1) {
+                want = hero->gadgets[0].f1A == 0 ? want : 0x2D;
             }
-            frames = o->f2EF0->f54 == 0x2D ? 0xC : 8;
-            if (o->f2EF0->f54 != want) {
+            frames = hero->moby->anim_id == 0x2D ? 0xC : 8;
+            if (hero->moby->anim_id != want) {
                 if (want == 0x2D) {
-                    o->f14->f3C(o, 0x15, 1, 0, 1);
-                    func_00522E38(o, 0x2D, 1, frames, 0);
+                    hero->methods->set_state(hero, 0x15, 1, 0, 1);
+                    hero_set_anim(hero, 0x2D, 1, frames, 0);
                 } else {
-                    func_00522E38(o, want, 0, frames, 0);
+                    hero_set_anim(hero, want, 0, frames, 0);
                 }
             }
             D_003D7478[0] = 0;
@@ -2595,29 +2629,29 @@ void func_00534D70(Type1 *o) {
         break;
     }
     case 0x1F:
-        if (o->f22F0[0].f0 != NULL && o->f64C == 0 && o->f658 > 20.0f) {
-            o->f14->f3C(o, 0, 0, 0, 1);
+        if (hero->gadgets[0].moby != NULL && hero->f64C == 0 && hero->anim_frame > 20.0f) {
+            hero->methods->set_state(hero, 0, 0, 0, 1);
         }
         break;
     case 0x22:
-        if (o->f658 > 19.0f && func_0048F878(func_004908D0(0x40, o->f2F10), 0xB, 0, o->f2F00) != 0) {
-            func_004908D0(8, o->f2F10);
-            o->f14->f3C(o, 7, 1, 0, 1);
+        if (hero->anim_frame > 19.0f && func_0048F878(func_004908D0(0x40, hero->player_index), 0xB, 0, hero->pad) != 0) {
+            func_004908D0(8, hero->player_index);
+            hero->methods->set_state(hero, 7, 1, 0, 1);
             break;
         }
-        if (o->f658 >= 21.0f) {
-            o->f14->f3C(o, 0, 0, 0, 1);
+        if (hero->anim_frame >= 21.0f) {
+            hero->methods->set_state(hero, 0, 0, 0, 1);
         }
         break;
     }
 end:
-    if (state != o->f25D4) {
-        func_00512F70(o);
+    if (previous_state_type != hero->state_type) {
+        func_00512F70(hero);
     }
-    if (sub != o->f25D0) {
-        o->f378 = 0;
+    if (previous_sub_state != hero->sub_state) {
+        hero->f378 = 0;
     }
-    if (anim != moby->f54) {
-        o->f37C = 0;
+    if (previous_anim != hero_moby->anim_id) {
+        hero->f37C = 0;
     }
 }

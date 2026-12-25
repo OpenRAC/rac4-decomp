@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
@@ -90,7 +91,7 @@ typedef struct {
 } State;
 
 extern State *func_004765F0(Moby *);
-extern void func_004737F0(Moby *, s32, f32);
+extern void moby_set_anim_frame(Moby *, s32, f32);
 
 /* Sets the object's default state values, fixes up each animation's sound entry once and collects the entry flags; returns 0 if the object has no state. */
 s32 func_00484098(Moby *moby) {
@@ -139,7 +140,7 @@ s32 func_00484098(Moby *moby) {
         e = moby->cls->anims[i]->f18->f4;
         if (e != NULL) {
             if (moby->cls->anims[moby->current]->f18->f4 == NULL) {
-                func_004737F0(moby, i, 0.0f);
+                moby_set_anim_frame(moby, i, 0.0f);
             }
             if (!(e->f8 & (1 << 31))) {
                 e->f8 |= (1 << 31);

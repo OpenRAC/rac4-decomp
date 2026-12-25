@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct Moby Moby;
 
@@ -47,18 +49,18 @@ typedef struct {
     vu0_q q;
 } Point;
 
-extern Moby *D_00239858[];
+extern Moby *coll_hit_moby[];
 extern vu0_q D_00239860;
-extern vu0_q D_00239880;
-s32 D_00221F90 = 0;
+extern vu0_q coll_normal;
+s32 last_moby_201c = 0;
 
-extern void func_00475520(Moby *, f32, f32);
+extern void shadow_blob_add(Moby *, f32, f32);
 extern f32 func_00454328(f32, f32);
 extern void func_004EB0F8(vu0_q *, vu0_q *, s32);
 extern void func_004EB800(s32, vu0_q *, s32, s32);
 extern void func_004EB098(vu0_q *, vu0_q *, f32);
 extern Motion *func_00476ED0(Moby *);
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, void *, s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern s32 func_00478000(Moby *);
 extern void func_00474368(Moby *, s32, s32);
 extern vu0_q func_004FF150__pal(vu0_q, vu0_q);
@@ -101,7 +103,7 @@ void func_L01_00482DC0(Moby *moby) {
     vu0_q up, end, ground;
     Point before;
 
-    func_00475520(moby, 0.75f, 0.0f);
+    shadow_blob_add(moby, 0.75f, 0.0f);
     switch (moby->state) {
     case 0: {
         s32 hidden;
@@ -132,18 +134,18 @@ void func_L01_00482DC0(Moby *moby) {
                     }
                 }
             }
-            if (func_004416B0(&before.q, &moby->pos, 0, moby, 0) != 0) {
-                if (D_00239858[0] != 0 && func_00478000(D_00239858[0]) == 0) {
+            if (coll_test_line(&before.q, &moby->pos, 0, moby, 0) != 0) {
+                if (coll_hit_moby[0] != 0 && func_00478000(coll_hit_moby[0]) == 0) {
                     func_00474368(moby, 1, -1);
                 } else {
                     func_00474368(moby, 2, -1);
                     vars->fuse = 8;
-                    vars->normal = D_00239880;
+                    vars->normal = coll_normal;
                     vars->speed = func_004FF150__pal(vars->speed, vars->normal);
                 }
             }
             if (func_004426C8(&moby->pos, 1.5f, 0, moby) != 0) {
-                if (D_00239858[0] != 0 && func_00478000(D_00239858[0]) == 0) {
+                if (coll_hit_moby[0] != 0 && func_00478000(coll_hit_moby[0]) == 0) {
                     func_00474368(moby, 1, -1);
                 }
             }
@@ -160,7 +162,7 @@ void func_L01_00482DC0(Moby *moby) {
             end = vu0_resize_at(&end, -1.0f);
             end = vu0_add_xyz(moby->pos, end);
             func_00453CE8(&vars->age);
-            if (vars->age < 10 && func_004416B0(&moby->pos, &end, 0, moby, 0) != 0) {
+            if (vars->age < 10 && coll_test_line(&moby->pos, &end, 0, moby, 0) != 0) {
                 func_00474368(moby, 1, -1);
             }
         }
@@ -183,7 +185,7 @@ void func_L01_00482DC0(Moby *moby) {
         func_004EB0F8(&moby->pos, &ground, 0);
         ground = vu0_resize_at(&ground, -20.0f);
         ground = vu0_add_xyz(ground, moby->pos);
-        if (func_004416B0(&moby->pos, &ground, 2, moby, 0) != 0) {
+        if (coll_test_line(&moby->pos, &ground, 2, moby, 0) != 0) {
             ground = D_00239860;
         }
         /* Both arms are the same; the disc keeps the load of the field. */
@@ -197,12 +199,12 @@ void func_L01_00482DC0(Moby *moby) {
             blast->owner = moby->owner;
         }
         func_004E2EF0(0, 0, moby);
-        D_00221F90 = 0;
+        last_moby_201c = 0;
         func_0046C6B0(moby);
         break;
     }
     case 3:
-        D_00221F90 = 0;
+        last_moby_201c = 0;
         func_0046C6B0(moby);
         break;
     }

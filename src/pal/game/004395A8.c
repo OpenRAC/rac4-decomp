@@ -1,7 +1,8 @@
 #include "common.h"
 #include "pal/record_003D6498.h"
+#include "names/pal/game.h"
 
-extern f32 func_00454140(f32);
+extern f32 math_cos(f32);
 
 // Steps the 8 D_003D6498 records of the slot state selects (delay f4, life f6, phase f8, shape f0 over period fA + fC), averages the levels into out[f2] or a scale sum (f3), scales out by sum / 255; returns the active count.
 s32 func_004395A8(s32 *out, u8 *state)
@@ -76,7 +77,7 @@ s32 func_004395A8(s32 *out, u8 *state)
                 angle = (f32)phase * 3.1415927f / (f32)(s16)e->fC;
             else
                 angle = 3.1415927f - (f32)(phase - (s16)e->fC) * 3.1415927f / (f32)(s16)e->fA;
-            value = (s32)((func_00454140(angle) * (f32)e->fE + (f32)e->fE) * 0.5f) + e->fF;
+            value = (s32)((math_cos(angle) * (f32)e->fE + (f32)e->fE) * 0.5f) + e->fF;
             if (value >= 0x100)
                 value = 0xFF;
             break;

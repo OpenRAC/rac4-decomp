@@ -1,0 +1,115 @@
+/* cflags: @divpad -mvu0-use-vf0-vf5 */
+#include "common.h"
+#include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
+
+typedef struct {
+    u8 pad00[0x24];
+    f32 f24;
+} Class;
+
+typedef struct {
+    vu0_q velocity;
+    s16 kind;
+    s16 f12;
+    void *owner;
+    s32 f18;
+    s32 f1C;
+    f32 scale;
+    void *target;
+    f32 f28;
+    f32 f2C;
+    s32 f30;
+    s32 f34;
+    s32 f38;
+} Vars;
+
+typedef struct {
+    u8 pad00[0x10];
+    vu0_q position;
+    u8 pad20[4];
+    Class *f24;
+    u8 pad28[0xC];
+    u16 mode_bits;
+    u8 pad36[0x3A];
+    f32 draw_scale;
+    u8 pad74[0x38];
+    Vars *vars;
+    u8 padB0[0x10];
+    vu0_q basis[3];
+} Moby;
+
+typedef struct {
+    u8 pad00[0x10];
+    s32 f10;
+    u8 pad14[0x24];
+    u8 f38;
+} Body;
+
+extern Moby *moby_spawn(s32, s32);
+extern void func_0047B9B8(void *object, void *owner);
+extern Body *func_00476690(void *);
+
+/* A vector scaled to length 1; a zero vector stays zero. */
+static __inline__ vu0_q unit_of(vu0_q v) {
+    vu0_q r = v;
+
+    vu0_normalize(&r);
+    return r;
+}
+
+/* The rows of a basis whose first row points along a direction and whose third stays near the old one. */
+static __inline__ void point_along(Moby *moby, const vu0_q *direction) {
+    vu0_q forward = *direction;
+    vu0_q *basis;
+    vu0_q side;
+
+    forward = unit_of(forward);
+    basis = moby->basis;
+    side = unit_of(vu0_cross_xyz(forward, basis[2], forward));
+
+    basis[0] = forward;
+    basis[1] = side;
+    basis[2] = vu0_cross_xyz(side, forward, side);
+}
+
+/* Creates shot moby 0x1B1E at a position, pointed along its velocity, and stores its owner,
+   scale and kind. A target that accepts it is remembered for homing, probably. */
+Moby *shot_1b1e_spawn(void *owner, vu0_q *position, vu0_q *velocity, s32 f18, s32 f1C, f32 scale, f32 f28, void *target, s32 kind, s32 f34, f32 f2C) {
+    Moby *shot = moby_spawn(0x1B1E, 0x80);
+
+    if (shot != 0) {
+        Vars *vars = shot->vars;
+
+        func_0047B9B8(shot, owner);
+        shot->position = *position;
+        point_along(shot, velocity);
+        vars->velocity = *velocity;
+        vars->kind = kind;
+        vars->owner = owner;
+        vars->f18 = f18;
+        vars->f1C = f1C;
+        vars->f28 = f28;
+        vars->f2C = f2C;
+        vars->f34 = f34;
+        vars->f12 = 0;
+        vars->scale = scale;
+        vars->f38 = 0;
+        if (target != 0) {
+            Body *body = func_00476690(target);
+
+            shot->mode_bits |= 0x100;
+            if (body != 0) {
+                body->f10 |= 0x80;
+                if (body->f38) {
+                    vars->target = 0;
+                } else {
+                    vars->target = target;
+                }
+            }
+        }
+        shot->draw_scale = shot->f24->f24 * scale;
+    }
+    return shot;
+}

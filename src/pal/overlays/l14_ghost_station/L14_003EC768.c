@@ -1,6 +1,8 @@
 /* cflags: -mvu0-use-vf0-vf5 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -21,12 +23,12 @@ typedef struct {
 extern Record D_002424C0[];
 extern f32 D_L14_0022270C;
 
-extern u8 *func_004756A8__pal(Moby *, s32, s32);
+extern u8 *moby_damage_get(Moby *, s32, s32);
 extern f32 func_00472EB8(f32, f32);
 extern void func_0046CAB8(Moby *, s32 *, s32 *);
 extern void func_0047BFE0(Moby *, s32, vu0_q, s32, s32, f32, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32);
 extern vu0_q func_L01_005A32E0(Moby *, vu0_q, f32, f32, f32);
-extern void func_L01_005A4DB0(Moby *, s32, s32);
+extern void moby_spawn_copy(Moby *, s32, s32);
 extern void func_L02_00554A30(Moby *, vu0_q, vu0_q, s32, s32, s32, vu0_q, s32, f32, f32, f32, f32, f32);
 extern void func_L00_005F32B0(Moby *);
 extern void func_004E2EF0(s32, s32, Moby *);
@@ -40,7 +42,7 @@ void func_L14_003EC768(Moby *moby) {
     if (moby->f2C == 0xFF || (&D_002424C0[0] + moby->f2C)->moby != moby) {
         hit = 0;
     } else {
-        hit = func_004756A8__pal(moby, 0x0FFFFFFF, 0);
+        hit = moby_damage_get(moby, 0x0FFFFFFF, 0);
     }
     if (hit != 0) {
         f32 speed = func_00472EB8(3.75f, 6.25f);
@@ -59,7 +61,7 @@ void func_L14_003EC768(Moby *moby) {
                               moby->f70 * 20.0f, moby->f70 * 35.0f);
         }
         func_L00_005F32B0(moby);
-        func_L01_005A4DB0(moby, 0x26C0, 0);
+        moby_spawn_copy(moby, 0x26C0, 0);
         func_004E2EF0(0, 0, moby);
         func_0046C6B0(moby);
     }

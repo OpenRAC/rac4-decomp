@@ -1,5 +1,6 @@
 #include "common.h"
 
-s32 func_L00_0051AF50(void *arg0) {
-    return *(s32 *)((u8 *)arg0 + 0);
+/* Returns the first word of the structure. */
+s32 func_L00_0051AF50(void *object) {
+    return *(s32 *)((u8 *)object + 0);
 }

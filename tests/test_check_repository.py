@@ -108,6 +108,11 @@ class CheckRepository(unittest.TestCase):
         self.assert_error("go together", {"src/game/00400000.c": proto + code})
         self.assert_error("go together", {"src/game/00400000.c": flag + code})
 
+    def test_flags_line_is_where_the_build_reads_it(self):
+        code, flag = GOOD["src/game/00400000.c"], "/* cflags: -G0 */\n"
+        self.assertEqual(self.run_check(files={"src/game/00400000.c": "\n\n" + flag + code})[0], [])
+        self.assert_error("first three lines", {"src/game/00400000.c": "\n\n\n" + flag + code})
+
     def test_constant_registers(self):
         fixed = 'register vu0_q zero __asm__("$0");\nregister vu0_q vu0_vf0 __asm__("vf0");\n'
         self.assertEqual(self.run_check(files={"include/vu0_fixed.h": fixed})[0], [])

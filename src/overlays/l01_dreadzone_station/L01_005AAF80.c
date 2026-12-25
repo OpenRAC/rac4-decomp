@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -8,8 +9,8 @@ typedef struct {
 } Type1;
 
 extern s32 func_004765F0(void *);
-extern f32 func_004539F0(f32, f32);
-extern f32 func_00453B10(f32, f32);
+extern f32 math_atan2(f32, f32);
+extern f32 angle_add(f32, f32);
 extern s32 func_L00_0061E448(void *, vu0_q, f32, f32);
 
 /* The length of a vector. */
@@ -33,8 +34,8 @@ s32 func_L01_005AAF80(Type1 *moby, vu0_q target, f32 turn, f32 a, f32 b)
     target = vu0_sub_xyz(target, moby->pos);
     delta = target;
     length = length_of(delta);
-    heading = func_004539F0(vec_x(delta), vec_y(delta));
-    heading = func_00453B10(turn, heading);
+    heading = math_atan2(vec_x(delta), vec_y(delta));
+    heading = angle_add(turn, heading);
     {
         f32 pair[2];
 

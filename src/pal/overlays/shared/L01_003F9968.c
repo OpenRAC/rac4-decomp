@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
@@ -13,8 +15,8 @@ typedef struct Type1 {
 } Type1;
 
 extern s32 func_00453D80(void *);
-extern void func_004520F8(void *, void *, s32, void *, f32);
-extern s32 D_00222C28;
+extern void ribbon_draw(void *, void *, s32, void *, f32);
+extern s32 draw_camera;
 extern u8 D_L00_004AB3F0[];
 
 void func_L01_003F9968(Type1 *object)
@@ -28,7 +30,7 @@ void func_L01_003F9968(Type1 *object)
             && target->f20 != 0xFE && target->f20 != 0xFD) {
             *(u128 *)(data + 0x180) = object->f10;
             *(u128 *)(data + 0x1C0) = target->f10;
-            func_004520F8(&D_00222C28, data + 0x170, 2, D_L00_004AB3F0, 1.0f);
+            ribbon_draw(&draw_camera, data + 0x170, 2, D_L00_004AB3F0, 1.0f);
             return;
         }
     }

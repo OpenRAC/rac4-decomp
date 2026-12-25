@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct Moby {
     u8 pad0[0x10];
@@ -26,9 +27,9 @@ extern vu0_q *D_00222100;
 extern vu0_q *D_00222120;
 extern void func_004209C0(s32, s32);
 extern void func_0043A118(s32, s32, s32, f32, f32, f32, f32);
-extern Sound *func_00453EB0(s16);
-extern void func_004E1AE8(s32);
-extern void func_0051FDC0(u8 *, vu0_q *, vu0_q *, s32, s32, s32, s32, s32);
+extern Sound *sound_from_handle(s16);
+extern void sound_stop_handle(s32);
+extern void hero_teleport(u8 *, vu0_q *, vu0_q *, s32, s32, s32, s32, s32);
 
 /* 1 if a hero is in a state. */
 static __inline__ s32 is_doing(u8 *hero, s32 state) {
@@ -57,9 +58,9 @@ void func_L01_004D6850(u8 *moby) {
     u8 *hero;
 
     *(s32 *)(vars + 0x258) = 0;
-    sound = func_00453EB0(*(s16 *)(vars + 0x138));
+    sound = sound_from_handle(*(s16 *)(vars + 0x138));
     if (sound != 0 && moby == sound->source && sound->active) {
-        func_004E1AE8(*(s32 *)(vars + 0x138));
+        sound_stop_handle(*(s32 *)(vars + 0x138));
         *(s32 *)(vars + 0x138) = -1;
     }
     if (*(s32 *)(vars + 0x260) != 0) {
@@ -76,7 +77,7 @@ void func_L01_004D6850(u8 *moby) {
     if (is_riding(*(u8 **)(vars + 0x130), 0x31) & 0xFF) {
         vu0_q place = vu0_turn_point(*D_00222120, (vu0_q *)(moby + 0xC0), *(vu0_q *)(moby + 0x10));
 
-        func_0051FDC0(*(u8 **)(vars + 0x130), &place, (vu0_q *)(*(u8 **)(vars + 0x130) + 0xB0), -1, 0, 1, 0, 1);
+        hero_teleport(*(u8 **)(vars + 0x130), &place, (vu0_q *)(*(u8 **)(vars + 0x130) + 0xB0), -1, 0, 1, 0, 1);
         if (*(u8 **)(*(u8 **)(vars + 0x130) + 0x2DF0) != 0) {
             *(vu0_q *)(*(u8 **)(*(u8 **)(vars + 0x130) + 0x2DF0) + 0x10) = *(vu0_q *)(*(u8 **)(vars + 0x130) + 0xA0);
             *(vu0_q *)(*(u8 **)(*(u8 **)(vars + 0x130) + 0x2DF0) + 0xF0) = *(vu0_q *)(*(u8 **)(vars + 0x130) + 0xB0);
@@ -86,7 +87,7 @@ void func_L01_004D6850(u8 *moby) {
         vu0_q place = vu0_turn_point(*D_00222100, (vu0_q *)(moby + 0xC0), *(vu0_q *)(moby + 0x10));
 
         hero = *(u8 **)(vars + 0x130);
-        func_0051FDC0(hero, &place, (vu0_q *)(hero + 0xB0), *(s32 *)(hero + 0x25CC), 0, 1, 0, 1);
+        hero_teleport(hero, &place, (vu0_q *)(hero + 0xB0), *(s32 *)(hero + 0x25CC), 0, 1, 0, 1);
         *(s32 *)(*(u8 **)(*(u8 **)(vars + 0x130) + 0x2EFC) + 0x468) = 0;
     }
     *(u8 **)(vars + 0x130) = 0;

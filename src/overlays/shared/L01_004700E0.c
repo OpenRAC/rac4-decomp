@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf3 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0x26E4];
@@ -47,15 +48,15 @@ typedef struct {
 
 s32 D_00221914 = 0x640;
 
-extern void func_0046C978(Moby *, s32, vu0_q *);
+extern void moby_joint_world_position(Moby *, s32, vu0_q *);
 extern void func_004EA1C8(vu0_q *, vu0_q *, Player *);
 extern f32 func_00548580(s32);
 extern f32 func_00548550(s32);
-extern s32 func_0054A788(s32, s32, s32);
+extern s32 alpha_mod_installed_count(s32, s32, s32);
 extern s32 func_0054A7E0(s32, s32);
 extern f32 func_00548478(s32, s32, s32, s32);
 extern Lead *func_00476690(Moby *);
-extern s32 func_004E2038(s32, s32, Moby *, s32);
+extern s32 sound_play_class_on_moby(s32, s32, Moby *, s32);
 extern Moby *func_L01_004289F0(vu0_q *, vu0_q *, Moby *, s32, s32 *, s32, f32, f32, u32);
 extern Moby *func_L01_0042B328(vu0_q, vu0_q, Moby *, Player *, f32);
 extern void func_L01_00428BB0(Moby *, s32);
@@ -81,7 +82,7 @@ void func_L01_004700E0(Moby *moby)
     s32 color[1];
     vu0_q aim;
 
-    func_0046C978(moby, 1, &muzzle);
+    moby_joint_world_position(moby, 1, &muzzle);
     func_004EA1C8(&moby->position, &up, vars->owner);
     if (vars->delay == 0.0f && vars->f50 != 0 && vars->target != 0) {
         Lead *lead;
@@ -92,7 +93,7 @@ void func_L01_004700E0(Moby *moby)
         vu0_q toward;
 
         delay = func_00548580(9);
-        delay += delay / 10.0f * func_0054A788(vars->owner->f26E4, 9, 1);
+        delay += delay / 10.0f * alpha_mod_installed_count(vars->owner->f26E4, 9, 1);
         speed = func_00548550(9);
         aim = vars->target->position;
         lead = func_00476690(vars->target);
@@ -104,7 +105,7 @@ void func_L01_004700E0(Moby *moby)
         toward = direction;
         vars->direction = toward;
         set_velocity(&velocity, toward, speed);
-        func_004E2038(0, 0, moby, 0x24F8);
+        sound_play_class_on_moby(0, 0, moby, 0x24F8);
         damage = func_00548478(vars->owner->f26E4, 9, 0, 1);
         color[0] = 0x80000000;
         if (vars->fA4 == 0) {

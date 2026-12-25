@@ -1,0 +1,18 @@
+/* cflags: -G0 */
+/* C adapted from rac3-decomp func_003B3408 (NTSC-U func_003B3268, commit 403f30a9) */
+#include "common.h"
+#include "names/level_00.h"
+
+extern void *func_005010E0();
+extern void func_00698B08(void *);
+extern u8 gui_manager_level[];
+
+/* Calls func_00698B08 on the GUI manager at `gui_manager_level`, fetching it with func_005010E0 when its
+   word at +4 is zero. */
+void func_L00_0061E178(void) {
+    void *manager = gui_manager_level;
+    if (*(s32 *)((u8 *)manager + 0x4) == 0) {
+        manager = func_005010E0();
+    }
+    func_00698B08(manager);
+}

@@ -1,0 +1,109 @@
+/* cflags: @ee29 @eeas -O2 -G8 -fno-strict-aliasing */
+/* C adapted from rac3 func_L39_00516238 (L39); names from relocations vs retail. */
+#include "common.h"
+#include "names/core.h"
+#include "names/levels.h"
+
+
+extern void *crypto_malloc(s32);
+extern void *func_L00_004FAD00(void *, s32, s32);
+extern void crypto_free(void *);
+extern void libc_memset(void *, s32, s32);
+
+typedef struct S_00516238 {
+    /* 0x00 */ u8 pad0[0x18];
+    /* 0x18 */ s32 f18;
+    /* 0x1C */ long *f1C;
+    /* 0x20 */ s32 pad20;
+    /* 0x24 */ s32 f24;
+    /* 0x28 */ s32 f28;
+    /* 0x2C */ u8 pad2C[0x10];
+    /* 0x3C */ void *f3C;
+    /* 0x40 */ s32 *f40;
+    /* 0x44 */ u8 pad44[0x8C];
+    /* 0xD0 */ s32 fD0;
+} S_00516238;
+
+/* Loads a program into a script VM: scans its instructions to record label positions and the
+   highest slot index, then allocates the tables. Returns 0. */
+s32 script_vm_load_program(void *vm_arg, void *program_arg) {
+    S_00516238 *ctx = vm_arg;
+    long *program = program_arg;
+    s32 label_count = 0;
+    s32 max_slot = 0;
+    s32 i = 0;
+    s32 capacity = ctx->f28;
+    s32 *labels;
+    unsigned long instruction;
+    s32 label;
+    s32 slot;
+    s32 j;
+
+    if (capacity == 0) {
+        labels = crypto_malloc(0x10);
+        capacity = 4;
+    } else {
+        labels = ctx->f40;
+        ctx->f40 = 0;
+    }
+    libc_memset(labels, 0xFF, capacity * 4);
+    ctx->fD0 = -1;
+    ctx->f18 = 0;
+    ctx->f1C = program;
+    instruction = program[i++];
+    ctx->f18++;
+    while (instruction != 0) {
+        label = -1;
+        slot = -1;
+        switch ((u32)(u8)instruction) {
+        case 0x10:
+        case 0x11:
+        case 0x12:
+        case 0x13:
+            slot = (instruction >> 16) & 0xFFFF;
+            break;
+        case 0x20:
+            label = (instruction >> 16) & 0xFFFF;
+            break;
+        case 0x92:
+            i++;
+            break;
+        }
+        if (label >= 0) {
+            if (capacity < label + 1) {
+                labels = func_L00_004FAD00(labels, (label + 5) * 4, capacity * 4);
+                capacity = label + 4;
+                ctx->f28 = capacity;
+                for (j = label_count; j < capacity; j++) {
+                    labels[j] = 0xFFFF;
+                }
+            }
+            labels[label] = i;
+            if (label_count < label + 1) {
+                label_count = label + 1;
+            }
+        }
+        if (max_slot < slot) {
+            max_slot = slot;
+        }
+        instruction = program[i++];
+        ctx->f18++;
+    }
+    ctx->f28 = label_count;
+    if (ctx->f40 != 0) {
+        crypto_free(ctx->f40);
+    }
+    ctx->f40 = labels;
+    max_slot++;
+    ctx->f24 = max_slot;
+    if (max_slot > 0) {
+        if (ctx->f3C != 0) {
+            crypto_free(ctx->f3C);
+        }
+        ctx->f3C = crypto_malloc(max_slot * 4);
+        libc_memset(ctx->f3C, 0, max_slot * 4);
+    } else {
+        ctx->f3C = 0;
+    }
+    return 0;
+}

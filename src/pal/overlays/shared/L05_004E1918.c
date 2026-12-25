@@ -1,6 +1,7 @@
 /* cflags: @divpad -mno-split-addresses -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef union {
     vu0_q q;
@@ -18,9 +19,9 @@ extern f32 fabsf(f32);
 extern f32 func_00454208(f32, f32);
 extern f32 func_004767E0(f32 *pos, f32 target, f32 *vel, f32 step, f32 accel, f32 maxSpeed, s32 mode);
 extern void func_0046D258(u8 *, s32, vu0_q *);
-extern Entry *func_004546C8(s16);
+extern Entry *sound_from_handle(s16);
 extern void func_004E0E88(s32 *, s32, s32);
-extern void func_004E2A48(s32);
+extern void sound_stop_handle(s32);
 extern void func_L01_0059DF50(void *, vu0_q, void *, void *);
 extern vu0_q D_L00_00222390;
 
@@ -53,9 +54,9 @@ void func_L05_004E1918(u8 *moby)
     } else if (fabsf(*(f32 *)(vars + 0x250)) > 0.0f) {
         func_004E0E88((s32 *)(vars + 0x274), (s32)moby, 4);
     } else {
-        entry = func_004546C8(*(s16 *)(vars + 0x274));
+        entry = sound_from_handle(*(s16 *)(vars + 0x274));
         if (entry != 0 && moby == entry->f1C && entry->f10 != 0) {
-            func_004E2A48(*(s32 *)(vars + 0x274));
+            sound_stop_handle(*(s32 *)(vars + 0x274));
             *(s32 *)(vars + 0x274) = -1;
         }
     }

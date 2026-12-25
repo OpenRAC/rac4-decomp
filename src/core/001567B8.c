@@ -10,12 +10,14 @@ struct Type1 {
 void func_01EF58F4(void *);
 extern s32 D_00170020[];
 
-void func_001567B8(Type1 *arg0, s32 arg1) {
-    s32 temp_a1;
+/* C++ destructor: points the object's vtable at offset 8 back at D_00170020 and, when bit 0 of
+   flags is set, frees the object with func_01EF58F4. */
+void func_001567B8(Type1 *object, s32 flags) {
+    s32 should_free;
 
-    temp_a1 = arg1 & 1;
-    arg0->f8 = D_00170020;
-    if (temp_a1 != 0) {
-        func_01EF58F4(arg0);
+    should_free = flags & 1;
+    object->f8 = D_00170020;
+    if (should_free != 0) {
+        func_01EF58F4(object);
     }
 }

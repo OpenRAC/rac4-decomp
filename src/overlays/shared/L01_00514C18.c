@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/level_01.h"
 
 extern s32 func_L00_005BC980(void *p);
 extern s32 func_L00_005C9710(s32);
@@ -9,11 +10,11 @@ extern void func_L01_0056FC88(s16 a, s32 b);
 extern void func_L01_00591BD8(u8 *object, s32 new_state, s32 param);
 extern s32 D_0021E824;
 extern s32 D_0021E828;
-extern s32 D_0021EBD8;
-extern s16 D_003AC108[];
+extern s32 current_mission;
+extern s16 message_candidates[];
 extern s32 D_269940[];
 
-/* Updates one object: on state 1 it sets the flag at +0xBE and runs its helpers, then clears the entries at D_003AC108 when the counter is high enough. */
+/* Updates one object: on state 1 it sets the flag at +0xBE and runs its helpers, then clears the entries at `message_candidates` when the counter is high enough. */
 void func_L01_00514C18(u8 *object)
 {
     s32 *slot;
@@ -43,16 +44,16 @@ void func_L01_00514C18(u8 *object)
             if (func_L00_005BC980(slot) != 0) {
                 func_L01_00514D68(object);
                 func_L01_00591BD8(object, 2, -1);
-                count = D_0021EBD8;
+                count = current_mission;
             } else {
-                count = D_0021EBD8;
+                count = current_mission;
             }
         } else {
-            count = D_0021EBD8;
+            count = current_mission;
         }
         big = count >= 8;
         if (big || D_269940[0] != 0) {
-            entry = (u8 *)D_003AC108;
+            entry = (u8 *)message_candidates;
             end = entry + 0x78;
             do {
                 if (func_L00_005C9710(*(s16 *)entry) != 0) {

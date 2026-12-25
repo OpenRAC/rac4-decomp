@@ -1,6 +1,9 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/game_data.h"
+#include "names/pal/resident_data.h"
 
 /* A vector times a factor. */
 static __inline__ void scale_to(vu0_q *out, const vu0_q *v, const vu0_q *factor) {
@@ -112,12 +115,12 @@ typedef struct {
     u8 pad30[8];
 } EffectData;
 
-extern s32 D_0021DE40;
+extern s32 game_frame_count;
 f32 D_0021F380[1] = { 2.0f };
 extern s32 D_0022131C;
 extern s32 D_00221380[2];
 extern s32 D_00222110[2];
-extern Moby *D_00264CE0[];
+extern Moby *target_mobys[];
 extern u8 *D_00270A18[];
 
 extern void func_00449A28(void *, void (*)(void *), void *);
@@ -135,11 +138,11 @@ extern void func_00474E58(Moby *, Moby *, s32, f32, vu0_q, vu0_q);
 extern Mover *func_00476ED0(Moby *);
 extern State *func_00476F40(Moby *);
 extern Health *func_00476F70(Moby *);
-extern void func_00476FF0(Moby *, vu0_q, s32, u32, s32, s32, s32, s32, s32, f32);
-extern void func_004778A8(Moby *, s32, s32, s32);
+extern void moby_spray_particles(Moby *, vu0_q, s32, u32, s32, s32, s32, s32, s32, f32);
+extern void moby_set_tint(Moby *, s32, s32, s32);
 extern void func_00477A40(Moby *, void *);
 extern Contact *func_0047C510(Moby *);
-extern vu0_q func_0047E808(Moby *, s32);
+extern vu0_q moby_get_random_surface_point(Moby *, s32);
 extern void func_00483DE0(void *);
 extern f32 func_00489510(Moby *);
 extern void func_004925B0(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
@@ -186,7 +189,7 @@ static __inline__ void sparks(Moby *moby, Mover *mover, f32 low, f32 high, f32 l
     } else {
         from = moby;
     }
-    place = func_0047E808(from, -1);
+    place = moby_get_random_surface_point(from, -1);
     for (i = 0; i < 3; i++) {
         func_00473078(&speed, low, high);
         place = ahead(speed, from);
@@ -230,43 +233,43 @@ static __inline__ void jump_to(Moby *moby, Moby *from, f32 damage) {
 }
 
 /* Runs the effects that hits have left on a moby: burning, shock, the spark that jumps to the next one, and so on. */
-void func_00485B78(Moby *moby) {
+void moby_update_status_effects(Moby *moby) {
     EffectData data;
-    State *state;
-    Mover *mover;
-    vu0_q wind;
+    State *reaction;
+    Mover *motion;
+    vu0_q velocity;
 
     if (moby == 0) {
         return;
     }
-    state = func_00476F40(moby);
-    if (state == 0 || state->f5C == 0) {
+    reaction = func_00476F40(moby);
+    if (reaction == 0 || reaction->f5C == 0) {
         return;
     }
-    wind = 0;
-    mover = func_00476ED0(moby);
-    if (mover != 0) {
-        wind = mover->f120;
+    velocity = 0;
+    motion = func_00476ED0(moby);
+    if (motion != 0) {
+        velocity = motion->f120;
     } else {
         Player *player = func_0053E038(moby);
 
         if (player != 0) {
-            wind = player->f250;
+            velocity = player->f250;
         }
     }
     if (moby->u.s.flags & 1) {
         return;
     }
-    if (state->f5C & 0x10) {
-        if (func_00453D50(&state->f68)) {
-            state->f5C &= ~0x10;
+    if (reaction->f5C & 0x10) {
+        if (func_00453D50(&reaction->f68)) {
+            reaction->f5C &= ~0x10;
         } else {
             func_00449A28(&D_0022131C, func_00483DE0, moby);
         }
     }
-    if (state->f5C & 0x20) {
-        if (func_00453D50(&state->f6A)) {
-            state->f5C &= ~0x20;
+    if (reaction->f5C & 0x20) {
+        if (func_00453D50(&reaction->f6A)) {
+            reaction->f5C &= ~0x20;
             func_00477A40(moby, 0);
         } else {
             f32 damage = 0.0f;
@@ -275,20 +278,20 @@ void func_00485B78(Moby *moby) {
             if (func_00476F70(moby) != 0) {
                 f32 length = 17.0f;
 
-                damage = state->fC / (data.f26 / length - 1.0f);
+                damage = reaction->fC / (data.f26 / length - 1.0f);
             }
-            func_004778A8(moby, 5, 0x80308010, 0);
-            sparks(moby, mover, 0.05f, 0.075f, 0.015f, 0.06f, 0x5A182, 0x55A182, 0.0024f);
-            if (((s32)moby + D_0021DE40) % 17 == 0) {
+            moby_set_tint(moby, 5, 0x80308010, 0);
+            sparks(moby, motion, 0.05f, 0.075f, 0.015f, 0.06f, 0x5A182, 0x55A182, 0.0024f);
+            if (((s32)moby + game_frame_count) % 17 == 0) {
                 func_00474E58(moby, 0, 0xA01, damage, moby->position, 0);
             }
         }
     }
-    if (state->f5C & 0x40) {
+    if (reaction->f5C & 0x40) {
         Contact *contact;
 
-        if (func_00453D50(&state->f6C)) {
-            state->f5C &= ~0x40;
+        if (func_00453D50(&reaction->f6C)) {
+            reaction->f5C &= ~0x40;
             func_00477A40(moby, 0);
             contact = func_0047C510(moby);
             if (contact != 0) {
@@ -299,35 +302,35 @@ void func_00485B78(Moby *moby) {
             if (contact != 0) {
                 contact->f1C |= 0x1000;
             }
-            func_004778A8(moby, 5, 0x8020CFFF, 0);
-            sparks(moby, mover, 0.022f, 0.045f, 0.0075f, 0.03f, 0x7080, 0x7080, -0.0024f);
+            moby_set_tint(moby, 5, 0x8020CFFF, 0);
+            sparks(moby, motion, 0.022f, 0.045f, 0.0075f, 0.03f, 0x7080, 0x7080, -0.0024f);
         }
     }
-    if (state->f5C & 4) {
-        if (func_00453D50(&state->f64)) {
-            state->f5C &= ~4;
+    if (reaction->f5C & 4) {
+        if (func_00453D50(&reaction->f64)) {
+            reaction->f5C &= ~4;
         } else {
-            f32 part = part_of(state->f64, 17.0f);
+            f32 part = part_of(reaction->f64, 17.0f);
 
-            func_0044EEA8(D_00221380, moby, wind, state->f5E, 0x80804020, 2, 3, part);
-            if (mover != 0 && mover->f5C != 0) {
-                func_0044EEA8(D_00221380, mover->f5C, wind, state->f5E, 0x80804020, 2, 3, part);
+            func_0044EEA8(D_00221380, moby, velocity, reaction->f5E, 0x80804020, 2, 3, part);
+            if (motion != 0 && motion->f5C != 0) {
+                func_0044EEA8(D_00221380, motion->f5C, velocity, reaction->f5E, 0x80804020, 2, 3, part);
             }
         }
     }
-    if (state->f5C & 0x80) {
-        if (func_00453D50(&state->f6E) || (mover != 0 && mover->f32 >= 5)) {
+    if (reaction->f5C & 0x80) {
+        if (func_00453D50(&reaction->f6E) || (motion != 0 && motion->f32 >= 5)) {
             Moby *next = 0;
             Health *found = 0;
             s32 n;
             Moby *other;
             f32 best;
 
-            state->f6E = 0;
-            state->f5C &= ~0x80;
+            reaction->f6E = 0;
+            reaction->f5C &= ~0x80;
             data = *func_0054B068(8);
             best = data.f28 * data.f28;
-            for (n = 0; (other = D_00264CE0[n]) != 0; n++) {
+            for (n = 0; (other = target_mobys[n]) != 0; n++) {
                 State *others;
                 Health *health;
                 f32 far;
@@ -363,8 +366,8 @@ void func_00485B78(Moby *moby) {
                 vu0_q from, to;
                 s32 i, k;
 
-                from = func_0047E808(moby, -1);
-                to = func_0047E808(next, -1);
+                from = moby_get_random_surface_point(moby, -1);
+                to = moby_get_random_surface_point(next, -1);
                 func_0044E7A8(D_00221380, &from, &to, 25, 4, 1, 0, moby, next, 0x80804020);
                 jump_to(next, found->f18, D_0021F380[0]);
                 for (i = 0; i < 12; i++) {
@@ -383,30 +386,30 @@ void func_00485B78(Moby *moby) {
         } else {
             f32 part = 1.0f;
 
-            func_0044EEA8(D_00221380, moby, wind, state->f5E, 0x80408080, 3, 4, part);
-            if (mover != 0 && mover->f5C != 0) {
-                func_0044EEA8(D_00221380, mover->f5C, wind, state->f5E, 0x80408080, 3, 4, part);
+            func_0044EEA8(D_00221380, moby, velocity, reaction->f5E, 0x80408080, 3, 4, part);
+            if (motion != 0 && motion->f5C != 0) {
+                func_0044EEA8(D_00221380, motion->f5C, velocity, reaction->f5E, 0x80408080, 3, 4, part);
             }
         }
     }
-    if (state->f5C & 2) {
-        if (func_00453D50(&state->f62)) {
-            state->f5C &= ~2;
+    if (reaction->f5C & 2) {
+        if (func_00453D50(&reaction->f62)) {
+            reaction->f5C &= ~2;
         } else {
-            f32 part = part_of(state->f62, 25.0f);
+            f32 part = part_of(reaction->f62, 25.0f);
 
-            func_0044F390(D_00221380, moby, wind, state->f5E, part, 0, 0);
-            if (mover != 0 && mover->f5C != 0) {
-                func_0044F390(D_00221380, mover->f5C, wind, state->f5E, part, 0, 0);
+            func_0044F390(D_00221380, moby, velocity, reaction->f5E, part, 0, 0);
+            if (motion != 0 && motion->f5C != 0) {
+                func_0044F390(D_00221380, motion->f5C, velocity, reaction->f5E, part, 0, 0);
             }
         }
     }
-    if (state->f5C & 1) {
-        if (func_00453D50(&state->f60)) {
-            state->f5C &= ~1;
+    if (reaction->f5C & 1) {
+        if (func_00453D50(&reaction->f60)) {
+            reaction->f5C &= ~1;
             moby->f23 = 0x80;
-            if (mover != 0 && mover->f5C != 0) {
-                mover->f5C->f23 = 0x80;
+            if (motion != 0 && motion->f5C != 0) {
+                motion->f5C->f23 = 0x80;
             }
             func_00477A40(moby, 0);
         } else {
@@ -418,28 +421,28 @@ void func_00485B78(Moby *moby) {
                 still = 0;
             }
             part = 0.5f;
-            func_004778A8(moby, 5, 0x80804000, 0);
-            func_0044EC30(D_00221380, moby, wind, state->f5E, part);
-            if (mover != 0 && mover->f5C != 0) {
-                func_0044EC30(D_00221380, mover->f5C, wind, state->f5E, part);
+            moby_set_tint(moby, 5, 0x80804000, 0);
+            func_0044EC30(D_00221380, moby, velocity, reaction->f5E, part);
+            if (motion != 0 && motion->f5C != 0) {
+                func_0044EC30(D_00221380, motion->f5C, velocity, reaction->f5E, part);
             }
             if (still) {
                 moby->f23 = 0x80;
-                if (mover != 0 && mover->f5C != 0) {
-                    mover->f5C->f23 = 0x80;
+                if (motion != 0 && motion->f5C != 0) {
+                    motion->f5C->f23 = 0x80;
                 }
             }
         }
     }
-    if (state->f5C & 8) {
-        if (func_00453D50(&state->f66)) {
-            state->f5C &= ~8;
+    if (reaction->f5C & 8) {
+        if (func_00453D50(&reaction->f66)) {
+            reaction->f5C &= ~8;
         } else {
             f32 part = 1.2f;
 
-            func_00476FF0(moby, wind, state->f5E, 0x4F804020, 10, 16, 0x5E, 0, 0, part);
-            if (mover != 0 && mover->f5C != 0) {
-                func_00476FF0(mover->f5C, wind, state->f5E, 0x4F804020, 10, 16, 0x5E, 0, 0, part);
+            moby_spray_particles(moby, velocity, reaction->f5E, 0x4F804020, 10, 16, 0x5E, 0, 0, part);
+            if (motion != 0 && motion->f5C != 0) {
+                moby_spray_particles(motion->f5C, velocity, reaction->f5E, 0x4F804020, 10, 16, 0x5E, 0, 0, part);
             }
         }
     }

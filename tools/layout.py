@@ -169,7 +169,7 @@ DEF = re.compile(r"^(?!extern\b|static\s+inline\b)[A-Za-z_][\w \t\*]*?\b("
 ASM_DEF = re.compile(r"^ASM_FUNC\(\s*(" + FUNCTION_SYMBOL + r")\s*,")
 
 
-NAMES_HEADER = re.compile(r'^#include "(names/\w+\.h)"', re.M)
+NAMES_HEADER = re.compile(r'^#include "(names/[\w/]+\.h)"', re.M)
 
 
 @lru_cache(None)
@@ -216,7 +216,8 @@ def definitions(text: str) -> list[str]:
 def defined() -> dict[str, Path]:
     """{function: file} for every C definition in src/."""
     out = {}
-    for p in sorted((ROOT / "src").rglob("*.c")):
+    import move_src
+    for p in move_src.by_first_path((ROOT / "src").rglob("*.c"), ROOT):
         for n in definitions(p.read_text(errors="replace")):
             out.setdefault(n, p)
     return out

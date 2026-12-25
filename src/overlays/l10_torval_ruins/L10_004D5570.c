@@ -6,9 +6,9 @@ typedef struct {
     u8 pad0[0x3FC];
     s32 path;
     u8 pad400[0x30];
-    vu0_q f430; /* w is the progress along the path */
+    vu0_q goal; /* w is the progress along the path */
     u8 pad440[0x4];
-    s32 way;
+    s32 direction;
 } Vars;
 
 typedef struct {
@@ -34,6 +34,7 @@ extern s32 D_00222960;
 extern u16 *D_00288D20[];
 extern Path *D_002943C0[];
 
+/* Squared distance between two points on the x and y axes only. */
 static __inline__ f32 flat_distance_squared(vu0_q a, vu0_q b) {
     vu0_q delta = vu0_sub_xyz(a, b);
     vu0_q sum[1];
@@ -43,61 +44,61 @@ static __inline__ f32 flat_distance_squared(vu0_q a, vu0_q b) {
 
 /* Among the group members of class 0x209A on the same way, returns the one nearest (level distance,
  * under the given squared limit) that is ahead along the path, or 0. */
-Moby *func_L10_004D5570(Moby *self, f32 best) {
-    Vars *vars = self->vars;
-    s32 here = (s32)vu0_lane_w(vars->f430);
-    s32 count = D_002943C0[vars->path]->count;
-    f32 frac = vu0_lane_w(vars->f430) - (f32)here;
-    Moby *found = 0;
-    u16 *member = D_00288D20[self->group];
+Moby *func_L10_004D5570(Moby *moby, f32 max_distance_sq) {
+    Vars *vars = moby->vars;
+    s32 point = (s32)vu0_lane_w(vars->goal);
+    s32 point_count = D_002943C0[vars->path]->count;
+    f32 frac = vu0_lane_w(vars->goal) - (f32)point;
+    Moby *nearest = 0;
+    u16 *member = D_00288D20[moby->group];
     Moby *other;
 
-    while (self->group != 0xFF && self->group <= D_00222960 && member != 0 &&
-           (((s16 *)member)[-1] >= 0 || member == D_00288D20[self->group])) {
+    while (moby->group != 0xFF && moby->group <= D_00222960 && member != 0 &&
+           (((s16 *)member)[-1] >= 0 || member == D_00288D20[moby->group])) {
         other = D_00222914 + (*member & 0x7FFF);
         if (other == 0) {
             break;
         }
-        if (other->state != 0xFE) if (other->state != 0xFD) if (other->cls == 0x209A && other->f69 != 0 && other != self) {
-            f32 d = flat_distance_squared(self->position, other->position);
+        if (other->state != 0xFE) if (other->state != 0xFD) if (other->cls == 0x209A && other->f69 != 0 && other != moby) {
+            f32 d = flat_distance_squared(moby->position, other->position);
 
-            if (d < best) {
-                Vars *ovars = other->vars;
-                s32 way = vars->way;
+            if (d < max_distance_sq) {
+                Vars *other_vars = other->vars;
+                s32 direction = vars->direction;
 
-                if (ovars->way == way) {
-                    s32 there = (s32)vu0_lane_w(ovars->f430);
+                if (other_vars->direction == direction) {
+                    s32 other_point = (s32)vu0_lane_w(other_vars->goal);
 
-                    if (there == here) {
-                        f32 ofrac = vu0_lane_w(ovars->f430) - (f32)there;
-                        if (way >= 2) {
+                    if (other_point == point) {
+                        f32 ofrac = vu0_lane_w(other_vars->goal) - (f32)other_point;
+                        if (direction >= 2) {
                             if (ofrac < frac) {
-                                best = d;
-                                found = other;
+                                max_distance_sq = d;
+                                nearest = other;
                             }
                         } else if (frac < ofrac) {
-                            best = d;
-                            found = other;
+                            max_distance_sq = d;
+                            nearest = other;
                         }
                     } else {
                         s32 forward;
                         s32 backward;
 
-                        if (here < there) {
-                            forward = there - here;
-                            backward = count - there + here;
+                        if (point < other_point) {
+                            forward = other_point - point;
+                            backward = point_count - other_point + point;
                         } else {
-                            forward = count - here + there;
-                            backward = here - there;
+                            forward = point_count - point + other_point;
+                            backward = point - other_point;
                         }
-                        if (way == 1) {
+                        if (direction == 1) {
                             if (backward < forward) {
-                                found = other;
-                                best = d;
+                                nearest = other;
+                                max_distance_sq = d;
                             }
                         } else if (forward < backward) {
-                            found = other;
-                            best = d;
+                            nearest = other;
+                            max_distance_sq = d;
                         }
                     }
                 }
@@ -105,5 +106,5 @@ Moby *func_L10_004D5570(Moby *self, f32 best) {
         }
         member++;
     }
-    return found;
+    return nearest;
 }

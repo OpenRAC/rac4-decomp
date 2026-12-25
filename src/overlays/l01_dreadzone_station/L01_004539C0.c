@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad000[0x100];
@@ -95,39 +98,39 @@ typedef struct {
 
 extern u8 D_00171D38[];
 extern u8 D_00171DE0[];
-extern Stat D_001F1400[];
+extern Stat message_records[];
 extern u32 D_0021DA70;
-extern s32 D_0021DDB4;
-extern s32 D_0021DE10;
+extern s32 game_state;
+extern s32 current_level;
 extern u8 D_0021DE1F;
 extern s32 D_0021E824;
 extern s32 D_0021E828;
-extern u8 D_00222A9C[4];
-extern Moby *D_00222D14;
-extern Cuboid *D_00222DA0;
+extern u8 draw_callbacks[4];
+extern Moby *moby_array;
+extern Cuboid *level_cuboids;
 extern s32 D_0024AD20[];
 extern s16 D_0024AD4C[];
-extern Player *D_003660F8[];
+extern Player *hero_pointers[];
 
-extern void func_004493E8(void *, void (*)(Moby *), Moby *);
-extern s32 func_004534D0(s32 *);
-extern s32 func_00453508(s16 *);
-extern f32 func_004539F0(f32, f32);
-extern f32 func_00453BF8(f32, f32);
-extern s32 func_0045D950(s16, s16, s32);
-extern s32 func_0045D9C8(s16, s16, s32);
-extern s32 func_0045DAC0(s16, s16, u32, s32);
-extern void func_0046BDD0(Moby *);
-extern Hook *func_0046D428(s32, s32, s32);
+extern void callback_list_append(void *, void (*)(Moby *), Moby *);
+extern s32 timer_tick(s32 *);
+extern s32 timer_tick_short(s16 *);
+extern f32 math_atan2(f32, f32);
+extern f32 angle_distance(f32, f32);
+extern s32 message_request_once(s16, s16, s32);
+extern s32 message_request_once_per_level(s16, s16, s32);
+extern s32 message_request_after_delay(s16, s16, u32, s32);
+extern void moby_delete(Moby *);
+extern Hook *class_vtable_get(s32, s32, s32);
 extern s32 func_00472518(void *, s32, s32);
-extern void func_00473A88(Moby *, s32, s32);
-extern s32 func_0047BA40(vu0_q, s32);
-extern void func_004E19D8(s32, Moby *);
-extern s32 func_004E2118(s32, s32, void *, void *, s32);
-extern Player *func_00510BE8(s32);
-extern void func_0051FDC0(Player *, void *, void *, s32, s32, s32, s32, s32);
-extern s32 func_0054A290(s32, s32, s32);
-extern s32 func_0054A4A0(s32, s32, s32, s32);
+extern void moby_set_state(Moby *, s32, s32);
+extern s32 area_contains_point(vu0_q, s32);
+extern void sound_stop_by_index(s32, Moby *);
+extern s32 sound_play_class_at(s32, s32, void *, void *, s32);
+extern Player *local_hero_get(s32);
+extern void hero_teleport(Player *, void *, void *, s32, s32, s32, s32, s32);
+extern s32 alpha_mod_install(s32, s32, s32);
+extern s32 alpha_mod_uninstall(s32, s32, s32, s32);
 extern s32 func_L00_005C98F0(s16, s16, u32, s32);
 extern void func_L00_0061E5D0(Moby *, s32, s32);
 extern void func_L00_006295A0(s32, s32, s32);
@@ -168,7 +171,7 @@ static __inline__ s32 claim_first(u8 *flags) {
 
 /* The object with a number; -1 stands for none. */
 static __inline__ Moby *moby_at(s32 index) {
-    return index != -1 ? D_00222D14 + index : NULL;
+    return index != -1 ? moby_array + index : NULL;
 }
 
 /* Keeps the player that uses the turret. */
@@ -183,13 +186,13 @@ static __inline__ void set_target(Moby **slot, Moby *moby) {
 
 /* Forgets how often and when a line has been said. */
 static __inline__ void stat_clear(s32 id) {
-    D_001F1400[id].count = 0;
-    D_001F1400[id].time = 0;
+    message_records[id].count = 0;
+    message_records[id].time = 0;
 }
 
 /* Counts one more use of a line, with its time and level. */
 static __inline__ void stat_add(s32 id) {
-    Stat *stat = &D_001F1400[id];
+    Stat *stat = &message_records[id];
     u32 now;
 
     if (stat->count <= 0xFFFE) {
@@ -199,7 +202,7 @@ static __inline__ void stat_add(s32 id) {
     if (stat->time < now) {
         stat->time = now;
     }
-    stat->mask = stat->mask | (1 << ((D_0021DE10 - 1) % 20)) | 0x80000000;
+    stat->mask = stat->mask | (1 << ((current_level - 1) % 20)) | 0x80000000;
 }
 
 /* Reminds the player with a line when its time is a minute past; the first time it only notes the time. */
@@ -207,14 +210,14 @@ static __inline__ void remind(s16 line, s32 id) {
     if (func_L01_005D8120(0) & 8) {
         stat_add(id);
     }
-    if (D_001F1400[id].time == 0) {
+    if (message_records[id].time == 0) {
         u32 now = D_0021DA70;
 
-        if (D_001F1400[id].time < now) {
-            D_001F1400[id].time = now;
+        if (message_records[id].time < now) {
+            message_records[id].time = now;
         }
-    } else if (D_0021DA70 - D_001F1400[id].time > 3600) {
-        func_0045D950(line, id, 2);
+    } else if (D_0021DA70 - message_records[id].time > 3600) {
+        message_request_once(line, id, 2);
     }
 }
 
@@ -245,7 +248,7 @@ void func_L01_004539C0(Moby *moby) {
     switch (moby->f69) {
     case 0:
         if (vars->f0 != 0 && (D_0021E824 != 0 || D_0021E828 != 1)) {
-            func_0046BDD0(moby);
+            moby_delete(moby);
             return;
         }
         if (!claim(&moby->fBE, 2)) {
@@ -253,32 +256,32 @@ void func_L01_004539C0(Moby *moby) {
             s32 i;
 
             if (vars->f8 != -1) {
-                Hook *hook = func_0046D428(0xF6E, 0x14, 8);
+                Hook *hook = class_vtable_get(0xF6E, 0x14, 8);
 
-                if (hook != NULL && hook->f4 != NULL && !hook->f4(D_00222D14 + vars->f8)) {
+                if (hook != NULL && hook->f4 != NULL && !hook->f4(moby_array + vars->f8)) {
                     break;
                 }
             }
-            for (i = 0, player = D_003660F8[0]; i < 10; player = D_003660F8[++i]) {
+            for (i = 0, player = hero_pointers[0]; i < 10; player = hero_pointers[++i]) {
                 if (player != NULL && i == vars->f0) {
                     if ((((D_0021DE1F >> i) ^ 1) & 1) || vars->f10 == -1) {
                         vars->f3C = i;
                         set_player(&vars->f48, player);
-                        func_0051FDC0(player, &(D_00222DA0 + vars->fC)->f30, &(D_00222DA0 + vars->fC)->f70, -1, 1, 1, 0, 1);
+                        hero_teleport(player, &(level_cuboids + vars->fC)->f30, &(level_cuboids + vars->fC)->f70, -1, 1, 1, 0, 1);
                         func_L01_00454EE0(moby);
                         func_L00_006295A0(0, 0x18, 0);
                         func_L00_006295A0(1, 0x18, 0);
                         if (!D_00171D38[0xA8] || !D_00171D38[0xA9]) {
-                            func_00473A88(moby, 13, 4);
+                            moby_set_state(moby, 13, 4);
                         } else {
-                            func_00473A88(moby, 2, 1);
+                            moby_set_state(moby, 2, 1);
                         }
                     } else {
                         func_L00_006295A0(0, 8, 0);
                         func_L00_006295A0(1, 8, 0);
-                        func_0051FDC0(player, &(D_00222D14 + vars->f10)->f10, &(D_00222D14 + vars->f10)->fF0, -1, 1, 1, 0, 1);
+                        hero_teleport(player, &(moby_array + vars->f10)->f10, &(moby_array + vars->f10)->fF0, -1, 1, 1, 0, 1);
                         vars->f48 = player;
-                        func_00473A88(moby, 0x14, 6);
+                        moby_set_state(moby, 0x14, 6);
                     }
                     break;
                 }
@@ -294,9 +297,9 @@ void func_L01_004539C0(Moby *moby) {
             Player *player;
             s32 i;
 
-            for (i = 0, player = D_003660F8[0]; i < 10; player = D_003660F8[++i]) {
+            for (i = 0, player = hero_pointers[0]; i < 10; player = hero_pointers[++i]) {
                 if (player != NULL
-                    && func_00453BF8(0.0f, func_004539F0(flat_length(player->f1A60), vu0_load_f(&((f32 *)&player->f1A60)[2]))) > 1.2217305f) {
+                    && angle_distance(0.0f, math_atan2(flat_length(player->f1A60), vu0_load_f(&((f32 *)&player->f1A60)[2]))) > 1.2217305f) {
                     steep = 1;
                 }
             }
@@ -307,7 +310,7 @@ void func_L01_004539C0(Moby *moby) {
             vars->f5C = 0;
         }
         if (vars->f5C > 480) {
-            func_0045D9C8(0x3092, 0x6CC, 2);
+            message_request_once_per_level(0x3092, 0x6CC, 2);
             vars->f5C = 0;
         }
         idle = 0;
@@ -315,20 +318,20 @@ void func_L01_004539C0(Moby *moby) {
             Player *player;
             s32 i;
 
-            for (i = 0, player = D_003660F8[0]; i < 10; player = D_003660F8[++i]) {
+            for (i = 0, player = hero_pointers[0]; i < 10; player = hero_pointers[++i]) {
                 if (player != NULL && D_00171DE0[player->f2F10]
                     && (fabs_asm(player->f2F00->f100) < 0.1f || fabs_asm(player->f2F00->f104) < 0.1f)) {
                     idle = 1;
                 }
             }
         }
-        if (idle && D_0021DDB4 != 2) {
+        if (idle && game_state != 2) {
             vars->f60++;
         } else {
             vars->f60 = 0;
         }
         if (vars->f60 > 2400) {
-            func_0045D9C8(0x296C, 0x2E3, 2);
+            message_request_once_per_level(0x296C, 0x2E3, 2);
             vars->f60 = 0;
         }
         break;
@@ -341,30 +344,30 @@ void func_L01_004539C0(Moby *moby) {
     }
 
     if (moby->f20 < 14) {
-        func_004493E8(D_00222A9C, func_L01_00455CF0, moby);
+        callback_list_append(draw_callbacks, func_L01_00455CF0, moby);
         vars->f64 = 120;
         if (vars->f48 != NULL && !func_L01_00626740(0, moby)) {
-            func_004E2118(0, 4, moby, &vars->f48->fA0, 0x2120);
+            sound_play_class_at(0, 4, moby, &vars->f48->fA0, 0x2120);
         }
     }
     if (moby->f20 >= 14) {
         if (vars->f48 != NULL && func_L01_00626740(0, moby)) {
-            func_004E19D8(0, moby);
+            sound_stop_by_index(0, moby);
         }
         if (vars->f64 != 0) {
-            func_004493E8(D_00222A9C, func_L01_00455CF0, moby);
-            func_004534D0(&vars->f64);
+            callback_list_append(draw_callbacks, func_L01_00455CF0, moby);
+            timer_tick(&vars->f64);
         }
     }
 
     switch (moby->f20) {
     case 2:
         if (claim_first(&moby->fBE)) {
-            func_L01_00456D80(D_00222D14 + vars->f14);
+            func_L01_00456D80(moby_array + vars->f14);
             vars->f42 = 40;
         }
-        if (!func_0045D950(0x28EF, 0x267, 2) && func_00453508(&vars->f42) && QUIET()) {
-            func_00473A88(moby, 3, -1);
+        if (!message_request_once(0x28EF, 0x267, 2) && timer_tick_short(&vars->f42) && QUIET()) {
+            moby_set_state(moby, 3, -1);
         }
         break;
     case 3:
@@ -376,10 +379,10 @@ void func_L01_004539C0(Moby *moby) {
             func_L01_00456F00(vars->f44, 1);
             func_L01_00455010(moby, 1, 1, 0);
         }
-        func_0045DAC0(0x28EF, 0x267, 600, 2);
+        message_request_after_delay(0x28EF, 0x267, 600, 2);
         if (func_L01_00456E48(vars->f48, vars->f44, 0)) {
             func_L01_00455570(moby);
-            func_00473A88(moby, 4, -1);
+            moby_set_state(moby, 4, -1);
         }
         break;
     case 4:
@@ -391,10 +394,10 @@ void func_L01_004539C0(Moby *moby) {
             func_L01_00456D48(vars->f44);
             func_L01_00456F00(vars->f44, 0);
             set_target(&vars->f44, NULL);
-            func_L01_00456D80(D_00222D14 + vars->f18);
+            func_L01_00456D80(moby_array + vars->f18);
         }
         if (QUIET()) {
-            func_00473A88(moby, 5, 2);
+            moby_set_state(moby, 5, 2);
         }
         break;
     case 5:
@@ -402,11 +405,11 @@ void func_L01_004539C0(Moby *moby) {
             break;
         }
         if (claim_first(&moby->fBE)) {
-            func_0054A4A0(func_00510BE8(0)->f26E4, 2, 3, 1);
+            alpha_mod_uninstall(local_hero_get(0)->f26E4, 2, 3, 1);
             vars->f42 = 40;
         }
-        if (!func_0045D9C8(0x28F5, 0x26D, 2) && func_00453508(&vars->f42) && QUIET()) {
-            func_00473A88(moby, 6, -1);
+        if (!message_request_once_per_level(0x28F5, 0x26D, 2) && timer_tick_short(&vars->f42) && QUIET()) {
+            moby_set_state(moby, 6, -1);
         }
         break;
     case 6:
@@ -419,11 +422,11 @@ void func_L01_004539C0(Moby *moby) {
             func_L01_00455010(moby, 1, 1, 1);
         }
         if (vars->f38 == 0.0f) {
-            func_0045DAC0(0x28F5, 0x26D, 600, 2);
+            message_request_after_delay(0x28F5, 0x26D, 600, 2);
         }
         if (func_L01_00456E48(vars->f48, vars->f44, 0)) {
             func_L01_00455570(moby);
-            func_00473A88(moby, 7, -1);
+            moby_set_state(moby, 7, -1);
         }
         break;
     case 7:
@@ -434,10 +437,10 @@ void func_L01_004539C0(Moby *moby) {
         if (claim_first(&moby->fBE)) {
             func_L01_00455010(moby, 1, 0x200, 1);
         }
-        func_0045DAC0(0x31B4, 0x6F9, 600, 2);
+        message_request_after_delay(0x31B4, 0x6F9, 600, 2);
         if (func_L01_00456DE0(vars->f44)) {
             func_L01_00455570(moby);
-            func_00473A88(moby, 8, -1);
+            moby_set_state(moby, 8, -1);
         }
         break;
     case 8:
@@ -448,12 +451,12 @@ void func_L01_004539C0(Moby *moby) {
         if (claim_first(&moby->fBE)) {
             func_L01_00456F00(vars->f44, 0);
             set_target(&vars->f44, NULL);
-            func_L01_00456D80(D_00222D14 + vars->f1C);
-            D_00222D14[vars->f1C].f34 &= ~0x4000;
+            func_L01_00456D80(moby_array + vars->f1C);
+            moby_array[vars->f1C].f34 &= ~0x4000;
             vars->f42 = 40;
         }
-        if (!func_0045D9C8(0x28F7, 0x26F, 2) && func_00453508(&vars->f42) && QUIET()) {
-            func_00473A88(moby, 9, -1);
+        if (!message_request_once_per_level(0x28F7, 0x26F, 2) && timer_tick_short(&vars->f42) && QUIET()) {
+            moby_set_state(moby, 9, -1);
         }
         break;
     case 9:
@@ -468,11 +471,11 @@ void func_L01_004539C0(Moby *moby) {
             func_L01_00455010(moby, 2, 2, 2);
         }
         if (vars->f38 == 0.0f) {
-            func_0045DAC0(0x28F7, 0x26F, 600, 2);
+            message_request_after_delay(0x28F7, 0x26F, 600, 2);
         }
         if (func_L01_00456E48(vars->f48, vars->f44, 0)) {
             func_L01_00455570(moby);
-            func_00473A88(moby, 10, -1);
+            moby_set_state(moby, 10, -1);
         }
         break;
     case 10:
@@ -482,12 +485,12 @@ void func_L01_004539C0(Moby *moby) {
         }
         if (claim_first(&moby->fBE)) {
             func_L01_00455010(moby, 1, 0x200, 1);
-            D_00222D14[vars->f1C].f34 |= 0x4000;
+            moby_array[vars->f1C].f34 |= 0x4000;
         }
         func_L00_005C98F0(0x31B4, 0x6F9, 600, 2);
         if (func_L01_00456DE0(vars->f44)) {
             func_L01_00455570(moby);
-            func_00473A88(moby, 11, -1);
+            moby_set_state(moby, 11, -1);
         }
         break;
     case 11:
@@ -497,47 +500,47 @@ void func_L01_004539C0(Moby *moby) {
         if (claim_first(&moby->fBE)) {
             func_L01_00456F00(vars->f44, 0);
             set_target(&vars->f44, NULL);
-            func_0054A290(func_00510BE8(0)->f26E4, 2, 3);
+            alpha_mod_install(local_hero_get(0)->f26E4, 2, 3);
         }
-        func_00473A88(moby, 12, 3);
+        moby_set_state(moby, 12, 3);
         break;
     case 12:
         if (!BEHIND() && QUIET()) {
-            func_00473A88(moby, 13, 4);
+            moby_set_state(moby, 13, 4);
         }
         break;
     case 13:
-        if (!func_0045D9C8(0x2FC9, 0x69D, 2) && QUIET()) {
-            func_00473A88(moby, 14, -1);
+        if (!message_request_once_per_level(0x2FC9, 0x69D, 2) && QUIET()) {
+            moby_set_state(moby, 14, -1);
         }
         break;
     case 14:
         if (claim_first(&moby->fBE)) {
             func_L01_00455590(moby);
         }
-        func_0045DAC0(0x2F85, 0x65C, 900, 2);
-        if (func_00472518(&func_00510BE8(vars->f0)->fA0, vars->fC, 0)) {
-            func_0045DAC0(0x3096, 0x6D0, 600, 2);
-        } else if (!func_0047BA40(func_00510BE8(vars->f0)->fA0, vars->f20)) {
+        message_request_after_delay(0x2F85, 0x65C, 900, 2);
+        if (func_00472518(&local_hero_get(vars->f0)->fA0, vars->fC, 0)) {
+            message_request_after_delay(0x3096, 0x6D0, 600, 2);
+        } else if (!area_contains_point(local_hero_get(vars->f0)->fA0, vars->f20)) {
             moby->f6A = 0;
         }
-        if (func_00472518(&func_00510BE8(vars->f0)->fA0, vars->f58, 0)) {
-            func_00473A88(moby, 15, -1);
+        if (func_00472518(&local_hero_get(vars->f0)->fA0, vars->f58, 0)) {
+            moby_set_state(moby, 15, -1);
         }
         break;
     case 15:
         func_L01_0056FC88(0x3096, 1);
         func_L01_0056FC88(0x2F85, 1);
-        func_00473A88(moby, 16, 5);
+        moby_set_state(moby, 16, 5);
         break;
     case 16:
         if (claim_first(&moby->fBE)) {
             func_L00_006295A0(0, 0x10, 1);
             func_L00_006295A0(1, 0x10, 1);
         }
-        if (!func_0045D9C8(0x28F9, 0x271, 2)
-            && (QUIET() || (D_0021E824 == 0 && D_0021E828 == 1 && D_00222D14[vars->f4].f20 > moby->f20))) {
-            func_00473A88(moby, 17, -1);
+        if (!message_request_once_per_level(0x28F9, 0x271, 2)
+            && (QUIET() || (D_0021E824 == 0 && D_0021E828 == 1 && moby_array[vars->f4].f20 > moby->f20))) {
+            moby_set_state(moby, 17, -1);
         }
         break;
     case 17:
@@ -546,23 +549,23 @@ void func_L01_004539C0(Moby *moby) {
             s32 i;
 
             for (i = 0; i < 3; i++) {
-                func_L01_00456D80(D_00222D14 + vars->f24[i]);
-                func_L01_00456F00(D_00222D14 + vars->f24[i], 1);
+                func_L01_00456D80(moby_array + vars->f24[i]);
+                func_L01_00456F00(moby_array + vars->f24[i], 1);
             }
         }
         {
             s32 i;
 
             for (i = 0; i < 3; i++) {
-                if (func_L01_00456DE0(D_00222D14 + vars->f24[i])) {
-                    func_00473A88(moby, 18, -1);
+                if (func_L01_00456DE0(moby_array + vars->f24[i])) {
+                    moby_set_state(moby, 18, -1);
                     break;
                 }
             }
         }
         func_L00_005C98F0(0x28FB, 0x273, 2100, 2);
         if (D_0021E824 == 0 && D_0021E828 == 1) {
-            func_0045D950(0x34EE, 0x7F9, 2);
+            message_request_once(0x34EE, 0x7F9, 2);
         }
         break;
     case 18: {
@@ -572,37 +575,37 @@ void func_L01_004539C0(Moby *moby) {
         remind(0x2F92, 0x668);
         all = 1;
         for (i = 0; i < 3; i++) {
-            if (!func_L01_00456DE0(D_00222D14 + vars->f24[i])) {
+            if (!func_L01_00456DE0(moby_array + vars->f24[i])) {
                 all = 0;
             }
         }
         if (all) {
-            func_00473A88(moby, 19, -1);
+            moby_set_state(moby, 19, -1);
         } else {
-            func_0045DAC0(0x28FB, 0x273, 2700, 2);
+            message_request_after_delay(0x28FB, 0x273, 2700, 2);
         }
         break;
     }
     case 19:
-        func_0045D9C8(0x28FC, 0x274, 2);
-        func_00473A88(moby, 20, 6);
+        message_request_once_per_level(0x28FC, 0x274, 2);
+        moby_set_state(moby, 20, 6);
         break;
     case 20:
         remind(0x2F92, 0x668);
         func_L01_0056FC88(0x28FB, 1);
-        if (func_00472518(&func_00510BE8(vars->f0)->fA0, vars->f54, 0)) {
-            func_L00_0061E5D0(D_00222D14 + vars->f50, 0x11, -1);
-            func_0045DAC0(0x28FC, 0x274, 1800, 2);
-            func_0045DAC0(0x3098, 0x6D2, 1800, 2);
+        if (func_00472518(&local_hero_get(vars->f0)->fA0, vars->f54, 0)) {
+            func_L00_0061E5D0(moby_array + vars->f50, 0x11, -1);
+            message_request_after_delay(0x28FC, 0x274, 1800, 2);
+            message_request_after_delay(0x3098, 0x6D2, 1800, 2);
         } else {
             func_L01_0056FC88(0x3098, 1);
             func_L01_0056FC88(0x28FC, 1);
             func_L01_0056FC88(0x28FB, 1);
         }
         if (vars->f30 != -1) {
-            Hook *hook = func_0046D428(D_00222D14[vars->f30].fBC, 0x14, 8);
+            Hook *hook = class_vtable_get(moby_array[vars->f30].fBC, 0x14, 8);
 
-            if (hook == NULL || hook->f4 == NULL || !hook->f4(D_00222D14 + vars->f30)) {
+            if (hook == NULL || hook->f4 == NULL || !hook->f4(moby_array + vars->f30)) {
                 break;
             }
         }

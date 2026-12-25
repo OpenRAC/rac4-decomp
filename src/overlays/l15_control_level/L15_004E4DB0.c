@@ -1,6 +1,7 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     char _p0[0x10];
@@ -47,8 +48,8 @@ extern u8 *D_00222694;
 extern s32 D_002226E0;
 extern s16 *D_00288B20[];
 extern f32 func_00474E20(vu0_q, vu0_q, void *, f32, f32);
-extern void func_004737F0(Moby *, s32, f32);
-extern void func_00473A88(Moby *, s32, s32);
+extern void moby_set_anim_frame(Moby *, s32, f32);
+extern void moby_set_state(Moby *, s32, s32);
 
 /* The length of v on the ground plane. */
 static __inline__ f32 flat_length(vu0_q v) {
@@ -98,8 +99,8 @@ Moby *func_L15_004E4DB0(void *owner, s32 index, const vu0_q *pos, const vu0_q *t
             ent->flags &= 0xFFBE;
             ent->flags |= ent->cls->f44 & 0x1000;
             ent->f98 = ent->cls->f10;
-            func_004737F0(ent, 0, 0.0f);
-            func_00473A88(ent, 1, -1);
+            moby_set_anim_frame(ent, 0, 0.0f);
+            moby_set_state(ent, 1, -1);
             return ent;
         }
         ++p;

@@ -2,6 +2,8 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
+#include "names/level_01.h"
 
 typedef struct {
     vu0_q points[32];
@@ -40,13 +42,13 @@ s32 D_002226D4 = 0x18;
 s32 D_002226D8 = 0x35;
 s32 D_002226DC[1] = { 0x14 };
 s32 D_002226E0[1] = { 0x50 };
-extern vu0_q D_002301C0;
+extern vu0_q camera_position;
 
-extern s32 func_00472560(s32);
-extern s32 func_00472590(s32, s32);
-extern f32 func_004725D8(f32, f32);
-extern f32 func_00472630(f32, f32);
-extern f32 func_00472690(void);
+extern s32 rand_below(s32);
+extern s32 rand_int(s32, s32);
+extern f32 rand_range(f32, f32);
+extern f32 rand_range_signed(f32, f32);
+extern f32 rand_angle(void);
 extern void func_004726D8(vu0_q *, f32, f32);
 extern s32 func_L00_006093E8(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
 
@@ -136,9 +138,9 @@ void func_L01_00501E90(Moby *moby) {
 
     moby->position = vu0_set_w(moby->position, vu0_w_const(0x3F80));
     vars = moby->vars;
-    vars->timer = func_00472590(D_002226DC[0], D_002226E0[0]);
+    vars->timer = rand_int(D_002226DC[0], D_002226E0[0]);
     vars->life = vars->timer;
-    length = func_004725D8(4.0f, 5.0f);
+    length = rand_range(4.0f, 5.0f);
     construct(32);
     construct(32);
     for (i = 0; i < 32; i++) {
@@ -202,7 +204,7 @@ void func_L01_00501E90(Moby *moby) {
             s32 segment;
 
             func_004726D8(&direction, D_002226C0, D_002226C0);
-            start = (s32)func_004725D8((f32)fork * 6.0f, (f32)(fork + 1) * 6.0f) + 4;
+            start = (s32)rand_range((f32)fork * 6.0f, (f32)(fork + 1) * 6.0f) + 4;
             vars->fork_start[fork] = start;
             copy(&vars->strands[0].fork_points[0][fork], &vars->strands[0].points[start]);
             copy(&vars->strands[0].fork_velocities[0][fork], &vars->strands[0].velocities[start]);
@@ -226,7 +228,7 @@ void func_L01_00501E90(Moby *moby) {
             s32 segment;
 
             func_004726D8(&direction, D_002226C0, D_002226C0);
-            start = (s32)func_004725D8((f32)fork * 6.0f, (f32)(fork + 1) * 6.0f) + 4;
+            start = (s32)rand_range((f32)fork * 6.0f, (f32)(fork + 1) * 6.0f) + 4;
             vars->fork_start[fork] = start;
             copy(&vars->strands[1].fork_points[0][fork], &vars->strands[1].points[start]);
             copy(&vars->strands[1].fork_velocities[0][fork], &vars->strands[1].velocities[start]);
@@ -242,7 +244,7 @@ void func_L01_00501E90(Moby *moby) {
         }
     }
     {
-        f32 distance = distance_xy(moby->position, D_002301C0);
+        f32 distance = distance_xy(moby->position, camera_position);
 
         if (distance >= 4.0f) {
             vu0_q matrix[4];
@@ -251,8 +253,8 @@ void func_L01_00501E90(Moby *moby) {
 
             vars->strands[0].angle[2] = moby->angle[2];
             vars->strands[0].angle[1] = moby->angle[1];
-            vars->strands[0].angle[1] += func_00472630(0.0f, 30.0f) * 0.017453292f;
-            vars->strands[0].angle[0] = func_00472690();
+            vars->strands[0].angle[1] += rand_range_signed(0.0f, 30.0f) * 0.017453292f;
+            vars->strands[0].angle[0] = rand_angle();
             euler_matrix(matrix, vars->strands[0].angle);
             for (i = 0; i < 32; i += 8) {
                 vu0_q position;
@@ -262,9 +264,9 @@ void func_L01_00501E90(Moby *moby) {
                 place(&position, *(vars->strands[0].points + i), matrix);
                 copy(&velocity, &vars->strands[0].velocities[i]);
                 velocity = vu0_set_w(velocity, vu0_load_w(D_002226D0));
-                texture = func_00472560(2) ? D_002226D4 : D_002226D8;
+                texture = rand_below(2) ? D_002226D4 : D_002226D8;
                 func_L00_006093E8(&position, &velocity, &velocity, D_002226C8, D_002226CC, i >> 1, 0xF,
-                    func_00472560(10) + 20, texture);
+                    rand_below(10) + 20, texture);
             }
             for (j = 0; j < 2; j++) {
                 vu0_q position;
@@ -273,14 +275,14 @@ void func_L01_00501E90(Moby *moby) {
                 place(&position, *(vars->strands[0].fork_points[3] + j), matrix);
                 copy(&velocity, &vars->strands[0].fork_velocities[3][j]);
                 velocity = vu0_set_w(velocity, vu0_load_w(D_002226D0));
-                func_00472560(2);
+                rand_below(2);
                 func_L00_006093E8(&position, &velocity, &velocity, D_002226C8, D_002226CC, vars->fork_start[j] >> 1, 0xF,
-                    func_00472560(10) + 20, D_002226D8);
+                    rand_below(10) + 20, D_002226D8);
             }
         }
     }
     {
-        f32 distance = distance_xy(moby->position, D_002301C0);
+        f32 distance = distance_xy(moby->position, camera_position);
 
         if (distance >= 4.0f) {
             vu0_q matrix[4];
@@ -289,8 +291,8 @@ void func_L01_00501E90(Moby *moby) {
 
             vars->strands[1].angle[2] = moby->angle[2];
             vars->strands[1].angle[1] = moby->angle[1];
-            vars->strands[1].angle[1] += func_00472630(0.0f, 30.0f) * 0.017453292f;
-            vars->strands[1].angle[0] = func_00472690();
+            vars->strands[1].angle[1] += rand_range_signed(0.0f, 30.0f) * 0.017453292f;
+            vars->strands[1].angle[0] = rand_angle();
             euler_matrix(matrix, vars->strands[1].angle);
             for (i = 0; i < 32; i += 8) {
                 vu0_q position;
@@ -300,9 +302,9 @@ void func_L01_00501E90(Moby *moby) {
                 place(&position, *(vars->strands[1].points + i), matrix);
                 copy(&velocity, &vars->strands[1].velocities[i]);
                 velocity = vu0_set_w(velocity, vu0_load_w(D_002226D0));
-                texture = func_00472560(2) ? D_002226D4 : D_002226D8;
+                texture = rand_below(2) ? D_002226D4 : D_002226D8;
                 func_L00_006093E8(&position, &velocity, &velocity, D_002226C8, D_002226CC, i >> 1, 0xF,
-                    func_00472560(10) + 20, texture);
+                    rand_below(10) + 20, texture);
             }
             for (j = 0; j < 2; j++) {
                 vu0_q position;
@@ -311,9 +313,9 @@ void func_L01_00501E90(Moby *moby) {
                 place(&position, *(vars->strands[1].fork_points[3] + j), matrix);
                 copy(&velocity, &vars->strands[1].fork_velocities[3][j]);
                 velocity = vu0_set_w(velocity, vu0_load_w(D_002226D0));
-                func_00472560(2);
+                rand_below(2);
                 func_L00_006093E8(&position, &velocity, &velocity, D_002226C8, D_002226CC, vars->fork_start[j] >> 1, 0xF,
-                    func_00472560(10) + 20, D_002226D8);
+                    rand_below(10) + 20, D_002226D8);
             }
         }
     }

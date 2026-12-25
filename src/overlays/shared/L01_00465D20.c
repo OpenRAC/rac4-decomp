@@ -1,4 +1,7 @@
 #include "common.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
@@ -33,11 +36,11 @@ typedef struct {
 } Nearest;
 
 extern Type5 *D_00222C18;
-extern s32 *D_00297680[];
-extern s32 func_0047BA40(u128 position, s32 index);
-extern void func_L01_00465C98(s32 *rec, u128 pos, u128 *best, f32 *dist);
+extern s32 *level_splines[];
+extern s32 area_contains_point(u128 position, s32 index);
+extern void keep_nearer_point(s32 *rec, u128 pos, u128 *best, f32 *dist);
 
-/* Returns 0 when arg0->fAC->fC is 0 and 2 when func_0047BA40 accepts *arg1 for region f0. Otherwise starts a best point at *arg1 with distance 1048576.0f, runs func_L01_00465C98 on D_00297680[f4] and on the D_00297680 record of every entry of D_00222C18 list f8; when any ran, stores the best point to *arg1 and returns 2, else returns 1. */
+/* Returns 0 when arg0->fAC->fC is 0 and 2 when `area_contains_point` accepts *arg1 for region f0. Otherwise starts a best point at *arg1 with distance 1048576.0f, runs `keep_nearer_point` on `level_splines`[f4] and on the `level_splines` record of every entry of D_00222C18 list f8; when any ran, stores the best point to *arg1 and returns 2, else returns 1. */
 s32 func_L01_00465D20(Type2 *arg0, u128 *arg1)
 {
     Type1 *state = arg0->fAC;
@@ -49,20 +52,20 @@ s32 func_L01_00465D20(Type2 *arg0, u128 *arg1)
     if (state->fC == 0) {
         return 0;
     }
-    if (func_0047BA40(*arg1, state->f0) != 0) {
+    if (area_contains_point(*arg1, state->f0) != 0) {
         return 2;
     }
     best.pos = *arg1;
     best.dist = 1048576.0f;
     found = 0;
     if (state->f4 != -1) {
-        func_L01_00465C98(D_00297680[state->f4], *arg1, &best.pos, &best.dist);
+        keep_nearer_point(level_splines[state->f4], *arg1, &best.pos, &best.dist);
         found = 1;
     }
     if (state->f8 != -1) {
         list = &D_00222C18->f20[state->f8];
         for (i = 0; i < list->f10; i++) {
-            func_L01_00465C98(D_00297680[list->f1C[i]], *arg1, &best.pos, &best.dist);
+            keep_nearer_point(level_splines[list->f1C[i]], *arg1, &best.pos, &best.dist);
             found = 1;
         }
     }

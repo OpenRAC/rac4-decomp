@@ -1,6 +1,7 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 #include "menu_entry_array.h"
 #include "common.h"
+#include "names/levels.h"
 
 typedef struct PalMenuSession PalMenuSession;
 struct PalMenuSession {
@@ -181,21 +182,22 @@ struct PalMenuConnection {
 
 s32 func_L00_00505F80(PalMenuConnection *connection, s32 type);
 void func_L00_00527D88(PalMenuConnection *connection);
-s32 func_L00_005009F8(PalMenuConnection *connection);
-s32 func_L00_004FFB60(PalMenuConnection *connection, void *buffer, s32 length);
+s32 ssl_undefined_function(PalMenuConnection *connection);
+s32 SSL_write(PalMenuConnection *connection, void *buffer, s32 length);
 
 
-void func_L00_004F7200(PalConnectionRequest *request);
+void bio_mark_read_retry(PalConnectionRequest *request);
 
-extern PalConnectionRequest *func_L00_00516DC0(PalConnectionRequest *request);
-extern s32 func_L00_005168B0(PalConnectionRequest *request);
+extern PalConnectionRequest *bio_pop(PalConnectionRequest *request);
+extern s32 bio_free(PalConnectionRequest *request);
 
-extern PalConnectionRequest *func_L00_00516768(void *table);
-extern s32 func_L00_00516C48(PalConnectionRequest *request, s32 command, s32 option, void *value);
+extern PalConnectionRequest *bio_new(void *table);
+extern s32 bio_ctrl(PalConnectionRequest *request, s32 command, s32 option, void *value);
 extern s32 func_L00_00516C28(PalConnectionRequest *request, s32 command, s32 option, s32 value);
-extern PalConnectionRequest *func_L00_00516D40(PalConnectionRequest *request, PalConnectionRequest *head);
-extern void func_L00_004F84C8(s32, s32, s32, const char *, s32);
+extern PalConnectionRequest *bio_push(PalConnectionRequest *request, PalConnectionRequest *head);
+extern void ERR_put_error(s32, s32, s32, const char *, s32);
 
+/* Returns 2. */
 s32 func_L00_0051EB18(PalMenuConnection *connection)
 {
     return 2;
@@ -203,4 +205,4 @@ s32 func_L00_0051EB18(PalMenuConnection *connection)
 
 extern s32 func_L00_004FF4A8(PalMenuConnection *connection, s32 arg1);
 
-extern void func_L00_00516E40(PalConnectionRequest *request);
+extern void bio_free_all(PalConnectionRequest *request);

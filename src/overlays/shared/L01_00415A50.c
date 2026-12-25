@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
 
 typedef struct {
     u8 pad00[0x26E4];
@@ -44,17 +47,17 @@ typedef struct {
 
 extern s32 D_00222B50[2];
 extern s32 D_0021E824;
-extern s32 D_00242358[];
+extern s32 coll_hit_moby[];
 extern s32 func_0047BDC0(vu0_q, f32, f32 *);
-extern s32 func_0041B500(vu0_q, f32, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
-extern f32 func_004725D8(f32, f32);
+extern s32 explosion_spawn(vu0_q, f32, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
+extern f32 rand_range(f32, f32);
 extern vu0_q func_00477B90(f32);
-extern s32 func_00472590(s32, s32);
+extern s32 rand_int(s32, s32);
 extern void func_L01_005CE538(vu0_q *, vu0_q *, s32, f32);
-extern s32 func_00548DD8(u8 *, s32);
+extern s32 weapon_is_upgraded(u8 *, s32);
 extern f32 func_00548478(u8 *, s32, s32, s32);
 extern s16 func_0054A7E0(u8 *, s32);
-extern s32 func_L00_005A7230(vu0_q *, s32, void *, void *, f32);
+extern s32 coll_test_sphere(vu0_q *, s32, void *, void *, f32);
 
 /* The vector at an address. */
 static __inline__ vu0_q get(const vu0_q *v) {
@@ -82,23 +85,23 @@ void func_L01_00415A50(Moby *moby, vu0_q *hit) {
         seen = 1;
     }
     if ((u8)seen) {
-        func_0041B500(get(&at), 0.13f, 0.0f, 0, 0xC, 4, 5, 5, 0, 0, 0.0f, 0.0f, 0, 1, 0, 0, 0, 0, 0x800, 0,
+        explosion_spawn(get(&at), 0.13f, 0.0f, 0, 0xC, 4, 5, 5, 0, 0, 0.0f, 0.0f, 0, 1, 0, 0, 0, 0, 0x800, 0,
                       0xF78E38, 0xF76300, 0xFF7F40, 0xFF20FF, 0xFF8F00, 0xFF6430, 0x7FFFA0FF, 0x28FF00FF,
                       0xFF6430, 0, 0, 0, *(vu0_q *)D_00222B50);
         push = vu0_sub_xyz(data->f64->f2CD0, moby->f10);
-        size = func_004725D8(0.1f, 0.2f);
+        size = rand_range(0.1f, 0.2f);
         push = vu0_resize_at_acc(&push, size, &acc);
         for (i = 0; i < 2; i++) {
             vu0_q jitter = func_00477B90(0.05f);
 
             add(&push, jitter);
-            func_L01_005CE538(&at, &push, func_00472590(0x19, 0x28), 0.0040555557f);
+            func_L01_005CE538(&at, &push, rand_int(0x19, 0x28), 0.0040555557f);
         }
     }
     if (D_0021E824 == 1) {
         return;
     }
-    if ((data->f68 == 0 || data->f68 == D_00242358[0]) && !func_00548DD8(data->f64->f26E4, 5)) {
+    if ((data->f68 == 0 || data->f68 == coll_hit_moby[0]) && !weapon_is_upgraded(data->f64->f26E4, 5)) {
         return;
     }
     {
@@ -127,6 +130,6 @@ void func_L01_00415A50(Moby *moby, vu0_q *hit) {
             damage.f14 |= 0x100;
         if (func_0054A7E0(data->f64->f26E4, 5) == 5)
             damage.f14 |= 0x400;
-        func_L00_005A7230(&at, 1, data->f64->f2EF0, &damage, 2.0f);
+        coll_test_sphere(&at, 1, data->f64->f2EF0, &damage, 2.0f);
     }
 }

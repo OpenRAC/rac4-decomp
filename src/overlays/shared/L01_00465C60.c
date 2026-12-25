@@ -16,11 +16,12 @@ typedef struct Type1 {
 
 extern void func_L01_00591BD8(Type1 *arg0, s32 arg1, s32 arg2);
 
-void func_L01_00465C60(Type1 *arg0) {
-    Type2 *p = arg0->fAC;
+/* In state 0, sets the pvar flag at +0xC and moves the moby to state 1. */
+void func_L01_00465C60(Type1 *moby) {
+    Type2 *pvars = moby->fAC;
 
-    if (arg0->f20 == 0) {
-        p->fC = 1;
-        func_L01_00591BD8(arg0, 1, -1);
+    if (moby->f20 == 0) {
+        pvars->fC = 1;
+        func_L01_00591BD8(moby, 1, -1);
     }
 }

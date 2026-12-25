@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad00[0x24];
@@ -46,21 +47,22 @@ typedef struct {
     f32 value;
 } FloatSetting;
 
-extern Moby *func_0046B930(s32, s32);
-extern s32 func_00472590(s32, s32);
-extern f32 func_00472630(f32, f32);
-extern f32 func_004725D8(f32, f32);
-extern f32 func_00472690(void);
+extern Moby *moby_spawn(s32, s32);
+extern s32 rand_int(s32, s32);
+extern f32 rand_range_signed(f32, f32);
+extern f32 rand_range(f32, f32);
+extern f32 rand_angle(void);
 extern s32 func_004EA7C0(Moby *, vu0_q *, void *, f32, f32, f32);
 extern void func_004700C8(Moby *, s32 *, s32 *, s32 *);
 extern void func_004700B0(Moby *, s32, s32, s32);
-extern void func_004706F0(Moby *);
+extern void moby_update_bounds(Moby *);
 IntSetting D_0022205C = {0xF0};
 IntSetting D_00222060 = {0x168};
 IntSetting D_0022207C = {0x46};
 FloatSetting D_0022206C = {2.5f};
 FloatSetting D_00222070 = {2.5f};
 
+/* Builds the moby's three axes from three Euler angles. */
 static __inline__ void euler_basis(Moby *part, const f32 *angle) {
     f32 sc[2];
     s32 vf15;
@@ -84,18 +86,22 @@ static __inline__ void euler_basis(Moby *part, const f32 *angle) {
 
 
 
+/* Sets the x of a vector. */
 static __inline__ void set_x(vu0_q *v, f32 x) {
     *v = vu0_set_x(*v, vu0_float_x(x));
 }
 
+/* Sets the y of a vector. */
 static __inline__ void set_y(vu0_q *v, f32 y) {
     *v = vu0_set_y(*v, vu0_float_x(y));
 }
 
+/* Sets the z of a vector. */
 static __inline__ void set_z(vu0_q *v, f32 z) {
     *v = vu0_set_z(*v, vu0_float_x(z));
 }
 
+/* Writes the quaternion for a turn by `angle` about the second axis of a basis. */
 static __inline__ void quat_from_axis(vu0_q *quat, const vu0_q *m, f32 angle) {
     s32 vf15;
     vu0_q lanes;
@@ -111,7 +117,7 @@ Moby *func_L05_004D1E30(vu0_q *position, vu0_q *velocity, s32 index, s32 heavy, 
     vu0_q *basis;
     s32 r, g, b;
 
-    moby = func_0046B930(0xECE, 0x80);
+    moby = moby_spawn(0xECE, 0x80);
     if (moby != 0) {
         moby->state = 0;
         basis = moby->basis;
@@ -120,17 +126,17 @@ Moby *func_L05_004D1E30(vu0_q *position, vu0_q *velocity, s32 index, s32 heavy, 
         bomb = moby->vars;
         moby->position = *position;
         bomb->velocity = *velocity;
-        bomb->life = func_00472590(D_0022205C.value, D_00222060.value);
-        set_x(&bomb->spin, func_00472630(0.0f, 0.026179941f));
-        set_y(&bomb->spin, func_004725D8(0.034906588f, 0.104719765f));
-        set_z(&bomb->spin, func_00472630(0.0f, 0.0130899707f));
-        moby->angle[0] = func_00472690();
-        moby->angle[1] = func_00472690();
-        moby->angle[2] = func_00472690();
+        bomb->life = rand_int(D_0022205C.value, D_00222060.value);
+        set_x(&bomb->spin, rand_range_signed(0.0f, 0.026179941f));
+        set_y(&bomb->spin, rand_range(0.034906588f, 0.104719765f));
+        set_z(&bomb->spin, rand_range_signed(0.0f, 0.0130899707f));
+        moby->angle[0] = rand_angle();
+        moby->angle[1] = rand_angle();
+        moby->angle[2] = rand_angle();
         bomb->f30 = kind;
         bomb->f2C = 0;
         euler_basis(moby, moby->angle);
-        quat_from_axis(&bomb->spin, basis, -func_004725D8(0.0523598827f, 0.104719765f));
+        quat_from_axis(&bomb->spin, basis, -rand_range(0.0523598827f, 0.104719765f));
         bomb->arm = index + D_0022207C.value;
         bomb->heavy = heavy;
         if (heavy != 0) {
@@ -145,7 +151,7 @@ Moby *func_L05_004D1E30(vu0_q *position, vu0_q *velocity, s32 index, s32 heavy, 
         }
         bomb->f34 = 0.9f;
         moby->scale = moby->f24->scale * 0.9f;
-        func_004706F0(moby);
+        moby_update_bounds(moby);
     }
     return moby;
 }

@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf5 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 
 typedef struct {
     s32 f0;
@@ -41,10 +42,10 @@ extern s32 D_0022241C;
 extern Moby *D_00222694;
 extern void func_00449A28(void *, void (*)(Moby *), Moby *);
 extern f32 func_00454370(f32, f32);
-extern Sound *func_004546C8(s16);
+extern Sound *sound_from_handle(s16);
 extern void func_0046C6B0(Moby *);
 extern void func_00474368(Moby *, s32, s32);
-extern void func_004E2A48(s32);
+extern void sound_stop_handle(s32);
 extern s32 func_004E2EF0(s32, s32, Moby *);
 extern void func_004FF260(vu0_q *, f32);
 extern s32 func_L01_00526630(s32);
@@ -65,7 +66,7 @@ static __inline__ f32 length_at(const vu0_q *v) { return length(*v); }
 /* Whether a sound still plays for a moby. */
 static __inline__ s32 is_playing(Moby *moby, s16 handle) {
     s32 playing = 0;
-    Sound *sound = func_004546C8(handle);
+    Sound *sound = sound_from_handle(handle);
 
     if (sound != 0 && moby == sound->f1C) {
         playing = sound->f10 != 0;
@@ -146,7 +147,7 @@ f32 reach = vars->f30 + 1.0f;
                 way = vu0_scale_xyz(way, vu0_float_x(reach));
                 far = length_at(&way);
                 if (left * far < 8.400001f) {
-                    func_004E2A48(vars->f34);
+                    sound_stop_handle(vars->f34);
                     vars->f34 = -1;
                     vars->f14 = 4.0f;
                     func_00474368(moby, 5, -1);

@@ -10,6 +10,8 @@ extern void func_L00_005AF9E8(void);
 
 extern s32 D_00222188;
 
+/* Sets the bits at D_00222188 to 0x7F, adds 0x80 when func_L00_0061F220 returns 3, runs
+   func_L00_005AECE8, and in that same case also draws the extra pass. */
 void func_L00_005AF578(void) {
     func_L00_005C4BB0(0);
     D_00222188 = 0x7F;

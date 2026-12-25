@@ -20,11 +20,11 @@ typedef struct {
 } Type2;
 
 /* Unpack two vec3 triples into the type-8 entry and add 10x lookup to +0x4. */
-void func_L00_00581AB8(Type2 *arg0, Type1 *arg1) {
-    if (arg1->f3 == 8) {
-        u8 *p = arg0->fAC;
-        vec_unpack(arg1->f10, arg0->f10);
-        vec_unpack(arg1->f1C, arg0->f10);
-        arg1->f4 += func_L00_00702148(*(s32 *)(*(u8 **)(p + 0x344) + 0x26E4), 0xF) * 10;
+void func_L00_00581AB8(Type2 *moby, Type1 *entry) {
+    if (entry->f3 == 8) {
+        u8 *p = moby->fAC;
+        vec_unpack(entry->f10, moby->f10);
+        vec_unpack(entry->f1C, moby->f10);
+        entry->f4 += func_L00_00702148(*(s32 *)(*(u8 **)(p + 0x344) + 0x26E4), 0xF) * 10;
     }
 }

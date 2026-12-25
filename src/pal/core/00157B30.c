@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 /* C adapted from OpenRAC/rac3-decomp func_00193178. */
 #include "common.h"
+#include "names/pal/resident_data.h"
 
 typedef union {
     u8 b[8];
@@ -21,7 +22,7 @@ typedef struct {
 } S_143950;
 
 extern S_143950 D_00171DB8;
-extern s32 D_0021DEF4;
+extern s32 progressive_scan;
 extern s32 D_0021DB28;
 extern s32 D_0021DB2C;
 
@@ -52,7 +53,7 @@ void func_00157B30__pal(char *str) {
     f3 = (s32)(cfg.q >> 3);
     f14 = (s32)(cfg.q >> 14);
     f25 = (s32)(cfg.q >> 25);
-    D_0021DEF4 = f1 & 1;
+    progressive_scan = f1 & 1;
     D_00171DB8.xB3 = cfg.f.a;
     D_00171DB8.x8 = f2 & 1;
     D_00171DB8.xC = f3 & 0x7FF;

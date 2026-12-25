@@ -5,7 +5,9 @@ extern s32 D_L01_00221F88;
 extern u8 D_L01_003AB140[28];
 extern u8 D_L01_00223CF0[16];
 
-void *func_L01_004C3E78(void *arg0, s32 kind, s32 *size)
+/* Returns one of three level data blocks by kind (13, 14 or 15) and stores its size; 0 for any
+   other kind. */
+void *func_L01_004C3E78(void *unused, s32 kind, s32 *size)
 {
     switch (kind) {
     case 13:

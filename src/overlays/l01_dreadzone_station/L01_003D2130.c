@@ -1,10 +1,11 @@
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 extern f32 D_00222B8C;
 extern s32 D_00222B20;
-extern s32 func_00472560(s32);
-extern f32 func_004725D8(f32, f32);
+extern s32 rand_below(s32);
+extern f32 rand_range(f32, f32);
 extern vu0_q func_L01_0059EF68(u8 *, vu0_q, f32, f32, f32);
 extern void func_L01_00552758(u8 *, vu0_q, vu0_q, f32, s32, s32, s32, s32);
 
@@ -14,11 +15,11 @@ void func_L01_003D2130(u8 *moby) {
     vu0_q vector;
 
     if (D_00222B8C < 0.9f) {
-        if (func_00472560(0xF) == 0) {
+        if (rand_below(0xF) == 0) {
             vector = func_L01_0059EF68(moby, pos[0], *(f32 *)(moby + 0x70) * 0.0f, *(f32 *)(moby + 0x70) * -5.5f, *(f32 *)(moby + 0x70) * 6.75f);
             pos[0] = vector;
             vector = *(vu0_q *)(moby + 0xE0);
-            func_L01_00552758((u8 *)&D_00222B20, pos[0], vector, func_004725D8(0.3f, 1.0f), 0x7F808080, 0x808080, 0, 0);
+            func_L01_00552758((u8 *)&D_00222B20, pos[0], vector, rand_range(0.3f, 1.0f), 0x7F808080, 0x808080, 0, 0);
         }
     }
 }

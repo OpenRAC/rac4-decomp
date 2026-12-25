@@ -2,6 +2,11 @@
 #include "pal/global_0021DE54.h"
 #include "pal/global_002234A4.h"
 #include "pal/multiplayer_menu.h"
+#include "names/pal/core.h"
+#include "names/pal/game.h"
+#include "names/pal/level_00.h"
+#include "names/pal/levels.h"
+#include "names/pal/net.h"
 
 typedef struct Page Page;
 typedef struct {
@@ -32,21 +37,21 @@ typedef struct {
     s32 message;
 } Session;
 
-struct Context *D_00220DD4 = NULL;
+struct Context *mp_menu_manager = NULL;
 extern s32 D_001721E0[];
 extern u8 D_L00_00220DE0;
-extern s32 func_L00_0071C5B0(struct Context *, struct Flags *);
+extern s32 mp_menu_pad_event(struct Context *, struct Flags *);
 extern s32 func_0015C818(void);
 extern void func_L00_0071A200(char *);
 extern s32 func_L00_00709E20(s32);
 extern void func_L00_00713F78(void);
-extern void func_L00_0071D280(struct Context *);
-extern s32 func_00505AD8(s32);
+extern void mp_menu_change_page(struct Context *);
+extern s32 gui_context_select(s32);
 extern s32 func_0015B558(void);
-extern void func_0015B548(s32);
-extern s32 func_01E9A858(void *, s32, s32);
+extern void net_set_last_result(s32);
+extern s32 ez_net_ctl_get_status(void *, s32, s32);
 extern const char *func_0045E850(s32);
-extern s32 func_L00_00719A28(void *, s32, s32, s32, s32, s32, f32, s32);
+extern s32 mp_menu_show_message_box(void *, s32, s32, s32, s32, s32, f32, s32);
 extern void func_L00_0070CDA8(void);
 
 static inline Page *modalPage(struct Context *ctx)
@@ -64,7 +69,7 @@ static inline Page *modalPage(struct Context *ctx)
  * connection after 120 frames. */
 void func_L00_0071C758(struct Context *ctx)
 {
-    s32 action = func_L00_0071C5B0(ctx, D_0021DE54);
+    s32 action = mp_menu_pad_event(ctx, D_0021DE54);
     s32 used = 0;
     Page *p;
     s32 message;
@@ -73,25 +78,25 @@ void func_L00_0071C758(struct Context *ctx)
         if (func_0015C818()) func_L00_0071A200((char *)ctx);
         used = func_L00_00709E20(action);
         func_L00_00713F78();
-        func_L00_0071D280(ctx);
+        mp_menu_change_page(ctx);
     } else {
         func_L00_00709E20(0);
         func_L00_00713F78();
     }
     if (ctx->page) {
         if (!used) {
-            if (ctx->page->alternate == 1) func_00505AD8(4);
+            if (ctx->page->alternate == 1) gui_context_select(4);
             if (!ctx->page->methods->input(ctx->page, action))
                 ctx->page->methods->fallback(ctx->page, action);
-            if (ctx->page->alternate == 1) func_00505AD8(0);
+            if (ctx->page->alternate == 1) gui_context_select(0);
         }
         for (p = ctx->page->next; p; p = p->next) {
-            if (p->alternate == 1) func_00505AD8(4);
+            if (p->alternate == 1) gui_context_select(4);
             p->methods->input(p, 0);
-            if (p->alternate == 1) func_00505AD8(0);
+            if (p->alternate == 1) gui_context_select(0);
         }
     }
-    if (!D_00220DD4) return;
+    if (!mp_menu_manager) return;
     message = ((Session *)D_002234A4)->message;
     ((Session *)D_002234A4)->message = 0;
     if (!message && !D_001721E0[0x2C4 / 4] && !func_0015B558()) {
@@ -103,9 +108,9 @@ void func_L00_0071C758(struct Context *ctx)
                 char text[64];
                 s32 result;
                 ctx->timer = 0;
-                func_01E9A858(reply, (s32)text, 64);
+                ez_net_ctl_get_status(reply, (s32)text, 64);
                 D_L00_00220DE0 = 1;
-                result = func_L00_00719A28(ctx, (s32)func_0045E850(0x2ED6), (s32)func_0045E850(0x1189), 0x20, 0, 0, 0.6f, 0);
+                result = mp_menu_show_message_box(ctx, (s32)func_0045E850(0x2ED6), (s32)func_0045E850(0x1189), 0x20, 0, 0, 0.6f, 0);
                 D_L00_00220DE0 = 0;
                 if (result == 0x20) {
                     func_L00_0070CDA8();
@@ -113,12 +118,12 @@ void func_L00_0071C758(struct Context *ctx)
                     return;
                 }
                 D_001721E0[0x2C4 / 4] = 0;
-                func_0015B548(0);
+                net_set_last_result(0);
                 ctx->timer = 0;
             }
         } else if (message == 0 || message == 0x48 || message == 0x38) {
             used = 0; /* no further use, but the codes are compared */
         }
     }
-    func_L00_0071D280(ctx);
+    mp_menu_change_page(ctx);
 }

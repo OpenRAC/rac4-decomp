@@ -1,13 +1,14 @@
 /* cflags: -fno-cse-follow-jumps */
 #include "common.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad00[0x3C];
     u32 mask3C;
 } PalMaskState;
 
-extern u8 *D_L00_0021DFE8;
-extern void *D_0021DFF0;
+extern u8 *match_setup_l00;
+extern void *match_rules;
 
 extern s32 D_0021E694;
 
@@ -16,7 +17,7 @@ s32 func_L41_004464B8(void *arg0)
 {
     s32 mode = D_0021E694;
     s32 result;
-    if (mode != 1 || ((u8 *)D_0021DFF0)[0x32] == 0) {
+    if (mode != 1 || ((u8 *)match_rules)[0x32] == 0) {
         return 0;
     }
     result = mode;

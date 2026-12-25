@@ -1,0 +1,40 @@
+#include "pal/l00_menu_choices.h"
+#include "names/pal/levels.h"
+
+typedef struct {
+    PalMultiplayerMenu base;
+    u8 pad244[0x1C];
+    s32 flags[4];
+    s32 f270;
+    u8 f274;
+} Menu;
+
+extern s32 func_L00_00764DD8(s32);
+extern s32 mp_screen_first_selectable(PalMultiplayerMenu *);
+
+/* Sets up the four-option screen: creates 17 choices and colors each of the four option entries
+   by its flag, lit when on, gray when off, and gray and disabled when -1. */
+s32 func_L00_007675A8(Menu *menu) {
+    s32 i;
+    menu->f274 = 0;
+
+    palMenuInitChoices(&menu->base, 17);
+
+    func_L00_0071F230(&menu->base);
+    palMenuChoiceMethods(menu->base.fB0[0])->fE8(menu->base.fB0[0], func_L00_00764DD8(0));
+    for (i = 0; i < 4; i++) {
+        if (menu->flags[i] == -1) {
+            menu->base.fB0[i + 1]->f58->f20(menu->base.fB0[i + 1], 3, 0);
+            palMenuChoiceMethods(menu->base.fB0[i + 1])
+                ->setColor(menu->base.fB0[i + 1], ee_rgb(64, 64, 64) | ee_alpha(128));
+        } else if (menu->flags[i])
+            palMenuChoiceMethods(menu->base.fB0[i + 1])
+                ->setColor(menu->base.fB0[i + 1], ee_rgb(158, 171, 182) | ee_alpha(112));
+        else
+            palMenuChoiceMethods(menu->base.fB0[i + 1])
+                ->setColor(menu->base.fB0[i + 1], ee_rgb(64, 64, 64) | ee_alpha(128));
+    }
+    i = func_L00_0071F750(&menu->base, mp_screen_first_selectable(&menu->base), 0);
+    menu->f270 = menu->base.f230 - 1;
+    return i;
+}

@@ -1,6 +1,9 @@
 /* cflags: -mvu0-use-vf0-vf9 @divpad */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Moby Moby;
 
@@ -92,12 +95,12 @@ typedef struct {
     s32 f3C;
 } Settings;
 
-extern s32 D_0021DE98;
-extern Settings *D_0021E078;
-extern s32 *D_0021DE2C;
+extern s32 current_level;
+extern Settings *match_rules;
+extern s32 *hero_count_ptr;
 extern s32 D_0021E734;
 extern HitSlot D_002424C0[];
-extern s32 D_00172378[];
+extern s32 level_game_time[];
 
 extern s32 func_L41_00412090(Moby *);
 extern s32 func_L41_00629C50(void);
@@ -107,7 +110,7 @@ extern void func_0046C6B0(Moby *);
 extern s32 func_L01_006B9310(Moby *, s32, s32);
 extern s32 func_L41_00412720(Moby *);
 extern s32 func_L41_004125A0(s32);
-extern void func_L41_00411F28(Moby *, s32);
+extern void moby_set_class(Moby *, s32);
 extern void func_L41_004135A8(Moby *);
 extern void func_L00_006ACEE0(Moby *, s32);
 extern void func_00474368(Moby *, s32, s32);
@@ -115,10 +118,10 @@ extern s32 func_L41_00411FD8(Moby *);
 extern void func_L41_004138D8(Moby *);
 extern void func_004E29B8(Moby *, s32);
 extern s32 func_L41_00620DE0(Moby *);
-extern Hit *func_004756A8__pal(Moby *, s32, s32);
+extern Hit *moby_damage_get(Moby *, s32, s32);
 extern void func_L41_00413C68(Moby *, s32, Hit *);
 extern Player *func_00512090(s32);
-extern s32 func_L41_00412298(Moby *);
+extern s32 pickup_event_pending_open(Moby *);
 extern void func_L41_004122C0(Moby *, Player *);
 extern s32 func_L41_00411F68(Moby *);
 extern s32 func_L41_00411FE8(Moby *);
@@ -153,7 +156,7 @@ static __inline__ Hit *get_hit(Moby *moby)
     if (moby->f2C == 0xFF || (D_002424C0 + moby->f2C)->f3C != moby) {
         return 0;
     }
-    return func_004756A8__pal(moby, 0x581801, 0);
+    return moby_damage_get(moby, 0x581801, 0);
 }
 
 /* The square of the distance. */
@@ -190,7 +193,7 @@ void func_L41_00412DA8(Moby *moby)
     Vars *vars;
 
     vars = moby->fAC;
-    if ((moby->f34 & 0x80) && D_0021DE98 == 4) {
+    if ((moby->f34 & 0x80) && current_level == 4) {
         return;
     }
     mark(&vars->f50);
@@ -224,8 +227,8 @@ void func_L41_00412DA8(Moby *moby)
                     }
                 }
                 bit = 1 << slot;
-                if ((D_0021E078->f3C & bit) == 0) {
-                    func_L41_00411F28(moby, item);
+                if ((match_rules->f3C & bit) == 0) {
+                    moby_set_class(moby, item);
                 }
             }
             func_L41_004135A8(moby);
@@ -272,7 +275,7 @@ void func_L41_00412DA8(Moby *moby)
                     }
                 }
             }
-            if (use != 0 && func_L41_00412298(moby) == 0) {
+            if (use != 0 && pickup_event_pending_open(moby) == 0) {
                 func_L41_004122C0(moby, player);
             }
         }
@@ -315,7 +318,7 @@ void func_L41_00412DA8(Moby *moby)
         if (vars->fE8 == 0 || vars->fE8->f31 != 0) {
             func_L41_00414050(moby);
         }
-        for (i = 0; i < *D_0021DE2C; i++) {
+        for (i = 0; i < *hero_count_ptr; i++) {
             Player *player = func_00511CC0(i);
 
             if (player != 0 && distance2(player->fA0, moby->f10) < 4.5f) {
@@ -330,8 +333,8 @@ void func_L41_00412DA8(Moby *moby)
                     func_00474368(moby, 5, -1);
                     return;
                 }
-                if (func_L41_00411FD8(moby) && D_0021E734 == 1 && D_0021E078->f32 != 0 && player->f2F14 == D_0021E734 &&
-                    D_0021E078->f33 != 0) {
+                if (func_L41_00411FD8(moby) && D_0021E734 == 1 && match_rules->f32 != 0 && player->f2F14 == D_0021E734 &&
+                    match_rules->f33 != 0) {
                     func_0045E168(0x2F70, 0x651, 2);
                 }
             }
@@ -345,7 +348,7 @@ void func_L41_00412DA8(Moby *moby)
             if (player != 0 && player->f266D != 0 && player->f2E20 > 0.0f && func_L41_00413B20(moby, player)) {
                 hide(moby);
                 func_L41_00411FF8(moby);
-                vars->fE4 = D_00172378[0];
+                vars->fE4 = level_game_time[0];
                 func_00474368(moby, 6, -1);
             } else {
                 func_00474368(moby, 4, -1);

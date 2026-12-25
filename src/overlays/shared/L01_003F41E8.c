@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
 
 typedef struct Moby Moby;
 
@@ -84,22 +87,22 @@ typedef struct {
     vu0_q normal;
 } Hit;
 
-extern Hit D_00242340;
-extern Moby *D_00242358[];
-extern vu0_q D_00242380;
-extern s32 D_00222A9C;
+extern Hit trace_result;
+extern Moby *coll_hit_moby[];
+extern vu0_q coll_normal;
+extern s32 draw_callbacks;
 extern f32 D_00222B8C;
 
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, Moby *, Damage *);
-extern void func_004493E8(void *, void (*)(Moby *), Moby *);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, Damage *);
+extern void callback_list_append(void *, void (*)(Moby *), Moby *);
 extern s32 func_00453568(void *);
-extern f32 func_00453B10(f32, f32);
-extern void func_0046BDD0(Moby *);
-extern void func_0046C978(Moby *, s32, vu0_q *);
-extern void func_004706F0(Gun *);
-extern f32 func_004725D8(f32, f32);
-extern f32 func_00472690(void);
-extern void func_00473A88(Moby *, s32, s32);
+extern f32 angle_add(f32, f32);
+extern void moby_delete(Moby *);
+extern void moby_joint_world_position(Moby *, s32, vu0_q *);
+extern void moby_update_bounds(Gun *);
+extern f32 rand_range(f32, f32);
+extern f32 rand_angle(void);
+extern void moby_set_state(Moby *, s32, s32);
 extern void func_004742B0(Damage *, Moby *, s32, vu0_q, f32);
 extern void func_004EE000(s32);
 extern void func_004EE150(void);
@@ -110,7 +113,7 @@ extern void func_L01_003F17A0(Moby *);
 extern void func_L01_003F2A58(Moby *);
 extern void func_L01_003F2E90(Moby *);
 extern void func_L01_003F3288(Moby *, vu0_q);
-extern void func_L01_003F3928(Moby *, vu0_q, Moby *, f32);
+extern void bouncing_shot_impact(Moby *, vu0_q, Moby *, f32);
 extern void func_L01_003F3E60(Moby *);
 
 /* Marks the state of a moby as entered. Returns 1 the first time. */
@@ -143,9 +146,9 @@ static __inline__ vu0_q unit(vu0_q v) {
 static __inline__ void strike(Moby *moby) {
     vu0_q *point;
 
-    func_L01_003F16E8(moby, unit(D_00242380));
-    point = &D_00242340.point;
-    func_L01_003F3928(moby, *point, D_00242340.moby, 0.6f);
+    func_L01_003F16E8(moby, unit(coll_normal));
+    point = &trace_result.point;
+    bouncing_shot_impact(moby, *point, trace_result.moby, 0.6f);
 }
 
 /* Which frames a shot skips its test in, by the time a frame takes. */
@@ -175,7 +178,7 @@ static __inline__ s32 is_target(Hit *hit) {
 /* Looks for something between two points. */
 static __inline__ s32 sweep(vu0_q *from, vu0_q *to, Moby *owner, Damage *damage) {
     func_004EE000(-1);
-    return func_00441088(from, to, 0, owner, damage);
+    return coll_test_line(from, to, 0, owner, damage);
 }
 
 /* Update of a shot: moves it, tests its way against the world and lets it burst, bounce or fade. */
@@ -183,7 +186,7 @@ void func_L01_003F41E8(Moby *moby) {
     Vars *vars = moby->vars;
 
     if (func_L01_003F15E8(moby)) {
-        func_0046BDD0(moby);
+        moby_delete(moby);
         return;
     }
     switch (moby->state) {
@@ -191,7 +194,7 @@ void func_L01_003F41E8(Moby *moby) {
         vu0_q old;
 
         if (enter_state(moby) && moby->parent != 0 && vars->bounces == 0) {
-            func_0046C978(moby->parent, vars->sound, &moby->pos);
+            moby_joint_world_position(moby->parent, vars->sound, &moby->pos);
             vars->start = moby->pos;
         }
         old = moby->pos;
@@ -199,11 +202,11 @@ void func_L01_003F41E8(Moby *moby) {
         vars->travelled += vars->push;
         func_L00_005BCA48(&vars->life);
         if (is_outside(moby->pos)) {
-            func_0046BDD0(moby);
+            moby_delete(moby);
             return;
         }
         if (vars->bounces >= 5) {
-            func_00473A88(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
             return;
         }
         vars->age++;
@@ -215,12 +218,12 @@ void func_L01_003F41E8(Moby *moby) {
                 func_004EE000(vars->owner->owner);
             }
             if (vars->bounces < 2) {
-                if (vars->landed == 0 && func_00441088(&vars->last, &vars->contact, 1, vars->owner->moby, 0)) {
+                if (vars->landed == 0 && coll_test_line(&vars->last, &vars->contact, 1, vars->owner->moby, 0)) {
                     hit = 1;
                     strike(moby);
                 }
             } else {
-                if (vars->landed == 0 && func_00441088(&vars->last, &vars->contact, 1, vars->skip, 0)) {
+                if (vars->landed == 0 && coll_test_line(&vars->last, &vars->contact, 1, vars->skip, 0)) {
                     hit = 1;
                     strike(moby);
                 }
@@ -229,7 +232,7 @@ void func_L01_003F41E8(Moby *moby) {
                 func_004EE150();
             }
             if (!hit) {
-                func_L01_003F3928(moby, vars->contact, 0, 1.0f);
+                bouncing_shot_impact(moby, vars->contact, 0, 1.0f);
             }
         } else {
             s32 mask = skipped_frames(vars->age, vars->step);
@@ -244,11 +247,11 @@ void func_L01_003F41E8(Moby *moby) {
                 from = vu0_sub_xyz(vars->last, vu0_scale_xyz(way, vu0_const_x(0x3E4CCCCD)));
                 to = vu0_add_xyz(moby->pos, vu0_scale_xyz(way, vu0_const_x(0x3F000000)));
                 if (vars->bounces < 2) {
-                    if (vars->landed == 0 && func_00441088(&from, &to, 1, vars->owner->moby, 0)) {
+                    if (vars->landed == 0 && coll_test_line(&from, &to, 1, vars->owner->moby, 0)) {
                         strike(moby);
                     }
                 } else {
-                    if (vars->landed == 0 && func_00441088(&from, &to, 1, vars->skip, 0)) {
+                    if (vars->landed == 0 && coll_test_line(&from, &to, 1, vars->skip, 0)) {
                         strike(moby);
                     }
                 }
@@ -269,7 +272,7 @@ void func_L01_003F41E8(Moby *moby) {
 
                 if (turret != 0 && turret->gun != 0) {
                     turret->gun->wait = 0;
-                    func_004706F0(turret->gun);
+                    moby_update_bounds(turret->gun);
                 }
             }
             push = vu0_scale_xyz(vars->direction, vu0_const_x(0x3F800000));
@@ -283,22 +286,22 @@ void func_L01_003F41E8(Moby *moby) {
             damage.kind = moby->kind;
             hit = sweep(&from, &to, moby->parent, &damage);
             if (hit) {
-                if (is_target(&D_00242340)) {
-                    Moby *target = D_00242340.moby;
+                if (is_target(&trace_result)) {
+                    Moby *target = trace_result.moby;
 
                     if ((u8)(target->state ^ 3) == 0) {
-                        func_00473A88(target, 4, -1);
+                        moby_set_state(target, 4, -1);
                     }
                 }
             }
             func_004EE150();
             if (hit) {
-                if (D_00242358[0] != 0 && D_00242358[0]->kind == 0x10A9) {
+                if (coll_hit_moby[0] != 0 && coll_hit_moby[0]->kind == 0x10A9) {
                     if (moby->parent != 0 && moby->parent->kind == 0x2510) {
                         ((Turret *)moby->parent->vars)->hits++;
                     }
                 }
-                func_00473A88(moby, 1, -1);
+                moby_set_state(moby, 1, -1);
             }
             parent = moby->parent;
             if (parent != 0 && parent->kind == 0x2510) {
@@ -306,12 +309,12 @@ void func_L01_003F41E8(Moby *moby) {
 
                 if (turret != 0 && turret->gun != 0) {
                     turret->gun->wait = turret->gun->settings->rate;
-                    func_004706F0(turret->gun);
+                    moby_update_bounds(turret->gun);
                 }
             }
         }
         if ((vars->landed == 0 && vars->age > vars->step) || (vars->landed != 0 && vars->age > 0x78)) {
-            func_00473A88(moby, 1, -1);
+            moby_set_state(moby, 1, -1);
         }
         if (vars->bounces != 0 && vars->age > vars->step - 10) {
             moby->alpha -= 8;
@@ -322,12 +325,12 @@ void func_L01_003F41E8(Moby *moby) {
         {
             Vars *look = moby->vars;
 
-            look->length = func_004725D8(0.3f, 0.5f);
-            look->width = func_004725D8(4.0f, 4.5f);
-            look->bright = func_00472690();
-            look->spin = func_00453B10(look->spin, 0.017453292f);
+            look->length = rand_range(0.3f, 0.5f);
+            look->width = rand_range(4.0f, 4.5f);
+            look->bright = rand_angle();
+            look->spin = angle_add(look->spin, 0.017453292f);
         }
-        func_004493E8(&D_00222A9C, func_L01_003F2A58, moby);
+        callback_list_append(&draw_callbacks, func_L01_003F2A58, moby);
         return;
     }
     case 1:
@@ -338,10 +341,10 @@ void func_L01_003F41E8(Moby *moby) {
             }
         }
         if (func_L00_005BCA48(&vars->life)) {
-            func_0046BDD0(moby);
+            moby_delete(moby);
             return;
         }
-        func_004493E8(&D_00222A9C, func_L01_003F2E90, moby);
+        callback_list_append(&draw_callbacks, func_L01_003F2E90, moby);
         return;
     }
 }

@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 typedef struct Object {
     u8 pad0[0x10];
@@ -31,23 +33,23 @@ typedef struct {
 
 extern Slot D_0023EEC0[];
 extern Player *D_00362BF8[];
-extern s32 func_00453508(s16 *);
-extern void func_0046BDD0(Object *);
-extern f32 func_004725D8(f32, f32);
-extern void func_00473A88(Object *, s32, s32);
-extern u8 *func_00474DD0(Object *, s32, s32);
-extern s32 func_004E1F90(s32, s32, Object *);
+extern s32 timer_tick_short(s16 *);
+extern void moby_delete(Object *);
+extern f32 rand_range(f32, f32);
+extern void moby_set_state(Object *, s32, s32);
+extern u8 *moby_damage_get(Object *, s32, s32);
+extern s32 sound_play_moby(s32, s32, Object *);
 extern void func_L00_005F08A0(Object *);
 extern void func_L01_0055B290(vu0_q, vu0_q, s32, s32, s32, f32, f32, f32);
 extern vu0_q func_L01_0059F420(Object *, s32);
-extern void func_L01_005A0A30(Object *, s32, s32);
+extern void moby_spawn_copy(Object *, s32, s32);
 
 /* The object's own hit record, or NULL. */
 static __inline__ u8 *own_hit(Object *self) {
     if (self->f2C == 0xFF || (&D_0023EEC0[0] + self->f2C)->f3C != self) {
         return NULL;
     }
-    return func_00474DD0(self, 0x0FFFFFFF, 0);
+    return moby_damage_get(self, 0x0FFFFFFF, 0);
 }
 
 /* Updates a container: it bursts when it is hit, or a second after a player standing on it is nearly still. Bursting
@@ -64,42 +66,42 @@ void func_L04_00404F18(Object *self) {
 
         vars->f0 = own_hit(self);
         if (vars->f0 != NULL) {
-            func_00473A88(self, 3, -1);
+            moby_set_state(self, 3, -1);
             break;
         }
         for (i = 0, player = D_00362BF8[0]; i < 10; player = D_00362BF8[++i]) {
             if (player != NULL && player->f2EC == self && player->f2CC < 0.02f) {
-                func_00473A88(self, 2, -1);
+                moby_set_state(self, 2, -1);
                 break;
             }
         }
         break;
     }
     case 2:
-        func_00453508(&vars->f4);
+        timer_tick_short(&vars->f4);
         if (vars->f4 > 0) {
             vars->f0 = own_hit(self);
             if (vars->f0 == NULL) {
                 break;
             }
         }
-        func_00473A88(self, 3, -1);
+        moby_set_state(self, 3, -1);
         break;
     case 3: {
         vu0_q way;
         f32 length;
 
         way = func_L01_0059F420(self, 1);
-        length = func_004725D8(1.0f / 30.0f, 2.0f / 30.0f);
+        length = rand_range(1.0f / 30.0f, 2.0f / 30.0f);
         way = vu0_resize_at(&way, length);
         func_L01_0055B290(self->f10, way, 10, 0x80108010, 0, 0.0066666673f, 0.99f, 1.0196999f);
-        length = func_004725D8(0.0625f, 0.10833334f);
+        length = rand_range(0.0625f, 0.10833334f);
         way = vu0_resize_at(&way, length);
         func_L01_0055B290(self->f10, way, 10, 0x80108010, 0, 0.008333334f, 0.99f, 1.0098f);
         func_L00_005F08A0(self);
-        func_L01_005A0A30(self, 0x273B, 0);
-        func_004E1F90(0, 0, self);
-        func_0046BDD0(self);
+        moby_spawn_copy(self, 0x273B, 0);
+        sound_play_moby(0, 0, self);
+        moby_delete(self);
         break;
     }
     }

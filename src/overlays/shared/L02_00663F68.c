@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad0[0x18];
@@ -25,9 +26,9 @@ typedef struct {
 
 extern Handler *func_00488C98(void *);
 extern s32 func_L01_00666D98(Record *);
-extern void func_0046BDD0(void *);
+extern void moby_delete(void *);
 
-/* Has the object's handler create its record, clears it, and hands the object to func_0046BDD0. */
+/* Has the object's handler create its record, clears it, and hands the object to `moby_delete`. */
 void func_L02_00663F68(void *object) {
     Record *r = func_00488C98(object)->create(object);
 
@@ -46,5 +47,5 @@ void func_L02_00663F68(void *object) {
         r->b50 = 0;
         r->w4C = -1;
     }
-    func_0046BDD0(object);
+    moby_delete(object);
 }

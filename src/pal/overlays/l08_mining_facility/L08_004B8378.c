@@ -1,10 +1,12 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
 typedef int PalEffectQuad __attribute__((mode(TI)));
 
 
-extern s32 func_0041B550(PalEffectQuad, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, PalEffectQuad);
+extern s32 explosion_spawn(PalEffectQuad, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, PalEffectQuad);
 
 enum { PART_COUNT = 6 };
 
@@ -78,17 +80,17 @@ extern void func_0047BFE0(Moby *, s32, PalEffectQuad, s32, s32, f32, f32, f32, f
 extern void func_004E29B8(Moby *, s32);
 extern void func_004E2EF0(s32, s32, Moby *);
 extern s32 func_L00_005A1078(void);
-extern void func_L01_0042E140(Moby *, vu0_q *, s32, f32, f32, f32, f32, f32, u8, u8, s16, s16, s32);
+extern void moby_1c9e_spawn(Moby *, vu0_q *, s32, f32, f32, f32, f32, f32, u8, u8, s16, s16, s32);
 extern s32 func_L01_00526630(s32);
 extern s32 func_L01_00526688(s32);
 extern s32 func_L01_00526708(s32);
 extern s32 func_L01_0062B6C0(s32, Moby *);
 extern s32 func_L08_004B8CD0(Moby *);
-extern void func_L08_004B8F80(Moby *);
+extern void blade_hub_blades_update(Moby *);
 extern void func_L08_004B9948(Moby *, vu0_q *, vu0_q *, s32);
 extern void func_L08_004B9BA8(Moby *);
-extern void func_L08_004B9C08(Moby *);
-extern void func_L08_004B9CC0(Moby *);
+extern void blade_hub_set_blades_full_speed(Moby *);
+extern void blade_hub_set_blades_slowing(Moby *);
 
 /* The settings of the blast of a part. */
 #define BLAST_ARGS                                                          \
@@ -187,7 +189,7 @@ void func_L08_004B8378(Moby *moby) {
         break;
     case 3:
         if (is_first(moby)) {
-            func_L08_004B9C08(moby);
+            blade_hub_set_blades_full_speed(moby);
             data->sound = 0;
         }
         if (func_L01_0062B6C0(data->sound, moby) == 0) {
@@ -200,7 +202,7 @@ void func_L08_004B8378(Moby *moby) {
     case 4:
         if (is_first(moby)) {
             data->wait = 75;
-            func_L08_004B9CC0(moby);
+            blade_hub_set_blades_slowing(moby);
         }
         if (func_00453CE8(&data->wait)) {
             func_00474368(moby, 8, -1);
@@ -210,7 +212,7 @@ void func_L08_004B8378(Moby *moby) {
         if (is_first(moby)) {
             data->pull = 0.0012f;
             data->speed = 0.0f;
-            func_0041B550(moby->position, BLAST_ARGS, *(PalEffectQuad *)D_L08_00222550);
+            explosion_spawn(moby->position, BLAST_ARGS, *(PalEffectQuad *)D_L08_00222550);
         }
         data->speed += data->pull;
         moby->position = vu0_sub_z(moby->position, vu0_float_x(data->speed));
@@ -222,8 +224,8 @@ void func_L08_004B8378(Moby *moby) {
             Place place;
 
             spot = vu0_add_z(spot, vu0_const_x(0x40A00000));
-            func_L01_0042E140(moby, &spot, 0, 13.0f, 6.0f, 0.0f, 1.5f, 10.0f, 0x7F, 0, 300, 350, 0);
-            func_0041B550(spot, BLAST_ARGS, *(PalEffectQuad *)D_L08_00222550);
+            moby_1c9e_spawn(moby, &spot, 0, 13.0f, 6.0f, 0.0f, 1.5f, 10.0f, 0x7F, 0, 300, 350, 0);
+            explosion_spawn(spot, BLAST_ARGS, *(PalEffectQuad *)D_L08_00222550);
             for (i = 0; i < PART_COUNT; i++) {
                 s32 *slot = &parts[i];
                 f32 spread = 10.0f;
@@ -271,7 +273,7 @@ void func_L08_004B8378(Moby *moby) {
             for (n = 0; n < PART_COUNT; n++) {
                 Moby *part = &D_L08_00222714[data->part[n]];
 
-                func_0041B550(part->position, BLAST_ARGS, *(PalEffectQuad *)D_L08_00222550);
+                explosion_spawn(part->position, BLAST_ARGS, *(PalEffectQuad *)D_L08_00222550);
                 func_0047BFE0(part, 0x7FF, *(PalEffectQuad *)D_L08_00222550, 1, 35, -1.0f, 3.0f, 6.0f, 3.0f, 6.0f, 255, 180, 0, -1.0f, -1.0f, 0);
                 func_004E29B8(moby, 1);
                 if (D_0021DE3C == 1 || func_L00_005A1078()) {
@@ -292,5 +294,5 @@ void func_L08_004B8378(Moby *moby) {
         func_0046C6B0(moby);
         return;
     }
-    func_L08_004B8F80(moby);
+    blade_hub_blades_update(moby);
 }

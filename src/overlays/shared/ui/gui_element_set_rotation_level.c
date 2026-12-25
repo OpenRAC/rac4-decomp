@@ -1,0 +1,69 @@
+#include "common.h"
+#include "names/level_00.h"
+#include "names/levels.h"
+typedef struct GuiElement GuiElement;
+typedef struct {
+    char pad[0xC];
+    u32 (*getType)(GuiElement *);
+    s32 pad10;
+    s32 (*isType)(GuiElement *, u32);
+} GuiElementVtable;
+struct GuiElement {
+    char pad[8];
+    GuiElementVtable *vtable;
+};
+
+typedef struct {
+    s32 pad;
+    char *table;
+} GuiManager;
+extern GuiManager gui_manager_level[];
+extern u32 D_002203D0;
+extern GuiManager *func_005010E0(void);
+extern GuiElement *func_005005E8(void *, u32);
+typedef s32 (*Callback)(GuiElement *, f32);
+extern Callback func_L00_006A00E0(void *, u32);
+/* Returns the GUI manager, initializing it first when it has no data. */
+static inline GuiManager *getManager(void)
+{
+    GuiManager *manager = gui_manager_level;
+    if (manager->table)
+        return manager;
+    return func_005010E0();
+}
+/* Returns the element when it passes its type check, else 0. */
+static inline GuiElement *valid(GuiElement *element)
+{
+    if (element && element->vtable->isType(element, D_002203D0))
+        return element;
+    return 0;
+}
+/* Looks up an element by id on the current page; returns it when it has the wanted type, else 0. */
+static inline GuiElement *getTyped(u32 id)
+{
+    GuiManager *manager = getManager();
+    char *data = manager->table;
+    void *page = 0;
+    if (data)
+        page = *(void **)(data + (*(s32 *)(data + 0x14) << 2));
+    return valid(func_005005E8(page, id));
+}
+extern char D_00343D28[];
+/* Returns the handler registered for an element type, or null. */
+static inline Callback handler(u32 type_id)
+{
+    return func_L00_006A00E0(D_00343D28, type_id);
+}
+/* Finds the element with this id in the current page and passes it a rotation in radians through
+   the handler registered for its type. Returns the handler's result, or 0. */
+s32 gui_element_set_rotation_level(u32 element_id, f32 angle)
+{
+    s32 result = 0;
+    GuiElement *element = getTyped(element_id);
+    if (element) {
+        Callback callback = handler(element->vtable->getType(element));
+        if (callback)
+            result = callback(element, angle);
+    }
+    return result;
+}

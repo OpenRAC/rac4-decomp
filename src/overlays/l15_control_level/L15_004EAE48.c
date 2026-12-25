@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf11 -fno-rerun-loop-opt */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -29,7 +31,7 @@ typedef struct {
     u8 pad10[0x470 - 0x10];
 } View;
 
-extern s32 D_0021DD9C;
+extern s32 current_view;
 extern s32 D_002202F8;
 extern vu0_q *D_00222490;
 extern Tables D_00222494;
@@ -39,13 +41,13 @@ extern View D_0022CF50[];
 extern vu0_q D_003AAE60[];
 extern u8 D_003AAEA0[];
 
-extern void func_0044D2B8(void *, s32, s32, s32);
-extern void func_0044D538(void *, s32);
-extern void func_0044DAB0(void *, s32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
+extern void gs_set_texture(void *, s32);
+extern void draw_buffers_submit_quad(void *, s32);
 extern void func_0044E100(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
-extern void func_00453718(void *, const void *, u32);
-extern f32 func_00453B10(f32, f32);
-extern f32 func_004725D8(f32, f32);
+extern void copy_aligned(void *, const void *, u32);
+extern f32 angle_add(f32, f32);
+extern f32 rand_range(f32, f32);
 
 /* A sprite kind's texture coordinates in the table. */
 static __inline__ const u8 *entry(const u8 *table, s32 index) {
@@ -82,7 +84,7 @@ static __inline__ void draw(const vu0_q *at, f32 size, f32 depth, f32 angle) {
     view = vu0_sub_xyz(D_0022CCC0, *at);
     vu0_normalize_slot(&view);
     quat = vu0_axis_quat(view, angle * 0.5f);
-    side = vu0_cross_acc(view, D_0022CF50[D_0021DD9C].rows[0], view, acc);
+    side = vu0_cross_acc(view, D_0022CF50[current_view].rows[0], view, acc);
     up = vu0_cross_acc(side, view, side, acc);
     view = vu0_spin_on_acc(view, vu0_scale_root2_apart(quat), acc);
     side = vu0_spin_on_acc(side, vu0_scale_root2_apart(quat), acc);
@@ -97,7 +99,7 @@ static __inline__ void draw(const vu0_q *at, f32 size, f32 depth, f32 angle) {
     for (i = 0; i < 4; i++) {
         put_corner(i, m);
     }
-    func_0044DAB0(&D_00222490, 1);
+    draw_buffers_submit_quad(&D_00222490, 1);
 }
 
 /* The four corners' colour. */
@@ -136,10 +138,10 @@ void func_L15_004EAE48(Moby *moby) {
         set_colors(0xFF20F040);
         func_0044E100(&D_002224A0, &moby->position, &vars->end, 4, 4, 1, 0, 0, 0, 0x80008000);
     }
-    func_0044D538(&D_00222490, 0x43);
-    func_0044D2B8(&D_00222490, 1, 1, 1);
+    gs_set_texture(&D_00222490, 0x43);
+    gs_set_blend_mode(&D_00222490, 1, 1, 1);
     D_002202F8 |= 1;
-    func_00453718(D_00222494.texcoords, entry(D_003AAEA0, 3), 0x20);
+    copy_aligned(D_00222494.texcoords, entry(D_003AAEA0, 3), 0x20);
     {
     s32 i;
     for (i = 0; i < 3; i++) {
@@ -150,23 +152,23 @@ void func_L15_004EAE48(Moby *moby) {
         __asm__("");
         angles[i] = lane_at(&vars->points[i], 3);
         part = (2.0f - i) * 0.5f;
-        angles[i] = func_00453B10(angles[i], vu0_lane_by(vars->speeds, i + 1) * 0.017453292f * 0.016666668f);
+        angles[i] = angle_add(angles[i], vu0_lane_by(vars->speeds, i + 1) * 0.017453292f * 0.016666668f);
         set_colors(((s32)((part * 0.75f + 0.1f) * 255.0f) << 24) | 0x20F040);
-        size = func_004725D8(0.5f, 0.6f);
+        size = rand_range(0.5f, 0.6f);
         draw(&vars->points[i], size, size * 0.5f, lane_at(&vars->points[i], 3));
         set_colors(((s32)((part * 0.75f + 0.1f) * 127.0f) << 24) | 0x108020);
-        size *= func_004725D8(0.7f, 0.8f);
+        size *= rand_range(0.7f, 0.8f);
         draw(&vars->points[i], size, size * 0.5f, lane_at(&vars->points[i], 3));
         set_w_at(&vars->points[i], vu0_load_w(angles[i]));
     }
     }
     angle = vu0_lane_by(vars->end, 3);
-    angle = func_00453B10(angle, vu0_lane_by(vars->speeds, 0) * 0.017453292f * 0.016666668f);
+    angle = angle_add(angle, vu0_lane_by(vars->speeds, 0) * 0.017453292f * 0.016666668f);
     set_colors(0xFF20F040);
-    size = func_004725D8(0.5f, 0.6f);
+    size = rand_range(0.5f, 0.6f);
     draw(&moby->position, size, size * 0.5f, vu0_lane_by(vars->end, 3));
     set_colors(0x7F108020);
-    size *= func_004725D8(0.7f, 0.8f);
+    size *= rand_range(0.7f, 0.8f);
     angle2 = vu0_lane_by(vars->end, 3);
     draw(&moby->position, size, size * 0.5f, angle2);
     vars->end = vu0_set_w(vars->end, vu0_w_float(angle));

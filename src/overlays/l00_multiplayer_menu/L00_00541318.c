@@ -1,7 +1,8 @@
 /* cflags: @ee29 @eeas -O2 -G8 -fno-strict-aliasing */
 #include "common.h"
+#include "names/levels.h"
 
-extern s32 func_L00_005201F0(u8 *, s32 *, const u8 *, s32, s32, s32);
+extern s32 rsa_unpad_type_two(u8 *, s32 *, const u8 *, s32, s32, s32);
 
 /* Copies the payload after a padded signature header, or forwards to the plain reader when the flag is clear. */
 s32 func_L00_00541318(u8 *output, s32 *written, const u8 *input, s32 length, s32 limit, s32 flags)
@@ -12,7 +13,7 @@ s32 func_L00_00541318(u8 *output, s32 *written, const u8 *input, s32 length, s32
     const u8 *end;
 
     if ((flags & 0x800) == 0) {
-        return func_L00_005201F0(output, written, input, length, limit, flags & ~0x800);
+        return rsa_unpad_type_two(output, written, input, length, limit, flags & ~0x800);
     }
     if (length >= limit || length < 10) {
         goto invalid;

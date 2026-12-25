@@ -1,6 +1,7 @@
 /* cflags: */
 /* C from the PAL source src/pal/overlays/shared/L01_003F1E80.c (same code), renamed to the US addresses retail uses. */
 #include "common.h"
+#include "names/resident_data.h"
 
 typedef struct {
     char _p0[0x3B];
@@ -16,7 +17,7 @@ typedef struct {
 
 s32 D_00220E6C = 0;
 s32 D_00223B10 = 0;
-extern s32 D_0021DDB8;
+extern s32 game_frame_count;
 extern s32 D_00394680[];
 
 /* Once per frame, sets D_00223B10 to the first of the 27 counters at D_00394680 whose running sum reaches 26
@@ -31,7 +32,7 @@ s32 func_L01_003F15E8(Type1 *arg0) {
     if (sub->f3B == 0) {
         return 0;
     }
-    if (D_00220E6C != D_0021DDB8) {
+    if (D_00220E6C != game_frame_count) {
         D_00223B10 = 27;
         sum = 0;
         for (i = 0; i < 27; i++) {
@@ -44,9 +45,9 @@ s32 func_L01_003F15E8(Type1 *arg0) {
         for (i = 26; i >= 0; i--) {
             D_00394680[i] = 0;
         }
-        D_00220E6C = D_0021DDB8;
+        D_00220E6C = game_frame_count;
     }
-    age = (D_0021DDB8 - sub->f4C) >> 2;
+    age = (game_frame_count - sub->f4C) >> 2;
     if (age >= 27) {
         age = 26;
     }

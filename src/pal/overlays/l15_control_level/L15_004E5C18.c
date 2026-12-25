@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf4 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/levels.h"
+#include "names/pal/resident_data.h"
 
 typedef struct Moby Moby;
 
@@ -86,7 +89,7 @@ typedef struct {
 
 s32 D_L15_00222218 = 0;
 
-extern s32 D_0021DE40[2];
+extern s32 game_frame_count[2];
 extern Player *D_0021E738[2];
 extern s32 D_0021E754;
 extern s32 D_0021E758[2];
@@ -94,7 +97,7 @@ extern Contact D_0023EF40;
 extern HitSlot D_0023EFC0[];
 
 extern s32 func_004426C8(vu0_q *, f32, s32, Moby *);
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, Moby *, s32);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
 extern f32 func_00454208(f32, f32);
 extern f32 func_00454328(f32, f32);
 extern f32 func_00454370(f32, f32);
@@ -102,17 +105,17 @@ extern f32 func_00472EB8(f32, f32);
 extern f32 func_00472F10(f32, f32);
 extern void func_00474148(Moby *, s32, s32, f32);
 extern void func_00474368(Moby *, s32, s32);
-extern Hit *func_004756A8__pal(Moby *, s32, s32);
+extern Hit *moby_damage_get(Moby *, s32, s32);
 extern f32 func_00476080(f32 *, f32, f32);
 extern f32 func_004767E0(f32 *, f32, f32 *, f32, f32, f32, s32);
-extern void func_00477AD0(Moby *, void *);
+extern void moby_update_tint(Moby *, void *);
 extern void func_00483248(Moby *, f32 *, Hit *);
-extern void func_00485B78(Moby *);
+extern void moby_update_status_effects(Moby *);
 extern s32 func_004E2EF0(s32, s32, Moby *);
 extern Player *func_00511CC0(s32);
 extern Player *func_L00_00508A18(void);
 extern void func_L00_006215A0__pal(void *, s32, s32);
-extern void func_L01_0059F8F8(Moby *, void *, s32, f32, f32);
+extern void joint_layer_update(Moby *, void *, s32, f32, f32);
 extern void func_L15_004E55D0(Moby *, vu0_q *, f32, f32);
 extern void func_L15_004E6D10(Moby *);
 
@@ -121,7 +124,7 @@ static __inline__ Hit *hit_of(Moby *moby) {
     Hit *hit = 0;
 
     if (moby->slot != 0xFF && (&D_0023EFC0[0] + moby->slot)->moby == moby) {
-        hit = func_004756A8__pal(moby, -1, 0);
+        hit = moby_damage_get(moby, -1, 0);
     }
     return hit;
 }
@@ -178,7 +181,7 @@ static __inline__ void on_ground(Moby *moby) {
     to = moby->pos;
     from = vu0_add_z(from, vu0_const_x(0x3F800000));
     to = vu0_sub_z(to, vu0_const_x(0x40800000));
-    if (func_004416B0(&from, &to, 0, moby, 0) && D_0023EF40.surface >= 0) {
+    if (coll_test_line(&from, &to, 0, moby, 0) && D_0023EF40.surface >= 0) {
         moby->pos = vu0_max_z(moby->pos, vu0_float_x(vu0_lane_z(D_0023EF40.point)));
     }
 }
@@ -222,7 +225,7 @@ void func_L15_004E5C18(Moby *moby) {
         }
     }
     moby->slot = 0xFF;
-    func_00477AD0(moby, vars->f160);
+    moby_update_tint(moby, vars->f160);
     switch (moby->state) {
     case 0:
         moby->f30 = 0xFF;
@@ -314,17 +317,17 @@ void func_L15_004E5C18(Moby *moby) {
         moby->f48 = size;
         add_to(&moby->pos, vu0_resize_copy(moby->basis[0], vars->step));
         on_ground(moby);
-        if (D_L15_00222218 > D_0021DE40[0] || D_L15_00222218 < D_0021DE40[0] - 0x27) {
+        if (D_L15_00222218 > game_frame_count[0] || D_L15_00222218 < game_frame_count[0] - 0x27) {
             if (ground_distance(moby->pos, vars->target->pos) < 1.5f) {
                 func_004E2EF0(0, 0, moby);
                 func_L15_004E55D0(moby, &moby->pos, 2.0f, vars->f58);
                 func_L15_004E6D10(moby);
-                D_L15_00222218 = D_0021DE40[0];
+                D_L15_00222218 = game_frame_count[0];
             } else if (func_004426C8(&moby->pos, 0.5f, 0, moby) && D_0023EF40.moby != 0 && D_0023EF40.surface < 0) {
                 func_004E2EF0(0, 0, moby);
                 func_L15_004E55D0(moby, &moby->pos, 2.0f, vars->f58);
                 func_L15_004E6D10(moby);
-                D_L15_00222218 = D_0021DE40[0];
+                D_L15_00222218 = game_frame_count[0];
             }
         }
         vars->pitch = func_00454208(ground_distance(moby->pos, vars->target->pos), vu0_lane_z(vars->target->pos) - vu0_lane_z(moby->pos));
@@ -359,7 +362,7 @@ void func_L15_004E5C18(Moby *moby) {
     }
     moby->time++;
     if (moby->state != 6) {
-        func_L01_0059F8F8(moby, vars->f170, 0, 0.0432f, 0.43200004f);
+        joint_layer_update(moby, vars->f170, 0, 0.0432f, 0.43200004f);
     }
-    func_00485B78(moby);
+    moby_update_status_effects(moby);
 }

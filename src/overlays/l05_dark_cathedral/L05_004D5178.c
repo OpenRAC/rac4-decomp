@@ -1,6 +1,9 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf7 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/level_05.h"
+#include "names/levels.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -84,23 +87,23 @@ typedef struct {
     f32 value;
 } FloatSetting;
 
-extern s32 func_0041B500(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
+extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                           s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
-extern s32 func_00441088(vu0_q *, vu0_q *, s32, Moby *, Damage *);
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, Damage *);
 extern s32 func_004420A0(vu0_q *, s32, f32, Moby *);
-extern void func_004493E8(void *, void (*)(void *), void *);
-extern s32 func_004534D0(s32 *);
-extern f32 func_004539F0(f32, f32);
-extern f32 func_00453B10(f32, f32);
-extern void func_0046BDD0(Moby *);
-extern void func_00473A88(Moby *, s32, s32);
+extern void callback_list_append(void *, void (*)(void *), void *);
+extern s32 timer_tick(s32 *);
+extern f32 math_atan2(f32, f32);
+extern f32 angle_add(f32, f32);
+extern void moby_delete(Moby *);
+extern void moby_set_state(Moby *, s32, s32);
 extern void func_004742B0(Damage *, Moby *, s32, vu0_q, f32);
 extern vu0_q func_00477F80(vu0_q, vu0_q, s32, f32);
 extern void func_004E1A58(void *, s32);
-extern s32 func_004E1F90(s32, s32, void *);
+extern s32 sound_play_moby(s32, s32, void *);
 extern void func_004EE000(s32);
 extern void func_004EE150(void);
-extern s32 func_L00_005A7230(vu0_q *, f32, s32, Moby *, Damage *);
+extern s32 coll_test_sphere(vu0_q *, f32, s32, Moby *, Damage *);
 extern s32 func_L05_004D6078(Moby *, Orb *);
 extern void func_L05_004D65B0(Moby *, Orb *);
 extern void func_L05_004D6830(void *);
@@ -122,12 +125,13 @@ IntSetting D_0022218C = {0x3c};
 extern ShortSetting D_00222198;
 extern ShortSetting D_0022219A;
 extern s32 D_00222898;
-extern s32 D_00222950[2];
+extern s32 zero_vector[2];
 extern Player *D_0021E678;
 extern Hit D_0023F280;
 extern s32 D_00244740[];
-extern Player *D_00363038[];
+extern Player *hero_list[];
 
+/* Returns the length of a vector's x, y, z. */
 static __inline__ f32 length_xyz(vu0_q v) {
     vu0_q saved[2];
     s32 acc;
@@ -135,12 +139,14 @@ static __inline__ f32 length_xyz(vu0_q v) {
     return vu0_read_x(vu0_sqrt(vu0_sum_acc(vu0_square(v), vu0_ones(), acc), saved));
 }
 
+/* Returns the horizontal length of a vector. */
 static __inline__ f32 length_xy(vu0_q v) {
     vu0_q saved[2];
 
     return vu0_read_x(vu0_sqrt(vu0_sum_xy(vu0_mul(v, v)), saved));
 }
 
+/* Returns the vector scaled to length 1. */
 static __inline__ vu0_q unit_of(vu0_q v) {
     vu0_q r = v;
 
@@ -148,14 +154,17 @@ static __inline__ vu0_q unit_of(vu0_q v) {
     return r;
 }
 
+/* Sets the z of a vector. */
 static __inline__ void set_z(vu0_q *v, f32 z) {
     *v = vu0_set_z(*v, vu0_float_x(z));
 }
 
+/* Subtracts `z` from a vector's z. */
 static __inline__ void sink(vu0_q *v, f32 z) {
     *v = vu0_sub_z(*v, vu0_float_x(z));
 }
 
+/* Builds the moby's three axes from three Euler angles. */
 static __inline__ void euler_basis(Moby *moby, const f32 *angle) {
     f32 sc[2];
     s32 vf15;
@@ -184,18 +193,21 @@ static __inline__ void euler_basis(Moby *moby, const f32 *angle) {
     moby->basis[2] = vu0_join(vu0_quad_floats(cxsy * cz + sx * sz, -cz * sx + cxsy * sz), vu0_z_and_zero(cx * cy));
 }
 
+/* Hides the moby and switches off its collision, probably. */
 static __inline__ void hide(Moby *moby) {
     moby->f98 = 0;
     moby->flags = (moby->flags | 0x41) & 0xEFFF;
     func_004E1A58(moby, 1);
 }
 
+/* Undoes hide: restores the flags and the class's collision value. */
 static __inline__ void show(Moby *moby) {
     moby->flags &= 0xFFBE;
     moby->flags |= moby->f24->flags & 0x1000;
     moby->f98 = moby->f24->f10;
 }
 
+/* Returns 1 the first time after the state flag bit is cleared, and sets it. */
 static __inline__ s32 first_run(Moby *moby) {
     u8 f = moby->fBE;
 
@@ -206,6 +218,7 @@ static __inline__ s32 first_run(Moby *moby) {
     return 0;
 }
 
+/* Returns 1 when the hit moby is a live one of class 0x186D or 0x10A9. */
 static __inline__ s32 hit_shot(Hit *hit) {
     Moby *moby = hit->moby;
     s32 found = 0;
@@ -216,6 +229,7 @@ static __inline__ s32 hit_shot(Hit *hit) {
     return (u8)found;
 }
 
+/* Returns the vector (0, 0, 1, 0). */
 static __inline__ vu0_q up(void) {
     vu0_q v;
 
@@ -225,10 +239,12 @@ static __inline__ vu0_q up(void) {
     return vu0_set_w(v, vu0_w_bits(0));
 }
 
+/* Returns 1 when the hit moby is in state 3. */
 static __inline__ s32 is_marking(Hit *hit) {
     return hit->moby->state == 3;
 }
 
+/* Stores the sum of two vectors. */
 static __inline__ void add(vu0_q *out, const vu0_q *a, const vu0_q *b) {
     *out = vu0_add_xyz(*a, *b);
 }
@@ -237,11 +253,11 @@ static __inline__ void add(vu0_q *out, const vu0_q *a, const vu0_q *b) {
 static __inline__ s32 trace(Damage *damage, vu0_q *to, vu0_q *from, Moby *owner) {
     s32 hit;
 
-    func_004EE000(D_00363038[0] ? D_00363038[0]->f2F14 : -1);
-    hit = func_00441088(from, to, 0, owner, damage);
+    func_004EE000(hero_list[0] ? hero_list[0]->f2F14 : -1);
+    hit = coll_test_line(from, to, 0, owner, damage);
     if (hit) {
         if (hit_shot(&D_0023F280) && is_marking(&D_0023F280)) {
-            func_00473A88(D_0023F280.moby, 4, -1);
+            moby_set_state(D_0023F280.moby, 4, -1);
         }
     }
     func_004EE150();
@@ -254,7 +270,7 @@ static __inline__ s32 trace(Damage *damage, vu0_q *to, vu0_q *from, Moby *owner)
 void func_L05_004D5178(Moby *moby) {
     Damage damage;
     vu0_q next;
-    Orb *orb = moby->vars;
+    Orb *shell = moby->vars;
     f32 t;
     s32 hit;
     s32 count;
@@ -264,84 +280,84 @@ void func_L05_004D5178(Moby *moby) {
     case 1: {
         vu0_q heading = up();
 
-        t = (f32)orb->timer / (f32)D_00222158;
+        t = (f32)shell->timer / (f32)D_00222158;
         moby->scale = moby->f24->scale * D_0022216C.value * t;
-        orb->trail_start = (f32)D_00222198.value * t;
-        orb->trail_end = (f32)D_0022219A.value * t;
-        heading = func_00477F80(unit_of(orb->velocity), heading, 1, D_00222178.value);
-        orb->velocity = vu0_resize_at(&heading, length_xyz(orb->velocity));
-        moby->angle[2] = func_004539F0(vec_x(orb->velocity), vec_y(orb->velocity));
-        moby->angle[1] = -func_004539F0(length_xy(orb->velocity), vu0_lane_z(orb->velocity));
-        add(&next, &moby->position, &orb->velocity);
-        moby->angle[0] = func_00453B10(moby->angle[0], D_0022217C.value);
+        shell->trail_start = (f32)D_00222198.value * t;
+        shell->trail_end = (f32)D_0022219A.value * t;
+        heading = func_00477F80(unit_of(shell->velocity), heading, 1, D_00222178.value);
+        shell->velocity = vu0_resize_at(&heading, length_xyz(shell->velocity));
+        moby->angle[2] = math_atan2(vec_x(shell->velocity), vec_y(shell->velocity));
+        moby->angle[1] = -math_atan2(length_xy(shell->velocity), vu0_lane_z(shell->velocity));
+        add(&next, &moby->position, &shell->velocity);
+        moby->angle[0] = angle_add(moby->angle[0], D_0022217C.value);
         euler_basis(moby, moby->angle);
         moby->position = next;
-        func_L05_004D65B0(moby, orb);
-        if (func_004534D0(&orb->timer)) {
-            func_00473A88(moby, 2, -1);
+        func_L05_004D65B0(moby, shell);
+        if (timer_tick(&shell->timer)) {
+            moby_set_state(moby, 2, -1);
             hide(moby);
-            orb->timer = D_0022215C.value;
+            shell->timer = D_0022215C.value;
         }
         break;
     }
     case 2:
-        if (func_004534D0(&orb->timer)) {
-            func_00473A88(moby, 3, -1);
-            if (func_L05_004D6078(moby, orb) == 0) {
-                func_0046BDD0(moby);
+        if (timer_tick(&shell->timer)) {
+            moby_set_state(moby, 3, -1);
+            if (func_L05_004D6078(moby, shell) == 0) {
+                moby_delete(moby);
                 return;
             }
-            orb->timer = D_00222160.value;
-            func_004E1F90(1, 0, moby);
+            shell->timer = D_00222160.value;
+            sound_play_moby(1, 0, moby);
         }
         break;
     case 3:
-        func_004493E8(&D_00222898, func_L05_004D6830, moby);
-        if (func_004534D0(&orb->timer)) {
-            func_00473A88(moby, 4, -1);
-            orb->timer = D_00222164.value;
+        callback_list_append(&D_00222898, func_L05_004D6830, moby);
+        if (timer_tick(&shell->timer)) {
+            moby_set_state(moby, 4, -1);
+            shell->timer = D_00222164.value;
         }
         break;
     case 4:
-        func_004493E8(&D_00222898, func_L05_004D6830, moby);
-        if (func_004534D0(&orb->timer)) {
-            func_00473A88(moby, 5, -1);
+        callback_list_append(&D_00222898, func_L05_004D6830, moby);
+        if (timer_tick(&shell->timer)) {
+            moby_set_state(moby, 5, -1);
             show(moby);
-            orb->velocity = vu0_zero();
-            set_z(&orb->velocity, -orb->speed);
-            moby->angle[2] = func_004539F0(vec_x(orb->velocity), vec_y(orb->velocity));
-            moby->angle[1] = -func_004539F0(length_xy(orb->velocity), vu0_lane_z(orb->velocity));
+            shell->velocity = vu0_zero();
+            set_z(&shell->velocity, -shell->speed);
+            moby->angle[2] = math_atan2(vec_x(shell->velocity), vec_y(shell->velocity));
+            moby->angle[1] = -math_atan2(length_xy(shell->velocity), vu0_lane_z(shell->velocity));
             euler_basis(moby, moby->angle);
-            moby->position = orb->target;
+            moby->position = shell->target;
             moby->position = vu0_add_z(moby->position, vu0_load_x(D_00222180.value));
-            orb->timer = D_00222168.value;
+            shell->timer = D_00222168.value;
         }
         break;
     case 5:
         if (first_run(moby)) {
-            orb->marker_alpha = 0.0f;
-            orb->marker_size = 0.0f;
+            shell->marker_alpha = 0.0f;
+            shell->marker_size = 0.0f;
         }
-        if (orb->timer < 0x14) {
-            orb->marker_alpha -= 0.05f;
-            orb->marker_alpha = orb->marker_alpha < 0.0f ? 0.0f : orb->marker_alpha;
-            orb->marker_size = orb->marker_size < 2.5f ? orb->marker_size : 2.5f;
+        if (shell->timer < 0x14) {
+            shell->marker_alpha -= 0.05f;
+            shell->marker_alpha = shell->marker_alpha < 0.0f ? 0.0f : shell->marker_alpha;
+            shell->marker_size = shell->marker_size < 2.5f ? shell->marker_size : 2.5f;
         } else {
-            orb->marker_alpha += 0.05f;
-            orb->marker_size += 0.15f;
-            orb->marker_alpha = orb->marker_alpha < 1.0f ? orb->marker_alpha : 1.0f;
-            orb->marker_size = orb->marker_size < 2.5f ? orb->marker_size : 2.5f;
+            shell->marker_alpha += 0.05f;
+            shell->marker_size += 0.15f;
+            shell->marker_alpha = shell->marker_alpha < 1.0f ? shell->marker_alpha : 1.0f;
+            shell->marker_size = shell->marker_size < 2.5f ? shell->marker_size : 2.5f;
         }
-        func_004493E8(&D_00222898, func_L05_004D6830, moby);
+        callback_list_append(&D_00222898, func_L05_004D6830, moby);
         t = moby->scale / moby->f24->scale + D_00222184.value * D_0022216C.value;
         t = t > D_0022216C.value ? D_0022216C.value : t;
         moby->scale = moby->f24->scale * t;
         t *= 1.0f / D_0022216C.value;
-        orb->trail_start = (f32)D_00222198.value * t;
-        orb->trail_end = (f32)D_0022219A.value * t;
-        add(&next, &moby->position, &orb->velocity);
-        sink(&orb->velocity, D_00222188.value * 0.00027777777f);
-        func_004742B0(&damage, moby->owner, 0x400001, orb->velocity, *(f32 *)((u8 *)orb + 4));
+        shell->trail_start = (f32)D_00222198.value * t;
+        shell->trail_end = (f32)D_0022219A.value * t;
+        add(&next, &moby->position, &shell->velocity);
+        sink(&shell->velocity, D_00222188.value * 0.00027777777f);
+        func_004742B0(&damage, moby->owner, 0x400001, shell->velocity, *(f32 *)((u8 *)shell + 4));
         damage.classId = moby->classId;
         damage.push = vu0_sub_xyz(moby->position, moby->owner->position);
         damage.push = vu0_set_z(damage.push, vu0_const_x(0));
@@ -350,30 +366,30 @@ void func_L05_004D5178(Moby *moby) {
         damage.flags |= 1;
         damage.f18 = 3;
         hit = trace(&damage, &next, &moby->position, moby->owner);
-        if (hit || func_004420A0(&moby->position, 1, D_00222170.value, moby->owner) || func_004534D0(&orb->timer)) {
-            count = func_L00_005A7230(&moby->position, D_00222174.value, 0, moby->owner, &damage);
+        if (hit || func_004420A0(&moby->position, 1, D_00222170.value, moby->owner) || timer_tick(&shell->timer)) {
+            count = coll_test_sphere(&moby->position, D_00222174.value, 0, moby->owner, &damage);
             for (i = 0; i < count; i++) {
                 if (D_00244740[i] == D_0021E678->f2EF0) {
                     moby->owner->fBE |= 4;
                 }
             }
-            func_004E1F90(0, 0, moby);
-            func_0041B500(moby->position, 1, 0xF, 10, 10, 10, 0x19, 0, 0.75f, 0.0f, 0.0f, 0.0f,
+            sound_play_moby(0, 0, moby);
+            explosion_spawn(moby->position, 1, 0xF, 10, 10, 10, 0x19, 0, 0.75f, 0.0f, 0.0f, 0.0f,
                   0, 1, 0, 0, 0, 0, 1, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
-                  0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, *(vu0_q *)D_00222950);
+                  0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, *(vu0_q *)zero_vector);
             hide(moby);
-            func_00473A88(moby, 6, -1);
+            moby_set_state(moby, 6, -1);
             return;
         }
         moby->position = next;
-        func_L05_004D65B0(moby, orb);
+        func_L05_004D65B0(moby, shell);
         break;
     case 6:
         if (first_run(moby)) {
-            orb->timer = D_0022218C.value;
+            shell->timer = D_0022218C.value;
         }
-        if (func_004534D0(&orb->timer)) {
-            func_0046BDD0(moby);
+        if (timer_tick(&shell->timer)) {
+            moby_delete(moby);
         }
         break;
     }

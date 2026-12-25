@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf4 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/resident_data.h"
 
 /* The parts of a moby read here: its place and the object it belongs to. */
 typedef struct Moby {
@@ -37,7 +39,7 @@ typedef struct {
     s8 joint[4];
 } Vars;
 
-extern s32 D_0021DE40;
+extern s32 game_frame_count;
 
 extern f32 func_00454208(f32, f32);
 extern f32 func_00454328(f32, f32);
@@ -46,7 +48,7 @@ extern s32 func_00472E70(s32, s32);
 extern f32 func_00472EB8(f32, f32);
 extern f32 func_00472F70(void);
 extern void func_004938D0(vu0_q *, vu0_q *, s32, s32);
-extern s32 func_00493D48(vu0_q *, vu0_q *, s32, f32, f32);
+extern s32 particle_spawn_spinning_puff(vu0_q *, vu0_q *, s32, f32, f32);
 extern vu0_q func_L00_005EEC50(f32, f32);
 
 /* One frame of a second. */
@@ -75,7 +77,7 @@ static __inline__ vu0_q flat(const f32 *sc, f32 radius) {
  * start on each frame.
  */
 static __inline__ s32 every(s32 count) {
-    return D_0021DE40 % count == 0;
+    return game_frame_count % count == 0;
 }
 
 /* Throws dust up behind a wheel that slides: two streaks beside its track, and now and then a loose puff. */
@@ -110,7 +112,7 @@ void func_L01_004F8470(Moby *moby, Vars *vars, s32 wheel) {
             raise_to(&pos, height);
             take_from(&speed, flat(sc, FRAME));
             size = func_00472EB8(0.1f, 0.2f);
-            func_00493D48(&pos, &speed, 0, size, i == 0 ? 2.0f : -2.0f);
+            particle_spawn_spinning_puff(&pos, &speed, 0, size, i == 0 ? 2.0f : -2.0f);
         }
     }
     if (every(puff)) {

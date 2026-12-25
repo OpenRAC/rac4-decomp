@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     vu0_q f0;
@@ -43,11 +44,11 @@ extern Trail D_003A21E0;
 extern vu0_q D_0023FEE0;
 extern s32 D_002224D0[2];
 
-extern void func_004742D8(Moby *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
+extern void moby_damage_sphere(Moby *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
 extern void func_00430308(Trail *, s32, s32);
-extern f32 func_004725D8(f32, f32);
-extern s32 func_00472590(s32, s32);
-extern s32 func_00472560(s32);
+extern f32 rand_range(f32, f32);
+extern s32 rand_int(s32, s32);
+extern s32 rand_below(s32);
 extern u8 *func_00414308(vu0_q *, vu0_q *, s32, s32, s32, s32);
 
 /* Explosion of a shot: a trail burst, and three to seven pieces thrown away from the ground. */
@@ -58,10 +59,10 @@ void func_L15_004E38F8(Moby *moby, vu0_q *pos, f32 radius, f32 damage) {
     s32 i;
 
     if (damage > 0.0f) {
-        func_004742D8(moby, *pos, 0x801, 0, radius, damage, 1.0f, 1, 0);
+        moby_damage_sphere(moby, *pos, 0x801, 0, radius, damage, 1.0f, 1, 0);
     }
     trail = D_003A21E0;
-    trail.f38 = func_004725D8(0.4f, 1.0f);
+    trail.f38 = rand_range(0.4f, 1.0f);
     trail.f34 = 1.0f;
     trail.f74 = 1.4f;
     trail.f20 = D_0023FEE0;
@@ -77,7 +78,7 @@ void func_L15_004E38F8(Moby *moby, vu0_q *pos, f32 radius, f32 damage) {
     trail.f50 = 2.0f;
     trail.f0 = *pos;
     func_00430308(&trail, 5, 0);
-    count = func_00472590(3, 7);
+    count = rand_int(3, 7);
     for (i = 0; i < count; i++) {
         vu0_q *up = &D_0023FEE0;
         u32 basis = (u32)moby->basis;
@@ -88,14 +89,14 @@ void func_L15_004E38F8(Moby *moby, vu0_q *pos, f32 radius, f32 damage) {
 
         velocity = *(vu0_q *)D_002224D0;
         a = *(vu0_q *)(basis + 0x20);
-        velocity = vu0_scale_xyz(a, vu0_float_x(func_004725D8(3.0f, 7.0f) * 0.016666668f));
+        velocity = vu0_scale_xyz(a, vu0_float_x(rand_range(3.0f, 7.0f) * 0.016666668f));
         b = *(vu0_q *)(basis + 0x10);
-        velocity = vu0_scale_xyz(b, vu0_float_x(func_004725D8(5.0f, -5.0f) * 0.016666668f));
+        velocity = vu0_scale_xyz(b, vu0_float_x(rand_range(5.0f, -5.0f) * 0.016666668f));
         velocity = vu0_scale_xyz(*up, vu0_lit_x(0.083333336f));
-        mode = func_00472560(3) == 0;
-        piece = func_00414308(&moby->pos, &velocity, func_00472590(0x78, 0x96), mode, 0, 1);
+        mode = rand_below(3) == 0;
+        piece = func_00414308(&moby->pos, &velocity, rand_int(0x78, 0x96), mode, 0, 1);
         if (piece != NULL) {
-            *(f32 *)(piece + 0x70) *= func_004725D8(0.75f, 1.25f);
+            *(f32 *)(piece + 0x70) *= rand_range(0.75f, 1.25f);
         }
     }
 }

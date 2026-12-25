@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/game.h"
 
 typedef struct {
     s32 f0;
@@ -11,7 +12,7 @@ typedef struct {
     void (*f1C)(void *);
 } ActionCallback;
 
-extern void *func_0046D428(s32 object_class, s32 selector, s32 unused);
+extern void *class_vtable_get(s32 object_class, s32 selector, s32 unused);
 extern u8 *D_L08_00222714;
 extern s32 D_00222760__pal;
 extern u16 *D_L08_00288AA0[];
@@ -40,7 +41,7 @@ void func_L08_00676060(s32 a) {
         if (obj == 0) {
             return;
         }
-        cb = func_0046D428(*(s16 *)(obj + 0xBC), 0xC, 0x28);
+        cb = class_vtable_get(*(s16 *)(obj + 0xBC), 0xC, 0x28);
         if (cb != 0) {
             if (cb->fC(obj) == 0) {
                 cb->f1C(obj);

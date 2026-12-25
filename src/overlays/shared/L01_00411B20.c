@@ -1,23 +1,27 @@
 #include "common.h"
+#include "names/game.h"
+#include "names/level_01.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
-extern s32 D_001D3F40[];
-extern s32 D_0021DE6C;
-extern s32 *D_0021DDA4;
-extern s32 D_00222B10;
+extern s32 screen_info[];
+extern s32 progressive_scan;
+extern s32 *hero_count_ptr;
+extern s32 quad_corners;
 s32 D_00221018 = -7;
 s32 D_0022101C = 0x1EC;
 s32 D_00221020 = 0x1B0;
 
-extern void func_0044D2B8(void *, s32, s32, s32);
+extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern u64 func_00448F98(s32, s32);
-extern void func_L01_00411778(s32, s32, s32, s32, s32, s32, s32, s32, f32, s32, s32, s64, u64);
-extern void func_0044A080(s32, s32, s32, s32, s32, s32, s32, s32, s64, u64);
+extern void gs_draw_rotated_sprite(s32, s32, s32, s32, s32, s32, s32, s32, f32, s32, s32, s64, u64);
+extern void gfx_draw_sprite(s32, s32, s32, s32, s32, s32, s32, s32, s64, u64);
 
 /* Draws the turning frame round the screen (two rings of four corners each), and the corner shades and the
  * backdrop in the first game mode. */
 void func_L01_00411B20(u8 *moby) {
-    s32 width = D_001D3F40[0];
-    s32 height = D_001D3F40[1];
+    s32 width = screen_info[0];
+    s32 height = screen_info[1];
     u8 *vars = *(u8 **)(moby + 0xAC);
     f32 half_width;
     f32 half_height;
@@ -31,28 +35,28 @@ void func_L01_00411B20(u8 *moby) {
     s32 y;
     u64 tex;
 
-    if (D_0021DE6C != 0) {
+    if (progressive_scan != 0) {
         D_00221018 = -1;
         D_0022101C = 0xEC;
         D_00221020 = 0xF0;
     }
     half_width = (f32)width * 0.5f;
     half_height = (f32)height * 0.5f;
-    func_0044D2B8(&D_00222B10, 2, 2, 1);
+    gs_set_blend_mode(&quad_corners, 2, 2, 1);
     cx = half_width;
     cy = half_height;
     tex = func_00448F98(0x46, 1);
     spread = half_width - half_height;
     x = (s32)spread;
     y = 0;
-    func_L01_00411778(cx, cy, x, y, cy, cy, 0, 0, 0.0f, 0x40, 0x40, (s32)0x80101055, tex);
+    gs_draw_rotated_sprite(cx, cy, x, y, cy, cy, 0, 0, 0.0f, 0x40, 0x40, (s32)0x80101055, tex);
     x = cx;
-    func_L01_00411778(cx, cy, x, y, cy, cy, 0, 0, 4.712389f, 0x40, 0x40, (s32)0x80101055, tex);
+    gs_draw_rotated_sprite(cx, cy, x, y, cy, cy, 0, 0, 4.712389f, 0x40, 0x40, (s32)0x80101055, tex);
     x = (s32)spread;
     y = cy;
-    func_L01_00411778(cx, cy, x, y, cy, cy, 0, 0, 1.5707964f, 0x40, 0x40, (s32)0x80101055, tex);
+    gs_draw_rotated_sprite(cx, cy, x, y, cy, cy, 0, 0, 1.5707964f, 0x40, 0x40, (s32)0x80101055, tex);
     x = cx;
-    func_L01_00411778(cx, cy, x, y, cy, cy, 0, 0, 3.1415927f, 0x40, 0x40, (s32)0x80101055, tex);
+    gs_draw_rotated_sprite(cx, cy, x, y, cy, cy, 0, 0, 3.1415927f, 0x40, 0x40, (s32)0x80101055, tex);
     tex = func_00448F98(0x44, 1);
     turn = *(f32 *)(vars + 0xC) * 1.5707964f * 0.8f;
     inset = half_height * 0.7f;
@@ -61,24 +65,24 @@ void func_L01_00411B20(u8 *moby) {
     half_width -= inset;
     x = (s32)half_width;
     y = (s32)half_height;
-    func_L01_00411778(cx, cy, x, y, size, size, 0, 0, turn + 0.0f, 0x40, 0x40, (s32)0x801080FF, tex);
+    gs_draw_rotated_sprite(cx, cy, x, y, size, size, 0, 0, turn + 0.0f, 0x40, 0x40, (s32)0x801080FF, tex);
     x = cx;
-    func_L01_00411778(cx, cy, x, y, size, size, 0, 0, turn + 4.712389f, 0x40, 0x40, (s32)0x801080FF, tex);
+    gs_draw_rotated_sprite(cx, cy, x, y, size, size, 0, 0, turn + 4.712389f, 0x40, 0x40, (s32)0x801080FF, tex);
     x = (s32)half_width;
     y = cy;
-    func_L01_00411778(cx, cy, x, y, size, size, 0, 0, turn + 1.5707964f, 0x40, 0x40, (s32)0x801080FF, tex);
+    gs_draw_rotated_sprite(cx, cy, x, y, size, size, 0, 0, turn + 1.5707964f, 0x40, 0x40, (s32)0x801080FF, tex);
     x = cx;
-    func_L01_00411778(cx, cy, x, y, size, size, 0, 0, turn + 3.1415927f, 0x40, 0x40, (s32)0x801080FF, tex);
-    if (D_0021DDA4[0] == 1) {
+    gs_draw_rotated_sprite(cx, cy, x, y, size, size, 0, 0, turn + 3.1415927f, 0x40, 0x40, (s32)0x801080FF, tex);
+    if (hero_count_ptr[0] == 1) {
         u64 shade;
 
-        func_0044D2B8(&D_00222B10, 8, 1, 1);
+        gs_set_blend_mode(&quad_corners, 8, 1, 1);
         shade = func_00448F98(0x42, 1);
-        func_0044A080(0, 0, cx, cy, 0, 0, 0xFF, 0xFF, 0x607F7F7F, shade);
-        func_0044A080(width, 0, -cx, cy, 0, 0, 0xFF, 0xFF, 0x607F7F7F, shade);
-        func_0044A080(0, height, cx, -cy, 0, 0, 0xFF, 0xFF, 0x607F7F7F, shade);
-        func_0044A080(width, height, -cx, -cy, 0, 0, 0xFF, 0xFF, 0x607F7F7F, shade);
-        func_0044D2B8(&D_00222B10, 0xA, 1, 1);
-        func_0044A080(0, 0, width, height, 0xA, 8, D_0022101C, D_00221020, 0x7F7F7F7F, func_00448F98(D_00221018, 1));
+        gfx_draw_sprite(0, 0, cx, cy, 0, 0, 0xFF, 0xFF, 0x607F7F7F, shade);
+        gfx_draw_sprite(width, 0, -cx, cy, 0, 0, 0xFF, 0xFF, 0x607F7F7F, shade);
+        gfx_draw_sprite(0, height, cx, -cy, 0, 0, 0xFF, 0xFF, 0x607F7F7F, shade);
+        gfx_draw_sprite(width, height, -cx, -cy, 0, 0, 0xFF, 0xFF, 0x607F7F7F, shade);
+        gs_set_blend_mode(&quad_corners, 0xA, 1, 1);
+        gfx_draw_sprite(0, 0, width, height, 0xA, 8, D_0022101C, D_00221020, 0x7F7F7F7F, func_00448F98(D_00221018, 1));
     }
 }

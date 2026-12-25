@@ -1,5 +1,6 @@
 #include "common.h"
 
+/* Maps a mode to a value: 0 to 0, 1 to 2, 2 to 3, anything else to -1. */
 s32 func_L01_0045B648(s32 mode)
 {
     switch (mode) {

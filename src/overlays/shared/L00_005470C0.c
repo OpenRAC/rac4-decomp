@@ -1,6 +1,8 @@
 /* cflags: @ee29 -O2 -G0 -fno-strict-aliasing */
 #include "pal/l00_big_integer.h"
 #include "common.h"
+#include "names/core.h"
+#include "names/levels.h"
 
 typedef struct HashNode {
     union {
@@ -41,18 +43,18 @@ typedef struct HashTable {
     u32 allocationFailures;
 } HashTable;
 
-extern void *func_L00_004FACD8(s32 size);
+extern void *crypto_malloc(s32 size);
 extern void *func_L00_004FAD00(void *buffer, u32 newSize, u32 oldSize);
-extern void func_L00_004FAD28(void *memory);
-extern void *func_L00_004F8B28(HashTable *table, void *key);
-extern void func_L00_004F8CD8(HashTable *table);
+extern void crypto_free(void *memory);
+extern void *lh_delete(HashTable *table, void *key);
+extern void lh_expand(HashTable *table);
 extern void func_L00_004F8E50(HashTable *table);
-extern HashNode **func_L00_004F8F78(HashTable *table, s32 key, u64 *hash);
+extern HashNode **lh_find_slot(HashTable *table, s32 key, u64 *hash);
 
-extern void *func_0011A518(void *, s32, u32);
-extern void *func_0011A370(void *, const void *, u32);
+extern void *libc_memset(void *, s32, u32);
+extern void *libc_memcpy(void *, const void *, u32);
 
-extern u64 func_L00_0053BCF0(u64, u64, u64);
+extern u64 bn_div_words(u64, u64, u64);
 extern u64 func_0012FE48(u64, u64);
 
 extern s32 func_L00_00520DC8(void *, s32, s32);
@@ -61,6 +63,7 @@ extern u64 func_00130480(u64, u64);
 extern u64 func_0012FEB0(u64, u64);
 
 
+/* Returns 0. */
 s32 func_L00_005470C0(void)
 {
     return 0;

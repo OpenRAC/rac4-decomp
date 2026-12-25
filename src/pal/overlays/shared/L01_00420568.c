@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf6 -ffast-math */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
+#include "names/pal/levels.h"
 
 typedef struct {
     vu0_q f0;
@@ -68,7 +71,7 @@ typedef struct {
     f32 value;
 } Scalar;
 
-extern Player *D_0021EE38;
+extern Player *current_hero;
 extern s32 D_0022121C;
 extern s32 D_00221318;
 extern s32 D_00222BA4;
@@ -76,8 +79,8 @@ extern s32 D_L00_00222390[2];
 extern s32 D_00223220;
 extern s32 D_L01_00223C4C;
 extern vu0_q D_00229CC0;
-extern View D_00230380;
-extern Moby *D_L01_00247900[];
+extern View cameras;
+extern Moby *sphere_hit_mobys[];
 extern u8 *D_00270A18[];
 extern Slot D_L01_003954E0[];
 extern u8 D_L01_003A5460[];
@@ -102,7 +105,7 @@ extern f32 func_00472EB8(f32, f32);
 extern f32 func_00472F10(f32, f32);
 extern f32 func_00472F70(void);
 extern void func_00474B88(void *, void *, s32, vu0_q, f32);
-extern void func_00474D60(Moby *, Damage *);
+extern void moby_damage_queue(Moby *, Damage *);
 extern void *func_00476F70(void *);
 extern vu0_q func_004784B8(f32);
 extern u8 *func_00493E80(vu0_q *, s32, f32, f32, u32, s32, s32, vu0_q, f32, s32);
@@ -111,14 +114,14 @@ extern void func_004EB0F8(vu0_q *, vu0_q *, s32);
 extern void func_004EEDC8__pal(vu0_q *, vu0_q *, s32);
 extern s16 func_004EEE78(s32);
 extern vu0_q func_004FF8C0(void *, f32, f32, f32);
-extern s32 func_L00_005A81B0(vu0_q *, s32, void *, void *, f32);
+extern s32 coll_test_sphere(vu0_q *, s32, void *, void *, f32);
 extern u8 *func_L00_0061AB40(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void func_L01_00423DF8(Moby *);
-extern void func_L01_005D7178(f32, f32, vu0_q *, vu0_q *, s32, u32, u32, s32, s32, f32, f32);
+extern void particle_spawn_trail_type_77(f32, f32, vu0_q *, vu0_q *, s32, u32, u32, s32, s32, f32, f32);
 extern void func_L01_004218F0(void *);
 extern void func_L01_00421BB8(void *);
 extern void func_L00_005CE9C0(void *);
-extern void func_L00_00583A10(void *);
+extern void screen_brighten_draw_mp(void *);
 extern void func_L01_00422750(void *);
 extern void func_L01_004231F8(void *);
 
@@ -198,7 +201,7 @@ void func_L01_00420568(Moby *moby) {
         }
         func_00449A28(&D_00221318, func_L01_004231F8, moby);
         pos = &moby->pos;
-        yaw = func_00454208(vec_x(D_00230380.pos) - vec_x(moby->pos), vec_y(D_00230380.pos) - vec_y(moby->pos));
+        yaw = func_00454208(vec_x(cameras.pos) - vec_x(moby->pos), vec_y(cameras.pos) - vec_y(moby->pos));
         none = (vu0_q *)D_L00_00222390;
         for (i = 0; i < 50; i++) {
             f32 angle, speed, size, lift;
@@ -209,7 +212,7 @@ void func_L01_00420568(Moby *moby) {
             lift = func_00472EB8(0.0f, 14.0f) * 0.020000001f;
             streak = vu0_set_z(streak, vu0_float_x(lift));
             size = func_00472EB8(0.8f, 1.2f);
-            func_L01_005D7178(0.04f, size, pos, &streak, 0x19, 0x3F8080FF, 0x8080FF, (func_00472E70(25, 35) * 5 + 2) / 6, 0, 2.7f, 2.5f);
+            particle_spawn_trail_type_77(0.04f, size, pos, &streak, 0x19, 0x3F8080FF, 0x8080FF, (func_00472E70(25, 35) * 5 + 2) / 6, 0, 2.7f, 2.5f);
         }
         func_00493E80(pos, 0x1C, 21.0f, 0.1f, 0xBF204080, 2, 1, *none, 0.0f, 1);
         func_00493E80(pos, 0x1C, 15.0f, 0.1f, 0xBF2040A0, 2, -1, *none, 0.0f, 1);
@@ -219,15 +222,15 @@ void func_L01_00420568(Moby *moby) {
         func_00494D98(pos, 0x21, 6.8f, 2.8f, 0x46787878, 2, -1, none, 1, 2, 6, 1);
         func_00494D98(pos, 0x21, 8.0f, 6.0f, 0x2D787878, 2, 1, none, 1, 2, 6, 1);
         func_L01_00423DF8(moby);
-        duration = (s32)(30.0f - distance(D_00230380.pos, moby->pos));
+        duration = (s32)(30.0f - distance(cameras.pos, moby->pos));
         capped = duration < 0x1E ? duration : 0x1E;
         D_L01_002211AC = 14 < capped ? capped : 15;
         vars->f38 = func_00439330(D_L01_003A5460, 0);
-        D_00230380.f20 = 0.4f;
-        D_00230380.f40 = 0.15f;
-        D_00230380.f28 = 21;
-        D_00230380.f48 = 21;
-        D_00230380.f2C = 0;
+        cameras.f20 = 0.4f;
+        cameras.f40 = 0.15f;
+        cameras.f28 = 21;
+        cameras.f48 = 21;
+        cameras.f2C = 0;
         for (j = 0; j < 5; j++) {
             f32 pitch, angle;
 
@@ -258,16 +261,16 @@ void func_L01_00420568(Moby *moby) {
             }
         }
         left = 10;
-        count = func_L00_005A81B0(pos, 0, moby, 0, 13.0f);
+        count = coll_test_sphere(pos, 0, moby, 0, 13.0f);
         count = count > 10 ? 10 : count;
         for (m = 0; m < count; m++) {
-            if (func_00476F70(D_L01_00247900[m]) || (D_L01_00247900[m]->f34 & 0x4000)) {
-                if (D_L01_00247900[m] != D_0021EE38->f2EF0) {
-                    if (8.0f < distance(moby->pos, D_L01_00247900[m]->pos)) {
-                        vu0_q push = vu0_sub_xyz(D_L01_00247900[m]->pos, moby->pos);
+            if (func_00476F70(sphere_hit_mobys[m]) || (sphere_hit_mobys[m]->f34 & 0x4000)) {
+                if (sphere_hit_mobys[m] != current_hero->f2EF0) {
+                    if (8.0f < distance(moby->pos, sphere_hit_mobys[m]->pos)) {
+                        vu0_q push = vu0_sub_xyz(sphere_hit_mobys[m]->pos, moby->pos);
 
                         push = vu0_resize_at(&push, func_00472EB8(20.0f, 30.0f) * 0.020000001f);
-                        push = vu0_add_xyz(push, D_L01_00247900[m]->pos);
+                        push = vu0_add_xyz(push, sphere_hit_mobys[m]->pos);
                         push = vu0_set_z(push, vu0_const_x(0));
                         left--;
                     }
@@ -287,7 +290,7 @@ void func_L01_00420568(Moby *moby) {
         if (vars->f24 >= 73) {
             s32 i;
 
-            func_00449A28(&D_00221318, func_L00_00583A10, moby);
+            func_00449A28(&D_00221318, screen_brighten_draw_mp, moby);
             pos = &moby->pos;
             for (i = 0; i < 100; i++) {
                 vu0_q up;
@@ -297,7 +300,7 @@ void func_L01_00420568(Moby *moby) {
                 s32 life;
                 u8 *spark;
 
-                yaw = func_00454208(vec_x(D_0021EE38->fA0) - vec_x(D_00229CC0), vec_y(D_0021EE38->fA0) - vec_y(D_00229CC0));
+                yaw = func_00454208(vec_x(current_hero->fA0) - vec_x(D_00229CC0), vec_y(current_hero->fA0) - vec_y(D_00229CC0));
                 func_00472F10(1.0f, 2.0f);
                 func_004EB0F8(pos, &up, 0);
                 up = resize_limited(&up, 0.3f, 1.0f);
@@ -339,14 +342,14 @@ void func_L01_00420568(Moby *moby) {
                 func_00449A28(&D_00221318, func_L00_005CE9C0, moby);
                 func_00449A28(&D_00221318, func_L01_004231F8, moby);
             }
-            count = func_L00_005A81B0(&moby->pos, 0, moby, 0, (1.0f - (f32)vars->f2C / (total = 25.0f)) * 8.0f + 3.0f);
+            count = coll_test_sphere(&moby->pos, 0, moby, 0, (1.0f - (f32)vars->f2C / (total = 25.0f)) * 8.0f + 3.0f);
             for (j = 0; j < count; j++) {
-                if (func_00476F70(D_L01_00247900[j]) || (D_L01_00247900[j]->f34 & 0x4000)) {
-                    if ((D_L01_00247900[j] != D_0021EE38->f2EF0 || D_L01_00247900[j]->cls == 0x1068) && D_L01_00247900[j]->cls != 0xA5A) {
+                if (func_00476F70(sphere_hit_mobys[j]) || (sphere_hit_mobys[j]->f34 & 0x4000)) {
+                    if ((sphere_hit_mobys[j] != current_hero->f2EF0 || sphere_hit_mobys[j]->cls == 0x1068) && sphere_hit_mobys[j]->cls != 0xA5A) {
                         Damage damage;
                         vu0_q away, dir;
 
-                        dir = vu0_sub_xyz(D_L01_00247900[j]->pos, moby->pos);
+                        dir = vu0_sub_xyz(sphere_hit_mobys[j]->pos, moby->pos);
                         dir = vu0_resize_at(&dir, 1.5f);
                         away = dir;
                         dir = vu0_resize_copy(damage.f0, 2.0f);
@@ -357,8 +360,8 @@ void func_L01_00420568(Moby *moby) {
                         damage.f20 = 1;
                         damage.f18 = 5;
                         damage.f19 = 3;
-                        damage.f1A = D_L01_00247900[j]->cls;
-                        func_00474D60(D_L01_00247900[j], &damage);
+                        damage.f1A = sphere_hit_mobys[j]->cls;
+                        moby_damage_queue(sphere_hit_mobys[j], &damage);
                     }
                 }
             }

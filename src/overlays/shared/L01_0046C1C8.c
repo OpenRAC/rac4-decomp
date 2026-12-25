@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/level_01.h"
+#include "names/levels.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
@@ -40,7 +42,7 @@ extern void func_L00_005CBF20(s32);
 extern void func_L00_005DD4A0(void *);
 extern void func_L00_005DE048(void *, s32, void *);
 extern s32 func_L00_005E60D0(s32, s32);
-extern void *func_L00_00617B48(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, f32 f0, f32 f1, f32 f2);
+extern void *particle_type_61_spawn(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, f32 f0, f32 f1, f32 f2);
 extern s32 func_L00_0066D2C8(s32, s32, u8 *, s32);
 extern void func_L01_0046C5C0(Obj *);
 extern void func_L01_0046C778(Obj *);
@@ -48,7 +50,7 @@ extern void func_L01_0046C928(Obj *);
 extern void func_L01_0046CCF0(Obj *);
 extern void func_L01_0046CF50(u8 *);
 extern void func_L01_00591BD8(u8 *object, s32 new_state, s32 param);
-extern u8 D_00222A9C[4];
+extern u8 draw_callbacks[4];
 extern u8 D_00222B50[8];
 extern PalParticleTable D_00298958;
 
@@ -87,7 +89,7 @@ void func_L01_0046C1C8(Obj *obj) {
         func_L00_005DE048(vars->f18, 0, &pos);
         for (i = 1; i >= 0; i--) {
             s32 n = func_L00_005E60D0(0xA, 0x14);
-            u8 *part = func_L00_00617B48((s32)&pos, (s32)D_00222B50, n, 0x72E3EC, func_L00_005E60D0(-1, -3),
+            u8 *part = particle_type_61_spawn((s32)&pos, (s32)D_00222B50, n, 0x72E3EC, func_L00_005E60D0(-1, -3),
                                          0x30, 0, 0, 31500.002f, 157500.0f, -0.00027777778f);
             if (part != 0) {
                 part[2] = D_00298958.f1A0[func_L00_005E60D0(0, 3)];
@@ -118,5 +120,5 @@ void func_L01_0046C1C8(Obj *obj) {
     func_L00_005BCE00((1.0f - (f32)vars->f4 / 120.0f) * 6.2831855f - 3.1415927f);
     func_L01_0046C928(obj);
     func_L01_0046CCF0(obj);
-    func_L00_005B0038(D_00222A9C, func_L01_0046CF50, (s32)obj);
+    func_L00_005B0038(draw_callbacks, func_L01_0046CF50, (s32)obj);
 }

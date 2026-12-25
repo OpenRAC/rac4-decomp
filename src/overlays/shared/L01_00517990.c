@@ -1,6 +1,7 @@
 /* cflags: @divpad -mvu0-use-vf0-vf6 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -23,9 +24,9 @@ s32 D_002227F0 = 0x60;
 f32 D_002227F4 = 0.1f;
 
 extern void func_L01_0055CBE0(void);
-extern f32 func_004725D8(f32, f32);
-extern vu0_q func_004756E0(vu0_q, vu0_q, f32);
-extern f32 func_004756D0(f32, f32, f32);
+extern f32 rand_range(f32, f32);
+extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
+extern f32 lerp_float(f32, f32, f32);
 extern void func_L01_0055CC10(const vu0_q *, s32, f32, f32, f32, void *);
 
 /* The quadword of two halves. */
@@ -41,12 +42,12 @@ static __inline__ vu0_q nozzle_place(const Rows *rows, s32 i, const f32 *side, f
         x = -*side;
     }
     row = rows->f[i / 4];
-    return func_004756E0(join(vu0_xy_mixed(x, row), vu0_z_float_q(near)), join(vu0_xy_mixed(0.0f, row), vu0_z_float_q(far)), func_004725D8(0.0f, 1.0f));
+    return vector_lerp(join(vu0_xy_mixed(x, row), vu0_z_float_q(near)), join(vu0_xy_mixed(0.0f, row), vu0_z_float_q(far)), rand_range(0.0f, 1.0f));
 }
 
 /* A point moved up or down by chance. */
 static __inline__ vu0_q shaken(const vu0_q *v) {
-    f32 y = func_004725D8(-0.4f, 0.4f);
+    f32 y = rand_range(-0.4f, 0.4f);
 
     return vu0_add_xyz(*v, join(vu0_xy_mixed(0, y), vu0_z_const(0)));
 }
@@ -78,7 +79,7 @@ void func_L01_00517990(Moby *moby) {
         at = vu0_turn(at, moby->mtx);
         at = vu0_add_xyz(at, moby->pos);
         vu0_turn_dead(end, moby->mtx);
-        func_L01_0055CC10(&at, D_002227F0, func_004756D0(D_002227E8, D_002227EC[0], 0.5f), D_002227F4, 0.08f, 0);
+        func_L01_0055CC10(&at, D_002227F0, lerp_float(D_002227E8, D_002227EC[0], 0.5f), D_002227F4, 0.08f, 0);
     }
     for (j = 32; j < 42; j++) {
         vu0_q at;
@@ -87,9 +88,9 @@ void func_L01_00517990(Moby *moby) {
             f32 x, y, z;
 
             at = !(j & 1) ? join(vu0_xy_const(0x3FC00000, 0xC1BA6666), vu0_z_const(0x3F000000)) : join(vu0_xy_const(0xBFC00000, 0xC1BA6666), vu0_z_const(0x3F000000));
-            x = func_004725D8(-1.4f, 1.4f);
-            y = func_004725D8(-1.4f, 1.4f);
-            z = func_004725D8(-1.8f, 1.8f);
+            x = rand_range(-1.4f, 1.4f);
+            y = rand_range(-1.4f, 1.4f);
+            z = rand_range(-1.8f, 1.8f);
             at = vu0_add_xyz(at, vu0_join(vu0_xy_floats(x, y), vu0_z_float_q(z)));
         } else {
             at = vu0_add_xyz(D_003A0530[j], join(vu0_xy_const(0, 0xBE99999A), vu0_z_const(0)));
@@ -97,6 +98,6 @@ void func_L01_00517990(Moby *moby) {
         D_003A0530[j] = at;
         at = vu0_turn(at, moby->mtx);
         at = vu0_add_xyz(at, moby->pos);
-        func_L01_0055CC10(&at, D_002227F0, func_004756D0(D_002227E8, D_002227EC[0], 0.5f), D_002227F4, 0.08f, 0);
+        func_L01_0055CC10(&at, D_002227F0, lerp_float(D_002227E8, D_002227EC[0], 0.5f), D_002227F4, 0.08f, 0);
     }
 }

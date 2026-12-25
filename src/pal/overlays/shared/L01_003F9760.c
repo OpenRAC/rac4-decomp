@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/game.h"
 
 typedef struct {
     u8 pad0[0x46];
@@ -40,7 +41,7 @@ typedef struct {
 
 extern s16 func_0054BD48(u8 *a0, s32 a1);
 extern s32 func_004765F0(void *);
-extern void func_00473A88(void *, u8, s32);
+extern void moby_set_state(void *, u8, s32);
 extern s32 func_00415E88(void *);
 
 /* Links self's state to target (or to target's parent when only the parent has a link), then
@@ -70,7 +71,7 @@ void func_L01_003F9760(Self *self, Ctx *ctx, Target *target)
                 state->f30 = target;
                 state->f34 = link->f5C;
             }
-            func_00473A88(self, 0x20, -1);
+            moby_set_state(self, 0x20, -1);
         } else {
             self->f67 = 1;
         }

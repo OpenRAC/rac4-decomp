@@ -122,11 +122,11 @@ s32 func_L07_004B8C90(Moby *moby) {
 
                             for (k = 0; k < count; k++, shape++) {
                                 vu0_q start = shape->start;
-                                vu0_q raw = shape->end;
-                                vu0_q end = raw;
+                                vu0_q shape_end = shape->end;
+                                vu0_q end = shape_end;
                                 f32 radius = vec_w(start);
 
-                                if (vec_w(raw) == 0.0f) {
+                                if (vec_w(shape_end) == 0.0f) {
                                     vu0_q offset;
                                     vu0_q pos;
                                     vu0_q drift;
@@ -189,11 +189,11 @@ s32 func_L07_004B8C90(Moby *moby) {
 
                         for (k = 0; k < count; k++, shape++) {
                             vu0_q start = shape->start;
-                            vu0_q raw = shape->end;
-                            vu0_q end = raw;
+                            vu0_q shape_end = shape->end;
+                            vu0_q end = shape_end;
                             f32 radius = vec_w(start);
 
-                            if (vec_w(raw) == 0.0f) {
+                            if (vec_w(shape_end) == 0.0f) {
                                 vu0_q offset;
                                 vu0_q pos;
                                 vu0_q drift;

@@ -1,6 +1,7 @@
 #include "common.h"
+#include "names/resident_data.h"
 
-extern s32 *D_0021DDA4;
+extern s32 *hero_count_ptr;
 extern u8 *D_0021DDCC;
 extern u8 D_0021E6FA;
 extern u8 D_0021DD2C;
@@ -18,18 +19,21 @@ extern void func_L00_00626838(s32 arg0);
 extern u8 func_L00_006268E8(s32 arg0);
 extern void func_L00_0066B1A8(void);
 
+/* Per-frame update: updates the GUI for each player, counts down 1800 frames since the last
+   button press (D_0021E6FA is set when it runs out) and, once func_005D6FC8 has returned 3,
+   waits for player 0 to settle before closing the open slots and setting D_0021DD2C. */
 void func_L00_0065B4F8(void) {
     s32 i;
-    s32 s;
-    s32 j;
+    s32 value;
+    s32 slot;
 
     i = 0;
     func_L00_0061E178();
-    if (*D_0021DDA4 > 0) {
+    if (*hero_count_ptr > 0) {
         do {
             func_L00_0061E1C0(i);
             i++;
-        } while (i < *D_0021DDA4);
+        } while (i < *hero_count_ptr);
     }
     func_L00_0061E1C0(4);
     func_L00_0066B1A8();
@@ -47,12 +51,12 @@ void func_L00_0065B4F8(void) {
         D_0021F428 = 1;
     }
     if (D_0021F428 != 0) {
-        s = func_L00_0061F220(0);
-        if (s == func_L00_0061F240(0)) {
+        value = func_L00_0061F220(0);
+        if (value == func_L00_0061F240(0)) {
             func_L00_0061F928(0);
-            for (j = 0; j < 5; j++) {
-                if (func_L00_006268E8(j) != 0) {
-                    func_L00_00626838(j);
+            for (slot = 0; slot < 5; slot++) {
+                if (func_L00_006268E8(slot) != 0) {
+                    func_L00_00626838(slot);
                 }
             }
             D_0021F428 = 0;

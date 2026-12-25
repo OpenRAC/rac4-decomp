@@ -1,5 +1,6 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
+#include "names/levels.h"
 
 typedef struct {
     s32 f0;
@@ -16,12 +17,12 @@ typedef struct {
     s32 f2C;
     s32 references;
 } S;
-extern void *func_L00_004FACD8(s32);
+extern void *crypto_malloc(s32);
 
 /* RSA_new: Allocates an RSA key (0x30 bytes) with every part empty, its flags at +8 and +0x28 set
  * to 1 and the reference count set to 1. Returns the key (the allocation is not checked). */
 S *func_L00_00547EC8(void) {
-    S *rsa = func_L00_004FACD8(sizeof(S));
+    S *rsa = crypto_malloc(sizeof(S));
     rsa->f0 = 0;
     rsa->f4 = 0;
     rsa->f8 = 1;

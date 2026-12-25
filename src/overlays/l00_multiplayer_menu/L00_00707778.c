@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/level_00.h"
+#include "names/resident_data.h"
 
 typedef struct {
     s32 a;
@@ -56,8 +58,8 @@ extern Table D_001C2040;
 extern s32 D_004D6DE8[];
 extern u8 *D_004D6F10[];
 extern u8 *D_004D6F68[];
-extern Prof D_00172160;
-extern Ctx *D_00220D14;
+extern Prof online_session_state;
+extern Ctx *mp_menu_manager;
 extern u8 D_0036DED0[];
 extern u8 D_003846D0[];
 extern u8 D_0039AED0[];
@@ -125,8 +127,8 @@ void func_L00_00707778(void) {
     func_00453630(D_003846D0, 0x16800);
     func_00453630(D_0039AED0, 0x16800);
     func_L00_007182D0(D_0021DD8C + 0xC8000, 0x268000);
-    D_00220D14->f60 = D_0021DDAC;
-    D_00172160.f14 = D_0021DDAC;
+    mp_menu_manager->f60 = D_0021DDAC;
+    online_session_state.f14 = D_0021DDAC;
     D_003B16D0.fC = D_003B16D0.f10 - D_003B16D0.f8;
     D_003B16D0.f1C = D_003B16D0.f20 - D_003B16D0.f18;
     D_003B16D0.f44 = D_003B16D0.f48 - D_003B16D0.f40;

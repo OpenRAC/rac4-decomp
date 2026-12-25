@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -31,7 +32,7 @@ typedef struct {
 
 extern DamageRecord *func_00476690(Moby *moby);
 extern s32 func_004EA1C8(vu0_q *position, vu0_q *up, s32 bolt);
-extern void func_0046C978(Moby *moby, s32 bone, vu0_q *out);
+extern void moby_joint_world_position(Moby *moby, s32 bone, vu0_q *out);
 
 /* Aims a turret at its target, in the turret's own frame; drops a target that is gone. */
 void func_L01_0046FB70(Moby *moby) {
@@ -54,7 +55,7 @@ void func_L01_0046FB70(Moby *moby) {
         moby->state = 3;
         vars->target = 0;
     } else {
-        func_0046C978(moby, 0, &muzzle);
+        moby_joint_world_position(moby, 0, &muzzle);
         delta = vu0_sub_xyz(aim, muzzle);
         vu0_transpose3(inverse, moby->basis);
         vars->aim = vu0_turn(delta, inverse);

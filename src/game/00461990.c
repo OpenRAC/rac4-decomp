@@ -1,5 +1,7 @@
 #include "common.h"
 #include "vu0.h"
+#include "names/core.h"
+#include "names/game_data.h"
 
 typedef struct TexImage {
     s32 pad0[2];
@@ -32,7 +34,7 @@ typedef struct Regs {
 extern u8 D_001DFC60[];
 extern s32 D_001DFCF0[];
 extern Table D_001C2040;
-extern u64 D_00241B60[];
+extern u64 streamed_texture_regs[];
 u8 D_0021F0C0[8] = { 0, 1, 2, 3, 4, 5, 6, 7 };
 
 extern void func_004E7830(s32 mask);
@@ -41,13 +43,13 @@ extern void func_001634A8(s32 repeat);
 extern u32 func_00163808(s32 a0, u32 a1, u32 a2, u32 a3, u32 a4, s32 a5, s32 a6);
 extern void func_00138E08(void *, s16, s16, s16, s32, s32, s16, s16);
 extern void func_00126E20(s32);
-extern int func_00139130(u64 *p1, u64 *p2);
+extern int sceGsExecLoadImage(u64 *p1, u64 *p2);
 extern void func_00131A08(s32, s32);
 extern void func_00462E80(void *, s32, u8 *, s32);
 
 /* Loads texture bank id into slot which (0 or 1) of D_001DFC60: records id, reads the bank head listed in
  * D_001C2040, uploads each CLUT and image to GS memory, writes one TEX0 word per image to the slot and to
- * D_00241B60 (with two constant words), then reads the bank body and passes it to func_00462E80. */
+ * `streamed_texture_regs` (with two constant words), then reads the bank body and passes it to func_00462E80. */
 void func_00461990(s32 id, s32 which)
 {
     u64 gs[12];
@@ -99,7 +101,7 @@ void func_00461990(s32 id, s32 which)
         func_00138E08(gs, cbp8, 1, 0, 0, 0, 16, 16);
         func_00126E20(0);
         tbp8 = tbp >> 8;
-        func_00139130(gs, (u64 *)clut);
+        sceGsExecLoadImage(gs, (u64 *)clut);
         cbp += 0x400;
         offp++;
         func_00131A08(0, 0);
@@ -110,14 +112,14 @@ void func_00461990(s32 id, s32 which)
         }
         func_00138E08(gs, tbp8, tbw, 0x1B, 0, 0, img->width, img->height);
         func_00126E20(0);
-        func_00139130(gs, (u64 *)img->pixels);
+        sceGsExecLoadImage(gs, (u64 *)img->pixels);
         func_00131A08(0, 0);
         tex0 = (u64)tbp8 | ((u64)tbw << 14) | ((u64)0x1B << 20) | ((u64)lw << 26) | ((u64)lw << 30)
              | ((u64)1 << 34) | ((u64)cbp8 << 37) | ((u64)4 << 61);
         out[i] = tex0;
-        ((Regs *)D_00241B60)[i].tex0 = tex0;
-        D_00241B60[i * 3 + 1] = 0xFFA0000000E0;
-        D_00241B60[i * 3 + 2] = 0x40000400004000;
+        ((Regs *)streamed_texture_regs)[i].tex0 = tex0;
+        streamed_texture_regs[i * 3 + 1] = 0xFFA0000000E0;
+        streamed_texture_regs[i * 3 + 2] = 0x40000400004000;
         tbp += img->width * img->height * 4;
         i++;
     }

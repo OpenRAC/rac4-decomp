@@ -1,4 +1,6 @@
 #include "common.h"
+#include "names/level_01.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad0[0x2B3];
@@ -12,19 +14,19 @@ typedef struct {
     u8 pad46C[4];
 } Type1;
 
-extern Type1 D_00230280[];
-extern s32 D_0021DDB4;
+extern Type1 cameras[];
+extern s32 game_state;
 extern s32 D_0021E814;
 
 /* States 4 and 0x51 finish the entry. Other states reset both timers. */
 void func_L01_00524FA0(u8 *obj)
 {
-    Type1 *entry = &D_00230280[*(s32 *)(obj + 0x94)];
+    Type1 *entry = &cameras[*(s32 *)(obj + 0x94)];
     u8 *sub = (u8 *)entry + 0x150;
     s32 index;
     s32 state;
 
-    if (*(s32 *)(sub + 0xFC) == *(s16 *)(obj + 0x86) && D_0021DDB4 == 0) {
+    if (*(s32 *)(sub + 0xFC) == *(s16 *)(obj + 0x86) && game_state == 0) {
         if (D_0021E814 == 0 || D_0021E814 == -2)
             return;
     }
@@ -33,8 +35,8 @@ void func_L01_00524FA0(u8 *obj)
         entry->f2B3 = 0;
         *(s16 *)(obj + 0x7E) = 2;
         index = *(s32 *)(obj + 0x94);
-        (D_00230280 + index)->f2D8 = 0.045f;
-        D_00230280[*(s32 *)(obj + 0x94)].f2C8 = 0.045f;
+        (cameras + index)->f2D8 = 0.045f;
+        cameras[*(s32 *)(obj + 0x94)].f2C8 = 0.045f;
     } else {
         entry->f468 = 2;
         *(s16 *)(obj + 0x7E) = 1;

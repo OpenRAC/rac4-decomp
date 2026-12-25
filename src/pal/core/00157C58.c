@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/pal/core.h"
 
 extern void func_0012EEE0(void);
-extern s32 func_0011AE00(char *, char *, s32);
-extern s32 func_0011A8A0(void *, const u8 *);
+extern s32 libc_strncmp(char *, char *, s32);
+extern s32 libc_strcmp(void *, const u8 *);
 extern void func_00157B30(char *);
 extern void func_0045D380(void);
 extern void func_00438470(void);
@@ -25,14 +26,14 @@ void func_00157C58__pal(s32 argc, char **argv) {
     D_0021DEF1 = 0;
     if (argc > 0) {
         do {
-            if (func_0011AE00(*argv, D_0021DD18, 5) == 0) {
+            if (libc_strncmp(*argv, D_0021DD18, 5) == 0) {
                 func_00157B30(*argv + 5);
                 D_0021DEF1++;
-            } else if (func_0011A8A0(*argv, D_0021DD20) == 0) {
+            } else if (libc_strcmp(*argv, D_0021DD20) == 0) {
                 D_0021DF08__pal = 2;
                 D_0021DD08 = 1;
                 D_0021DEF1++;
-            } else if (func_0011A8A0(*argv, D_0021DD28) == 0) {
+            } else if (libc_strcmp(*argv, D_0021DD28) == 0) {
                 D_0021DD04 = 1;
                 D_0021DEF1++;
             }

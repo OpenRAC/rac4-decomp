@@ -1,6 +1,8 @@
 /* cflags: @divpad -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_01.h"
 
 typedef struct {
     u8 pad0[0x46];
@@ -36,13 +38,13 @@ typedef struct {
     Object *f18;
 } Hit;
 
-extern Hit D_00239840;
-extern s32 func_004416B0(vu0_q *, vu0_q *, s32, void *, s32);
+extern Hit trace_result;
+extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern s32 func_004426C8(vu0_q *, f32, s32, void *);
 extern s32 func_00453CE8(s32 *);
 extern f32 func_00454328(f32, f32);
 extern void func_0046C6B0(Object *);
-extern void func_00477AD0(Object *, s32);
+extern void moby_update_tint(Object *, s32);
 extern s32 func_00478000(Object *);
 extern s32 func_004E2EF0(s32, s32, Object *);
 extern void func_L01_004CA9D8(Object *, s32);
@@ -52,7 +54,7 @@ extern void *func_L01_004CABD8(vu0_q *, vu0_q *, s32, s32, f32, vu0_q *, s32, s3
 void func_L01_004CA9F8(Object *self) {
     Vars *vars = self->fAC;
 
-    func_00477AD0(self, 0);
+    moby_update_tint(self, 0);
     switch (self->f20) {
     case 0: {
         vu0_q from[1];
@@ -63,12 +65,12 @@ void func_L01_004CA9F8(Object *self) {
         from[0] = self->f10;
         self->f10 = vu0_add_xyz(self->f10, vars->f60);
         vars->f60 = vu0_add_z(vars->f60, vu0_float_x(-vars->f74));
-        if (func_004416B0(from, &self->f10, 2, self, 0) != 0) {
+        if (coll_test_line(from, &self->f10, 2, self, 0) != 0) {
             func_L01_004CA9D8(self, 1);
         } else {
-            if (vars->f70 == 0 && func_004426C8(&self->f10, 1.5f, 0, vars->f7C) != 0 && D_00239840.f18 != NULL &&
-                func_00478000(D_00239840.f18) == 0 && D_00239840.f18 != NULL && D_00239840.f18->f24 != NULL &&
-                D_00239840.f18->f24->f46 == 5) {
+            if (vars->f70 == 0 && func_004426C8(&self->f10, 1.5f, 0, vars->f7C) != 0 && trace_result.f18 != NULL &&
+                func_00478000(trace_result.f18) == 0 && trace_result.f18 != NULL && trace_result.f18->f24 != NULL &&
+                trace_result.f18->f24->f46 == 5) {
                 func_L01_004CA9D8(self, 1);
             }
             if (func_00453CE8(&vars->f78) != 0) {

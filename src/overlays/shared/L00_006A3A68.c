@@ -5,9 +5,9 @@ extern void func_006A4548(void *arg0, s32 arg1, s32 arg2);
 extern s32 D_00220488;
 s32 func_L00_006A3A68(void *arg0, s32 arg1, s32 arg2) {
     u8 *object = arg0;
-    u8 *table = *(u8 **)(object + 8);
-    s32 (*method)(void *, s32) = *(s32 (**)(void *, s32))(table + 0x14);
-    if (method(arg0, D_00220488) != 0) {
+    u8 *vtable = *(u8 **)(object + 8);
+    s32 (*is_type)(void *, s32) = *(s32 (**)(void *, s32))(vtable + 0x14);
+    if (is_type(arg0, D_00220488) != 0) {
         func_006A4548(arg0, arg1, arg2);
         return 1;
     }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/game.h"
 
 typedef int u128 __attribute__((mode(TI)));
 
@@ -41,10 +42,10 @@ typedef struct Type1 {
 } Type1;
 
 extern Type1 *func_0046C1F0(s32 classId, s32 privateSize);
-extern f32 func_00472690(void);
+extern f32 rand_angle(void);
 extern void func_00479580(void *arg0, s32 arg1);
-extern void func_00473A88(void *object, u8 state, s32 type);
-extern void func_00470FD0(void *object);
+extern void moby_set_state(void *object, u8 state, s32 type);
+extern void moby_update_bounds(void *object);
 
 /* Creates a class 0x268A object with 0x50 bytes of private state, sets its owner, position, colour and scale,
    fills the state block, then calls the state setter and the object init. */
@@ -57,7 +58,7 @@ Type1 *func_L01_0049B1C0(s32 owner, u128 pos, u128 dir, u8 kind, f32 scale, f32 
     if (moby != NULL) {
         moby->fB8 = owner;
         moby->f10 = pos;
-        moby->fF8 = func_00472690();
+        moby->fF8 = rand_angle();
         moby->f30 = 0xFF;
         moby->f31 = 1;
         moby->f23 = moby->f32 = 0x40;
@@ -72,8 +73,8 @@ Type1 *func_L01_0049B1C0(s32 owner, u128 pos, u128 dir, u8 kind, f32 scale, f32 
         vars->f24 = 1.0f;
         vars->f28 = 1.0f;
         vars->f40 = kind;
-        func_00473A88(moby, 0, -1);
-        func_00470FD0(moby);
+        moby_set_state(moby, 0, -1);
+        moby_update_bounds(moby);
     }
     return moby;
 }

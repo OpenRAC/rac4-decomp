@@ -1,6 +1,9 @@
 /* cflags: @divpad -mvu0-use-vf0-vf3 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
+#include "names/pal/level_05.h"
+#include "names/pal/levels.h"
 
 typedef struct Moby Moby;
 
@@ -16,7 +19,7 @@ typedef struct {
     f32 f45C;
     u8 p460[0x46C - 0x460];
     s16 timer;
-    s16 shots;
+    s16 shots_left;
 } Vars;
 
 struct Moby {
@@ -26,27 +29,27 @@ struct Moby {
     u8 p21[0x32 - 0x21];
     s16 f32;
     u8 p34[0x68 - 0x34];
-    u8 f68;
-    u8 f69;
-    u16 f6A;
+    u8 previous_state;
+    u8 mode;
+    u16 state_timer;
     u8 p6C[0xAC - 0x6C];
     Vars *vars;
     u8 pB0[0xBE - 0xB0];
-    u8 flags;
+    u8 entered;
     u8 pBF[0xF8 - 0xBF];
     f32 fF8;
 };
 
-extern s32 D_00222C50[2];
-extern s32 func_0041B550(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32,
+extern s32 zero_vector[2];
+extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
-extern s32 func_00453D20(s16 *);
+extern s32 timer_tick_short(s16 *);
 extern void func_00474148(void *, s32, s32, f32);
 extern void func_00474368(void *, s32, s32);
 extern s32 func_0047C6F8(vu0_q, f32, f32 *);
 extern s32 func_L01_0056F8A0(s32, void *, s32);
 extern s32 func_L01_0056F988(void *);
-extern void func_L01_005AFAB0(Moby *, vu0_q, f32);
+extern void moby_motion_move(Moby *, vu0_q, f32);
 extern void func_L05_004F3DF0(Moby *);
 extern void func_L05_004F3F58(Moby *);
 extern void func_L05_004F4180(Moby *);
@@ -61,8 +64,8 @@ extern void func_L05_004F4F00(Moby *);
 
 /* True the first time it is asked in a state. */
 static __inline__ s32 entered(Moby *moby) {
-    if ((moby->flags ^ 1) & 1) {
-        moby->flags |= 1;
+    if ((moby->entered ^ 1) & 1) {
+        moby->entered |= 1;
         return 1;
     }
     return 0;
@@ -91,12 +94,12 @@ static __inline__ vu0_q above(vu0_q v) {
 void func_L05_004F3918(Moby *moby) {
     Vars *vars;
 
-    if (moby->f69 == 0) {
+    if (moby->mode == 0) {
         func_L05_004F3DF0(moby);
     }
     func_L05_004F3F58(moby);
     vars = moby->vars;
-    switch (moby->f69) {
+    switch (moby->mode) {
     case 1:
         if (func_L05_004F4D60(moby)) {
             func_00474368(moby, 2, 2);
@@ -109,7 +112,7 @@ void func_L05_004F3918(Moby *moby) {
         }
         if (func_L05_004F4D60(moby)) {
             func_L05_004F4440(moby);
-            if (func_00453D20(&vars->timer)) {
+            if (timer_tick_short(&vars->timer)) {
                 func_00474368(moby, 3, 3);
             }
         } else {
@@ -142,7 +145,7 @@ void func_L05_004F3918(Moby *moby) {
             vars->timer = 100;
         }
         func_L05_004F4F00(moby);
-        if (func_00453D20(&vars->timer)) {
+        if (timer_tick_short(&vars->timer)) {
             func_00474148(vars->rider, 2, 8, 0.0f);
             func_00474368(moby, 5, -1);
         }
@@ -150,14 +153,14 @@ void func_L05_004F3918(Moby *moby) {
     case 5:
         if (entered(moby)) {
             vars->timer = 5;
-            if (moby->f68 != 5) {
-                vars->shots = 10;
+            if (moby->previous_state != 5) {
+                vars->shots_left = 10;
             }
         }
-        if (func_00453D20(&vars->timer)) {
-            func_00453D20(&vars->shots);
+        if (timer_tick_short(&vars->timer)) {
+            timer_tick_short(&vars->shots_left);
             func_L05_004F4AF0(moby);
-            if (vars->shots == 0) {
+            if (vars->shots_left == 0) {
                 func_L01_0056F988(moby);
                 func_00474148(vars->rider, 0, 8, 0.0f);
                 func_00474368(moby, 2, 2);
@@ -175,12 +178,12 @@ void func_L05_004F3918(Moby *moby) {
         break;
     case 8:
         vars->f83 = 1;
-        func_L01_005AFAB0(moby, join(vu0_xy_const(0, 0), vu0_z_const(0x3E23D70B)), moby->fF8);
+        moby_motion_move(moby, join(vu0_xy_const(0, 0), vu0_z_const(0x3E23D70B)), moby->fF8);
         vars->f83 = 0;
-        if (moby->f6A > 150) {
-            func_0041B550(vars->rider->pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 1.0f, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0,
+        if (moby->state_timer > 150) {
+            explosion_spawn(vars->rider->pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 1.0f, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0,
                           0, 0x80800, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF,
-                          0x3064FF, 0, 0, 0, *(vu0_q *)D_00222C50);
+                          0x3064FF, 0, 0, 0, *(vu0_q *)zero_vector);
             func_L05_004F4230(moby);
         }
         break;

@@ -1,0 +1,24 @@
+#include "common.h"
+#include "names/pal/game.h"
+
+/* The level 41 instance is a getter; other overlay instances have different callees. */
+extern s32 func_L00_005C8380(s32);
+extern s32 func_L41_005C5AC8(s32, u8 *);
+extern void gui_context_select(s32);
+extern s32 func_00506BB8(void);
+extern s32 D_00381550[];
+
+s32 func_L41_0040EC00(s32 arg0)
+{
+    s32 previous;
+    s32 index;
+    u8 value[16];
+
+    value[0] = 0;
+    previous = func_00506BB8();
+    gui_context_select(arg0);
+    index = func_L00_005C8380(arg0);
+    func_L41_005C5AC8(D_00381550[index], value);
+    gui_context_select(previous);
+    return value[0];
+}

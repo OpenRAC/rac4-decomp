@@ -6,6 +6,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import layout  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 PROTOTYPE = re.compile(
     r"^[ \t]*(?:extern[ \t]+)?"
@@ -78,7 +81,7 @@ def parse_declarations(text: str):
 
 def declarations():
     for path in (ROOT / "src/pal/game").rglob("*.c"):
-        text = path.read_text(errors="replace")
+        text = layout.address_names(path.read_text(errors="replace"))
         for name, result, parameters in parse_declarations(text):
             yield path, name, result, parameters
 

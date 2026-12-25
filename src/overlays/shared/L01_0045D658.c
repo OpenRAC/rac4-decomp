@@ -1,6 +1,8 @@
 /* cflags: -O2 -G8 */
 #include "common.h"
 #include "vu0.h"
+#include "names/game.h"
+#include "names/levels.h"
 
 typedef unsigned int u128 __attribute__((mode(TI)));
 
@@ -40,53 +42,54 @@ void func_L01_00459978(Obj *);
 void func_L01_0045BF60(Obj *);
 void func_L01_005AC168(Obj *, u128, f32);
 void func_L01_005ABD28(Obj *, f32, f32);
-s32 func_00480FB8(Obj *, s32, void (*)(void), s32, s32, s32, f32);
-void func_00473A88(Obj *, s32, s32);
+s32 moby_start_action(Obj *, s32, void (*)(void), s32, s32, s32, f32);
+void moby_set_state(Obj *, s32, s32);
 void func_L01_005B0B70(Obj *, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_L01_00550700(u8 *, Obj *, u128 *, u128 *, s32, s32);
-void func_L01_0045A2D0(Obj *);
+void bot_choose_next_state(Obj *);
 void func_L01_0045C138(void);
 
-/* Message handler: aim at the target, store it, or restart the object's animations. */
-void func_L01_0045D658(Obj *arg0, u32 arg1, Msg *arg2) {
-    Inner *s3 = arg0->fAC;
-    func_L01_00459978(arg0);
-    switch (arg1) {
+/* Message handler of the moby: starts a jump towards a given point or with given speeds, stores
+   a target vector, starts an effect, or places the moby and restarts it. */
+void func_L01_0045D658(Obj *moby, u32 message, Msg *data) {
+    Inner *pvars = moby->fAC;
+    func_L01_00459978(moby);
+    switch (message) {
         case 1:
-            if (arg2->fC.b[0] != 0) {
-                func_L01_0045BF60(arg0);
+            if (data->fC.b[0] != 0) {
+                func_L01_0045BF60(moby);
             }
-            if (arg2->fC.b[1] != 0) {
-                func_L01_005AC168(arg0, arg2->f10, arg2->f8 + vec_z(arg2->f10) - vu0_lane_z(arg0->f10));
+            if (data->fC.b[1] != 0) {
+                func_L01_005AC168(moby, data->f10, data->f8 + vec_z(data->f10) - vu0_lane_z(moby->f10));
             } else {
-                func_L01_005ABD28(arg0, arg2->f0 * 0.016666668f, arg2->f4 * 0.016666668f);
+                func_L01_005ABD28(moby, data->f0 * 0.016666668f, data->f4 * 0.016666668f);
             }
-            func_00480FB8(arg0, 9, func_L01_0045C138, 0, 0, 0, 14.0f);
-            func_00473A88(arg0, 1, 1);
+            moby_start_action(moby, 9, func_L01_0045C138, 0, 0, 0, 14.0f);
+            moby_set_state(moby, 1, 1);
             break;
         case 0:
-            func_L01_005ABD28(arg0, arg2->f0 * 0.016666668f, arg2->f4 * 0.016666668f);
-            func_00480FB8(arg0, 9, func_L01_0045C138, 0, 0, 0, 14.0f);
-            s3->f9C = arg2->fC.i;
-            func_00473A88(arg0, 1, 1);
+            func_L01_005ABD28(moby, data->f0 * 0.016666668f, data->f4 * 0.016666668f);
+            moby_start_action(moby, 9, func_L01_0045C138, 0, 0, 0, 14.0f);
+            pvars->f9C = data->fC.i;
+            moby_set_state(moby, 1, 1);
             break;
         case 2:
-            s3->f5A0 = *(u128 *)arg2;
-            func_00473A88(arg0, 0xA, 4);
+            pvars->f5A0 = *(u128 *)data;
+            moby_set_state(moby, 0xA, 4);
             break;
         case 4:
-            func_L01_00550700((u8 *)&D_00222B20, arg0, &arg0->f10, &arg0->fF0, 0, 0);
-            func_L01_0045A2D0(arg0);
+            func_L01_00550700((u8 *)&D_00222B20, moby, &moby->f10, &moby->fF0, 0, 0);
+            bot_choose_next_state(moby);
             break;
         case 3:
             break;
         case 5:
-            arg0->f10 = *(u128 *)arg2;
-            arg0->fF0 = arg2->f10;
-            arg0->f34 = (arg0->f34 & 0xFF7F) | 0x800;
-            s3->f61F = 1;
-            func_L01_005B0B70(arg0, 0x1C, 8, 4, 4, 0xFFFF, 0xFFFF, -1, 9);
-            func_00473A88(arg0, 2, 2);
+            moby->f10 = *(u128 *)data;
+            moby->fF0 = data->f10;
+            moby->f34 = (moby->f34 & 0xFF7F) | 0x800;
+            pvars->f61F = 1;
+            func_L01_005B0B70(moby, 0x1C, 8, 4, 4, 0xFFFF, 0xFFFF, -1, 9);
+            moby_set_state(moby, 2, 2);
             break;
     }
 }

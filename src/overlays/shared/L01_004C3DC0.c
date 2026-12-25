@@ -7,6 +7,7 @@ struct Type1 {
 };
 /* Return an observed field or field-derived value through the documented pointer offsets. */
 
-s32 func_L01_004C3DC0(Type1 *arg0) {
-    return arg0->fAC + 0x440;
+/* Returns the address 0x440 bytes into the moby's pvars. */
+s32 func_L01_004C3DC0(Type1 *moby) {
+    return moby->fAC + 0x440;
 }

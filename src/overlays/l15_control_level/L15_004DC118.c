@@ -2,6 +2,9 @@
 #include "common.h"
 #include "vu0.h"
 #include "vu0_fixed.h"
+#include "names/game.h"
+#include "names/levels.h"
+#include "names/resident_data.h"
 
 typedef struct {
     u8 pad0[0x260];
@@ -26,11 +29,11 @@ typedef struct {
 } Effect;
 
 extern s32 D_002224A8[1];
-extern s32 D_0021DDB8[1];
+extern s32 game_frame_count[1];
 extern Effect D_003AAA90;
-extern f32 func_004756D0(f32, f32, f32);
-extern s32 func_00453C68(s32, s32, f32);
-extern void func_L00_005B8420(void *, vu0_q *, void *, s32, f32);
+extern f32 lerp_float(f32, f32, f32);
+extern s32 color_mix(s32, s32, f32);
+extern void round_shell_draw(void *, vu0_q *, void *, s32, f32);
 
 static __inline__ void scaled_frame(vu0_q *out, const vu0_q *rows, f32 scale) {
     vu0_q factor;
@@ -45,7 +48,8 @@ static __inline__ void scaled_frame(vu0_q *out, const vu0_q *rows, f32 scale) {
     out[2] = vu0_scale_xyz(out[2], factor);
 }
 
-/* Draws the effect of a moby around it, a little below, which shrinks and changes colour with its progress. */
+/* Draws a round shell around the object, slightly below it, that shrinks and changes color with
+   the progress value in pvars. */
 void func_L15_004DC118(Moby *moby) {
     vu0_q matrix[4];
     vu0_q pos;
@@ -60,11 +64,11 @@ void func_L15_004DC118(Moby *moby) {
     pos = vu0_add_z(pos, vu0_const_x(0xBF800000));
     pos = vu0_set_w(pos, vu0_w_bits(0x40E00000));
     pos = vu0_add_w(pos, vu0_float_x((1.0f - progress) * 7.0f));
-    D_003AAA90.low = func_004756D0(0.0f, 0.1f, progress);
-    D_003AAA90.high = func_004756D0(0.0f, 0.4f, progress);
-    D_003AAA90.color = func_00453C68(0xFFD0A0, 0x20FFD0A0, progress);
-    D_003AAA90.edge = func_00453C68(0xFFD0A0, 0xA0FFD0A0, progress);
+    D_003AAA90.low = lerp_float(0.0f, 0.1f, progress);
+    D_003AAA90.high = lerp_float(0.0f, 0.4f, progress);
+    D_003AAA90.color = color_mix(0xFFD0A0, 0x20FFD0A0, progress);
+    D_003AAA90.edge = color_mix(0xFFD0A0, 0xA0FFD0A0, progress);
     scaled_frame(matrix, moby->rows, vu0_lane_w_fp(pos));
     matrix[3] = pos;
-    func_L00_005B8420(D_002224A8, matrix, &D_003AAA90, 0, (f32)(((s32)moby + D_0021DDB8[0]) % 60) / 60.0f);
+    round_shell_draw(D_002224A8, matrix, &D_003AAA90, 0, (f32)(((s32)moby + game_frame_count[0]) % 60) / 60.0f);
 }

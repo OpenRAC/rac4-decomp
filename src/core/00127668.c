@@ -1,9 +1,10 @@
 /* cflags: @ee29 -O2 -G0 */
 #include "common.h"
 #include "cpu.h"
+#include "names/core.h"
 
-extern s32 func_0012D420(void);
-extern s32 func_0012D470(void);
+extern s32 disable_interrupts(void);
+extern s32 enable_interrupts(void);
 extern s32 func_001268E0(s32);
 
 /* Calls the kernel service with interrupts off and turns them on again if they were on. */
@@ -13,12 +14,12 @@ s32 func_00127668(s32 arg) {
 
     enabled &= 0x10000;
     if (enabled) {
-        func_0012D420();
+        disable_interrupts();
     }
     result = func_001268E0(arg);
     CpuSync();
     if (enabled) {
-        func_0012D470();
+        enable_interrupts();
     }
     return result;
 }

@@ -1,5 +1,6 @@
 /* cflags: @ee296 -O2 -G0 */
 #include "common.h"
+#include "names/pal/levels.h"
 
 /* Return the number of bytes before the string terminator. */
 static inline s32 byte_string_length(const s8 *text)
@@ -18,7 +19,8 @@ s32 func_L00_005339D0(const s8 *text)
     return byte_string_length(text);
 }
 
-s32 func_L00_0050BA20(const s8 *text)
+/* Returns the number of bytes before a string's terminator. */
+s32 dnas_string_length(const s8 *text)
 {
     return byte_string_length(text);
 }
