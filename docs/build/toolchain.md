@@ -173,6 +173,13 @@ existing SN driver, forwarding explicit `-Wa,...` options. No SN output
 fixups or instruction rewriting run on this route. Options apply to the
 whole source file; conflicting profile markers are rejected.
 
+`@ee32-040921 @eeas` assembles the file with the compiler's own assembler
+instead: `ee/bin/as` (GNU assembler 2.12-ee-040921) of the same archive,
+SHA-256 `cf85edec3ea30b0918e8a78ac49affca111a45e5b0ca9a776b6ded5c0118379b`,
+run by `tools/eeas.py`. The compiler writes an unaligned 8-byte load as the
+macro `uld`; the SN assembler expands it as `ldl; ldr`, this one as
+`ldr; ldl`, which is what the disc has in this library.
+
 The function-free probe verifies the expected 64-bit `long`, 32-bit `int`
 and 32-bit pointer ABI using only the project's `common.h`. Arbitrary
 translation units, path-dependent macros and source-relative includes

@@ -1,0 +1,79 @@
+/* cflags: @divpad -mvu0-use-vf0-vf5 */
+#include "common.h"
+#include "vu0.h"
+
+/* Turns a vector from the axes of an object into those of the world. */
+static __inline__ void turn(vu0_q *v, const vu0_q *m) {
+    vu0_q r;
+    s32 acc;
+
+    r = vu0_turn_xyz_acc(*v, m, acc);
+    *v = r;
+}
+
+typedef struct {
+    u8 pad00[0x10];
+    vu0_q f10;
+    u8 pad20[0xC0 - 0x20];
+    vu0_q fC0[3];
+} Moby;
+
+/* The kinds of spark; one is picked at random. */
+u8 D_00221CB8[4] = { 1, 3, 6, 9 };
+
+extern s32 D_00222B50;
+
+extern s32 func_0041B500(vu0_q, s32, s32, s32, s32, s32, s32, s32,
+                         f32, f32, f32, f32,
+                         s32, s32, s32, s32, s32, s32, s32, s32,
+                         s32, s32, s32, s32, s32, s32, s32, s32,
+                         s32, s32, s32, s32, vu0_q);
+extern s32 func_00453C68(s32, s32, f32);
+extern s32 func_00472560(s32);
+extern s32 func_00472590(s32, s32);
+extern f32 func_004725D8(f32, f32);
+extern u8 *func_L00_00617B48(vu0_q *, vu0_q *, s32, s32, s32, s32, s32,
+                             f32, f32, f32, s32);
+
+/*
+ * The way of a spark in the axes of the object: only its part to the side and
+ * its part up are given, the first axis is left at zero.
+ */
+static __inline__ vu0_q aimed(f32 side, f32 up) {
+    return vu0_join(vu0_xy_mixed(0.0f, side), vu0_pair_mixed(up, 0.0f));
+}
+
+/* Throws ten sparks back along the object's first axis, then draws one flash just behind it. */
+void func_L01_004973E0(Moby *moby) {
+    vu0_q position;
+    vu0_q velocity;
+    vu0_q start = moby->f10;
+    s32 i;
+
+    start = vu0_add_xyz(start, vu0_scale_xyz(moby->fC0[0], vu0_const_x(0xBF000000)));
+    for (i = 0; i < 10; i++) {
+        s32 life;
+        s32 colour;
+        s32 dir;
+        f32 size;
+        f32 side;
+        f32 up;
+
+        position = vu0_add_xyz(start, vu0_scale_xyz(moby->fC0[0], vu0_float_x(-func_004725D8(0.0f, 1.0f))));
+        side = func_004725D8(-1.0f, 1.0f);
+        up = func_004725D8(-1.0f, 1.0f);
+        velocity = aimed(side, up);
+        turn(&velocity, moby->fC0);
+        velocity = vu0_resize_at(&velocity, func_004725D8(1.0f / 30.0f, 1.0f / 15.0f));
+        life = func_00472590(0xA, 0x1E);
+        dir = -1;
+        size = func_004725D8(73500.0f, 147000.0f);
+        colour = func_00453C68(0x102080, 0x204080, func_004725D8(0.0f, 1.0f));
+        if (func_00472560(2)) {
+            dir = 1;
+        }
+        func_L00_00617B48(&position, &velocity, life, colour, dir, 0x80, 0, size, size * 0.6f, 0.0f, D_00221CB8[func_00472560(4)]);
+    }
+    func_0041B500(start, 0, 0, 0, 0, 0, 0, 0, 0.2f, 0.0f, 0.0f, 2.0f, 0, 0, 0, 0, 1, 0, 0x80800, 0,
+                  0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0, 0, *(vu0_q *)&D_00222B50);
+}

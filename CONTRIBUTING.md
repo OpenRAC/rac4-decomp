@@ -137,7 +137,11 @@ assembler (`@eeas`, see that page), as retail's was. So:
   code, a no-op expression, a stand-in operand. Register pins and empty
   `__asm__ volatile("")` barriers are the last resort, for a function that
   every other form has failed on. Without the mark they are refused, and an
-  asm block for ordinary instructions is refused always.
+  asm block for ordinary instructions is refused always. So is arithmetic
+  that only fills up a loop for the compiler to count (`x = x * x * x * ...`).
+  `__attribute__((register_precision(REG, 128)))` on a prototype, marked the
+  same way, is for functions whose listing saves with `sq` a register that
+  holds a 32-bit value (the word of the root of 2).
 
 The check is not link-time yet: `tools/audit_matches.py` masks the fields the
 compiled object relocates (constants and offsets must equal retail), so a

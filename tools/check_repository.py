@@ -65,6 +65,8 @@ STEERING = {
     "register pin": re.compile(r"\bregister\b[^;{}]*?\b(?:__asm__|__asm|asm)\b"),
     "empty asm barrier": re.compile(r"\b(?:__asm__|__asm|asm)\b\s*(?:__volatile__|volatile)?\s*\(\s*\"\s*\""),
 }
+# `far = far * far * far * ...;`: instructions that only fill up a loop for the compiler to count. No mark allows it.
+FILLER = re.compile(r"\b(\w+)\s*=\s*\1(?:\s*[*+]\s*\1){7,}\s*;")
 # Registers that are never allocated, so naming one pins no variable: $0 and VF0 hold constants, $gp is
 # fixed. Each only in its own header.
 FIXED = {
@@ -110,12 +112,13 @@ def marked_lines(text, tag):
 
 
 def steering(rel, text):
-    """The register pins and empty barriers of a source text that nothing allows."""
+    """The register pins, empty barriers and filler arithmetic of a source text that nothing allows."""
     code, marked = COMMENT.sub(fakematch.blank, text), marked_lines(text, fakematch.TAG)
     if rel in FIXED:
         code = FIXED[rel].sub(fakematch.blank, code)
-    return [name for name, rx in STEERING.items()
-            if any(code.count("\n", 0, m.start()) not in marked for m in rx.finditer(code))]
+    out = [name for name, rx in STEERING.items()
+           if any(code.count("\n", 0, m.start()) not in marked for m in rx.finditer(code))]
+    return out + ["filler arithmetic (refused, marked or not)"] * bool(FILLER.search(code))
 
 
 def counted(text):

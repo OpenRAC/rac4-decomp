@@ -93,6 +93,13 @@ class CheckRepository(unittest.TestCase):
         self.assert_error("empty asm barrier", {"src/game/00400000.c": code + '__asm__ volatile("");\n'})
         self.assertEqual(self.run_check(files={"src/game/00400000.c": code + '/* __asm__("") */\n'})[0], [])
 
+    def test_filler_arithmetic_is_refused_even_marked(self):
+        code = GOOD["src/game/00400000.c"]
+        filler = "/* FAKEMATCH: a dead store */\nx = x" + " * x" * 12 + ";\n"
+        errors, _ = self.run_check(files={"src/game/00400000.c": code + filler})
+        self.assertTrue(any("filler arithmetic" in e for e in errors), errors)
+        self.assertEqual(self.run_check(files={"src/game/00400000.c": code + "y = x * x * x * x * x * x * x * x * x;\n"})[0], [])
+
     def test_constant_registers(self):
         fixed = 'register vu0_q zero __asm__("$0");\nregister vu0_q vu0_vf0 __asm__("vf0");\n'
         self.assertEqual(self.run_check(files={"include/vu0_fixed.h": fixed})[0], [])

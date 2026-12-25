@@ -1424,6 +1424,27 @@ static __inline__ void vu0_lanes_xy(vu0_q lanes, f32 *pair) {
 #define vu0_sin_cos(angle, pair, vf15) vu0_lanes_xy(vu0_call_c60(angle, vf15), pair)
 
 /*
+ * vu0_c60_free_acc(angle, vf15): vu0_call_c60 without the "lo" clobber. The
+ * program 0xC60 leaves ACC alone, and this form says so: the call is not
+ * ordered against a later vmulax. Take vu0_call_c60 first. func_L05_004A0440
+ * needs it (4 words in another order without the clobber); func_L01_00599C28
+ * (872 bytes) needs this one: with the clobber each call has one dependent
+ * more, ties in the second scheduling pass with the mtc1 of the second sine
+ * and goes first, on the disc the mtc1 does.
+ * SN 2.95.3, tested 2026-12-24, func_L01_00599C28: this helper 0,
+ * vu0_call_c60 12 bytes (3 words in another order), vu0_c60_acc further off.
+ */
+#define vu0_c60_free_acc(angle, vf15)                                        \
+    __extension__({                                                          \
+        vu0_q lanes_;                                                        \
+        __asm__("mfc1 %0, %1" : "=r"(lanes_) : "f"(angle));                  \
+        __asm__("qmtc2.ni %1, $vf15" : "=h"(vf15) : "r"(lanes_) : "vf15");   \
+        __asm__("vcallms 0xC60\n\tqmfc2.i %0, $vf15"                         \
+                : "=r"(lanes_), "=h"(vf15) : "h"(vf15) : "vf15");            \
+        lanes_;                                                              \
+    })
+
+/*
  * vu0_sqrt_slot_x(sum, slot): the square root of sum's x lane, like
  * vu0_sqrt_x, one step per statement. slot is the caller's quadword that
  * keeps the squared length. vaddq names it because GCC has no name for Q,
@@ -5628,6 +5649,252 @@ static __inline__ vu0_q vu0_quat_blend(vu0_q a, vu0_q b, f32 t) {
         ".set reorder\n"
         : "=r"(r) : "r"(a), "r"(b), "f"(t)
         : "$8", "$9", "vf15", "vf16", "vf23", "vf24", "vf25", "vf26", "vf27");
+    return r;
+}
+
+/*
+ * vu0_quat_rows_held(rows, q, acc): vu0_quat_rows with the rows as variables in vf27, vf28 and vf29, where the VU0
+ * program at 0xD28 leaves them, and stored by plain C. acc is the caller's variable for ACC, which the program writes: a
+ * later sum on the same variable (vu0_sum_acc, vu0_turn4_row) stays behind the call.
+ *
+ * US listings: a sqc2 of vf27, vf28 or vf29 in a branch slot in 8 functions; GCC puts no asm there, so the store is the
+ * compiler's own.
+ *
+ * SN 2.95.3, func_L00_005B8420 (4768 bytes, three calls), tested 2026-12-24, the same C with only this call changed;
+ * points of the text score, 0 = exact:
+ *   this helper                0
+ *   vu0_quat_rows_apart       36
+ *   vu0_quat_rows             54
+ */
+#define vu0_quat_rows_held(rows, q, acc)                                       \
+    {                                                                          \
+        register vu0_q x_ __asm__("vf27"); /* FAKEMATCH: register pin: the program's fixed result register */ \
+        register vu0_q y_ __asm__("vf28"); /* FAKEMATCH: register pin: the same */ \
+        register vu0_q z_ __asm__("vf29"); /* FAKEMATCH: register pin: the same */ \
+        s32 in_;                                                               \
+        __asm__("vmove.xyzw $vf15, %1" : "=h"(in_) : "j"(q) : "vf15");         \
+        __asm__("vcallms 0xD28\n\tvnop"                                        \
+                : "=l"(acc), "=j"(x_), "=j"(y_), "=j"(z_) : "h"(in_));         \
+        (rows)[0] = x_;                                                        \
+        (rows)[1] = y_;                                                        \
+        (rows)[2] = z_;                                                        \
+    }
+
+/*
+ * vu0_normalize_sum_in(unit, saved, sum): vu0_normalize_sum with the caller's two slots.
+ * func_L00_005B8420 (seven sites): this helper 0 points, vu0_normalize_sum 1387 (the frame grows).
+ */
+static __inline__ void vu0_normalize_sum_in(vu0_q *unit, vu0_q *saved, vu0_q sum) {
+    s32 bits, q;
+
+    saved[0] = sum;
+    __asm__("vrsqrt Q, $vf0w, %1x" : "=h"(q) : "j"(sum));
+    __asm__("qmfc2.ni %0, %1" : "=r"(bits) : "j"(sum));
+    if (bits) {
+        vu0_q r;
+
+        __asm__("vwaitq" : : );
+        r = *unit;
+        __asm__("vmulq.xyz %0, %0, Q" : "+j"(r), "=h"(q) : "1"(q));
+        *unit = r;
+    } else {
+        vu0_q zero;
+
+        __asm__("vsub.xyz %0, $vf0, $vf0" : "=j"(zero));
+        *unit = saved[1] = zero;
+    }
+}
+
+/*
+ * vu0_resize_test(length, sum, state): the middle of a resize that is written out in the function: the word of the length,
+ * vrsqrt with the squared length sum, and the word of sum, which is 0 for a zero vector. All of it on one source line with
+ * the test, since ps2eeas puts a nop behind an instruction where a source line ends:
+ *     if (vu0_resize_test(length, sum, q)) vu0_resize_product(out, r, q) else out = vu0_clear_xyz(v);
+ * vu0_resize_product(out, r, state): vwaitq; out = r * Q. state is read and written by vmulq, r stays a register of its own.
+ * SN 2.95.3, func_L01_00483578 (1300 bytes, four resizes with the ones and the sum first): these two 0; vu0_times_q or
+ * vu0_wait_times_q behind the test, vu0_resize_in, _into, _open_in, _copy_in, _copy_apart_in: size.
+ */
+#define vu0_resize_test(length, sum, state)                                                                           \
+    __extension__({                                                                                                   \
+        vu0_q scale_;                                                                                                 \
+        s32 word_;                                                                                                    \
+        __asm__("mfc1 %0, %1" : "=r"(word_) : "f"(length));                                                           \
+        __asm__("qmtc2 %1, %0" : "=j"(scale_) : "r"(word_));                                                          \
+        __asm__("vrsqrt Q, %1x, %2x" : "=h"(state) : "j"(scale_), "j"(sum));                                          \
+        vu0_low_word(sum);                                                                                            \
+    })
+#define vu0_resize_product(out, r, state)                                                                             \
+    {                                                                                                                 \
+        __asm__("vwaitq" : : );                                                                                       \
+        __asm__("vmulq.xyz %0, %0, Q" : "=j"(out), "=h"(state) : "0"(r), "h"(state));                                 \
+    }
+
+/*
+ * vu0_normalize_slot(unit): vu0_normalize with ACC in the slot saved[1] (vu0_sum_slot_xyz), the twin of vu0_resize_at_slot. vadday
+ * is then a store for the scheduler: it stays behind a store through a pointer in front of it.
+ * SN 2.95.3, func_L01_0052C5F0 (1368 bytes), tested 2026-12-24, points of the text: this helper 0; vu0_normalize about 77 (vadday and
+ * vmaddz of the second normalize in front of the vu0_spin_back before it); vu0_normalize_sum_in with the same sum 141.
+ */
+static __inline__ void vu0_normalize_slot(vu0_q *unit) {
+    vu0_q saved[2], sum;
+    s32 bits, q;
+
+    sum = vu0_sum_slot_xyz(vu0_mul(*unit, *unit), vu0_ones(), &saved[1]);
+    saved[0] = sum;
+    __asm__("vrsqrt Q, $vf0w, %1x" : "=h"(q) : "j"(sum));
+    __asm__("qmfc2.ni %0, %1" : "=r"(bits) : "j"(sum));
+    if (bits) {
+        vu0_q r;
+
+        __asm__("vwaitq" : : );
+        r = *unit;
+        __asm__("vmulq.xyz %0, %0, Q" : "+j"(r), "=h"(q) : "1"(q));
+        *unit = r;
+    } else {
+        vu0_q zero;
+
+        __asm__("vsub.xyz %0, $vf0, $vf0" : "=j"(zero));
+        *unit = saved[1] = zero;
+    }
+}
+
+/*
+ * vu0_spin_back_acc(v, q, acc): vu0_spin_back with the caller's variable for ACC, a macro as vu0_spin_acc is.
+ * vu0_resize_begin_acc(v, length, acc): vu0_resize_at of the vector at v with the same variable, by value.
+ * SN 2.95.3, func_0043BB50 (3136 bytes, four turns and their resizes on one acc), tested 2026-12-24: these two 0; with vu0_spin_back GCC
+ * stops ("asm needs too many reloads"); with vu0_resize_acc 4 bytes more; with vu0_resize_at_acc or _acc2 "impossible register
+ * constraint".
+ */
+#define vu0_spin_back_acc(v, q, acc)                                                \
+    __extension__({                                                                 \
+        vu0_q v_ = (v), q_ = (q), t_;                                               \
+        __asm__("vopmula.xyz ACC, %1, %2" : "=l"(acc) : "j"(q_), "j"(v_));          \
+        __asm__("vmsubaw.xyz ACC, %1, %2w" : "+l"(acc) : "j"(v_), "j"(q_));         \
+        __asm__("vopmsub.xyz %0, %2, %3" : "=j"(t_), "+l"(acc) : "j"(v_), "j"(q_)); \
+        __asm__("vopmula.xyz ACC, %1, %2" : "+l"(acc) : "j"(q_), "j"(t_));          \
+        __asm__("vmaddaw.xyz ACC, %1, $vf0w" : "+l"(acc) : "j"(v_));                \
+        __asm__("vopmsub.xyz %0, %1, %2" : "+j"(v_) : "j"(t_), "j"(q_), "l"(acc));  \
+        v_;                                                                         \
+    })
+
+#define vu0_resize_begin_acc(v, length, acc)                                                                        \
+    __extension__({                                                                                                 \
+        vu0_q out__, r__, sum__, weight__, saved__[2];                                                              \
+        s32 bits__, state__;                                                                                        \
+        weight__ = vu0_ones();                                                                                      \
+        vu0_resize_begin(v, length, vu0_sum_acc(vu0_mul(out__, out__), weight__, acc), r__, out__, sum__, state__); \
+        saved__[0] = sum__;                                                                                         \
+        __asm__("qmfc2.ni %0, %1" : "=r"(bits__) : "j"(sum__));                                                     \
+        if (bits__) {                                                                                               \
+            __asm__("vwaitq" : : "h"(state__));                                                                     \
+            __asm__("vmulq.xyz %0, %0, Q" : "=j"(out__), "=h"(state__) : "0"(r__));                                 \
+        } else {                                                                                                    \
+            __asm__("vsub.xyz %0, $vf0, $vf0" : "+j"(out__));                                                       \
+        }                                                                                                           \
+        out__;                                                                                                      \
+    })
+
+/*
+ * vu0_word_x(word), vu0_rsqrt_by(length, sum, state): two steps of a resize that is written out in the function, one step a line, for a
+ * resize with the caller's ACC whose vrsqrt stands on a line of its own (ps2eeas then puts its nops in front of it):
+ *     word = vu0_word(length); sum = vu0_sum_acc(vu0_mul(v, v), ones, acc); scale = vu0_word_x(word); r = v;
+ *     vu0_rsqrt_by(scale, sum, state); saved[0] = sum; nonzero = vu0_low_word(sum);
+ *     if (nonzero) { vu0_resize_product(out, r, state); } else { out = vu0_clear_xyz(v); }
+ * SN 2.95.3, func_L01_004A5E38 (1376 bytes), tested 2026-12-24: these steps 0; vu0_resize_acc (the same on one line) 8 bytes short; the
+ * steps in an inline, with acc its own, by value or by address, 56 bytes and more too long.
+ */
+static __inline__ vu0_q vu0_word_x(s32 word) {
+    vu0_q v;
+
+    __asm__("qmtc2 %1, %0" : "=j"(v) : "r"(word));
+    return v;
+}
+
+#define vu0_rsqrt_by(length, sum, state) __asm__("vrsqrt Q, %1x, %2x" : "=h"(state) : "j"(length), "j"(sum))
+
+/*
+ * vu0_sqrt_onto(out, sum, saved): vu0_sqrt_ones whose root is made in out, a
+ * variable of the caller, with the caller's two slots. For places where the
+ * disc uses the root's register again for the next vector: `sqc2 vf1,16(sp)`
+ * in front of `lqc2 vf1,(point)`. With one variable for the root and the
+ * vector the load waits for the store; with the root in a variable of its own
+ * the first scheduling pass puts the load in front of it. An inline cannot do
+ * it, because cse copies its result away.
+ * SN 2.95.3, tested 2026-12-24, func_L01_004B8388 (2124 bytes) and
+ * func_L01_00488010 (2100 bytes): this macro 0, vu0_sqrt_ones 6 words,
+ * 14 other forms 6 words and more.
+ */
+#define vu0_sqrt_onto(out, sum, saved)                                         \
+    {                                                                          \
+        vu0_q sum__ = (sum);                                                   \
+        s32 q__;                                                               \
+        (saved)[0] = sum__; __asm__("vsqrt Q, %1x" : "=h"(q__) : "j"(sum__));  \
+        __asm__("vwaitq" : : "h"(q__));                                        \
+        out = vu0_ones();                                                      \
+        __asm__("vaddq.x %0, $vf0, Q" : "+j"(out) : "h"(q__));                 \
+        (saved)[1] = out;                                                      \
+    }
+
+/*
+ * vu0_spin_on_acc(v, q, acc): vu0_spin_acc whose first vopmula also reads acc
+ * ("+l": it writes only x, y and z of ACC, the w lane is kept). For a turn that
+ * stands right behind a cross product with the same acc.
+ *
+ * With "=l" the variable dies in the vopmsub that ends the cross product, and
+ * GCC's first scheduling pass prefers, of two instructions of equal priority,
+ * the one that ends a register's life: it puts that vopmsub in front of the
+ * `vmulx.xyzw` that scales the quaternion. The disc has the vmulx first.
+ *
+ * SN 2.95.3, tested 2026-12-24, the same C with only the first of three turns
+ * behind two vu0_cross_acc changed; differing words:
+ *                         this helper   vu0_spin_acc
+ *   func_L01_0050FD20          0             2
+ *   func_L01_00444CC8          0             2
+ *   func_L01_0050CE48          0             2
+ *   func_L01_004F8D60          0             2
+ * All turns of func_L01_0050FD20 with this helper: 0, but other stack slots.
+ */
+#define vu0_spin_on_acc(v, q, acc)                                          \
+    __extension__({                                                         \
+        vu0_q v_ = (v), q_ = (q), t_;                                       \
+        __asm__("vopmula.xyz ACC, %1, %2" : "+l"(acc) : "j"(q_), "j"(v_));  \
+        __asm__("vmaddaw.xyz ACC, %1, %2w" : "+l"(acc) : "j"(v_), "j"(q_)); \
+        __asm__("vopmsub.xyz %0, %1, %2" : "=j"(t_) : "j"(v_), "j"(q_), "l"(acc));\
+        __asm__("vopmula.xyz ACC, %1, %2" : "+l"(acc) : "j"(q_), "j"(t_));  \
+        __asm__("vmaddaw.xyz ACC, %1, $vf0w" : "+l"(acc) : "j"(v_));        \
+        __asm__("vopmsub.xyz %0, %1, %2" : "+j"(v_) : "j"(t_), "j"(q_), "l"(acc));\
+        v_;                                                                 \
+    })
+
+/*
+ * vu0_turn_to(v, offset): v turned so that the lane at a byte offset comes first (`nop; nop; nop; mtsab offset, 0; qfsrv r, v, v`): a lane that is
+ * picked by a number in a register. VU0's macro instructions name their lanes, so nothing else in vu0.h can do it, and GCC has no pattern for
+ * qfsrv (__builtin_qfsrv is a call). Then: vec_x(r) for a float, vu0_store_x / vu0_store_here for a word in memory, vu0_first_lane(r) for vu0_w_float.
+ *
+ * US listings with this shape (each function name once): func_00476C80 (3), func_00495840 (7), func_00495B90 (7), func_004DDFE8 (1), func_004FDD10 (3),
+ * func_L00_00672068 (31), func_L15_004DFE90 (1), func_L15_004EA440 (3), func_L15_004EA508 (2), func_L15_004EAE48.
+ *
+ * SN 2.95.3, func_L15_004EA440 (200 bytes), the same C with only the way from the quadword to the float changed:
+ *   vu0_first_lane (move)              0
+ *   (s32) or (u32) of the quadword     size (+24)
+ *   (u64) of the quadword              43 bytes (por for daddu, registers)
+ *   union, scalar member or array      size (+12 to +24) or 118 bytes (over the stack)
+ *   *(s32 *)&saved                     118 bytes (lw from the stack)
+ * func_004FDD10 (264 bytes): vu0_store_x 0; a C store of vu0_first_lane size (+16).
+ * func_004FDD10, func_L15_004EA440.
+ */
+static __inline__ vu0_q vu0_turn_to(vu0_q v, s32 offset) {
+    vu0_q r;
+
+    __asm__("nop\n\tnop\n\tnop\n\tmtsab %2, 0\n\tqfsrv %0, %1, %1" : "=r"(r) : "r"(v), "r"(offset));
+    return r;
+}
+
+/* vu0_first_lane(v): the x lane as a float in a general register (`daddu`), the way vec_w_r ends. For vu0_w_float, where vec_x would go through the FPU. */
+static __inline__ f32 vu0_first_lane(vu0_q v) {
+    f32 r;
+
+    __asm__("move %0, %1" : "=r"(r) : "r"(v));
     return r;
 }
 

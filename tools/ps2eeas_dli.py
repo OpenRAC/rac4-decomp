@@ -30,12 +30,22 @@ ps2eeas did not: none of the 17 compiled sites in retail's NTSC-U listings
 has it. After other FP instructions it did (`sub.s; mfc1; nop; bltz` in
 func_004539F0). The mfc1 is put into a noreorder block of its own.
 
+Two more forms that the compiler writes and GNU as reads otherwise:
+
+- `li.d` of a double into a general register is the `dli` of its 64 bits (func_00122360 builds
+  0.1 with `ori; dsll; ori; dsll; ori; dsll; ori`); GNU as loads the doubles that are not short
+  from a literal pool, which no retail code has;
+- `la $4,1($4)`, a sum that the compiler writes as an address, is one `addiu $4,$4,1`
+  (func_L13_004DD350). GNU as goes through $at when both registers are the same, and that pair
+  stands nowhere on the disc.
+
 This rewrites each `dli` line into explicit instructions before the first
 assembly, so tools/ps2eeas_nops.py measures the real code.
 
 usage: python tools/ps2eeas_dli.py IN.s OUT.s
 """
 import re
+import struct
 import sys
 
 M64 = (1 << 64) - 1
@@ -44,6 +54,10 @@ MOVE = re.compile(r"mfc1\s+(\$\w+)\s*,\s*(\$f\d+)$")
 BRANCH = re.compile(r"b(?:eq|ne|lez|gtz|ltz|gez)l?\s+(.*)$")
 LABEL = re.compile(r"\s*\$L\w*:")
 DLI = re.compile(r"^(\s*)dli\s+(\$\w+)\s*,\s*(-?(?:0x[0-9A-Fa-f]+|\d+))\s*(#.*)?$")
+
+
+LI_D = re.compile(r"^(\s*)li\.d\s+(\$\d+)\s*,\s*([-+0-9.eE]+)\s*(#.*)?$")
+LA_SELF = re.compile(r"^(\s*)la\s+(\$\d+)\s*,\s*(-?\d+)\(\2\)\s*(#.*)?$")
 
 
 def _shift(r, n, out, op="dsll"):
@@ -128,20 +142,27 @@ def keep_word_moves(lines: list[str]) -> int:
     return len(moves)
 
 
+def rewrite(line: str) -> list[str] | None:
+    """The instructions that ps2eeas writes for one line of assembly, or None to leave it."""
+    if m := DLI.match(line):
+        return [m[1] + ins for ins in expand(int(m[3], 0), m[2])]
+    if m := LI_D.match(line):
+        return [m[1] + ins for ins in expand(struct.unpack("<Q", struct.pack("<d", float(m[3])))[0], m[2])]
+    if (m := LA_SELF.match(line)) and -0x8000 <= int(m[3]) < 0x8000:
+        return [f"{m[1]}addiu\t{m[2]},{m[2]},{m[3]}"]
+    return None
+
+
 def main() -> None:
     src, dst = sys.argv[1:3]
     out, n = [], 0
     for line in open(src):
-        m = DLI.match(line.rstrip("\n"))
-        if m:
-            indent, reg, value = m.group(1), m.group(2), int(m.group(3), 0)
-            out += [f"{indent}{ins}\n" for ins in expand(value, reg)]
-            n += 1
-        else:
-            out.append(line)
+        new = rewrite(line.rstrip("\n"))
+        out += [line] if new is None else [ins + "\n" for ins in new]
+        n += new is not None
     moves = keep_word_moves(out)
     open(dst, "w").writelines(out)
-    print(f"ps2eeas_dli: {n} dli expanded, {moves} word move(s) kept {src} -> {dst}")
+    print(f"ps2eeas_dli: {n} constant(s) expanded, {moves} word move(s) kept {src} -> {dst}")
 
 
 if __name__ == "__main__":

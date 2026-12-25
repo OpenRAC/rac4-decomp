@@ -287,6 +287,16 @@ class CompilerRouteTests(unittest.TestCase):
         self.assertEqual(calls[1][2], calls[0][3])
         self.assertEqual(calls[1][3:], ["build/obj/eeas296.o", "-O2", "-G0"])
 
+    def test_eeas_assembles_ee32_output_with_its_own_assembler(self) -> None:
+        result = self.run_cc("source.c", "build/obj/eeas32.o", "@ee32-040921", "@eeas", "-O2", "-G0")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        calls = self.calls()
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(calls[0][1], "tools/ee32_040921.py")
+        self.assertNotIn("@eeas", calls[0])
+        self.assertEqual(calls[1][1:3], ["tools/eeas.py", "@ee32-040921"])
+        self.assertEqual(calls[1][4:], ["build/obj/eeas32.o", "-O2", "-G0"])
+
     def test_eeas_preserves_driver_options(self) -> None:
         from eeas import as_options
 
@@ -303,7 +313,7 @@ class CompilerRouteTests(unittest.TestCase):
             with self.subTest(profiles=profiles):
                 result = self.run_cc("source.c", "build/obj/eeasbad.o", *profiles)
                 self.assertNotEqual(result.returncode, 0)
-                self.assertIn("@eeas goes with @ee29 or @ee296", result.stderr)
+                self.assertIn("@eeas goes with @ee29, @ee296 or @ee32-040921", result.stderr)
                 self.assertFalse(self.trace.exists())
 
 

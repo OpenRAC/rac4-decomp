@@ -36,7 +36,7 @@ extern Limits *func_L05_004F2B90(Moby4F2820 *);
 extern f32 func_004539F0(f32, f32);
 extern f32 func_00453B58(f32, f32);
 
-static __inline__ f32 vu0_word_x(vu0_q v) {
+static __inline__ f32 lane_x(vu0_q v) {
     f32 x;
 
     __asm__("qmfc2 %0, %1" : "=r"(x) : "j"(v));
@@ -68,6 +68,6 @@ void func_L05_004F2820(Moby4F2820 *moby) {
     delta = vu0_sub_xyz(moby->position, vars->target->position);
     vu0_store_x(&vars->distance, length_xyz(delta));
     y = vec_y(delta);
-    vars->yaw = func_00453B58(func_004539F0(vu0_word_x(delta), y), limits->f20);
+    vars->yaw = func_00453B58(func_004539F0(lane_x(delta), y), limits->f20);
     vars->pitch = func_00453B58(func_004539F0(vu0_read_x(length_xy(delta)), vec_z(delta)), limits->f24);
 }

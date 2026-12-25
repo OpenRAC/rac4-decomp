@@ -1,0 +1,212 @@
+/* cflags: -mvu0-use-vf0-vf3 -G16 -ffast-math */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct Moby Moby;
+typedef struct Vars Vars;
+
+typedef struct {
+    s32 f0;
+    s32 f4;
+} Target;
+
+struct Vars {
+    u8 pad0[0x50];
+    f32 health;
+    u8 pad54[0x2F0 - 0x54];
+    Target target;
+    u8 pad2F8[0x314 - 0x2F8];
+    s32 next_check;
+    u8 pad318[0x31C - 0x318];
+    s32 team;
+    s32 guarded;
+    u8 pad324[0x340 - 0x324];
+    f32 reach_a;
+    u8 pad344[0x348 - 0x344];
+    Moby *shadow;
+    f32 reach_b;
+    u8 pad350[0x364 - 0x350];
+    s32 wake;
+};
+
+struct Moby {
+    u8 pad0[0x10];
+    vu0_q position;
+    u8 state;
+    u8 pad21[0x2C - 0x21];
+    u8 link;
+    u8 pad2D[0x30 - 0x2D];
+    u8 draw;
+    u8 pad31[0x60 - 0x31];
+    s32 colour;
+    u8 pad64[0xAC - 0x64];
+    Vars *vars;
+};
+
+typedef struct {
+    u8 pad0[0x3C];
+    Moby *owner;
+} Entry;
+
+typedef struct {
+    u8 pad0[0x20];
+    Moby *source;
+} Hit;
+
+typedef struct {
+    u8 pad0[0x10];
+    Moby *(*body)(void *);
+    u8 pad14[0x1C - 0x14];
+    s32 (*blocks)(void *, s32);
+} GuberMethods;
+
+typedef struct {
+    u8 pad0[0x14];
+    GuberMethods *methods;
+} Guber;
+
+typedef struct {
+    u8 pad0[0x5FC];
+    f32 bonus[1];
+} Scores;
+
+extern s32 D_0021DDB8;
+extern s32 D_002204B0;
+extern Scores D_0036D600;
+extern Entry D_0023F980[];
+extern vu0_q D_002225D0;
+extern s32 D_00172378[];
+extern s32 func_00472560(s32);
+extern s32 func_L41_003D9D70(Moby *);
+extern s32 func_L41_003DC898(Moby *);
+extern void func_L41_003D9CC8(Moby *, s32);
+extern s32 func_L01_004D5698(Moby *, s32);
+extern void func_L00_005AD688(Moby *, u8 *);
+extern Hit *func_00474DD0(Moby *, s32, s32);
+extern void func_00482888(Moby *, f32 *, Hit *);
+extern Guber *func_00510EE0(Moby *);
+extern void func_00477650(Moby *, u8 *);
+extern s32 func_0047BDC0(vu0_q, f32, f32 *);
+extern s32 func_0041B500(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32,
+                         s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
+extern void func_0047B320(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32,
+                          s32, s32);
+extern s32 func_004E1F90(s32, s32, Moby *);
+extern s32 func_004E2338(s16, const vu0_q *);
+extern void func_00473A88(Moby *, s32, s32);
+extern s32 func_L41_003D9D98(Moby *);
+extern void func_L41_003D9D10(Moby *);
+
+/* Whether two points are farther apart than a reach. */
+static __inline__ s32 farther_than(vu0_q a, vu0_q b, f32 reach) {
+    vu0_q saved[1];
+    vu0_q delta = vu0_sub_xyz(a, b);
+    saved[0] = vu0_sum_lo_xyz(vu0_mul(delta, delta), vu0_ones());
+    return reach * reach < vu0_read_x(saved[0]);
+}
+
+/* The turret's think, run when the second argument is 0: now and then re-checks or picks a
+   target, then applies pending damage and, at zero health, explodes. */
+s32 func_L41_003DA6D0(Moby *turret, s32 skip) {
+    Vars *vars = turret->vars;
+    Target *target = &vars->target;
+    Hit *hit;
+    f32 damage;
+    f32 reduction;
+    s32 now;
+    s32 next;
+
+    if (skip != 0) {
+        return 0;
+    }
+    if (turret == 0 || turret->state == 0xFE || turret->state == 0xFD) {
+        return 0;
+    }
+    if (vars->shadow != 0) {
+        vars->shadow->colour = turret->colour;
+    }
+    if (target->f4 != 0) {
+        return 0;
+    }
+    now = D_0021DDB8;
+    if (vars->next_check < now && (now & 7) == (((s32)turret >> 8) & 7)) {
+        next = func_00472560(15) + 0x1E;
+        vars->next_check = D_0021DDB8 + next;
+        if (func_L41_003D9D70(turret) == 0) {
+            if (vars->target.f0 != D_002204B0) {
+                next = func_L41_003DC898(turret);
+                if (next != vars->target.f0) {
+                    func_L41_003D9CC8(turret, next);
+                }
+            } else {
+                next = func_L01_004D5698(turret, 0);
+                if (next != vars->target.f0) {
+                    func_L41_003D9CC8(turret, next);
+                }
+            }
+        }
+    }
+    if (turret->state == 0) {
+        return 0;
+    }
+    func_L00_005AD688(turret, (u8 *)vars + 0xE0);
+    if (turret->link == 0xFF || (&D_0023F980[turret->link])->owner != turret) {
+        hit = 0;
+    } else {
+        hit = func_00474DD0(turret, 0x800, 0);
+    }
+    func_00482888(turret, &damage, hit);
+    if (hit != 0) {
+    if (vars->team >= 0 && vars->team != 10) {
+        reduction = D_0036D600.bonus[vars->team] * 0.7f;
+    } else {
+        reduction = 0.0f;
+    }
+    damage = damage - damage * reduction;
+    if (hit->source != 0) {
+        if (vars->health != 0.0f) {
+            Guber *guber = func_00510EE0(hit->source);
+            if (guber != 0 && vars->team != -2 && guber->methods->blocks(guber, vars->team) == 0) {
+                s32 ok = 1;
+                Moby *body = guber->methods->body(guber);
+                if (vars->guarded != 0 && body != 0) {
+                    f32 reach = vars->reach_b > vars->reach_a ? vars->reach_b : vars->reach_a;
+                    if (farther_than(body->position, turret->position, reach)) {
+                        ok = 0;
+                    }
+                }
+                if (ok != 0) {
+                    vars->health = vars->health - damage > 0.0f ? vars->health - damage : 0.0f;
+                    func_00477650(turret, (u8 *)vars + 0xE0);
+                }
+            }
+        }
+        if (hit->source != 0 && vars->health == 0.0f) {
+            if (func_0047BDC0(vu0_set_w(turret->position, vu0_w_const(0x4060)), turret->draw, 0) != -1) {
+                s32 sound;
+                vu0_q offset;
+                func_0041B500(turret->position, 0, 5, 5, 5, 5, 5, 0, 0.75f, 0.0f, 0.0f, 2.0f, 0, 1, 1, 0, 1, 1, 0x80800,
+                              0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0, 0,
+                              0, D_002225D0);
+                func_0047B320(turret, 0x1F, D_002225D0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f,
+                              1.0f, 0, 3, 0, 0);
+                if (vars->guarded != 0) {
+                    sound = func_004E1F90(1, 0, turret);
+                } else {
+                    sound = func_004E1F90(5, 0, turret);
+                }
+                { vu0_q xy = vu0_xy_const(0, 0); vu0_q zw = vu0_z_const(0x3F800000);
+                offset = vu0_join(xy, zw); }
+                func_004E2338(sound, &offset);
+            }
+            func_00473A88(turret, 8, -1);
+            vars->wake = D_00172378[0];
+            if (func_L41_003D9D98(turret) == 0) {
+                func_L41_003D9D10(turret);
+            }
+        }
+    }
+    turret->link = 0xFF;
+    }
+    return 0;
+}

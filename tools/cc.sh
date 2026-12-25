@@ -108,8 +108,8 @@ for flag in "$@"; do
     fi
 done
 
-if [ "$eeas" -eq 1 ] && [ "$((ee29 + ee296))" -ne 1 ]; then
-    echo 'error: @eeas goes with @ee29 or @ee296 (Sony compiler output only)' >&2
+if [ "$eeas" -eq 1 ] && [ "$((ee29 + ee296 + ee32_040921))" -ne 1 ]; then
+    echo 'error: @eeas goes with @ee29, @ee296 or @ee32-040921 (Sony compiler output only)' >&2
     exit 1
 fi
 
@@ -186,6 +186,10 @@ if [ "$ee32_040921" -eq 1 ]; then
         flags29=(-O2 -G0)
     fi
     "$PY" tools/ee32_040921.py "$src" "$tmp.s" ${flags29[@]+"${flags29[@]}"}
+    if [ "$eeas" -eq 1 ]; then
+        "$PY" tools/eeas.py @ee32-040921 "$tmp.s" "$out" ${flags29[@]+"${flags29[@]}"}
+        exit $?
+    fi
     run_compiler "$CC" ${sn_asflags[@]+"${sn_asflags[@]}"} -c "$tmp.s" -o "$out"
     exit 0
 fi

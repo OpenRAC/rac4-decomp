@@ -1,0 +1,114 @@
+/* cflags: @divpad -mvu0-use-vf0-vf4 */
+#include "common.h"
+#include "vu0.h"
+
+typedef struct {
+    u8 pad00[0x10];
+    vu0_q position;
+    u8 f20;
+    u8 pad21[0xF];
+    u64 f30;
+    u8 pad38[0x60];
+    s32 f98;
+    u8 pad9C[0x20];
+    s16 fBC;
+} Moby;
+
+typedef struct {
+    u32 f0;
+    u8 pad04[0x2E1C];
+    f32 f2E20;
+} Hero;
+
+typedef struct {
+    u8 pad000[0x2F1];
+    u8 f2F1;
+    u8 pad2F2[0x32];
+    f32 f324;
+    f32 f328;
+    u8 pad32C[0x4C];
+    Moby *f378[6];
+} Vars;
+
+extern Hero *func_005112C8(Moby *);
+extern vu0_q func_004FE850(void *, f32, f32, f32);
+extern s32 D_0021E824;
+extern u32 D_00220620;
+extern u32 D_00220628;
+extern s32 D_002239D0[2];
+
+/* A vector scaled to length 1; a zero vector stays zero. */
+static __inline__ vu0_q unit_of(vu0_q v) {
+    vu0_q r, *p = &r;
+
+    r = v;
+    vu0_normalize(p);
+    return r;
+}
+
+/* The scalar product of two vectors. */
+static __inline__ f32 dot(vu0_q a, vu0_q b) {
+    vu0_q saved[1];
+    s32 acc;
+    vu0_q sum = vu0_sum_acc(vu0_mul(a, b), vu0_ones(), acc);
+
+    saved[0] = sum;
+    return vu0_read_x(sum);
+}
+
+/* The player that owns the object, 0 for none. */
+static __inline__ Hero *player_of(Moby *moby) {
+    Hero *object = func_005112C8(moby);
+    Hero *player = 0;
+
+    if (object != 0) {
+        player = ((object->f0 & D_00220628) >> D_00220620) == 0 ? object : 0;
+    }
+    return player;
+}
+
+/* Drops the targets of a turret that are dead, too far away or outside its view, and as many more as it has above the
+   number that its flags allow. */
+void func_L01_004EA208(Moby *moby, Vars *vars) {
+    Moby **targets = vars->f378;
+    s32 i, count = 0, wanted = 0;
+
+    for (i = 0; i < 6; i++) {
+        Moby *target = vars->f378[i];
+        Hero *player;
+        register vu0_q offset __asm__("vf2"); /* FAKEMATCH: a pin; global-alloc gives the shorter-lived product $vf2 first and the offset $vf3, in 380 other wordings too. */
+        vu0_q way, origin;
+
+        wanted += (vars->f2F1 >> i) & 1;
+        if (target == 0) {
+            continue;
+        }
+        player = player_of(target);
+        if (D_0021E824 == 1 && player != 0) {
+            if (player->f2E20 <= 0.0f) {
+                continue;
+            }
+        } else if (target == 0 || target->f20 == 0xFE || target->f20 == 0xFD || (target->f30 & 0x2000200000000ULL) == 0x200000000ULL ||
+                   (target->f98 == 0 && target->fBC != 0x210D)) {
+            targets[i] = 0;
+            continue;
+        }
+        offset = vu0_sub_xyz(target->position, moby->position);
+        if (dot(offset, offset) > 4096.0f) {
+            targets[i] = 0;
+            continue;
+        }
+        way = unit_of(offset);
+        if (dot(way, func_004FE850(D_002239D0, 1.0f, vars->f324, vars->f328)) < 0.4f) {
+            targets[i] = 0;
+        } else {
+            count++;
+        }
+    }
+    for (i = 0; wanted < count && i < 6; i++) {
+        if (targets[i] != 0) {
+            targets[i] = 0;
+            count--;
+        }
+    }
+}

@@ -34,6 +34,17 @@ class DefinitionTests(unittest.TestCase):
         self.assertEqual(layout.definition_span(text, "func_L02_0050F9B8"), (2, 6))
         self.assertEqual(layout.definition_span(text, "func_L02_0050F9D8"), (6, 9))
 
+    def test_a_prototype_over_several_lines_is_not_a_definition(self):
+        text = ("s32 func_00100010(void *a,\n"
+                "                  s32 b);\n"
+                "s32 func_00100020(void *a,\n"
+                "                  s32 b) {\n"
+                "    return b;\n"
+                "}\n")
+        self.assertEqual(layout.definitions(text), ["func_00100020"])
+        self.assertIsNone(layout.definition_span(text, "func_00100010"))
+        self.assertEqual(layout.definition_span(text, "func_00100020"), (2, 6))
+
     def test_asm_func_macro_itself_is_not_a_definition(self):
         text = "#define ASM_FUNC(NAME, BODY) __asm__(BODY)\n"
         self.assertEqual(layout.definitions(text), [])

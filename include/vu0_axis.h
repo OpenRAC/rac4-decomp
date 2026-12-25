@@ -39,6 +39,36 @@ static __inline__ vu0_q vu0_axis_quat_of(s32 axis, f32 angle) {
 }
 
 /*
+ * vu0_axis_quat_read(axis, angle), vu0_turn_axis_read(axis, angle, vf15): the same where the program only reads vf15 (the
+ * state is an input of its asm, not an output): the qmtc2 of a second turn then depends on the first one's qmtc2 too, and
+ * sched2 takes the first qmtc2 in front of the mul.s of the second angle (the tie goes to the insn with more dependents).
+ * SN 2.95.3, func_L04_0049DE28 (2788 bytes, four turns): this form 0, vu0_axis_quat_of 2 words. The other way round
+ * func_L01_004EF488 (6 words) and func_L04_0049F750 (4 words); eleven other functions are exact with both.
+ */
+#define vu0_turn_axis_read(axis, angle, vf15)                                                                  \
+    __extension__({                                                                                            \
+        vu0_q turn_, word_, half_, spare_;                                                                     \
+        s32 axis_ = (axis);                                                                                    \
+        __asm__("vsub.xyzw %0, $vf0, $vf0" : "=j"(turn_));                                                     \
+        __asm__("mfc1 %0, %1" : "=r"(half_) : "f"((angle) * 0.5f));                                            \
+        __asm__("qmtc2.ni %1, $vf15" : "=h"(vf15) : "r"(half_) : "vf15");                                      \
+        __asm__("vcallms 0xC60\n\t.set noreorder\n\tbeq %4, $0, 1f\n\taddi %2, %4, -1\n\t"                     \
+                "beq %2, $0, 2f\n\tnop\n\tb 3f\n\tvaddx.z %0, %0, $vf15x\n"                                     \
+                "2:\tb 3f\n\tvaddx.y %0, %0, $vf15x\n"                                                         \
+                "1:\tvaddx.x %0, %0, $vf15x\n"                                                                 \
+                "3:\n\t.set reorder\n\tvsuby.w %0, %0, $vf15y"                                                 \
+                : "+j"(turn_), "=&r"(spare_), "=&r"(word_) : "h"(vf15), "r"(axis_) : "vf15");                  \
+        vu0_vf21 = word_;                                                                                      \
+        turn_;                                                                                                 \
+    })
+
+static __inline__ vu0_q vu0_axis_quat_read(s32 axis, f32 angle) {
+    s32 vf15;
+
+    return vu0_turn_axis_read(axis, angle, vf15);
+}
+
+/*
  * The same program where the angle stays in $vf15 over a loop (func_L01_004FD808, 660 bytes): vu0_axis_angle(regs, state, angle,
  * spare) puts its word there, vu0_axis_held(turn, axis, regs, state, left) makes one quaternion in turn, a cleared vector, and
  * hands out the branch's count, vu0_load_word_apart(p, spare) reads the word of the angle through an FP register.

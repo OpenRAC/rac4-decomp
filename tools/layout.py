@@ -190,10 +190,26 @@ def address_names(text: str) -> str:
     return re.sub(r"\b[A-Za-z_]\w*\b", lambda m: names.get(m.group(0), m.group(0)), text)
 
 
+def is_prototype(lines: list[str], i: int) -> bool:
+    """Whether the header that starts on line I (a DEF match) runs over several lines and ends in
+    `;`: a declaration, not a definition."""
+    depth = 0
+    for line in lines[i:]:
+        code = re.sub(r"/\*.*?\*/|//.*", "", line)
+        if "{" in code:
+            return False
+        depth += code.count("(") - code.count(")")
+        if depth <= 0 and code.strip():
+            return code.rstrip().endswith(";")
+    return False
+
+
 def definitions(text: str) -> list[str]:
     """Functions TEXT defines (not just declares), ASM_FUNC ones included."""
-    return [m.group(1) for line in address_names(text).splitlines()
-            if (m := DEF.match(line) or ASM_DEF.match(line))]
+    lines = address_names(text).splitlines()
+    return [m.group(1) for i, line in enumerate(lines)
+            if (m := DEF.match(line) or ASM_DEF.match(line))
+            and (ASM_DEF.match(line) or not is_prototype(lines, i))]
 
 
 @lru_cache(None)
@@ -212,7 +228,7 @@ def definition_span(text: str, name: str) -> tuple[int, int] | None:
     lines = address_names(text).splitlines()
     for i, line in enumerate(lines):
         m = DEF.match(line) or ASM_DEF.match(line)
-        if not m or m.group(1) != name:
+        if not m or m.group(1) != name or (not ASM_DEF.match(line) and is_prototype(lines, i)):
             continue
         if ASM_DEF.match(line):
             # ASM_FUNC(name, "..." ...); ends at the line that closes the call.

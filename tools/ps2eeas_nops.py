@@ -147,6 +147,16 @@ def opcode_name(text, addr):
     return name
 
 
+def operands_of(text, addr):
+    """The operands of the instruction at ADDR as text. sqrt.s is read from its bits: the R5900 encodes its source
+    as ft (bits 16 to 20), where the plain MIPS table looks at fs."""
+    if opcode_name(text, addr) == "sqrt.s":
+        word = int.from_bytes(text[addr:addr + 4], "little")
+        return f"$f{word >> 6 & 31}, $f{word >> 16 & 31}"
+    parts = decode(text, addr).disassemble().split(None, 1)
+    return parts[1] if len(parts) == 2 else ""
+
+
 def reads_fpr(mnemonic: str, operands: str, reg: str) -> bool:
     """Does this instruction read FP register REG? Normally the first
     operand is the destination; compares, stores (swc1, or s.s as the
@@ -177,7 +187,7 @@ def scan(start, size, text):
         if prev is not None and prev.getOpcodeName() == "mtc1" \
                 and not (before is not None and (before.isBranch() or before.isJump())):
             reg = prev.disassemble().split(",")[-1].strip()
-            if reads_fpr(name, ins.disassemble().split(None, 1)[-1], reg):
+            if reads_fpr(opcode_name(text, addr), operands_of(text, addr), reg):
                 moves.append(addr)
         if ins.isBranch():
             target = ins.getBranchVramGeneric()
@@ -205,8 +215,7 @@ def after_move_hazard(start, addr, text):
     if before < start or opcode_name(text, before) != "mtc1":
         return False
     reg = decode(text, before).disassemble().split(",")[1].strip()
-    reader = decode(text, addr).disassemble().split(None, 1)
-    return len(reader) == 2 and reads_fpr(opcode_name(text, addr), reader[1], reg)
+    return reads_fpr(opcode_name(text, addr), operands_of(text, addr), reg)
 
 
 def div_padding(start, size, text, labels):

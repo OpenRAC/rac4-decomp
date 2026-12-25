@@ -30,8 +30,9 @@ extern s32 func_001633D0(void);
 extern s32 func_0047ED10(s32);
 extern u8 *func_00492EC8(vu0_q *, vu0_q *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 
-/* Lays the exhaust trail of a missile: a glowing particle every 0.15 units from its last position to this one. */
-void func_L01_0040ECC0(Moby *moby, vu0_q from) {
+/* Lays the exhaust trail of a missile: a glowing particle every 0.15 units from its last position to this one.
+ * kind is not read; func_L01_0040C8E0 passes it. */
+void func_L01_0040ECC0(Moby *moby, vu0_q from, s32 kind) {
     Vars *vars = moby->vars;
     vu0_q point = from;
     vu0_q velocity;

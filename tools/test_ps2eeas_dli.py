@@ -40,5 +40,20 @@ class WordMoveTests(unittest.TestCase):
         self.assertEqual(dli.keep_word_moves(out), 1)
 
 
+class RewriteTests(unittest.TestCase):
+    def test_double_in_a_general_register(self):   # func_00122360
+        self.assertEqual([i.split("\t", 1)[1] for i in dli.rewrite("\tli.d\t$5,1.00000000000000005551e-1")],
+                         ["ori\t$5,$0,0xfee6", "dsll\t$5,$5,17", "ori\t$5,$5,0xcccc", "dsll\t$5,$5,16",
+                          "ori\t$5,$5,0xcccc", "dsll\t$5,$5,13", "ori\t$5,$5,0x199a"])
+
+    def test_sum_written_as_an_address(self):      # func_L13_004DD350
+        self.assertEqual(dli.rewrite("\tla\t$4,1($4)"), ["\taddiu\t$4,$4,1"])
+
+    def test_other_lines_stay(self):
+        for line in ("\tla\t$4,1($5)", "\tla\t$4,D_0021DDB8", "\tla\t$4,40000($4)", "\tli.d\t$f0,0.1", "\tli\t$4,1"):
+            with self.subTest(line=line):
+                self.assertIsNone(dli.rewrite(line))
+
+
 if __name__ == "__main__":
     unittest.main()

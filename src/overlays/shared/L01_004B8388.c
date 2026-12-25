@@ -1,0 +1,222 @@
+/* cflags: @divpad -mvu0-use-vf0-vf9 */
+#include "common.h"
+#include "vu0.h"
+
+/* What the object keeps for itself. */
+typedef struct {
+    u8 pad000[0x5A0];
+    vu0_q place;
+    u8 pad5B0[0x614 - 0x5B0];
+    u8 alpha;
+} Vars;
+
+typedef struct {
+    u8 pad00[0xAC];
+    Vars *vars;
+} Moby;
+
+typedef struct {
+    f32 x, y;
+} TexCoord;
+
+extern vu0_q *D_00222B10;
+extern struct {
+    u32 *colors;
+    TexCoord *texcoords;
+} D_00222B14;
+extern s32 D_0021DDB8;
+extern vu0_q D_002301C0;
+extern vu0_q D_002301E0[];
+extern u8 *D_00298958[];
+extern vu0_q D_003AC880[];
+extern u8 D_003AC8C0[];
+extern s32 D_002239D0[2];
+
+extern void func_0044D2B8(void *, s32, s32, s32);
+extern void func_0044D538(void *, s32);
+extern void func_0044DAB0(void *, s32);
+extern void func_00453718(void *, const void *, u32);
+extern f32 func_00453940(f32);
+extern f32 func_00453B10(f32, f32);
+extern u32 func_00453C68(u32, u32, f32);
+extern void func_0046C978(Moby *, s32, vu0_q *);
+extern s32 func_00472560(s32);
+extern s32 func_00472590(s32, s32);
+extern f32 func_004725D8(f32, f32);
+extern f32 func_00472690(void);
+extern f32 func_004756D0(f32, f32, f32);
+extern vu0_q func_004756E0(vu0_q, vu0_q, f32);
+extern vu0_q func_004FE850(void *, f32, f32, f32);
+extern u8 *func_L00_00617B48(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+
+/* Texture coordinates at an offset in the table. */
+static __inline__ const TexCoord *entry(const u8 *table, u32 offset) {
+    return (const TexCoord *)(table + offset);
+}
+
+/* The quaternion of a turn around a unit axis, from half the angle. */
+static __inline__ vu0_q axis_quat(vu0_q axis, f32 half) {
+    vu0_q vf15;
+    vu0_q lanes = vu0_c60_apart_vf(half, vf15);
+    vu0_q clear = vu0_clear();
+
+    return vu0_sub_y_w(vu0_axis_xyz(axis, lanes), clear, lanes);
+}
+
+/* The camera's axes turned about the first one, scaled, and put a little in front of a point. */
+static __inline__ void face(vu0_q *out, const vu0_q *position, f32 angle, f32 size) {
+    vu0_q quat = axis_quat(D_002301E0[0], angle);
+    vu0_q x, y, z;
+    s32 acc;
+
+    x = vu0_spin_acc(D_002301E0[0], vu0_scale(quat, vu0_root2_x()), acc);
+    y = vu0_spin_acc(D_002301E0[1], vu0_scale(quat, vu0_root2_x()), acc);
+    z = vu0_spin_acc(D_002301E0[2], vu0_scale(quat, vu0_root2_x()), acc);
+    y = vu0_scale_xyz(y, vu0_float_x(size));
+    z = vu0_scale_xyz(z, vu0_float_x(size));
+    out[3] = vu0_set_w(vu0_add_xyz(vu0_resize_acc(x, -0.1f, acc), *position), vu0_w_bits(0x3F800000));
+    out[1] = y;
+    out[2] = z;
+    out[0] = x;
+}
+
+/* Corner i of the square. */
+static __inline__ vu0_q corner(s32 i) {
+    return D_003AC880[i];
+}
+
+/* Corner i of the square, from v through a matrix. */
+static __inline__ void put(s32 i, vu0_q v, vu0_q first, const vu0_q *m) {
+    vu0_q r[1];
+    s32 acc;
+
+    r[0] = vu0_turn4_row(v, first, m[1], m[2], m[3], acc);
+    D_00222B10[i] = r[0];
+}
+
+/* Draws the glow at a point. */
+static __inline__ void draw_glow(const vu0_q *position, f32 angle, f32 size) {
+    vu0_q m[4];
+    s32 i;
+
+    face(m, position, angle, size);
+    for (i = 0; i < 4; i++) {
+        const vu0_q *p = m;
+
+        put(i, corner(i), m[0], p);
+    }
+    func_0044DAB0(&D_00222B10, 1);
+}
+
+/* One color for all four corners. */
+static __inline__ void set_colors(u32 color) {
+    D_00222B14.colors[0] = color;
+    D_00222B14.colors[1] = color;
+    D_00222B14.colors[2] = color;
+    D_00222B14.colors[3] = color;
+}
+
+/* Copies a vector. */
+static __inline__ void set_vec(vu0_q *out, const vu0_q *v) {
+    *out = *v;
+}
+
+/* Draws a strip along a line that faces the camera. */
+static __inline__ void draw_line(const vu0_q *from, const vu0_q *to, f32 width) {
+    f32 height = 0.0f;
+    vu0_q saved[2];
+    vu0_q eye, along;
+    vu0_q t, lift, side, near_side, far_side;
+
+    eye = vu0_sub_xyz(D_002301C0, *from);
+    along = vu0_sub_xyz(*to, *from);
+    t = vu0_cross_xyz(along, eye, along);
+    t = vu0_resize_in(t, width, saved);
+    side = t;
+    set_vec(&t, &eye);
+    lift = vu0_resize_copy_in(t, -height, saved);
+    t = side;
+    t = vu0_add_xyz(t, lift);
+    near_side = t;
+    far_side = vu0_sub_xyz(lift, side);
+    D_00222B10[0] = vu0_add_xyz(*from, near_side);
+    D_00222B10[1] = vu0_add_xyz(*from, far_side);
+    D_00222B10[2] = vu0_add_xyz(*to, near_side);
+    D_00222B10[3] = vu0_add_xyz(*to, far_side);
+    set_colors(0xCF40FF40);
+    func_0044DAB0(&D_00222B10, 1);
+}
+
+/* Draws a pulsing beam from an object to the point it aims at, with a glow at the end and sparks along the way. */
+void func_L01_004B8388(Moby *moby) {
+    vu0_q point, from, at, start, speed, way;
+    vu0_q v; /* the distance, then the start point */
+    Vars *vars = moby->vars;
+    f32 length, left, fade, phase, angle, pulse, size;
+    u32 color;
+    s32 i;
+
+    func_0046C978(moby, 0, &point);
+    {
+        vu0_q saved[2];
+
+        vu0_sqrt_onto(v, vu0_sum_own_ones(vu0_square(vu0_sub_xyz(point, vars->place))), saved);
+    }
+    length = vu0_read_x(v);
+    left = length;
+    way = vars->place;
+    v = point; way = vu0_scale_xyz(vu0_sub_xyz(way, v), vu0_float_x(0.5f / left));
+    if (vars->alpha) {
+        fade = (f32)vars->alpha / 255.0f;
+    } else {
+        fade = 1.0f;
+    }
+    phase = (f32)(D_0021DDB8 % 15) / 15.0f;
+    phase += phase;
+    angle = phase * 3.1415927f - 3.1415927f;
+    at = point;
+    pulse = func_00453940(angle) * 0.5f + 0.5f;
+    color = func_00453C68(0xCF40FF40, 0xCF40FF40, pulse);
+    func_0044D2B8(&D_00222B10, 1, 1, 1);
+    func_0044D538(&D_00222B10, 0x47);
+    set_colors(func_00453C68(color, 0xAF408040, 0.66f));
+    func_00453718(D_00222B14.texcoords, entry(D_003AC8C0, 0x60), 0x20);
+    size = func_004756D0(0.6f, 0.9f, pulse) * fade;
+    if (vars->alpha == 0) {
+        draw_glow(&vars->place, angle * 0.5f, size);
+    }
+    if (vars->alpha == 0) {
+        const TexCoord *uv;
+
+        func_0044D538(&D_00222B10, 0x45);
+        func_0044D2B8(&D_00222B10, 1, 1, 1);
+        uv = entry(D_003AC8C0, 0x60);
+        for (i = 0; i < 4; i++) {
+            D_00222B14.texcoords[i].x = uv[i].x + pulse;
+            D_00222B14.texcoords[i].y = uv[i].y + 0.0f;
+        }
+        while (left > 0.0f) {
+            from = at;
+            at = vu0_add_xyz(at, vu0_scale_xyz(way, vu0_float_x(0.5f <= left ? 1.0f : left * 2.0f)));
+            angle = func_00453B10(angle, 0.5f <= left ? -0.3f : left * 2.0f * -0.3f);
+            func_00453940(angle);
+            draw_line(&from, &at, 0.12f);
+            left -= 0.5f;
+            if (func_004725D8(0.0f, 1.0f) > 0.85f) {
+                s32 life = func_00472590(8, 16);
+                f32 yaw = func_00472690();
+                f32 pitch = func_00472690();
+                vu0_q offset = func_004FE850(D_002239D0, 0.1f, yaw, pitch);
+                u8 *spark;
+
+                start = vu0_add_xyz(func_004756E0(from, at, func_004725D8(0.0f, 1.0f)), offset);
+                speed = vu0_scale_xyz(way, vu0_lit_x(0.41666669f));
+                spark = func_L00_00617B48(&start, &speed, life, 0x308020, 0, 0x40, 0, 42000.0f, 84000.0f, 0.0f, 6);
+                if (spark) {
+                    spark[3] = func_00472560(2) ? 0x48 : 0x44;
+                    spark[2] = *D_00298958[0x69];
+                }
+            }
+        }
+    }
+}
