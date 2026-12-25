@@ -1,34 +1,34 @@
 {
  "version": 2,
  "measures": {
-  "fuzzy_match_percent": 68.58379,
+  "fuzzy_match_percent": 68.438031,
   "total_code": "5737456",
-  "matched_code": "3749492",
-  "matched_code_percent": 65.351124,
+  "matched_code": "3752160",
+  "matched_code_percent": 65.397626,
   "total_functions": 18963,
-  "matched_functions": 15926,
-  "matched_functions_percent": 83.984602,
-  "complete_code": "1743248",
-  "complete_code_percent": 30.38364,
-  "total_units": 7896,
-  "complete_units": 7843
+  "matched_functions": 15931,
+  "matched_functions_percent": 84.010969,
+  "complete_code": "1743424",
+  "complete_code_percent": 30.386708,
+  "total_units": 7897,
+  "complete_units": 7844
  },
  "categories": [
   {
    "id": "core",
    "name": "Main program",
    "measures": {
-    "fuzzy_match_percent": 81.644961,
+    "fuzzy_match_percent": 81.652993,
     "total_code": "2191160",
-    "matched_code": "1723088",
-    "matched_code_percent": 78.638164,
+    "matched_code": "1723264",
+    "matched_code_percent": 78.646197,
     "total_functions": 9259,
-    "matched_functions": 8077,
-    "matched_functions_percent": 87.234043,
-    "complete_code": "1723088",
-    "complete_code_percent": 78.638164,
-    "total_units": 7858,
-    "complete_units": 7821
+    "matched_functions": 8078,
+    "matched_functions_percent": 87.244843,
+    "complete_code": "1723264",
+    "complete_code_percent": 78.646197,
+    "total_units": 7859,
+    "complete_units": 7822
    }
   },
   {
@@ -103,17 +103,17 @@
    "id": "menu_text",
    "name": "Resident menus (.text)",
    "measures": {
-    "fuzzy_match_percent": 73.056885,
+    "fuzzy_match_percent": 73.069294,
     "total_code": "1418252",
-    "matched_code": "985764",
-    "matched_code_percent": 69.50556,
+    "matched_code": "985940",
+    "matched_code_percent": 69.51797,
     "total_functions": 5057,
-    "matched_functions": 4139,
-    "matched_functions_percent": 81.846945,
+    "matched_functions": 4140,
+    "matched_functions_percent": 81.866719,
     "complete_code": "0",
     "complete_code_percent": 0.0,
-    "total_units": 4127,
-    "complete_units": 4105
+    "total_units": 4128,
+    "complete_units": 4106
    }
   },
   {
@@ -154,13 +154,13 @@
    "id": "level_code",
    "name": "Level code",
    "measures": {
-    "fuzzy_match_percent": 60.290217,
+    "fuzzy_match_percent": 60.048048,
     "total_code": "3526000",
-    "matched_code": "2006244",
-    "matched_code_percent": 56.898582,
+    "matched_code": "2008736",
+    "matched_code_percent": 56.969257,
     "total_functions": 9508,
-    "matched_functions": 7659,
-    "matched_functions_percent": 80.553218,
+    "matched_functions": 7663,
+    "matched_functions_percent": 80.595288,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 15,
@@ -171,13 +171,13 @@
    "id": "common",
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 50.849497,
+    "fuzzy_match_percent": 50.499133,
     "total_code": "1990468",
-    "matched_code": "913848",
-    "matched_code_percent": 45.911213,
+    "matched_code": "916056",
+    "matched_code_percent": 46.022142,
     "total_functions": 5073,
-    "matched_functions": 3773,
-    "matched_functions_percent": 74.374138,
+    "matched_functions": 3776,
+    "matched_functions_percent": 74.433274,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -188,13 +188,13 @@
    "id": "levels",
    "name": "Level-specific code",
    "measures": {
-    "fuzzy_match_percent": 72.527964,
+    "fuzzy_match_percent": 72.426045,
     "total_code": "1535532",
-    "matched_code": "1092396",
-    "matched_code_percent": 71.141207,
+    "matched_code": "1092680",
+    "matched_code_percent": 71.159702,
     "total_functions": 4435,
-    "matched_functions": 3886,
-    "matched_functions_percent": 87.621195,
+    "matched_functions": 3887,
+    "matched_functions_percent": 87.643743,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 14,
@@ -222,7 +222,7 @@
    "id": "level_01",
    "name": "Level 01: Dreadzone Station (and 21)",
    "measures": {
-    "fuzzy_match_percent": 40.826792,
+    "fuzzy_match_percent": 39.994302,
     "total_code": "189792",
     "matched_code": "72432",
     "matched_code_percent": 38.163885,
@@ -307,13 +307,13 @@
    "id": "level_07",
    "name": "Level 07: Valix Lighthouse (and 27)",
    "measures": {
-    "fuzzy_match_percent": 56.130786,
+    "fuzzy_match_percent": 56.18496,
     "total_code": "27680",
-    "matched_code": "14984",
-    "matched_code_percent": 54.132948,
+    "matched_code": "15268",
+    "matched_code_percent": 55.15896,
     "total_functions": 45,
-    "matched_functions": 27,
-    "matched_functions_percent": 60.0,
+    "matched_functions": 28,
+    "matched_functions_percent": 62.222222,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -176959,6 +176959,41 @@
    }
   },
   {
+   "name": "game/00511398",
+   "measures": {
+    "fuzzy_match_percent": 100.0,
+    "total_code": "176",
+    "matched_code": "176",
+    "matched_code_percent": 100.0,
+    "total_functions": 1,
+    "matched_functions": 1,
+    "matched_functions_percent": 100.0,
+    "complete_code": "176",
+    "complete_code_percent": 100.0,
+    "total_units": 1,
+    "complete_units": 1
+   },
+   "functions": [
+    {
+     "name": "func_00512470",
+     "size": "176",
+     "fuzzy_match_percent": 100.0,
+     "address": "0",
+     "metadata": {
+      "virtual_address": "5317744"
+     }
+    }
+   ],
+   "metadata": {
+    "complete": true,
+    "source_path": "src/game/00511398.c",
+    "progress_categories": [
+     "core",
+     "menu_text"
+    ]
+   }
+  },
+  {
    "name": "game/00511450",
    "measures": {
     "fuzzy_match_percent": 100.0,
@@ -283943,11 +283978,11 @@
   {
    "name": "main/.text/0051xxxx",
    "measures": {
-    "fuzzy_match_percent": 0.587253,
-    "total_code": "27928",
+    "fuzzy_match_percent": 0.590977,
+    "total_code": "27752",
     "matched_code": "0",
     "matched_code_percent": 0.0,
-    "total_functions": 50,
+    "total_functions": 49,
     "matched_functions": 0,
     "matched_functions_percent": 0.0,
     "complete_code": "0",
@@ -284080,15 +284115,6 @@
      "address": "9232",
      "metadata": {
       "virtual_address": "5317736"
-     }
-    },
-    {
-     "name": "func_00512470",
-     "size": "176",
-     "fuzzy_match_percent": 0.0,
-     "address": "9240",
-     "metadata": {
-      "virtual_address": "5317744"
      }
     },
     {
@@ -290424,13 +290450,13 @@
   {
    "name": "Shared level code",
    "measures": {
-    "fuzzy_match_percent": 50.849497,
+    "fuzzy_match_percent": 50.499133,
     "total_code": "1990468",
-    "matched_code": "913848",
-    "matched_code_percent": 45.911213,
+    "matched_code": "916056",
+    "matched_code_percent": 46.022142,
     "total_functions": 5073,
-    "matched_functions": 3773,
-    "matched_functions_percent": 74.374138,
+    "matched_functions": 3776,
+    "matched_functions_percent": 74.433274,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -291745,7 +291771,7 @@
     {
      "name": "func_L01_003E2D20",
      "size": "748",
-     "fuzzy_match_percent": 98.53,
+     "fuzzy_match_percent": 100.0,
      "address": "119488",
      "metadata": {
       "virtual_address": "4074784"
@@ -291763,7 +291789,7 @@
     {
      "name": "func_L01_003E3070",
      "size": "748",
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "address": "120336",
      "metadata": {
       "virtual_address": "4075632"
@@ -292609,7 +292635,7 @@
     {
      "name": "func_L02_003FCAD0",
      "size": "1968",
-     "fuzzy_match_percent": 98.17,
+     "fuzzy_match_percent": 0.0,
      "address": "225392",
      "metadata": {
       "virtual_address": "4180688"
@@ -293563,7 +293589,7 @@
     {
      "name": "func_L06_00411EC8",
      "size": "1672",
-     "fuzzy_match_percent": 98.56,
+     "fuzzy_match_percent": 0.0,
      "address": "312424",
      "metadata": {
       "virtual_address": "4267720"
@@ -309412,7 +309438,7 @@
     {
      "name": "func_L01_004EC560",
      "size": "2376",
-     "fuzzy_match_percent": 99.79,
+     "fuzzy_match_percent": 0.0,
      "address": "1207040",
      "metadata": {
       "virtual_address": "5162336"
@@ -309574,7 +309600,7 @@
     {
      "name": "func_L01_004ED498",
      "size": "712",
-     "fuzzy_match_percent": 99.44,
+     "fuzzy_match_percent": 100.0,
      "address": "1210936",
      "metadata": {
       "virtual_address": "5166232"
@@ -310924,7 +310950,7 @@
     {
      "name": "func_L01_005007C0",
      "size": "1808",
-     "fuzzy_match_percent": 98.78,
+     "fuzzy_match_percent": 0.0,
      "address": "1289568",
      "metadata": {
       "virtual_address": "5244864"
@@ -364844,7 +364870,7 @@
   {
    "name": "Level 01: Dreadzone Station (and 21)",
    "measures": {
-    "fuzzy_match_percent": 40.826792,
+    "fuzzy_match_percent": 39.994302,
     "total_code": "189792",
     "matched_code": "72432",
     "matched_code_percent": 38.163885,
@@ -364896,7 +364922,7 @@
     {
      "name": "func_L01_003D1030",
      "size": "1600",
-     "fuzzy_match_percent": 98.75,
+     "fuzzy_match_percent": 0.0,
      "address": "6032",
      "metadata": {
       "virtual_address": "4001840"
@@ -369794,13 +369820,13 @@
   {
    "name": "Level 07: Valix Lighthouse (and 27)",
    "measures": {
-    "fuzzy_match_percent": 56.130786,
+    "fuzzy_match_percent": 56.18496,
     "total_code": "27680",
-    "matched_code": "14984",
-    "matched_code_percent": 54.132948,
+    "matched_code": "15268",
+    "matched_code_percent": 55.15896,
     "total_functions": 45,
-    "matched_functions": 27,
-    "matched_functions_percent": 60.0,
+    "matched_functions": 28,
+    "matched_functions_percent": 62.222222,
     "complete_code": "0",
     "complete_code_percent": 0.0,
     "total_units": 1,
@@ -370089,7 +370115,7 @@
     {
      "name": "func_L07_004B8060",
      "size": "284",
-     "fuzzy_match_percent": 94.72,
+     "fuzzy_match_percent": 100.0,
      "address": "977280",
      "metadata": {
       "virtual_address": "4948064"
