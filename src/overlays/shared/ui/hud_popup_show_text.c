@@ -1,9 +1,9 @@
 #include "common.h"
 #include "names/levels.h"
 
-void hud_popup_show_text_level();                              /* extern */
+extern void hud_popup_show_text_level(u32, s32);
 
-/* Forwards its arguments to `hud_popup_show_text_level` and does nothing else. */
-void hud_popup_show_text(void) {
-    hud_popup_show_text_level();
+/* Calls `hud_popup_show_text_level` with the same text and time. */
+void hud_popup_show_text(u32 value, s32 time) {
+    hud_popup_show_text_level(value, time);
 }

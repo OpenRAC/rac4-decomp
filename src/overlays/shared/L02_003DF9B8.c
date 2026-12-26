@@ -11,15 +11,13 @@ typedef struct {
     f32 value;
 } ObjectFields;
 
-extern PalObject *D_L01_00220C80;
-extern u8 D_L01_00390450[];
+extern PalObject *D_L01_00220B70;
 
-
-/* Returns the float at +0x64 of the data of the object D_L01_00220C80 points at, or 1.0 when
+/* Returns the float at +0x64 of the data of the object `D_L01_00220B70` points at, or 1.0 when
    there is no such object. */
 f32 func_L02_003DF9B8(void) {
-    if (D_L01_00220C80 != NULL) {
-        ObjectFields *fields = (ObjectFields *)D_L01_00220C80->data;
+    if (D_L01_00220B70 != NULL) {
+        ObjectFields *fields = (ObjectFields *)D_L01_00220B70->data;
         return fields->value;
     }
     return 1.0f;

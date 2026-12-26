@@ -2,9 +2,9 @@
 #include "names/game.h"
 #include "names/levels.h"
 
-void map_selection_is_active();                                  /* extern */
+extern s64 map_selection_is_active(s32);
 
 /* Calls `map_selection_is_active`, the test for an active target selection on a player's map. */
-void map_selection_is_active_level(void) {
-    map_selection_is_active();
+s64 map_selection_is_active_level(s32 player) {
+    return map_selection_is_active(player);
 }
