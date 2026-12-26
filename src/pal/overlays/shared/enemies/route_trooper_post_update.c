@@ -4,14 +4,14 @@
 #include "names/pal/game.h"
 #include "names/pal/levels.h"
 
-extern s32 func_L01_004B5B18(u8 *);
+extern s32 route_trooper_is_released_corpse(u8 *);
 extern void moby_joint_modifier_drive(void *, void *, s32, f32, f32);
 extern s32 moby_motion_update(u8 *);
 extern s32 draw_callback_queue_add(s32, s32, s32);
 extern void route_trooper_paint_tactical_map(void);
 extern void int_move_toward(void *, s32, s32);
 extern void moby_pack_render_fields_pal(void *, u32, s32, s32, s32);
-extern void func_0047F5F8(u8 *);
+extern void moby_apply_neutral_light(u8 *);
 
 /* Per-frame finish for a trooper that is not destroyed: updates its three joints and movement,
    and while the spawn counter at vars+0x686 is below 255 scales its axes by it, so it grows in
@@ -20,7 +20,7 @@ void route_trooper_post_update(u8 *moby) {
     u8 *vars;
     s32 fade;
 
-    if (func_L01_004B5B18(moby) == 0) {
+    if (route_trooper_is_released_corpse(moby) == 0) {
         vars = *(u8 **)(moby + 0xAC);
         moby_joint_modifier_drive(moby, vars + 0x490, 0, 0.0432f, 0.43200004f);
         moby_joint_modifier_drive(moby, vars + 0x510, 1, 0.0432f, 0.43200004f);
@@ -47,7 +47,7 @@ void route_trooper_post_update(u8 *moby) {
             *(u16 *)(moby + 0x36) |= 8;
         }
         if (*(s16 *)(moby + 0xBC) == 0x2468) {
-            func_0047F5F8(moby);
+            moby_apply_neutral_light(moby);
         }
     }
 }

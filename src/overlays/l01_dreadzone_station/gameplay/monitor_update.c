@@ -51,14 +51,14 @@ extern s32 game_state;
 extern s32 draw_callbacks;
 extern Player *hero_pointers[];
 
-extern s32 func_L01_00462CC8(Moby *);
+extern s32 monitor_init_vars(Moby *);
 extern void moby_preview_reset(void);
 extern void font_set_color_codes_level(s8);
 extern s32 extra_view_add_moby(s32, s32);
 extern void func_L00_005C8448(s32);
 extern void memcard_screen_set_reply_level(s32);
 extern s32 rand_int(s32, s32);
-extern void func_L01_00462DA8(Moby *, s32);
+extern void monitor_spawn_child(Moby *, s32);
 extern f32 angle_add(f32, f32);
 extern void extra_view_set_camera(vu0_q *, vu0_q *);
 extern f32 rand_range(f32, f32);
@@ -132,7 +132,7 @@ void monitor_update(Moby *moby)
 {
     Vars *vars = moby->vars;
 
-    if (func_L01_00462CC8(moby)) return;
+    if (monitor_init_vars(moby)) return;
     if (game_state == 2) return;
     switch (vars->kind) {
     case 0:
@@ -209,7 +209,7 @@ void monitor_update(Moby *moby)
         }
         break;
     case 7:
-        if (enter_state(moby)) func_L01_00462DA8(moby, 0x1BC5);
+        if (enter_state(moby)) monitor_spawn_child(moby, 0x1BC5);
         moby_preview_reset();
         if (player_near(moby)) {
             Vec place;

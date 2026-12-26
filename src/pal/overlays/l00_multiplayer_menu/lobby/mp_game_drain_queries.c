@@ -17,8 +17,8 @@ typedef struct Ctx {
 
 extern s32 net_get_last_result(void);
 extern void net_run_wait_update_callback_pal(void);
-extern s32 timer_get_ticks(void);
-extern s64 func_0012FEB0(s32, s64);
+extern s64 timer_get_ticks(void);
+extern s64 func_0012FEB0(s64, s64);
 
 /* Blocks until the two pending game queries have finished, running the wait update. */
 s32 mp_game_drain_queries(u8 *st) {

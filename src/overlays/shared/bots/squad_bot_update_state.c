@@ -258,7 +258,7 @@ extern s32 moby_mover_hold_position(void *);
 extern void point_light_remove(s32);
 extern Handle *sound_from_handle(s16);
 extern s32 coll_test_sphere(void *, s32, void *, s32, f32);
-extern Spot *func_L00_005F1AE8(void *);
+extern Spot *moby_get_interact_record(void *);
 extern s32 beam_link_get_strip(void *);
 extern vu0_q beam_link_get_target_position(void *);
 extern void beam_link_clear_part_collision(void *);
@@ -280,7 +280,7 @@ extern void squad_bot_say_task_done_line(void *, s32);
 extern void squad_bot_say_downed_line(void *);
 extern void squad_bot_gun_event(void);
 extern void squad_bot_tool_action_event(void);
-extern s32 func_L01_004A93E8(void);
+extern s32 squad_bot_tool_wait_event(void);
 extern s32 squad_bot_melee_action_event(void);
 extern void squad_bot_mount_event(void);
 extern s32 squad_bot_board_action_event(void);
@@ -295,7 +295,7 @@ extern vu0_q squad_get_member_goal(u8);
 extern s32 func_L01_005A5850(void);
 extern s32 squad_bot_warp_to_goal(void *);
 extern void squad_update(void);
-extern s32 func_L01_005AB4A0(void *, vu0_q, f32);
+extern s32 moby_move_toward_point(void *, vu0_q, f32);
 extern void moby_motion_reset(void *);
 extern s32 func_L01_005B4EB0(void *, void *);
 extern Moby *moby_group_find_closest(void *);
@@ -791,7 +791,7 @@ void squad_bot_update_state(Moby *moby) {
         }
         func_L01_005B4EB0(moby, vars->task->f4);
         set_goal(moby, squad_bot_get_move_target(moby, 1));
-        spot = func_L00_005F1AE8(vars->task->f4);
+        spot = moby_get_interact_record(vars->task->f4);
         if (spot != 0 && spot->cuboid_index >= 0) {
             squad_bot_set_stand_point(moby, level_cuboids[spot->cuboid_index].position);
         } else {
@@ -1071,7 +1071,7 @@ void squad_bot_update_state(Moby *moby) {
             if (moby_get_action(moby) != 6) {
                 vars->tool_moby->fBE &= ~4;
                 if (hooks != 0 && !hooks->f14(vars->task->f4) && !hooks->fC(vars->task->f4)) {
-                    moby_start_action(moby, 6, func_L01_004A93E8, 0, 1, 0, 0.0f);
+                    moby_start_action(moby, 6, squad_bot_tool_wait_event, 0, 1, 0, 0.0f);
                 } else {
                     Moby *next = moby_group_find_closest(vars->task->f4);
 
@@ -1403,7 +1403,7 @@ void squad_bot_update_state(Moby *moby) {
                 moby->step++;
             }
         } else if (moby->step == 3) {
-            func_L01_005AB4A0(moby, vars->f6F0.v, 0.23333335f);
+            moby_move_toward_point(moby, vars->f6F0.v, 0.23333335f);
             if (moby->f31 == 0 && length_sq(vu0_sub_xyz(moby->f10.v, current_hero->position)) > 1024.0f) {
                 moby->collision = 0;
                 moby->f31 = 0;

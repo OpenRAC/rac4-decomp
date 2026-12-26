@@ -48,7 +48,7 @@ void func_L00_006EF678(Vehicle *, Type3 *);
 void func_L00_006EF830(Vehicle *, Type3 *, s32, s32);
 void func_L00_006EFAA0(Vehicle *, Type3 *);
 void func_L00_006EFD20(Vehicle *, Type3 *, s32, s32);
-u8 func_L00_006F3930(Type3 *);
+u8 hero_state_is_vehicle_seat(Type3 *);
 
 // Update two player slots' states, blocked when any player is in state 0x71 or 0x63
 void vehicle_sync_seat_occupants(Vehicle *arg0) {
@@ -79,7 +79,7 @@ void vehicle_sync_seat_occupants(Vehicle *arg0) {
         if (flag) {
             arg0->driver_seated = 0;
         } else {
-            arg0->driver_seated = func_L00_006F3930(arg0->driver);
+            arg0->driver_seated = hero_state_is_vehicle_seat(arg0->driver);
         }
         if (flag || !arg0->driver_seated) {
             func_L00_006EFD20(arg0, arg0->driver, 0, 1);
@@ -101,7 +101,7 @@ void vehicle_sync_seat_occupants(Vehicle *arg0) {
         if (flag) {
             arg0->passenger_seated = 0;
         } else {
-            arg0->passenger_seated = func_L00_006F3930(arg0->passenger);
+            arg0->passenger_seated = hero_state_is_vehicle_seat(arg0->passenger);
         }
         if (flag || !arg0->passenger_seated) {
             func_L00_006EF830(arg0, arg0->passenger, 0, 1);

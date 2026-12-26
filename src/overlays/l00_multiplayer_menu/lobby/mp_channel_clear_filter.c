@@ -23,7 +23,7 @@ extern void net_set_last_result(s32 val);
 extern s32 net_get_last_result(void);
 extern s32 net_send_request_4_12(void *, void *, s32);
 extern s32 net_request_check_timeout(u8 *arg0, s32 arg1);
-extern void func_0015D330(void);
+extern void net_forward_channel_clear_filter_reply(void);
 extern u16 default_message_header[];
 extern s32 online_session_state_short[];
 extern u8 *mp_session;
@@ -45,7 +45,7 @@ s32 mp_channel_clear_filter(u8 *arg0) {
     arg0[0xEC] = 1;
     obj[0] = 1;
     *(s32 *)(obj + 8) = (s32)func_0012FEB0(timer_get_ticks(), 0x24000);
-    net_set_last_result(net_send_request_4_12(&sp, func_0015D330, 0));
+    net_set_last_result(net_send_request_4_12(&sp, net_forward_channel_clear_filter_reply, 0));
     ret = 1;
     while (arg0[0xEC] != 0) {
         if (net_get_last_result() != 0 || online_session_state_short[0xB1] != 0) {

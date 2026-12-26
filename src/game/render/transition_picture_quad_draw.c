@@ -32,7 +32,7 @@ vu0_q *transition_picture_corners_ptr = transition_picture_corners;
 extern vu0_q camera_position[];
 extern f32 transition_picture_uvs[4][2];
 extern s32 D_00221270;
-void func_004F3440(s32, s64 *);
+void transition_picture_register_texture(s32, s64 *);
 void mem_copy_quadword_pairs(void *, const void *, s32);
 void gs_add_register_write(s32, u64, s32);
 void gfx_draw_textured_quad(void *, Quad *, vu0_q *, s32);
@@ -64,7 +64,7 @@ void transition_picture_quad_draw(Moby *moby) {
         vu0_q xy, zw;
         s32 i;
 
-        func_004F3440(message_screen.f0, &message_screen.tex0);
+        transition_picture_register_texture(message_screen.f0, &message_screen.tex0);
         pos = moby->pos;
         {
             s32 k;

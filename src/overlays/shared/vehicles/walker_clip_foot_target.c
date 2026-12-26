@@ -24,7 +24,7 @@ typedef struct {
 extern Contact collision_hit_point;
 extern vu0_q coll_normal;
 
-extern f32 func_L01_004EE5D8(Moby *, Vars *);
+extern f32 walker_get_ride_margin(Moby *, Vars *);
 extern s32 walker_trace_first_hit(vu0_q, vu0_q);
 extern f32 walker_ground_height(vu0_q, s32 *, f32);
 extern s32 walker_surface_is_safe(s32);
@@ -73,7 +73,7 @@ void walker_clip_foot_target(Moby *moby, Vars *vars, vu0_q *wanted) {
     goal = vu0_max_z(*wanted, vu0_float_x(vec_z(position)));
     target = goal;
     from = vu0_copy_z(position, target);
-    max_drop = func_L01_004EE5D8(moby, vars) - 0.5f;
+    max_drop = walker_get_ride_margin(moby, vars) - 0.5f;
     timer = 0;
     if (walker_trace_first_hit(from, target)) {
         vu0_q slide, across, back;

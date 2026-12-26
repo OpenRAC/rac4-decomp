@@ -47,8 +47,8 @@ extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
 extern void vector_random_speed_pal(vu0_q *, f32, f32);
 extern s32 rand_int_pal(s32, s32);
-extern void func_0044E7A8(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
-extern void func_L00_005F32B0(Moby *);
+extern void ribbon_moby_request_spawn(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
+extern void breakable_drop_bolts(Moby *);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
 extern void moby_delete_pal(Moby *);
 
@@ -88,18 +88,18 @@ void glowing_breakable_update_l14(Moby *moby)
         vector_random_speed_pal(&to, moby->scale * 17.0f, moby->scale * 17.0f);
         from = vu0_add_xyz(from, moby->position);
         to = vu0_add_xyz(to, moby->position);
-        func_0044E7A8(D_002226A0, &from, &to, rand_int_pal(0xF, 0x19), rand_int_pal(2, 5), 0, 0, 0, 0, 0x7F7F2000);
+        ribbon_moby_request_spawn(D_002226A0, &from, &to, rand_int_pal(0xF, 0x19), rand_int_pal(2, 5), 0, 0, 0, 0, 0x7F7F2000);
         vector_random_speed_pal(&from, moby->scale * 17.0f, moby->scale * 17.0f);
         vector_random_speed_pal(&to, moby->scale * 17.0f, moby->scale * 17.0f);
         from = vu0_add_xyz(from, moby->position);
         to = vu0_add_xyz(to, moby->position);
-        func_0044E7A8(D_002226A0, &from, &to, rand_int_pal(0xF, 0x19), rand_int_pal(2, 5), 0, 0, 0, 0, 0x7F7F2000);
+        ribbon_moby_request_spawn(D_002226A0, &from, &to, rand_int_pal(0xF, 0x19), rand_int_pal(2, 5), 0, 0, 0, 0, 0x7F7F2000);
         vector_random_speed_pal(&from, moby->scale * 17.0f, moby->scale * 17.0f);
         vector_random_speed_pal(&to, moby->scale * 17.0f, moby->scale * 17.0f);
         from = vu0_add_xyz(from, moby->position);
         to = vu0_add_xyz(to, moby->position);
-        func_0044E7A8(D_002226A0, &from, &to, rand_int_pal(0xF, 0x19), rand_int_pal(2, 5), 0, 0, 0, 0, 0x7F7F2000);
-        func_L00_005F32B0(moby);
+        ribbon_moby_request_spawn(D_002226A0, &from, &to, rand_int_pal(0xF, 0x19), rand_int_pal(2, 5), 0, 0, 0, 0, 0x7F7F2000);
+        breakable_drop_bolts(moby);
         sound_play_moby_pal(0, 0, moby);
         moby_delete_pal(moby);
     }

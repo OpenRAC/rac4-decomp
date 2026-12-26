@@ -38,8 +38,8 @@ extern Player *hero_pointers[];
 
 extern s32 sound_play_class_on_moby(s32, s32, Moby *, s32);
 extern s32 explosion_spawn(vu0_q, f32, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
-extern void func_004EE000(s32);
-extern void func_004EE150(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern s32 coll_test_sphere(vu0_q *, s32, Moby *, DamageRecord *, f32);
 extern void point_light_remove(s32);
 
@@ -63,9 +63,9 @@ static __inline__ s32 owner_of(s32 index) {
 }
 
 static __inline__ void hit_around(DamageRecord *hit, vu0_q *position, Moby *moby, s32 owner, f32 radius) {
-    func_004EE000(owner_of(owner));
+    player_mobys_restore_collision_except(owner_of(owner));
     coll_test_sphere(position, 0x1000, moby, hit, radius);
-    func_004EE150();
+    player_mobys_clear_collision();
 }
 
 /* Explodes the shot: plays a sound, spawns the explosion, damages what is within 0.75, hides the

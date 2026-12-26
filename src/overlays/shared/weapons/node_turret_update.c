@@ -150,11 +150,11 @@ extern s32 moby_is_class_0cbe(Link *);
 extern s32 moby_is_class_1a47(Link *);
 extern void node_turret_reset_aim(Moby *);
 extern void node_turret_respawn(Moby *);
-extern s32 func_L01_004D3178(NodeTurretVars *);
+extern s32 node_turret_get_team_color(NodeTurretVars *);
 extern void node_turret_fire(Moby *);
 extern void node_turret_update_joints(Moby *, NodeTurretVars *);
 extern void node_turret_aim(Moby *, NodeTurretVars *);
-extern s32 func_L01_00665E20(void);
+extern s32 turret_slot_find_free(void);
 extern TurretGuber *moby_make_guber(Moby *, s32, s32);
 extern Match *match_rules;
 extern Setting multiplayer_match_mode;
@@ -281,7 +281,7 @@ void node_turret_update(Moby *moby) {
     if (moby->state_frames < 0xFFFF) {
         moby->state_frames++;
     }
-    team = func_L01_004D3178(pvars);
+    team = node_turret_get_team_color(pvars);
     moby->anim_flags |= 0x10;
     if (moby->state != 0) {
         guber = moby_get_guber((s32)moby);
@@ -314,7 +314,7 @@ void node_turret_update(Moby *moby) {
         pvars->target = 0;
         pvars->f360 *= 1000;
         if (multiplayer_match_mode.value == 1) {
-            pvars->f358 = func_L01_00665E20();
+            pvars->f358 = turret_slot_find_free();
             if (pvars->f358 >= 0) {
                 autoaim_table_add_moby(moby, pvars->f358);
             }

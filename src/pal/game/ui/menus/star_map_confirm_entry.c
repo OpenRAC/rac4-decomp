@@ -53,7 +53,7 @@ extern void ui_player_leave_menu(s32, s32);
 extern const char *text_get(s32);
 extern void ui_message_box_open(s32, const char *, void (*)(s32), s32, s32, s32, s32, f32);
 extern void star_map_prompt_callback(s32);
-extern s32 func_004BFCC8(u32);
+extern s32 cup_get_start_challenge(u32);
 extern void ui_menu_push_page(s32, s32);
 extern Hook *class_vtable_get_pal(s32, s32, s32);
 extern void challenge_start_pal(s32);
@@ -122,7 +122,7 @@ void star_map_confirm_entry(void) {
         D_0021F9D9 = 1;
         k = item->x8;
         if (k == 1) {
-            r = func_004BFCC8(target);
+            r = cup_get_start_challenge(target);
             if (lvl == k) {
                 if (current_challenge_index < 8 || D_00241C00[0] != 0) {
                     ui_menu_push_page(ctx, 0xE);

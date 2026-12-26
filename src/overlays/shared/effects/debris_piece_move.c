@@ -28,7 +28,7 @@ extern f32 angle_add(f32, f32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern s32 sound_play_moby(s32, s32, void *);
 extern vu0_q vector_reflect_off_plane(vu0_q, vu0_q);
-extern vu0_q func_L01_0059F500(void *, vu0_q, f32);
+extern vu0_q moby_gravity_move_point(void *, vu0_q, f32);
 
 static __inline__ f32 length_of(vu0_q v) {
     vu0_q saved[2];
@@ -54,5 +54,5 @@ void debris_piece_move(Type2 *moby) {
         pvars->velocity = vector_reflect_off_plane(pvars->velocity, coll_normal);
         pvars->velocity = vu0_resize_at(&pvars->velocity, length_of(pvars->velocity) * 0.8f);
     }
-    pvars->velocity = func_L01_0059F500(moby, pvars->velocity, pvars->gravity * 0.00027777778f);
+    pvars->velocity = moby_gravity_move_point(moby, pvars->velocity, pvars->gravity * 0.00027777778f);
 }

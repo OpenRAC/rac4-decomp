@@ -118,7 +118,7 @@ extern Player *func_L00_00508A18(void);
 extern void func_L00_006215A0__pal(void *, s32, s32);
 extern void joint_layer_update(Moby *, void *, s32, f32, f32);
 extern void control_boss_shot_explode(Moby *, vu0_q *, f32, f32);
-extern void func_L15_004E6D10(Moby *);
+extern void chasing_bomb_deactivate(Moby *);
 
 /* The hit an object took, if any. */
 static __inline__ Hit *hit_of(Moby *moby) {
@@ -230,7 +230,7 @@ void chasing_bomb_update_l15(Moby *moby) {
     switch (moby->state) {
     case 0:
         moby->f30 = 0xFF;
-        func_L15_004E6D10(moby);
+        chasing_bomb_deactivate(moby);
         break;
     case 1:
         if (begins(moby) && is_multiplayer == 0) {
@@ -263,7 +263,7 @@ void chasing_bomb_update_l15(Moby *moby) {
                 }
                 if (other->parent != moby->parent) {
                     control_boss_shot_explode(moby, &moby->pos, 0.0f, 0.0f);
-                    func_L15_004E6D10(moby);
+                    chasing_bomb_deactivate(moby);
                     return;
                 }
                 break;
@@ -322,12 +322,12 @@ void chasing_bomb_update_l15(Moby *moby) {
             if (ground_distance(moby->pos, vars->target->pos) < 1.5f) {
                 sound_play_moby_pal(0, 0, moby);
                 control_boss_shot_explode(moby, &moby->pos, 2.0f, vars->f58);
-                func_L15_004E6D10(moby);
+                chasing_bomb_deactivate(moby);
                 D_L15_00222218 = game_frame_count[0];
             } else if (coll_sphere_push(&moby->pos, 0.5f, 0, moby) && collision_hit.moby != 0 && collision_hit.surface < 0) {
                 sound_play_moby_pal(0, 0, moby);
                 control_boss_shot_explode(moby, &moby->pos, 2.0f, vars->f58);
-                func_L15_004E6D10(moby);
+                chasing_bomb_deactivate(moby);
                 D_L15_00222218 = game_frame_count[0];
             }
         }
@@ -354,7 +354,7 @@ void chasing_bomb_update_l15(Moby *moby) {
         if (ground_distance(moby->pos, func_L00_00508A18()->position) > 100.0f || coll_sphere_push(&probe, 0.3f, 0, moby)) {
             sound_play_moby_pal(0, 0, moby);
             control_boss_shot_explode(moby, &moby->pos, 0.0f, 0.0f);
-            func_L15_004E6D10(moby);
+            chasing_bomb_deactivate(moby);
         } else {
             moby->pos = next;
         }

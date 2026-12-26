@@ -52,8 +52,8 @@ s32 weapon9_lob_shot_life_frames = 0x640;
 
 extern void moby_joint_world_position_pal(Moby *, s32, vu0_q *);
 extern void up_vector_at(vu0_q *, vu0_q *, Player *);
-extern f32 func_00549AE8__pal(s32);
-extern f32 func_00549AB8(s32);
+extern f32 weapon_get_fire_interval(s32);
+extern f32 weapon_get_shot_speed(s32);
 extern s32 alpha_mod_installed_count(s32, s32, s32);
 extern s32 weapon_get_omega_mod(s32, s32);
 extern f32 weapon_get_level_value(s32, s32, s32, s32);
@@ -94,9 +94,9 @@ void megaturret_fire_shot(Moby *moby)
         f32 damage;
         vu0_q toward;
 
-        delay = func_00549AE8__pal(9);
+        delay = weapon_get_fire_interval(9);
         delay += delay / 10.0f * alpha_mod_installed_count(vars->owner->inventory, 9, 1);
-        speed = func_00549AB8(9);
+        speed = weapon_get_shot_speed(9);
         aim = vars->target->position;
         lead = moby_get_damage_vars_pal(vars->target);
         if (lead != 0) {

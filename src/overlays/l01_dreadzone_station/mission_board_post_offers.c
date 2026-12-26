@@ -31,7 +31,7 @@ typedef struct {
 
 extern Offer mission_board_offers[42];
 extern Slot message_records[];
-extern s32 player_bolts[];
+extern s32 player_dread_points[];
 extern s32 play_time_frames;
 
 extern s32 message_voice_play_once(s16, s16);
@@ -58,7 +58,7 @@ void mission_board_post_offers(Board *board, s32 done) {
         group = 3;
     } else {
         group = 1;
-        if (player_bolts[0] >= 15000) {
+        if (player_dread_points[0] >= 15000) {
             group = 2;
         }
     }

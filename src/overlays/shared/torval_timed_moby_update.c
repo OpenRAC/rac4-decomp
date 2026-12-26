@@ -3,12 +3,12 @@
 #include "names/game.h"
 #include "names/levels.h"
 
-extern void func_L10_004DCC58(u8 *);
+extern void torval_timed_moby_init(u8 *);
 extern void timer_tick_short(s16 *);
 extern s32 challenge_check_result(u8 *);
 extern void moby_set_state(u8 *, u8, s32);
 extern const char *text_get(s32);
-extern void func_L01_005D74F0(s32, s32, s32);
+extern void hud_popup_show_time_default(s32, s32, s32);
 
 // Advance a Torval moby: set up state 0, step states 1 and 2, then show the timer string.
 void torval_timed_moby_update(u8 *moby) {
@@ -19,7 +19,7 @@ void torval_timed_moby_update(u8 *moby) {
 
     vars = *(u8 **)(moby + 0xAC);
     if (moby[0x20] == 0) {
-        func_L10_004DCC58(moby);
+        torval_timed_moby_init(moby);
     }
     state = moby[0x20];
     if (state != 2) {
@@ -43,6 +43,6 @@ invoke:
     moby_set_state(target, mode, -1);
 show:
     if (moby[0x20] >= 2) {
-        func_L01_005D74F0(0, (s32)text_get(0x255D), *(s16 *)(vars + 0x76));
+        hud_popup_show_time_default(0, (s32)text_get(0x255D), *(s16 *)(vars + 0x76));
     }
 }

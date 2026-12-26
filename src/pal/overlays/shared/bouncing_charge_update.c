@@ -59,10 +59,10 @@ extern void shadow_blob_add(Moby *, f32, f32);
 extern f32 angle_add_pal(f32, f32);
 extern void up_vector_at(vu0_q *, vu0_q *, s32);
 extern void projectile_path_follow_ground(s32, vu0_q *, s32, s32);
-extern void func_004EB098(vu0_q *, vu0_q *, f32);
+extern void projectile_offset_down(vu0_q *, vu0_q *, f32);
 extern Motion *moby_get_motion_vars_pal(Moby *);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
-extern s32 func_00478000(Moby *);
+extern s32 moby_is_crate(Moby *);
 extern void func_00474368(Moby *, s32, s32);
 extern vu0_q vector_reflect_off_plane(vu0_q, vu0_q);
 extern s32 coll_sphere_push(vu0_q *, f32, s32, Moby *);
@@ -122,7 +122,7 @@ void bouncing_charge_update(Moby *moby) {
             before.q = moby->pos;
             move_by(&moby->pos, &vars->speed);
             projectile_path_follow_ground(vars->track, &vars->speed, 0, 0);
-            func_004EB098(&moby->pos, &vars->speed, 0.0048f);
+            projectile_offset_down(&moby->pos, &vars->speed, 0.0048f);
             if (moby->owner != 0) {
                 hidden = moby->owner->collision != 0;
                 if (hidden) {
@@ -136,7 +136,7 @@ void bouncing_charge_update(Moby *moby) {
                 }
             }
             if (coll_test_line(&before.q, &moby->pos, 0, moby, 0) != 0) {
-                if (coll_hit_moby[0] != 0 && func_00478000(coll_hit_moby[0]) == 0) {
+                if (coll_hit_moby[0] != 0 && moby_is_crate(coll_hit_moby[0]) == 0) {
                     func_00474368(moby, 1, -1);
                 } else {
                     func_00474368(moby, 2, -1);
@@ -146,7 +146,7 @@ void bouncing_charge_update(Moby *moby) {
                 }
             }
             if (coll_sphere_push(&moby->pos, 1.5f, 0, moby) != 0) {
-                if (coll_hit_moby[0] != 0 && func_00478000(coll_hit_moby[0]) == 0) {
+                if (coll_hit_moby[0] != 0 && moby_is_crate(coll_hit_moby[0]) == 0) {
                     func_00474368(moby, 1, -1);
                 }
             }
@@ -175,7 +175,7 @@ void bouncing_charge_update(Moby *moby) {
 
             moby->pos = vu0_add_xyz(moby->pos, step);
             projectile_path_follow_ground(vars->track, &vars->speed, 0, 0);
-            func_004EB098(&moby->pos, &vars->speed, 0.0048f);
+            projectile_offset_down(&moby->pos, &vars->speed, 0.0048f);
         } else {
             func_00474368(moby, 1, -1);
         }

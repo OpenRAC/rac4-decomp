@@ -326,7 +326,7 @@ extern void vector_spring(vu0_q *, vu0_q *, f32 *, f32, f32, f32);
 extern f32 angle_sub_directed(f32, f32, s32);
 extern f32 angle_approach_directed(f32, f32, f32 *, s32);
 extern f32 angle_spring_step(f32 *, f32, f32 *, f32, f32, f32, s32);
-extern s32 func_004776D8(Moby *);
+extern s32 moby_is_crate(Moby *);
 extern void particle_spawn_falling_drop(vu0_q *, vu0_q *, s32, f32, f32);
 extern void *particle_spawn_over_floor(vu0_q *, vu0_q *, s32, f32, f32);
 extern s32 step_index(Path *, s32, s32, s32);
@@ -346,7 +346,7 @@ extern void hero_spawn_particle_burst(Hero *, s32, s32, s32);
 extern s32 hero_find_ledge(Hero *, vu0_q *, vu0_q *, void *);
 extern s32 hero_anim_passed_frame(Hero *, f32);
 extern void hero_read_stick_movement(Hero *, s32, f32);
-extern void func_0051B668(Hero *);
+extern void hero_update_target_speed(Hero *);
 extern void hero_rotate(Hero *, f32, f32, f32);
 extern void hero_turn_to_heading(Hero *, s32, f32, f32, f32);
 extern void hero_approach_speed(Hero *, f32, f32);
@@ -386,7 +386,7 @@ extern void func_0052F450(Hero *);
 extern void hero_swim_update(Hero *);
 extern Gadget *weapon_def_get(s32, s32);
 extern s32 coll_sphere_mobys(vu0_q *, s32, Moby *, f32, void *);
-extern s32 func_00477770(Moby *);
+extern s32 moby_is_hero_rammable(Moby *);
 
 /* Returns the smaller of a and b. */
 static __inline__ f32 min_f(f32 a, f32 b) { return a > b ? b : a; }
@@ -754,7 +754,7 @@ void hero_move_by_state(Hero *hero) {
             push = hero->f150.q;
             push = vu0_scale_xyz(push, vu0_const_x(0x40E00000));
             for (i = 0; i < n; i++) {
-                if (func_004776D8(found_mobys[i]) != 0 || func_00477770(found_mobys[i]) != 0
+                if (moby_is_crate(found_mobys[i]) != 0 || moby_is_hero_rammable(found_mobys[i]) != 0
                     || found_mobys[i]->class_id == 0x1080 || found_mobys[i]->class_id == 0x10AA
                     || found_mobys[i]->class_id == 0x10AD || found_mobys[i]->class_id == 0x10AE) {
                     moby_damage_queue_hit(found_mobys[i], hero->moby, 0x800, 1.0f, hero->position.q, push);
@@ -1069,7 +1069,7 @@ void hero_move_by_state(Hero *hero) {
                 hero->substate = 1;
             }
         }}
-        func_0051B668(hero);
+        hero_update_target_speed(hero);
         if (hero->input_lock_timer == 0) {
             hero_update_ground_movement(hero);
         }

@@ -1,12 +1,12 @@
 #include "common.h"
 #include "names/pal/levels.h"
 
-extern void func_L05_004F5B08(u8 *);
+extern void rail_piece_init(u8 *);
 extern void func_00474368(u8 *, s32, s32);
 extern void rail_piece_update(u8 *);
 
 // Per-frame update of a two-way mover like `toggle_object_update`, driven by the byte at vars+0x11:
-// state 0 sets it up (func_L05_004F5B08); state 1 waits for 0 and goes to 2; state 2 raises the
+// state 0 sets it up (`rail_piece_init`); state 1 waits for 0 and goes to 2; state 2 raises the
 // level at vars+0x14 by 0.036 a frame up to 1.0 (then state 3), or goes to 4 when the byte is 1;
 // state 3 waits for 1 and goes to 4; state 4 lowers the level to 0 (then state 1), or goes to 2
 // when the byte is 0. Then `rail_piece_update` every frame.
@@ -15,7 +15,7 @@ void rail_piece_extend_update(u8 *moby) {
 
     switch (moby[0x20]) {
     case 0:
-        func_L05_004F5B08(moby);
+        rail_piece_init(moby);
         break;
     case 1:
         if (vars[0x11] == 0) {

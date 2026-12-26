@@ -12,7 +12,7 @@ extern int net_game_get_world_id(void);
 extern void mp_game_leave(void *);
 extern int mp_channel_join(void *, int, char *, int);
 typedef s32 (*DialogPredicate)(void);
-s32 func_L00_00719EE8(void);
+s32 mp_lobby_must_abort(void);
 s32 mp_menu_show_message_box(void *, s32, s32, s32, DialogPredicate, s32, f32, s32);
 struct VTable { char pad[0x144]; int (*kind)(void *); };
 struct Obj { char pad[0x58]; struct VTable *vt; char pad5C[0xA8 - 0x5C]; unsigned char type; };
@@ -58,7 +58,7 @@ int mp_lobby_on_channel_move(int event, unsigned char *message) {
       {
        int x = text_get(0x2ED6);
        int y = text_get(0x3400);
-       if (mp_menu_show_message_box(ctx, x, y, 0x18, func_L00_00719EE8, 0, 0.6f, 0) == 0x10) {
+       if (mp_menu_show_message_box(ctx, x, y, 0x18, mp_lobby_must_abort, 0, 0.6f, 0) == 0x10) {
         result = 1;
         retry = 0;
        }

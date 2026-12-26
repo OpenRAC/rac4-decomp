@@ -31,8 +31,8 @@ extern u16 mp_buddies_message_header[];
 extern u8 D_0015CCB0[];
 
 char *libc_strcpy(char *, char *);
-s32 timer_get_ticks(void);
-long func_0012FEB0(s32, long);
+s64 timer_get_ticks(void);
+long func_0012FEB0(s64, long);
 s32 net_send_request_1_41(void *, void *, s32);
 void net_set_last_result_pal(s32);
 s32 net_get_last_result(void);

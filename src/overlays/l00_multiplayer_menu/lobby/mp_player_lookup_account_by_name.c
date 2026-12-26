@@ -12,7 +12,7 @@ extern void net_run_wait_update_callback(void);
 extern void net_set_last_result(s32 val);
 extern s32 net_get_last_result(void);
 extern s32 net_send_request_1_17(void *, void (*)(void), s32);
-extern void func_0015CBD8(void);
+extern void net_forward_account_lookup_by_name_reply(void);
 extern void text_to_utf8_n_mp(s32 a0, s32 a1, s32 a2);
 extern s32 net_request_check_timeout(u8 *arg0, s32 arg1);
 extern u16 mp_player_lookup_message_header[];
@@ -45,7 +45,7 @@ u8 *mp_player_lookup_account_by_name(u8 *arg0, s32 arg1) {
     arg0[0x1C0] = 1;
     ctx[0] = 1;
     *(s32 *)(ctx + 8) = (s32)func_0012FEB0(timer_get_ticks(), 0x24000);
-    net_set_last_result(net_send_request_1_17(&request, func_0015CBD8, 0));
+    net_set_last_result(net_send_request_1_17(&request, net_forward_account_lookup_by_name_reply, 0));
     profile = online_session_state_short;
     ok = 1;
     while (arg0[0x1C0] != 0) {

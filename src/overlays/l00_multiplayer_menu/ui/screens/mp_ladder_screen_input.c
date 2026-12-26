@@ -154,7 +154,7 @@ extern s32 mp_ladder_get_entry_count(u8 *arg0, s32 arg1);
 extern s32 mp_ladder_read_stats(void *, s32, s32, s32 *);
 extern s32 mp_ladder_entry_name(u32 arg0, s32 arg1);
 extern void mp_ladder_entry_format_value(u32 arg0, s32 arg1, s32 arg2, s32 arg3);
-extern s32 func_L00_0077A868(u32 category, s32 index);
+extern s32 mp_ladder_entry_stat_id(u32 category, s32 index);
 
 /* Accessors: they keep each pair of flag bytes as two separate tests. */
 static inline s32 get27C(LadderScreen *m) { return m->x27C; }
@@ -336,7 +336,7 @@ s32 mp_ladder_screen_input(LadderScreen *menu, s32 key)
             if (get27C(menu) || menu->x27D) {
                 s32 row = menu->ladder_scroll - 0x16;
                 s32 sel = menu->focused_item + row;
-                s32 idx = func_L00_0077A868(menu->category, sel);
+                s32 idx = mp_ladder_entry_stat_id(menu->category, sel);
 
                 if (!menu->x27D) {
                     if (!list->x8) {
@@ -397,7 +397,7 @@ s32 mp_ladder_screen_input(LadderScreen *menu, s32 key)
                 Shop *shop = mp_session->clan_data;
                 s32 row = menu->ladder_scroll - 0x16;
                 s32 sel = menu->focused_item + row;
-                s32 idx = func_L00_0077A868(8, sel);
+                s32 idx = mp_ladder_entry_stat_id(8, sel);
 
                 if (!menu->x27D) {
                     if (!shop->x4C0) {
@@ -481,7 +481,7 @@ s32 mp_ladder_screen_input(LadderScreen *menu, s32 key)
             if (menu->category != 8) {
                 List *list = mp_session->ladder_data;
                 s32 sel = menu->x278;
-                s32 idx = func_L00_0077A868(menu->category, sel);
+                s32 idx = mp_ladder_entry_stat_id(menu->category, sel);
 
                 if (!menu->x27F) {
                     if (!list->x8) {
@@ -528,7 +528,7 @@ s32 mp_ladder_screen_input(LadderScreen *menu, s32 key)
                 mp_ladder_screen_update_scrollbar((u8 *)menu, 0, menu->list_offset, 0xA, menu->x280);
             } else {
                 Shop *shop = mp_session->clan_data;
-                s32 idx = func_L00_0077A868(8, menu->x278);
+                s32 idx = mp_ladder_entry_stat_id(8, menu->x278);
 
                 if (!menu->x27F) {
                     if (!shop->x4C0) {

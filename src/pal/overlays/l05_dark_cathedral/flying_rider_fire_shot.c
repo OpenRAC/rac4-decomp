@@ -58,7 +58,7 @@ typedef struct Moby {
 
 extern void moby_joint_world_position_pal(Moby *, s32, vu0_q *);
 extern s32 path_step_point_by_distance(s32, vu0_q *, s32 *, f32 *, f32, s32);
-extern Entry *func_L05_004F4EB0(s32);
+extern Entry *flying_rider_find_path_entry(s32);
 extern Moby *shot_spawn(vu0_q *, vu0_q *, Moby *, s32, u32 *, s32, u32, f32, f32);
 extern void shot_set_kind_pal(Moby *, s32);
 extern void shot_set_life_pal(Moby *, s16);
@@ -112,7 +112,7 @@ void flying_rider_fire_shot(Moby *moby) {
     path_step_point_by_distance(*(s32 *)(vars + 0x474), &to, &index.v, &part, *(f32 *)(rider + 0x74) * 17.0f - 1.5f, *(s32 *)(rider + 0x84));
     side = cross_up(vu0_sub_xyz(to, from));
     side = unit_of(side);
-    entry = func_L05_004F4EB0(*(s32 *)(vars + 0x474));
+    entry = flying_rider_find_path_entry(*(s32 *)(vars + 0x474));
     if (entry != 0 && dot(vu0_sub_xyz(to, entry->position), side) < 0.0f) {
         side = vu0_scale_xyz(side, vu0_const_x(0xBF800000));
     }

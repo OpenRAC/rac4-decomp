@@ -71,7 +71,7 @@ extern s32 lesson_turret_steer_steps[1];
 extern s32 D_00222C50[2];
 extern PadState lesson_pad_copies_full[];
 extern s32 ui_player_can_pause(s32);
-extern void func_L01_005DBE80(s32, s32);
+extern void ui_player_open_menu_page(s32, s32);
 extern void pad_reset_input(void *);
 extern void fill_words(void *, s32, s32);
 extern void moby_damage_sphere(void *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
@@ -124,7 +124,7 @@ void lesson_turret_filter_pad(Moby *moby) {
             return;
         }
         if (ui_player_can_pause(vars->hero_index) && (vars->saved_pad->f1A4 & 0x800)) {
-            func_L01_005DBE80(vars->hero->player_index, 1);
+            ui_player_open_menu_page(vars->hero->player_index, 1);
             return;
         }
         if (vars->steering_axes == 0) {

@@ -65,7 +65,7 @@ extern s32 text_get(s32);
 extern void mp_menu_scrollbar_place(s32, s32, s32, s32, s32, s32, s32, s32);
 extern void game_details_menu_refresh(GameDetailsMenu *, s32);
 extern void mp_game_settings_construct(void *);
-extern void func_L00_007106E0(void *, GameInfo *);
+extern void mp_game_settings_load_from_game_info(void *, GameInfo *);
 extern s32 mp_game_setting_index_pal(s32);
 extern s32 mp_game_setting_value_get_pal(void *, s32);
 extern void mp_game_settings_destructor(void *, s32);
@@ -116,7 +116,7 @@ s32 game_details_menu_handle_message(GameDetailsMenu *menu, s32 msg) {
         return 1;
     }
     mp_game_settings_construct(attributes);
-    func_L00_007106E0(attributes, menu->game_info);
+    mp_game_settings_load_from_game_info(attributes, menu->game_info);
     if (mp_game_setting_value_get_pal(attributes, mp_game_setting_index_pal(0x44)) == 1) {
         menu->items[30]->vt->set_state(menu->items[30], 3, 0);
     } else {

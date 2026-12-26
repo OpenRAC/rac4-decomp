@@ -2,7 +2,7 @@
 #include "names/levels.h"
 
 extern s32 func_L00_005F13D8(void);
-extern void func_L00_005F1430(s32 arg0);
+extern void target_record_clear(s32 arg0);
 extern void func_L00_005F1520(s32);
 extern void moby_register_as_attacker(s32);
 
@@ -13,7 +13,7 @@ void target_switch_to_slot(s32 owner, u8 *obj, s32 slot) {
     s32 *p = (s32 *)(base + off);
     s32 id;
     if (*p == 0) {
-        func_L00_005F1430(owner);
+        target_record_clear(owner);
         return;
     }
     if (*(s32 *)(obj + 0x10) != *p) {

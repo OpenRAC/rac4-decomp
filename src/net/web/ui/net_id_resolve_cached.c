@@ -7,7 +7,7 @@ typedef struct { u8 b[8]; } NetAddress;
 extern s32 rt_resolve_host();
 extern s32 rt_address_to_string(u8 *out, NetAddress value);
 extern s32 is_decimal_digit(s32 arg0);
-extern void *func_01F07FE4(void);
+extern void *dns_cache_get_instance(void);
 extern s32 dns_cache_add(void *, u8 *, u8 *);
 extern s32 dns_cache_find(void *, u8 *, u8 *);
 extern void assert_fail(char *arg0, s32 arg1);
@@ -34,7 +34,7 @@ void *net_id_resolve_cached(u8 *request, u8 *name, s32 name_length, s32 *done) {
             assert_fail(str_rtcomm_sock_cpp, 0x74);
         }
         *done = 1;
-    } else if (dns_cache_find(func_01F07FE4(), name, id) != 0) {
+    } else if (dns_cache_find(dns_cache_get_instance(), name, id) != 0) {
         *done = 1;
     } else {
         r = rt_resolve_host(name, id);
@@ -43,7 +43,7 @@ void *net_id_resolve_cached(u8 *request, u8 *name, s32 name_length, s32 *done) {
         if (r != 0) {
             return 0;
         }
-        dns_cache_add(func_01F07FE4(), name, id);
+        dns_cache_add(dns_cache_get_instance(), name, id);
         *done = 1;
     }
     *(u64 *)(request + 0x88) = *(u64 *)id;

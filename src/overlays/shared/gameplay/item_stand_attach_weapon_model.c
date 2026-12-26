@@ -45,7 +45,7 @@ extern M_0043A858 *func_L00_005DD000(s32, s32);
 extern void func_L00_005EEA48(M_0043A858 *, M_0043A858 *, s32, s32);
 extern void func_L00_005F1180(M_0043A858 *, M_0043A858 *);
 extern void func_L00_007011A8(M_0043A858 *, s32, s32);
-extern s32 func_L01_004DE8B0(Moby *);
+extern s32 item_stand_is_empty(Moby *);
 extern s32 item_stand_get_weapon_id(s32);
 
 /* Looks up an id from the pvars, attaches a new moby of class 0x210B to a linked class 0x2106
@@ -59,7 +59,7 @@ void item_stand_attach_weapon_model(Moby *moby) {
 
     pvars = moby->pvars;
     target = pvars->stand_moby;
-    if (func_L01_004DE8B0(moby) != 0 || target == NULL) {
+    if (item_stand_is_empty(moby) != 0 || target == NULL) {
         return;
     }
     item_id = item_stand_get_weapon_id(pvars->item_key);

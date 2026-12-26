@@ -89,18 +89,18 @@ s32 mp_lobby_send_invite(s32 id)
     if (id == player[0]) {
         ok = 0;
         mp_menu_show_message_box_pal(context, (s32)text_get(0x33F0), (s32)text_get(0x33F1), 4,
-                          func_L00_0071DD50, 0, 0.6f, 0);
+                          mp_lobby_must_abort, 0, 0.6f, 0);
     }
     if (ok && func_L00_007114F0_has(teams, id)) {
         ok = 0;
         mp_menu_show_message_box_pal(context, (s32)text_get(0x33F0), (s32)text_get(0x3631), 4,
-                          func_L00_0071DD50, 0, 0.6f, 0);
+                          mp_lobby_must_abort, 0, 0.6f, 0);
     }
     if (ok) {
         do {
             sent = mp_message_send(&request);
             if (sent == 0 && mp_menu_show_message_box_pal(context, (s32)text_get(0x2ED6), (s32)text_get(0x33F4),
-                                               0x18, func_L00_0071DD50, 0, 0.6f, 0) == 0x10) {
+                                               0x18, mp_lobby_must_abort, 0, 0.6f, 0) == 0x10) {
                 ok = 0;
                 sent = 1;
             }

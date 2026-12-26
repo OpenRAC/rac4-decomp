@@ -100,7 +100,7 @@ extern void *urischeme_mgr_start_request(void *, WebRequestInfo *, void *, Clien
 extern s32 web_request_get_callback(Request *);
 extern s32 web_request_get_skip_pending(Request *);
 extern void web_request_destruct(Request *, s32);
-extern void func_01EF221C(Pool *, s32);
+extern void string_pair_list_destroy(Pool *, s32);
 extern s32 web_request_vtable[];
 extern char str_cpage_cpp[];
 extern char str_get[];
@@ -283,6 +283,6 @@ s32 web_page_start_next_request(Client *client, s32 mode) {
         }
     }
     web_request_destruct(request, 2);
-    func_01EF221C(&pool, 2);
+    string_pair_list_destroy(&pool, 2);
     return result;
 }

@@ -64,7 +64,7 @@ extern f32 seconds_per_frame;
 /* Frame offset between two gaits: [old gait][new gait]. */
 extern s32 walk_anim_phase_offsets[2][2];
 extern s32 pad_pressed_within(s32, s32, s32 *, void *);
-extern s32 func_005167E8(Player *);
+extern s32 hero_get_held_weapon_id(Player *);
 extern void hero_set_anim(void *, s32, f32, s32, s32);
 
 static inline f32 clampRate(f32 f, f32 low, f32 high)
@@ -92,7 +92,7 @@ void hero_update_walk_anim(Player *p)
 
     if (p->grounded == 0) {
         if (p->mode != 1 || !pad_pressed_within(0x28, 2, NULL, p->controller) ||
-            func_005167E8(p) == 1 || func_005167E8(p) == 15) {
+            hero_get_held_weapon_id(p) == 1 || hero_get_held_weapon_id(p) == 15) {
             goto normal;
         }
     }

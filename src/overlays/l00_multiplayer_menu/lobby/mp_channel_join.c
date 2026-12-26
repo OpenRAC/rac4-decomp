@@ -12,7 +12,7 @@ extern void net_run_wait_update_callback(void);
 extern void net_set_last_result(s32 val);
 extern s32 net_get_last_result(void);
 extern s32 net_send_request_1_25(void *, void (*)(void), s32);
-extern void func_0015D3A8(void);
+extern void net_forward_channel_join_reply(void);
 extern void text_to_utf8_n_mp(void *, void *, s32);
 extern s32 net_request_check_timeout(u8 *arg0, s32 arg1);
 extern s32 mp_session_disconnect(char *);
@@ -59,7 +59,7 @@ s32 mp_channel_join(Channel *channel, s32 id, void *password, s32 extra) {
     channel->pending = 1;
     ctx[0] = 1;
     *(s32 *)(ctx + 8) = (s32)func_0012FEB0(timer_get_ticks(), 0x24000);
-    net_set_last_result(net_send_request_1_25(&request, func_0015D3A8, 0));
+    net_set_last_result(net_send_request_1_25(&request, net_forward_channel_join_reply, 0));
     ok = 1;
     while (channel->pending != 0) {
         if (net_get_last_result() != 0 || online_session_state.dead != 0) {

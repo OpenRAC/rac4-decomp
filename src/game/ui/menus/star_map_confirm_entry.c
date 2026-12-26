@@ -7,12 +7,12 @@
 extern s32 text_get(s32);
 extern void challenge_start(s32 arg0);
 extern void ui_play_sound(s32 arg0);
-extern void func_00498CF8(void);
+extern void pause_menu_request_open_sound(void);
 extern void ui_menu_push_page(s32 arg0, s32 arg1);
 extern void ui_player_leave_menu(s32 arg0, s32 arg1);
 extern void ui_message_box_open(s32, const char *, void (*)(s32), s32, s32, s32, s32, f32);
 extern void star_map_finish(void);
-extern s32 func_004BEEA0(s32);
+extern s32 cup_get_start_challenge(s32);
 extern s32 gui_context_current(void);
 extern void star_map_prompt_callback(s32);
 extern s32 current_challenge_index;
@@ -86,7 +86,7 @@ void star_map_confirm_entry(void) {
         b = level_progress[0x1C5];
     }
     if (a <= 0 || b <= 0) {
-        func_00498CF8();
+        pause_menu_request_open_sound();
         D_0021F93A = 0;
         D_0021F939 = 0;
         D_0021F938 = 0;
@@ -110,7 +110,7 @@ void star_map_confirm_entry(void) {
         D_0021F938 = 1;
         D_0021F939 = 1;
         if (item->is_cup == 1) {
-            r = func_004BEEA0(count);
+            r = cup_get_start_challenge(count);
             if (mode == 1 && (current_challenge_index < 8 || D_00241B00[0] != 0)) {
                 ui_menu_push_page(player, 14);
                 return;

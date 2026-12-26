@@ -29,7 +29,7 @@ struct { s32 v[1]; } station_boss_phase_health_floors = { { 0 } };
 extern s32 D_002227D4;
 
 extern s32 station_boss_is_dead(u8 *);
-extern s32 func_L01_0050C3C0(u8 *);
+extern s32 station_boss_update_has_target(u8 *);
 extern void station_boss_revive(u8 *);
 extern s32 timer_tick_byte(void *);
 extern u8 *moby_damage_get(u8 *, s32, s32);
@@ -37,7 +37,7 @@ extern void sound_play_moby_pal(s32, s32, u8 *);
 extern s32 rand_int_pal(s32, s32);
 extern s32 moby_handle_hit(void *);
 extern void moby_update_tint(u8 *, s32);
-extern void func_L00_0061E5D0(u8 *, s32, s32);
+extern void recent_weapons_try_add_level(u8 *, s32, s32);
 extern void func_L00_0065B788(f32);
 extern s32 target_list_update(void *);
 extern void frame_queue_push(void *);
@@ -63,7 +63,7 @@ s32 station_boss_update(u8 *moby) {
     s32 message_sound;
 
     if (station_boss_is_dead(moby) != 0) {
-        if (vars[0x5D0] != 0 && func_L01_0050C3C0(moby) != 0) {
+        if (vars[0x5D0] != 0 && station_boss_update_has_target(moby) != 0) {
             station_boss_revive(moby);
         }
         return 0;
@@ -101,7 +101,7 @@ s32 station_boss_update(u8 *moby) {
         moby[0x2C] = 0xFF;
     }
     moby_update_tint(moby, 0);
-    func_L00_0061E5D0(moby, 7, -1);
+    recent_weapons_try_add_level(moby, 7, -1);
     func_L00_0065B788(*(f32 *)(vars + 0x280) / (f32)*(s32 *)(vars + 0x284));
     target_list_update(moby);
     if (*(s16 *)(vars + 0x2AA) == 0 && *(s32 *)(vars + 0x6C8) <= 0) {

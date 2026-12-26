@@ -10,7 +10,7 @@ extern void net_set_last_result(s32 val);
 extern s32 net_get_last_result(void);
 extern s32 net_send_request_1_da();
 extern int mp_clan_request_header[];
-extern char func_0015CE80[];
+extern char net_forward_clan_request_members_reply[];
 
 // Start a request when the slot is active and its id is set; returns 0 if the id is -1.
 s32 mp_clan_request_members(u8 *arg0) {
@@ -26,7 +26,7 @@ s32 mp_clan_request_members(u8 *arg0) {
         buf[7] = 0;
         buf[8] = 0;
         *(s32 *)(arg0 + 0x3DC) = (s32)func_0012FEB0(timer_get_ticks(), 0x24000);
-        net_set_last_result(net_send_request_1_da(buf, func_0015CE80, 0));
+        net_set_last_result(net_send_request_1_da(buf, net_forward_clan_request_members_reply, 0));
         if (net_get_last_result() != 0) {
             r = 0;
         }

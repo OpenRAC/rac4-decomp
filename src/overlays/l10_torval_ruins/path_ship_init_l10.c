@@ -101,7 +101,7 @@ extern s32 rand_below(s32);
 extern void path_store_segment_lengths_l10(Moby *);
 extern f32 path_find_nearest_position_l10(Moby *, vu0_q);
 extern void moby_set_state(Moby *, s32, s32);
-extern void func_L10_004D44D0(Moby *, s32);
+extern void path_ship_reset_l10(Moby *, s32);
 
 /* Sets up a ship that flies along a path: fills its movement, damage and weapon blocks, places
    its goal on its path, picks a direction of 1 or -1 (or takes a group mate's) and sets its
@@ -181,6 +181,6 @@ void path_ship_init_l10(Moby *moby) {
     if (vars->f3F8 != 0 && vars->f3F9 != 0) {
         moby_set_state(moby, 2, 1);
     } else {
-        func_L10_004D44D0(moby, 1);
+        path_ship_reset_l10(moby, 1);
     }
 }

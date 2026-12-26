@@ -4,7 +4,7 @@
 
 extern s32 gui_context_current(void);
 extern s32 item_select_get_setting_page(s32);
-extern s32 func_004CCFD0(void);
+extern s32 item_select_get_level_page(void);
 extern u8 squad_item_is_owned(s32);
 extern u8 item_select_screens[];
 extern s32 item_select_slot_pages[];
@@ -22,7 +22,7 @@ s32 item_select_get_page(s32 arg0)
         return item_select_get_setting_page(*(s32 *)(player + 0x38));
     }
     if (arg0 == 9) {
-        return func_004CCFD0();
+        return item_select_get_level_page();
     }
     value = 0xB;
     if (squad_item_is_owned(5) != 0) {

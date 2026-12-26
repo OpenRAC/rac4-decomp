@@ -51,13 +51,13 @@ typedef struct MpGameOptionsRows {
     u8 f2B4[4];
 } MpGameOptionsRows;
 
-extern void func_0015A170(s32);
+extern void net_connect_as_player(s32);
 extern void net_connect_game(void);
 extern void net_game_settings_apply_preset(s32);
 extern s32 func_00764D50(void);
 extern s32 func_00764D58(s32);
 extern s16 mp_map_level_by_index(s32);
-extern s32 *func_L00_00764E48(s32);
+extern s32 *mp_map_info_get(s32);
 typedef struct Type4 {
     u8 pad0[0x1C];
     s32 f1C;
@@ -192,7 +192,7 @@ void mp_game_options_apply(MpGameOptionsRows *menu) {
     net_game_settings_short.b[0x21] = GA8(menu->fD4) != 0;
     net_game_settings_short.b[0x20] = GA8(menu->fD8) != 0;
 
-    p = func_L00_00764E48(GA8(menu->map_widget));
+    p = mp_map_info_get(GA8(menu->map_widget));
     for (i = 0; i < 4; i++, p++) {
         if (*p == 0 || GA8(menu->fC8) == 0) {
             menu->f2B4[i] = 0;
@@ -225,7 +225,7 @@ void mp_game_options_apply(MpGameOptionsRows *menu) {
     online_session_state_short.f1C = 1;
     online_session_state_short.f228 = 0;
     online_session_state_short.f6C9 = 0;
-    func_0015A170(0);
+    net_connect_as_player(0);
     net_connect_game();
     online_session_state_short.f260 = 0;
     match_setup[0x1A9] = mode;

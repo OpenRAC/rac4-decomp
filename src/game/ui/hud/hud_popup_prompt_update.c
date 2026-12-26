@@ -5,7 +5,7 @@
 
 /* Updates the slot selected by `gui_context_current` from the scan result: the flag clear and the mode calls that follow it */
 extern f32 math_unlerp_clamped(f32, f32, f32);
-extern s32 func_00497768(s32 *pending, s32 *level, s32 max_level);
+extern s32 ui_prompt_step_fade(s32 *pending, s32 *level, s32 max_level);
 extern void ui_plate_set_rect_from_element(s32 param_a, s32 param_b, s32 source);
 extern void ui_plate_show(s32 mode, s32 index);
 extern void ui_plate_hide(s32 player, s32 index);
@@ -36,7 +36,7 @@ void hud_popup_prompt_update(void)
         b4 = base + 4;
         temp_v1 = temp_v0 * 0xEC;
         temp_s1 = (s32 *)(temp_v1 + b4);
-        temp_v0_2 = func_00497768((s32 *)(temp_v1 + base), temp_s1, 0x19);
+        temp_v0_2 = ui_prompt_step_fade((s32 *)(temp_v1 + base), temp_s1, 0x19);
         if (temp_v0_2 == temp_s2) {
             ui_plate_set_rect_from_element(temp_v0, 0, 0xE000C);
         }

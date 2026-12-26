@@ -126,7 +126,7 @@ extern Squad *squad_get(void);
 extern void moby_stop_action(Moby *, s32, s32);
 extern s32 moby_get_action(Moby *);
 extern vu0_q vector_level_from_angle(void *, f32, f32);
-extern void func_L01_005AB518(Moby *, vu0_q, vu0_q, f32);
+extern void moby_move_to_point_facing(Moby *, vu0_q, vu0_q, f32);
 
 /* Puts the bot in another mode; the new mode is worked out twice, as on the disc. */
 #define SET_MODE(vars, next)                                                                                           \
@@ -417,7 +417,7 @@ void squad_bot_update_hover_movement(Moby *moby) {
         break;
     }
     place = vu0_max_z(place, vu0_float_x(vars->f1C4 + vars->hover_offset));
-    func_L01_005AB518(moby, place, vars->f6E0, speed);
+    moby_move_to_point_facing(moby, place, vars->f6E0, speed);
     vars->time++;
     if (vars->f130 != 0 && vars->f130->kind == 0x268B && vars->f130->state_type < moby->state_type) {
         Vars *other = vars->f130->vars;

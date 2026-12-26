@@ -40,16 +40,16 @@ extern s32 audio_group_fade_levels[];
 extern void func_004EAAE0(void *);
 extern s32 memcard_screen_get_state(void);
 extern void pause_menu_close(void);
-extern void func_00459978(void);
+extern void game_state_4_leave(void);
 extern void movie_restore_game_state(void);
 extern void scripted_scene_end(void);
 extern void camera_set_fov(s32, s32, s32, f32, f32, f32, f32);
 extern void view_setup_projection(void);
-extern void func_004DCC38(void);
+extern void game_state_7_leave(void);
 extern void menu_preview_close(void);
-extern void func_00437E10(void);
+extern void game_state_10_leave(void);
 extern void game_state_credits_leave(void);
-extern void func_004E49D0(void);
+extern void view_instance_lists_reset(void);
 extern void map_load_level_image_forward(s32, s32);
 extern void func_0047F538(s32);
 extern s32 overlay_get_mode(void);
@@ -63,10 +63,10 @@ extern void packet_buffer_set_level_size(void);
 extern s32 disc_read_start(s32, u32, s32, s32, void *, s32, s32);
 extern f32 math_approach(f32 *, f32, f32);
 extern void level_chunk_load(s32);
-extern void func_004DCBA8(s32, s32);
+extern void game_state_7_enter(s32, s32);
 extern void menu_preview_start(void *);
-extern void func_00437E18(void);
-extern void func_004D38F8(s32);
+extern void game_state_10_enter(void);
+extern void card_screen_set_mode(s32);
 extern void game_state_credits_enter(void);
 extern s32 screen_fade_to_black(s32, s32);
 
@@ -96,7 +96,7 @@ void game_state_apply_pending(void)
             pause_menu_close();
         break;
     case 4:
-        func_00459978();
+        game_state_4_leave();
         break;
     case 1:
         movie_restore_game_state();
@@ -111,20 +111,20 @@ void game_state_apply_pending(void)
         view_setup_projection();
         break;
     case 7:
-        func_004DCC38();
+        game_state_7_leave();
         break;
     case 8:
         menu_preview_close();
         break;
     case 10:
-        func_00437E10();
+        game_state_10_leave();
         break;
     case 9:
         game_state_credits_leave();
         break;
     case 15:
         split_screen_mode = *hero_count_ptr - 1;
-        func_004E49D0();
+        view_instance_lists_reset();
         map_load_level_image_forward(current_level, D_00241B00[0]);
         break;
     case 16:
@@ -200,16 +200,16 @@ void game_state_apply_pending(void)
         id = game_state_request_arg;
         if (!id)
             id = fallback;
-        func_004DCBA8(id, game_state_request_extra_arg);
+        game_state_7_enter(id, game_state_request_extra_arg);
         break;
     case 8:
         menu_preview_start(0);
         break;
     case 10:
-        func_00437E18();
+        game_state_10_enter();
         break;
     case 16:
-        func_004D38F8(game_state_request_arg);
+        card_screen_set_mode(game_state_request_arg);
         break;
     case 9:
         game_state_credits_enter();

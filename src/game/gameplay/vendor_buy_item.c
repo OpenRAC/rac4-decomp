@@ -25,11 +25,11 @@ extern void streamed_texture_bank_switch(s32 arg0);
 extern void streamed_class_request(s32 arg0);
 extern void memcard_request_autosave(s32, s32);
 extern s32 squad_command_unlock(s32 arg0);
-extern void func_0047D3A8(s32 arg0, s32 arg1);
-extern void func_0047D448(s32 i, s32 mask);
-extern s32 func_004E6FA0(s32 *arg0);
+extern void bot_skin_unlock(s32 arg0, s32 arg1);
+extern void bot_model_part_unlock(s32 i, s32 mask);
+extern s32 shop_item_is_unlocked(s32 *arg0);
 extern Struct_unk_26E4 *local_hero_get(s32 arg0);
-extern void func_00522868(void *arg0, s32 arg1);
+extern void hero_equip_weapon_slot(void *arg0, s32 arg1);
 extern void recent_weapons_try_add_allowed(s32 a0, s32 a1, s32 a2);
 extern s32 weapon_get_ammo(s32, s32);
 extern s16 weapon_get_max_ammo(s32 arg0, s32 arg1);
@@ -54,7 +54,7 @@ s32 vendor_buy_item(s32 *purchase, s32 player_index, s32 variant) {
     s32 item_max_ammo;
     s32 price;
 
-    if (!func_004E6FA0(purchase)) {
+    if (!shop_item_is_unlocked(purchase)) {
         return 0;
     }
     if (purchase[0] == 0xC) {
@@ -90,7 +90,7 @@ s32 vendor_buy_item(s32 *purchase, s32 player_index, s32 variant) {
     case 2:
         weapon_give(inventory, purchase[1], 0, 1, 1);
         if (hero != NULL) {
-            func_00522868(hero, purchase[1]);
+            hero_equip_weapon_slot(hero, purchase[1]);
             recent_weapons_try_add_allowed(player_index, purchase[1], -1);
         }
         if (purchase[1] == 16) {
@@ -100,7 +100,7 @@ s32 vendor_buy_item(s32 *purchase, s32 player_index, s32 variant) {
     case 3:
         weapon_level_up(inventory, purchase[1], 0, 0, 0, 0);
         if (hero != NULL) {
-            func_00522868(hero, purchase[1]);
+            hero_equip_weapon_slot(hero, purchase[1]);
         }
         break;
     case 4:
@@ -123,10 +123,10 @@ s32 vendor_buy_item(s32 *purchase, s32 player_index, s32 variant) {
         }
         break;
     case 10:
-        func_0047D3A8(purchase[1], 3);
+        bot_skin_unlock(purchase[1], 3);
         break;
     case 11:
-        func_0047D448(purchase[1], 3);
+        bot_model_part_unlock(purchase[1], 3);
         break;
     case 12:
         player_progress.unlocked_extras |= 1 << purchase[1];

@@ -83,9 +83,9 @@ extern s32 hover_ship_team_colors[];
 extern Trail homing_shot_debris_template;
 extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
-extern void func_004EE000(s32);
+extern void player_mobys_restore_collision_except(s32);
 extern s32 coll_test_sphere(vu0_q *, s32, Moby *, DamageRecord *, f32);
-extern void func_004EE150(void);
+extern void player_mobys_clear_collision(void);
 extern vu0_q gravity_get_direction(vu0_q, s32);
 extern s32 sound_play_moby(s32, s32, Moby *);
 extern u32 color_mix(u32, u32, f32);
@@ -187,11 +187,11 @@ s32 homing_shot_explode(Moby *moby, HomingShotPvars *vars) {
             } else {
                 id = -1;
             }
-            func_004EE000(id);
+            player_mobys_restore_collision_except(id);
             strike(&moby->position, moby, &record);
         }
     }
-    func_004EE150();
+    player_mobys_clear_collision();
     vars->f0 = 0x1E;
     moby->f31 = 0;
     moby->collision = 0;

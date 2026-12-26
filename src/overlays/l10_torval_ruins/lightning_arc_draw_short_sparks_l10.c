@@ -13,7 +13,7 @@ extern s32 D_00222720[2];
 extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
 extern void effect_spawn_impact_burst(void *, vu0_q, vu0_q, f32, s32, s32, s32, s32);
-extern void func_0044E100(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
+extern void ribbon_moby_request_spawn(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
 
 /* Adds x to the x lane of a vector. */
 static __inline__ void add_to_x(vu0_q *v, f32 x) {
@@ -57,5 +57,5 @@ void lightning_arc_draw_short_sparks_l10(Moby *moby, vu0_q from, vu0_q to, s32 f
     }
     spark_life = rand_int(4, 9);
     spark_parts = rand_int(3, 4);
-    func_0044E100(D_00222720, &from, &to, spark_life, spark_parts, 0, 0, 0, 0, 0x7F00207F);
+    ribbon_moby_request_spawn(D_00222720, &from, &to, spark_life, spark_parts, 0, 0, 0, 0, 0x7F00207F);
 }

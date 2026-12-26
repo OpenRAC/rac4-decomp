@@ -96,7 +96,7 @@ extern void mounted_gun_patrol(Moby *);
 extern vu0_q mounted_gun_pick_point_in_cuboid(Moby *);
 extern void func_L01_00503468(Moby *);
 extern s32 mounted_gun_has_line_of_fire(Moby *);
-extern s32 func_L01_005A5078(Moby *, s32, void *);
+extern s32 moby_shock_update(Moby *, s32, void *);
 extern s32 func_L01_005A72B8(Moby *, Contact *);
 extern void moby_disable_interaction(Moby *);
 extern f32 difficulty_scale_value(f32);
@@ -181,7 +181,7 @@ void mounted_gun_update(Moby *moby) {
         }
         break;
     case 4:
-        if (!func_L01_005A5078(vars->f1D8, 1, D_L01_003ABF40)) {
+        if (!moby_shock_update(vars->f1D8, 1, D_L01_003ABF40)) {
             func_00474368(moby, 4, 2);
         }
         break;

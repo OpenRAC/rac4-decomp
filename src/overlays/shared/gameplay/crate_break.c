@@ -88,7 +88,7 @@ s32 crate_break_puff_color = 0x40808080;
 extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
 extern Hook *class_vtable_get(s32, s32, s32);
-extern s32 func_004776D8(Moby *);
+extern s32 moby_is_crate(Moby *);
 extern void platform_get_point_delta(Moby *, Moby *, vu0_q *, vu0_q *);
 extern void moby_break_into_pieces(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
 extern s32 sound_play_moby(s32, s32, Moby *);
@@ -143,7 +143,7 @@ void crate_break(Moby *crate, s32 explode) {
         pvars->crate_above->vars->flags |= 0x24;
     }
     if (pvars->crate_below != 0) {
-        func_004776D8(pvars->crate_below->vars->crate_above);
+        moby_is_crate(pvars->crate_below->vars->crate_above);
         pvars->crate_below->vars->crate_above = pvars->crate_above;
         pvars->crate_below->vars->flags |= 0x24;
     }

@@ -54,8 +54,8 @@ extern Grid D_001729E3;
 extern Pl *hero_list[];
 extern u8 D_0038BC4C[];
 
-extern void func_L00_00654088(s32);
-extern void func_L00_00652E40(s32, s32);
+extern void func_L00_006573F0(s32);
+extern void func_L00_006561A8(s32, s32);
 extern s32 match_get_player_score(s32);
 extern s32 func_00513820(Pl *);
 
@@ -70,13 +70,13 @@ void score_display_update_l15(void) {
     s32 total;
 
     if (D_0038B600.x0 == -1) {
-        func_L00_00654088(-1);
+        func_L00_006573F0(-1);
     } else {
         n = D_0038B600.x0 - (level_game_time_pal[0] - D_0038B600.x4);
         if (n < 0) {
             n = 0;
         }
-        func_L00_00654088(n);
+        func_L00_006573F0(n);
     }
     o = match_rules;
     if (o->x1D != 0 || mode == 3) {
@@ -92,12 +92,12 @@ void score_display_update_l15(void) {
                         sum += D_0038B600.x4CC[j];
                     }
                 }
-                func_L00_00652E40(i, (s32)sum);
+                func_L00_006561A8(i, (s32)sum);
             }
         } else {
             for (b = 0; b < 10; b++) {
                 if (D_L00_0021E070->x104[b] != 0xFF && hero_list[b] != NULL) {
-                    func_L00_00652E40(hero_list[b]->x2F14, (s32)D_0038B600.x4CC[b]);
+                    func_L00_006561A8(hero_list[b]->x2F14, (s32)D_0038B600.x4CC[b]);
                 }
             }
         }
@@ -114,18 +114,18 @@ void score_display_update_l15(void) {
                         total += match_get_player_score(cj);
                     }
                 }
-                func_L00_00652E40(c, total);
+                func_L00_006561A8(c, total);
             }
         } else {
             for (d = 0; d < 10; d++) {
                 if (D_L00_0021E070->x104[d] != 0xFF && hero_list[d] != NULL) {
-                    func_L00_00652E40(func_00513820(hero_list[d]), match_get_player_score(d));
+                    func_L00_006561A8(func_00513820(hero_list[d]), match_get_player_score(d));
                 }
             }
         }
     } else if (o->x1A != 0 || mode == 1) {
         for (e = 0; e < 10; e++) {
-            func_L00_00652E40(e, D_0038BC4C[e]);
+            func_L00_006561A8(e, D_0038BC4C[e]);
         }
     }
 }

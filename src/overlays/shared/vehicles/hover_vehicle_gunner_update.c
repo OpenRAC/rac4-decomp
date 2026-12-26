@@ -140,8 +140,8 @@ extern void moby_get_aim_point(s32, vu0_q *, s32);
 extern void camera_scripted_start(s32, vu0_q, void *, s32, s32, s32);
 extern void target_marker_add(s32, void *, u32, f32, vu0_q *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
 extern void camera_scripted_set_limited_view(void *, s32);
-extern s32 func_L01_006B5358(Hero *, s32, u8, s32, vu0_q *, s32);
-extern void func_L04_0049DDF0(Moby *, vu0_q *);
+extern s32 shot_net_note_fired(Hero *, s32, u8, s32, vu0_q *, s32);
+extern void hover_vehicle_get_gunner_joint_position(Moby *, vu0_q *);
 
 /* The length of a vector. */
 static __inline__ vu0_q length_x(vu0_q v) {
@@ -214,7 +214,7 @@ void hover_vehicle_gunner_update(Moby *moby) {
             vars->camera_index = hero->net_slot;
             camera_scripted_start(hero->net_slot, *hero->view_camera, hero->view_camera + 1, 3, 60, 0);
             vars->f32E = 0;
-            func_L04_0049DDF0(moby, &seat);
+            hover_vehicle_get_gunner_joint_position(moby, &seat);
             camera_state_reset(&vars->camera_state, &seat, moby->yaw, 0.0f, moby);
             vars->f250 = 1;
             if (game_settings.control_schemes[hero->player_index] != 2) {
@@ -241,7 +241,7 @@ void hover_vehicle_gunner_update(Moby *moby) {
             vars->reload_frames = 60;
             return;
         }
-        func_L04_0049DDF0(moby, &aim);
+        hover_vehicle_get_gunner_joint_position(moby, &aim);
         kind = -1;
         if (game_settings.control_schemes[hero->player_index] == 2) {
             kind = 2;
@@ -293,7 +293,7 @@ void hover_vehicle_gunner_update(Moby *moby) {
             shot = vu0_resize_at(&vars->camera_state, 1.5000001f);
         }
         if (hero->input_lock_timer == 0 && (hero->pad->buttons & 0x28) && vars->reload_frames == 0) {
-            func_L01_006B5358(hero, 8, 0, vars->lock_target, &shot, 1);
+            shot_net_note_fired(hero, 8, 0, vars->lock_target, &shot, 1);
             vars->reload_frames = 60;
         }
         timer_tick_byte(&vars->reload_frames);
@@ -316,7 +316,7 @@ void hover_vehicle_gunner_update(Moby *moby) {
     if (vars->camera_index != 0x7F && moby->f67 == 9) {
         vu0_q rest;
 
-        func_L04_0049DDF0(moby, &rest);
+        hover_vehicle_get_gunner_joint_position(moby, &rest);
         hero->pad->f100[2] = 0;
         hero->pad->f100[3] = 0;
         hero->pad->f100[0] = 0;

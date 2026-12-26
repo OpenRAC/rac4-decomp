@@ -106,7 +106,7 @@ extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Object *, s32);
 extern s32 func_004454B8(void);
 extern s32 collision_hit_material(void);
 extern f32 water_surface_height(vu0_q, vu0_q *);
-extern s32 func_004776D8(Object *);
+extern s32 moby_is_crate(Object *);
 extern Body *moby_get_damage_vars(Object *);
 extern Collision *moby_pvar_header_word08(Object *);
 extern f32 func_0047AEB0(vu0_q);
@@ -284,7 +284,7 @@ void hero_update_ground_probe(Hero *hero, s32 force) {
             Body *body;
             Collision *collision;
 
-            if (func_004776D8(coll_hit.moby)) {
+            if (moby_is_crate(coll_hit.moby)) {
                 hero->f2FA = 1;
             }
             body = moby_get_damage_vars(coll_hit.moby);

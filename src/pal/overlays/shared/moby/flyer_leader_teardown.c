@@ -3,9 +3,9 @@
 #include "names/pal/game.h"
 #include "names/pal/levels.h"
 
-extern void func_L05_0048A078(u8 *);
+extern void flyer_follower_deactivate(u8 *);
 extern void flyer_links_clear(u8 *);
-extern void func_L01_0056F988(u8 *);
+extern void encounter_refund_reinforcement(u8 *);
 extern void spawn_link_clear_pal(u8 *);
 extern void moby_delete_pal(void *);
 extern void moby_pool_release_pal(u8 *);
@@ -25,11 +25,11 @@ void flyer_leader_teardown(u8 *moby, int arg1)
     member = *(u8 **)(vars + 0x244);
     while (member) {
         next = *(u8 **)(*(u8 **)(member + 0xAC) + 0x2A4);
-        func_L05_0048A078(member);
+        flyer_follower_deactivate(member);
         member = next;
     }
     *(u8 **)(vars + 0x244) = 0;
-    func_L01_0056F988(moby);
+    encounter_refund_reinforcement(moby);
     spawn_link_clear_pal(moby);
     moby_unit_disable_pal(moby);
     moby_pool_release_pal(moby);

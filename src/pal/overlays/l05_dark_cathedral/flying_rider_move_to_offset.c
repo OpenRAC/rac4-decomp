@@ -26,7 +26,7 @@ typedef struct {
     f32 yaw;
 } Moby;
 
-extern vu0_q func_L05_004F4600(f32, f32, f32);
+extern vu0_q flying_rider_get_offset_point(f32, f32, f32);
 extern f32 math_atan2_pal(f32, f32);
 extern f32 func_004767E0__pal(f32 *pos, f32 target, f32 *vel, f32 step, f32 accel, f32 maxSpeed, s32 mode);
 extern void moby_motion_move(Moby *, vu0_q, f32);
@@ -39,7 +39,7 @@ static __inline__ f32 heading(const vu0_q *from, const vu0_q *to) {
 /* Moves the object to its place on the circle and turns it towards the target. */
 void flying_rider_move_to_offset(Moby *moby) {
     State *state = moby->pvars;
-    vu0_q place = func_L05_004F4600(state->distance, state->yaw, state->pitch);
+    vu0_q place = flying_rider_get_offset_point(state->distance, state->yaw, state->pitch);
     f32 yaw = moby->yaw;
     vu0_q way = vu0_sub_xyz(place, moby->position);
     f32 wanted = heading(&place, &state->target);

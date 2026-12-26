@@ -43,7 +43,7 @@ void *moby_get_damage_vars(void *object);
 s32 func_00510CA8(void *object);
 void *class_vtable_get(s32 object_class, s32 selector, s32 unused);
 s32 moby_get_guber(s32 arg0);
-s32 func_004776D8(void *arg0);
+s32 moby_is_crate(void *arg0);
 
 /* The last of the fB8 parent links from o, following at most eight of them. */
 #define TOP(o) \
@@ -129,7 +129,7 @@ s32 weapon_can_damage_moby(s32 player_index, DamageTargetMoby *moby, MobyUnit *u
     if (unit->methods->f1C(unit, player_index) != 0) {
         return 0;
     }
-    if (func_004776D8(moby) != 0) {
+    if (moby_is_crate(moby) != 0) {
         return 0;
     }
     if (class_vtable_get(moby->class_id, 6, 0xD0) != NULL && unit->methods->f20(unit) == 10) {

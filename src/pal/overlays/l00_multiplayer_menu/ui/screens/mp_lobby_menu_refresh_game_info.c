@@ -67,7 +67,7 @@ extern char mp_current_game_name[];
 extern char mp_lobby_screen_empty_label[];
 
 extern void mp_game_settings_construct(void *);
-extern void func_L00_007106E0(void *, void *);
+extern void mp_game_settings_load_from_game_info(void *, void *);
 extern void mp_game_settings_load_from_record(void *, void *);
 extern s32 mp_game_setting_index_pal(s32);
 extern s32 mp_game_setting_value_get_pal(void *, s32);
@@ -108,7 +108,7 @@ void mp_lobby_menu_refresh_game_info(Self *s) {
             libc_strncpy(name, p->name, 0x10);
             ok = 1;
             name[15] = 0;
-            func_L00_007106E0(buf, p);
+            mp_game_settings_load_from_game_info(buf, p);
         }
         s->x261 = 0;
     } else {

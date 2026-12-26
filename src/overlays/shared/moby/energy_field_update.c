@@ -18,7 +18,7 @@ typedef struct {
     u8 update_flags;
 } Arg_3E6428;
 
-s32 func_L05_003E66C0(Arg_3E6428 *);
+s32 energy_field_start(Arg_3E6428 *);
 s32 func_003E6708(Arg_3E6428 *);
 s32 energy_field_is_anyone_near(Arg_3E6428 *);
 void func_00568B98(Arg_3E6428 *, s32, s32);
@@ -44,7 +44,7 @@ void energy_field_update(Arg_3E6428 *moby)
 {
   s32 frames;
   Inner_3E6428 *vars = moby->vars;
-  if (func_L05_003E66C0(moby) != 0)
+  if (energy_field_start(moby) != 0)
   {
     return;
   }

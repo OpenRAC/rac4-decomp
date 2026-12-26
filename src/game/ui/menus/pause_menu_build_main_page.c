@@ -39,13 +39,13 @@ extern void pause_menu_format_control_layout_row(s32);
 extern void pause_menu_format_invert_yaw_row(s32);
 extern void pause_menu_format_invert_pitch_row(s32);
 extern void pause_menu_format_percent_row(s32);
-extern void func_004B5CA0(s32);
-extern void func_004B5D68(s32);
+extern void pause_menu_format_toggle_row(s32);
+extern void pause_menu_format_help_messages_row(s32);
 extern void pause_menu_clear_items(s32);
 extern void pause_menu_add_item(s32, void *, void *, s32);
 extern void pause_menu_show_list(s32, void *, s32);
-extern s32 func_00498D10(void);
-extern void func_00498D08(void);
+extern s32 pause_menu_is_open_sound_requested(void);
+extern void pause_menu_clear_open_sound_request(void);
 extern void ui_play_sound(s32);
 
 extern void pause_menu_main_page_back(void);
@@ -60,8 +60,8 @@ extern void controls_menu_cycle_layout(void);
 extern void controls_menu_toggle_invert_yaw(void);
 extern void controls_menu_toggle_invert_pitch(void);
 extern void controls_menu_cycle_turn_speed(void);
-extern void func_004B7968(void);
-extern void func_004B79F8(void);
+extern void controls_menu_toggle_item_flag(void);
+extern void pause_menu_toggle_help_messages(void);
 extern void menu_open_quit_prompt(void);
 
 /* Fills and opens the first page of a player's pause menu: control settings when `is_online_game` is
@@ -76,16 +76,16 @@ void pause_menu_build_main_page(s32 player) {
         pause_menu_add_item(player, menu->invert_yaw_row_text, controls_menu_toggle_invert_yaw, 1);
         pause_menu_add_item(player, menu->invert_pitch_row_text, controls_menu_toggle_invert_pitch, 1);
         pause_menu_add_item(player, menu->turn_speed_row_text, controls_menu_cycle_turn_speed, 1);
-        pause_menu_add_item(player, menu->item_flag_row_text, func_004B7968, 1);
+        pause_menu_add_item(player, menu->item_flag_row_text, controls_menu_toggle_item_flag, 1);
         if (*hero_count_ptr == 1) {
-            pause_menu_add_item(player, menu->mirrored_row_text, func_004B79F8, 1);
-            func_004B5D68(player);
+            pause_menu_add_item(player, menu->mirrored_row_text, pause_menu_toggle_help_messages, 1);
+            pause_menu_format_help_messages_row(player);
         }
         pause_menu_format_control_layout_row(player);
         pause_menu_format_invert_yaw_row(player);
         pause_menu_format_invert_pitch_row(player);
         pause_menu_format_percent_row(player);
-        func_004B5CA0(player);
+        pause_menu_format_toggle_row(player);
         pause_menu_add_item(player, (void *)text_get(0x239B), menu_open_quit_prompt, 1);
     } else {
         s32 level = current_level;
@@ -122,9 +122,9 @@ void pause_menu_build_main_page(s32 player) {
     }
     pause_menu_add_item(player, (void *)text_get(0x362D), pause_menu_main_page_back, 1);
     pause_menu_show_list(player, pause_menu_main_page_back, 0);
-    if (func_00498D10() != 0) {
+    if (pause_menu_is_open_sound_requested() != 0) {
         ui_play_sound(1);
-        func_00498D08();
+        pause_menu_clear_open_sound_request();
     } else if (D_0021F7E8 != 0) {
         ui_play_sound(1);
     }

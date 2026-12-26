@@ -2,7 +2,7 @@
 #include "names/levels.h"
 
 extern s64 hero_weapon_is_usable(u8 *p);
-extern s32 func_L00_007021D8(s32 a0, s32 a1);
+extern s32 effect_detach_owner_forward(s32 a0, s32 a1);
 void func_0061E468(s32 a0, s32 a1);
 s32 func_0061E488(s32 a0);
 s32 func_007021F8(s32 a0, void *a1);
@@ -54,7 +54,7 @@ void hero_update_weapon_11_link(u8 *hero)
                 v1 = *(s32 *)(hero + 0x25CC);
                 if (v1 != 0x23) {
                     if (v1 != 0x24) {
-                        func_L00_007021D8(player_record, target);
+                        effect_detach_owner_forward(player_record, target);
                         func_0061E468(((VFn)*(s32 *)(*(s32 *)(hero + 0x14) + 0x4C))(hero), 0);
                     }
                 }
@@ -65,7 +65,7 @@ void hero_update_weapon_11_link(u8 *hero)
                 v1 = *(s32 *)(hero + 0x25CC);
                 if (v1 != 0x23) {
                     if (v1 != 0x24) {
-                        func_L00_007021D8(player_record, *(s32 *)(hero + 0x2F54));
+                        effect_detach_owner_forward(player_record, *(s32 *)(hero + 0x2F54));
                         func_0061E468(((VFn)*(s32 *)(*(s32 *)(hero + 0x14) + 0x4C))(hero), 0);
                         *(u8 **)(hero + 0x2F54) = 0;
                         return;

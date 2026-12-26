@@ -26,7 +26,7 @@ typedef struct {
     f32 yaw;
 } Moby;
 
-extern vu0_q func_L05_004F2930(Moby *, f32, f32, f32);
+extern vu0_q flying_rider_get_offset_point(Moby *, f32, f32, f32);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_approach_accel(f32 *, f32 *, s32, f32, f32, f32, f32);
 extern void moby_motion_move(Moby *, vu0_q, f32);
@@ -43,7 +43,7 @@ void flying_rider_move_to_offset(Moby *moby) {
     vu0_q place, way;
     f32 angle, x, y;
 
-    place = func_L05_004F2930(moby, vars->f460, vars->f464, vars->f468);
+    place = flying_rider_get_offset_point(moby, vars->f460, vars->f464, vars->f468);
     set_f(&yaw, moby->yaw);
     way = vu0_sub_xyz(place, moby->position);
     x = vec_x(vars->target_position) - vec_x(place);

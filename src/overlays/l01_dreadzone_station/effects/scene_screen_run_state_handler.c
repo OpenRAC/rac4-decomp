@@ -16,7 +16,7 @@ extern void particle_register_level_updates(void);
 extern void scene_screen_get_moby_source(void);
 extern void scene_screen_get_quad_source(void);
 extern void func_L01_0052E6F8(void);
-extern void func_L01_0052E728(void);
+extern void scene_screen_set_source_by_frame_limit(void);
 extern void scene_screen_set_quad_source_state7(void);
 extern void scene_screen_set_quad_source_by_frame(void);
 extern void scene_screen_set_quad_source_state14(void);
@@ -43,7 +43,7 @@ void scene_screen_run_state_handler(void)
         func_L01_0052E6F8();
         break;
     case 6:
-        func_L01_0052E728();
+        scene_screen_set_source_by_frame_limit();
         break;
     case 7:
         scene_screen_set_quad_source_state7();

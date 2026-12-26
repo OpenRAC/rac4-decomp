@@ -22,7 +22,7 @@ typedef struct {
 extern Contact collision_hit_point;
 extern vu0_q coll_normal; /* `collision_hit_point`.normal under its own name */
 extern s32 timer_tick_pal(s32 *);
-extern f32 func_L01_004F05A0(Moby *, Legs *);
+extern f32 walker_get_ride_margin(Moby *, Legs *);
 extern s32 walker_trace_first_hit(vu0_q, vu0_q);
 extern f32 walker_ground_height(vu0_q, s32 *, f32);
 extern s32 walker_surface_is_safe(s32);
@@ -101,7 +101,7 @@ void walker_clip_foot_target(Moby *moby, Legs *legs, vu0_q *goal) {
     point = *goal;
     point = old = vu0_max_z(point, vu0_float_x(vec_z(moby->position)));
     from = vu0_copy_z(moby->position, point);
-    limit = func_L01_004F05A0(moby, legs) - 0.5f;
+    limit = walker_get_ride_margin(moby, legs) - 0.5f;
     state = 0;
     if (walker_trace_first_hit(from, point)) {
         sub_to(&way, point, from);

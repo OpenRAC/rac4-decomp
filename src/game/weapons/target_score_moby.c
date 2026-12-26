@@ -10,7 +10,7 @@ typedef struct {
 
 extern f32 math_atan2(f32 x, f32 y);
 extern f32 angle_distance(f32 a, f32 b);
-extern s32 func_004776D8(Moby *moby);
+extern s32 moby_is_crate(Moby *moby);
 
 /* The distance between two points. */
 static inline f32 distance(vu0_q b, vu0_q a) {
@@ -52,7 +52,7 @@ f32 target_score_moby(vu0_q *from, Moby *moby, f32 ref_yaw, f32 range, f32 max_y
         *rejected = 1;
     }
     score = dist + yaw * dist;
-    if (func_004776D8(moby)) {
+    if (moby_is_crate(moby)) {
         score += 8.0f;
     }
     return score;

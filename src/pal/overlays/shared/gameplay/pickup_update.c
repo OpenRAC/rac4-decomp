@@ -68,7 +68,7 @@ extern vu0_q coll_normal;
 
 extern f32 hero_find_nearest(const vu0_q *, Target **);
 extern s32 rand_below_pal(s32);
-extern s32 func_L01_0046C340(Moby *, Target *);
+extern s32 pickup_hero_in_ship_or_turret(Moby *, Target *);
 extern void func_00474368(Moby *, s32, s32);
 extern void moby_delete_pal(Moby *);
 extern void moby_rotate_basis(Moby *, vu0_q);
@@ -210,7 +210,7 @@ void pickup_update(Moby *moby) {
             if (D_L01_00222E10 < 200 && rand_below_pal(200) == 0) {
                 vars->target = target;
             }
-            wanted = func_L01_0046C340(moby, target);
+            wanted = pickup_hero_in_ship_or_turret(moby, target);
             if ((distance < target->pickup_radius * target->pickup_radius && (moby->state == 1 || moby->state == 2)) || wanted) {
                 vars->target = target;
             }

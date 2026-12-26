@@ -46,7 +46,7 @@ typedef struct BotMoby {
 
 extern vu0_q squad_bot_find_dismount_spot(void *arg0);
 extern void squad_bot_set_stand_point(void *, vu0_q);
-extern f32 func_0046C060(void *);
+extern f32 moby_compute_anim_time(void *);
 extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
 extern void moby_stop_action(void *object, s32 mode, s32 temporary);
 
@@ -72,7 +72,7 @@ s32 squad_bot_disembark_action_event(BotMoby *o, s32 msg)
         f32 lift;
         vu0_q delta;
 
-        t = func_0046C060(o) / (f32)o->moby_class->nodes[o->anim_sequence]->count;
+        t = moby_compute_anim_time(o) / (f32)o->moby_class->nodes[o->anim_sequence]->count;
         pos = vector_lerp(vars->start_position, vars->end_position, t);
         lift = 1.0f - fabs_asm(1.0f - (t + t));
         lift *= lift;

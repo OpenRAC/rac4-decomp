@@ -40,7 +40,7 @@ extern s32 mp_game_join_with_dialogs(s32, s32, s32, s32);
 extern void mp_lobby_state_clear(void);
 extern s32 mp_lobby_leave(s32 send_request);
 extern s32 mp_menu_show_message_box(void *arg0, s32 arg1, s32 arg2, s32 arg3, DialogPredicate arg4, s32 arg5, f32 arg7, s32 arg6);
-extern s32 func_L00_00719EE8(void);
+extern s32 mp_lobby_must_abort(void);
 extern s32 mp_channel_join(u8 *, s32, const char *, s32);
 
 extern s32 online_session_state_short[];
@@ -106,7 +106,7 @@ s32 mp_lobby_join_player(s32 id, s32 code) {
     }
     if (result) {
         if (mp_lobby_destination_kind == 1) {
-            mp_menu_show_message_box(context, func_L00_005C9F50(0x33FE), func_L00_005C9F50(0x33FF), 4, func_L00_00719EE8, 0, 0.6f, 0);
+            mp_menu_show_message_box(context, func_L00_005C9F50(0x33FE), func_L00_005C9F50(0x33FF), 4, mp_lobby_must_abort, 0, 0.6f, 0);
             service[0x168] = 0;
             mp_chat_log_wrapped = 0;
             mp_chat_log_next = 0;
@@ -114,7 +114,7 @@ s32 mp_lobby_join_player(s32 id, s32 code) {
                 done = mp_channel_join(service, mp_lobby_channel_id, mp_lobby_channel_empty_password, 1);
                 if (done != 0)
                     break;
-                if (mp_menu_show_message_box(context, func_L00_005C9F50(0x2ED6), func_L00_005C9F50(0x3400), 0x18, func_L00_00719EE8, 0, 0.6f, 0) == 0x10) {
+                if (mp_menu_show_message_box(context, func_L00_005C9F50(0x2ED6), func_L00_005C9F50(0x3400), 0x18, mp_lobby_must_abort, 0, 0.6f, 0) == 0x10) {
                     done = 1;
                     result = 0;
                 }
@@ -124,19 +124,19 @@ s32 mp_lobby_join_player(s32 id, s32 code) {
                 if ((*(Panel **)((u8 *)context + 0x108))->methods->status(*(Panel **)((u8 *)context + 0x108)) != 0x1C)
                     context->pending_state = 0x1C;
             } else {
-                mp_menu_show_message_box(context, func_L00_005C9F50(0x33F0), func_L00_005C9F50(0x3401), 4, func_L00_00719EE8, 0, 0.6f, 0);
+                mp_menu_show_message_box(context, func_L00_005C9F50(0x33F0), func_L00_005C9F50(0x3401), 4, mp_lobby_must_abort, 0, 0.6f, 0);
             }
         } else if (mp_lobby_destination_kind == 2) {
-            mp_menu_show_message_box(context, func_L00_005C9F50(0x33FE), func_L00_005C9F50(0x3402), 4, func_L00_00719EE8, 0, 0.6f, 0);
+            mp_menu_show_message_box(context, func_L00_005C9F50(0x33FE), func_L00_005C9F50(0x3402), 4, mp_lobby_must_abort, 0, 0.6f, 0);
             result = mp_game_join_with_dialogs(mp_lobby_destination_channel, mp_lobby_destination_game, (s32)&mp_lobby_destination_password, 0);
             if (result) {
                 mp_lobby_destination_kind = 2;
             } else {
-                mp_menu_show_message_box(context, func_L00_005C9F50(0x33F0), func_L00_005C9F50(0x3401), 4, func_L00_00719EE8, 0, 0.6f, 0);
+                mp_menu_show_message_box(context, func_L00_005C9F50(0x33F0), func_L00_005C9F50(0x3401), 4, mp_lobby_must_abort, 0, 0.6f, 0);
             }
         }
     } else {
-        mp_menu_show_message_box(context, func_L00_005C9F50(0x33F0), (s32)mp_lobby_status_text, 4, func_L00_00719EE8, 0, 0.6f, 0);
+        mp_menu_show_message_box(context, func_L00_005C9F50(0x33F0), (s32)mp_lobby_status_text, 4, mp_lobby_must_abort, 0, 0.6f, 0);
     }
     if (!result) {
         mp_lobby_leave(1);

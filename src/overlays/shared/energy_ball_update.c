@@ -38,10 +38,10 @@ extern void energy_ball_draw_fading(void *);
 extern void particle_ground_spray_spawn(EnergyBallMoby *);
 extern void explosion_spawn_rings_and_shake(EnergyBallMoby *);
 extern void moby_draw_fading_quads(void *);
-extern void func_L00_00582E50(EnergyBallMoby *);
+extern void blast_smoke_spawn_level(EnergyBallMoby *);
 extern EnergyBallMoby *sphere_hit_mobys[];
 extern s32 coll_test_sphere(vu0_q *, f32, s32, EnergyBallMoby *, void *);
-extern void func_L01_005A0DC0(EnergyBallMoby *, s32);
+extern void moby_shock_start(EnergyBallMoby *, s32);
 extern void callback_list_append(void *, void (*)(void *), void *);
 extern s32 timer_tick(s32 *);
 extern s32 view_classify_sphere(vu0_q *, f32);
@@ -117,7 +117,7 @@ void energy_ball_update(EnergyBallMoby *self) {
                 }
                 callback_list_append(&D_00222A98, moby_draw_fading_quads, self);
             }
-            func_L00_00582E50(self);
+            blast_smoke_spawn_level(self);
         } else {
             moby_set_state(self, 3, -1);
         }
@@ -126,7 +126,7 @@ void energy_ball_update(EnergyBallMoby *self) {
         count = coll_test_sphere(&self->f10, (1.0f - share_of(vars->f1C, 20.0f)) * 6.0f + 2.0f, 0, self, NULL);
         for (i = 0; i < count; i++) {
             if (is_target(sphere_hit_mobys[i])) {
-                func_L01_005A0DC0(sphere_hit_mobys[i], 600);
+                moby_shock_start(sphere_hit_mobys[i], 600);
             }
         }
         moby_delete(self);

@@ -107,7 +107,7 @@ extern f32 rand_angle_pal(void);
 extern void hero_begin_teleport(Player *, vu0_q *, s32, f32);
 extern void damage_record_init_pal(void *, Moby *, s32, vu0_q, f32);
 extern s32 coll_test_sphere(vu0_q *, s32, Moby *, vu0_q *, f32);
-extern s32 func_00526318(Player *);
+extern s32 hero_get_teleport_state_kind(Player *);
 extern void water_start_ripple_patch(s32, s32);
 extern s32 timer_tick_pal(s32 *);
 extern void teleporter_emit_rising_particle(Moby *);
@@ -224,7 +224,7 @@ void teleporter_update(Moby *moby) {
         }
         break;
     case 2: {
-        s32 result = func_00526318(vars->player);
+        s32 result = hero_get_teleport_state_kind(vars->player);
         hold(vars);
         if (result == 2 || timer_tick_pal(&vars->settle_timer)) {
             vars->f50 = 50;

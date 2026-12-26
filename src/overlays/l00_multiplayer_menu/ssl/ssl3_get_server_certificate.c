@@ -1,7 +1,6 @@
 /* cflags: @ee29 @eeas -O2 -G8 */
 /* C adapted from rac3 func_L39_004C70F8 (L39); names from relocations vs retail. */
 #include "common.h"
-#include "names/game.h"
 #include "names/levels.h"
 
 
@@ -56,7 +55,7 @@ extern void ssl_cert_free(void *);
 extern void *ssl_dispatch_public_key(void *);
 extern s32 ssl_missing_key_parameters(void *);
 extern s32 ssl_cert_type(void *, void *);
-extern void vif_copy_buffer_256(void *);
+extern void ssl_dispatch_cert_retain(void *);
 extern void ssl_dispatch_cert_free(void *);
 extern void sk_pop_free(void *, void (*)(void *));
 /* Reads the server's certificate chain, verifies it and keeps the leaf certificate and its
@@ -168,7 +167,7 @@ s32 ssl3_get_server_certificate(SslConnection *ssl) {
         goto fail;
     }
     sess_cert->f0 = alert;
-    vif_copy_buffer_256(cert);
+    ssl_dispatch_cert_retain(cert);
     tab = sess_cert->f40;
     off = alert * 8;
     slot = (CertKeyPair *)((char *)tab + off);
@@ -180,7 +179,7 @@ s32 ssl3_get_server_certificate(SslConnection *ssl) {
     if (ssl->session != 0 && ((SslSession *)ssl->session)->f94 != 0) {
         ssl_dispatch_cert_free(((SslSession *)ssl->session)->f94);
     }
-    vif_copy_buffer_256(cert);
+    ssl_dispatch_cert_retain(cert);
     result = 1;
     ((SslSession *)ssl->session)->f94 = cert;
     cert = 0;

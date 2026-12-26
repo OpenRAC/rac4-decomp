@@ -4,7 +4,7 @@
 #include "names/resident_data.h"
 
 extern u32 web_input_get_action(s32, s32, s32);
-extern s32 func_01EEE39C(void);
+extern s32 web_get_sound(void);
 extern void assert_fail(const char *, s32);
 extern void web_page_open_address(void *, s8 *, s32);
 extern s32 ui_focus_move(void *, s32, s32, s32, void *);
@@ -44,12 +44,12 @@ s32 button_tag_handle_input(u8 *widget, u8 *page)
                     link = *(s8 **)(widget + 0xC0);
                     if ((link != NULL) && (*link != 0)) {
                         web_page_open_address(page, link, *(s32 *)(widget + 0xC8));
-                        temp_v0 = (void **)func_01EEE39C();
+                        temp_v0 = (void **)web_get_sound();
                         ((VtFnArgs)((*(void ***)temp_v0)[3]))(temp_v0, 1, button_tag_empty_argument);
                         return 0;
                     }
                 }
-                temp_v0_2 = (void **)func_01EEE39C();
+                temp_v0_2 = (void **)web_get_sound();
                 ((VtFnArgs)((*(void ***)temp_v0_2)[3]))(temp_v0_2, 6, button_tag_empty_argument);
             }
         }

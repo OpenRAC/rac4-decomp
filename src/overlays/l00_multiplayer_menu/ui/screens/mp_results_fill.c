@@ -90,7 +90,7 @@ extern void mp_results_sort(MpResultsMenu *);
 extern void music_play_random_in_range(s32, s32, s32);
 extern char *text_get(s32);
 extern s32 libc_sprintf(char *, char *, ...);
-extern char *func_L00_006F5728(s32);
+extern char *mp_get_team_name_text(s32);
 extern void func_L00_00746378(MpResultsMenu *, s32);
 extern void mp_results_fill_team_ranking(MpResultsMenu *);
 extern s32 gui_element_set_text_level(s32, char *);
@@ -125,7 +125,7 @@ void mp_results_fill(MpResultsMenu *const self) {
     if (match_results.winning_player != -1) {
         libc_sprintf(mp_results_winner_text, mp_results_winner_format, match_results.player_names[match_results.winning_player], text_get(0x2CF0));
     } else if (match_results.winning_team != -1) {
-        libc_sprintf(mp_results_winner_text, text_get(0x1B9F), func_L00_006F5728(match_results.winning_team));
+        libc_sprintf(mp_results_winner_text, text_get(0x1B9F), mp_get_team_name_text(match_results.winning_team));
     } else {
         libc_sprintf(mp_results_winner_text, mp_results_banner_format, text_get(0x3477));
     }

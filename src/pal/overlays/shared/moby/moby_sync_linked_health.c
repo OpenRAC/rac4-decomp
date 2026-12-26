@@ -7,7 +7,7 @@ typedef int u128 __attribute__((mode(TI)));
 extern f32 *moby_get_damage_vars_pal(void *);
 extern s32 moby_get_reaction_vars(void *);
 extern s32 moby_handle_hit(void *);
-extern void func_L01_005A6848(void *, s32);
+extern void moby_start_hit_flash(void *, s32);
 extern void moby_start_death(void *, s32, s32);
 extern void func_00474368(void *, s32, s32);
 extern void frame_queue_push(void *);
@@ -34,7 +34,7 @@ s32 moby_sync_linked_health(u8 *moby, u8 *pvars) {
     }
     old_health = *health;
     if (moby_handle_hit(*(u8 **)(pvars + 0x170)) != 0 || *health < old_health) {
-        func_L01_005A6848(moby, 200);
+        moby_start_hit_flash(moby, 200);
     }
     if (*health <= 0.0f) {
         moby_start_death(*(u8 **)(pvars + 0x170), -1, 0);

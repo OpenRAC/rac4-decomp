@@ -91,7 +91,7 @@ extern HeroStats hero_stats[];
 extern DifficultyRow D_L01_003BD588[];
 extern s32 ammo_pickup_sound_frame;
 
-extern s32 func_L01_00636CA0(void);
+extern s32 game_mode_in_cutscene(void);
 extern s32 moby_debris_update(Moby *);
 extern s32 ammo_pickup_find_collector(Moby *, s32);
 extern Player *local_hero_get_pal(s32);
@@ -99,7 +99,7 @@ extern s32 weapon_get_ammo_pal(s32, s32);
 extern s32 weapon_get_max_ammo_pal(s32, s32);
 extern void weapon_add_ammo(s32, s32, s32);
 extern WeaponDef *func_0054A290__pal(s32, s32);
-extern void func_L00_006216D8(s32, s32, s32);
+extern void hud_popup_show_time_default_mp_menu(s32, s32, s32);
 extern void func_00474368(Moby *, s32, s32);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
 extern f32 func_00476080(f32 *, f32, f32);
@@ -244,7 +244,7 @@ void ammo_pickup_update(Moby *moby) {
     if (game_state == 2) {
         moby->f31 = 0;
         moby->mode_flags |= 1;
-    } else if (func_L01_00636CA0() == 0) {
+    } else if (game_mode_in_cutscene() == 0) {
         moby->f31 = 1;
         moby->mode_flags &= 0xFFFE;
     }
@@ -304,7 +304,7 @@ void ammo_pickup_update(Moby *moby) {
             }
             if (ammo_before < weapon_get_ammo_pal(player->inventory, pvars->item)) {
                 ammo_added = weapon_get_ammo_pal(player->inventory, pvars->item) - ammo_before;
-                func_L00_006216D8(pvars->player, func_0054A290__pal(pvars->item, 0)->f38, ammo_added);
+                hud_popup_show_time_default_mp_menu(pvars->player, func_0054A290__pal(pvars->item, 0)->f38, ammo_added);
             }
             func_00474368(moby, 2, -1);
             qzero_r(&pvars->speed);

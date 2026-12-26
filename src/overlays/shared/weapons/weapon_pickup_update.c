@@ -49,7 +49,7 @@ extern void weapon_loan_give(void *, s32, s32, s32);
 extern void weapon_pickup_init(Moby *);
 extern void weapon_pickup_update_part(Moby *, PickupModelMoby *);
 extern s32 weapon_pickup_fall_step(Moby *);
-extern s32 func_L01_004B0238(Moby *);
+extern s32 weapon_pickup_spawn_weapon_model(Moby *);
 
 /* 1 the first time it is asked in a state. */
 static __inline__ s32 state_begins(Moby *moby) {
@@ -91,7 +91,7 @@ void weapon_pickup_update(Moby *moby) {
     vars = moby->vars;
     switch (moby->state) {
     case 1:
-        if (vars->model == 0 && !func_L01_004B0238(moby)) {
+        if (vars->model == 0 && !weapon_pickup_spawn_weapon_model(moby)) {
             moby_delete(moby);
             return;
         }
@@ -127,7 +127,7 @@ void weapon_pickup_update(Moby *moby) {
     case 4: {
         s32 done;
 
-        if (vars->model == 0 && !func_L01_004B0238(moby)) {
+        if (vars->model == 0 && !weapon_pickup_spawn_weapon_model(moby)) {
             moby_delete(moby);
             return;
         }

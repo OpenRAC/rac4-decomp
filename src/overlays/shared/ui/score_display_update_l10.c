@@ -6,8 +6,8 @@
 extern Score score_display_state;
 extern Pl *hero_list_l10[];
 extern u8 D_L10_0038BE4C[];
-extern void func_L00_00658440(s32);
-extern void func_L00_00658420(s32, s32);
+extern void ui_widgets_destroy_level(s32);
+extern void ui_player_widgets_create_level(s32, s32);
 extern s32 match_get_player_score(s32);
 extern s32 func_00512748(Pl *);
 
@@ -28,12 +28,12 @@ static inline u8 *score_output(void)
 
 static inline void score_set_time(s32 value)
 {
-    func_L00_00658440(value);
+    ui_widgets_destroy_level(value);
 }
 
 static inline void score_set_points(s32 row, s32 value)
 {
-    func_L00_00658420(row, value);
+    ui_player_widgets_create_level(row, value);
 }
 
 static inline s32 score_lookup(s32 slot)

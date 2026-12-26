@@ -42,7 +42,7 @@ extern s32 gui_element_set_position_mp_menu(s32, f32, f32);
 extern void *libc_memset(void *, s32, u32);
 extern const char *text_get(s32);
 extern s32 gui_element_set_text_level(s32, u32);
-extern const char *func_L00_006F9340(s32);
+extern const char *mp_get_team_name_text(s32);
 extern s32 mp_skin_count(void);
 extern s32 *mp_skin_names_get(void);
 extern void mp_preview_models_start(s32, s32, s32, s32, s32, s32, f32, f32, f32);
@@ -77,10 +77,10 @@ void mp_two_list_screen_populate(Screen *p)
             gui_element_set_text_level(menu->f240 | labels.entries[i].id, (u32)labels.entries[i].text);
         {
             const char *opts[10] = {
-                func_L00_006F9340(0), func_L00_006F9340(1), func_L00_006F9340(2),
-                func_L00_006F9340(3), func_L00_006F9340(4), func_L00_006F9340(5),
-                func_L00_006F9340(6), func_L00_006F9340(7), func_L00_006F9340(8),
-                func_L00_006F9340(9)
+                mp_get_team_name_text(0), mp_get_team_name_text(1), mp_get_team_name_text(2),
+                mp_get_team_name_text(3), mp_get_team_name_text(4), mp_get_team_name_text(5),
+                mp_get_team_name_text(6), mp_get_team_name_text(7), mp_get_team_name_text(8),
+                mp_get_team_name_text(9)
             };
             mp_screen_start_widgets(menu);
             ((ListMethods *)menu->fB0[0]->f58)->setItems(menu->fB0[0], p->count > 10 ? 10 : p->count, opts);

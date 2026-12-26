@@ -5,7 +5,7 @@
 extern void moby_texture_upload_append(void);
 extern void shadow_volumes_queue(void);
 extern void moby_upload_palettes(void);
-extern void func_0046D0C8(void);
+extern void moby_draw_run_command_list(void);
 
 extern s32 D_221448;
 extern s32 moby_palette_upload_cursor_short;
@@ -17,7 +17,7 @@ void moby_draw_finish(void) {
     u32 var_v1;
 
     moby_texture_upload_append();
-    func_0046D0C8();
+    moby_draw_run_command_list();
     var_v1 = moby_palette_upload_cursor_short;
     if (D_221448 != 0) {
         shadow_volumes_queue();

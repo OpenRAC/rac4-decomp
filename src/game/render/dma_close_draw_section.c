@@ -7,7 +7,7 @@ extern u8 *display_list_cursor;
 extern u8 *dma_section_end_tag;
 extern u8 *texture_upload_section_tag;
 extern void texture_uploads_write_chain(void);
-extern u8 *func_004E7B88(void);
+extern u8 *dma_add_texture_flush_ref(void);
 
 /* Closes the upload section: links the tag slot reserved at the start of the frame to the
    uploads queued now and back again, so they run first. */
@@ -25,7 +25,7 @@ void dma_close_draw_section(void)
     *(s32 *)(texture_upload_section_tag + 8) = 0;
     *(s32 *)(texture_upload_section_tag + 12) = 0;
     texture_uploads_write_chain();
-    func_004E7B88();
+    dma_add_texture_flush_ref();
     *(s32 *)display_list_cursor = tag;
     *(u8 **)(display_list_cursor + 4) = texture_upload_section_tag + 16;
     *(s32 *)(display_list_cursor + 8) = 0;

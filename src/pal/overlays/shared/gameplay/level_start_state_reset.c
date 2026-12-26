@@ -72,10 +72,10 @@ extern void hero_init_by_mode(s32, s32);
 extern void moby_collect_classes_19c4_2f6(void);
 extern void camera_system_reset(void);
 extern void camera_update_all(void);
-extern void func_00490298(s32);
-extern void func_L00_005CEBE0(void);
+extern void pad_clear_history(s32);
+extern void point_lights_remove_all(void);
 extern void moby_groups_reset(void);
-extern void func_L00_005E1748(void);
+extern void moby_class_pools_reset(void);
 extern void level_effects_reset(void);
 extern void func_L00_005F40B8(void);
 extern void func_L00_005F40F8(void);
@@ -114,10 +114,10 @@ void level_start_state_reset(void) {
     }
     camera_system_reset();
     camera_update_all();
-    func_00490298(0);
-    func_L00_005CEBE0();
+    pad_clear_history(0);
+    point_lights_remove_all();
     moby_groups_reset();
-    func_L00_005E1748();
+    moby_class_pools_reset();
     level_effects_reset();
     func_L00_005F40B8();
     func_L00_005F40F8();

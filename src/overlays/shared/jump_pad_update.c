@@ -105,8 +105,8 @@ extern s32 message_request_once(s32, s32, s32);
 extern s32 camera_scene_is_running(s32);
 extern s32 camera_scene_is_showing(s32);
 extern s32 camera_scene_chain_is_done(s32);
-extern void func_L01_004B0F78(Moby *);
-extern void func_L01_004B11C8(Moby *);
+extern void rising_sparks_update(Moby *);
+extern void rising_sparks_draw_glows(Moby *);
 extern void launch_pad_get_target_position(Moby *, vu0_q *);
 
 /* Says once whether the moby has just come into its state. */
@@ -146,8 +146,8 @@ static inline void pulse(Moby *moby, Vars *vars) {
 
 /* Draws the pad's sparks now and its glow later in the frame. */
 static inline void draw(Moby *moby) {
-    func_L01_004B0F78(moby);
-    callback_list_append(&D_00222A98, func_L01_004B11C8, moby);
+    rising_sparks_update(moby);
+    callback_list_append(&D_00222A98, rising_sparks_draw_glows, moby);
 }
 
 /* The length of a vector on the ground plane. */

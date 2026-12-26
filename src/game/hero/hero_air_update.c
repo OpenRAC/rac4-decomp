@@ -107,7 +107,7 @@ extern void mine_explode(Moby *, Hero *, s32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
 extern s32 coll_sphere_mobys(vu0_q *, f32, s32, Moby *, s32);
 extern void moby_damage_queue_hit(Moby *, Moby *, s32, vu0_q, vu0_q, f32);
-extern s32 func_004776D8(Moby *);
+extern s32 moby_is_crate(Moby *);
 extern void afterimage_update(s32 *, s32);
 extern s32 pad_pressed_within(s32, s32, s32, Pad *);
 extern void water_disturb_surface(s32, s32, s32, f32, f32, f32, f32);
@@ -307,7 +307,7 @@ void hero_air_update(Hero *hero) {
             push = hero->f150;
             push = vu0_scale_xyz(push, vu0_const_x(0x40E00000));
             for (i = 0; i < hit_count; i++) {
-                if (func_004776D8(found_mobys[i])) {
+                if (moby_is_crate(found_mobys[i])) {
                     moby_damage_queue_hit(found_mobys[i], hero->moby, 0x800, hero->position.q, push, 1.0f);
                 }
             }

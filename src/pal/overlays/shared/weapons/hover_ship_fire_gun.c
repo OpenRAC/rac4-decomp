@@ -46,7 +46,7 @@ typedef struct {
 
 extern void moby_get_aim_point(void *, vu0_q *, s32);
 extern void moby_joint_world_matrix_pal(Moby *, s32, vu0_q *);
-extern s32 func_L01_006BA920(Hero *, s32, s32, void *, vu0_q *, s32);
+extern s32 shot_net_note_fired(Hero *, s32, s32, void *, vu0_q *, s32);
 extern HoverShipShot *hover_ship_shot_spawn(Vector *, Vector *, Moby *, s32, u32, f32, f32);
 extern void hover_ship_shot_set_life(HoverShipShot *, s32);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
@@ -97,7 +97,7 @@ void hover_ship_fire_gun(Moby *moby, vu0_q *target, void *hit, u32 color) {
         direction.q = vu0_resize_at(&step, 1.8000001f);
     }
     if (color == 0xFFFFFFFF) {
-        func_L01_006BA920(hero, 9, 0, hit, target, 0);
+        shot_net_note_fired(hero, 9, 0, hit, target, 0);
         vars->f1F0 = 0xC;
     } else {
         HoverShipShot *shot = hover_ship_shot_spawn(&start, &direction, moby, index, color, 8.0f, vars->vehicle->gun_damage);

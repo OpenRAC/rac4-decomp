@@ -75,6 +75,6 @@ s32 net_queue_record(void *request, s32 size, void *vectors) {
             }
         }
     }
-    func_01E9B460(net_send_ring_ntsc, first, second);
+    net_ring_commit_record(net_send_ring_ntsc, first, second);
     return 0;
 }

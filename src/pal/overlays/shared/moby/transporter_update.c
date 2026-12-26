@@ -113,11 +113,11 @@ extern s32 tip_marker_init(Moby *);
 extern void camera_start_blend(s32, f32);
 extern Entry *mission_get_record(s32);
 extern s32 challenge_check_result(Moby *);
-extern s32 func_L01_0058A000(Moby *);
+extern s32 mission_moby_take_out_if_marked(Moby *);
 extern s32 player_prompt_release(s32, s32);
 extern void water_start_ripple_patch(s32, s32);
 extern void func_L01_00636C58(void);
-extern s32 func_L01_00636CA0(void);
+extern s32 game_mode_in_cutscene(void);
 extern s32 level_asset_load_get_current(void);
 
 /* The next pad of a chain, or 0 at its end. */
@@ -227,7 +227,7 @@ void transporter_update(Moby *moby) {
     TransporterVars *vars = moby->vars;
     vu0_q spot;
 
-    if (vars->planet != -1 && func_L01_0058A000(moby)) {
+    if (vars->planet != -1 && mission_moby_take_out_if_marked(moby)) {
         return;
     }
     if (tip_marker_init(moby)) {
@@ -308,7 +308,7 @@ void transporter_update(Moby *moby) {
         lock_heroes();
         clear_pads();
         prompt_claim_pal(0, 5, 0);
-        if (func_L01_00636CA0() || game_state == 2 || D_0021E894 == 2 || game_state == 1 || D_0021E894 == 1) {
+        if (game_mode_in_cutscene() || game_state == 2 || D_0021E894 == 2 || game_state == 1 || D_0021E894 == 1) {
             break;
         }
         if (vars->planet == -1 || level_asset_load_get_current() != vars->planet) {

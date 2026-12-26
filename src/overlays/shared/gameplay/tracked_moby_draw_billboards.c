@@ -18,7 +18,7 @@ struct Moby {
 extern s32 multiplayer_match_mode;
 extern s32 coop_campaign_active;
 extern f32 lerp_float(f32, f32, f32);
-extern void func_L01_004407C8(vu0_q *, f32, s32, f32);
+extern void tracked_moby_draw_glow_strip(vu0_q *, f32, s32, f32);
 
 /* Draws two billboards at heights along the moby's third axis, each with the weight its lane has now. */
 void tracked_moby_draw_billboards(Moby *moby) {
@@ -43,7 +43,7 @@ void tracked_moby_draw_billboards(Moby *moby) {
             count = (s32)(*lane * most * 10.0f);
         else
             count = (s32)((1.0f - *lane) * most);
-        func_L01_004407C8(&v, weight, count, 0.015f);
+        tracked_moby_draw_glow_strip(&v, weight, count, 0.015f);
         lane++;
     }
 }

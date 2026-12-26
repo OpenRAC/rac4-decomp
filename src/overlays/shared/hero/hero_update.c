@@ -75,9 +75,9 @@ typedef struct {
 
 extern void func_L00_005F4640(void);
 extern void func_L00_005F4638(void);
-extern void func_L00_0059BB68(s32);
-extern void func_L00_0059BB40(s32);
-extern s32 func_L00_006CD380(Hero *);
+extern void hero_moby_collision_restore(s32);
+extern void hero_moby_collision_suspend(s32);
+extern s32 hero_get_gravity_mode(Hero *);
 extern void hero_update_vertical_speed(Hero *);
 extern void hero_position_history_push(Hero *);
 extern void hero_update_coll_capsule(Hero *, s32);
@@ -85,8 +85,8 @@ extern void hero_probe_surroundings(Hero *);
 extern void hero_update_upkeep(Hero *);
 extern s32 hero_can_start_state(Hero *, s32, s32);
 extern s32 coll_line_if_near(vu0_q *, vu0_q *, s32, void *, s32);
-extern s32 func_004776D8(Moby *);
-extern void func_L00_005E85D0(Moby *, void *, s32, f32, vu0_q);
+extern s32 moby_is_crate(Moby *);
+extern void moby_damage_queue_hit_default_direction(Moby *, void *, s32, f32, vu0_q);
 extern void mine_explode(Moby *, Hero *, s32);
 extern s32 is_multiplayer;
 extern u8 remote_hero_update_throttle;
@@ -142,7 +142,7 @@ void hero_update(Hero *hero) {
 
     func_L00_005F4640();
     if (hero->local != 0) {
-        func_L00_0059BB68(hero->ops->f4C(hero));
+        hero_moby_collision_restore(hero->ops->f4C(hero));
     }
     if (is_multiplayer != 1 || remote_hero_update_throttle == 0 || hero->probes_disabled == 0) {
         hero->last_position = hero->position;
@@ -150,7 +150,7 @@ void hero_update(Hero *hero) {
     if (hero->state == 0x10) {
         hero->strafe_held = 0;
     }
-    hero->gravity_mode = func_L00_006CD380(hero);
+    hero->gravity_mode = hero_get_gravity_mode(hero);
     hero->f210 = 0;
     if (is_multiplayer != 1 || remote_hero_update_throttle == 0 || hero->probes_disabled == 0 || hero->state == 0x14 || hero->state == 0x13 || hero->state == 0x91) {
         hero->ops->f34(hero);
@@ -178,10 +178,10 @@ void hero_update(Hero *hero) {
     if (hero->local != 0) {
         if ((hero->f226 != 0 || hero->pushed != 0) && hero->vehicle == 0 && hero_can_start_state(hero, 0, 0) != 0 &&
             hero->previous_state != 0x98 && coll_line_if_near(&old_middle, &hero->middle, 2, hero->moby, 0) != 0) {
-            if (collision_hit.moby != 0 && (func_004776D8(collision_hit.moby) != 0 || collision_hit.moby->kind == 0x2554 ||
+            if (collision_hit.moby != 0 && (moby_is_crate(collision_hit.moby) != 0 || collision_hit.moby->kind == 0x2554 ||
                                          collision_hit.moby->kind == 0x2555 || collision_hit.moby->kind == 0x2556 ||
                                          collision_hit.moby->kind == 0x2557)) {
-                func_L00_005E85D0(collision_hit.moby, hero->moby, 1, 50.0f, hero->hit_position);
+                moby_damage_queue_hit_default_direction(collision_hit.moby, hero->moby, 1, 50.0f, hero->hit_position);
             } else if (collision_hit.moby != 0 && collision_hit.moby->kind == 0x1099) {
                 mine_explode(collision_hit.moby, hero, 0);
             } else if (is_multiplayer == 1 || collision_hit.moby == 0) {
@@ -190,7 +190,7 @@ void hero_update(Hero *hero) {
                 hero->ops->set_state(hero, 0x39, 1, 1, 1);
             }
         }
-        func_L00_0059BB40(hero->ops->f4C(hero));
+        hero_moby_collision_suspend(hero->ops->f4C(hero));
     }
     func_L00_005F4638();
 }

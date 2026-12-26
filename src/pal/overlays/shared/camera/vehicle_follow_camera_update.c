@@ -102,7 +102,7 @@ extern f32 D_L04_003A55B0[];
 extern Hit collision_hit;
 
 extern Player *local_hero_get_pal(s32);
-extern Vehicle *func_L01_006B3F70(Moby *);
+extern Vehicle *vehicle_find_by_moby(Moby *);
 extern VehicleCameraHooks *class_vtable_get_pal(s32, s32, s32);
 extern f32 game_spring(f32 *, f32 *, f32, f32, f32, f32);
 extern Info *moby_get_damage_vars_pal(void *);
@@ -197,7 +197,7 @@ void vehicle_follow_camera_update(Camera *self) {
         Kind *kind;
 
         moby = vars->target[player];
-        vehicle = func_L01_006B3F70(moby);
+        vehicle = vehicle_find_by_moby(moby);
         kind = vehicle->kind;
         offset = kind->offset;
         if (kind->type == 1) {

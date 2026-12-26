@@ -136,9 +136,9 @@ extern Particle *particle_type_62_spawn(vu0_q *, s32, s32, s32);
 extern void shield_update_effects(void *);
 extern void shield_spawn_spark_pairs(const vu0_q *, u32);
 extern s32 shield_can_stay_active(void *, f32);
-extern void func_L41_005A38E0(void);
-extern f32 func_L41_005A3908(void);
-extern void func_L41_005A3918(void);
+extern void shield_tick_timer(void);
+extern f32 shield_get_points(void);
+extern void shield_reset_points(void);
 
 /* The number of 50 Hz frames for a number of 60 Hz frames. */
 static __inline__ s32 frames(s32 count) {
@@ -261,7 +261,7 @@ void shield_update(Moby *moby) {
         return;
     }
     moby->position = vars->hero->position;
-    func_L41_005A38E0();
+    shield_tick_timer();
     if (game_state == 0) {
         if (sound_is_playing_on_moby_pal(moby, vars->sound) == 0) {
             vars->sound = sound_play_moby_pal(3, 4, moby);
@@ -269,12 +269,12 @@ void shield_update(Moby *moby) {
     } else if (sound_is_playing_on_moby_pal(moby, vars->sound) != 0) {
         stop_sound(moby, vars);
     }
-    points = func_L41_005A3908();
+    points = shield_get_points();
     if (shield_can_stay_active(moby, points) == 0 || shield_zap_count == 40) {
         stop_sound(moby, vars);
         vars->sound = -1;
         shield_zap_count = 0;
-        func_L41_005A3918();
+        shield_reset_points();
         sound_play_moby_pal(2, 0, moby);
         moby_delete_pal(moby);
         return;

@@ -24,7 +24,7 @@ extern s32 is_multiplayer;
 extern u8 D_00222618[4];
 extern Camera view_cameras[];
 extern void callback_list_append_pal(void *, void (*)(void *), void *);
-extern void func_L41_003BC0F0(Moby *, vu0_q *, s32);
+extern void moby_get_ring_spark_position(Moby *, vu0_q *, s32);
 extern s32 point_is_in_camera_view(vu0_q *, f32);
 extern void spark_glow_particle_spawn(Moby *, vu0_q *, s32, s32);
 extern void moby_update_glow_slot(Moby *, vu0_q *, s32);
@@ -68,7 +68,7 @@ s32 spark_glow_ring_spawn(Moby *moby, u8 *rider) {
     part = part > 0.0f ? part : 0.0f;
     life = frames(part * 20.0f + 5.0f, 6.0f);
     for (i = 0; i < 8; i++) {
-        func_L41_003BC0F0(moby, &place, i);
+        moby_get_ring_spark_position(moby, &place, i);
         spark_glow_particle_spawn(moby, &place, life, i);
         moby_update_glow_slot(moby, &place, i);
     }

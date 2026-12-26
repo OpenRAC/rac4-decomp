@@ -68,7 +68,7 @@ extern Spline *level_splines[];
 s32 rand_below(s32);
 f32 angle_add(f32, f32);
 s32 coll_test_line(vu0_q *, vu0_q *, s32, Crate *, s32);
-s32 func_004776D8(Crate *);
+s32 moby_is_crate(Crate *);
 s32 moby_pvar_header_word08(Crate *);
 void joint_to_local_frame(Crate *, Crate *, vu0_q, f32 *, vu0_q *, vu0_q *);
 s32 moby_group_get_first(Crate **, s32, s32, s32);
@@ -135,7 +135,7 @@ void crate_stack_settle(void *first_crate) {
             pvars->crate_below = 0;
             return;
         }
-        if (func_004776D8(trace_result.hit_moby) != 0)
+        if (moby_is_crate(trace_result.hit_moby) != 0)
             return;
         pvars->crate_below = 0;
         *(s32 *)((u8 *)pvars + 0x13C) |= 8;
@@ -153,7 +153,7 @@ void crate_stack_settle(void *first_crate) {
     moby_group_get_first(&crate, group_index, 0, 0);
     while (crate != 0) {
         pvars = crate->pvars;
-        if (func_004776D8(crate) != 0) {
+        if (moby_is_crate(crate) != 0) {
             if (crate->class_id == 0x1F4 && rand_below(2) != 0 && crate->rotation_x == 0.0f && crate->rotation_y == 0.0f) {
                 crate->rotation_z = angle_add(crate->rotation_z, 1.5707964f);
             }
@@ -170,7 +170,7 @@ void crate_stack_settle(void *first_crate) {
             } else if (trace_result.hit_moby == 0) {
                 crate->position = vu0_copy_z(crate->position, trace_result.hit_position);
                 pvars->crate_below = 0;
-            } else if (func_004776D8(trace_result.hit_moby) == 0 && (u16)(trace_result.hit_moby->class_id - 0x128) >= 2) {
+            } else if (moby_is_crate(trace_result.hit_moby) == 0 && (u16)(trace_result.hit_moby->class_id - 0x128) >= 2) {
                 pvars->crate_below = 0;
                 crate->f30 = 0xFF;
                 *(s32 *)((u8 *)pvars + 0x13C) |= 8;
@@ -178,12 +178,12 @@ void crate_stack_settle(void *first_crate) {
                 pvars->crate_below = 0;
             } else if (trace_result.hit_moby->group != crate->group) {
                 pvars->crate_below = 0;
-            } else if (func_004776D8(trace_result.hit_moby) != 0) {
+            } else if (moby_is_crate(trace_result.hit_moby) != 0) {
                 pvars->crate_below = trace_result.hit_moby;
                 crate->position = trace_result.hit_moby->position;
                 crate->position = vu0_add_xyz(crate->position, trace_result.hit_moby->fE0);
                 pvars = trace_result.hit_moby->pvars;
-                if (func_004776D8(crate) != 0) {
+                if (moby_is_crate(crate) != 0) {
                     pvars->crate_above = crate;
                 } else {
                     pvars->crate_above = 0;
@@ -198,7 +198,7 @@ void crate_stack_settle(void *first_crate) {
     moby_group_get_first(&member, group_index, 0, 0);
     while (member != 0) {
         pvars = member->pvars;
-        if (func_004776D8(member) != 0 && pvars->crate_below == 0) {
+        if (moby_is_crate(member) != 0 && pvars->crate_below == 0) {
             at = &member->position;
             up = *at;
             down = *at;
@@ -259,10 +259,10 @@ void crate_stack_settle(void *first_crate) {
 
     moby_group_get_first(&crate, group_index, 0, 0);
     while (crate != 0) {
-        if (func_004776D8(crate) != 0) {
+        if (moby_is_crate(crate) != 0) {
             moby_group_get_next(&other, crate, 0, 0);
             while (other != 0) {
-                if (func_004776D8(other) != 0) {
+                if (moby_is_crate(other) != 0) {
                     distance(other->position, crate->position);
                 }
                 moby_group_get_next(&other, other, 0, 0);

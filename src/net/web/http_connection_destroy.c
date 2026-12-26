@@ -85,7 +85,7 @@ extern void http_connection_free(Obj *);
 extern void http_connection_on_data(Obj *, s32, s32, s32);
 extern s32 func_01EF072C(s32);
 extern void timer_delete(void *, s32);
-extern void func_01EF221C(void *, s32);
+extern void string_pair_list_destroy(void *, s32);
 extern void http_connection_base_destruct(Obj *, s32);
 extern void urischeme_unregister(Obj *);
 
@@ -99,9 +99,9 @@ void http_connection_destroy(Obj *o, s32 flags) {
         assert_fail(str_chttp_cpp, 0x59);
     }
     urischeme_unregister(o);
-    func_01EF221C(o->redirect_fields, 2);
+    string_pair_list_destroy(o->redirect_fields, 2);
     timer_delete(o->request_timer, 2);
-    func_01EF221C(o->form_fields, 2);
+    string_pair_list_destroy(o->form_fields, 2);
     http_connection_base_destruct(o, 0);
     if (flags & 1) {
         http_connection_free(o);

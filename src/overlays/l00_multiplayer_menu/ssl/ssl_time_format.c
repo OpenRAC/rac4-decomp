@@ -18,14 +18,14 @@ typedef struct {
     MenuTimeFormat fC;
 } TimeCallbacks;
 
-extern MenuTimeRead ssl_time_format_callback;
+extern MenuTimeFormat ssl_time_format_callback;
 
-TimeValue *ssl_time_format(TimeValue *out);
+s32 ssl_time_format(TimeValue *value, s32 mode, u8 *out, s32 size);
 
-/* Calls the registered time formatter, or returns null (0) if none is set. */
-TimeValue *ssl_time_format(TimeValue *out) {
+/* Calls the registered time formatter, or returns 0 if none is set. */
+s32 ssl_time_format(TimeValue *value, s32 mode, u8 *out, s32 size) {
     if (ssl_time_format_callback != NULL) {
-        return ssl_time_format_callback(out);
+        return ssl_time_format_callback(value, mode, out, size);
     }
-    return NULL;
+    return 0;
 }

@@ -55,7 +55,7 @@ extern vu0_q vehicle_part_throw_direction(Moby *, s32);
 extern void vehicle_wreck_shrink_stretch(Moby *);
 extern s32 vehicle_wreck_damage_nearby(Moby *);
 extern void moby_update_with_bound_radius(Moby *, f32);
-extern void func_L01_0043FD08(Moby *);
+extern void vehicle_wreck_start_fade(Moby *);
 extern f32 rand_range(f32, f32);
 extern s32 sound_play_moby(s32, s32, Moby *);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
@@ -137,7 +137,7 @@ void vehicle_wreck_update(Moby *moby) {
         from[0] = vu0_add_xyz(moby->position, reach(&rows[2], tenth, five));
         to[0] = vu0_sub_xyz(moby->position, reach(&rows[2], tenth, five));
         if (((moby - moby_array + game_frame_count) & 3) == 0 && coll_test_line(from, to, 0, moby, 0) == 0) {
-            func_L01_0043FD08(moby);
+            vehicle_wreck_start_fade(moby);
             break;
         }
         vehicle_wreck_shrink_stretch(moby);
@@ -147,7 +147,7 @@ void vehicle_wreck_update(Moby *moby) {
         /* fallthrough */
     case 5:
         if (timer_tick_short(&vars->fade_timer) != 0) {
-            func_L01_0043FD08(moby);
+            vehicle_wreck_start_fade(moby);
         }
         break;
     case 7:

@@ -5,7 +5,7 @@ extern s32 ui_take_menu_button(s32 mode);
 extern void star_map_back(void);
 extern void destination_menu_move_cursor(s32 backward);
 extern void star_map_confirm_entry(void);
-extern void func_004BDD10(void);
+extern void star_map_open_level_challenges(void);
 extern void star_map_close_all(void);
 
 /* Reads menu input 6 and acts on it: back, moving the list, confirming, a secondary action or
@@ -27,7 +27,7 @@ void star_map_handle_input(void)
         star_map_confirm_entry();
         break;
     case 4:
-        func_004BDD10();
+        star_map_open_level_challenges();
         break;
     case 13:
         star_map_close_all();

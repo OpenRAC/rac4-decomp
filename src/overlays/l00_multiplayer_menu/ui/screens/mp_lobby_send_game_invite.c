@@ -25,7 +25,7 @@ extern char mp_game_invite_format[];
 extern s32 libc_sprintf(char *, const char *, ...);
 extern s32 mp_message_send(PalRequest761C88 *);
 extern const char *text_get(s32);
-extern s32 func_L00_00719EE8(void);
+extern s32 mp_lobby_must_abort(void);
 extern s32 mp_menu_show_message_box(void *, const char *, const char *, s32, DialogPredicate, s32, f32, s32);
 
 /* Uses the same request record as L00_0070F878 and its surrounding menu code. */
@@ -66,7 +66,7 @@ s32 mp_lobby_send_game_invite(RequestMenu *menu, s32 requestId)
         {
             const char *title = text_get(0x2ED6);
             const char *message = text_get(0x343B);
-            if (mp_menu_show_message_box(context, title, message, 0x18, func_L00_00719EE8,
+            if (mp_menu_show_message_box(context, title, message, 0x18, mp_lobby_must_abort,
                                   0, 0.6f, 0) == 0x10) {
                 accepted = 0;
                 complete = 1;

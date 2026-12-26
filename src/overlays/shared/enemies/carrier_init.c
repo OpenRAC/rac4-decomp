@@ -69,7 +69,7 @@ extern Moby *level_splines[];
 f32 math_atan2(f32, f32);
 f32 rand_range(f32, f32);
 void moby_set_state(void *, s32, s32);
-void func_0047BC38(void *, s32);
+void moby_set_target_flags(void *, s32);
 void carrier_set_base_transform(void *arg0, vu0_q arg1, vu0_q *arg2);
 void func_L01_0048AE20();
 void path_compute_segment_lengths(s32, s32);
@@ -162,7 +162,7 @@ void carrier_init(Moby *moby, CarrierInitVars *vars) {
     vars->f6C = 3;
     vars->f6A = 7;
     qzero_r(&vars->fD90);
-    func_0047BC38(moby, 8);
+    moby_set_target_flags(moby, 8);
     if (vars->f100 != 0) {
         moby_set_state(moby, 6, 5);
     } else {

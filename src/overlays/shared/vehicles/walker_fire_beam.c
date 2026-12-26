@@ -58,7 +58,7 @@ extern s32 moby_group_add(s32, Moby *);
 extern s32 sound_play_moby(s32, s32, Moby *);
 extern s32 color_mix(s32, s32, f32);
 extern Moby *flash_spawn(Moby *, vu0_q, vu0_q *, s32, s32, s32, f32, f32, f32);
-extern void func_L01_00441938(Moby *, vu0_q, vu0_q *, f32, f32, f32, f32, s32, s32, s32);
+extern void flash_init_vars(Moby *, vu0_q, vu0_q *, f32, f32, f32, f32, s32, s32, s32);
 extern void rumble_start_id(s32, s32);
 
 /* The constant vector of the words of four floats, x and y made first. */
@@ -120,7 +120,7 @@ Moby *walker_fire_beam(Moby *moby, vu0_q way, s32 gun, s32 kind, s32 color) {
             second = color_mix(shot_colors_l01[vehicle->team].color | 0x70000000, 0x70808080, 0.5f);
             back = VECTOR(0xBF800000, 0, 0, 0);
             place = VECTOR(0xBD4CCCCD, 0, 0, 0x3F800000);
-            func_L01_00441938(flash, place, &back, 0.5f, 0.8f, 0.35f, 0.125f, gun + 0x13, first, second);
+            flash_init_vars(flash, place, &back, 0.5f, 0.8f, 0.35f, 0.125f, gun + 0x13, first, second);
         }
         if (vehicle->passenger != 0 && vehicle->passenger->is_local != 0) {
             rumble_start_id(0x1B, vehicle->passenger->pad);

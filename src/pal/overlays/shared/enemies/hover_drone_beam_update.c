@@ -86,8 +86,8 @@ extern f32 math_atan2_pal(f32, f32);
 extern f32 difficulty_scale_value(f32);
 extern f32 func_00476080(f32 *, f32, f32);
 extern void damage_record_init_pal(void *, void *, s32, vu0_q, f32);
-extern void func_004EF038(s32);
-extern void func_004EF188(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, void *);
 extern void func_00474368(void *, s32, s32);
 extern f32 angle_sub_pal(f32, f32);
@@ -154,14 +154,14 @@ static __inline__ s32 in_state(Moby *m, s32 state) {
 static __inline__ s32 trace(vu0_q *from, vu0_q *to, s32 mode, Moby *ignore, void *record) {
     s32 hit;
 
-    func_004EF038(-1);
+    player_mobys_restore_collision_except(-1);
     hit = coll_test_line(from, to, mode, ignore, record);
     if (hit != 0) {
         if (is_pod(D_L01_00242440.hit_moby) && in_state(D_L01_00242440.hit_moby, 3)) {
             func_00474368(D_L01_00242440.hit_moby, 4, -1);
         }
     }
-    func_004EF188();
+    player_mobys_clear_collision();
     return hit;
 }
 

@@ -6,7 +6,7 @@ extern void *func_00595D70(void *);
 extern void *func_L00_005EAC30(void *);
 extern void *func_L00_005EB4F0(void *);
 extern void func_L00_005EB6C0(void *, s32);
-extern void func_L00_005F1498(void *);
+extern void moby_target_slots_release(void *);
 extern void func_L00_0066CCE8(void *, s32);
 extern void moby_apply_class_replacement(void *);
 extern void moby_disable_interaction(void *);
@@ -34,7 +34,7 @@ void moby_unit_disable(u8 *obj) {
         r[0x47] = 1;
         *(f32 *)r = (f32)*(s32 *)(r + 4);
     }
-    func_L00_005F1498(obj);
+    moby_target_slots_release(obj);
     t = func_00595D70(obj);
     if (t != 0) {
         *(s32 *)t = 0;

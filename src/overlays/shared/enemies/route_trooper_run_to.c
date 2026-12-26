@@ -9,7 +9,7 @@ vu0_q func_L01_004B3898(u8 *);
 f32 math_atan2(f32, f32);
 f32 angle_distance(f32, f32);
 f32 angle_add(f32, f32);
-void func_L00_0061E448(u8 *, vu0_q, f32, f32);
+void ui_player_set_lock_owner_default_mp_menu(u8 *, vu0_q, f32, f32);
 f32 angle_sub(f32, f32);
 
 static __inline__ f32 heading(vu0_q from, vu0_q to) {
@@ -36,7 +36,7 @@ void route_trooper_run_to(u8 *moby, vu0_q target, s32 face_enemy) {
         if (angle_distance(yaw, aim) > 1.5707964f) {
             aim = angle_add(aim, 3.1415927f);
         }
-        func_L00_0061E448(moby, target, 0.10000001f, aim);
+        ui_player_set_lock_owner_default_mp_menu(moby, target, 0.10000001f, aim);
         turn = angle_sub(yaw, *(f32 *)(moby + 0xF8));
         turn = turn < 1.3962634f ? turn : 1.3962634f;
         turn = turn > -1.3962634f ? turn : -1.3962634f;

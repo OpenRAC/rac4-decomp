@@ -28,7 +28,7 @@ extern void memcard_request_clear(s32);
 extern void game_state_request_previous(s32, s32);
 extern void memcard_screen_set_state(s32);
 extern void savegame_load_default(void);
-extern void func_004E6478(void);
+extern void game_request_level_one(void);
 extern s32 memcard_request_pending(s32);
 
 // Handles the buttons while a memory-card message is shown: for each card
@@ -50,7 +50,7 @@ void card_screen_handle_buttons(void)
             memcard_request(5, 0, 0, 0);
         } else if (b & 0x10) {
             if (D_0021EE99) {
-                func_004E6478();
+                game_request_level_one();
             } else {
                 memcard_screen_set_reply(2);
                 memcard_request_clear(1);
@@ -70,7 +70,7 @@ void card_screen_handle_buttons(void)
             break;
         }
         if (D_0021EE99) {
-            func_004E6478();
+            game_request_level_one();
         } else {
             memcard_request_clear(0);
             memcard_screen_set_reply(2);
@@ -97,7 +97,7 @@ void card_screen_handle_buttons(void)
     case 20:
     case 24:
         if (memcard_state_pal.state != 2) {
-            func_004E6478();
+            game_request_level_one();
         } else {
             s32 v = memcard_state_pal.result;
 
@@ -131,11 +131,11 @@ void card_screen_handle_buttons(void)
             if (first_player_pad->buttons & 0x40) {
                 savegame_load_default();
                 memcard_request_clear(0);
-                func_004E6478();
+                game_request_level_one();
             }
         } else if (D_0021EE99) {
             if (first_player_pad->buttons & 0x40) {
-                func_004E6478();
+                game_request_level_one();
             }
         } else if (first_player_pad->buttons & 0x40) {
             memcard_request_clear(0);
@@ -148,7 +148,7 @@ void card_screen_handle_buttons(void)
         if (b & 0x40) {
             savegame_load_default();
             memcard_screen_set_reply(3);
-            func_004E6478();
+            game_request_level_one();
         } else if (b & 0x10) {
             memcard_screen_set_reply(3);
             card_screen_step++;
@@ -159,7 +159,7 @@ void card_screen_handle_buttons(void)
             if (first_player_pad->buttons & 0x40) {
                 savegame_load_default();
                 memcard_request_clear(0);
-                func_004E6478();
+                game_request_level_one();
             }
             if (first_player_pad->buttons & 0x10) {
                 memcard_request_clear(0);
@@ -174,7 +174,7 @@ void card_screen_handle_buttons(void)
             }
         } else if (D_0021EE99) {
             if (first_player_pad->buttons & 0x20) {
-                func_004E6478();
+                game_request_level_one();
             }
         } else if (first_player_pad->buttons & 0x40) {
             memcard_request_clear(0);

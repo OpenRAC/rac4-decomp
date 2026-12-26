@@ -6,7 +6,7 @@
 
 void tfrag_mark_visible_textures(void);
 s32 tfrag_add_texture_uploads(s32);
-void func_004E7B88(void);
+void dma_add_texture_flush_ref(void);
 extern s32 vram_alloc_ptr;
 extern s32 tfrag_texture_peak_address;
 extern s32 *tfrag_texture_upload_tag;
@@ -27,7 +27,7 @@ void tfrag_upload_textures(void)
     tfrag_texture_upload_tag[3] = 0;
     tfrag_mark_visible_textures();
     used = tfrag_add_texture_uploads(vram_alloc_ptr);
-    func_004E7B88();
+    dma_add_texture_flush_ref();
     if (tfrag_texture_peak_address < used) {
         tfrag_texture_peak_address = used;
     }

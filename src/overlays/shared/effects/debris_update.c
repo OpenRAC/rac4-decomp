@@ -46,7 +46,7 @@ extern s32 particle_spawn_smoke_puff(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, 
 extern f32 angle_add(f32, f32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
 extern vu0_q vector_reflect_off_plane(vu0_q, vu0_q);
-extern vu0_q func_L01_0059F500(Moby *, vu0_q, f32);
+extern vu0_q moby_gravity_move_point(Moby *, vu0_q, f32);
 extern s32 vector_any_component_below(vu0_q, f32);
 extern void moby_delete(Moby *);
 extern s32 timer_tick_short(s16 *);
@@ -108,7 +108,7 @@ void debris_update(Moby *moby) {
     } else {
         moby->position = add_to(pvars->velocity, moby->position);
     }
-    pvars->velocity = func_L01_0059F500(moby, pvars->velocity, 0.0040555559f);
+    pvars->velocity = moby_gravity_move_point(moby, pvars->velocity, 0.0040555559f);
     if (vector_any_component_below(moby->position, 0.0f)) {
         moby_delete(moby);
         return;

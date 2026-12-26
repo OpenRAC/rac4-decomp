@@ -77,7 +77,7 @@ extern void hero_prompt_states_tick_ntsc(void);
 extern s32 game_state_request(s32, s32, s32, s32, s32);
 extern s32 frame_pacing_get_state(void);
 extern void func_L00_005F5020(s32);
-extern void func_004E64B8(void);
+extern void scene_callbacks_reset(void);
 extern void voice_headset_update(void);
 extern s32 net_update(void);
 extern void copy_aligned(void*, void*, s32);
@@ -103,7 +103,7 @@ extern void shadow_offset_update(void);
 extern s32 func_L00_005A00F8(s32);
 extern s32 ui_player_get_mode(s32);
 extern s32 func_L00_0061F240(s32);
-extern void func_L00_0061E178(void);
+extern void gui_manager_update_sources_level(void);
 extern void gui_update(s32);
 extern void subtitle_update_mp(void);
 extern void play_time_tick_with_pad_idle_ntsc(void);
@@ -148,7 +148,7 @@ void level_frame_update(void) {
         D_L00_0022242C = 0;
         return;
     }
-    func_004E64B8();
+    scene_callbacks_reset();
     if (check()) {
         voice_headset_update();
         net_update();
@@ -226,7 +226,7 @@ void level_frame_update(void) {
         i = 0;
     }
     if (i != 0) {
-        func_L00_0061E178();
+        gui_manager_update_sources_level();
         for (i = 0; i < *hero_count_ptr; i++) {
             gui_update(i);
         }

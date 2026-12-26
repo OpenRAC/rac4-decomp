@@ -1,7 +1,7 @@
 #include "common.h"
 #include "names/pal/levels.h"
 
-extern void func_L05_003E5760(u8 *);
+extern void toggle_object_fast_start(u8 *);
 extern void toggle_object_fast_move_parts(u8 *);
 extern void func_00474368(u8 *, s32, s32);
 
@@ -11,7 +11,7 @@ void toggle_object_fast_update(u8 *moby) {
     u8 *vars;
 
     if (moby[0x20] == 0) {
-        func_L05_003E5760(moby);
+        toggle_object_fast_start(moby);
     }
     vars = *(u8 **)(moby + 0xAC);
     switch (moby[0x20]) {

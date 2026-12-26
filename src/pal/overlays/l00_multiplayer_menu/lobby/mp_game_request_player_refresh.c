@@ -27,7 +27,7 @@ extern char *libc_strcpy(void *, void *);
 extern u64 timer_get_ticks(void);
 extern u64 func_0012FEB0(u64, u64);
 extern s32 net_send_request_1_2f(void *, void *, s32);
-extern void func_0015D200(void);
+extern void net_forward_game_player_refresh_reply(void);
 
 s32 mp_game_request_player_refresh(u8 *state)
 {
@@ -43,7 +43,7 @@ s32 mp_game_request_player_refresh(u8 *state)
     request.option = online_session_state_pal.region20.words.f124;
     state[0x12] = 1;
     *(s32 *)(state + 0x18) = (s32)func_0012FEB0(timer_get_ticks(), 0x24000);
-    net_set_last_result(net_send_request_1_2f(&request, (void *)func_0015D200, 0));
+    net_set_last_result(net_send_request_1_2f(&request, (void *)net_forward_game_player_refresh_reply, 0));
     if (net_set_last_result_pal() != 0) {
         context->result = 0x39;
         if (context->previousResult == 0)

@@ -12,7 +12,7 @@ extern u8 *match_rules;
 extern void inventory_clear_weapons(void *inventory, s32 retained, s32 reset);
 extern void hero_release_all_item_slots(Hero *hero);
 extern void recent_weapons_clear(s32 context);
-extern void func_004A8AB8(s32 context);
+extern void quick_select_clear_weapon_override(s32 context);
 extern void hero_give_weapon(Hero *hero, s32 item, s32 mode, s32 slot);
 extern void weapon_give(void *inventory, s32 item, s32 level, s32 force, s32 skip_existing);
 #define AT(type, offset) (*(type *)((u32)hero + (offset)))
@@ -26,7 +26,7 @@ void hero_reset_inventory(Hero *hero)
     hero_release_all_item_slots(hero);
     if (AT(u8, 0x266D)) {
         recent_weapons_clear(AT(HeroMethods *, 0x14)->context(hero));
-        func_004A8AB8(AT(HeroMethods *, 0x14)->context(hero));
+        quick_select_clear_weapon_override(AT(HeroMethods *, 0x14)->context(hero));
     }
     restore = (s32 *)((u32)hero + 0x26BC);
     requested = (s32 *)((u32)hero + 0x2674);

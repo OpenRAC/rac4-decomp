@@ -126,7 +126,7 @@
 #define https_hooks_registered D_0016E3F0
 #define https_ssl_hook_table D_0016E400
 #define https_link_create_hook D_0016E40C
-#define web_page_loaded_focus_value D_0016E41C
+#define web_page_last_focus_value D_0016E41C
 #define account_login_status_names D_0016E490
 #define web_manager D_0016E4B0
 #define web_http_connection D_0016E4B8
@@ -206,12 +206,12 @@
 #define memcard_card_type D_001719D0
 #define player_progress D_00171BC0
 #define player_progress_l00 D_L00_00171BC0
-#define player_bolts D_00171BCC
+#define player_dread_points D_00171BCC
 #define player_max_health D_00171BD0
 #define bolt_multiplier_bonus D_00171BDE
 #define player_challenge_mode D_00171BE6
 #define wanted_streamed_texture_bank D_00171C24
-#define level_challenge_flags D_00171C28
+#define skill_point_flags D_00171C28
 #define tip_seen_bits D_00171C88
 #define game_settings D_00171DB8
 #define game_settings_l00 D_L00_00171DB8

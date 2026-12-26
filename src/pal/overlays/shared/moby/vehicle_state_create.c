@@ -65,10 +65,10 @@ extern s32 vehicle_class_data[];
 extern u8 vehicle_state_pool_short[];
 extern OnlineSessionState online_session_state_pal[];
 extern void *moby_get_reaction_vars(void *);
-extern void *func_L01_006B3AB0(void *arg0);
+extern void *vehicle_state_construct(void *arg0);
 extern s32 func_L01_006ACBE8(void *arg0);
 extern void func_L01_006ACC28(void *arg0);
-extern void func_0047F490(void *arg0, s32 arg1);
+extern void moby_set_skin_bits(void *arg0, s32 arg1);
 extern void vehicle_net_history_reset(void *arg0, void *arg1, s32 arg2);
 
 // Allocate the next 0x340-byte object for moby, link it to moby and to its slot entry, and copy moby's fields.
@@ -83,7 +83,7 @@ void *vehicle_state_create(void *arg0, void *moby) {
     moby_bytes = moby;
     entry_index = func_L01_006ACBE8(arg0);
     entry = (u8 *)vehicle_class_data[entry_index];
-    object = (Vehicle *)func_L01_006B3AB0(vehicle_state_pool_short + vehicle_state_count * 0x340);
+    object = (Vehicle *)vehicle_state_construct(vehicle_state_pool_short + vehicle_state_count * 0x340);
     *(s32 *)(moby_bytes + 0x90) = (s32)object;
     *(s32 *)((u8 *)object + 0x324) = (s32)entry;
     {
@@ -94,10 +94,10 @@ void *vehicle_state_create(void *arg0, void *moby) {
     }
     object->f2E4 = *(u16 *)(moby_bytes + 0xB2);
     if (D_L01_0021E8A4.f0 == 1) {
-        func_0047F490(moby_bytes, 0xA);
+        moby_set_skin_bits(moby_bytes, 0xA);
         object->f2D4 = *(s32 *)(entry + 0x10);
     } else {
-        func_0047F490(moby_bytes, 0);
+        moby_set_skin_bits(moby_bytes, 0);
         object->f2D4 = 0x32;
         *(s32 *)(*(u8 **)(moby_bytes + 0xAC) + 0x10) = 0;
     }

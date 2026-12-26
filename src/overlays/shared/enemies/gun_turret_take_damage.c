@@ -22,7 +22,7 @@ extern void moby_get_aim_point(int, void *, int);
 extern void func_L00_005F83B0(void *object, f32 *out, void *other);
 extern void func_L00_0066CC68(s32, s32);
 extern s32 func_L00_0066D220(s32, s32, void *);
-extern s32 func_L01_0056CDB0(u8 *object);
+extern s32 encounter_refund_reinforcement(u8 *object);
 extern void moby_set_state_level(u8 *object, s32 new_state, s32 param);
 extern void target_list_update(void *p);
 extern s32 line_sound_release(u32 a0);
@@ -58,7 +58,7 @@ s32 gun_turret_take_damage(u8 *arg0) {
             *(f32 *)(p + 0xF0) = *(f32 *)(p + 0xF0) - dist * difficulty_scaling_table[game_difficulty].damage_scale;
             if (arg0[0x67] == 3 && other != NULL && ((u8 *)other)[0x29] >= 2) {
                 func_L00_0066CC68(0xA, (s32)arg0);
-                func_L01_0056CDB0(arg0);
+                encounter_refund_reinforcement(arg0);
                 func_00591C70(arg0, 7);
             }
             if (*(f32 *)(p + 0xF0) <= 0.0f) {

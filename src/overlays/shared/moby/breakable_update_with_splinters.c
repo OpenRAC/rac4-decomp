@@ -37,7 +37,7 @@ extern DamageRecord *moby_damage_get(Moby *, s32, s32);
 extern void moby_break_into_pieces(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32);
 extern s32 sound_play_moby(s32, s32, Moby *);
 extern vu0_q vector_limit_length(vu0_q, f32);
-extern void func_L00_005F08A0(Moby *);
+extern void breakable_drop_bolts(Moby *);
 extern void effect_spawn_particle_burst(vu0_q, vu0_q, s32, s32, s32, f32, f32, f32);
 extern vu0_q moby_local_to_world(Moby *, vu0_q, f32, f32, f32);
 extern void shard_burst_spawn(Moby *, vu0_q, f32, s32, s32, vu0_q, f32, f32, f32, s32, void *, s32);
@@ -91,7 +91,7 @@ void breakable_update_with_splinters(Moby *moby) {
                           0x808080, 0, 0, 0, drift);
         }
         moby_break_into_pieces(moby, kind, blow, 3.0f, 5.0f, 3.0f, 5.0f, 0xFF, 180, 0, 0, 25.0f, -1.0f, 1.0f, 1.0f, 35, 0, 3, 0, 0);
-        func_L00_005F08A0(moby);
+        breakable_drop_bolts(moby);
         sound_play_moby(0, 0, moby);
         moby_delete(moby);
     }

@@ -12,7 +12,7 @@ extern void star_map_handle_input(void);
 extern void star_map_queue_hints(void);
 extern void star_map_fill_list(void);
 extern void star_map_show_details(void);
-extern void func_004C1068(void);
+extern void star_map_update_selection_box(void);
 extern void gui_id_base_clear(s32 *a0);
 extern s32 gui_element_set_alpha(u32 id, f32 amount);
 extern s32 gui_context_current(void);
@@ -54,6 +54,6 @@ void star_map_update(s32 *screen) {
     }
     ui_list_update(menu + 0x7B);
     if (menu[1] & 1) {
-        func_004C1068();
+        star_map_update_selection_box();
     }
 }

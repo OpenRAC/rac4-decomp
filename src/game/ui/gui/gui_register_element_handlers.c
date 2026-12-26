@@ -117,7 +117,7 @@ extern s32 gui_text_box_get_rect();
 extern s32 gui_text_box_set_scroll_position();
 extern s32 gui_text_box_set_text_scale();
 extern s32 gui_text_box_set_line_height();
-extern s32 func_00509DF8();
+extern s32 gui_text_box_set_scroll_offset();
 extern s32 gui_text_box_get_line_height();
 extern s32 gui_text_box_get_end_position();
 extern s32 gui_text_box_set_font();
@@ -222,7 +222,7 @@ s32 gui_register_element_handlers(void)
         gui_handlers_add_float2_small(&gui_scroll_position_setter_table, gui_text_box_type, (CallbackB)gui_text_box_set_scroll_position);
         gui_handlers_add_float_small(&gui_set_text_scale_handlers, gui_text_box_type, (CallbackB)gui_text_box_set_text_scale);
         gui_handlers_add_float_small(&gui_set_line_height_handlers, gui_text_box_type, (CallbackB)gui_text_box_set_line_height);
-        gui_handlers_add_float2_small(&gui_scroll_offset_setter_table, gui_text_box_type, (CallbackB)func_00509DF8);
+        gui_handlers_add_float2_small(&gui_scroll_offset_setter_table, gui_text_box_type, (CallbackB)gui_text_box_set_scroll_offset);
         gui_handlers_add_out_float(&gui_line_height_getter_table, gui_text_box_type, (CallbackA)gui_text_box_get_line_height);
         gui_handlers_add_out_float2(&gui_end_position_getter_table, gui_text_box_type, (CallbackA)gui_text_box_get_end_position);
         gui_handlers_add_word_small(&gui_set_font_handlers, gui_text_box_type, (CallbackB)gui_text_box_set_font);

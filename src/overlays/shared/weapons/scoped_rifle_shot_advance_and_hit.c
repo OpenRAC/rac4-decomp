@@ -92,14 +92,14 @@ extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, DamageRecord *);
 extern void moby_set_state(Moby *, s32, s32);
 extern void moby_damage_queue_hit(Moby *, Moby *, s32, f32, vu0_q, vu0_q);
 extern s32 sound_play_moby(s32, s32, Moby *);
-extern void func_004EE000(s32);
-extern void func_004EE150(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern Guber *moby_get_guber(Moby *);
 extern f32 weapon_get_level_value(s32, s32, s32, s32);
 extern WeaponDef *weapon_def_get(s32, s32);
 extern s32 alpha_mod_installed_count(s32, s32, s32);
 extern s32 weapon_get_omega_mod(s32, s32);
-extern s32 func_L00_005E8130(Moby *);
+extern s32 moby_has_collision(Moby *);
 extern s32 shot_find_mobys_on_line(Moby *, vu0_q, vu0_q);
 extern void scoped_rifle_shot_hit(Moby *, vu0_q *);
 extern void scoped_rifle_send_hit(Moby *, Moby *);
@@ -147,7 +147,7 @@ static __inline__ s32 on_switch(TraceResult *hit) {
 static __inline__ s32 trace(vu0_q *from, vu0_q *to, s32 player) {
     s32 hit;
 
-    func_004EE000(team_of(player));
+    player_mobys_restore_collision_except(team_of(player));
     hit = coll_test_line(from, to, 2, 0, 0);
     if (hit) {
         if (on_switch(&trace_result)) {
@@ -158,7 +158,7 @@ static __inline__ s32 trace(vu0_q *from, vu0_q *to, s32 player) {
             }
         }
     }
-    func_004EE150();
+    player_mobys_clear_collision();
     return hit;
 }
 
@@ -231,7 +231,7 @@ s32 scoped_rifle_shot_advance_and_hit(Moby *moby, vu0_q *start) {
     }
     place = moby->pos;
     query = 0;
-    func_004EE000(vars->player->team);
+    player_mobys_restore_collision_except(vars->player->team);
     if (vars->f49 != 0) {
         query = &damage;
     }
@@ -280,7 +280,7 @@ s32 scoped_rifle_shot_advance_and_hit(Moby *moby, vu0_q *start) {
             if (target == vars->player->moby) {
                 continue;
             }
-            if (target != vars->f68 && vars->player->is_local == 0 && !func_L00_005E8130(target) &&
+            if (target != vars->f68 && vars->player->is_local == 0 && !moby_has_collision(target) &&
                 (vars->f68 != 0 || player_of(target))) {
                 continue;
             }
@@ -303,14 +303,14 @@ s32 scoped_rifle_shot_advance_and_hit(Moby *moby, vu0_q *start) {
                 count_miss(vars->player->player_index, 5);
             }
         }
-        func_004EE150();
+        player_mobys_clear_collision();
         moby->pos = kept;
         if (stopped) {
             return 1;
         }
     } else if (coll_test_line(&from.q, &to.q, 0, vars->player->moby, query)) {
         if (trace_result.moby == 0 || trace_result.moby == vars->f68 || vars->player->is_local != 0 ||
-            func_L00_005E8130(trace_result.moby) || (vars->f68 == 0 && !player_of(trace_result.moby))) {
+            moby_has_collision(trace_result.moby) || (vars->f68 == 0 && !player_of(trace_result.moby))) {
             vu0_q point = *hit_point();
             vu0_q spot;
             vu0_q back = point;
@@ -336,13 +336,13 @@ s32 scoped_rifle_shot_advance_and_hit(Moby *moby, vu0_q *start) {
             }
             scoped_rifle_shot_explode(moby, way);
             scoped_rifle_shot_hit(moby, &spot);
-            func_004EE150();
+            player_mobys_clear_collision();
             if (!is_player) {
                 sound_play_moby(0, 0, moby);
             }
             return 1;
         }
     }
-    func_004EE150();
+    player_mobys_clear_collision();
     return 0;
 }

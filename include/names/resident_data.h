@@ -316,7 +316,7 @@
 #define https_link_create_hook D_0016E38C
 #define https_link_destroy_hook D_0016E390
 #define https_link_pump_hook D_0016E394
-#define web_page_loaded_focus_value D_0016E39C
+#define web_page_last_focus_value D_0016E39C
 #define web_ui_next_element_id D_0016E3A8
 #define web_download_throbber_frames D_0016E3AC
 #define game_create_status_names D_0016E3B0
@@ -539,7 +539,7 @@
 #define player_progress D_00171B40
 #define player_progress_view D_00171B40_
 #define player_progress_short D_171B40
-#define player_bolts D_00171B4C
+#define player_dread_points D_00171B4C
 #define player_max_health D_00171B50
 #define player_max_health_view D_00171B50_
 #define player_skin_class_id D_00171B52
@@ -551,9 +551,9 @@
 #define player_challenge_mode_view D_00171B66_
 #define player_forced_weapons D_00171B69
 #define wanted_streamed_texture_bank D_00171BA4
-#define level_challenge_flags D_00171BA8
-#define level_challenge_flags_view D_00171BA8_
-#define level_challenge_flags_short D_171BA8
+#define skill_point_flags D_00171BA8
+#define skill_point_flags_view D_00171BA8_
+#define skill_point_flags_short D_171BA8
 #define player_progress_l00 D_L00_00171BC0__pal
 #define tip_seen_bits D_00171C08
 #define tip_seen_bits_short D_171C08
@@ -2364,7 +2364,7 @@
 #define disc_file_table_short D_1C2040
 #define disc_file_table_pal D_001C20C0__pal
 #define weapon_mod_menu_weapon_image_assets D_001CD980
-#define level_challenge_menu_level_image_assets D_001CDA20
+#define skill_point_menu_level_image_assets D_001CDA20
 #define planet_image_asset_table D_001CDA28
 #define ui_list_header_image_asset D_001CDA98
 #define menu_image_assets D_001CDAB8
@@ -2373,7 +2373,7 @@
 #define tip_menu_image_asset D_001CDAE8
 #define picture_list_image_asset D_001CDAF8
 #define save_select_image_asset D_001CDB18
-#define level_challenge_menu_image_asset D_001CDB28
+#define skill_point_menu_image_asset D_001CDB28
 #define vendor_menu_item_image_assets D_001CDB50
 #define vendor_menu_empty_image_asset D_001CDC28
 #define destination_info_frame_image_asset D_001CDCD0

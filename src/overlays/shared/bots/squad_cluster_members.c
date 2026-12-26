@@ -25,7 +25,7 @@ typedef struct {
 
 extern s32 rand_int(s32, s32);
 extern Hero *local_hero_get(s32);
-extern void func_L01_005690A0(void);
+extern void squad_list_add_member_threats(void);
 extern Member *moby_list_get(void *, s32);
 extern void moby_list_clear(void *);
 extern s32 moby_list_count(void *);
@@ -72,7 +72,7 @@ void squad_cluster_members(Squad *squad) {
     f32 nearest;
 
     moby_list_clear(squad->found);
-    moby_list_for_each(squad->members, func_L01_005690A0, squad->found);
+    moby_list_for_each(squad->members, squad_list_add_member_threats, squad->found);
     if (moby_list_count(squad->found) == 0) {
         Hero *hero;
 

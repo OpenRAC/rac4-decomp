@@ -2,7 +2,7 @@
 #include "names/pal/levels.h"
 
 extern s64 hover_drone_is_destroyed(int objectbits);
-extern s32 func_L01_004BAAE0(void *object);
+extern s32 hover_drone_is_gone(void *object);
 
 f32 hover_drone_get_remaining_fraction(void *object)
 {
@@ -13,7 +13,7 @@ f32 hover_drone_get_remaining_fraction(void *object)
 
     if (hover_drone_is_destroyed((s32)object) != 0)
         goto one;
-    if (func_L01_004BAAE0(object) != 0)
+    if (hover_drone_is_gone(object) != 0)
         return 0.0f;
     count = *(s32 *)((u8 *)payload + 0x284);
     if (count == 0) {

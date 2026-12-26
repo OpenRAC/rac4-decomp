@@ -2,7 +2,7 @@
 #include "names/levels.h"
 
 extern void func_L00_0066CCE8(void *, s32);
-extern s32 func_L01_0056CDB0(u8 *object);
+extern s32 encounter_refund_reinforcement(u8 *object);
 extern void spawn_link_clear(void *arg0);
 extern s32 moby_pool_release(void *object);
 extern void moby_set_state_level(u8 *object, s32 new_state, s32 param);
@@ -15,7 +15,7 @@ void flying_rider_destroy(u8 *moby) {
     u8 *link;
     u8 *link_again;
 
-    func_L01_0056CDB0(moby);
+    encounter_refund_reinforcement(moby);
     spawn_link_clear(moby);
     moby_unit_disable(moby);
     moby_pool_release(moby);

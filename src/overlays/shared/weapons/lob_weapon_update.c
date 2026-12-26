@@ -60,11 +60,11 @@ extern u8 lob_weapon_cannot_aim;
 extern PalObjectCallbackNode *draw_callbacks;
 extern void lob_weapon_draw_landing_marker(u8 *);
 
-extern s32 func_005229A0(LobWeaponHero *, s32, s32, s32);
+extern s32 hero_peek_weapon_event(LobWeaponHero *, s32, s32, s32);
 extern s32 hero_weapon_is_usable(LobWeaponHero *, s32);
 extern void moby_set_anim_flags(LobWeaponMoby *, s32, s32, s32, f32);
 extern f32 *moby_get_damage_vars(LobWeaponMoby *);
-extern s32 func_L00_00658420(s32);
+extern s32 ui_player_widgets_create_level(s32);
 extern void moby_joint_world_position(LobWeaponMoby *, s32, vu0_q *);
 extern void weapon_point_keep_above_ground(vu0_q *, LobWeaponHero *);
 extern s32 alpha_mod_installed_count(void *, s32, s32);
@@ -74,7 +74,7 @@ extern void lob_weapon_reset_state(LobWeaponMoby *);
 extern void hero_cancel_weapon_action(LobWeaponHero *);
 extern s32 hero_take_weapon_message(LobWeaponHero *, s32, s32, u8 *);
 extern void lob_weapon_throw_shot(LobWeaponMoby *, LobWeaponHero *, u8 *, vu0_q);
-extern void func_L01_0040B450(LobWeaponMoby *, LobWeaponHero *);
+extern void lob_weapon_finish_throw(LobWeaponMoby *, LobWeaponHero *);
 extern void rumble_stop_hero(s32, s32);
 extern void moby_set_state(LobWeaponMoby *, s32, s32);
 
@@ -93,7 +93,7 @@ void lob_weapon_update(LobWeaponMoby *moby) {
 
     u8 enabled = D_00220644;
     hero = vars->hero;
-    if (enabled != 0 && hero != NULL && hero->is_local == 0 && func_005229A0(hero, 0, 1, 0) == 0 && hero_weapon_is_usable(hero, 0) == 0) {
+    if (enabled != 0 && hero != NULL && hero->is_local == 0 && hero_peek_weapon_event(hero, 0, 1, 0) == 0 && hero_weapon_is_usable(hero, 0) == 0) {
         cannot_aim = 1;
         lob_weapon_cannot_aim = cannot_aim;
     }
@@ -120,7 +120,7 @@ void lob_weapon_update(LobWeaponMoby *moby) {
 held_check:
         if (hero->is_local != 0 && hero->health > 0.0f &&
             hero->state != 0x17 && hero->state != 0x18 && hero->state != 0x19 && hero->state != 0x1A &&
-            func_L00_00658420(hero->vt->m4C(hero)) == 0) {
+            ui_player_widgets_create_level(hero->vt->m4C(hero)) == 0) {
             vu0_q *pos = &muzzle;
             struct { u8 value; } make_effect, flag;
             LobWeaponMoby *held;
@@ -172,7 +172,7 @@ held_check:
     }
 state4:
     if (message == 4) {
-        func_L01_0040B450(moby, hero);
+        lob_weapon_finish_throw(moby, hero);
     }
 end_state:
 

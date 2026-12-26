@@ -5,7 +5,7 @@
 
 extern s32 command_menu_root_ids[];
 extern f32 command_menu_label_heights[];
-extern s32 ui_player_set_weapon_override_level(void);
+extern s32 overlay_voice_done_level(void);
 extern s32 gui_context_current(void);
 extern s32 gui_context_select(s32);
 extern s32 gui_element_get_position_level(s32, f32 *, f32 *);
@@ -14,7 +14,7 @@ extern s32 gui_element_set_position_mp_menu(s32, f32, f32);
 /* Positions the command menu's root and label elements for the player's screen; does nothing
    when the screen mode query returns 2. */
 void command_menu_place(s32 context) {
-    s32 idx = ui_player_set_weapon_override_level();
+    s32 idx = overlay_voice_done_level();
 
     if (idx != 2) {
         f32 position[2];

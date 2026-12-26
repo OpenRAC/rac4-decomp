@@ -10,7 +10,7 @@ extern s32 func_L00_005C9F50(s32 arg0);
 extern s32 mp_menu_show_message_box(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, f32 arg7);
 extern s32 mp_menu_show_text_entry(u8 *arg0, u8 *arg1, u8 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8);
 extern void *mp_player_lookup_find_by_name(u8 *arg0, s32 arg1);
-extern void func_L00_00719EE8(void);
+extern void mp_lobby_must_abort(void);
 extern void *mp_menu_manager;
 extern u8 player_picker_blank_title[];
 extern void *mp_session;
@@ -38,7 +38,7 @@ void player_picker_menu_enter_name(u8 *menu) {
         ((void (*)(void *, f32, f32))*(void **)((u8 *)vt + 0x2C))(obj, f, *(f32 *)(menu + 0xE68));
     }
     owner = mp_menu_manager;
-    result = mp_menu_show_text_entry((u8 *)owner, player_picker_blank_title, name, 0, 0xF, 0, 0, (s32)func_L00_00719EE8, 1);
+    result = mp_menu_show_text_entry((u8 *)owner, player_picker_blank_title, name, 0, 0xF, 0, 0, (s32)mp_lobby_must_abort, 1);
     *(f32 *)(obj + 0x264) = neg;
     *(f32 *)(obj + 0x260) = neg;
     if (result != 2 && libc_strlen(name) != 0) {
@@ -50,6 +50,6 @@ void player_picker_menu_enter_name(u8 *menu) {
             }
         }
         libc_sprintf((s8 *)message, (s8 *)func_L00_005C9F50(0x1175), (s8 *)name);
-        mp_menu_show_message_box(mp_menu_manager, (s32)player_picker_blank_title, (s32)message, 4, (s32)func_L00_00719EE8, 0, 0, 0.6f);
+        mp_menu_show_message_box(mp_menu_manager, (s32)player_picker_blank_title, (s32)message, 4, (s32)mp_lobby_must_abort, 0, 0, 0.6f);
     }
 }

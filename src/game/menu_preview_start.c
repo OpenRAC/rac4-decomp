@@ -40,7 +40,7 @@ typedef struct {
 } CategoryDescriptor;
 
 extern CategoryRecord item_select_screens[];
-void func_00498C98(void *);
+void mission_rewards_copy(void *);
 void *squad_item_get_def(u32);
 void *weapon_def_get(s32, s32);
 
@@ -104,7 +104,7 @@ extern s32 snd_dispatch_callbacks(void);
 extern s32 voice_stream_get_state(s32, s32, s32 *);
 extern u32 voice_stream_request(s32, s32, s32, u32, s32);
 extern Object *menu_preview_setup_moby(s32, s32, s32);
-extern void func_00549840(Object *, s32, s32);
+extern void weapon_set_upgraded_appearance(Object *, s32, s32);
 
 /* Save the camera and prepare the selected menu object previews. */
 void menu_preview_start(Player *player)
@@ -163,7 +163,7 @@ void menu_preview_start(Player *player)
         Object *obj = menu_preview.objects[i];
         if (obj && obj->state != 0xFE && obj->state != 0xFD) {
             obj->flags |= 0x41;
-            func_00549840(menu_preview.objects[i], item, level);
+            weapon_set_upgraded_appearance(menu_preview.objects[i], item, level);
         }
     }
     menu_preview.active = 1;

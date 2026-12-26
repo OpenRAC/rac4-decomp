@@ -35,7 +35,7 @@ extern s32 func_L00_005A00F8(void);
 extern s32 player_progress_forced_weapon_has(s32);
 extern s32 weapon_get_level(void *, s32);
 extern s32 player_progress_forced_weapon_add(s32);
-extern s32 func_00522868(Player *, s32);
+extern s32 hero_equip_weapon_slot(Player *, s32);
 extern void *weapon_def_get(s32, s32);
 
 /* Updates a controller that forces a weapon on every player: in state 1 it gives and equips the
@@ -84,7 +84,7 @@ void forced_weapon_update(Controller *moby) {
                             return;
                         weapon_set_level(p->inventory, settings->weapon, 0);
                     }
-                    func_00522868(p, settings->weapon);
+                    hero_equip_weapon_slot(p, settings->weapon);
                 }
                 if (settings->keep_ammo_full || game_frame_count < 5)
                     weapon_set_ammo(p->inventory, settings->weapon, *(s16 *)((u8 *)weapon_def_get(settings->weapon, 0) + 0x42));

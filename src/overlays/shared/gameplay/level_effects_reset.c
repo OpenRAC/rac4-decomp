@@ -44,7 +44,7 @@ extern s32 D_00222F58;
 extern s32 D_00222F5C;
 extern s32 D_00222F60;
 
-extern s32 func_L00_00603358(void);
+extern s32 nav_graph_reset_node_flags(void);
 extern void (**class_vtable_get(s32, s32, s32))(void);
 extern u8 *func_00414F48(vu0_q *, s32);
 extern void mobys_collect_class_135f(void);
@@ -56,7 +56,7 @@ void level_effects_reset(void) {
     u8 *moby;
     vu0_q v;
 
-    func_L00_00603358();
+    nav_graph_reset_node_flags();
     D_0022014C = 0;
     for (k = 0; k < 64; k++) {
         Slot *slot = D_003324E0 + k;

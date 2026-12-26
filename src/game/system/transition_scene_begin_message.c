@@ -28,7 +28,7 @@ typedef struct {
 } MemoryLayout;
 
 extern s32 level_change_get_to(void);
-extern void func_004F5420(s32);
+extern void level_change_set_has_scene(s32);
 extern s32 level_get_challenge_set(s32);
 extern LevelInfo *challenge_set_get(s32);
 extern char *libc_strncpy(char *, const char *, u32);
@@ -68,7 +68,7 @@ s32 transition_scene_begin_message(void)
     message_screen.advance_done = 0;
     message_screen.is_ending = 0;
     id = level_change_get_to();
-    func_004F5420(1);
+    level_change_set_has_scene(1);
     entry = challenge_set_get(level_get_challenge_set(id));
     if (D_002209B4) {
         if (level_change_message_text[0])

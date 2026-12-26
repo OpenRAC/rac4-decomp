@@ -87,9 +87,9 @@ typedef struct {
     u8 pad14C[0x324];
 } BossPieceSlot;
 
-extern s64 func_L05_004DB948(void *);
+extern s64 dark_cathedral_boss_is_in_death_state(void *);
 extern s32 route_trooper_update_has_target(void *);
-extern void func_L01_004E35D0(void *);
+extern void boss_moby_reset(void *);
 extern void cannon_boss_scale_damage(void *);
 extern s32 moby_handle_hit(void *);
 extern void moby_update_tint(void *, s32);
@@ -206,8 +206,8 @@ static __inline__ s64 is_on(s32 mask) {
 s32 dark_cathedral_boss_update_damage(Moby *moby) {
     DarkCathedralBossVars *vars = moby->vars;
 
-    if (func_L05_004DB948(moby) != 0) {
-        if (vars->f478 != 0 && route_trooper_update_has_target(moby) != 0) func_L01_004E35D0(moby);
+    if (dark_cathedral_boss_is_in_death_state(moby) != 0) {
+        if (vars->f478 != 0 && route_trooper_update_has_target(moby) != 0) boss_moby_reset(moby);
         return 0;
     }
     {

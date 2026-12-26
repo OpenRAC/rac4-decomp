@@ -4,13 +4,13 @@
 #include "names/resident_data.h"
 
 void func_0015DB88(void **);
-void func_01F07D64(void **, s32);
+void web_response_handler_destruct(void **, s32);
 extern s32 xml_message_handler_vtable[];
 
 /* Destructor: sets the virtual table `xml_message_handler_vtable` and frees the object when bit 0 of flag is set. */
 void xml_message_handler_destruct(void **self, s32 flag) {
     *self = xml_message_handler_vtable;
-    func_01F07D64(self, 0);
+    web_response_handler_destruct(self, 0);
     if (flag & 1) {
         func_0015DB88(self);
     }

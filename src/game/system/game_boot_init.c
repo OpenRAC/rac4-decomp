@@ -104,7 +104,7 @@ extern void flush_cache(s32);
 extern void memcard_names_init(void *);
 extern void vif0_send_chain_once(void *);
 extern void disc_toc_load(void *);
-extern void func_00469C40(void *, s32);
+extern void file_decompress_from_disc_buffer(void *, s32);
 extern void func_00461080(void);
 extern void iop_boot_modules_load(s32);
 extern void staging_buffer_pool_init(void);
@@ -125,7 +125,7 @@ extern s32 graphics_wait_paths_idle(s32, s32);
 extern void sound_streaming_start_without_banks(void);
 extern void iop_extra_modules_load(s32);
 extern void sound_bank_streaming_start(s32);
-extern void func_00439FB8(void);
+extern void boot_texture_load(void);
 extern void boot_register_fonts(s32);
 extern void popup_queue_init(void *);
 
@@ -182,7 +182,7 @@ void game_boot_init(void) {
     disc_toc_load(disc_toc_buffer);
     load_address = D_01E9A000 - (disc_file_table.sectors << 11);
     snd_cd_read_sync(disc_file_table.offset + disc_file_table.base, disc_file_table.sectors, load_address);
-    func_00469C40(load_address, 0x1000000);
+    file_decompress_from_disc_buffer(load_address, 0x1000000);
     func_00461080();
     iop_boot_modules_load(0x1000000);
     staging_buffer_pool_init();
@@ -256,7 +256,7 @@ void game_boot_init(void) {
             sound_bank_streaming_start(0x1000000);
         }
     }
-    func_00439FB8();
+    boot_texture_load();
     boot_register_fonts(0);
     *(volatile u32 *)0x10000810 = 0x82;
     *(volatile u32 *)0x10000800 = 0;

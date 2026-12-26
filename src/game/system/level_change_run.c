@@ -8,7 +8,7 @@ extern s32 sce_gs_sync_v(s32);
 extern void net_update(void);
 extern void voice_headset_update(void);
 extern void occlusion_update(void);
-extern void func_00448720(void);
+extern void level_render_state_reset(void);
 extern void screen_fade_to_black(s32, s32);
 extern void gfx_put_draw_env(void);
 extern void screen_copy_buffer_draw(s32);
@@ -24,10 +24,10 @@ extern void packet_buffer_send(void);
 extern void packet_wait_flags(s32 mask);
 extern void level_change_draw_frame(s32 arg0);
 extern s32 level_change_update(s32 value);
-extern void func_004F3B78(void);
+extern void level_shutdown_systems(void);
 extern s32 level_change_begin(void);
 extern void level_wait_pending_io(void);
-extern void func_004F5428(void);
+extern void display_list_add_setup_packets(void);
 extern s32 is_online_game;
 extern u8 D_0021EE18;
 extern s32 level_file_load_state_short;
@@ -54,7 +54,7 @@ s32 level_change_run(void) {
         net_update();
     }
     if (next_level_short < 0) {
-        func_004F3B78();
+        level_shutdown_systems();
         return 1;
     }
     if (is_online_game == 1) {
@@ -73,13 +73,13 @@ s32 level_change_run(void) {
         packet_buffer_swap();
         gfx_queue_second_draw_env();
         if (D_00220974 != 0) {
-            func_004F5428();
+            display_list_add_setup_packets();
         } else {
             gfx_queue_frame_composite(1);
         }
         gfx_put_draw_env();
         screen_copy_buffer_draw(0);
-        func_00448720();
+        level_render_state_reset();
         pad_update_all();
         if (is_online_game == 1) {
             voice_headset_update();

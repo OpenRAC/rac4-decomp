@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/core.h"
 #include "names/pal/levels.h"
 #include "names/pal/resident_data.h"
 
@@ -22,7 +23,7 @@ typedef struct {
 
 extern Callback mp_lobby_callback_table[];
 extern u8 *D_003B16D8[];
-extern void func_0015C738(Callback);
+extern void net_set_relationship_callback(Callback);
 extern void mp_lobby_reset(MpLobbySession *);
 extern void mp_lobby_setup_news(void *object, s32 param);
 extern void mp_lobby_setup_buddies(void *object, s32 param);
@@ -62,11 +63,11 @@ extern u32 mp_lobby_connection_bytes_ntsc(u32);
 extern void *mp_lobby_make_news(u32);
 extern u32 mp_lobby_news_bytes_ntsc(u32);
 extern void func_L00_00766010();
-extern void func_L00_00765F58();
-extern void func_L00_00765FB8();
+extern void mp_account_register_on_reply();
+extern void mp_account_delete_on_reply();
 extern void mp_player_lookup_account_by_name_reply();
 extern void mp_account_reply_received();
-extern void func_L00_0076B220();
+extern void mp_account_logout_on_reply();
 extern void mp_lobby_notify_server_error();
 extern void mp_buddies_add_reply();
 extern void mp_buddies_receive();
@@ -97,7 +98,7 @@ extern void mp_clan_answer_challenge_reply();
 extern void mp_clan_revoke_challenge_reply();
 extern void mp_clan_send_challenge_reply();
 extern void mp_clan_post_message_reply();
-extern void func_L00_007683D8();
+extern void mp_clan_transfer_leadership_reply();
 extern void mp_clan_set_tag_reply();
 extern void func_L00_00774B40();
 extern void net_file_on_close_reply();
@@ -248,11 +249,11 @@ void *mp_lobby_construct(void *block, s32 size)
     D_003B16D8[0] = s->next;
     callbacks = mp_lobby_callback_table;
     callbacks[0] = (Callback)func_L00_00766010;
-    callbacks[1] = (Callback)func_L00_00765F58;
-    callbacks[2] = (Callback)func_L00_00765FB8;
+    callbacks[1] = (Callback)mp_account_register_on_reply;
+    callbacks[2] = (Callback)mp_account_delete_on_reply;
     callbacks[3] = (Callback)mp_player_lookup_account_by_name_reply;
     callbacks[4] = (Callback)mp_account_reply_received;
-    callbacks[5] = (Callback)func_L00_0076B220;
+    callbacks[5] = (Callback)mp_account_logout_on_reply;
     callbacks[6] = (Callback)mp_lobby_notify_server_error;
     callbacks[7] = (Callback)mp_buddies_add_reply;
     callbacks[8] = (Callback)mp_buddies_receive;
@@ -283,7 +284,7 @@ void *mp_lobby_construct(void *block, s32 size)
     callbacks[33] = (Callback)mp_clan_revoke_challenge_reply;
     callbacks[34] = (Callback)mp_clan_send_challenge_reply;
     callbacks[35] = (Callback)mp_clan_post_message_reply;
-    callbacks[36] = (Callback)func_L00_007683D8;
+    callbacks[36] = (Callback)mp_clan_transfer_leadership_reply;
     callbacks[37] = (Callback)mp_clan_set_tag_reply;
     callbacks[38] = (Callback)func_L00_00774B40;
     callbacks[39] = (Callback)net_file_on_close_reply;
@@ -336,7 +337,7 @@ void *mp_lobby_construct(void *block, s32 size)
     callbacks[87] = (Callback)mp_server_time_reply;
     callbacks[88] = (Callback)func_L00_0077CD28;
     callbacks[89] = (Callback)mp_lobby_request_on_reply;
-    func_0015C738((Callback)mp_lobby_relationship_ntsc);
+    net_set_relationship_callback((Callback)mp_lobby_relationship_ntsc);
     mp_lobby_reset(s);
     return s;
 }

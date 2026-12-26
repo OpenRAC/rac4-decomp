@@ -10,7 +10,7 @@ extern s32 moby_handle_hit(void *);
 extern void moby_get_bangle_mask(u8 *, s32 *, s32 *);
 extern void moby_break_into_pieces(u8 *, s32, PalEffectQuad, f32, f32, f32, f32, s32, s32, s32, s32,
                       f32, f32, f32, f32, s32, s32, s32, u8 *, s32);
-extern void func_L00_005F32B0(u8 *);
+extern void breakable_drop_bolts(u8 *);
 extern s16 sound_play_moby_pal(s32, s32, u8 *);
 extern void moby_delete_pal(u8 *);
 extern void moby_update_tint(u8 *, s32);
@@ -33,7 +33,7 @@ void destructible_update(u8 *m)
         moby_break_into_pieces(m, bits, 0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, 0xB4, 0, 0,
                       -1.0f, -1.0f, 1.0f, 1.0f, 0x23,
                       0, 3, NULL, 0);
-        func_L00_005F32B0(m);
+        breakable_drop_bolts(m);
         sound_play_moby_pal(0, 0, m);
         moby_delete_pal(m);
     } else {

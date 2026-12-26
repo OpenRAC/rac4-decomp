@@ -23,7 +23,7 @@ typedef struct Type1 {
 extern void riser_init(Type1 *);
 extern s32 sound_voice_is_active(s32 id, s32 owner);
 extern s32 sound_play_moby(s32, s32, void *);
-extern f32 func_0046C940(void *);
+extern f32 moby_compute_anim_time(void *);
 extern void func_004E19D8(s32, s32);
 extern void func_L01_00493B48(void *object, s32 action);
 extern void riser_place_part(Type1 *);
@@ -58,7 +58,7 @@ void riser_update(Type1 *o) {
         if (!sound_voice_is_active(0, (s32)o)) {
             sound_play_moby(0, 4, o);
         }
-        s->f64 = func_0046C940(o) / 12.0f;
+        s->f64 = moby_compute_anim_time(o) / 12.0f;
         if (o->f55 & 2) {
             func_004E19D8(0, (s32)o);
             func_L01_00493B48(o, 3);
@@ -74,7 +74,7 @@ void riser_update(Type1 *o) {
         if (!sound_voice_is_active(0, (s32)o)) {
             sound_play_moby(0, 4, o);
         }
-        s->f64 = 1.0f - func_0046C940(o) / 5.0f;
+        s->f64 = 1.0f - moby_compute_anim_time(o) / 5.0f;
         if (o->f55 & 2) {
             func_004E19D8(0, (s32)o);
             func_L01_00493B48(o, 1);

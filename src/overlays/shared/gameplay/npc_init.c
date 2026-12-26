@@ -5,14 +5,14 @@
 #include "names/resident_data.h"
 
 typedef unsigned int Quad __attribute__((mode(TI)));
-extern void func_L00_00710C48(u8 *);
+extern void func_L00_00710C18(u8 *);
 extern void func_00484098(u8 *);
 extern s32 moby_motion_set_collision_size(u8 *, f32, f32, f32, f32);
 extern s32 moby_motion_set_speed_params(u8 *, f32, f32, f32, f32, f32, f32, f32);
 extern s32 moby_motion_set_turn_rates(u8 *, f32, f32, f32);
 extern void moby_motion_set_anim_sets(u8 *, u64 *, u64 *);
 extern void nav_target_init(u8 *, u8 *, s32, f32, f32);
-extern void func_0047BC38(u8 *, s32);
+extern void moby_set_target_flags(u8 *, s32);
 extern void moby_reaction_vars_setup(u8 *, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void spawn_link_clear(u8 *);
 extern void moby_unit_disable(u8 *);
@@ -34,7 +34,7 @@ s32 npc_init(u8 *moby)
 
     if (moby[0x20]) return 0;
     vars = *(u8 **)(moby + 0xAC);
-    func_L00_00710C48(moby);
+    func_L00_00710C18(moby);
     func_00484098(moby);
     moby_motion_set_collision_size(moby, 0.7f, 0.1f, 0.8f, 1.5f);
     moby_motion_set_speed_params(moby, 0.00444444455f, 0.00444444455f, 0.0583333373f, 0.091666669f, 0.0f, 0.0f, 0.0f);
@@ -47,7 +47,7 @@ s32 npc_init(u8 *moby)
     nav_target_init(vars + 0x3E0, moby + 0x10, 0x8300, 1.0f, 4.0f);
     *(s16 *)(vars + 0x6C) = 1;
     *(s16 *)(vars + 0x6A) = 1;
-    func_0047BC38(moby, 0x10);
+    moby_set_target_flags(moby, 0x10);
     count = *(s32 *)(vars + 0x34C);
     if (count <= 0) count = 1;
     vars[0x37E] = 0;

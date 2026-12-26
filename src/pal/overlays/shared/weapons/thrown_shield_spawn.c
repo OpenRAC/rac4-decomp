@@ -89,7 +89,7 @@ extern vu0_q collision_hit_point;
 extern const s32 thrown_shield_colors[];
 extern Moby *moby_spawn_pal(s32, s32);
 extern void func_00474368(void *, s32, s32);
-extern s32 func_L01_00418E40(Hero *);
+extern s32 thrown_shield_get_color_index(Hero *);
 extern s16 weapon_get_level_pal(s32, s32);
 extern Hook *class_vtable_get_pal(s32, s32, s32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
@@ -168,7 +168,7 @@ Moby *thrown_shield_spawn(s32 unused, Hero *hero, vu0_q from, vu0_q to, s32 flag
     moby->axes = hero->f2EF0->axes;
     set_width(&moby->axes, vars->side_scale);
     set_height(&moby->axes, vars->up_scale);
-    kind = func_L01_00418E40(hero);
+    kind = thrown_shield_get_color_index(hero);
     find_view(&view, hero);
     range = 1.6f;
     vars->color_index = kind;

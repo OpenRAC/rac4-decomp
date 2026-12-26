@@ -47,10 +47,10 @@ typedef struct {
 } Player;
 
 extern const char *text_get(s32);
-extern s32 challenge_experience_reward(s32, s32);
+extern s32 mission_points_reward(s32, s32);
 extern s32 challenge_bolt_reward(s32, s32);
 extern void text_format_signed_number(char *, s32, s32);
-extern void func_00498C98(void *);
+extern void mission_rewards_copy(void *);
 extern s32 ui_id_offset(s32 *, s32);
 extern s32 mission_rewards_get(RewardIcon *dst, s32 a, s32 b, s32 force);
 extern s32 gui_element_set_visible(s32, s32);
@@ -65,7 +65,7 @@ extern s32 challenge_set_level_get(s32 group);
 extern s32 arena_menu_detail_icon_ids[2];
 extern s32 challenge_menu_level;
 extern s32 arena_menu_page;
-extern char arena_menu_experience_reward_text[];
+extern char arena_menu_points_reward_text[];
 extern char arena_menu_bolt_reward_text[];
 extern Player arena_menus[];
 
@@ -103,11 +103,11 @@ void arena_menu_show_details(void) {
             challenge = challenge_def_get(challenge_id_get(planet, item->challenge_index));
             gui_element_set_text(ui_id_offset(&arena_menu_page, 0x30), text_get(challenge->name_text_id));
             gui_element_set_visible(ui_id_offset(&arena_menu_page, 0x30), 1);
-            reward_a = challenge_experience_reward(planet, item->challenge_index);
+            reward_a = mission_points_reward(planet, item->challenge_index);
             reward_b = challenge_bolt_reward(planet, item->challenge_index);
-            text_format_signed_number(arena_menu_experience_reward_text, reward_a, 0);
+            text_format_signed_number(arena_menu_points_reward_text, reward_a, 0);
             text_format_signed_number(arena_menu_bolt_reward_text, reward_b, 0);
-            gui_element_set_text(ui_id_offset(&arena_menu_page, 0x28), arena_menu_experience_reward_text);
+            gui_element_set_text(ui_id_offset(&arena_menu_page, 0x28), arena_menu_points_reward_text);
             gui_element_set_text(ui_id_offset(&arena_menu_page, 0x20), arena_menu_bolt_reward_text);
             id = ui_id_offset(&arena_menu_page, 0x31);
             gui_element_set_text(id, text_get(0x300F));
@@ -118,7 +118,7 @@ void arena_menu_show_details(void) {
             icon_count = mission_rewards_get(buf, planet, item->challenge_index, 0);
             icon_elements = arena_menu_detail_icon_ids;
             for (i = 0; i < 2; i++) {
-                func_00498C98(&buf[i]);
+                mission_rewards_copy(&buf[i]);
                 gui_element_set_visible(ui_id_offset(&arena_menu_page, *icon_elements), i < icon_count);
                 gui_element_set_image_index(ui_id_offset(&arena_menu_page, *icon_elements), buf[i].unk8);
                 gui_element_set_color(ui_id_offset(&arena_menu_page, *icon_elements++), buf[i].color);

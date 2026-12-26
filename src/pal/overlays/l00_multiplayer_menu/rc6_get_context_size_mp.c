@@ -34,7 +34,7 @@ s32 rc6_decrypt_context_size_mp_menu(u32 *size, void *unused, const s32 *rounds)
 
 struct Context;
 
-s32 func_L00_0055D660(struct Context *ctx, u32 *out, const u32 *in)
+s32 rc6_encrypt_unsupported_mp_menu(struct Context *ctx, u32 *out, const u32 *in)
 {
     return 9;
 }

@@ -7,7 +7,7 @@ extern u8 shield_boss_anim_sets[];
 extern s32 D_00223EA0;
 f32 D_002227B0 = 0;
 
-extern s32 func_L01_005B94F0(u8 *, s32, s32);
+extern s32 moby_set_anim_mask_bit(u8 *, s32, s32);
 extern void moby_reaction_vars_setup(u8 *, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void moby_set_anim(void *, s32, s32, f32);
 extern void func_00484A60(u8 *);
@@ -34,7 +34,7 @@ void shield_boss_init(u8 *moby) {
     moby[0x30] = 0xFF;
     *(s16 *)(moby + 0x32) = 0xFF;
     for (i = 1; i < 0x21; i++) {
-        func_L01_005B94F0(moby, i, 0);
+        moby_set_anim_mask_bit(moby, i, 0);
     }
     *(s32 *)(vars + 0x52C) = 0;
     moby_reaction_vars_setup(moby, 0x10, -1, 1, -1, 0xFFFF, 0xFFFF, -1, -1);

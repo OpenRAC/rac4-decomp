@@ -107,7 +107,7 @@ extern void shot_set_color_pal(Shot *, s32);
 extern void shot_set_life_pal(Shot *, s32);
 extern void shot_set_flags_pal(Shot *, s32);
 extern void flash_spawn(Moby *, vu0_q, f32, f32, vu0_q *, s32, u32, u32, f32);
-extern Walker *func_L01_006B3F70(Moby *);
+extern Walker *vehicle_find_by_moby(Moby *);
 
 /* The product of two vectors as a number. */
 static __inline__ f32 dot_of(vu0_q a, vu0_q b, vu0_q ones) {
@@ -193,7 +193,7 @@ void winged_vehicle_fire_gun(Gun *gun, s32 unused, Moby *target) {
         if (guber != NULL) {
             velocity = guber->velocity;
         } else if (target != NULL && target->class_ != NULL && target->class_->kind == 0xD) {
-            velocity = func_L01_006B3F70(target)->velocity;
+            velocity = vehicle_find_by_moby(target)->velocity;
         }
         if (0.0f < distance) {
             dir = scaled(dir, speed / distance);

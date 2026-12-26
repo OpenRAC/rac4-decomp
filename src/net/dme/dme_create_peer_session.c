@@ -55,7 +55,7 @@ extern Driver *D_00167F40;
 extern void *libc_memset(void *, s32, u32);
 extern void dme_on_peer_close();
 extern void dme_set_peer_flags();
-extern void func_01EA51A0();
+extern void dme_on_peer_status();
 extern void dme_on_peer_membership();
 extern void dme_on_peer_data();
 extern void dme_on_peer_update();
@@ -98,7 +98,7 @@ s32 dme_create_peer_session(Connection *connection, s32 a1, s32 a2, s32 a3, s32 
         setup.f24 = exclusive;
         setup.done_callback = done;
         setup.on_close = dme_on_peer_close;
-        setup.on_status = func_01EA51A0;
+        setup.on_status = dme_on_peer_status;
         setup.on_membership = dme_on_peer_membership;
         setup.on_data = dme_on_peer_data;
         setup.on_update = dme_on_peer_update;

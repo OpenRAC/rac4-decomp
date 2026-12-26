@@ -38,22 +38,22 @@ extern u8 *hero_pointers[10];
 extern Row level_progress[];
 extern MessageRecord message_records[];
 
-extern void func_L01_0058A3F8(void);
-extern void func_L01_0058A420(void);
+extern void mission_listener_list_clear(void);
+extern void mission_listener_list_collect(void);
 extern void func_L01_0058A070(void);
 extern void mission_grant_rewards(void);
 extern void hero_remove_withheld_weapons_pal(u8 *);
 extern void weapon_withheld_list_clear(u8 *);
 extern void *local_hero_get_pal(s32);
-extern void func_L01_00696078(void *);
+extern void heroes_equip_distinct_weapons(void *);
 extern Slot *mission_get_record(s32);
-extern void func_L01_0066B9C8(void);
-extern void func_L01_0066BAA0(void);
+extern void heroes_refill_weapon_ammo(void);
+extern void heroes_add_owned_weapons_to_recent(void);
 extern s32 mission_run_exit_action(void);
 extern void mission_results_collect_stats(void);
 extern void message_records_clear_recent(void);
 extern s32 memcard_request_autosave(s32, s32);
-extern void func_L00_00637818();
+extern void func_L00_0063AB70();
 extern s32 message_request_pal(s16, s16, s16, s32, f32, f32, f32, f32);
 extern void overlay_open_with_callback(s32, s32, void (*)());
 extern void difficulty_lower_callback();
@@ -72,8 +72,8 @@ s32 mission_complete(void)
     u32 v;
     s32 n;
 
-    func_L01_0058A3F8();
-    func_L01_0058A420();
+    mission_listener_list_clear();
+    mission_listener_list_collect();
     func_L01_0058A070();
     mission_grant_rewards();
     if (current_level == 1 || current_level == 0x15) {
@@ -84,12 +84,12 @@ s32 mission_complete(void)
                 *(f32 *)(p + 0x2E20) = *(f32 *)(p + 0x2F24);
             }
         }
-        func_L01_00696078(local_hero_get_pal(0));
+        heroes_equip_distinct_weapons(local_hero_get_pal(0));
     }
     if (mission_get_record(current_mission)->x1B != 0) {
-        func_L01_0066B9C8();
+        heroes_refill_weapon_ammo();
     }
-    func_L01_0066BAA0();
+    heroes_add_owned_weapons_to_recent();
     result = mission_run_exit_action();
     progress = (E12 *)((u8 *)level_progress + (current_mission * 12 + (current_level - 1) % 20 * 0x304));
     n = 2;
@@ -100,7 +100,7 @@ s32 mission_complete(void)
     mission_results_collect_stats();
     message_records_clear_recent();
     memcard_request_autosave(0, -1);
-    func_L00_00637818(current_level, current_zone_index[0]);
+    func_L00_0063AB70(current_level, current_zone_index[0]);
     if (challenge_fail_count > 0 && challenge_fail_count % 6 == 0 && game_difficulty > 0) {
         if (!(message_records[1583].level_mask & (1 << ((current_level - 1) % 20)))) {
             message_request_pal(0x2F4D, 0x62F, 2, 0, 0.0f, 1.0f, 0.0f, 64.0f);

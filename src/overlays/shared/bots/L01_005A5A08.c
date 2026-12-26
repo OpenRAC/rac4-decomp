@@ -87,7 +87,7 @@ extern void target_list_collect(u8 *, u8 *, s32, s32, vu0_q *, s32, s32, f32);
 extern s32 squad_command_is_available(s32);
 extern void squad_command_add(s32, const u8 *, s32);
 extern void squad_set_member_goal(s32, vu0_q, s32, s32);
-extern CommandRequest *func_L00_005F1AE8(MobyView *);
+extern CommandRequest *moby_get_interact_record(MobyView *);
 extern void squad_notice_add_for_moby(u8 *, s32);
 
 extern struct { s32 v; } game_frame_count;
@@ -267,7 +267,7 @@ void squad_update(void) {
 
             for (m = moby_active_list_head; m != 0; m = m->next) {
                 if (m->fB0 == 3 && m->cls == 0x2077) {
-                    CommandRequest *info = func_L00_005F1AE8(m);
+                    CommandRequest *info = moby_get_interact_record(m);
                     if (info != 0 && info->kind == 5 && info->fA != 0) {
                         f32 d = flat_distance_sq(current_hero.p->pos, m->pos);
                         if (best == 0 || d < bestd) {

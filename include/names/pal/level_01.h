@@ -44,8 +44,8 @@
 #define guber_uid_none D_002204B0
 #define weather_zone_active_id D_0022051C
 #define terminal_opening_class_id D_L01_00220580
-#define challenge_reward_message_format D_00220588
-#define challenge_complete_voice_handle D_00220598
+#define skill_point_reward_message_format D_00220588
+#define skill_point_complete_voice_handle D_00220598
 #define lob_weapon_cannot_aim D_L01_002206FB
 #define quad_mesh_b_normals D_00220830
 #define vehicle_state_count D_002208F4
@@ -95,7 +95,7 @@
 #define straight_shot_muzzle_offset_pointer D_L01_00220E70
 #define joint_spark_axis D_00220EF0
 #define burst_offset_cursor D_00220F18
-#define straight_shot_flare_checked_frame D_00220F1C
+#define straight_shot_limit_checked_frame D_00220F1C
 #define thrown_mine_damage D_L01_00220F84
 #define thrown_mine_blast_radius D_L01_00220F88
 #define recent_crate_break_weight D_00220FB8
@@ -234,7 +234,7 @@
 #define lob_throw_speed_full D_002219A0
 #define lob_throw_speed D_L01_002219A0
 #define weapon9_lob_shot_life_frames D_L01_002219C4
-#define weapon9_lob_last_effect_frame D_L01_002219D8
+#define weapon9_lob_last_list_frame D_L01_002219D8
 #define surface_mark_ring_rate_range D_L01_00221A14
 #define surface_mark_scatter_colors D_L01_00221A20
 #define ground_sheet_normal_full D_00221AB0
@@ -447,7 +447,7 @@
 #define weather_rain_center_direction D_L01_00223A00
 #define vehicle_camera_fov_degrees D_00223B40
 #define ammo_pickup_sound_frame D_L01_00223BEC
-#define straight_shot_flare_age_threshold D_00223C10
+#define straight_shot_limit_age_bucket D_00223C10
 #define crate_break_sound_frame D_00223C20
 #define object_data_block D_L01_00223C38
 #define blast_timer_ticks D_L01_00223C4C

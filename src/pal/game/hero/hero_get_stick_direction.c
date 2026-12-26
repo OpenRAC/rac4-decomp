@@ -20,7 +20,7 @@ typedef struct Player {
     void *controller;
 } Player;
 extern s32 pad_pressed_within(u32, s32, s32 *, void *);
-extern s32 func_005167E8(Player *);
+extern s32 hero_get_held_weapon_id(Player *);
 extern void hero_read_stick_movement(Player *, s32, f32);
 extern f32 hero_local_heading(Player *, const f32 *, s32);
 extern f32 angle_sub_pal(f32, f32);
@@ -33,7 +33,7 @@ s32 hero_get_stick_direction(Player *hero)
     s32 result = 2;
     f32 angle;
     if (hero->grounded == 0) {
-        if (hero->mode != 1 || !pad_pressed_within(0x28, 2, NULL, hero->controller) || func_005167E8(hero) == 1 || func_005167E8(hero) == 15)
+        if (hero->mode != 1 || !pad_pressed_within(0x28, 2, NULL, hero->controller) || hero_get_held_weapon_id(hero) == 1 || hero_get_held_weapon_id(hero) == 15)
             goto from_angle;
     }
     if (hero->action == 16)

@@ -6,7 +6,7 @@ extern void func_L00_00702ED0(void);
 extern void func_L00_00703588(void);
 extern void net_receive_shot(void);
 extern void net_receive_vehicle_state(void);
-extern void func_L00_00703488(void);
+extern void net_receive_kill(void);
 extern void net_receive_match_scores(void);
 extern void net_receive_hero_state(void);
 extern void func_L00_00703218(void);
@@ -24,7 +24,7 @@ void net_install_game_handlers(void) {
     net_message_zero_game_handler_short[0] = (u32)&func_L00_00702ED0;
     net_message_zero_game_handler_short[1] = (u32)&net_receive_shot;
     net_message_zero_game_handler_short[3] = (u32)&net_receive_vehicle_state;
-    net_message_zero_game_handler_short[4] = (u32)&func_L00_00703488;
+    net_message_zero_game_handler_short[4] = (u32)&net_receive_kill;
     net_message_zero_game_handler_short[5] = (u32)&net_receive_match_scores;
     net_message_zero_game_handler_short[9] = (u32)&net_receive_hero_state;
     net_message_zero_game_handler_short[10] = (u32)&func_L00_00703218;

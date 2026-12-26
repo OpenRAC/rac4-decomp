@@ -90,7 +90,7 @@ extern s32 func_L00_00731668(Menu *, s32);
 extern s16 mp_map_level_by_index(s32);
 extern s32 mp_eight_toggle_screen_option_count(void);
 extern s32 mp_eight_toggle_screen_flag_index_pal(s32);
-extern s32 *func_L00_00769E58(s32);
+extern s32 *mp_map_info_get(s32);
 
 #define PROFILE ((GameProfile *)&D_001721E0)
 #define GA8(o) ((o)->methods->selected(o))
@@ -239,7 +239,7 @@ s32 create_game_menu_create_game(Menu *a)
     B(0x21) = GA8(a->wDC) != 0;
     B(0x20) = GA8(a->wE0) != 0;
 
-    t = func_L00_00769E58(GA8(a->wC0));
+    t = mp_map_info_get(GA8(a->wC0));
     for (c = 0; c < 4; c++) {
         on[c] = a->vehicles[c];
     }

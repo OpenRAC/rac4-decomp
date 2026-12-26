@@ -32,7 +32,7 @@ extern void mp_news_clear_license(void *);
 extern void mp_skill_apply_disconnect_penalty(void);
 extern s32 mp_ladder_read_stats(void *, s32, s32, s32 *);
 extern s32 mp_stats_mode_block_index(s32);
-extern s32 func_L00_0076CE28(s32, s32, s32, s32, s32, s32, s32);
+extern s32 net_file_download(s32, s32, s32, s32, s32, s32, s32);
 extern void mp_profile_settings_apply_reply(void);
 
 extern u8 *mp_session;
@@ -152,6 +152,6 @@ s32 mp_account_sign_in(u8 *account, char *username, char *password) {
         } while (--n != -1);
     }
     copy90(&net_default_skill_level_thresholds, &mp_profile_settings_skill_thresholds);
-    func_L00_0076CE28(a3, (s32)str_post_score_11101001_post, -1, (s32)&mp_profile_settings_buffer, 0x1000, (s32)mp_profile_settings_apply_reply, 0);
+    net_file_download(a3, (s32)str_post_score_11101001_post, -1, (s32)&mp_profile_settings_buffer, 0x1000, (s32)mp_profile_settings_apply_reply, 0);
     return 1;
 }

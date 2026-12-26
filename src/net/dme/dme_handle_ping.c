@@ -58,7 +58,7 @@ typedef struct {
 extern State *dme_runtime;
 extern Probe D_001BB858[];
 extern void libc_memset(void *, s32, s32);
-extern s32 func_01EA0BD0(void);
+extern s32 dme_get_clock_ms(void);
 extern s32 dme_room_milliseconds(Connection *);
 extern s32 dme_route_message(Request *, Response *, s32);
 extern Client *dme_get_client(Connection *, s32);
@@ -100,10 +100,10 @@ s32 dme_handle_ping(Connection *connection, s32 index, s32 client, Ping *ping)
         char address[0x10];
         s32 elapsed;
 
-        func_01EA0BD0();
+        dme_get_clock_ms();
         answered = D_001BB858[ping->index].answered;
         if (answered != 0) {
-            elapsed = func_01EA0BD0() - D_001BB858[ping->index].started;
+            elapsed = dme_get_clock_ms() - D_001BB858[ping->index].started;
             rt_address_format(address, D_001BB858[ping->index].address);
             dme_runtime->address = D_001BB858[ping->index].address;
             dme_runtime->port = D_001BB858[ping->index].port;

@@ -17,7 +17,7 @@ extern void dnas_block_driver_mp(s32, s32, s32, u32);
 extern s32 libc_memcmp(const void *, const void *, u32);
 extern s32 dnas_random_mp(void);
 extern s32 dnas_seed_from_clock_mp(void);
-extern s32 func_L00_0055B750(void *, u32, void *, void *);
+extern s32 dnas_decrypt_with_record_mp(void *, u32, void *, void *);
 extern s32 dnas_decrypt_buffer_mp(void *, u32, void *, void *);
 extern State dnas_file_state;
 extern u8 dnas_header_key_block_label[];
@@ -74,7 +74,7 @@ s32 dnas_read_file_length_mp(void *unused_0, void *unused_1, void *unused_2, s32
     u32 second;
     s32 size;
     u32 n;
-    s32 (*verify)(void *, u32, void *, void *) = func_L00_0055B750;
+    s32 (*verify)(void *, u32, void *, void *) = dnas_decrypt_with_record_mp;
     s32 (*decrypt)(void *, u32, void *, void *) = dnas_decrypt_buffer_mp;
     State *state = &dnas_file_state;
 

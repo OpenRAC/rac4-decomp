@@ -44,7 +44,7 @@ extern Hits coll_line_hits;
 extern u32 guber_uid_type_mask_l41;
 extern s32 guber_uid_type_shift_l41;
 
-extern s32 func_L41_00448B18(Moby *);
+extern s32 team_barrier_get_team(Moby *);
 extern s32 coll_test_line_mobys(vu0_q *, vu0_q *, s32, Moby *, s32, Hits *);
 extern Guber *moby_get_guber(Moby *);
 extern void moby_damage_queue(Moby *, Damage *);
@@ -94,7 +94,7 @@ void team_barrier_damage_enemies(Moby *moby) {
             end = vu0_add_xyz(vu0_sub_xyz(pos, vu0_scale_xyz(basis[1], half)), up);
             break;
         }
-        team = func_L41_00448B18(moby);
+        team = team_barrier_get_team(moby);
         hits = &coll_line_hits;
         count = coll_test_line_mobys(&start, &end, 1, moby, 0, hits);
         for (k = 0; k < count; k++) {

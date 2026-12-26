@@ -36,7 +36,7 @@ extern s32 rt_dns_lookup_start(NameLookupQuery *);
 extern s32 rt_list_dns_servers(void *out, s32 count, s32 *used);
 extern s32 web_char_is_ascii_letter(u32 x);
 extern void net_lookup_on_reply(NameLookupReply *src);
-extern void *func_01F07FE4(void);
+extern void *dns_cache_get_instance(void);
 extern s32 dns_cache_find(char *arg0, const void *arg1, U64P *arg2);
 extern char str_rtcomm_sock_cpp[];
 extern NameLookupReply net_lookup_reply;
@@ -65,7 +65,7 @@ u8 *net_id_lookup_start(NameLookupRequest *request, char *name, s32 name_length,
             assert_fail(str_rtcomm_sock_cpp, 0xE9);
         }
     }
-    if (is_alpha == 0 || dns_cache_find(func_01F07FE4(), name, &id) != 0) {
+    if (is_alpha == 0 || dns_cache_find(dns_cache_get_instance(), name, &id) != 0) {
         *done = 1;
         request->f88 = id.v;
     } else {

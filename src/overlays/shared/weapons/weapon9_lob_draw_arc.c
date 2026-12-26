@@ -8,8 +8,8 @@ struct H { char _p0[0x14]; VT *f14; char _p18[0x25CC - 0x18]; s32 f25CC; char _p
 typedef struct LobWeaponVars { char _p0[0x30]; s32 f30; char _p34[0x40 - 0x34]; H *owner; char _p44[0x4E - 0x44]; u8 f4E; } LobWeaponVars;
 typedef struct O { char _p0[0x20]; u8 f20; char _p21[0xAC - 0x21]; LobWeaponVars *fAC; } O;
 extern s32 current_view;
-extern void *func_00510C30(H *);
-extern s32 func_L00_00658420(s32);
+extern void *hero_if_local(H *);
+extern s32 ui_player_widgets_create_level(s32);
 extern void weapon_landing_marker_draw(f32, LobWeaponVars *, void *, s32, s32, void *);
 /* Draw callback: when the moby's holder is a local player in the current view, aiming and in a
    suitable state, draws the weapon's predicted path. */
@@ -26,8 +26,8 @@ void weapon9_lob_draw_arc(O *moby) {
                     if (hero_state != 0x18) {
                         if (hero_state != 0x19) {
                             if (hero_state != 0x1A) {
-                                if (func_L00_00658420(hero->f14->f4C(hero)) == 0 && vars->f4E == 0) {
-                                    weapon_landing_marker_draw(1.0f, vars, (char *)vars + 0x10, 0, 1, func_00510C30(hero));
+                                if (ui_player_widgets_create_level(hero->f14->f4C(hero)) == 0 && vars->f4E == 0) {
+                                    weapon_landing_marker_draw(1.0f, vars, (char *)vars + 0x10, 0, 1, hero_if_local(hero));
                                 }
                             }
                         }

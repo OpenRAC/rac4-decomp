@@ -34,7 +34,7 @@ extern SightTraceResult D_L01_00242440;
 extern void func_004EE000(s32 owner_id);
 extern s32 coll_test_line(u128 *, u128 *, s32, void *, s32);
 extern void moby_set_state(void *o, s32 state, s32 type);
-extern void func_004EF188(void);
+extern void player_mobys_clear_collision(void);
 
 static inline s32 func_L01_0050DA28_in_state(Moby *m, s32 state)
 {
@@ -64,7 +64,7 @@ static inline s32 func_L01_0050DA28_trace(u128 *from, u128 *to, Object *obj)
         }
         func_L01_0050DA28_wake(found);
     }
-    func_004EF188();
+    player_mobys_clear_collision();
     return hit;
 }
 

@@ -56,7 +56,7 @@ extern Path *level_splines[];
 extern Spot *level_cuboids;
 
 extern void moby_set_state(void *, s32, s32);
-extern void func_L01_0048ECE0(Moby *, Vars *);
+extern void carrier_play_stop_sound(Moby *, Vars *);
 
 /* The distance between two points. */
 static __inline__ f32 distance(vu0_q a, vu0_q b) {
@@ -85,7 +85,7 @@ void carrier_start_path(Moby *moby, Vars *vars) {
     Path *path;
     s32 again;
 
-    func_L01_0048ECE0(moby, vars);
+    carrier_play_stop_sound(moby, vars);
     again = vars->runs > 0;
     if (again) {
         if (vars->next_path == -1) {

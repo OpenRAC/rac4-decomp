@@ -91,11 +91,11 @@ extern s32 scripted_scene_end_callback_arg;
 
 extern void screen_fade_to_black(s32, s32);
 extern void voice_streams_stop_all(void *, s32, s32, s32, s32);
-extern void func_004E58F8(void);
+extern void view_instance_lists_reset(void);
 extern void dma_buffer_reset(void);
 extern void packet_buffer_set_level_size(void);
 extern void level_chunk_unregister_classes(void);
-extern void func_004E64B8(void);
+extern void scene_callbacks_reset(void);
 extern void view_load_fog_settings(s32);
 extern void view_setup_projection(void);
 extern void moby_delete_pal(Moby *);
@@ -118,7 +118,7 @@ void scripted_scene_end(void) {
     }
     voice_streams_stop_all(D_002215D0, 0, 300, 0, 0);
     if (*hero_count_ptr >= 2) {
-        func_004E58F8();
+        view_instance_lists_reset();
     }
     memory_layout.start = level_load_state.heap;
     dma_buffer_reset();
@@ -130,7 +130,7 @@ void scripted_scene_end(void) {
         D_002212E0[i] = 0;
         level_fade_in_progress = 0.0f;
     }
-    func_004E64B8();
+    scene_callbacks_reset();
     fog_color_red = level_load_state.red;
     fog_color_green = level_load_state.green;
     fog_color_blue = level_load_state.blue;

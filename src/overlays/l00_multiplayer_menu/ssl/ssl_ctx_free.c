@@ -1,7 +1,6 @@
 /* cflags: @ee29 @eeas -O2 -G8 -fno-strict-aliasing */
 /* C adapted from rac3 func_L39_004C46A8 (L39); names from relocations vs retail. */
 #include "common.h"
-#include "names/game.h"
 #include "names/level_00.h"
 #include "names/levels.h"
 
@@ -75,7 +74,7 @@ extern s32 crypto_add_lock(void *, s32, s32, char *, s32);
 extern void crypto_free_ex_data(s32, void *, void *);
 extern void ssl_ctx_flush_sessions();
 extern void lh_free(void *);
-extern void screen_effects_build_alpha_ramp(void *);
+extern void ssl_dispatch_store_free(void *);
 extern void sk_free(void *);
 extern void ssl_cert_free(void *);
 extern void sk_pop_free(void *, void *);
@@ -103,7 +102,7 @@ void SSL_CTX_free(S_004C43D8 *ctx) {
         lh_free((void *)ctx->sessions);
     }
     if (ctx->f18 != 0) {
-        screen_effects_build_alpha_ramp((void *)ctx->f18);
+        ssl_dispatch_store_free((void *)ctx->f18);
     }
     if (ctx->cipher_list != 0) {
         sk_free(ctx->cipher_list);

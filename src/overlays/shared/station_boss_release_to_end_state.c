@@ -3,7 +3,7 @@
 
 extern void func_005D76A8(s32, s32, s32);
 extern void func_L00_005DD4A0(s32);
-extern s32 func_L01_0056CDB0(void *);
+extern s32 encounter_refund_reinforcement(void *);
 extern void spawn_link_clear(void *);
 extern void moby_pool_release(void *);
 extern void moby_set_state_level(void *, s32, s32);
@@ -15,7 +15,7 @@ extern void moby_unit_disable(void *);
 void station_boss_release_to_end_state(void *object) {
     u8 *linked = *(u8 **)((u8 *)object + 0xAC);
     s32 value;
-    func_L01_0056CDB0(object);
+    encounter_refund_reinforcement(object);
     spawn_link_clear(object);
     moby_unit_disable(object);
     value = *(s32 *)(linked + 0x604);

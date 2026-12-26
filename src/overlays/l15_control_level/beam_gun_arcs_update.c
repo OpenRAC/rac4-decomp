@@ -62,11 +62,11 @@ extern s32 arc_sides[];
 extern u8 control_boss_arc_style[];
 
 extern s32 random_next_int(void);
-extern Beam *func_0044E100(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
+extern Beam *ribbon_moby_request_spawn(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
 extern void moby_joint_world_position(void *, s32, vu0_q *);
 extern s32 rand_int(s32, s32);
 extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
-extern BeamCalls *func_L01_00433820(s32, s32, s32 *);
+extern BeamCalls *beam_gun_arcs_get_interface(s32, s32, s32 *);
 extern void beam_draw_layered(Moby *, f32, s32, vu0_q, vu0_q);
 extern void beam_puff_spawn(Moby *, s32, f32);
 
@@ -147,7 +147,7 @@ void beam_gun_arcs_update(Moby *moby) {
         beam_puff_spawn(moby, 1, pvars->power);
     }
     call_data = 0;
-    calls = func_L01_00433820(0x2018, 0, &call_data);
+    calls = beam_gun_arcs_get_interface(0x2018, 0, &call_data);
     if (control_boss_light != 0) {
         Light *light = &dynamic_lights[control_boss_light];
 
@@ -183,7 +183,7 @@ void beam_gun_arcs_update(Moby *moby) {
                     to = beam_gun_second_arc_ends[1];
                 }
                 point.q = vector_lerp(from, to, arc_fractions[0]);
-                pvars->beams[i] = func_0044E100(D_002224A0, &point.q, &side, 2, 4, 1, control_boss_arc_style, 0, 0, ((s32)(pvars->power * 255.0f) << 24) | 0x3FFF1FFF);
+                pvars->beams[i] = ribbon_moby_request_spawn(D_002224A0, &point.q, &side, 2, 4, 1, control_boss_arc_style, 0, 0, ((s32)(pvars->power * 255.0f) << 24) | 0x3FFF1FFF);
             } else {
                 vu0_q axis, way, line, at;
                 s32 kind = rand_int(2, 3);
@@ -203,7 +203,7 @@ void beam_gun_arcs_update(Moby *moby) {
                 at = vector_lerp(from, to, arc_fractions[i]);
                 side = vu0_add_xyz(side, at);
                 point.q = at;
-                pvars->beams[i] = func_0044E100(D_002224A0, &point.q, &side, kind, 4, 1, control_boss_arc_style, 0, 0, ((s32)(pvars->power * 255.0f) << 24) | 0xFF4F4F);
+                pvars->beams[i] = ribbon_moby_request_spawn(D_002224A0, &point.q, &side, kind, 4, 1, control_boss_arc_style, 0, 0, ((s32)(pvars->power * 255.0f) << 24) | 0xFF4F4F);
             }
         } else {
             Vector point;

@@ -78,11 +78,11 @@ extern s32 moby_stop_action(Moby *, s32, s32);
 extern void moby_motion_update(Moby *);
 extern s32 wandering_character_init(Moby *);
 extern void wandering_character_say_line(Moby *, s32);
-extern s32 func_L01_004BF6E8(Moby *);
+extern s32 wandering_character_has_pending_line(Moby *);
 extern s32 wandering_character_is_line_playing(Moby *);
 extern s32 wandering_character_pick_destination(Moby *);
 extern Player *wandering_character_find_nearest_hero(Moby *);
-extern s32 func_L01_005706F8(s32);
+extern s32 area_contains_any_player(s32);
 extern void moby_set_phase(Moby *, s32);
 extern void moby_look_at_update_keep_split(Moby *, u8 *, s32, s32, s32);
 extern s32 moby_mover_turn_to_yaw(Moby *, f32);
@@ -153,7 +153,7 @@ void wandering_character_update(Moby *moby) {
     }
     switch (moby->mode) {
     case 0:
-        if (func_L01_005706F8(vars->near_area)) {
+        if (area_contains_any_player(vars->near_area)) {
             func_00474368(moby, 1, 1);
         }
         break;
@@ -175,9 +175,9 @@ void wandering_character_update(Moby *moby) {
         if (begin_mode(moby)) {
             talk(moby, vars);
         }
-        if (!func_L01_005706F8(vars->far_area) && moby->state != 3) {
+        if (!area_contains_any_player(vars->far_area) && moby->state != 3) {
             func_00474368(moby, 1, 0);
-        } else if (!func_L01_004BF6E8(moby) && timer_tick_pal(&vars->talk)) {
+        } else if (!wandering_character_has_pending_line(moby) && timer_tick_pal(&vars->talk)) {
             talk(moby, vars);
         }
         break;
@@ -257,7 +257,7 @@ void wandering_character_update(Moby *moby) {
             moby_start_action_pal(moby, 4, 0, 0, 0, 0, 0.0f);
             moby_mover_turn_to_yaw(moby, moby->heading);
         }
-        if (!func_L01_004BF6E8(moby)) {
+        if (!wandering_character_has_pending_line(moby)) {
             func_00474368(moby, 1, -1);
         }
         break;

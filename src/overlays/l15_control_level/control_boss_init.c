@@ -75,7 +75,7 @@ struct ControlBossVars {
     s32 f3C4;
 };
 
-extern void func_0047BC38(Moby *, s32);
+extern void moby_set_target_flags(Moby *, s32);
 extern s32 rand_int(s32, s32);
 extern Moby *moby_spawn(s32, s32);
 extern void moby_set_anim_flags(Moby *, s32, s32, s32, f32);
@@ -219,7 +219,7 @@ void control_boss_init(Moby *moby) {
     vars->f94 = 1;
     vars->health = vars->max_health * health_share();
     vars->max_health = vars->health;
-    func_0047BC38(moby, 8);
+    moby_set_target_flags(moby, 8);
     vars->f1BC = 0;
     vars->f1E0 = 0;
     vars->f384 = -1;

@@ -97,7 +97,7 @@ extern s32 projectile_trace_hit(f32, vu0_q *, vu0_q *, LauncherVars *, vu0_q *, 
 extern void hero_find_moby_owner(Moby *, Player **);
 extern s32 hero_take_weapon_message(Player *, s32, s32, u8 *);
 extern s32 weapon_get_level(void *, s32);
-extern f32 func_00548580(s32);
+extern f32 weapon_get_fire_interval(s32);
 extern WeaponDef *weapon_def_get(s32, s32);
 extern WeaponLevel *weapon_level_stats_get(s32, s32);
 extern s32 hero_current_weapon_has_ammo(Player *);
@@ -231,7 +231,7 @@ void launcher_update(Moby *moby) {
             }
             moby_201c_spawn_ahead(&muzzle, &dir, moby, 0, 0);
             sound_play_moby(0, 0, moby);
-            vars->cooldown = func_00548580(0xC);
+            vars->cooldown = weapon_get_fire_interval(0xC);
             vars->rumble_handle = rumble_start(launcher_rumble_pattern, vars->owner->pad);
             if (!((first_player_pad->held & vars->owner->fireButton) && hero_current_weapon_has_ammo(vars->owner) && vars->owner->is_firing != 0) && vars->rumble_handle >= 0) {
                 rumble_stop_hero(vars->rumble_handle, 0);

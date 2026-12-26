@@ -97,7 +97,7 @@ extern void func_L02_004C3F68(void);
 extern void vehicle_update_sounds(void *);
 extern void *local_hero_get_pal(s32);
 extern void message_request_after_delay(s32, s32, s32, s32);
-extern s32 func_L04_00524D88(s16 a0, s16 a1, s32 a2);
+extern s32 mission_hint_request(s16 a0, s16 a1, s32 a2);
 extern void message_request_once_pal();
 extern s32 hud_icon_feed_push_level(s32);
 extern s32 text_get(s32 arg0);
@@ -298,7 +298,7 @@ void hover_ship_update(Obj *moby) {
                 if (v->warning_frames < 0x32) {
                     v->warning_frames++;
                     if (v->warning_frames == 0x32) {
-                        func_L04_00524D88(0x2829, 0x1A9, 2);
+                        mission_hint_request(0x2829, 0x1A9, 2);
                     }
                 }
             }

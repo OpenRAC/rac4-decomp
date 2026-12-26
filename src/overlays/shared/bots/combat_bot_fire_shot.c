@@ -23,7 +23,7 @@ extern void moby_joint_world_position(Moby *, s32, vu0_q *);
 extern f32 rand_range(f32, f32);
 extern f32 angle_add(f32, f32);
 extern vu0_q vector_from_angles(s32 *, f32, f32, f32);
-extern void func_L01_004999B0(Moby *, vu0_q, vu0_q, s32, f32, f32, f32);
+extern void combat_bot_shot_spawn(Moby *, vu0_q, vu0_q, s32, f32, f32, f32);
 
 
 /* The point halfway between two points. */
@@ -49,5 +49,5 @@ void combat_bot_fire_shot(Moby *m) {
     pitch = rand_range(0.13962634f, 0.2617994f);
     vel = vector_from_angles(D_002239D0, v->shot_speed, yaw, pitch);
     r = rand_range(0.5f, 1.0f);
-    func_L01_004999B0(m, mid, vel, 0, r, r * 2.7f, v->x289);
+    combat_bot_shot_spawn(m, mid, vel, 0, r, r * 2.7f, v->x289);
 }

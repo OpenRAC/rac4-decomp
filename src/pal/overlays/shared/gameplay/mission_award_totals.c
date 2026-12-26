@@ -48,7 +48,7 @@ extern s32 challenge_id_get(s32 a, s32 b);
 extern Inf *challenge_def_get(s32 a);
 extern void reward_record_apply(u8 *p);
 extern void reward_items_grant(u8 *p);
-extern s32 challenge_experience_reward(s32 a, s32 b);
+extern s32 mission_points_reward(s32 a, s32 b);
 extern s32 challenge_bolt_reward(s32 a, s32 b);
 
 // Updates the counters in `player_progress` for the current level and slot (`current_level`, `current_mission`).
@@ -79,7 +79,7 @@ void mission_award_totals(void) {
         reward_record_apply(p->x31);
         reward_items_grant(p->x58);
     }
-    n = challenge_experience_reward(current_level, current_mission);
+    n = mission_points_reward(current_level, current_mission);
     if (n != 0) {
         player_progress.xC += n;
     }
@@ -90,7 +90,7 @@ void mission_award_totals(void) {
 }
 
 /* Check whether the current level and challenge slot allow the state change. */
-s32 func_L01_0058A788(void)
+s32 mission_exit_needs_transition(void)
 {
     s32 level = current_level;
 

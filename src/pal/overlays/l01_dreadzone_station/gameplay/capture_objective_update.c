@@ -29,7 +29,7 @@ extern s32 area_contains_point(u128, s32);
 extern void sound_play_moby_pal(s32, s32, void *);
 extern s32 text_get(s32);
 extern void hud_counter_show_default(s32, s32, s32, s32);
-extern void func_L01_005DBFA0(s32, s32, s32);
+extern void hud_popup_show_time_default(s32, s32, s32);
 extern void *D_0028CB20[];
 extern s32 D_0021E8A4;
 extern s32 coop_campaign_active;
@@ -69,9 +69,9 @@ void capture_objective_update(Moby *moby) {
         sound_play_moby_pal(0, 0x110, moby);
     }
     hud_counter_show_default(0, text_get(0x363C), now, 100);
-    func_L01_005DBFA0(0, text_get(0x255D), vars->time_left);
+    hud_popup_show_time_default(0, text_get(0x255D), vars->time_left);
     if (D_0021E8A4 == 0 && coop_campaign_active == 1) {
         hud_counter_show_default(1, text_get(0x363C), now, 100);
-        func_L01_005DBFA0(1, text_get(0x255D), vars->time_left);
+        hud_popup_show_time_default(1, text_get(0x255D), vars->time_left);
     }
 }

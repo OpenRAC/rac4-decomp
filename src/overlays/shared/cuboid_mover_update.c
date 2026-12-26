@@ -34,7 +34,7 @@ typedef struct {
     u8 pad40[0x40];
 } Type4;
 
-extern void func_L01_004E5DC0(Type2 *);
+extern void moby_set_always_update(Type2 *);
 extern void moby_set_state(Type2 *, s32, s32);
 extern f32 (**class_vtable_get(s32, s32, s32))(Type3 *);
 extern f32 math_approach(f32 *, f32, f32);
@@ -47,7 +47,7 @@ void cuboid_mover_update(Type2 *self) {
 
     switch (self->f20) {
     case 0:
-        func_L01_004E5DC0(self);
+        moby_set_always_update(self);
         moby_set_state(self, 1, -1);
         break;
     case 1:

@@ -39,7 +39,7 @@ extern Hit *moby_damage_get(Moby *, s32, s32);
 extern void moby_break_into_pieces(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
 extern vu0_q vector_limit_length(vu0_q, f32);
-extern void func_L00_005F32B0(Moby *);
+extern void breakable_drop_bolts(Moby *);
 extern void effect_spawn_spark_burst(void *, vu0_q, vu0_q, f32, f32, s32, s32, s32, s32, f32, s32);
 extern vu0_q moby_local_to_world(Moby *, vu0_q, f32, f32, f32);
 
@@ -106,7 +106,7 @@ void sparking_breakable_update_l10(Moby *moby) {
         at[0] = moby_local_to_world(moby, at[0], moby->scale * -1.75f, 0.0f, moby->scale * 18.0f);
         effect_spawn_spark_burst(D_002227A0, at[0], spark_velocity, 0.2f, 0.2f, 0x28, 0xA, 0x3C, 0xFF1010, 0.0f, 0);
         moby_break_into_pieces(moby, color, throw_velocity, 0.0f, 0.0f, 0.0f, 0.0f, 0xFF, 0xB4, 0, 0, 20.0f, -1.0f, 1.0f, 1.0f, 0x23, 0, 3, 0, 0);
-        func_L00_005F32B0(moby);
+        breakable_drop_bolts(moby);
         sound_play_moby_pal(0, 0, moby);
         moby_delete_pal(moby);
     }

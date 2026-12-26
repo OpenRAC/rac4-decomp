@@ -139,7 +139,7 @@ extern PeerTransportApi *net_transport_api;
 extern void *libc_memset(void *, s32, u32);
 extern s32 dme_address_get_binary(Entry *p, s32 *kind, Address *dst, u16 *a, u16 *b);
 extern s32 dme_set_status_callback(s32, s32);
-extern u32 func_01EA0BD0(void);
+extern u32 dme_get_clock_ms(void);
 extern s32 dme_create_peer_session(Connection *, s32, s32, s32, s32, s32, s32, s32, s32, void (*)(void));
 extern void dme_update_connections(void);
 extern s32 dme_ensure_connection(u32, Connection **);
@@ -284,9 +284,9 @@ s32 dme_open_peer(DmeJoinSettings *settings, Source *source, DmeJoinResult *resu
         return 0x25;
     }
     if (settings->connect_callback == 0) {
-        deadline = func_01EA0BD0() + 30000;
+        deadline = dme_get_clock_ms() + 30000;
         while (slot.connection->f454 == LINK_PENDING) {
-            if (func_01EA0BD0() > deadline) {
+            if (dme_get_clock_ms() > deadline) {
                 result->status = 0xE;
                 slot.connection->f454 = LINK_IDLE;
                 return 0xE;

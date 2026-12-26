@@ -4,7 +4,7 @@
 #include "names/level_00.h"
 #include "names/levels.h"
 
-extern s32 timer_get_ticks(void);
+extern s64 timer_get_ticks(void);
 extern s64 func_0012FEB0(s64, s64);
 extern s32 mp_lobby_host_time[];
 

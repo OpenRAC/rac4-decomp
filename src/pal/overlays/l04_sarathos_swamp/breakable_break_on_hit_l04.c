@@ -26,7 +26,7 @@ extern s32 sound_play_moby_pal(s32, s32, void *);
 extern f32 rand_range_pal(f32, f32);
 extern u128 vector_limit_length(u128, f32);
 extern void moby_break_into_pieces(u8 *, s32, u128, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, f32, f32, s32, s32, s32, s32, s32);
-extern void func_004029F0(u8 *);
+extern void breakable_leave_remains(u8 *);
 extern void moby_delete_pal(void *);
 
 
@@ -49,7 +49,7 @@ void breakable_break_on_hit_l04(u8 *moby) {
         t = rand_range_pal(t - spread, t + spread);
         direction = vector_limit_length(vu0_resize_copy(*(vu0_q *)(hit + 0x10), t * 0.020000001f), 0.34000003f);
         moby_break_into_pieces(moby, 0xF, direction, 5.0f, 9.0f, 5.0f, 9.0f, 0xFF, 30.0f, -1.0f, 0xB4, 0, 0, 1.0f, 1.0f, 0x23, 0, 3, 0, 0);
-        func_004029F0(moby);
+        breakable_leave_remains(moby);
         sound_play_moby_pal(0, 0, moby);
         moby_delete_pal(moby);
     }

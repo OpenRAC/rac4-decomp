@@ -32,7 +32,7 @@ extern char *libc_strcpy(char *, const void *);
 extern s32 net_game_get_world_id(void);
 extern s32 mp_game_join_with_dialogs(s32, s32, char *, s32);
 extern s32 text_get(s32);
-extern s32 func_L00_00719EE8(void);
+extern s32 mp_lobby_must_abort(void);
 extern s32 mp_menu_show_message_box(void *, s32, s32, s32, DialogPredicate, s32, f32, s32);
 extern s32 mp_lobby_leave(s32);
 
@@ -74,7 +74,7 @@ s32 mp_lobby_on_game_destination(s32 event, u8 *request)
                     } else {
                         s32 title = text_get(0x33F0);
                         s32 message = text_get(0x3401);
-                        mp_menu_show_message_box(ctx, title, message, 4, func_L00_00719EE8, 0, 0.6f, 0);
+                        mp_menu_show_message_box(ctx, title, message, 4, mp_lobby_must_abort, 0, 0.6f, 0);
                         mp_lobby_leave(1);
                     }
                 }

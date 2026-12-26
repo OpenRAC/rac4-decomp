@@ -214,13 +214,13 @@ extern void game_state_apply_pending(void);
 extern s32 game_state_request(s32, s32, s32, s32, s32);
 extern s32 game_state_get_stacked(void);
 extern void func_00489458(s32);
-extern void func_00489478(void);
+extern void music_request_stop(void);
 extern void pad_update_all(void);
 extern void gui_show_page(s32);
 extern void card_screen_update(void);
 extern void sound_update(void);
 extern void level_scene_shutdown(void);
-extern void func_004E49D0(void);
+extern void view_instance_lists_reset(void);
 extern void movie_play_sequence(s32, s32, s32, s32, s32, s32);
 extern void vif0_send_chain_once(u8 *);
 extern void dma_buffer_reset(void);
@@ -265,7 +265,7 @@ extern void func_L00_005F5028(void);
 extern void music_play_random_in_range(s32, s32, s32);
 extern void play_time_tick(void);
 extern void func_L00_0061E1B0(void);
-extern void func_L00_0061E2A0(void);
+extern void gui_manager_run_deferred_calls_level(void);
 extern void gui_manager_run_deferred_calls_2_level(void);
 extern void memcard_flow_update(void);
 extern void tie_classes_override_draw_distances(void);
@@ -273,7 +273,7 @@ extern void play_time_tick_with_pad_idle(void);
 extern void level_frame_update(void);
 extern void level_reduced_frame_update(void);
 extern void scripted_scene_update_level(void);
-extern void func_L00_0067FAE0(void);
+extern void screen_effect_frame_draw(void);
 extern void level_objects_update_frame(s32);
 extern void screen_effects_init_forward(void);
 extern void func_L00_00696418(void);
@@ -460,7 +460,7 @@ void level_main_loop(void) {
     func_00159120();
     game_state_apply_pending();
     if (game_state == 0 || game_state == 15 || game_state == 10) {
-        func_00489478();
+        music_request_stop();
     }
 
     while (level_loop_exit_requested == 0) {
@@ -525,7 +525,7 @@ void level_main_loop(void) {
         case 8:
             pad_update_all();
             level_objects_update_frame(0);
-            func_L00_0067FAE0();
+            screen_effect_frame_draw();
             break;
         case 12:
             pad_update_all();
@@ -545,7 +545,7 @@ void level_main_loop(void) {
             if (level_loop_exit_requested == 0) {
                 mp_menu_draw_frame();
             } else {
-                func_L00_0061E2A0();
+                gui_manager_run_deferred_calls_level();
                 gui_show_page(0);
                 gui_manager_run_deferred_calls_2_level();
             }
@@ -755,7 +755,7 @@ void level_main_loop(void) {
             split_screen_layout = pending_split_screen_layout;
             pending_split_screen_layout = -1;
             if (split) {
-                func_004E49D0();
+                view_instance_lists_reset();
             }
         }
         func_L00_00696418();

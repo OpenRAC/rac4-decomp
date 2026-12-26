@@ -1,7 +1,6 @@
 /* cflags: @ee29 @eeas -O2 -G8 -fno-strict-aliasing */
 /* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from rac3-decomp's func_L39_004C50B8 (src/levels/39_multiplayer_menu/L39_004C4F48.c at fbb91ce4), with this game's names and offsets. */
 #include "common.h"
-#include "names/game.h"
 #include "names/levels.h"
 
 extern s32 ssl_set_cert(void *, void *);
@@ -39,11 +38,11 @@ extern void *ssl_dispatch_public_key(void *);
 extern s32 ssl_cert_type(void *, void *);
 extern void ssl_copy_key_parameters(void *, void *);
 extern void err_clear_error(void);
-extern s32 func_L00_005269F0(void *);
+extern s32 rsa_get_flags(void *);
 extern s32 func_004F81D8(void *, void *);
 extern void ssl_dispatch_key_free(void *);
 extern void ssl_dispatch_cert_free(void *);
-extern void vif_copy_buffer_256(void *);
+extern void ssl_dispatch_cert_retain(void *);
 
 /* Puts a certificate in the slot for its key type, dropping a private key that does not match
    it, and makes that slot current. Returns 1, or 0 on an unsupported certificate. */
@@ -66,7 +65,7 @@ s32 ssl_set_cert(void *cert, void *x509) {
         ssl_copy_key_parameters(pkey, c->pkeys[i].privatekey);
         err_clear_error();
         if (c->pkeys[i].privatekey->type == 6 &&
-            (func_L00_005269F0(c->pkeys[i].privatekey->rsa) & 1)) {
+            (rsa_get_flags(c->pkeys[i].privatekey->rsa) & 1)) {
             ok = 1;
         } else if (!func_004F81D8(x509, c->pkeys[i].privatekey)) {
             if (i == 3 || i == 4) {
@@ -94,7 +93,7 @@ s32 ssl_set_cert(void *cert, void *x509) {
     }
     if (c->pkeys[i].x509 != 0)
         ssl_dispatch_cert_free(c->pkeys[i].x509);
-    vif_copy_buffer_256(x509);
+    ssl_dispatch_cert_retain(x509);
     c->pkeys[i].x509 = x509;
     c->key = &c->pkeys[i];
     c->valid = 0;

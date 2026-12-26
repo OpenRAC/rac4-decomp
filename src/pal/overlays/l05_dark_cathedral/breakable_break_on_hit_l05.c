@@ -55,7 +55,7 @@ extern Hit *moby_damage_get(Moby *, s32, s32);
 extern void moby_break_into_pieces(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32);
 extern s32 sound_play_moby_pal(s32, s32, void *);
 extern vu0_q vector_limit_length(vu0_q, f32);
-extern void func_L00_005F32B0(Moby *);
+extern void breakable_drop_bolts(Moby *);
 extern vu0_q moby_local_to_world(void *, vu0_q, f32, f32, f32);
 
 /* A vector scaled to length 1; a zero vector stays zero. */
@@ -91,7 +91,7 @@ void breakable_break_on_hit_l05(Moby *moby) {
         velocity = vector_limit_length(vu0_resize_copy(hit->velocity, speed * 0.020000001f), 0.34000003f);
         moby_get_bangle_mask(moby, &first, &second);
         moby_break_into_pieces(moby, first, velocity, 5.0f, 9.0f, 5.0f, 9.0f, 0xFF, 0xB4, 0, 0, 24.0f, -1.0f, 1.0f, 1.0f, 0x23, 0, 3, 0, 0);
-        func_L00_005F32B0(moby);
+        breakable_drop_bolts(moby);
         {
             Record record;
             vu0_q point;

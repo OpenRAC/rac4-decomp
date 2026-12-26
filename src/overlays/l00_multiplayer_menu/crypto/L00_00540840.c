@@ -50,7 +50,7 @@ extern HashNode **func_L00_004F9478(HashTable *table, s32 key, u64 *hash);
 typedef struct PalMenuHandleObject PalMenuHandleObject;
 typedef struct {
     u8 pad00[0x14];
-    s32 (*f14)(PalMenuHandleObject *object);
+    s32 (*f14)(PalMenuHandleObject *object, u8 *out, const u8 *in, u32 length);
 } PalMenuHandleOps;
 
 struct PalMenuHandleObject {
@@ -62,11 +62,11 @@ struct PalMenuHandleObject {
 
 extern void func_L00_00539298(PalMenuHandleObject *object);
 
-/* Calls the method at offset 0x14 of the object's method table with the object and returns its
-   result. */
-s32 func_L00_00540840(PalMenuHandleObject *object)
+/* Calls the method at offset 0x14 of the object's method table with the object, the output, the input and
+   its length, and returns its result. */
+s32 func_L00_00540840(PalMenuHandleObject *object, u8 *out, const u8 *in, u32 length)
 {
-    return object->methods->f14(object);
+    return object->methods->f14(object, out, in, length);
 }
 
 PalMenuHandleObject *func_L00_00539250(void);

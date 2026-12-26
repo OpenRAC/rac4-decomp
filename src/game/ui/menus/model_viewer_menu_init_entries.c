@@ -20,7 +20,7 @@ typedef struct {
 extern ModelViewerEntry model_viewer_entries[];
 extern s32 text_get(s32);
 extern Moby *hud_moby_create(s32, s32, const vu0_q *);
-extern s32 func_004FCE78(s32, s32 *, s32 *);
+extern s32 bonus_goal_try_award(s32, s32 *, s32 *);
 
 /* Fills in the six template entries (texts and ids), creates their objects and marks which are available. */
 void model_viewer_menu_init_entries(void)
@@ -86,6 +86,6 @@ void model_viewer_menu_init_entries(void)
         }
         waiting = 0;
         known = model_viewer_entries[i].enabled;
-        model_viewer_entries[i].enabled = func_004FCE78(id, &known, &waiting);
+        model_viewer_entries[i].enabled = bonus_goal_try_award(id, &known, &waiting);
     }
 }

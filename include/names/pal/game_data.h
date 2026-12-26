@@ -638,7 +638,7 @@
 #define av_options_choice_texts D_0030A4E0
 #define av_options_sound_mode_names D_0030A540
 #define arena_menu_prompt_text D_0030A600
-#define arena_menu_experience_reward_text D_0030A690
+#define arena_menu_points_reward_text D_0030A690
 #define arena_menu_bolt_reward_text D_0030A6C0
 #define arena_menus D_0030A6F0
 #define star_map_prompt_text D_0030B088
@@ -660,7 +660,7 @@
 #define star_map_arena_entries D_0030B5B0
 #define weapon_mod_menu_prompt_text D_0030B6F8
 #define weapon_mod_menus D_0030B7F8
-#define challenge_menu_reward_experience_text D_0030B900
+#define challenge_menu_reward_points_text D_0030B900
 #define challenge_menu_reward_bolts_text D_0030B930
 #define challenge_menu_prompt_text D_0030B960
 #define challenge_menus D_0030B9D8

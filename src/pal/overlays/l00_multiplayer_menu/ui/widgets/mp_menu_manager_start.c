@@ -35,7 +35,7 @@ void *D_0021E004 = 0;
 void *placement_new(s32, void *);
 MpMenuManager *mp_menu_new(void *);
 s32 mp_menu_screen_create(u8 *, s32);
-void *func_01EED5A8(void *);
+void *web_input_interface_construct(void *);
 void *web_input_init(void *);
 void *mp_font_init(void *);
 void *mp_web_allocator_construct(void *);
@@ -51,7 +51,7 @@ void mp_game_invite_register_messages(void);
    service objects and subsystems. */
 // Sets up the level's memory: a 0x130-byte context with 41 entries, then
 // several objects carved one after another from a fixed buffer.
-// func_01EED5A8 and `web_input_init` are declared here as returning a pointer
+// `web_input_interface_construct` and `web_input_init` are declared here as returning a pointer
 // (their code leaves a value in v0); only the register choice depends on it.
 void mp_menu_manager_start(u8 *base, s32 size) {
     s32 i;
@@ -72,7 +72,7 @@ void mp_menu_manager_start(u8 *base, s32 size) {
     b = mp_menu_memory_buffer;
     p = placement_new(4, b);
     b += 4;
-    func_01EED5A8(p);
+    web_input_interface_construct(p);
     D_0021DFF4 = p;
     *(u8 **)p = mp_web_input_interface_vtable;
     D_0021DFF8 = mp_font_init(placement_new(8, b));

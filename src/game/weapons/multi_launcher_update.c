@@ -82,10 +82,10 @@ extern Counts match_stats;
 extern u8 multi_launcher_fire_rumble[];
 extern void hero_find_moby_owner(Moby *, Hero **);
 extern s32 multi_launcher_get_owner(Moby *);
-extern void func_0054AEA0(Hero *);
+extern void hero_sync_remote_target(Hero *);
 extern void multi_launcher_update_flare_light(Moby *);
 extern s32 weapon_get_level(void *, s32);
-extern void func_00549840(Moby *, s32, s32);
+extern void weapon_set_upgraded_appearance(Moby *, s32, s32);
 extern void moby_joint_world_position(Moby *, s32, vu0_q *);
 extern s32 hero_take_weapon_message(Hero *, s32, s32, u8 *);
 extern void moby_set_state(Moby *, s32, s32);
@@ -96,7 +96,7 @@ extern void rumble_stop_hero(s32, void *);
 extern s32 multi_launcher_set_target_points(Moby *, vu0_q, vu0_q *);
 extern void weapon_add_ammo(void *, s32, s32);
 extern s32 weapon_get_stat_column(s32);
-extern f32 func_00548580(s32);
+extern f32 weapon_get_fire_interval(s32);
 extern s32 rumble_start(void *, void *);
 extern void hero_equip_item_mobys(Hero *, s32);
 extern void multi_launcher_find_aim_target(vu0_q, vu0_q);
@@ -138,10 +138,10 @@ void multi_launcher_update(Moby *moby) {
         return;
     }
     if (vars->owner->is_local == 0) {
-        func_0054AEA0(vars->owner);
+        hero_sync_remote_target(vars->owner);
     }
     multi_launcher_update_flare_light(moby);
-    func_00549840(moby, 10, weapon_get_level(vars->owner->inventory, 10));
+    weapon_set_upgraded_appearance(moby, 10, weapon_get_level(vars->owner->inventory, 10));
     moby->f74 = 0;
     for (i = 0; i < vars->loaded_shots; i++) {
         moby->f74 |= 1 << i;
@@ -201,7 +201,7 @@ void multi_launcher_update(Moby *moby) {
             }
             sound_play_moby(0, 0, moby);
             match_stats.shots_fired[vars->owner->player_index][weapon_get_stat_column(10)]++;
-            vars->fire_interval_timer = func_00548580(10);
+            vars->fire_interval_timer = weapon_get_fire_interval(10);
             vars->f9A = 15;
             vars->rumble_handle = rumble_start(multi_launcher_fire_rumble, vars->owner->pad);
             vars->aim_direction = axes[0];

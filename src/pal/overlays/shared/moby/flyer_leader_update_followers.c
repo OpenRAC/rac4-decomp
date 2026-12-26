@@ -3,7 +3,7 @@
 
 extern void target_list_update(u8 *);
 extern s32 color_pulse_step(u8 *, u32, u32, f32);
-extern void func_L01_0056F988(u8 *);
+extern void encounter_refund_reinforcement(u8 *);
 extern void spawn_link_clear_pal(u8 *);
 extern void moby_unit_disable_pal(u8 *);
 extern void moby_pool_release_pal(u8 *);
@@ -39,7 +39,7 @@ s32 flyer_leader_update_followers(u8 *moby) {
     }
     *(u16 *)(moby + 0x34) &= 0xFEFF;
     if (*(u8 **)(vars + 0x244) == NULL) {
-        func_L01_0056F988(moby);
+        encounter_refund_reinforcement(moby);
         spawn_link_clear_pal(moby);
         moby_unit_disable_pal(moby);
         if (vars[0x1A8] == 0) {

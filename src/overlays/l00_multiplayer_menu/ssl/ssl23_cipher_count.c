@@ -12,14 +12,14 @@ PalMenuDispatchRecord *ssl2_grow_read_buffer(u32 index);
 PalMenuDispatchRecord *func_L00_004FE770(u32 index);
 
 extern s32 ssl3_num_ciphers(void);
-extern s32 func_L00_004FDA10(void);
+extern s32 ssl2_cipher_count(void);
 
 /* Returns the combined number of SSLv3 and SSLv2 cipher entries. */
 s32 ssl23_cipher_count(void)
 {
     s32 count = ssl3_num_ciphers();
 
-    return count + func_L00_004FDA10();
+    return count + ssl2_cipher_count();
 }
 
 PalMenuDispatchRecord *func_L00_004FBE70(u32 index);

@@ -235,7 +235,7 @@ extern void hero_reset_inventory(Hero *);
 extern void hero_give_random_weapons(Hero *, s32);
 extern s32 weapon_get_first_allowed(Hero *);
 extern void hero_give_weapon(Hero *, s32, s32, s32);
-extern s32 func_00522868(Hero *, s32);
+extern s32 hero_equip_weapon_slot(Hero *, s32);
 extern void recent_weapons_try_add_allowed(s32, s32, s32);
 extern void weapon_give(void *, s32, s32, s32, s32);
 extern void func_00513018(Hero *);
@@ -482,7 +482,7 @@ void hero_spawn_local(s32 index)
         s32 weapon = weapon_get_first_allowed(hero);
 
         hero_give_weapon(hero, weapon, 0, -1);
-        func_00522868(hero, weapon);
+        hero_equip_weapon_slot(hero, weapon);
         recent_weapons_try_add_allowed(hero->net_slot, weapon, -1);
     }
     if (is_multiplayer.v != 1 || (match_rules->f9 != 0 && match_rules->f2A == 1)) {

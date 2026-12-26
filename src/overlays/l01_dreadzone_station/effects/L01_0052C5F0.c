@@ -12,7 +12,7 @@ extern s32 D_00222B20[2];
 extern s32 D_002239D0[2];
 extern u8 D_003B3A90[];
 
-extern void func_0044E100(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
+extern void ribbon_moby_request_spawn(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
 extern s32 timer_tick(s32 *);
 extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
@@ -156,7 +156,7 @@ void scene_glow_spark_ring_draw(vu0_q place, f32 scale) {
             point = vu0_add_xyz(point, at);
         }
         for (j = 0; j < 4; j++) {
-            func_0044E100(D_00222B20, &point, &rim, 3, 3, 1, D_003B3A90, 0, 0, 0x7F7F2000);
+            ribbon_moby_request_spawn(D_00222B20, &point, &rim, 3, 3, 1, D_003B3A90, 0, 0, 0x7F7F2000);
         }
     }
     for (i = 0; i < 5; i++) {

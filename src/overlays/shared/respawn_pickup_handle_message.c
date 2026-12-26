@@ -80,7 +80,7 @@ extern s32 weapon_get_max_ammo(s32, s32);
 extern void weapon_set_ammo(s32, s32, s32);
 extern void weapon_unlock(s32, s32, s32);
 extern void hud_popup_show_text_id(s32, s32);
-extern void func_L01_004281E8(Moby *, s32);
+extern void weapon_pickup_hud_create(Moby *, s32);
 extern void weapon_pickup_hud_layout(Moby *, s32);
 extern void message_request_once(s32, s32, s32);
 extern void moby_free_glow_rings(Moby *);
@@ -164,7 +164,7 @@ void respawn_pickup_handle_message(Moby *moby, PickupMessage *msg) {
                     s32 slot = hero->methods->f4C(hero);
 
                     hud_popup_show_text_id(slot, 0x2331);
-                    func_L01_004281E8(moby, slot);
+                    weapon_pickup_hud_create(moby, slot);
                     weapon_pickup_hud_layout(moby, slot);
                     respawn_pickup_weapon_hud_timers[slot] = 6.0f;
                     message_request_once(0x29A2, 0x319, 2);

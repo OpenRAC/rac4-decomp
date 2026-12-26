@@ -122,8 +122,8 @@ extern void func_00474368(Moby *, s32, s32);
 extern void damage_record_init_pal(void *, void *, s32, vu0_q, f32);
 extern f32 lerp_float_pal(f32, f32, f32);
 extern f32 func_00476080(f32 *, f32, f32);
-extern void func_004EF038(s32);
-extern void func_004EF188(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern Player *moby_get_guber(Moby *);
 extern s32 missile_hit_impact(Moby *, MissileVars *);
 extern void missile_update_target_point(Moby *, MissileVars *);
@@ -212,7 +212,7 @@ static __inline__ s32 hit_shield(Hit *hit) {
 static __inline__ s32 find_hit(vu0_q *from, vu0_q *to, s32 flags, void *skip, void *damage, s32 player) {
     s32 hit;
 
-    func_004EF038(owner_of(player));
+    player_mobys_restore_collision_except(owner_of(player));
     hit = coll_test_line(from, to, flags, skip, damage);
     if (hit) {
         if (hit_shield(&trace_result)) {
@@ -223,7 +223,7 @@ static __inline__ s32 find_hit(vu0_q *from, vu0_q *to, s32 flags, void *skip, vo
             }
         }
     }
-    func_004EF188();
+    player_mobys_clear_collision();
     return hit;
 }
 

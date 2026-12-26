@@ -130,7 +130,7 @@ extern f32 func_00476080(f32 *, f32, f32);
 extern f32 math_approach_accel(f32 *, f32 *, f32, f32, f32, f32);
 extern void matrix_get_euler_angles_pal(vu0_q *, void *);
 extern void hero_cancel_weapon_action(Player *);
-extern s32 func_00523B98(Player *, s32, s32, s32);
+extern s32 hero_peek_weapon_event(Player *, s32, s32, s32);
 extern s32 func_00526388(Player *);
 extern Item *func_0054A290__pal(s32, s32);
 extern s32 coll_line_if_near(View *, vu0_q *, s32, Moby *, s32);
@@ -140,7 +140,7 @@ extern void hero_held_moby_set_drawn(Player *, Moby *);
 /* Runs the update of an object in the player's hand, or only notes that it was left out. */
 static __inline__ void run(Player *p, Moby *moby) {
     D_L00_00220574[7] = 0;
-    if (D_L00_00220574[2] == 0 || (p->player_index & 7) == (game_frame_count & 7) || p->is_local != 0 || func_00523B98(p, 0, 1, 0) != 0 ||
+    if (D_L00_00220574[2] == 0 || (p->player_index & 7) == (game_frame_count & 7) || p->is_local != 0 || hero_peek_weapon_event(p, 0, 1, 0) != 0 ||
         hero_weapon_is_usable(p, 0) != 0 || moby->class_id == 0x18DF)
         moby->update_function(moby);
     else

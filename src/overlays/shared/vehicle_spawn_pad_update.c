@@ -114,7 +114,7 @@ extern s32 sound_play_moby(s32, s32, Moby *);
 extern void matrix_make_rotation_z(vu0_q *, f32);
 extern Vehicle *vehicle_get(s32);
 extern void vehicle_event_send(Vehicle *, u32, u16, s32);
-extern s32 func_L00_005B5F70(void *, Moby *, Moby *, s32);
+extern s32 vehicle_delivery_start(void *, Moby *, Moby *, s32);
 extern void recent_weapons_try_add_level(Moby *, s32, s32);
 extern void vehicle_pad_init(Moby *);
 extern s32 func_L01_004DBBC0(Moby *);
@@ -122,7 +122,7 @@ extern s32 vehicle_pad_moby_in_range(Moby *, Moby *);
 extern void vehicle_pad_update(Moby *);
 extern void pad_store_pulse_color(Moby *, f32 *, s32, s32, f32);
 extern s32 vehicle_get_count_level(void);
-extern Vehicle *func_L01_006AE9E8(Moby *);
+extern Vehicle *vehicle_find_by_moby(Moby *);
 extern Profile online_session_state;
 extern s32 game_frame_count;
 extern s8 *match_rules;
@@ -289,7 +289,7 @@ void vehicle_spawn_pad_update(Moby *moby) {
                         shift = vu0_scale_xyz(shift, vu0_float_x(sign));
                         spawn->position = vu0_add_xyz(spawn->position, shift);
                     }
-                    vehicle = func_L01_006AE9E8(spawn);
+                    vehicle = vehicle_find_by_moby(spawn);
                     if (vehicle != NULL) {
                         vehicle->spawn_position = spawn->position;
                         vehicle->spawn_rotation = spawn->fF0;
@@ -300,7 +300,7 @@ void vehicle_spawn_pad_update(Moby *moby) {
             vars->f4 = 1;
         }
         if (spawn != NULL) {
-            Vehicle *vehicle = func_L01_006AE9E8(spawn);
+            Vehicle *vehicle = vehicle_find_by_moby(spawn);
             if (vehicle == NULL) {
                 return;
             }
@@ -312,7 +312,7 @@ void vehicle_spawn_pad_update(Moby *moby) {
             if (spawn->f67 == 8) {
                 spawn->f67 = 7;
                 vehicle->spawn_pad = moby;
-                vehicle->spawn_effect = func_L00_005B5F70(&D_00222B20, spawn, moby, vars->f8);
+                vehicle->spawn_effect = vehicle_delivery_start(&D_00222B20, spawn, moby, vars->f8);
                 if (vehicle->spawn_effect) {
                     vehicle->respawn_timer = 240;
                 } else {

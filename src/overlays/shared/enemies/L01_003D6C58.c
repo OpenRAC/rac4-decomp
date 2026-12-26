@@ -25,6 +25,8 @@ typedef struct FlyerMoby {
 
 extern void moby_set_state_level(FlyerMoby *arg0, s32 arg1, s32 arg2);
 
+/* Stores whether the flyer may look around; when its flag at +0x48B is set, moves it out of the states 13 to 15
+   into 9, 5 or 1 and returns 1. */
 s32 func_L01_003D6C58(FlyerMoby *moby, u8 look_enabled) {
     FlyerVars *pvars = moby->vars;
 

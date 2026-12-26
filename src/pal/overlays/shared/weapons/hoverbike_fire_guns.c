@@ -82,7 +82,7 @@ typedef struct {
 extern Target *moby_get_damage_vars_pal(Moby *);
 extern s32 timer_tick_byte(u8 *);
 extern Moby *weapon_target_get(Hero *, vu0_q *, vu0_q *, s32, s32, f32, f32, f32, f32, f32);
-extern s32 func_L01_006BA920(Hero *, s32, u8, Moby *, vu0_q *, s32);
+extern s32 shot_net_note_fired(Hero *, s32, u8, Moby *, vu0_q *, s32);
 extern void target_marker_add(void *, Moby *, s32, f32, vu0_q *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
 extern void hoverbike_update_gun_camera(Moby *, HoverbikeGunVars *);
 
@@ -142,7 +142,7 @@ void hoverbike_fire_guns(Moby *moby)
         aim = vu0_add_xyz(from, vu0_scale_apart_xyz(way.q, vu0_const_x(0x428C0000)));
     }
     if ((hero->pad->held & 0x28) && vars->fire_cooldown == 0 && hero->input_lock_timer == 0) {
-        func_L01_006BA920(hero, 0x11, vehicle->gun_side, target, &aim, 0);
+        shot_net_note_fired(hero, 0x11, vehicle->gun_side, target, &aim, 0);
         vehicle->gun_side ^= 1;
         vars->fire_cooldown = 3;
     }

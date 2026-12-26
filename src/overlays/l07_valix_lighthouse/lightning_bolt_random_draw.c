@@ -15,7 +15,7 @@ extern u8 lightning_bolt_arc_style[];
 extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
 extern void effect_spawn_impact_burst(void *, vu0_q, vu0_q, f32, s32, s32, s32, s32);
-extern void func_0044E100(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
+extern void ribbon_moby_request_spawn(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
 
 /* Adds x to the x of the vector. */
 static __inline__ void add_to_x(vu0_q *v, f32 x) {
@@ -59,5 +59,5 @@ void lightning_bolt_random_draw(Moby *moby, vu0_q from, vu0_q to, s32 flash_from
     }
     count = rand_int(14, 16);
     parts = rand_int(2, 6);
-    func_0044E100(D_00222420, &from, &to, count, parts, 0, lightning_bolt_arc_style, 0, 0, 0x7F0080F0);
+    ribbon_moby_request_spawn(D_00222420, &from, &to, count, parts, 0, lightning_bolt_arc_style, 0, 0, 0x7F0080F0);
 }

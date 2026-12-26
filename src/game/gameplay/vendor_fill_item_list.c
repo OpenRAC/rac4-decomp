@@ -105,8 +105,8 @@ extern Weapon weapon_defs[];
 extern s32 game_is_challenge_mode(void);
 extern Vehicle *squad_item_get_def(u32);
 extern s32 squad_item_is_owned(s32);
-extern s32 func_0047D3F8(u32);
-extern s32 func_0047D488(u32);
+extern s32 bot_skin_is_unlocked(u32);
+extern s32 bot_model_part_is_unlocked(u32);
 extern s32 func_004E6F98(void);
 extern s32 vendor_weapon_is_unlocked(s32);
 extern s32 vendor_omega_mod_is_unlocked(s32);
@@ -313,7 +313,7 @@ s32 vendor_fill_item_list(void *rows, s32 max, s32 vehicles, s32 missions) {
                 }
                 row->kind = 10;
                 row->id = i;
-                row->cost = func_0047D3F8(i) ? 0 : vendor_bot_skin_costs[i];
+                row->cost = bot_skin_is_unlocked(i) ? 0 : vendor_bot_skin_costs[i];
                 row->f0C = D_003D2E60[i];
                 row->f14 = row->f10 = D_003D2E30[i];
                 row->f18 = -1;
@@ -342,7 +342,7 @@ s32 vendor_fill_item_list(void *rows, s32 max, s32 vehicles, s32 missions) {
                 }
                 row->kind = 11;
                 row->id = i;
-                row->cost = func_0047D488(i) ? 0 : vendor_bot_part_costs[i];
+                row->cost = bot_model_part_is_unlocked(i) ? 0 : vendor_bot_part_costs[i];
                 row->f0C = D_003DB1E0[i];
                 row->f10 = D_003DB1C0[i];
                 row->f14 = D_003DB1C0[i];

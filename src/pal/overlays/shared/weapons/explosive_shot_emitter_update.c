@@ -19,7 +19,7 @@ typedef struct Moby {
 
 extern s32 draw_callbacks;
 extern void func_L01_003EA750(Moby *);
-extern void func_L01_003EA758(Moby *);
+extern void explosive_shot_emitter_rings_spawn(Moby *);
 extern void func_00474368(Moby *, s32, s32);
 extern Moby *explosive_shot_spawn(vu0_q *, vu0_q *, s32, s32, vu0_q *, s32, s32, s32, s32);
 extern void moby_delete_pal(Moby *);
@@ -37,7 +37,7 @@ void explosive_shot_emitter_update(Moby *moby) {
     case 0:
         *(f32 *)(vars + 0x4C) = 2.0f;
         func_L01_003EA750(moby);
-        func_L01_003EA758(moby);
+        explosive_shot_emitter_rings_spawn(moby);
         func_00474368(moby, 1, -1);
         break;
     case 1:
@@ -54,7 +54,7 @@ void explosive_shot_emitter_update(Moby *moby) {
             moby_delete_pal(moby);
             return;
         }
-        func_L01_003EA758(moby);
+        explosive_shot_emitter_rings_spawn(moby);
         callback_list_append_pal(&draw_callbacks, explosive_shot_glow_draw, moby);
         break;
     }

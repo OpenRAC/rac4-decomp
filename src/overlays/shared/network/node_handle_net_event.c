@@ -5,7 +5,7 @@
 extern void func_L00_006EC390(s32 *, void *, s32);
 extern void node_respawn_defenses(u8 *);
 extern void node_hide(void *, s32);
-extern void func_L01_004CF6B0(u8 *object);
+extern void node_hide_or_spawn_drop_beam(u8 *object);
 extern void node_restore_state(u8 *);
 extern u8 *match_rules;
 
@@ -46,7 +46,7 @@ void node_handle_net_event(u8 *object, s32 *msg) {
     case 7:
         *(s32 *)(state + 0x2E0) = 1;
         func_L00_006EC390(msg, state + 0x2DD, 1);
-        func_L01_004CF6B0(object);
+        node_hide_or_spawn_drop_beam(object);
         break;
     case 8:
         *(s32 *)(state + 0x2E0) = 1;
@@ -60,7 +60,7 @@ void node_handle_net_event(u8 *object, s32 *msg) {
         state[0x2DF] = 1;
         if (*(s8 *)(match_rules + 0x23) != 0 && state[0x2DD] == 0) {
             state[0x2DD] = 1;
-            func_L01_004CF6B0(object);
+            node_hide_or_spawn_drop_beam(object);
         }
         break;
     }

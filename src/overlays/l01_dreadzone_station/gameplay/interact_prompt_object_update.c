@@ -5,7 +5,7 @@
 #include "names/resident_data.h"
 
 extern void interact_prompt_object_use(u8 *, s32, u8 *);
-extern void ui_menu_enter_pending_page_forward(u8 *, s32, s32);
+extern void ui_ranked_list_set_priority_forward(u8 *, s32, s32);
 extern s32 func_L00_005A00F8(void);
 extern void moby_delete(void *);
 extern s32 prompt_claim(s32, s32, s32);
@@ -25,7 +25,7 @@ void interact_prompt_object_update(u8 *moby) {
     u8 *hero, *near_hero;
     if (func_L00_005A00F8() != 0 || game_state == 2 || D_0021E814 == 2) return;
     if (moby[0x20] != 0)
-        ui_menu_enter_pending_page_forward(moby, 14, -1);
+        ui_ranked_list_set_priority_forward(moby, 14, -1);
     switch (moby[0x20]) {
     case 0:
         if ((multiplayer_match_mode == 0 && coop_campaign_active == 1) || multiplayer_match_mode == 1) {

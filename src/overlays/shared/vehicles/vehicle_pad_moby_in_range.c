@@ -22,7 +22,7 @@ typedef struct {
     Band *moby;
 } Vehicle;
 
-extern Vehicle *func_L01_006AE9E8(Moby *);
+extern Vehicle *vehicle_find_by_moby(Moby *);
 extern s32 *class_vtable_get(s32, s32, s32);
 extern f32 vehicle_pad_range_by_kind[];
 
@@ -54,7 +54,7 @@ static __inline__ s32 is_outside(vu0_q pos, f32 top) {
 
 /* Returns whether the moby is within its class range of the object and within its height band. */
 s32 vehicle_pad_moby_in_range(Moby *object, Moby *moby) {
-    Vehicle *info = func_L01_006AE9E8(moby);
+    Vehicle *info = vehicle_find_by_moby(moby);
     s32 *kind = class_vtable_get(moby->f_bc, 6, 0xD0);
     vu0_q pos = object->pos;
 

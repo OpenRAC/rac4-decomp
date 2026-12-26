@@ -6,7 +6,7 @@
 #include "names/pal/game_data.h"
 #include "names/pal/resident_data.h"
 extern s32 snd_queue_command_17(s32), snd_dispatch_callbacks(void);
-extern void func_00489478(void);
+extern void music_request_stop(void);
 extern s32 message_request_pal(s16, s16, s16, s32, f32, f32, f32, f32);
 extern s32 is_online_game;
 /* Leaves the preview screen: restarts the stream, shows one of two one-time messages outside
@@ -14,7 +14,7 @@ extern s32 is_online_game;
 void menu_preview_close(void)
 {
     snd_queue_command_17(0xCD);
-    func_00489478();
+    music_request_stop();
     snd_dispatch_callbacks();
     if (is_online_game != 1) {
         if (!message_records[1664].f0)

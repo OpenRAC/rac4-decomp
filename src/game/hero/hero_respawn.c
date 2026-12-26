@@ -111,7 +111,7 @@ extern void hero_reset_inventory(Player *);
 extern void hero_give_random_weapons(Player *, s32);
 extern s32 weapon_get_first_allowed(Player *);
 extern void weapon_give(void *, s32, s32, s32, s32);
-extern s32 func_00522868(Player *, s32);
+extern s32 hero_equip_weapon_slot(Player *, s32);
 extern void recent_weapons_try_add(void *, s32, s32);
 extern void hero_get_spawn_point(Player *, u8 *, u8 *, s32);
 extern s32 func_00497A90(void *);
@@ -197,7 +197,7 @@ void hero_respawn(Player *hero) {
     } else {
         item = weapon_get_first_allowed(hero);
         weapon_give(hero->inventory, item, 0, 0, 0);
-        func_00522868(hero, item);
+        hero_equip_weapon_slot(hero, item);
         if (hero->is_local != 0) {
             recent_weapons_try_add(hero->methods->get_player_index(hero), item, -1);
         }

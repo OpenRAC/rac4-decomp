@@ -15,7 +15,7 @@ typedef struct {
 } PalTransformKey;
 
 extern const PalTransformDescriptor dnas_buffer_cipher_algorithm_mp;
-extern s32 func_L00_00544378(s32 *output);
+extern s32 rsa_public_get_method(s32 *output);
 extern s32 func_L00_00544E40(void **output);
 extern s32 crypto_obj_new_pal(PalRecordObject **object);
 extern s32 crypto_obj_apply_getter(void *object, s32 (*read)(void **), s32 kind);
@@ -48,7 +48,7 @@ s32 crypto_process_buffer_128_mp_menu(const void *input, s32 length, s32 first, 
         if (status != 0) {
             break;
         }
-        status = crypto_handle_generate_and_set((s32)request, func_L00_00544378, 0);
+        status = crypto_handle_generate_and_set((s32)request, rsa_public_get_method, 0);
         if (status != 0) {
             break;
         }

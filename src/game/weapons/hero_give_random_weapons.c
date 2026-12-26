@@ -3,7 +3,7 @@
 #include "names/game_data.h"
 
 extern s32 rand_below(s32 a0);
-extern void func_00522868(void *arg0, s32 arg1);
+extern void hero_equip_weapon_slot(void *arg0, s32 arg1);
 extern void hero_give_weapon(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
 extern s32 weapon_get_first_allowed();
 extern s32 match_rules_allow_item(u32 index);
@@ -50,7 +50,7 @@ void hero_give_random_weapons(void *hero, s32 max_count) {
                 recent_weapons_try_add_allowed(r, random_weapon_ids[i], -1);
             }
             if (count == 0 || random_weapon_ids[i] == 2) {
-                func_00522868(hero, random_weapon_ids[i]);
+                hero_equip_weapon_slot(hero, random_weapon_ids[i]);
             }
             count += 1;
             if (count == max_count) {
@@ -63,6 +63,6 @@ void hero_give_random_weapons(void *hero, s32 max_count) {
     if (count == 0) {
         fallback_id = weapon_get_first_allowed(hero);
         hero_give_weapon(hero, fallback_id, 0, 1);
-        func_00522868(hero, fallback_id);
+        hero_equip_weapon_slot(hero, fallback_id);
     }
 }

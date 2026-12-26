@@ -117,7 +117,7 @@ extern Body *guber_find_by_id(s32);
 extern void guber_event_read(void *, void *, s32);
 extern void node_vehicle_respawn(void *);
 extern f32 node_turret_ground_height(Moby *, vu0_q);
-extern Hero *func_L01_006AE9A0(s32);
+extern Hero *vehicle_find_by_id(s32);
 
 static __inline__ void euler_basis(Moby *part, const f32 *angle) {
     f32 sc[2];
@@ -246,7 +246,7 @@ void turret_handle_event(Moby *moby, TurretEvent *event) {
             guber_event_read(event, target, 4);
             if (vars->target.id != null_guber_uid) {
                 if (((vars->target.id >> 24) & 0xF) == 2) {
-                    vars->target_hero_index = func_L01_006AE9A0(vars->target.id)->f2B0;
+                    vars->target_hero_index = vehicle_find_by_id(vars->target.id)->f2B0;
                 } else {
                     Body *body = guber_find_by_id(vars->target.id);
 

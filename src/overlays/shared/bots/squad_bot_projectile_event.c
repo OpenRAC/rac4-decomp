@@ -68,7 +68,7 @@ extern void moby_attach_to_joint(void *, void *, s32, s32);
 extern ShotMoby *moby_201c_spawn(vu0_q *, vu0_q *, Moby *, s32, s32, vu0_q *);
 extern ShotMoby *bot_projectile_spawn(Moby *, vu0_q *, vu0_q *, s32, f32, f32, vu0_q *);
 extern void squad_bot_say_ordered_shot_line(Moby *);
-extern vu0_q func_L01_004A88F8(Moby *, s32);
+extern vu0_q squad_bot_get_muzzle_position(Moby *, s32);
 extern f32 squad_item_get_bonus(s32);
 
 /* The square of the distance between two points on the ground. */
@@ -144,7 +144,7 @@ s32 squad_bot_projectile_event(Moby *moby, s32 event) {
             Moby *target;
             MobyMotion *body;
 
-            muzzle = func_L01_004A88F8(moby, 0);
+            muzzle = squad_bot_get_muzzle_position(moby, 0);
             reach = 1.0f;
             if (moby->state == 0xC && vars->order != 0 && vars->order->target_moby != 0) {
                 refer(&target, vars->order->target_moby);

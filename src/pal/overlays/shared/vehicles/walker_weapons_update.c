@@ -11,13 +11,13 @@ extern s32 D_0021E8A4;
 extern s32 coop_campaign_active;
 extern s32 D_00223AD0;
 extern u128 vector_from_angles_pal(void *, f32, f32, f32);
-extern u128 func_L01_004ED018(void *);
+extern u128 walker_get_gun_origin(void *);
 extern s32 walker_aim_gun(void *, void *, void *, void *, void *, s32);
 extern s32 walker_find_aim_target(void *, void *, void *, s32);
 extern void walker_add_lock_target(void *, void *, s32);
 extern void walker_mark_locked_targets(void *, void *, void *, u128, void *, s32);
 extern s32 walker_next_target(void *, void *, void *);
-extern s32 func_L01_006BA920(void *, s32, u8, s32, s32, s32);
+extern s32 shot_net_note_fired(void *, s32, u8, s32, s32, s32);
 
 /* Runs the walker weapons for the driver: fires a shot when the recoil timer allows, cycling six
    barrels, lets single-player input lock on and fire missiles. */
@@ -59,14 +59,14 @@ void walker_weapons_update(u8 *moby) {
         fire_now = game_frame_count >= *(s32 *)(vars + 0x30C) + t;
     }
     m = vector_from_angles_pal(&D_00223AD0, 1.0f, *(f32 *)(vars + 0x2F8), -*(f32 *)(vars + 0x2FC));
-    func_L01_004ED018(moby);
+    walker_get_gun_origin(moby);
     target = walker_aim_gun(moby, vars, driver, muzzle, vars + 0x2EC, 1);
     if (D_0021E8A4 == 0 && coop_campaign_active == 0) {
         walker_add_lock_target(moby, vars, walker_find_aim_target(moby, vars, driver, 0));
         walker_mark_locked_targets(moby, vars, driver, m, vars + 0x338, 1);
     }
     if (fire_now) {
-        func_L01_006BA920(driver, 0xF, vehicle[0x2DE], target, (s32)muzzle, 0);
+        shot_net_note_fired(driver, 0xF, vehicle[0x2DE], target, (s32)muzzle, 0);
         vehicle[0x2DE] = (vehicle[0x2DE] + 1) % 6;
         *(s32 *)(vars + 0x30C) = game_frame_count;
     }
@@ -75,7 +75,7 @@ void walker_weapons_update(u8 *moby) {
     }
     if (vars[0x33D] != 0) {
         target = walker_next_target(moby, vars, muzzle);
-        func_L01_006BA920(driver, 0x10, vars[0x33D], target, (s32)muzzle, 0);
+        shot_net_note_fired(driver, 0x10, vars[0x33D], target, (s32)muzzle, 0);
         vars[0x33D] = 0;
     }
 }

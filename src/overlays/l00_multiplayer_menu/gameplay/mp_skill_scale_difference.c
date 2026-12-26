@@ -11,7 +11,7 @@ typedef struct {
 } MenuProfile;
 
 extern MenuProfile online_session_state;
-extern f32 func_L00_0077A8C0(f32, f32, f32);
+extern f32 float_clamp_mp_menu(f32, f32, f32);
 
 /* Normalize the signed difference and select the bounds for the clamp. */
 f32 mp_skill_scale_difference(s32 a, s32 b, f32 x, f32 y)
@@ -37,5 +37,5 @@ f32 mp_skill_scale_difference(s32 a, s32 b, f32 x, f32 y)
         x = y - x;
         x /= online_session_state.base, lo = -1.0f, hi = 1.0f;
     }
-    return func_L00_0077A8C0(x, lo, hi);
+    return float_clamp_mp_menu(x, lo, hi);
 }

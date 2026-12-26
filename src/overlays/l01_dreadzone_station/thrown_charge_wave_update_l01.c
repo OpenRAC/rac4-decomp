@@ -84,7 +84,7 @@ extern s32 sound_play_class_on_moby(s32, s32, Moby *, s32);
 extern vu0_q vector_reflect_off_plane(vu0_q, vu0_q);
 extern u8 *particle_type_61_spawn(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern Moby *moby_1c9e_spawn(Moby *, vu0_q *, f32, f32, s32, f32, f32, f32, u8, u8, s16, s16, vu0_q *);
-extern void *func_L01_00485B28(void *, vu0_q *, vu0_q *, s32, f32, f32, f32, f32);
+extern void *charge_projectile_spawn(void *, vu0_q *, vu0_q *, s32, f32, f32, f32, f32);
 extern void thrown_charge_set_state(Moby *, s32);
 extern void impact_flash_sparks_spawn(Moby *, vu0_q, vu0_q);
 extern void thrown_charge_draw_glow(Moby *);
@@ -286,7 +286,7 @@ void thrown_charge_wave_update_l01(Moby *moby) {
             vu0_q place = moby->position;
 
             raise(&place, vu0_const_x(0x3F000000));
-            func_L01_00485B28(moby, (vu0_q *)D_00222B50, &place, 1, 1.0f, 15.0f, 40.0f, vars->damage);
+            charge_projectile_spawn(moby, (vu0_q *)D_00222B50, &place, 1, 1.0f, 15.0f, 40.0f, vars->damage);
             moby_set_state(moby, 1, -1);
         }
         break;

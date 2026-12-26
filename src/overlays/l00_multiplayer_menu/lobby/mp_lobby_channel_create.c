@@ -4,7 +4,7 @@
 #include "names/game.h"
 #include "names/level_00.h"
 #include "names/levels.h"
-extern s32 func_L00_00719EE8(void);
+extern s32 mp_lobby_must_abort(void);
 extern s32 mp_menu_show_message_box(void *, s32, s32, s32, PalDialogPredicate, s32, f32, s32);
 
 typedef struct ChannelCreateRequest {
@@ -72,7 +72,7 @@ s32 mp_lobby_channel_create(void)
         } else {
             title = text_get(0x2ED6);
             detail = text_get(0x33FA);
-            if (mp_menu_show_message_box(ctx, (s32)title, (s32)detail, 0x18, func_L00_00719EE8, 0, 0.6f, 0) == 0x10) {
+            if (mp_menu_show_message_box(ctx, (s32)title, (s32)detail, 0x18, mp_lobby_must_abort, 0, 0.6f, 0) == 0x10) {
                 done = 1;
                 result = 0;
             }
@@ -88,7 +88,7 @@ s32 mp_lobby_channel_create(void)
                 break;
             title = text_get(0x2ED6);
             detail = text_get(0x3400);
-            if (mp_menu_show_message_box(ctx, (s32)title, (s32)detail, 0x18, func_L00_00719EE8, 0, 0.6f, 0) == 0x10) {
+            if (mp_menu_show_message_box(ctx, (s32)title, (s32)detail, 0x18, mp_lobby_must_abort, 0, 0.6f, 0) == 0x10) {
                 done = 1;
                 result = 0;
             }

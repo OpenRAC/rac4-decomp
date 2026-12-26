@@ -38,7 +38,7 @@ typedef struct ChallengeHooks {
 extern Page challenge_menus[];
 extern s32 is_online_game, D_0021EDD8, current_level;
 extern u8 D_0021F93A, D_0021F939, D_0021F938;
-extern void func_00498CF8(void);
+extern void pause_menu_request_open_sound(void);
 extern void challenge_menu_finish(void);
 extern void challenge_start(s32);
 extern void level_change_request(s32, s32, s32);
@@ -57,7 +57,7 @@ static inline UiListRow *rowAt(Page *p, s32 idx)
 }
 
 // Takes the item of the cursor row of page 0, clears the three flag bytes and
-// calls func_00498CF8 and `challenge_menu_finish`. When `current_level` % 20 is 1 it calls
+// calls `pause_menu_request_open_sound` and `challenge_menu_finish`. When `current_level` % 20 is 1 it calls
 // `challenge_start`(item->x4); otherwise it calls the start callback of the 0x208A
 // record from `class_vtable_get` when both callbacks exist and ready() is nonzero,
 // else `level_change_request`.
@@ -72,7 +72,7 @@ void challenge_menu_start_selected(void)
     D_0021F93A = 0;
     D_0021F938 = 0;
     D_0021F939 = 0;
-    func_00498CF8();
+    pause_menu_request_open_sound();
     challenge_menu_finish();
     level = current_level % 20;
     if (is_online_game == 0 && D_0021EDD8 == 1) {

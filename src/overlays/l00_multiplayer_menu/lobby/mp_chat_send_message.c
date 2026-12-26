@@ -4,7 +4,7 @@
 #include "names/level_00.h"
 #include "names/levels.h"
 typedef s32 (*DialogPredicate)(void);
-s32 func_L00_00719EE8(void);
+s32 mp_lobby_must_abort(void);
 s32 mp_menu_show_message_box(void *, s32, s32, s32, DialogPredicate, s32, f32, s32);
 extern void *mp_session;
 extern struct Context *mp_menu_manager;
@@ -53,9 +53,9 @@ s32 mp_chat_send_message(char *name, s32 mode, s32 value)
             if (state == 3) {
                 done = 1;
                 mp_menu_show_message_box(context, (s32)text_get(0x3114), (s32)text_get(0x3115), 4,
-                                  func_L00_00719EE8, 0, 0.6f, 0);
+                                  mp_lobby_must_abort, 0, 0.6f, 0);
             } else if (mp_menu_show_message_box(context, (s32)text_get(0x2ED6), (s32)text_get(0x3430), 0x18,
-                                         func_L00_00719EE8, 0, 0.6f, 0) == 0x10) {
+                                         mp_lobby_must_abort, 0, 0.6f, 0) == 0x10) {
                 done = 1;
             }
         }
@@ -74,7 +74,7 @@ s32 mp_chat_send_message(char *name, s32 mode, s32 value)
             result = mp_message_send(&request);
             if (result == 0) {
                 if (mp_menu_show_message_box(context, (s32)text_get(0x2ED6), (s32)text_get(0x3430), 0x18,
-                                      func_L00_00719EE8, 0, 0.6f, 0) == 0x10) {
+                                      mp_lobby_must_abort, 0, 0.6f, 0) == 0x10) {
                     done = 1;
                 }
             } else {

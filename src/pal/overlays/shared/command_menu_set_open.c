@@ -4,7 +4,7 @@
 #include "names/pal/levels.h"
 
 extern s32 command_menu_root_ids[];
-extern s32 func_L00_005C8380(s32);
+extern s32 func_L00_005C9620(s32);
 extern s32 gui_context_select(s32);
 extern s32 gui_context_current(void);
 extern void gui_element_set_alpha_level_pal(s32, f32);
@@ -34,7 +34,7 @@ void command_menu_set_open(s32 index, s32 flag)
         return;
     saved = gui_context_current();
     gui_context_select(index);
-    which = func_L00_005C8380(index);
+    which = func_L00_005C9620(index);
     gui_element_set_alpha_level_pal(command_menu_root_ids[which], 1.0f);
     gui_context_select(saved);
 }
@@ -51,7 +51,7 @@ void command_menu_flash_update(s32 index) {
     saved = gui_context_current();
     scale = 1.0f;
     gui_context_select(index);
-    which = func_L00_005C8380(index);
+    which = func_L00_005C9620(index);
     if (timer_tick_seconds(&command_menu_flash_slots[index].at4) != 0) {
         command_menu_flash_slots[index].flag = 0;
     } else {
@@ -64,7 +64,7 @@ void command_menu_flash_update(s32 index) {
 
 /* Reads a slot position and shifts it, unless the slot index is 2. */
 void command_menu_place(s32 context) {
-    s32 index = func_L00_005C8380(context);
+    s32 index = func_L00_005C9620(context);
     s32 saved;
     f32 pos[2];
 

@@ -12,14 +12,14 @@ struct Moby {
     DarkCathedralBossVars *vars;
 };
 
-s32 func_L01_004E35D0(void *);
-s32 func_L05_004DB948(void *);
+s32 boss_moby_reset(void *);
+s32 dark_cathedral_boss_is_in_death_state(void *);
 
 
-/* Sets the boss up again with func_L01_004E35D0 when the word at +0x430 of its private data is
+/* Sets the boss up again with `boss_moby_reset` when the word at +0x430 of its private data is
    set and it is in its destroyed state. */
 void dark_cathedral_boss_reset_if_destroyed(Moby *moby) {
-    if ((moby->vars->f410 != 0) && (func_L05_004DB948(moby) != 0)) {
-        func_L01_004E35D0(moby);
+    if ((moby->vars->f410 != 0) && (dark_cathedral_boss_is_in_death_state(moby) != 0)) {
+        boss_moby_reset(moby);
     }
 }

@@ -17,7 +17,7 @@ typedef struct {
 } Message;
 
 extern void copy_aligned(void *, const void *, u32);
-extern void func_L00_0057E288(Message *);
+extern void shot_apply_net_event(Message *);
 extern s32 shot_register(s32, s32, s32, s32, s32, s32, s32, vu0_q *, s32);
 
 typedef union {
@@ -41,7 +41,7 @@ static __inline__ vu0_q unpack_place(s16 x, s16 y, s16 z) {
 }
 
 /* Unpacks a received shot message, whose aim is given as a point or as two angles and a
-   distance, and starts the shot. Kind 0xE goes to func_L00_0057E288 instead. Returns the message
+   distance, and starts the shot. Kind 0xE goes to `shot_apply_net_event` instead. Returns the message
    size. */
 s32 net_receive_shot(s32 a0, s32 a1, s32 a2, const void *packet) {
     Message message;
@@ -50,7 +50,7 @@ s32 net_receive_shot(s32 a0, s32 a1, s32 a2, const void *packet) {
     copy_aligned(&message, packet, sizeof(message));
     shot_kind = message.kind;
     if (shot_kind == 0xE) {
-        func_L00_0057E288(&message);
+        shot_apply_net_event(&message);
     } else {
         vu0_q point;
         s32 polar;

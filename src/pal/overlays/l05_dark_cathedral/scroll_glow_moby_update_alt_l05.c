@@ -4,7 +4,7 @@
 
 typedef union { u8 bytes[4]; s32 word; } PackedBytes;
 
-extern void func_L01_00516098(u8 *);
+extern void moby_scroll_glow_queue(u8 *);
 extern u8 D_L05_003A6CF0[];
 u8 *scroll_glow_alt_l05_strip_widths = D_L05_003A6CF0;
 u32 scroll_glow_alt_l05_near_color = 0x7F804020;
@@ -29,5 +29,5 @@ void scroll_glow_moby_update_alt_l05(u8 *arg0) {
         *(s32 *)(p + 0x0) = 0;
         *(s32 *)(p + 0x20) = scroll_glow_alt_l05_near_color;
     }
-    func_L01_00516098(arg0);
+    moby_scroll_glow_queue(arg0);
 }

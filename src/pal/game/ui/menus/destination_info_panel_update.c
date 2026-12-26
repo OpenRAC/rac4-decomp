@@ -35,7 +35,7 @@ extern Page star_map_menus[];
 extern s32 star_map_page;
 extern s32 is_online_game;
 extern s32 D_0021EE58;
-extern s32 player_bolts[];
+extern s32 player_dread_points[];
 s32 challenge_menu_level = 1;
 extern char destination_info_bolts_number_text[];
 extern char destination_info_entry_fee_number_text[];
@@ -62,19 +62,19 @@ extern void text_format_signed_number(char *, s32, s32);
 extern s32 cup_get_entry_fee(s32);
 extern char *text_get(s32);
 extern s32 libc_sprintf(char *, const char *, ...);
-extern void func_004C0038(s32, s32 *, s32 *);
+extern void cup_get_unlock_requirement(s32, s32 *, s32 *);
 extern s32 func_004C2118(s32);
-extern void func_004999D0(RewardDisplay *);
+extern void mission_rewards_copy(RewardDisplay *);
 extern s32 level_get_challenge_set(s32);
 extern Level *challenge_set_get(s32);
-extern s32 level_challenge_count(s32);
+extern s32 skill_point_count(s32);
 extern s32 challenge_set_size(s32);
 extern s32 challenge_set_count_completed(s32);
 extern void asset_cache_release_handle(s32);
 extern s32 cup_get_image_index(s32);
 extern s32 asset_cache_request_pal(void *, s32);
 extern s32 gui_image_set_source_pal(s32, s32);
-extern s32 func_004BFF38(s32);
+extern s32 cup_get_description_text(s32);
 
 static inline s32 slotCount(s32 kind)
 {
@@ -103,7 +103,7 @@ void destination_info_panel_update(StarMapEntry *entry)
     if (entry->locked) {
         gui_element_set_visible(ui_id_offset_pal(&star_map_page, 0x18), 1);
         gui_element_set_visible(ui_id_offset_pal(&star_map_page, 0x24), 0);
-        text_format_signed_number(destination_info_bolts_number_text, player_bolts[0], 0);
+        text_format_signed_number(destination_info_bolts_number_text, player_dread_points[0], 0);
         text_format_signed_number(destination_info_entry_fee_number_text, cup_get_entry_fee(entry->id), 0);
         libc_sprintf(destination_info_bolts_text, text_get(0x2EF6), destination_info_bolts_number_text);
         libc_sprintf(destination_info_entry_fee_text, text_get(0x2EF6), destination_info_entry_fee_number_text);
@@ -111,7 +111,7 @@ void destination_info_panel_update(StarMapEntry *entry)
         gui_element_set_text(ui_id_offset_pal(&star_map_page, 0x21), destination_info_entry_fee_text);
         a = 0;
         b = 0;
-        func_004C0038(entry->id, &a, &b);
+        cup_get_unlock_requirement(entry->id, &a, &b);
         if (a > 0) {
             n = func_004C2118(b);
             libc_sprintf(destination_info_first_multiplier_text, star_map_multiplier_format, n);
@@ -120,7 +120,7 @@ void destination_info_panel_update(StarMapEntry *entry)
             gui_element_set_text(ui_id_offset_pal(&star_map_page, 0x23), destination_info_second_multiplier_text);
             c.kind = 0;
             c.level = b;
-            func_004999D0(&c);
+            mission_rewards_copy(&c);
             gui_element_set_image_index(ui_id_offset_pal(&star_map_page, 0x1E), c.image);
             gui_element_set_image_index(ui_id_offset_pal(&star_map_page, 0x22), c.image);
             gui_element_set_color(ui_id_offset_pal(&star_map_page, 0x1E), c.color);
@@ -142,7 +142,7 @@ void destination_info_panel_update(StarMapEntry *entry)
         level = challenge_set_get(level_get_challenge_set(kind));
         gui_element_set_text(ui_id_offset_pal(&star_map_page, 0x25), text_get(level->name));
         if (entry->id == 0) {
-            libc_sprintf(destination_info_challenge_count_text, text_get(0x2EEA), level_challenge_count(kind), slotCount(kind));
+            libc_sprintf(destination_info_challenge_count_text, text_get(0x2EEA), skill_point_count(kind), slotCount(kind));
             gui_element_set_text(ui_id_offset_pal(&star_map_page, 0x27), destination_info_challenge_count_text);
             gui_element_set_visible(ui_id_offset_pal(&star_map_page, 0x27), 1);
         } else {
@@ -182,7 +182,7 @@ void destination_info_panel_update(StarMapEntry *entry)
     }
     page->frame = asset_cache_request_pal(destination_info_frame_image_asset, -1);
     gui_image_set_source_pal(ui_id_offset_pal(&star_map_page, 0xB), page->frame);
-    gui_element_set_text(ui_id_offset_pal(&star_map_page, 0x13), text_get(func_004BFF38(entry->id)));
+    gui_element_set_text(ui_id_offset_pal(&star_map_page, 0x13), text_get(cup_get_description_text(entry->id)));
     gui_element_set_visible(ui_id_offset_pal(&star_map_page, 0xD), 0);
     gui_element_set_visible(ui_id_offset_pal(&star_map_page, 0xE), 0);
     gui_element_set_visible(ui_id_offset_pal(&star_map_page, 0xF), 0);

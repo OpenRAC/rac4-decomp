@@ -19,7 +19,7 @@ extern f32 rand_range_pal(f32, f32);
 extern f32 rand_angle_pal(void);
 extern vu0_q vector_from_angles_pal(void *, f32, f32, f32);
 extern s32 rand_int_pal(s32, s32);
-extern void func_0044E7A8(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
+extern void ribbon_moby_request_spawn(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
 
 static __inline__ vu0_q make_row(f32 x, f32 y, f32 z) {
     return vu0_join(vu0_quad_floats(x, y), vu0_z_and_zero(z));
@@ -76,7 +76,7 @@ static __inline__ void set_angles(f32 *angle, f32 x, f32 y, f32 z) {
 }
 
 static __inline__ void throw_spark(vu0_q *end, vu0_q *start, s32 life) {
-    func_0044E7A8(D_221280, end, start, (life * 5 + 2) / 6, 2, 0, 0, 0, 0, -0x7FC0);
+    ribbon_moby_request_spawn(D_221280, end, start, (life * 5 + 2) / 6, 2, 0, 0, 0, 0, -0x7FC0);
 }
 
 /* Now and then throws a spark from a fixed point, in a random direction. */

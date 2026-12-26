@@ -27,7 +27,7 @@ typedef struct {
 extern Bank player_progress;
 extern Player *D_0021EE38;
 
-extern s32 func_004E7EC8(Msg *);
+extern s32 shop_item_is_unlocked(Msg *);
 extern Player *local_hero_get_pal(s32);
 extern s32 weapon_get_max_ammo_pal(void *, s32);
 extern s32 weapon_is_owned(void *, s32);
@@ -35,7 +35,7 @@ extern s32 weapon_is_ammoless(s32);
 extern s32 weapon_get_ammo_pal(void *, s32);
 extern void weapon_add_ammo(void *, s32, s32);
 extern void weapon_give(void *, s32, s32, s32, s32);
-extern void func_00523A60(Player *, s32);
+extern void hero_equip_weapon_slot(Player *, s32);
 extern void recent_weapons_try_add_allowed(s32, s32, s32);
 extern void squad_command_unlock(s32);
 extern void weapon_level_up(void *, s32, s32, s32, s32, s32);
@@ -43,8 +43,8 @@ extern void alpha_mod_add_pal(void *, s32, s32, s32);
 extern void omega_mod_unlock(void *, s32, s32, s32);
 extern void special_mod_add(void *, s32, s32, s32);
 extern void vendor_weapon_level_up(void *, s32);
-extern void func_0047DCE0(s32, s32);
-extern void func_0047DD80(s32, s32);
+extern void bot_skin_unlock(s32, s32);
+extern void bot_model_part_unlock(s32, s32);
 extern void streamed_texture_bank_switch(s32);
 extern void streamed_class_request(s32);
 extern s32 memcard_request_autosave(s32, s32);
@@ -60,7 +60,7 @@ s32 vendor_buy_item(Msg *msg, s32 who, s32 mode) {
     Player *pl;
     void *inv;
 
-    if (func_004E7EC8(msg) == 0) {
+    if (shop_item_is_unlocked(msg) == 0) {
         return 0;
     }
     if (msg->kind == 0xC) {
@@ -100,7 +100,7 @@ s32 vendor_buy_item(Msg *msg, s32 who, s32 mode) {
     case 2:
         weapon_give(inv, msg->x4, 0, 1, 1);
         if (pl != NULL) {
-            func_00523A60(pl, msg->x4);
+            hero_equip_weapon_slot(pl, msg->x4);
             recent_weapons_try_add_allowed(who, msg->x4, -1);
         }
         if (msg->x4 == 0x10) {
@@ -110,7 +110,7 @@ s32 vendor_buy_item(Msg *msg, s32 who, s32 mode) {
     case 3:
         weapon_level_up(inv, msg->x4, 0, 0, 0, 0);
         if (pl != NULL) {
-            func_00523A60(pl, msg->x4);
+            hero_equip_weapon_slot(pl, msg->x4);
         }
         break;
     case 4:
@@ -133,10 +133,10 @@ s32 vendor_buy_item(Msg *msg, s32 who, s32 mode) {
         }
         break;
     case 10:
-        func_0047DCE0(msg->x4, 3);
+        bot_skin_unlock(msg->x4, 3);
         break;
     case 11:
-        func_0047DD80(msg->x4, 3);
+        bot_model_part_unlock(msg->x4, 3);
         break;
     case 12:
         player_progress.x18 |= 1 << msg->x4;

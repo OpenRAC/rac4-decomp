@@ -110,7 +110,7 @@ extern void moby_set_rgb_pal(Moby *, s32, s32, s32);
 extern void func_00474368(Moby *, s32, s32);
 extern void moby_set_anim(Moby *, s32, s32, f32);
 extern s32 station_turret_pick_spot(Moby *);
-extern void func_L01_005AF788(Moby *, vu0_q, vu0_q, f32, f32);
+extern void moby_mover_circle_facing_point(Moby *, vu0_q, vu0_q, f32, f32);
 extern s32 moby_motion_update(Moby *);
 extern void moby_mover_turn_to_point_pal(Moby *, vu0_q);
 extern s32 timer_tick_pal(s32 *);
@@ -119,7 +119,7 @@ extern void straight_shot_spawn(Moby *, s32, vu0_q *, vu0_q *, s32, s32, s32, s3
 extern void sound_play_moby_pal(s32, s32, Moby *);
 extern s32 station_turret_line_of_fire_clear(Moby *, s32);
 extern s32 rand_int_pal(s32, s32);
-extern void func_L01_00510FC0(Moby *);
+extern void station_turret_drop_pickups(Moby *);
 extern void moby_delete_pal(Moby *);
 extern void station_turret_post_update(Moby *);
 
@@ -242,7 +242,7 @@ void station_turret_update(Moby *moby) {
             } else {
                 vars->unk54 = 0;
                 vars->unk83 = 1;
-                func_L01_005AF788(moby, vars->spot, vars->spot, vars->speed, 0.18f);
+                moby_mover_circle_facing_point(moby, vars->spot, vars->spot, vars->speed, 0.18f);
             }
         } else if (!rush) {
             func_00474368(moby, 2, -1);
@@ -331,7 +331,7 @@ void station_turret_update(Moby *moby) {
             moby->mode |= 0x300;
             vars->alpha = vars->full_alpha;
             vars->size = vars->full_size;
-            func_L01_00510FC0(moby);
+            station_turret_drop_pickups(moby);
             release(moby, vars);
             sound_play_class_on_moby_pal(7, 0, moby, 0x2510);
         }

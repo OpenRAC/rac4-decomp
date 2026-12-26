@@ -178,13 +178,13 @@ extern MatchRules *match_rules_l00;
 extern s32 is_multiplayer;
 extern u8 D_L00_00220577;
 
-extern void func_L00_006F0D30(Hero *);
+extern void hero_update_hold_action(Hero *);
 extern s32 camera_test_sphere(vu0_q, f32, f32 *);
-extern void func_00477F78(Moby *, s16 *);
+extern void moby_flash_hit_tint(Moby *, s16 *);
 extern vu0_q vector_limit_length(vu0_q, f32);
 extern void hero_net_sync_weapon_unlocks(Hero *);
 extern void hero_net_camera_follow_packet(Hero *);
-extern void func_L00_006CFD88(Hero *);
+extern void hero_update_animation(Hero *);
 extern void hero_update(Hero *);
 extern void vector_approach_point(vu0_q *, vu0_q *, f32);
 extern f32 angle_approach_directed(f32 *, f32, f32, s32);
@@ -220,7 +220,7 @@ extern s32 hero_vehicle_is_wrecked(Hero *);
 extern void moby_marker_add_forward(Moby *, s32, s32);
 extern s32 func_00513820(Hero *);
 extern void hero_net_remote_state_sync(Hero *);
-extern void func_0047F5F8(Moby *);
+extern void moby_apply_neutral_light(Moby *);
 
 /* Joins two pairs of lanes. */
 static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
@@ -284,7 +284,7 @@ void hero_update_remote(Hero *hero) {
     f32 limit, height;
     s32 team;
 
-    func_L00_006F0D30(hero);
+    hero_update_hold_action(hero);
     hero->time_scale = 1.0f;
     hero->obstacle_probe_height = -100.0f;
     height = hero->state == 0x7D ? 3.0f : 2.0f;
@@ -300,7 +300,7 @@ void hero_update_remote(Hero *hero) {
             if (hero->hit_weapon == 4 || hero->attacker_team == (hero->f2EB9 >> 4) - 1) {
                 if (hero->state != 0x16) {
                     if (!(is_held(hero, 0x31) & 0xFF)) {
-                        func_00477F78(hero->moby, &hero->f2EBC);
+                        moby_flash_hit_tint(hero->moby, &hero->f2EBC);
                         hero->methods->f3C(hero, 0x16, 1, 0, 1);
                     }
                     { f32 *by = hero->net_hit_push; add_push(hero, vu0_set_w(join(vu0_load_pair(by[0], by[1]), vu0_load_pair(by[2], 0)), vu0_w_bits(0))); }
@@ -326,7 +326,7 @@ void hero_update_remote(Hero *hero) {
     hero->effect_square_count = 0;
     hero_net_sync_weapon_unlocks(hero);
     hero_net_camera_follow_packet(hero);
-    func_L00_006CFD88(hero);
+    hero_update_animation(hero);
     hero->methods->f30(hero);
     if (D_L00_00220577 == 0 || hero->camera_visibility >= 0 || hero->gun_target != 0 || hero->state == 1 || hero->state == 0x1D ||
         hero->state == 0x2B || (hero->player_index & 7) == (game_frame_count_l00 & 7)) {
@@ -455,12 +455,12 @@ void hero_update_remote(Hero *hero) {
     hero_net_remote_state_sync(hero);
     if (current_level_l00 == 0x36 || current_level_l00 == 0x4A) {
         if (hero->moby != 0 && !(match_rules_l00->is_juggernaut != 0 && match_rules_l00->f34 != 0 && hero->team == 1)) {
-            func_0047F5F8(hero->moby);
+            moby_apply_neutral_light(hero->moby);
             if (hero->weapon_moby != 0) {
-                func_0047F5F8(hero->weapon_moby);
+                moby_apply_neutral_light(hero->weapon_moby);
             }
             if (hero->second_weapon_moby != 0) {
-                func_0047F5F8(hero->second_weapon_moby);
+                moby_apply_neutral_light(hero->second_weapon_moby);
             }
         }
     }

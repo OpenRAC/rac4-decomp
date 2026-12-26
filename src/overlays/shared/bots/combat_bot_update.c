@@ -71,7 +71,7 @@ extern s32 *level_splines[];
 extern s32 timer_tick_short(s16 *);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_distance(f32, f32);
-extern f32 func_0046C060(void *);
+extern f32 moby_compute_anim_time(void *);
 extern s32 rand_below(s32);
 extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
@@ -83,7 +83,7 @@ extern s32 moby_start_action(Moby *, s32, s32 (*)(s32, s32), s32, s32, s32, f32)
 extern void moby_stop_action(void *, s32, s32);
 extern u8 moby_get_action(void *);
 extern u8 moby_get_jump_state(void *);
-extern void func_L00_0061E448(Moby *, vu0_q, f32, f32);
+extern void ui_player_set_lock_owner_default_mp_menu(Moby *, vu0_q, f32, f32);
 extern void combat_bot_init(Moby *);
 extern void combat_bot_update_damage(void *);
 extern void combat_bot_check_respawn(Moby *, s32);
@@ -93,7 +93,7 @@ extern void combat_bot_continue_attack(void *);
 extern void combat_bot_start_attack(void *, s64);
 extern s32 combat_bot_target_in_attack_range(Moby *, s32);
 extern void combat_bot_next_attack(Moby *);
-extern vu0_q func_L01_00495378(Moby *);
+extern vu0_q combat_bot_get_target_position(Moby *);
 extern void combat_bot_spawn_ground_strike(Moby *, s32);
 extern void combat_bot_apply_joint_damage(void *);
 extern void combat_bot_fire_shot(void *);
@@ -229,7 +229,7 @@ void combat_bot_update(Moby *moby) {
         }
         position = moby->position;
         goal = vars->goal;
-        func_L00_0061E448(moby, goal, 0.050000004f,
+        ui_player_set_lock_owner_default_mp_menu(moby, goal, 0.050000004f,
                           math_atan2(vec_x(goal) - vec_x(position), vec_y(goal) - vec_y(position)));
         if ((moby_get_motion_vars(moby)->flags & 4) || (moby_get_motion_vars(moby)->flags & 0x200)
             || (moby_get_motion_vars(moby)->flags & 0x400)) {
@@ -284,9 +284,9 @@ void combat_bot_update(Moby *moby) {
         moby_mover_hold_position(moby);
         break;
     case 8: {
-        vu0_q spot = func_L01_00495378(moby);
-        f32 dx = vec_x(func_L01_00495378(moby)) - vu0_lane_x(moby->position);
-        f32 dy = vec_y(func_L01_00495378(moby)) - vu0_lane_y(moby->position);
+        vu0_q spot = combat_bot_get_target_position(moby);
+        f32 dx = vec_x(combat_bot_get_target_position(moby)) - vu0_lane_x(moby->position);
+        f32 dy = vec_y(combat_bot_get_target_position(moby)) - vu0_lane_y(moby->position);
 
         moby_walk_to(moby, spot, math_atan2(dx, dy));
         break;
@@ -344,9 +344,9 @@ void combat_bot_update(Moby *moby) {
         if (enterState(moby)) {
             vars->timer = 0x12C;
         }
-        spot = func_L01_00495378(moby);
+        spot = combat_bot_get_target_position(moby);
         angle = heading(moby->position, spot);
-        func_L00_0061E448(moby, spot, 0.10000001f, angle);
+        ui_player_set_lock_owner_default_mp_menu(moby, spot, 0.10000001f, angle);
         if (timer_tick_short(&vars->timer) != 0 || isAt(moby, spot, 49.0f, angle, 0.17453292f)) {
             vars->aimSpeed = difficulty_scale_value(rand_range(0.13333334f, 0.23333335f));
             moby_set_state(moby, 0xE, -1);
@@ -364,7 +364,7 @@ void combat_bot_update(Moby *moby) {
             moby_start_action(moby, 8, combat_bot_attack_action, 0, 0, 0, 0.0f);
         }
         if (func_L01_005AF470(moby) == 8) {
-            f32 time = func_0046C060(moby);
+            f32 time = moby_compute_anim_time(moby);
 
             if (time >= 13.0f && time <= 16.0f && rand_below(3) != 0) {
                 combat_bot_fire_shot(moby);
@@ -379,9 +379,9 @@ void combat_bot_update(Moby *moby) {
         if (enterState(moby)) {
             vars->timer = 0x12C;
         }
-        spot = func_L01_00495378(moby);
+        spot = combat_bot_get_target_position(moby);
         angle = heading(moby->position, spot);
-        func_L00_0061E448(moby, spot, 0.10000001f, angle);
+        ui_player_set_lock_owner_default_mp_menu(moby, spot, 0.10000001f, angle);
         if (isAt(moby, spot, 4.0f, angle, 0.34906584f)) {
             moby_set_state(moby, 0x10, -1);
         } else if (timer_tick_short(&vars->timer) != 0) {
@@ -398,7 +398,7 @@ void combat_bot_update(Moby *moby) {
             moby_start_action(moby, 9, combat_bot_attack_action, 0, 0, 0, 0.0f);
         }
         if (func_L01_005AF470(moby) == 9) {
-            f32 time = func_0046C060(moby);
+            f32 time = moby_compute_anim_time(moby);
 
             if (time >= 10.0f && time <= 18.0f) {
                 combat_bot_apply_joint_damage(moby);

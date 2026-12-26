@@ -4,7 +4,7 @@
 #include "names/resident_data.h"
 
 extern s32 func_L00_005C9988();
-extern s32 func_L00_0061E448();
+extern s32 ui_player_set_lock_owner_default_mp_menu();
 extern s32 hero_pulse_part_color();
 extern s32 func_L00_006B6F40();
 extern s32 hero_spawn_equipment_mobys();
@@ -81,7 +81,7 @@ void hero_update_equipment(u8 *hero) {
         }
     }
     if (F(hero, u8, 0x266C) && F(hero, s32, 0x2318) == 0xE && F(hero, u8, 0x266D)) {
-        func_L00_0061E448(F(F(hero, u8 *, 0x14), Fn1, 0x4C)(hero), 2);
+        ui_player_set_lock_owner_default_mp_menu(F(F(hero, u8 *, 0x14), Fn1, 0x4C)(hero), 2);
     }
     if (func_L00_00700708(F(hero, s32, 0x26E4), 10) || func_L00_00700708(F(hero, s32, 0x26E4), 9)) {
         func_L00_005C9988(0x3324, 0x76F, 0xE10, 2);

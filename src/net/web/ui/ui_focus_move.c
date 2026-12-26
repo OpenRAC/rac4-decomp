@@ -5,7 +5,7 @@
 
 extern u32 web_input_get_action(s32, s32, s32);
 extern s32 web_get_input(void);
-extern s32 func_01EEE39C(void);
+extern s32 web_get_sound(void);
 extern void *ui_find_widget_by_name(s8 *arg0, u8 *arg1);
 extern s32 ui_widget_is_visible(void *arg0);
 extern s32 ui_widget_get_focus_links(s32 arg0);
@@ -108,10 +108,10 @@ block_17:
         ((Obj *)widget)->vB0->set_focus(widget, 0);
         ((Obj *)target)->vB0->set_focus(target, 1);
         if (target != widget) {
-            temp_v0 = (void *)func_01EEE39C();
+            temp_v0 = (void *)web_get_sound();
             ((void (*)(void *, s32, void *))*(u32 *)((u8 *)*(u32 *)temp_v0 + 0xC))(temp_v0, 0, D_0019C8B0);
         } else {
-            temp_v0_2 = (void *)func_01EEE39C();
+            temp_v0_2 = (void *)web_get_sound();
             ((void (*)(void *, s32, void *))*(u32 *)((u8 *)*(u32 *)temp_v0_2 + 0xC))(temp_v0_2, 6, D_0019C8B0);
         }
         temp_s0 = ((Obj *)widget)->vB0->f38(widget);

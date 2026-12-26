@@ -45,7 +45,7 @@ extern u8 billboard_texture_coords[];
 extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void gs_set_texture(void *, s32);
 extern void draw_buffers_submit_quad(void *, s32);
-extern void func_0044E100(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
+extern void ribbon_moby_request_spawn(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
 extern void copy_aligned(void *, const void *, u32);
 extern f32 angle_add(f32, f32);
 extern f32 rand_range(f32, f32);
@@ -137,7 +137,7 @@ void func_L15_004EAE48(Moby *moby) {
 
     if (moby->state == 1) {
         set_colors(0xFF20F040);
-        func_0044E100(&D_002224A0, &moby->position, &vars->end, 4, 4, 1, 0, 0, 0, 0x80008000);
+        ribbon_moby_request_spawn(&D_002224A0, &moby->position, &vars->end, 4, 4, 1, 0, 0, 0, 0x80008000);
     }
     gs_set_texture(&quad_corners, 0x43);
     gs_set_blend_mode(&quad_corners, 1, 1, 1);

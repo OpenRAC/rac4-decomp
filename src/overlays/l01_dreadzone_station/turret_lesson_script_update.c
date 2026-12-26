@@ -146,8 +146,8 @@ extern void lesson_draw_mount_glow(Moby *);
 extern void lesson_target_knock_down(Moby *);
 extern void lesson_target_activate(Moby *);
 extern s32 lesson_target_is_down(Moby *);
-extern s32 func_L01_00456E48(Player *, Moby *, s32);
-extern void func_L01_00456F00(Moby *, s32);
+extern s32 lesson_target_is_aimed_at(Player *, Moby *, s32);
+extern void lesson_target_set_hittable(Moby *, s32);
 extern void message_cancel(s16, s32);
 extern s32 func_L01_005D8120(u32);
 extern s32 sound_voice_is_active(s32, Moby *);
@@ -377,11 +377,11 @@ void turret_lesson_script_update(Moby *moby) {
         }
         if (claim_first(&moby->fBE)) {
             vars->target = moby_at(vars->f14);
-            func_L01_00456F00(vars->target, 1);
+            lesson_target_set_hittable(vars->target, 1);
             lesson_clear_camera_invert(moby, 1, 1, 0);
         }
         message_request_after_delay(0x28EF, 0x267, 600, 2);
-        if (func_L01_00456E48(vars->hero, vars->target, 0)) {
+        if (lesson_target_is_aimed_at(vars->hero, vars->target, 0)) {
             lesson_reset_step_timers(moby);
             moby_set_state(moby, 4, -1);
         }
@@ -393,7 +393,7 @@ void turret_lesson_script_update(Moby *moby) {
         }
         if (claim_first(&moby->fBE)) {
             lesson_target_knock_down(vars->target);
-            func_L01_00456F00(vars->target, 0);
+            lesson_target_set_hittable(vars->target, 0);
             set_target(&vars->target, NULL);
             lesson_target_activate(moby_array + vars->f18);
         }
@@ -419,13 +419,13 @@ void turret_lesson_script_update(Moby *moby) {
         }
         if (claim_first(&moby->fBE)) {
             vars->target = moby_at(vars->f18);
-            func_L01_00456F00(vars->target, 1);
+            lesson_target_set_hittable(vars->target, 1);
             lesson_clear_camera_invert(moby, 1, 1, 1);
         }
         if (vars->f38 == 0.0f) {
             message_request_after_delay(0x28F5, 0x26D, 600, 2);
         }
-        if (func_L01_00456E48(vars->hero, vars->target, 0)) {
+        if (lesson_target_is_aimed_at(vars->hero, vars->target, 0)) {
             lesson_reset_step_timers(moby);
             moby_set_state(moby, 7, -1);
         }
@@ -450,7 +450,7 @@ void turret_lesson_script_update(Moby *moby) {
             break;
         }
         if (claim_first(&moby->fBE)) {
-            func_L01_00456F00(vars->target, 0);
+            lesson_target_set_hittable(vars->target, 0);
             set_target(&vars->target, NULL);
             lesson_target_activate(moby_array + vars->f1C);
             moby_array[vars->f1C].mode_flags &= ~0x4000;
@@ -466,7 +466,7 @@ void turret_lesson_script_update(Moby *moby) {
         }
         if (claim_first(&moby->fBE)) {
             vars->target = moby_at(vars->f1C);
-            func_L01_00456F00(vars->target, 1);
+            lesson_target_set_hittable(vars->target, 1);
             stat_clear(0x269);
             stat_clear(0x62A);
             lesson_clear_camera_invert(moby, 2, 2, 2);
@@ -474,7 +474,7 @@ void turret_lesson_script_update(Moby *moby) {
         if (vars->f38 == 0.0f) {
             message_request_after_delay(0x28F7, 0x26F, 600, 2);
         }
-        if (func_L01_00456E48(vars->hero, vars->target, 0)) {
+        if (lesson_target_is_aimed_at(vars->hero, vars->target, 0)) {
             lesson_reset_step_timers(moby);
             moby_set_state(moby, 10, -1);
         }
@@ -499,7 +499,7 @@ void turret_lesson_script_update(Moby *moby) {
             break;
         }
         if (claim_first(&moby->fBE)) {
-            func_L01_00456F00(vars->target, 0);
+            lesson_target_set_hittable(vars->target, 0);
             set_target(&vars->target, NULL);
             alpha_mod_install(local_hero_get(0)->inventory, 2, 3);
         }
@@ -551,7 +551,7 @@ void turret_lesson_script_update(Moby *moby) {
 
             for (i = 0; i < 3; i++) {
                 lesson_target_activate(moby_array + vars->f24[i]);
-                func_L01_00456F00(moby_array + vars->f24[i], 1);
+                lesson_target_set_hittable(moby_array + vars->f24[i], 1);
             }
         }
         {

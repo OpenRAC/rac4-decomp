@@ -102,13 +102,13 @@ extern s32 game_frame_count;
 
 extern void copy_aligned(void *, const void *, u32);
 extern vu0_q angles_unpack_bytes(s32 *);
-extern void func_L00_006EE7E8(Hero *, s32);
+extern void hero_net_apply_remote_action(Hero *, s32);
 extern f32 angle_distance(f32, f32);
 extern void hero_teleport(Hero *, vu0_q *, f32 *, s32, s32, s32, s32, s32);
 extern s32 hero_action_history_has_secondary(Hero *, s32, s32);
 extern s32 hero_action_history_has(Hero *, s32, s32);
 extern vu0_q vector_limit_length(vu0_q, f32);
-extern void func_L00_006ECBD0(Hero *);
+extern void hero_net_update_remote_pad(Hero *);
 extern void hero_update_strafe_flag(Hero *);
 extern s32 pad_button_remap_for_player(s32, s32);
 extern f32 vector_length_capped_one(Hero *, f32 *);
@@ -185,7 +185,7 @@ void hero_net_remote_input_update(Hero *hero) {
                 hero->seen_state = state;
                 copy_aligned(target, packet->point, 0xC);
                 if (hero->old_state != state) {
-                    func_L00_006EE7E8(hero, state);
+                    hero_net_apply_remote_action(hero, state);
                 }
             } else {
                 hero->angle_age.f = 1.0f;
@@ -241,7 +241,7 @@ void hero_net_remote_input_update(Hero *hero) {
                 hero->pushed = 1;
             }
         }
-        func_L00_006ECBD0(hero);
+        hero_net_update_remote_pad(hero);
         hero_update_strafe_flag(hero);
         if ((hero->input->held & pad_button_remap_for_player(4, hero->player)) == 0) {
             hero->f3CE = 0;

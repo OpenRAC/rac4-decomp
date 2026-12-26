@@ -10,8 +10,8 @@ typedef struct PalItemDescriptor PalItemDescriptor;
 typedef struct PalDescriptorItem PalDescriptorItem;
 
 extern s32 i2d_X509(PalEncodedRecord *, u8 **);
-extern PalItemDescriptor *func_L00_0053CF40(void);
-extern PalItemDescriptor *func_L00_0053C890(void);
+extern PalItemDescriptor *x509_lookup_file(void);
+extern PalItemDescriptor *x509_hash_dir_lookup(void);
 extern PalDescriptorItem *X509_STORE_add_lookup(MenuCertificateStore *, PalItemDescriptor *);
 extern s32 X509_LOOKUP_shutdown(PalDescriptorItem *, s32, const char *, s32, char **);
 extern void err_clear_error(void);
@@ -23,13 +23,13 @@ s32 X509_STORE_set_default_paths(MenuCertificateStore *store)
 {
     PalDescriptorItem *method_lookup;
 
-    method_lookup = X509_STORE_add_lookup(store, func_L00_0053CF40());
+    method_lookup = X509_STORE_add_lookup(store, x509_lookup_file());
     if (method_lookup == NULL) {
         return 0;
     }
     X509_LOOKUP_shutdown(method_lookup, 1, NULL, 3, NULL);
 
-    method_lookup = X509_STORE_add_lookup(store, func_L00_0053C890());
+    method_lookup = X509_STORE_add_lookup(store, x509_hash_dir_lookup());
     if (method_lookup == NULL) {
         return 0;
     }

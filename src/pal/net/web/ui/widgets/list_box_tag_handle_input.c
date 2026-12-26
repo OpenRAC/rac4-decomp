@@ -36,7 +36,7 @@ struct Logger { LogOps *ops; };
 extern char str_list_box_tag_cpp[], list_box_tag_empty_text[];
 extern u32 web_input_get_action(void *, s32, s32);
 extern void web_page_open_address(Page *, void *, void *);
-extern Logger *func_01EEE39C(void);
+extern Logger *web_get_sound(void);
 extern void *web_get_manager(void);
 extern void web_manager_dispatch_event(void *, s32, Menu *);
 
@@ -62,7 +62,7 @@ s32 list_box_tag_handle_input(Menu *menu, Page *page)
                 if (entry->key) {
                     Logger *logger;
                     web_page_open_address(page, entry->key, entry->value);
-                    logger = func_01EEE39C();
+                    logger = web_get_sound();
                     logger->ops->message(logger, 1, list_box_tag_empty_text);
                 }
             }

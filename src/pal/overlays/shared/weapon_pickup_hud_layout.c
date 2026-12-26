@@ -26,7 +26,7 @@ extern Options *match_rules;
 extern s32 gui_context_current(void);
 extern s32 gui_context_select(s32);
 extern s32 gui_element_exists(u32);
-extern s32 ui_overlays_request_level(s32);
+extern s32 quick_select_clear_weapon_override_level(s32);
 extern s32 gui_element_set_position_mp_menu(s32, f32, f32);
 extern void *weapon_def_get(s32, s32);
 extern s32 gui_element_set_image_index_level(s32, u32);
@@ -61,7 +61,7 @@ void weapon_pickup_hud_layout(Object *obj, s32 index)
         return;
     }
     d->duration = 6.0f;
-    mode = ui_overlays_request_level(index);
+    mode = quick_select_clear_weapon_override_level(index);
     width = mode == 4 ? 4 : 8;
     columns = count;
     if (columns > width) columns = width;

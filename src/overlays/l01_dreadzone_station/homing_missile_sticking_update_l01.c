@@ -77,9 +77,9 @@ extern s32 sound_play_moby(s32, s32, Moby *);
 extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
 extern void damage_record_init(void *, Moby *, s32, vu0_q, f32);
 extern void moby_damage_sphere(Moby *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
-extern void func_004EE000(s32);
+extern void player_mobys_restore_collision_except(s32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, void *);
-extern void func_004EE150(void);
+extern void player_mobys_clear_collision(void);
 extern void moby_set_state(Moby *, s32, s32);
 extern void callback_list_append(void *, void (*)(Moby *), Moby *);
 extern void tyhrranoid_missile_trail_draw(Moby *);
@@ -253,14 +253,14 @@ static __inline__ s32 in_state(Moby *m, s32 state) {
 static __inline__ s32 trace(vu0_q *from, vu0_q *to, s32 mode, Moby *ignore, void *record) {
     s32 hit;
 
-    func_004EE000(-1);
+    player_mobys_restore_collision_except(-1);
     hit = coll_test_line(from, to, mode, ignore, record);
     if (hit != 0) {
         if (is_pod(trace_result.moby) && in_state(trace_result.moby, 3)) {
             moby_set_state(trace_result.moby, 4, -1);
         }
     }
-    func_004EE150();
+    player_mobys_clear_collision();
     return hit;
 }
 

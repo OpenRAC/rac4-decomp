@@ -118,7 +118,7 @@ extern const char *text_get(s32);
 extern s32 mp_menu_show_message_box(void *, const char *, const char *, s32, s32 (*)(void), s32, f32, s32);
 extern s32 mp_menu_show_choice_box(void *, const char *, const char **, s32, s32, s32 (*)(void), s32);
 extern s32 mp_menu_show_two_list_screen(void *, s32 *, s32 *, f32, f32, s32, s32, s32, s32, s32, u8, u8, u8, u8, s32 (*)(void));
-extern s32 func_L00_00719EE8(void);
+extern s32 mp_lobby_must_abort(void);
 extern void mp_lobby_menu_kick_player(LobbyScreen *, s32);
 extern s32 mp_lobby_slot_is_local(LobbyScreen *, s32, s32 *);
 extern s32 mp_lobby_menu_row_slot(LobbyScreen *, s32);
@@ -192,7 +192,7 @@ static __inline__ s32 choose_look(void *ctx, s32 *first, s32 *second, s32 limit,
     if (team != 0) {
         full = limit >= 2;
     }
-    return mp_menu_show_two_list_screen(ctx, first, second, 0.0f, 0.0f, 0, limit, full, 1, a, b, e, d, c, func_L00_00719EE8);
+    return mp_menu_show_two_list_screen(ctx, first, second, 0.0f, 0.0f, 0, limit, full, 1, a, b, e, d, c, mp_lobby_must_abort);
 }
 
 /* Handles confirm on the lobby page. On a player row it opens a menu of actions for that player
@@ -288,7 +288,7 @@ s32 mp_lobby_menu_select(LobbyScreen *page) {
                 return 1;
             }
             ctx = mp_menu_manager;
-            choice = mp_menu_show_choice_box(ctx, text_get(0x343A), choices, choice_count, 0, func_L00_00719EE8, 1);
+            choice = mp_menu_show_choice_box(ctx, text_get(0x343A), choices, choice_count, 0, mp_lobby_must_abort, 1);
             if (choice != -1) {
                 switch (kinds.s[choice]) {
                 case 0: {
@@ -329,7 +329,7 @@ s32 mp_lobby_menu_select(LobbyScreen *page) {
                     } else {
                         libc_sprintf(name, mp_lobby_menu_message_format, text_get(0xF99));
                     }
-                    mp_menu_show_message_box(mp_menu_manager, name, mp_lobby_screen_empty_label, 4, func_L00_00719EE8, 0, 0.6f, 0);
+                    mp_menu_show_message_box(mp_menu_manager, name, mp_lobby_screen_empty_label, 4, mp_lobby_must_abort, 0, 0.6f, 0);
                     return 1;
                 case 5: {
                     void *ctx;
@@ -338,7 +338,7 @@ s32 mp_lobby_menu_select(LobbyScreen *page) {
                     name[0xE] = 0;
                     libc_sprintf(text, text_get(0x1034), name);
                     ctx = mp_menu_manager;
-                    if (mp_menu_show_message_box(ctx, text, text_get(0x1031), 3, func_L00_00719EE8, 0, 0.6f, 0) == 1) {
+                    if (mp_menu_show_message_box(ctx, text, text_get(0x1031), 3, mp_lobby_must_abort, 0, 0.6f, 0) == 1) {
                         mp_buddies_remove(mp_session->buddy_list, player_id);
                     }
                     return 1;
@@ -352,7 +352,7 @@ s32 mp_lobby_menu_select(LobbyScreen *page) {
                     } else {
                         libc_sprintf(name, mp_lobby_menu_message_format, text_get(0xF9F));
                     }
-                    mp_menu_show_message_box(mp_menu_manager, name, mp_lobby_screen_empty_label, 4, func_L00_00719EE8, 0, 0.6f, 0);
+                    mp_menu_show_message_box(mp_menu_manager, name, mp_lobby_screen_empty_label, 4, mp_lobby_must_abort, 0, 0.6f, 0);
                     return 1;
                 case 6: {
                     void *ctx;
@@ -361,7 +361,7 @@ s32 mp_lobby_menu_select(LobbyScreen *page) {
                     name[0xE] = 0;
                     libc_sprintf(text, text_get(0x1034), name);
                     ctx = mp_menu_manager;
-                    if (mp_menu_show_message_box(ctx, text, text_get(0x1031), 3, func_L00_00719EE8, 0, 0.6f, 0) == yes) {
+                    if (mp_menu_show_message_box(ctx, text, text_get(0x1031), 3, mp_lobby_must_abort, 0, 0.6f, 0) == yes) {
                         mp_ignore_remove(mp_session->ignore_list, player_id);
                     }
                     return 1;

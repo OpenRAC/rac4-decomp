@@ -41,8 +41,8 @@ extern u8 mp_clan_refresh_callback[];
 
 void libc_strcpy(void *, void *);
 void libc_strncpy(void *, void *, s32);
-s32 timer_get_ticks(void);
-long func_0012FEB0(s32, long);
+s64 timer_get_ticks(void);
+long func_0012FEB0(s64, long);
 s32 net_send_request_1_7c(void *, void *, s32);
 void net_set_last_result(s32);
 s32 net_get_last_result(void);

@@ -10,13 +10,13 @@ typedef struct {
 
 extern Target hit_records[];
 
-extern void func_L00_0061E5D0(u8 *, s32, s32);
+extern void recent_weapons_try_add_level(u8 *, s32, s32);
 extern s32 moby_get_action_pal(u8 *);
 extern s32 color_pulse_step(u8 *, s32, s32, f32);
 extern s32 rand_int_pal(s32, s32);
 extern u8 *moby_damage_get(u8 *, s32, s32);
 extern void moby_start_action_pal(u8 *, s32, void *, s32, s32, s32, f32);
-extern void func_L01_00457FE0(void);
+extern void lesson_target_hit_action_event(void);
 
 s32 lesson_target_handle_hit(u8 *moby) {
     u8 *vars = *(u8 **)(moby + 0xAC);
@@ -24,7 +24,7 @@ s32 lesson_target_handle_hit(u8 *moby) {
     u8 c;
     s32 n;
 
-    func_L00_0061E5D0(moby, 5, -1);
+    recent_weapons_try_add_level(moby, 5, -1);
     if (moby_get_action_pal(moby) != 1 && moby[0x20] != 4) {
         if (moby[0x23] < 0x78) {
             moby[0x23] = moby[0x23] + 5.0f;
@@ -46,7 +46,7 @@ s32 lesson_target_handle_hit(u8 *moby) {
     }
     if (hit != NULL && *(s32 *)(vars + 0x29C) != 0 && moby_get_action_pal(moby) == 0 && moby[0x20] != 4 &&
         (*(u16 *)(moby + 0x34) & 0x4000)) {
-        moby_start_action_pal(moby, 1, func_L01_00457FE0, 1, 0, 0, 0.0f);
+        moby_start_action_pal(moby, 1, lesson_target_hit_action_event, 1, 0, 0, 0.0f);
     }
     moby[0x2C] = 0xFF;
     return 1;

@@ -52,13 +52,13 @@ extern void voice_headset_update(void);
 extern void net_update(void);
 extern void disc_read_wait(s32);
 extern void disc_read_blocking(s32, s32 *, s32, s32, s32, s32, s32);
-extern s32 func_00469C40(u8 *, s32);
+extern s32 file_decompress_from_disc_buffer(u8 *, s32);
 extern void font_bank_relocate(s32, s32);
 extern void func_L00_005CF0D0(s32);
 extern void func_004FE4A0(void);
 extern void tfrag_apply_lighting(void *);
 extern void func_004FE4D8(void);
-extern void func_004E49D0(void);
+extern void view_instance_lists_reset(void);
 extern void func_L00_005CF440(void);
 extern void chunk_visibility_update(s32);
 extern void music_restart_track(s32, s32, s32);
@@ -104,7 +104,7 @@ void chunk_switch(s32 chunk, s32 music_track) {
     disc_read_wait(1);
     disc_read_blocking(0, load_buffer, disc_file_table.chunk_files[chunk].off + disc_file_table.fCBB4, disc_file_table.chunk_files[chunk].len, 0, 0, 0);
 
-    { u8 *p0 = (u8 *)load_buffer + load_buffer[0]; u8 *p1 = (u8 *)load_buffer + load_buffer[1]; func_00469C40(p0, chunk_state.first_part_data); func_00469C40(p1, chunk_state.second_part_data); }
+    { u8 *p0 = (u8 *)load_buffer + load_buffer[0]; u8 *p1 = (u8 *)load_buffer + load_buffer[1]; file_decompress_from_disc_buffer(p0, chunk_state.first_part_data); file_decompress_from_disc_buffer(p1, chunk_state.second_part_data); }
 
     if (is_multiplayer == 1) {
         voice_headset_update();
@@ -133,7 +133,7 @@ void chunk_switch(s32 chunk, s32 music_track) {
         func_004FE4D8();
     }
 
-    func_004E49D0();
+    view_instance_lists_reset();
     func_L00_005CF440();
     chunk_visibility_update(chunk);
     music_restart_track(music_track, 1, 0x400);

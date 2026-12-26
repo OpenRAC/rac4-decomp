@@ -29,7 +29,7 @@ typedef struct {
     f32 f34;
 } Part;
 
-extern Moby *func_L01_00588BC0(s32);
+extern Moby *moby_list_take_stored(s32);
 extern f32 rand_angle(void);
 extern Hook *class_vtable_get(s32, s32, s32);
 extern s32 *moby_get_motion_vars(Moby *);
@@ -79,7 +79,7 @@ void moby_list_spawn(Moby **moby_list, vu0_q *pos, s32 class) {
     }
     if (class == 0x2051) {
         for (i = 0; i < 4; i++) {
-            moby = func_L01_00588BC0(class);
+            moby = moby_list_take_stored(class);
             if (moby != NULL) {
                 vu0_q at;
 
@@ -102,7 +102,7 @@ void moby_list_spawn(Moby **moby_list, vu0_q *pos, s32 class) {
             }
         }
     } else {
-        moby = func_L01_00588BC0(class);
+        moby = moby_list_take_stored(class);
         if (moby != NULL) {
             moby_list[slot] = moby;
             place(moby, *pos);

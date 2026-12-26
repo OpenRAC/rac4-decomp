@@ -17,7 +17,7 @@ extern s32 level_frame_count;
 extern s32 sce_gs_sync_v(s32);
 extern void voice_headset_update_pal(void);
 extern void func_00162728(void);
-extern void func_0015BC08(void);
+extern void net_voice_frame_update(void);
 extern void spin_wait(s32);
 extern void pad_update_all(void);
 extern void pads_rumble_update(void);
@@ -74,7 +74,7 @@ void frame_end_pace_and_flip(void) {
                 if (match_setup == 0x1E) {
                     online_session_state_pal[0x1680] = 1;
                     func_00162728();
-                    func_0015BC08();
+                    net_voice_frame_update();
                 }
                 level_frame_update();
                 done = 1;

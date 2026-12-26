@@ -141,7 +141,7 @@ extern f32 angle_add(f32, f32);
 extern f32 angle_distance(f32, f32);
 extern s32 message_request(s16, s16, s16, s32, f32, f32, f32, f32);
 extern void moby_delete(void *);
-extern f32 func_0046C060(void *);
+extern f32 moby_compute_anim_time(void *);
 extern void moby_joint_world_position(void *, s32, vu0_q *);
 extern s32 rand_below(s32);
 extern s32 rand_int(s32, s32);
@@ -160,9 +160,9 @@ extern s32 anim_passed_frame_mp(void *, f32);
 extern void hud_multiplier_set_level(s32, s32, s32);
 extern void team_scoreboard_set_mark_count_forward(s32);
 extern void moby_1c9e_spawn(void *, vu0_q *, f32, f32, f32, f32, f32, s32, u8, u8, s16, s16, s32);
-extern void *func_L01_00485B28(void *, void *, vu0_q *, f32, f32, f32, s32, f32);
+extern void *charge_projectile_spawn(void *, void *, vu0_q *, f32, f32, f32, s32, f32);
 extern void *blast_projectile_spawn(void *, vu0_q *, vu0_q *, s32, f32);
-extern s32 func_L01_0056CDB0(void *);
+extern s32 encounter_refund_reinforcement(void *);
 extern void spawn_link_clear(void *);
 extern void message_cancel(s16, s32);
 extern s32 moby_set_far_drawing(void *, f32, f32, f32);
@@ -502,11 +502,11 @@ void dark_cathedral_boss_update(Moby *moby) {
             view_cameras.f2C = 0;
             moby_joint_world_position(moby, 2, &point);
             point = vu0_add_z(point, vu0_const_x(0x3E800000));
-            func_L01_00485B28(moby, zero_vector, &point, 3.0f, 22.5f, 40.0f, 0, 0.0f);
-            func_L01_00485B28(moby, zero_vector, &point, 2.5f, 22.5f, 40.0f, 0, 0.0f);
+            charge_projectile_spawn(moby, zero_vector, &point, 3.0f, 22.5f, 40.0f, 0, 0.0f);
+            charge_projectile_spawn(moby, zero_vector, &point, 2.5f, 22.5f, 40.0f, 0, 0.0f);
         }
         {
-            f32 frame = func_0046C060(moby);
+            f32 frame = moby_compute_anim_time(moby);
 
             if (frame > 11.0f && frame < 38.0f) {
                 moby_mover_turn_to_point(moby, vars->aim_point);
@@ -816,7 +816,7 @@ void dark_cathedral_boss_update(Moby *moby) {
             view_cameras.f28 = 20;
             view_cameras.f2C = 0;
             moby_destroy_reward(moby);
-            func_L01_0056CDB0(moby);
+            encounter_refund_reinforcement(moby);
             spawn_link_clear(moby);
             moby_unit_disable(moby);
             moby->flags &= ~0x41;

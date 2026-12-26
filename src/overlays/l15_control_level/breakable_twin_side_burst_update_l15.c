@@ -33,7 +33,7 @@ extern void effect_spawn_spark_burst(void *, vu0_q, vu0_q, f32, f32, f32, s32, s
 extern void shard_burst_spawn(void *, vu0_q, f32, s32, s32, vu0_q, f32, f32, f32, s32, void *, s32);
 extern s32 sound_play_moby(s32, s32, void *);
 extern void moby_spawn_copy(Moby *, s32, s32);
-extern void func_L00_005F08A0(Moby *);
+extern void breakable_drop_bolts(Moby *);
 extern void moby_delete(Moby *);
 
 /* Returns the hit this object took, if any. */
@@ -71,7 +71,7 @@ void breakable_twin_side_burst_update_l15(Moby *moby) {
         }
         sound_play_moby(0, 0, moby);
         moby_spawn_copy(moby, 0x2668, 0);
-        func_L00_005F08A0(moby);
+        breakable_drop_bolts(moby);
         moby_delete(moby);
     }
 }

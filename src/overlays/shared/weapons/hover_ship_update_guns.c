@@ -98,7 +98,7 @@ extern void vehicle_gun_prune_targets(Moby *, HoverShipGunPvars *, vu0_q);
 extern s32 hover_ship_gun_find_target(Moby *, HoverShipGunPvars *, vu0_q, Hero *, s32, s32);
 extern vu0_q lock_on_draw_marks(Moby *, HoverShipGunPvars *, Hero *, vu0_q, s32 *, s32, s32);
 extern s32 lock_on_take_target(Moby *, HoverShipGunPvars *, vu0_q *);
-extern s32 func_L01_006B5358(Hero *, s32, u8, s32, vu0_q *, s32);
+extern s32 shot_net_note_fired(Hero *, s32, u8, s32, vu0_q *, s32);
 
 static __inline__ f32 distance(vu0_q a, vu0_q b) {
     vu0_q saved[2];
@@ -195,7 +195,7 @@ void hover_ship_update_guns(Moby *moby) {
             s32 other = lock_on_take_target(moby, vars, &place);
 
             if (other != 0 || (vars->alt_fire_held != 0 && vars->f266 == 0)) {
-                func_L01_006B5358(hero, 10, vehicle->missile_slot, other, &place, 0);
+                shot_net_note_fired(hero, 10, vehicle->missile_slot, other, &place, 0);
                 vehicle->missile_slot = (vehicle->missile_slot + 1) % 6;
                 vars->f268 = 8;
                 vars->f266 = 15;

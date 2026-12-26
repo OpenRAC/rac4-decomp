@@ -33,7 +33,7 @@ s32 hill_get_color(void)
 extern u8 draw_camera_l41[1];
 extern s32 effect_sphere_is_visible(void *context, const f32 *position, f32 radius, f32 value);
 
-s32 func_L41_00446748(void)
+s32 hill_is_visible(void)
 {
     L41DescriptorObject *object = hill_moby_l41;
     L41DescriptorState *state;
@@ -56,7 +56,7 @@ extern Camera D_L00_0022CAC0;
 extern s32 lerp_int(s32 first, s32 last, f32 fraction);
 
 /* Fade the descriptor output over the eight units beyond its inner radius. */
-s32 func_L41_00446920(void)
+s32 hill_get_fade_level(void)
 {
     L41DescriptorObject *object = hill_moby_l41;
     L41DescriptorState *state;

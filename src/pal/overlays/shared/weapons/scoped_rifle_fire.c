@@ -66,7 +66,7 @@ extern void point_light_remove(s32);
 extern void moby_joint_world_position_pal(Moby *, s32, vu0_q *);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
 extern f32 weapon_get_level_value(s32, s32, s32, s32);
-extern f32 func_00549AB8(s32);
+extern f32 weapon_get_shot_speed(s32);
 extern void scoped_rifle_splash_damage(Moby *, vu0_q, f32);
 extern void effect_spawn_orange_burst(vu0_q);
 extern Shot *scoped_rifle_shot_spawn(vu0_q, vu0_q, vu0_q, vu0_q, Player *, s32, Moby *, s32, s32, s32);
@@ -141,7 +141,7 @@ vu0_q scoped_rifle_fire(Moby *moby, vu0_q position, vu0_q target, s32 kind, s32 
         vars->light_handle = point_light_add_dynamic_pal(&point, 10.0f, 0xFF0000FF, 0.0f);
         vars->light_frames = 25;
     }
-    way = vu0_resize_copy(vars->way, func_00549AB8(5));
+    way = vu0_resize_copy(vars->way, weapon_get_shot_speed(5));
     seen = 1;
     if ((u8)holds(player) == 0 || multiplayer_match_mode == 1) {
         scoped_rifle_splash_damage(moby, position, weapon_get_level_value(player->inventory, 5, 0, (s32)vars->player->damage_multiplier));

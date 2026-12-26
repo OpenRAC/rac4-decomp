@@ -104,7 +104,7 @@ extern void shot_set_color(Shot *, s32);
 extern void shot_set_life(Shot *, s32);
 extern void shot_set_flags(Shot *, s32);
 extern s32 func_L04_00503AF0(s32 *, Moby *, s32, s32, f32, u32);
-extern Walker *func_L01_006AE9E8(Moby *);
+extern Walker *vehicle_find_by_moby(Moby *);
 
 /* The length of a vector. */
 static __inline__ f32 length_of(vu0_q v) {
@@ -187,7 +187,7 @@ void hover_vehicle_fire_main_gun(Gun *gun, s32 unused, Moby *target) {
         if (guber != NULL) {
             velocity = guber->velocity;
         } else if (target != NULL && target->class_ != NULL && target->class_->kind == 0xD) {
-            velocity = func_L01_006AE9E8(target)->velocity;
+            velocity = vehicle_find_by_moby(target)->velocity;
         }
         if (0.0f < distance) {
             velocity = scaled(velocity, 15.0f / distance);

@@ -39,9 +39,9 @@ typedef struct {
 extern void level_change_request(s32 arg0, s32 arg1, s32 arg2);
 extern void challenge_start(s32 arg0);
 extern void *class_vtable_get(s32 arg0, s32 arg1, s32 arg2);
-extern void func_00498CF8(void);
+extern void pause_menu_request_open_sound(void);
 extern void star_map_finish(void);
-extern s32 func_004BEEA0(u32 a);
+extern s32 cup_get_start_challenge(u32 a);
 extern s32 current_level;
 extern s32 is_online_game;
 extern s32 D_0021EDD8;
@@ -74,7 +74,7 @@ static inline void func_004BEBF8_b(s32 arg) {
 /* Takes the current entry of the list at `star_map_menus` + 0x1EC and its record; the mode is 1, or 0x15 when
    `is_online_game` == 0 and D_0021EDD8 == 1. Depending on record flags +2 and +8 and `current_level` % 20, calls
    the 0x208A (or 0x2766) object callback or `level_change_request`, `level_change_request`(mode, 1, -1), or the 0x20A3
-   callback and `challenge_start`; func_00498CF8 first when flag +2 is clear; `star_map_finish` last. */
+   callback and `challenge_start`; `pause_menu_request_open_sound` first when flag +2 is clear; `star_map_finish` last. */
 void star_map_travel(void) {
     char *menu;
     ScrollList *list;
@@ -108,7 +108,7 @@ void star_map_travel(void) {
         target = item->destination_id;
     }
     if (item->is_cup != 0) {
-        cup_value = func_004BEEA0(item->destination_id);
+        cup_value = cup_get_start_challenge(item->destination_id);
     } else {
         cup_value = 0;
     }
@@ -126,12 +126,12 @@ void star_map_travel(void) {
         return;
     }
     if (planet_index == 1) {
-        func_00498CF8();
+        pause_menu_request_open_sound();
         func_004BEBF8_b(cup_value);
         star_map_finish();
         return;
     }
-    func_00498CF8();
+    pause_menu_request_open_sound();
     func_004BEBF8_a(target, cup_value);
     star_map_finish();
 }

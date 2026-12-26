@@ -18,14 +18,14 @@ typedef struct {
     MenuTimeFormat fC;
 } TimeCallbacks;
 
-extern MenuTimeRead ssl_time_parse_callback;
+extern MenuTimeParse ssl_time_parse_callback;
 
-TimeValue *ssl_time_parse(TimeValue *out);
+s32 ssl_time_parse(const char *text, s32 length, s32 mode, TimeValue *out);
 
 /* Calls the registered time parser, or returns null (0) if none is set. */
-TimeValue *ssl_time_parse(TimeValue *out) {
+s32 ssl_time_parse(const char *text, s32 length, s32 mode, TimeValue *out) {
     if (ssl_time_parse_callback != NULL) {
-        return ssl_time_parse_callback(out);
+        return ssl_time_parse_callback(text, length, mode, out);
     }
-    return NULL;
+    return 0;
 }

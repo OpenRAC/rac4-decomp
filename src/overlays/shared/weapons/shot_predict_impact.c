@@ -56,11 +56,11 @@ extern vu0_q collision_hit_point;
 extern vu0_q coll_normal;
 
 extern s32 timer_tick_byte(void *);
-extern void func_004EE000(s32);
-extern void func_004EE150(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern void moby_set_state(Moby *, s32, s32);
-extern s32 func_L01_003F1750(Moby *);
+extern s32 shot_prediction_passes_moby(Moby *);
 
 /* The distance from a to b. */
 static __inline__ f32 distance(vu0_q a, vu0_q b) {
@@ -90,14 +90,14 @@ static __inline__ s32 in_state(Moby *m, u8 state) {
 static __inline__ s32 trace(vu0_q *from, vu0_q *to, s32 flags, void *skip, s32 damage) {
     s32 hit;
 
-    func_004EE000(-1);
+    player_mobys_restore_collision_except(-1);
     hit = coll_test_line(from, to, flags, skip, damage);
     if (hit) {
         if (is_pod(trace_result.moby) && in_state(trace_result.moby, 3)) {
             moby_set_state(trace_result.moby, 4, -1);
         }
     }
-    func_004EE150();
+    player_mobys_clear_collision();
     return hit;
 }
 
@@ -118,14 +118,14 @@ void shot_predict_impact(Moby *moby) {
         vars->predict_timer = 5;
         end = vu0_add_xyz(moby->position, vu0_scale_xyz(vu0_scale_xyz(vu0_scale_xyz(vars->direction, vu0_load_x(vars->speed)), vu0_float_x(vars->f80)), vu0_lit_x(0.2f)));
         if (vars->f3A == 0) {
-            func_004EE000(vars->owner->team);
+            player_mobys_restore_collision_except(vars->owner->team);
         }
     again:
         if ((vars->f3A == 0 && coll_test_line(&moby->position, &end, 2, 0, 0)) ||
             (vars->f3A != 0 && trace(&moby->position, &end, 2, 0, 0))) {
             vu0_q normal;
 
-            if (count < 4 && func_L01_003F1750(trace_result.moby)) {
+            if (count < 4 && shot_prediction_passes_moby(trace_result.moby)) {
                 passed[count++] = trace_result.moby;
                 trace_result.moby->collision = 0;
                 goto again;
@@ -138,7 +138,7 @@ void shot_predict_impact(Moby *moby) {
             vars->impact_time = distance(moby->position, vars->impact_point) / vars->speed;
         }
         if (vars->f3A == 0) {
-            func_004EE150();
+            player_mobys_clear_collision();
         }
     }
     for (i = 0; i < count; i++) {

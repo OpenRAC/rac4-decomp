@@ -38,7 +38,7 @@ typedef struct {
 extern s32 draw_camera;
 extern s32 item_stand_is_empty(Moby *);
 extern s32 item_stand_get_weapon_id(s32);
-extern Entry *func_L41_0043BDA0(s32);
+extern Entry *item_stand_style_find(s32);
 extern Hero *hero_find_by_uid(s32);
 extern f32 math_atan2(f32, f32);
 extern void tube_draw(s32 *, vu0_q *, s32, s32, s32, s32, f32);
@@ -139,7 +139,7 @@ void item_stand_rings_draw(Moby *moby) {
         return;
     }
     if (0.0f < vars->frames_left) {
-        color = func_L41_0043BDA0(item_stand_get_weapon_id(vars->item_slot))->color;
+        color = item_stand_style_find(item_stand_get_weapon_id(vars->item_slot))->color;
         color = (color & 0xFFFFFF) | 0x75000000;
         hero = hero_find_by_uid(vars->taker_id);
         offset = from_pairs(vu0_xy_const(0, 0), vu0_z_const(0x3F800000));

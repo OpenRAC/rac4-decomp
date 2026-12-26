@@ -10,7 +10,7 @@ typedef struct {
     s32 parent;
 } Moby;
 
-extern void func_0044E100(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, const vu0_q *, u32);
+extern void ribbon_moby_request_spawn(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, const vu0_q *, u32);
 extern s32 D_00221280[2];
 extern s32 D_003CFCE8[];
 
@@ -21,6 +21,6 @@ void effect_draw_target_mark(Moby *moby, const vu0_q *direction) {
     if (moby != 0 && direction != 0) {
         scaled = *direction;
         scaled = vu0_scale_xyz(scaled, vu0_const_x(0x3A800000));
-        func_0044E100(D_00221280, &moby->position, &scaled, 0x14, 3, 1, D_003CFCE8, moby->parent, direction, 0x7F7F2000);
+        ribbon_moby_request_spawn(D_00221280, &moby->position, &scaled, 0x14, 3, 1, D_003CFCE8, moby->parent, direction, 0x7F7F2000);
     }
 }

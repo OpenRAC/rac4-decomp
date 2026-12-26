@@ -7,7 +7,7 @@ typedef struct {
     s32 f0, f4, f8, fC, f10, f14, entry_count;
 } MessageState;
 
-extern u32 func_0046A500(const void *, void *);
+extern u32 file_decompress_from_disc_buffer(const void *, void *);
 extern u8 game_settings[];
 extern u8 *message_table;
 extern MessageState message_state[];
@@ -49,7 +49,7 @@ void message_table_load_language(u16 arg0)
         src = (u8 *)table + table[8];
         break;
     }
-    func_0046A500(src, message_table_buffer);
+    file_decompress_from_disc_buffer(src, message_table_buffer);
     message_table = message_table_buffer;
     message_state[0].entry_count = *(u32 *)message_table >> 4;
     for (i = 0; i < message_state[0].entry_count; i++) {

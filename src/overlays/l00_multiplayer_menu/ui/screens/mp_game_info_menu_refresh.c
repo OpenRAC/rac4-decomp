@@ -50,7 +50,7 @@ extern s32 gui_element_set_position_mp_menu(s32 handle, f32 a, f32 b);
 extern int *mp_game_settings_construct(int *arg0);
 extern void mp_game_settings_destructor(int *arg0, int arg1);
 extern s32 mp_game_setting_value_get(s32 *a0, s32 a1);
-extern void func_L00_0070C8C0(s32 object, s32 source);
+extern void mp_game_settings_load_from_game_info(s32 object, s32 source);
 extern void mp_screen_start_widgets(void *menu);
 extern void mp_screen_push_layer(u8 *arg0);
 extern s32 mp_map_name_for_level(s32);
@@ -120,7 +120,7 @@ void mp_game_info_menu_refresh(GameInfoScreen *page) {
             s32 v3;
 
             mp_game_settings_construct((int *)ws);
-            func_L00_0070C8C0((s32)ws, (s32)game);
+            mp_game_settings_load_from_game_info((s32)ws, (s32)game);
             mode = GET(5);
             v3 = GET(3);
             page->items[2]->vtable->set_label(page->items[2], STR(0xFE9));

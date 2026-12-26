@@ -33,7 +33,7 @@ extern void *local_hero_get(s32 arg0);
 extern s32 weapon_has_ammo(u8 *arg0, s32 arg1);
 extern s16 weapon_get_ammo(u8 *a0, s32 a1);
 extern void weapon_set_ammo(u8 *a0, s32 a1, s32 a2);
-extern s32 func_00522868(u8 *p, s32 a);
+extern s32 hero_equip_weapon_slot(u8 *p, s32 a);
 extern void recent_weapons_clear(int arg0);
 extern void weapon_pickup_throw(vu0_q pos, vu0_q dir, s32 item, s32 count);
 
@@ -53,7 +53,7 @@ void weapon_loan_take_back(Moby *obj, s32 idx) {
             weapon_pickup_throw(p->world_position, dir, item, weapon_get_ammo(p->weapon_data, item));
         }
         weapon_set_ammo(p->weapon_data, item, 0);
-        func_00522868((u8 *)p, 1);
+        hero_equip_weapon_slot((u8 *)p, 1);
         p->f24B0 = 0;
         d->loaned_weapon[idx] = -1;
         recent_weapons_clear(idx);

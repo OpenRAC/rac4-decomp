@@ -103,7 +103,7 @@ extern s32 is_multiplayer;
 extern Descriptor *weapon_def_get(s32, s32);
 extern Object *moby_spawn_pal(s32, s32);
 extern s16 weapon_get_level(void *, s32);
-extern void func_0054ADA8(Object *, s32, s32);
+extern void weapon_set_upgraded_appearance(Object *, s32, s32);
 extern s32 func_L00_00703BE8(u8 *, s32);
 extern f32 func_00548580(s32);
 extern s32 weapon_has_ammo(u8 *, s32);
@@ -135,7 +135,7 @@ static inline void setup(EquipmentHero *p, Object *obj, s32 id, Descriptor *desc
     if (secondary) obj->flags |= 0x8000;
     obj->scale = obj->model->scale * 1.2f;
     obj->state |= 0x10;
-    func_0054ADA8(obj, desc->fields.selector, weapon_get_level(p->equipment, desc->fields.selector));
+    weapon_set_upgraded_appearance(obj, desc->fields.selector, weapon_get_level(p->equipment, desc->fields.selector));
     set_detail(p, obj);
     if (secondary) p->second_weapon_moby = obj;
     else p->weapon_moby = obj;

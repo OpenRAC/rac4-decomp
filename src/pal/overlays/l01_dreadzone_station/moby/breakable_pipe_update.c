@@ -40,7 +40,7 @@ extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f
 extern void effect_spawn_spark_burst(void *, vu0_q, vu0_q, s32, f32, f32, s32, f32, s32, s32, s32);
 extern void effect_spawn_particle_burst(vu0_q, vu0_q, s32, f32, f32, f32, s32, s32);
 extern void moby_break_into_pieces(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
-extern void func_L00_005F32B0(Moby *);
+extern void breakable_drop_bolts(Moby *);
 extern void moby_spawn_copy(Moby *, s32, s32);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
 
@@ -106,7 +106,7 @@ void breakable_pipe_update(Moby *moby)
         } else {
             moby_break_into_pieces(moby, kind, dir, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3, 0, 0);
         }
-        func_L00_005F32B0(moby);
+        breakable_drop_bolts(moby);
         moby_spawn_copy(moby, 0x245F, 0);
         sound_play_moby_pal(0, 0, moby);
         moby_delete_pal(moby);

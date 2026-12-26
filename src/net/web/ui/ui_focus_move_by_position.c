@@ -57,7 +57,7 @@ extern s32 ui_read_int_attribute(s32, s32, s32 *);
 extern f32 ui_focus_distance(s32, s32, s32, s32, s32, s32, s32);
 extern s32 ui_focus_distance_less(double, double);
 extern void ui_focus_set_wrap_point(s32, f32 *, f32 *, s32, s32, void *);
-extern s32 func_01EEE39C(void);
+extern s32 web_get_sound(void);
 
 static inline void resetBounds(f32 *x, f32 *y, f32 *w, f32 *h)
 {
@@ -227,7 +227,7 @@ s32 ui_focus_move_by_position(void *widget, u8 *input, void **listener, s32 elem
             ((Item *)widget)->ops->focus(widget, 0);
             best->ops->focus(best, 1);
             if (widget != best) {
-                events = (Methods **)func_01EEE39C();
+                events = (Methods **)web_get_sound();
                 (*events)->signal(events, 0, D_0019C8B0);
             }
             from = ((Item *)widget)->ops->target(widget);

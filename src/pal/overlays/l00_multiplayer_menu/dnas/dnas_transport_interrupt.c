@@ -8,7 +8,7 @@ extern s32 dnas_resolver_semaphore;
 extern s32 D_L00_00498D74;
 extern s32 dnas_transport_thread_id;
 extern s32 poll_sema(s32);
-extern void func_L00_00566770(s32);
+extern void net_socket_abort_default_mp(s32);
 extern void dnas_transport_abort_net_waits(s32);
 
 /* Cancels the pending network wait: shuts down the socket when the resolver semaphore is free,
@@ -16,7 +16,7 @@ extern void dnas_transport_abort_net_waits(s32);
 void dnas_transport_interrupt(void)
 {
     if (poll_sema(dnas_resolver_semaphore) < 0) {
-        func_L00_00566770(D_L00_00498D74);
+        net_socket_abort_default_mp(D_L00_00498D74);
     } else {
         dnas_transport_abort_net_waits(dnas_transport_thread_id);
     }

@@ -51,10 +51,10 @@ typedef struct MatchRules {
 
 extern MatchRules *match_rules;
 
-extern s32 func_L41_004464B8(void *);
+extern s32 pickup_is_barred_for_hero(void *);
 extern s32 hero_vehicle_is_wrecked(void *);
 extern s32 hero_net_is_responsive(void *);
-extern s32 func_L41_00446418(s32);
+extern s32 weapon_pad_kind_to_item(s32);
 extern s32 weapon_is_owned(u8 *, s32);
 extern s16 weapon_get_ammo(u8 *, s32);
 extern s16 weapon_get_max_ammo(s32, s32);
@@ -94,7 +94,7 @@ static inline long func_L41_00447608_flag(Hero *b) {
 s32 weapon_pad_can_use(Moby *pad, Hero *hero) {
     s32 result = 0;
     WeaponPadPvars *pvars = pad->pvars;
-    s32 busy = func_L41_004464B8(hero);
+    s32 busy = pickup_is_barred_for_hero(hero);
     s32 weapon, weapon_to_mod, mod;
 
     if (hero != 0 && hero->standing_moby == pad && hero->f2FE == 0 && busy == 0 && CAN_ACT(hero) &&
@@ -107,7 +107,7 @@ s32 weapon_pad_can_use(Moby *pad, Hero *hero) {
             break;
         case 3:
         case 4:
-            weapon = func_L41_00446418(pvars->item);
+            weapon = weapon_pad_kind_to_item(pvars->item);
             if (!(u8)weapon_is_owned((u8 *)hero->weapon_record, weapon) ||
                 (match_rules->f20 == 0 && weapon_get_ammo((u8 *)hero->weapon_record, weapon) < weapon_get_max_ammo(hero->weapon_record, weapon))) {
                 result = 1;

@@ -22,8 +22,8 @@ extern void draw_billboard(vu0_q *, s32, u32, s32, f32, f32, f32);
 extern f32 rand_angle(void);
 extern vu0_q direction_turn_towards(vu0_q, vu0_q, s32, f32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, u8 *, s32);
-extern void func_004EE000(s32);
-extern void func_004EE150(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern void moby_set_state(u8 *, s32, s32);
 extern void draw_beam_between_points(vu0_q, vu0_q, s32, s32, u32, u32, u32, u32, f32, f32, f32);
 
@@ -94,7 +94,7 @@ void jitter_beam_update(u8 *moby)
     jitter_beam_last_frame = game_frame_count;
     beam_end = vu0_resize_copy_in(beam_end, *(f32 *)(vars + 0xD48) * 60.0f, saved);
     put(&beam_end, vu0_add_xyz(beam_end, origin));
-    func_004EE000(-1);
+    player_mobys_restore_collision_except(-1);
     hit = coll_test_line(&origin, &beam_end, 2, moby, 0);
     if (hit) {
         if (check(&trace_result)) {
@@ -104,7 +104,7 @@ void jitter_beam_update(u8 *moby)
             }
         }
     }
-    func_004EE150();
+    player_mobys_clear_collision();
     if (hit) {
         end = collision_hit_point;
         *(vu0_q *)(vars + 0xD50) = end;

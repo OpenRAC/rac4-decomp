@@ -29,11 +29,11 @@ extern f32 rand_angle(void);
 extern vu0_q vector_from_angles(void *, f32, f32, f32);
 extern vu0_q moby_get_random_surface_point(Moby *, s32);
 extern s32 color_mix(s32, s32, f32);
-extern void func_0044E100(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
+extern void ribbon_moby_request_spawn(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
 extern void moby_emit_burn_effects(void *, Moby *, vu0_q, s32, f32, s32, s32);
 extern void callback_list_append(void *, void (*)(Moby *), Moby *);
 extern void moby_scatter_points_fill(Moby *);
-extern void func_L01_00530638(Moby *);
+extern void moby_rising_spiral_spawn(Moby *);
 extern void owner_sparks_update(Moby *);
 extern void moby_rising_marks_update(Moby *);
 extern void sparkle_points_update(Moby *);
@@ -60,16 +60,16 @@ void func_L01_00531478(void) {
             vu0_q to = vector_from_angles(D_002239D0, speed, yaw, rand_angle());
 
             if (scripted_scene.weapon == 0x16) {
-                func_0044E100(D_00222B20, &from, &to, 0xF, 2, 0, NULL, 0, 0, 0xFF204020);
+                ribbon_moby_request_spawn(D_00222B20, &from, &to, 0xF, 2, 0, NULL, 0, 0, 0xFF204020);
             }
             if (scripted_scene.weapon == 0x17) {
-                func_0044E100(D_00222B20, &from, &to, 0xF, 2, 0, NULL, 0, 0, -0x7FC0);
+                ribbon_moby_request_spawn(D_00222B20, &from, &to, 0xF, 2, 0, NULL, 0, 0, -0x7FC0);
             }
             if (scripted_scene.weapon == 0x18) {
-                func_0044E100(D_00222B20, &from, &to, 0xF, 2, 0, NULL, 0, 0, 0xFF20AAFF);
+                ribbon_moby_request_spawn(D_00222B20, &from, &to, 0xF, 2, 0, NULL, 0, 0, 0xFF20AAFF);
             }
             if (scripted_scene.weapon == 0x19) {
-                func_0044E100(D_00222B20, &from, &to, 0xF, 2, 0, NULL, 0, 0, -1);
+                ribbon_moby_request_spawn(D_00222B20, &from, &to, 0xF, 2, 0, NULL, 0, 0, -1);
             }
         }
         if (scripted_scene.timer == 0x50) {
@@ -83,7 +83,7 @@ void func_L01_00531478(void) {
             }
         }
         if (!(game_frame_count & 7)) {
-            func_L01_00530638(second);
+            moby_rising_spiral_spawn(second);
         }
         if (scripted_scene.weapon == 0x16) {
             moby_emit_burn_effects(D_00222B20, first, vu0_zero_r(), 0xFFFF, 2.0f, 0xFF204020, 1);

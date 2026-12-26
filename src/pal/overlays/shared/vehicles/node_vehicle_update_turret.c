@@ -108,7 +108,7 @@ extern s32 anim_passed_frame_mp(void *, f32);
 extern void autoaim_table_add_moby(Moby *, s32);
 extern Moby *shot_1b1e_spawn(void *, vu0_q *, vu0_q *, s32, s32, f32, f32, void *, s32, s32, f32);
 extern void node_vehicle_turn_to_target(void *);
-extern s32 func_L01_0066AFB8(void);
+extern s32 turret_slot_find_free(void);
 extern void moby_make_guber(void *, s32, s32);
 
 /* Whether this is the first run of the current state. */
@@ -145,7 +145,7 @@ void node_vehicle_update_turret(Moby *moby) {
 
         moby_make_guber(moby, -1, 1);
         if (multiplayer_match_mode == 1) {
-            vars->autoaim_slot = func_L01_0066AFB8();
+            vars->autoaim_slot = turret_slot_find_free();
             if (vars->autoaim_slot >= 0) {
                 autoaim_table_add_moby(moby, vars->autoaim_slot);
             }

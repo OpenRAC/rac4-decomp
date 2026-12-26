@@ -49,7 +49,7 @@ extern s32 ssl_time_new(void);
 extern s32 ssl_time_format(s32, s32, u8 *, s32);
 extern s32 crypto_random_get_method(void);
 extern void crypto_random_bytes(s32, u8 *, s32);
-extern void func_L00_00520F68(s32);
+extern void crypto_free_level(s32);
 extern void *ssl_get_ciphers(Ssl *);
 extern s32 ssl_encode_cipher_list(Ssl *, void *, u8 *);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
@@ -85,7 +85,7 @@ s32 ssl3_client_hello(Ssl *ssl) {
         cursor[3] = cursor[7];
         cursor += 4;
         crypto_random_bytes(crypto_random_get_method(), cursor, 0x1C);
-        func_L00_00520F68(time_source);
+        crypto_free_level(time_source);
 
         cursor = body;
         *(cursor++) = ssl->version >> 8;

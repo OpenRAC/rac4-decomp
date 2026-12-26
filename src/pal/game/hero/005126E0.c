@@ -160,12 +160,12 @@ extern Moby *moby_spawn_pal(s32, s32);
 extern s32 rand_int_pal(s32, s32);
 extern s32 moby_change_class(Moby *, s32);
 extern void moby_copy_placement(void *, void *);
-extern void func_0047F490(Moby *, s32);
+extern void moby_set_skin_bits(Moby *, s32);
 extern void moby_set_guber(Hero *, Moby *);
 extern void hero_init_joint_modifiers(Hero *);
 extern void hero_update_body_moby(Hero *);
 extern void hero_update_ground_probe(Hero *, s32);
-extern void func_00523A60(Hero *, s32);
+extern void hero_equip_weapon_slot(Hero *, s32);
 extern void hero_snap_anim(Hero *, s32, s32);
 extern void aim_search_update(void *);
 extern void hero_init_inventory(Hero *);
@@ -338,7 +338,7 @@ void hero_init_state(Hero *hero, Moby *moby, vu0_q *position, vu0_q *rotation, s
                     hero->moby = &moby_array[i];
                     hero->moby->f74 |= hero_moby_initial_flags[0];
                     hero->team = 1;
-                    func_0047F490(hero->moby, 1);
+                    moby_set_skin_bits(hero->moby, 1);
                 } else {
                     vu0_q at, lift, side;
                     s32 tries = 0;
@@ -385,7 +385,7 @@ void hero_init_state(Hero *hero, Moby *moby, vu0_q *position, vu0_q *rotation, s
                     hero->moby = other;
                     hero->moby->f74 |= hero_moby_initial_flags[0];
                     hero->team = 1;
-                    func_0047F490(hero->moby, 1);
+                    moby_set_skin_bits(hero->moby, 1);
                 } else {
                     s32 here, elsewhere;
                     Moby *copy = moby_spawn_pal(0x23F7, 0xF0);
@@ -476,7 +476,7 @@ void hero_init_state(Hero *hero, Moby *moby, vu0_q *position, vu0_q *rotation, s
         }
     }
     if (is_online_game != 1 && player_progress.f27[hero->player_index] != 0) {
-        func_00523A60(hero, player_progress.f27[hero->player_index]);
+        hero_equip_weapon_slot(hero, player_progress.f27[hero->player_index]);
     }
     for (i = 8; i >= 0; i--) {
         hero->loop_sound_handles[i] = -1;

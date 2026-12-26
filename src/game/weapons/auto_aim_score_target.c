@@ -33,7 +33,7 @@ typedef struct {
 
 extern f32 math_atan2(f32, f32);
 extern f32 angle_distance(f32, f32);
-extern s32 func_004776D8(Moby *);
+extern s32 moby_is_crate(Moby *);
 
 static __inline__ f32 distance_xyz(vu0_q b, vu0_q a) {
     vu0_q saved[2];
@@ -91,7 +91,7 @@ f32 auto_aim_score_target(Hero *hero, Moby *moby, f32 aim_yaw, f32 range, f32 co
         *rejected = 1;
     }
     score = distance + yaw_off * distance;
-    if (func_004776D8(moby) != 0) {
+    if (moby_is_crate(moby) != 0) {
         score += range * 0.8f;
     } else if (moby != 0 && moby->class_data != 0 && moby->class_data->kind == 22) {
         score += range * 0.8f;

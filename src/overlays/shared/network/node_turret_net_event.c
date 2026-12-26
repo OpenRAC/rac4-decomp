@@ -153,7 +153,7 @@ extern s32 sound_set_offset(s16, const vu0_q *);
 extern Body *guber_find_by_id(s32);
 extern void guber_event_read(void *, void *, s32);
 extern f32 node_turret_ground_height(Moby *, vu0_q);
-extern Hero *func_L01_006AE9A0(s32);
+extern Hero *vehicle_find_by_id(s32);
 
 /* The rows of a moby's matrix from its three angles. */
 static __inline__ void euler_basis(Moby *part, const f32 *angle) {
@@ -315,7 +315,7 @@ void node_turret_net_event(Moby *moby, TurretEvent *event) {
             guber_event_read(event, target, 4);
             if (pvars->target.id != guber_uid_none) {
                 if (((pvars->target.id >> 24) & 0xF) == 2) {
-                    pvars->target_moby = func_L01_006AE9A0(target->id)->f2B0;
+                    pvars->target_moby = vehicle_find_by_id(target->id)->f2B0;
                 } else {
                     Body *body = guber_find_by_id(target->id);
 

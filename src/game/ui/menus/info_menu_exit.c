@@ -2,12 +2,12 @@
 #include "common.h"
 #include "names/game.h"
 
-s32 func_00498CF8();
+s32 pause_menu_request_open_sound();
 s32 ui_player_leave_menu(s32, s32);
 s32 gui_context_current();
 
-/* Sets a byte flag through func_00498CF8 and leaves the menus of the current player. */
+/* Sets a byte flag through `pause_menu_request_open_sound` and leaves the menus of the current player. */
 void info_menu_exit(void) {
-    func_00498CF8();
+    pause_menu_request_open_sound();
     ui_player_leave_menu(gui_context_current(), -1);
 }

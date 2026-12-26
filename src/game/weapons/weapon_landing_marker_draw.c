@@ -40,7 +40,7 @@ extern f32 angle_add(f32, f32);
 extern f32 angle_wrap_floor(f32);
 extern s32 map_selection_is_active_forward(s32);
 extern Player *local_hero_get(s32);
-extern s32 func_00525120(Player *);
+extern s32 hero_get_teleport_state_kind(Player *);
 
 /* A row of a matrix from its three numbers. */
 static __inline__ vu0_q row_of(f32 x, f32 y, f32 z) {
@@ -107,7 +107,7 @@ void weapon_landing_marker_draw(const vu0_q *position, const vu0_q *direction, c
 
         if ((u32)(state - 0x17) < 2 || state == 0x1B || state == 0x19 || state == 0x1A || state == 0x71)
             return;
-        if (func_00525120(player))
+        if (hero_get_teleport_state_kind(player))
             return;
     }
     if (is_online_game == 1) {

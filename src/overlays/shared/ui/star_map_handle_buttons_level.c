@@ -6,7 +6,7 @@ extern s32 ui_take_menu_button(s32 mode);
 extern void star_map_back(void);
 extern void destination_menu_move_cursor(s32 backward);
 extern void star_map_confirm_entry(void);
-extern void func_004BDD10(void);
+extern void star_map_open_level_challenges(void);
 extern void star_map_close_all(void);
 
 /* Handles the star map's buttons: dispatches the pressed menu button code to back, move cursor,
@@ -28,7 +28,7 @@ void star_map_handle_buttons_level(void)
         star_map_confirm_entry();
         break;
     case 4:
-        func_004BDD10();
+        star_map_open_level_challenges();
         break;
     case 13:
         star_map_close_all();

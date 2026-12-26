@@ -6,7 +6,7 @@ typedef unsigned int u128 __attribute__((mode(TI)));
 extern void func_00159128(void);
 extern s32 snd_dispatch_callbacks(void);
 extern s32 snd_queue_command_18(void);
-extern void func_004E2568(void);
+extern void sound_voices_clear(void);
 extern u128 D_001D2250[];
 extern u8 sound_system[];
 /* Resets the sound voices: queues the sound commands, waits for them to finish, frees all 52
@@ -32,5 +32,5 @@ void sound_voices_reset(void)
         --i;
         voice += 0x80;
     } while (i >= 0);
-    func_004E2568();
+    sound_voices_clear();
 }

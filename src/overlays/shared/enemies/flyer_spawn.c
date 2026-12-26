@@ -36,7 +36,7 @@ typedef struct Type4 {
     u8 *f8;
 } Type4;
 
-extern void *func_L01_00588BC0(s32 arg0);
+extern void *moby_list_take_stored(s32 arg0);
 extern f32 rand_range(f32 low, f32 high);
 extern s32 moby_get_motion_vars(void *o);
 extern void flyer_reset(FlyerSpawnMoby *obj);
@@ -56,7 +56,7 @@ static inline void vec3_set(f32 *v, f32 x, f32 y, f32 z)
    target in its pvars and puts it in state 7; returns it or 0. */
 FlyerSpawnMoby *flyer_spawn(void *owner, vu0_q *pos, vu0_q *target)
 {
-    FlyerSpawnMoby *moby = func_L01_00588BC0(0x99C);
+    FlyerSpawnMoby *moby = moby_list_take_stored(0x99C);
     FlyerSpawnVars *pvars;
     vu0_q one;
     vu0_q v;

@@ -5,7 +5,7 @@
 
 extern u8 wandering_character_line_table[];
 extern u8 message_playback_state[];
-extern s32 func_L01_004BF6E8(void *object);
+extern s32 wandering_character_has_pending_line(void *object);
 extern s32 message_index_find(s32 value);
 
 /* Preserve separate native row, mask and comparison bases across the calls. */
@@ -16,7 +16,7 @@ s32 wandering_character_is_line_playing(void *object)
     u32 global;
     u32 masks;
     s32 index;
-    if (func_L01_004BF6E8(object) == 0) return 0;
+    if (wandering_character_has_pending_line(object) == 0) return 0;
     table = (u32)wandering_character_line_table;
     global = (u32)message_playback_state;
     masks = table + 0x14;

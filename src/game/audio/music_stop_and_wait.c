@@ -30,7 +30,7 @@ typedef struct MusicState {
 
 extern s32 snd_dispatch_callbacks(void);
 extern void spin_wait(s32);
-extern void func_00489478(void);
+extern void music_request_stop(void);
 extern void stream_channel_update(void *);
 extern void sound_update(void);
 extern MusicState music_state[];
@@ -47,7 +47,7 @@ void music_stop_and_wait(void)
         spin_wait(music_stop_spin_count);
     } while (snd_dispatch_callbacks() != 0);
     music_state[0].channel0_state = 5;
-    func_00489478();
+    music_request_stop();
     while (music_state[0].channel0_state != 0) {
         stream_channel_update(music_stream_channels);
         do {

@@ -64,7 +64,7 @@ extern s32 sound_play_class_on_moby(s32, s32, Moby *, s32);
 extern f32 net_contexts_release_forward(f32);
 extern void autoaim_table_add_moby(Moby *, s32);
 extern s32 sound_voice_is_active(s32, Moby *);
-extern s32 func_L01_00665E20(void);
+extern s32 turret_slot_find_free(void);
 extern void capture_point_update_colors(Moby *);
 extern f32 capture_point_get_team_sign(s32);
 extern void tower_balance_send_event(Moby *, s32, s32, f32);
@@ -112,7 +112,7 @@ void tower_balance_update(Moby *moby) {
         moby->f31 = 1;
         moby->flags &= 0xE7;
         vars->sound = -1;
-        id = func_L01_00665E20();
+        id = turret_slot_find_free();
         if (id >= 0) {
             autoaim_table_add_moby(moby, id);
         }

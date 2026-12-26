@@ -219,7 +219,7 @@ extern void ssl_clear_cipher_contexts(PalMenuConnection *connection);
 extern s32 ssl_switch_method(PalMenuConnection *connection, PalMenuConnectionMethods *methods);
 extern s32 SSL_accept(PalMenuConnection *connection);
 
-/* Initialize the connection and restart the appropriate request path. */
+/* Reset the connection state. Without the keep flag, a new connection gets the method of its context again. */
 s32 SSL_clear(PalMenuConnection *connection, s32 mode)
 {
     s32 state;

@@ -56,7 +56,7 @@ extern void mp_screen_set_hint(MpGameOptions *, u32);
 extern void mp_menu_play_sound(s32);
 extern s32 mp_map_index_by_level(s32);
 extern void mp_menu_scrollbar_place(s32, s32, s32, s32, s32, s32, s32, s32);
-extern s32 *func_L00_00764E48(s32);
+extern s32 *mp_map_info_get(s32);
 extern void mp_menu_show_four_toggle_screen(s32, s32 *, s32);
 extern void mp_menu_show_eight_toggle_screen(s32, void *, s32);
 extern void mp_game_options_set_rows(MpGameOptions *);
@@ -178,7 +178,7 @@ s32 mp_game_options_input(MpGameOptions *menu, s32 button)
         mp_menu_show_eight_toggle_screen(mp_menu_manager, menu->toggle_flags, 0);
     } else if (button == 7 && menu->focused_item == 0x22) {
         s32 choices[4];
-        s32 *weapon_allowed = func_L00_00764E48(menu->w[(0xBC - 0xB0) / 4]->vt->get_selected_index(menu->w[(0xBC - 0xB0) / 4]));
+        s32 *weapon_allowed = mp_map_info_get(menu->w[(0xBC - 0xB0) / 4]->vt->get_selected_index(menu->w[(0xBC - 0xB0) / 4]));
         s32 j, j2;
 
         for (j = 0; j < 4; j++) {

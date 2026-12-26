@@ -27,9 +27,9 @@ extern void weapon_set_level(s32 arg0, s32 arg1, s32 arg2);
 extern void alpha_mod_add(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
 extern s16 weapon_get_max_ammo(s32 arg0, s32 arg1);
 extern void weapon_set_ammo(u8 *a0, s32 a1, s32 a2);
-extern void func_00549840(Type1 *object, s32 selector, s32 level);
+extern void weapon_set_upgraded_appearance(Type1 *object, s32 selector, s32 level);
 
-// If entry id of owner is not above 0, sets it to 1, queues the `alpha_mod_add` calls listed for id, then updates object through func_00549840.
+// If entry id of owner is not above 0, sets it to 1, queues the `alpha_mod_add` calls listed for id, then updates object through `weapon_set_upgraded_appearance`.
 void weapon_unlock(u8 *owner, s32 id, Type1 *object)
 {
     WeaponDef before;
@@ -97,9 +97,9 @@ void weapon_unlock(u8 *owner, s32 id, Type1 *object)
         weapon_set_ammo(owner, id, weapon_get_max_ammo((s32)owner, id));
     }
     if (object != NULL) {
-        func_00549840(object, id, weapon_get_level((s32)owner, id));
+        weapon_set_upgraded_appearance(object, id, weapon_get_level((s32)owner, id));
         if (id == 2 && object->fBC == 0x1094 && object->fAC->f64 != NULL) {
-            func_00549840(object->fAC->f64, 2, weapon_get_level((s32)owner, 2));
+            weapon_set_upgraded_appearance(object->fAC->f64, 2, weapon_get_level((s32)owner, 2));
         }
     }
 }

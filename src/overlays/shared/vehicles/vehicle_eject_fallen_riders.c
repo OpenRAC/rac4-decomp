@@ -29,7 +29,7 @@ typedef struct {
     u32 mask;
 } Rig;
 
-extern u8 *func_00510C30(void *);
+extern u8 *hero_if_local(void *);
 extern void vehicle_exit_driver(Rig *, void *, s32, s32);
 extern void vehicle_exit_passenger(Rig *, void *, s32, s32);
 extern void hero_kill(u8 *, s32);
@@ -47,14 +47,14 @@ void vehicle_eject_fallen_riders(Rig *rig, f32 margin) {
         fallen = 1;
     }
     if ((u8)fallen) {
-        rider = func_00510C30(rig->first);
+        rider = hero_if_local(rig->first);
         if (rider != 0) {
             rider[0x2662] = 2;
             vehicle_exit_driver(rig, rig->first, 0, 0);
             hero_kill(rider, 1);
             rider[0x2662] = 1;
         }
-        rider = func_00510C30(rig->second);
+        rider = hero_if_local(rig->second);
         if (rider != 0) {
             rider[0x2662] = 2;
             vehicle_exit_passenger(rig, rig->second, 1, 0);

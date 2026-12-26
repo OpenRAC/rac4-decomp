@@ -121,7 +121,7 @@ extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern s32 timer_tick_short(s16 *);
 extern f32 math_atan2(f32, f32);
 extern void moby_delete(void *);
-extern f32 func_0046C060(void *);
+extern f32 moby_compute_anim_time(void *);
 extern Hook *class_vtable_get(s32, s32, s32);
 extern s32 cuboid_contains_point(void *, s32, s32);
 extern s32 rand_below(s32);
@@ -140,7 +140,7 @@ extern s32 nav_link_get_spline_index(u16);
 extern void sound_stop_by_index(s32, void *);
 extern s32 sound_play_moby(s32, s32, void *);
 extern void moby_get_aim_point(void *, void *, void *);
-extern void func_L00_0061E448(Moby *, vu0_q, f32, f32);
+extern void ui_player_set_lock_owner_default_mp_menu(Moby *, vu0_q, f32, f32);
 extern void bot_init(Moby *);
 extern void bot_update_common(Moby *);
 extern void bot_respawn_if_dead(Moby *, s32);
@@ -170,7 +170,7 @@ extern s32 bot_jump_action(s32, s32);
 extern s32 turret_burst_fire_action(s32, s32);
 extern void func_L01_0045C458(Moby *);
 extern s32 encounter_request_reinforcement(s32, void *, s32);
-extern s32 func_L01_0056CDB0(Moby *);
+extern s32 encounter_refund_reinforcement(Moby *);
 extern void moby_set_far_drawing(Moby *, f32, f32, f32);
 extern s32 func_L01_005A2F40(void *, void *);
 extern vu0_q vector_random_offset_near_target(Moby *, vu0_q, f32);
@@ -406,7 +406,7 @@ void bot_update(Moby *moby) {
         }
         position = moby->position;
         goal = vars->goal;
-        func_L00_0061E448(moby, goal, 0.050000004f,
+        ui_player_set_lock_owner_default_mp_menu(moby, goal, 0.050000004f,
                           math_atan2(vec_x(goal) - vec_x(position), vec_y(goal) - vec_y(position)));
         if ((moby_get_motion_vars(moby)->flags & 4) || (moby_get_motion_vars(moby)->flags & 0x200)
             || (moby_get_motion_vars(moby)->flags & 0x400)) {
@@ -809,7 +809,7 @@ void bot_update(Moby *moby) {
         dy = vec_y(turret_get_aim_position(moby)) - vu0_lane_y(moby->position);
         bot_turn_to_yaw(moby, math_atan2(dx, dy));
         if (func_L01_005AF470(vars->body) == 0xA) {
-            f32 time = func_0046C060(vars->body);
+            f32 time = moby_compute_anim_time(vars->body);
 
             if (time > 9.0f && time < 15.0f) {
                 bot_apply_weapon_joint_damage(moby);
@@ -838,7 +838,7 @@ void bot_update(Moby *moby) {
                 }
                 vars->carried = 0;
                 func_L01_005B4EB0(moby, 0);
-                func_L01_0056CDB0(moby);
+                encounter_refund_reinforcement(moby);
                 vars->flags32C &= ~0x800;
                 moby_set_state(moby, 0xF, 4);
             }

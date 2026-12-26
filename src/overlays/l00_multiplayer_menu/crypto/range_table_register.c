@@ -18,7 +18,7 @@ typedef struct IdRange {
     s32 f8;
     s32 fC;
 } IdRange;
-extern IdRange func_00476F88[];
+extern IdRange range_table[];
 
 /* Calls the getter to obtain a table object and runs its setup method, then registers an ID
    range for it (blocks of 64 unless flag 2 is set), inserting in order and trimming or removing
@@ -65,12 +65,12 @@ s32 range_table_register(s32 getter, s32 low, s32 high, s32 flags) {
     f = flags & 1;
     insert_position = -1;
     for (i = 0; i < range_table_count; i++) {
-        u = func_00476F88[i].fC & 1;
+        u = range_table[i].fC & 1;
         if (!u && insert_position == -1) {
             insert_position = i;
         }
         if ((f && u) == f) {
-            if (!(func_00476F88[i].f4 < low)) {
+            if (!(range_table[i].f4 < low)) {
                 break;
             }
         }
@@ -91,10 +91,10 @@ s32 range_table_register(s32 getter, s32 low, s32 high, s32 flags) {
         return 0;
     }
     if (f) {
-        while ((u = func_00476F88[i].fC & 1) == f) {
-            if (high < func_00476F88[i].f8) {
-                if (!(high < func_00476F88[i].f4)) {
-                    func_00476F88[i].f4 = high + 1;
+        while ((u = range_table[i].fC & 1) == f) {
+            if (high < range_table[i].f8) {
+                if (!(high < range_table[i].f4)) {
+                    range_table[i].f4 = high + 1;
                     break;
                 }
             } else {
@@ -107,15 +107,15 @@ s32 range_table_register(s32 getter, s32 low, s32 high, s32 flags) {
         }
     } else {
         for (;;) {
-            if (!(high < func_00476F88[i].f8)) {
+            if (!(high < range_table[i].f8)) {
                 range_table_remove(i);
                 if (!(i < range_table_count)) {
                     goto done;
                 }
                 continue;
             }
-            if (!(high < func_00476F88[i].f4)) {
-                func_00476F88[i].f4 = high + 1;
+            if (!(high < range_table[i].f4)) {
+                range_table[i].f4 = high + 1;
             }
             break;
         }

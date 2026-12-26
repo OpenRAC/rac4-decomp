@@ -47,10 +47,10 @@ extern void moby_joint_world_position_pal(Moby *, s32, vu0_q *);
 extern s32 rand_int_pal(s32, s32);
 extern f32 rand_range_pal(f32, f32);
 extern f32 rand_range_signed_pal(f32, f32);
-extern void func_004EF038(s32);
-extern void func_004EF188(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern s32 coll_test_sphere(vu0_q *, s32, void *, void *, f32);
-extern void func_L01_0047C420(vu0_q, vu0_q, Player *);
+extern void ground_sheet_spawn(vu0_q, vu0_q, Player *);
 
 /* Writes the up axis. */
 static __inline__ void set_up(vu0_q *out) {
@@ -96,9 +96,9 @@ static __inline__ s32 target_owner(s32 target) {
 static __inline__ s32 find_near(vu0_q *at, s32 target, Moby *own, f32 radius) {
     s32 count;
 
-    func_004EF038(target_owner(target));
+    player_mobys_restore_collision_except(target_owner(target));
     count = coll_test_sphere(at, 0x81, own, 0, radius);
-    func_004EF188();
+    player_mobys_clear_collision();
     return count;
 }
 
@@ -161,6 +161,6 @@ void homing_rocket_drop_on_ground(Moby *moby) {
                 }
             }
         }
-        func_L01_0047C420(vars->spot, normal, vars->player);
+        ground_sheet_spawn(vars->spot, normal, vars->player);
     }
 }

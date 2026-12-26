@@ -58,7 +58,7 @@ extern void moby_update_bounds(void *);
 extern void moby_set_state(void *, s32, s32);
 extern s32 projectile_path_alloc(Moby *, vu0_q *, void *, f32, f32, f32);
 extern s32 weapon_get_level(void *, s32);
-extern void func_00549840(void *, s32, s32);
+extern void weapon_set_upgraded_appearance(void *, s32, s32);
 extern void object_set_random_heading(Moby *);
 extern s32 joint_modifier_slot_acquire(Moby *, s32);
 
@@ -87,7 +87,7 @@ Moby *weapon9_lob_shot_spawn(s32 owner, vu0_q *pos, vu0_q *velocity, Hero *hero)
         moby->position = *pos;
         vars->velocity = *velocity;
         object_set_random_heading(moby);
-        func_00549840(moby, 9, weapon_get_level(vars->owner->inventory, 9));
+        weapon_set_upgraded_appearance(moby, 9, weapon_get_level(vars->owner->inventory, 9));
         if (weapon_get_level(vars->owner->inventory, 9) >= 0x62) {
             vars->fA4 = 2;
         } else if (weapon_get_level(vars->owner->inventory, 9) >= 9) {

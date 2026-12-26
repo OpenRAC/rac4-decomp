@@ -71,7 +71,7 @@ extern void hazard_emitter_spin_spheres(Moby *);
 extern void hazard_emitter_draw(Moby *);
 extern void func_00474368(Moby *, s32, s32);
 extern void callback_list_append_pal(void *, void (*)(Moby *), Moby *);
-extern s32 func_L01_005A5078(Moby *, s32, void *);
+extern s32 moby_shock_update(Moby *, s32, void *);
 extern void moby_emit_drifting_volume_particles(void *, Moby *, vu0_q, s32, s32, s32, s32, f32);
 extern void moby_update_tint(Moby *, s32);
 extern void moby_update_bounds(Moby *);
@@ -199,7 +199,7 @@ void hazard_emitter_update(Moby *moby) {
         if (first_time(moby, 1)) {
             vars->down_frames = 0x2EE;
         }
-        if (!func_L01_005A5078(moby, 1, D_L01_003AB700)) {
+        if (!moby_shock_update(moby, 1, D_L01_003AB700)) {
             func_00474368(moby, 5, -1);
         }
         if (hazard_emitter_reactivate_requested != 0) {

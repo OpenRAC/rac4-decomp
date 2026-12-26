@@ -75,7 +75,7 @@ struct Moby {
 
 extern vu0_q coll_normal;
 
-extern Moby *func_L01_00588BC0(s32);
+extern Moby *moby_list_take_stored(s32);
 extern void fill_words(void *, s32, s32);
 extern Moby *moby_spawn(s32, s32);
 extern Hook *class_vtable_get(s32, s32, s32);
@@ -105,9 +105,9 @@ Moby *walker_legs_create(Moby *moby) {
     Hook *vehicle_ops;
 
     if (moby->class_id == 0x2722) {
-        legs = func_L01_00588BC0(0x2736);
+        legs = moby_list_take_stored(0x2736);
     } else {
-        legs = func_L01_00588BC0(0x2039);
+        legs = moby_list_take_stored(0x2039);
     }
     if (legs != 0) {
         fill_words(legs->pvars, 0, 0x440);

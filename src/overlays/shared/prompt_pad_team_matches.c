@@ -3,7 +3,7 @@
 #include "names/levels.h"
 
 extern u8 *func_005CD3D0();
-extern s32 func_L41_003E06E8(u8 *, u8 *);
+extern s32 moby_get_pool_number(u8 *, u8 *);
 extern u8 *moby_array_start;
 
 // Check whether an object's owner team (by object type) matches the current player's.
@@ -26,7 +26,7 @@ s32 prompt_pad_team_matches(s32 arg0, u8 *obj, u8 *other) {
     type = *(s16 *)(obj + 0xBC);
     if (type != 0x10C3) {
         if (type == 0x2075) {
-            idx = func_L41_003E06E8(other, obj);
+            idx = moby_get_pool_number(other, obj);
             if (idx >= 0 && moby_array_start + (idx << 8) != other) {
                 p = *(u8 **)(obj + 0xAC);
                 value = p[0x2E4];

@@ -3,7 +3,7 @@
 #include "names/pal/game.h"
 #include "names/pal/levels.h"
 
-extern void func_L10_004DE870(u8 *);
+extern void torval_timed_moby_init(u8 *);
 extern void timer_tick_short(s16 *);
 extern s32 challenge_check_result_ntsc(u8 *);
 extern void moby_set_state(u8 *, u8, s32);
@@ -19,7 +19,7 @@ void torval_timed_moby_update(u8 *moby) {
 
     vars = *(u8 **)(moby + 0xAC);
     if (moby[0x20] == 0) {
-        func_L10_004DE870(moby);
+        torval_timed_moby_init(moby);
     }
     state = moby[0x20];
     if (state != 2) {

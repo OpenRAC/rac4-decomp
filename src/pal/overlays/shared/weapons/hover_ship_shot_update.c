@@ -70,8 +70,8 @@ extern void func_00474368(Moby *, s32, s32);
 extern void damage_record_init_pal(Query *, Moby *, s32, vu0_q, f32);
 extern void sound_stop_handle(s32);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
-extern void func_004EF038(s32);
-extern void func_004EF188(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern void hover_ship_shot_draw_beam(void *);
 extern void hover_ship_shot_explode(Moby *);
 
@@ -163,7 +163,7 @@ static __inline__ s32 outside(vu0_q p) {
 static __inline__ s32 trace(vu0_q *from, vu0_q *to, Moby *parent, Query *query, s32 owner) {
     s32 hit;
 
-    func_004EF038(team_of(owner));
+    player_mobys_restore_collision_except(team_of(owner));
     hit = coll_test_line(from, to, 0x1000, parent, query);
     if (hit) {
         if (hit_shot(&D_00239840)) {
@@ -174,7 +174,7 @@ static __inline__ s32 trace(vu0_q *from, vu0_q *to, Moby *parent, Query *query, 
             }
         }
     }
-    func_004EF188();
+    player_mobys_clear_collision();
     return hit;
 }
 

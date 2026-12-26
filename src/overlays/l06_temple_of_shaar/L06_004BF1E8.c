@@ -1,7 +1,8 @@
 #include "common.h"
+#include "names/levels.h"
 
-extern void func_L06_004BF570(void);
-void *D_00221E50[2] = {(void *)func_L06_004BF570, NULL};
+extern void area_moby_contains_point(void);
+void *D_00221E50[2] = {(void *)area_moby_contains_point, NULL};
 
 /* For selector 21, stores 4 in out and returns the address of a two-entry handler table;
    otherwise returns 0. */

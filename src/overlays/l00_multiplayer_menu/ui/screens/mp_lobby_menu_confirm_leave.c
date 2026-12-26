@@ -32,7 +32,7 @@ extern s32 mp_lobby_slots[];
 extern Network *mp_session;
 extern s32 text_get(s32);
 extern s32 mp_menu_show_message_box(void *, s32, s32, s32, void *, s32, f32, s32);
-extern void func_L00_00719EE8(void);
+extern void mp_lobby_must_abort(void);
 extern void mp_lobby_menu_leave_game(Lobby *, s32);
 
 typedef struct {
@@ -70,11 +70,11 @@ void mp_lobby_menu_confirm_leave(Lobby *lobby) {
         return;
     }
     if (is_valid(mp_lobby_slots[0]) && !is_leader()) {
-        answer = mp_menu_show_message_box(window, text_get(0x30FD), text_get(0x30FE), 3, func_L00_00719EE8, 0, 0.6f, 0);
+        answer = mp_menu_show_message_box(window, text_get(0x30FD), text_get(0x30FE), 3, mp_lobby_must_abort, 0, 0.6f, 0);
     } else if (lobby->leader != 0 && mp_session->session->flag != 0) {
-        answer = mp_menu_show_message_box(window, text_get(0x30FF), text_get(0x3638), 3, func_L00_00719EE8, 0, 0.6f, 0);
+        answer = mp_menu_show_message_box(window, text_get(0x30FF), text_get(0x3638), 3, mp_lobby_must_abort, 0, 0.6f, 0);
     } else {
-        answer = mp_menu_show_message_box(window, text_get(0x30FF), text_get(0x1643), 3, func_L00_00719EE8, 0, 0.6f, 0);
+        answer = mp_menu_show_message_box(window, text_get(0x30FF), text_get(0x1643), 3, mp_lobby_must_abort, 0, 0.6f, 0);
     }
     if (answer == 1) {
         mp_lobby_menu_leave_game(lobby, 0);

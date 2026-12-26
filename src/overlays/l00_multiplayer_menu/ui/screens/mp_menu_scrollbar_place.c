@@ -5,7 +5,7 @@
 
 typedef struct Widget Widget;
 
-extern f32 func_L00_0069C298(Widget *);
+extern f32 gui_element_get_y_level(Widget *);
 extern void gui_element_set_y_level(Widget *, f32);
 extern void gui_element_set_visible(Widget *, s32);
 
@@ -13,13 +13,13 @@ extern void gui_element_set_visible(Widget *, s32);
 void mp_menu_scrollbar_place(s32 first, s32 visible, s32 total, Widget *thumb, Widget *partA, Widget *partB, Widget *trackTop, Widget *trackBottom)
 {
     s32 last = first + visible - 1;
-    f32 y = func_L00_0069C298(thumb);
-    f32 yA = func_L00_0069C298(partA);
-    f32 yB = func_L00_0069C298(partB);
+    f32 y = gui_element_get_y_level(thumb);
+    f32 yA = gui_element_get_y_level(partA);
+    f32 yB = gui_element_get_y_level(partB);
     f32 offsetA = y - yA;
     f32 offsetB = y - yB;
-    f32 trackStart = func_L00_0069C298(trackTop) + 5.0f / 416.0f;
-    f32 trackEnd = func_L00_0069C298(trackBottom) - 5.0f / 416.0f;
+    f32 trackStart = gui_element_get_y_level(trackTop) + 5.0f / 416.0f;
+    f32 trackEnd = gui_element_get_y_level(trackBottom) - 5.0f / 416.0f;
     f32 top = trackStart + 9.0f / 416.0f;
     f32 bottom = trackEnd - 9.0f / 416.0f;
 

@@ -26,7 +26,7 @@ typedef struct {
 extern u16 mp_game_list_message_header[];
 extern s32 mp_session;
 extern u8 online_session_state_short[];
-extern void func_0015D150(void);
+extern void net_forward_game_list_remove_filter_reply(void);
 extern u64 timer_get_ticks(void);
 extern u64 func_0012FEB0(u64, u64);
 extern void net_run_wait_update_callback(void);
@@ -49,7 +49,7 @@ s32 mp_game_list_remove_filter(u8 *arg0, s32 arg1) {
     arg0[0xC] = 1;
     state->busy = 1;
     state->request_time = (s32)func_0012FEB0(timer_get_ticks(), 0x24000);
-    net_set_last_result(net_send_request_4_31((u8 *)&request, (s32)func_0015D150, 0));
+    net_set_last_result(net_send_request_4_31((u8 *)&request, (s32)net_forward_game_list_remove_filter_reply, 0));
     profile = online_session_state_short;
     ok = 1;
     while (arg0[0xC] != 0) {

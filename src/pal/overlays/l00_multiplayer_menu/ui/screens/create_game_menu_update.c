@@ -68,7 +68,7 @@ extern s32 libc_strlen(const char *);
 extern char *libc_strncpy(char *, const char *, s32);
 extern const char *text_get(s32);
 extern s32 gui_element_set_size_level(s32, f32, f32);
-extern void func_L00_0070EEB8(void);
+extern void mp_clan_challenge_send_refusal(void);
 extern void mp_lobby_disband(void);
 extern s32 mp_lobby_move_to_new_channel(void);
 extern void mp_menu_show_four_toggle_screen(struct Context *, s32, s32);
@@ -88,7 +88,7 @@ extern s32 mp_map_index_by_level(s32);
 extern s32 text_fit_length_pal(s32, s32, s32, f32);
 extern s32 mp_menu_play_sound(s32);
 extern void mp_menu_scrollbar_place(s32, s32, s32, s32, s32, s32, s32, s32);
-extern s32 func_L00_00769E58(s32);
+extern s32 mp_map_info_get(s32);
 
 static inline Methods *methods(PalMenuItem *p)
 {
@@ -298,14 +298,14 @@ s32 create_game_menu_update(Menu *s, s32 action)
                 mp_menu_manager->screen = 28;
                 leave = 0;
             } else {
-                mp_menu_show_message_box_pal(ctx, (s32)text_get(0x3105), (s32)text_get(0x3639), 4, func_L00_0071DD50, 0, 0.6f, 0);
+                mp_menu_show_message_box_pal(ctx, (s32)text_get(0x3105), (s32)text_get(0x3639), 4, mp_lobby_must_abort, 0, 0.6f, 0);
                 mp_lobby_disband();
             }
         }
         if (D_L00_00220B10) {
             if (mp_menu_show_message_box_pal(ctx, (s32)text_get(0x3422), (s32)text_get(0x3423), 3, NULL, 0, 0.6f, 0) == 2)
                 leave = 0;
-            else func_L00_0070EEB8();
+            else mp_clan_challenge_send_refusal();
         }
         if (leave) {
             mp_menu_manager->screen = 42;
@@ -321,7 +321,7 @@ s32 create_game_menu_update(Menu *s, s32 action)
         mp_menu_show_eight_toggle_screen(mp_menu_manager, (s32)s->f734, 0);
     } else if (action == 7 && s->menu.f230 == 36) {
         s32 choice[4];
-        s32 *available = (s32 *)func_L00_00769E58(value(s->menu.fB0[4]));
+        s32 *available = (s32 *)mp_map_info_get(value(s->menu.fB0[4]));
         s32 *out = choice;
         s32 i, j;
         for (i = 0; i < 4; i++) {

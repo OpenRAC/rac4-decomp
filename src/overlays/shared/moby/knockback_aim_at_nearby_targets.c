@@ -18,7 +18,7 @@ typedef struct {
 
 extern Moby *sphere_hit_mobys[];
 extern s32 coll_test_sphere(vu0_q *, s32, Moby *, s32, f32);
-extern s32 func_004776D8(Moby *);
+extern s32 moby_is_crate(Moby *);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_distance(f32, f32);
 
@@ -63,7 +63,7 @@ s32 knockback_aim_at_nearby_targets(Moby *obj, vu0_q *direction_out, vu0_q direc
         cnt = 0;
         for (i = 0; i < hits && i < 16; i++) {
             Moby *moby = sphere_hit_mobys[i];
-            if (func_004776D8(moby) != 0 || (moby->cls != 0 && moby->cls->kind == 0x16)) {
+            if (moby_is_crate(moby) != 0 || (moby->cls != 0 && moby->cls->kind == 0x16)) {
                 vu0_q there = moby->pos;
                 vu0_q here = obj->pos;
                 bearing = math_atan2(vec_x(there) - vec_x(here), vec_y(there) - vec_y(here));

@@ -7,7 +7,7 @@
 #include "names/pal/resident_data.h"
 
 extern s32 shield_boss_is_dead(void *);
-extern s32 func_L01_00508F20(void *);
+extern s32 shield_boss_update_has_target(void *);
 extern void shield_boss_revive(void *);
 extern void shield_boss_scale_damage(void *);
 extern s32 moby_handle_hit(void *p);
@@ -69,7 +69,7 @@ s32 shield_boss_update(u8 *moby) {
     s32 i;
 
     if (shield_boss_is_dead(moby)) {
-        if (vars->f458 != 0 && func_L01_00508F20(moby) != 0) {
+        if (vars->f458 != 0 && shield_boss_update_has_target(moby) != 0) {
             shield_boss_revive(moby);
         }
         return 0;

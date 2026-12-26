@@ -115,8 +115,8 @@ extern Hook *class_vtable_get(s32, s32, s32);
 extern s32 rand_below(s32);
 extern void moby_set_state(Moby *, s32, s32);
 extern void moby_damage_queue(Moby *, DamageRecord *);
-extern void func_004EE000(s32);
-extern void func_004EE150(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern s32 alpha_mod_installed_count(s32, s32, s32);
 extern void shock_cannon_queue_impact(Moby *, vu0_q, vu0_q, Moby *);
 extern f32 weapon_get_distance_damage(Player *, s32, f32, f32, f32);
@@ -246,14 +246,14 @@ static __inline__ s32 owner_of(s32 index) {
 static __inline__ s32 trace(s32 index, vu0_q *from, vu0_q *to, s32 mode, Moby *skip, DamageRecord *damage) {
     s32 hit;
 
-    func_004EE000(owner_of(index));
+    player_mobys_restore_collision_except(owner_of(index));
     hit = coll_test_line(from, to, mode, skip, damage);
     if (hit != 0) {
         if (is_target(trace_result.moby) && in_state(trace_result.moby, 3)) {
             moby_set_state(trace_result.moby, 4, -1);
         }
     }
-    func_004EE150();
+    player_mobys_clear_collision();
     return hit;
 }
 

@@ -282,13 +282,13 @@ Moby *D_L00_00220580 = 0;
 s32 juggernaut_marker_sound_handle = -1;
 
 extern void hero_update_tilt(Hero *);
-extern void func_0047F490(Moby *, s32);
+extern void moby_set_skin_bits(Moby *, s32);
 extern void hud_multiplier_set_level(s32, s32);
 extern void streamed_texture_bank_switch(s32);
 extern s32 pad_pressed_within(s32, s32, void *, s32);
 extern void xp_bar_refresh(Hero *);
 extern s32 pad_buttons_latest(s32);
-extern void func_L00_00621580(s32, s32);
+extern void ui_player_set_lock_owner_default_mp_menu(s32, s32);
 extern void ui_player_set_weapon_override_level(s32, s32);
 extern s32 timer_tick_short(s16 *);
 extern s32 timer_tick_pal(s32 *);
@@ -309,7 +309,7 @@ extern void moby_damage_queue_hit_pal(Moby *, Moby *, f32, s32, vu0_q, vu0_q);
 extern vu0_q moby_inverse_rotate_vector(Moby *, vu0_q, s32);
 extern void hero_cancel_speed_along_line(Hero *, Moby *, f32);
 extern void message_request_once_pal(s32, s32, s32);
-extern s32 func_005167E8(Hero *);
+extern s32 hero_get_held_weapon_id(Hero *);
 extern f32 hero_get_point_height(Hero *, vu0_q *);
 extern s32 func_L00_005A1078(void);
 extern void hero_kill(Hero *, s32);
@@ -392,7 +392,7 @@ void hero_update_upkeep(Hero *hero) {
         if (hero->player_index == 0) {
             hero->team = 1;
         }
-        func_0047F490(hero->moby, hero->team);
+        moby_set_skin_bits(hero->moby, hero->team);
         if (player_progress_l00.multiplier_level + 1 >= 2) {
             hud_multiplier_set_level(hero->methods->f4C(hero), player_progress_l00.multiplier_level + 1);
         }
@@ -432,7 +432,7 @@ void hero_update_upkeep(Hero *hero) {
             timer_tick_pal(&hero->f2EE0);
         } else if (hero->is_local != 0) {
             hero->f2EE0 = 4;
-            func_L00_00621580(hero->methods->f4C(hero), 4);
+            ui_player_set_lock_owner_default_mp_menu(hero->methods->f4C(hero), 4);
         }
     }
     timer_tick_short(&hero->input_lock_timer);
@@ -728,7 +728,7 @@ void hero_update_upkeep(Hero *hero) {
     }
     if ((hero->strafe_held != 0
          || (hero->view_mode == 1 && pad_pressed_within(0x28, 2, 0, (s32)hero->pad) != 0
-             && func_005167E8(hero) != 1 && func_005167E8(hero) != 0xF))
+             && hero_get_held_weapon_id(hero) != 1 && hero_get_held_weapon_id(hero) != 0xF))
         && hero->state != 0x10) {
         hero->frames_since_aim = 0;
     } else {

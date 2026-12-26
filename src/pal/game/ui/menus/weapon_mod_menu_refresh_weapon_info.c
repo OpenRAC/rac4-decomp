@@ -20,7 +20,7 @@ s16 weapon_get_level_pal(s32, s32);                  /* extern */
 s32 weapon_get_ammo_pal(s32, s32);                  /* extern */
 s16 weapon_get_max_ammo_pal(s32, s32);                  /* extern */
 f32 weapon_get_level_progress(s32, s32);                  /* extern */
-s32 func_00549A80(void *, s32);               /* extern */
+s32 weapon_get_display_damage_owned(void *, s32);               /* extern */
 void *weapon_def_get_pal(s32, s32);                /* extern */
 extern char weapon_mod_menu_ammo_format[];
 extern char weapon_mod_number_format[];
@@ -59,12 +59,12 @@ void weapon_mod_menu_refresh_weapon_info(void *arg0) {
         temp_16 = ui_id_offset_pal(&D_00221980, 72);
         gui_element_set_text((u32)temp_16, (const char *)text_get(13490));
         libc_sprintf((void *)((unsigned char *)(temp_21) + (44)), weapon_mod_number_format,
-                      func_00549A80((void *)M2C_FIELD(temp_2_2, s32 *, 0x26E4), 8));
+                      weapon_get_display_damage_owned((void *)M2C_FIELD(temp_2_2, s32 *, 0x26E4), 8));
     } else {
         temp_16_2 = ui_id_offset_pal(&D_00221980, 72);
         gui_element_set_text((u32)temp_16_2, (const char *)text_get(9119));
         libc_sprintf((void *)((unsigned char *)(temp_21) + (44)), weapon_mod_number_format,
-                      func_00549A80((void *)M2C_FIELD(temp_2_2, s32 *, 0x26E4), temp_20));
+                      weapon_get_display_damage_owned((void *)M2C_FIELD(temp_2_2, s32 *, 0x26E4), temp_20));
     }
     temp_16_3 = ui_id_offset_pal(&D_00221980, 63);
     gui_element_set_text((u32)temp_16_3, (const char *)weapon_get_display_name(temp_2, temp_20, 1, 1, 1));

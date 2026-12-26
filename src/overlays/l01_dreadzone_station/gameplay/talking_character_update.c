@@ -12,9 +12,9 @@ extern void func_L00_005E75B0(void *, s32, s32, f32);
 extern void func_L00_005EA368(void *, f32, void *, f32, f32, f32, s32);
 extern int talking_character_init(void *);
 extern s32 talking_character_play_line(u8 *);
-extern s32 func_L01_004BCB28(u8 *);
+extern s32 talking_character_line_is_pending(u8 *);
 extern void talking_character_pick_look_point(u8 *);
-extern s32 func_L01_0056DB18(s32);
+extern s32 area_contains_any_player(s32);
 extern void moby_set_state_level(u8 *, s32, s32);
 extern s32 multiplayer_match_mode, coop_campaign_active, D_171C14[];
 s32 game_state = 0;
@@ -69,7 +69,7 @@ void talking_character_update(u8 *moby) {
             vars->look_timer = (s32)(60.0f * (f32)func_L00_005E60D0(7, 9));
             talking_character_pick_look_point(moby);
         }
-        if (func_L01_0056DB18(vars->f0))
+        if (area_contains_any_player(vars->f0))
             moby_set_state_level(moby, 1, 1);
         break;
     case 1:
@@ -89,7 +89,7 @@ void talking_character_update(u8 *moby) {
                 if (talking_character_play_line(moby)) moby_set_state_level(moby, 2, -1);
             }
         }
-        if (!func_L01_0056DB18(vars->f4)) moby_set_state_level(moby, 1, 0);
+        if (!area_contains_any_player(vars->f4)) moby_set_state_level(moby, 1, 0);
         break;
     }
     switch (moby[0x20]) {
@@ -113,7 +113,7 @@ void talking_character_update(u8 *moby) {
                 break;
             }
         }
-        if (!func_L01_004BCB28(moby)) moby_set_state_level(moby, 1, 1);
+        if (!talking_character_line_is_pending(moby)) moby_set_state_level(moby, 1, 1);
         break;
     }
     func_L00_005EA368(moby + 0xF8, func_004BC1B8_angle(vars, moby), &vars->turn_speed, 0.0034906587f, 0.0034906587f, 0.15707964f, 0);

@@ -143,11 +143,11 @@ extern void func_L01_005DBEC8(s32, s32, s32);
 extern s32 func_L01_005DC178(s32);
 extern void func_L41_00479BF8(void);
 extern void ridden_vehicle_init(Moby *, RiddenVehicleVars *);
-extern s32 func_L01_004E9770(Moby *, RiddenVehicleVars *);
+extern s32 ridden_vehicle_pre_update(Moby *, RiddenVehicleVars *);
 extern void ridden_vehicle_orient(Moby *, RiddenVehicleVars *);
 extern void ridden_vehicle_release_attached(void *, s32);
 extern s32 walker_has_driver(Moby *, RiddenVehicleVars *);
-extern s32 func_L01_004E9F40(Moby *, RiddenVehicleVars *);
+extern s32 ridden_vehicle_start_passenger_shot(Moby *, RiddenVehicleVars *);
 extern void ridden_vehicle_start_driver_camera(Moby *, RiddenVehicleVars *);
 extern void ridden_vehicle_end_driver_camera(Moby *, RiddenVehicleVars *);
 extern void walker_driver_camera_update(Moby *, RiddenVehicleVars *);
@@ -156,7 +156,7 @@ extern s32 walker_has_gunner(Moby *, RiddenVehicleVars *);
 extern void ridden_vehicle_start_gunner_camera(Moby *, RiddenVehicleVars *);
 extern void ridden_vehicle_carry_hero(Moby *, RiddenVehicleVars *);
 extern void walker_update_joint_lean(Moby *, RiddenVehicleVars *, s32);
-extern void func_L01_004EC560(Moby *, RiddenVehicleVars *, s32);
+extern void walker_update_rocket_barrels(Moby *, RiddenVehicleVars *, s32);
 extern void walker_reset(Moby *);
 extern s32 walker_legs_is_moving(Moby *);
 extern s32 walker_legs_is_at_rest(Moby *);
@@ -335,7 +335,7 @@ void ridden_vehicle_update(Moby *moby) {
     if (vars->f320 != 0) {
         ride->f2CC = 0;
     }
-    if (func_L01_004E9770(moby, vars) == 0) {
+    if (ridden_vehicle_pre_update(moby, vars) == 0) {
         return;
     }
     if (moby->f67 == 7 || moby->f67 == 8) {
@@ -357,11 +357,11 @@ void ridden_vehicle_update(Moby *moby) {
         if (walker_has_gunner(moby, vars) != 0) {
             ridden_vehicle_carry_hero(moby, vars);
             hits = walker_read_aim_input(moby, vars);
-            func_L01_004EC560(moby, vars, hits);
+            walker_update_rocket_barrels(moby, vars, hits);
         }
         break;
     case 3:
-        if (func_L01_004E9F40(moby, vars) != 0) {
+        if (ridden_vehicle_start_passenger_shot(moby, vars) != 0) {
             ridden_vehicle_end_driver_camera(moby, vars);
         } else if (timer_tick_byte(&vars->f2F2) != 0) {
             func_00474368(moby, 6, -1);
@@ -384,7 +384,7 @@ void ridden_vehicle_update(Moby *moby) {
         if (walker_has_gunner(moby, vars) != 0) {
             ridden_vehicle_carry_hero(moby, vars);
             hits = walker_read_aim_input(moby, vars);
-            func_L01_004EC560(moby, vars, hits);
+            walker_update_rocket_barrels(moby, vars, hits);
         }
         break;
     case 5:
@@ -400,11 +400,11 @@ void ridden_vehicle_update(Moby *moby) {
         if (walker_has_gunner(moby, vars) != 0) {
             ridden_vehicle_carry_hero(moby, vars);
             hits = walker_read_aim_input(moby, vars);
-            func_L01_004EC560(moby, vars, hits);
+            walker_update_rocket_barrels(moby, vars, hits);
         }
         break;
     case 6:
-        if (func_L01_004E9F40(moby, vars) != 0) {
+        if (ridden_vehicle_start_passenger_shot(moby, vars) != 0) {
             ridden_vehicle_end_driver_camera(moby, vars);
             hits = 0;
         } else {
@@ -413,7 +413,7 @@ void ridden_vehicle_update(Moby *moby) {
         ridden_vehicle_start_gunner_camera(moby, vars);
         ridden_vehicle_orient(moby, vars);
         walker_update_joint_lean(moby, vars, hits);
-        func_L01_004EC560(moby, vars, hits);
+        walker_update_rocket_barrels(moby, vars, hits);
         walker_driver_camera_update(moby, vars);
         if (walker_has_gunner(moby, vars) != 0) {
             ridden_vehicle_carry_hero(moby, vars);

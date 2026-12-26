@@ -23,7 +23,7 @@ extern void gs_set_blend_mode(void *, s32, s32, s32);
 extern void gs_set_texture(void *, s32);
 extern void draw_buffers_submit_quad(void *, s32);
 extern void copy_aligned(s32, void *, s32);
-extern vu0_q func_L01_004A88F8(Moby *, s32);
+extern vu0_q squad_bot_get_muzzle_position(Moby *, s32);
 
 /* An entry of a table of 0x20 byte entries. */
 static __inline__ u8 *entry(u8 *table, s32 index) {
@@ -110,7 +110,7 @@ void squad_bot_hit_glows_draw(Moby *moby) __attribute__((register_precision(s0, 
 /* Draws two glows that turn against each other in front of an object; they grow while its counter is below 10. */
 void squad_bot_hit_glows_draw(Moby *moby) {
     f32 size = 0.2f;
-    vu0_q position = func_L01_004A88F8(moby, 0);
+    vu0_q position = squad_bot_get_muzzle_position(moby, 0);
 
     if (moby->count < 10) {
         size = (f32)moby->count / 10.0f * 0.2f;

@@ -162,14 +162,14 @@ extern s32 mp_lobby_kick_player(s32);
 extern void mp_lobby_disband(void);
 extern s32 mp_lobby_leave(s32);
 extern s32 mp_menu_show_message_box(void *, s32, s32, s32, s32, s32, f32, s32);
-extern s32 func_L00_00719AF0(void *, s32, s32, s32, f32, f32);
+extern s32 mp_menu_show_player_picker(void *, s32, s32, s32, f32, f32);
 extern s32 mp_menu_show_choice_box(void *, s32, s32 *, s32, s32, s32, s32);
 extern s32 mp_screen_input_selected_widget(MpStagingScreen *, s32);
 extern void mp_screen_set_selection(MpStagingScreen *, s32, s32);
 extern void mp_screen_set_hint(MpStagingScreen *, u32);
 extern void mp_screen_trim_widget_text(MpStagingScreen *, s32, s32);
 extern void create_game_menu_reset(u8 *);
-extern s16 func_L00_00741918(StagingWidget *);
+extern s16 mp_keyboard_is_submitted(StagingWidget *);
 extern char *mp_keyboard_get_trimmed_text(StagingWidget *);
 extern void mp_keyboard_clear(StagingWidget *);
 extern void mp_keyboard_select_shift_layout(StagingWidget *);
@@ -313,7 +313,7 @@ static inline s32 type_text(MpStagingScreen *s, s32 msg) {
     } else {
         s32 used = s->text_entry->vt->handle_message(s->text_entry, msg);
 
-        if (used == 0 && func_L00_00741918(s->text_entry) != 0) {
+        if (used == 0 && mp_keyboard_is_submitted(s->text_entry) != 0) {
             s->items[9]->vt->set_text(s->items[9], mp_staging_empty_text);
             if (libc_strlen(mp_keyboard_get_trimmed_text(s->text_entry)) != 0) {
                 mp_chat_send_message(mp_keyboard_get_trimmed_text(s->text_entry), 0, -1);
@@ -467,7 +467,7 @@ s32 mp_staging_handle_input(MpStagingScreen *screen, s32 input) {
             s32 id;
 
             gui_element_get_position_level(screen->gui_id_base | 0x49, &x, &y);
-            id = func_L00_00719AF0(ctx, text_get(0xFD0), 0, 0, x, y);
+            id = mp_menu_show_player_picker(ctx, text_get(0xFD0), 0, 0, x, y);
             screen->text_entry->f350 = 0x3F;
             if (id != -1) {
                 mp_lobby_send_invite(id);

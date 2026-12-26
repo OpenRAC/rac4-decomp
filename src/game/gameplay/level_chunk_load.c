@@ -94,7 +94,7 @@ extern s32 voice_stream_set_gain(void *unused, s64 handle, f32 value);
 extern void sound_stream_update_all(s32 arg0, f32 dt);
 extern s32 sound_update(void);
 extern s32 func_004E2AF8(s32 arg0);
-extern void func_004E49D0(void);
+extern void view_instance_lists_reset(void);
 extern void func_004E55C0(s32 enabled);
 extern void dma_buffer_reset(void);
 extern void hero_hide_weapons(Player *hero);
@@ -160,7 +160,7 @@ void level_chunk_load(s32 chunk_id) {
     u32 size;
 
     if (*hero_count_ptr >= 2) {
-        func_004E49D0();
+        view_instance_lists_reset();
         D_221D84 = 0x10000;
     }
     if (chunk_id >= 0)

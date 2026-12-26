@@ -13,7 +13,7 @@ u8 memcard_flow_finish_pending = 0;
 
 extern void disc_read_update(f32 fparg0);
 extern s32 func_005D6FC8(void);
-extern void func_L00_0061E178(void);
+extern void gui_manager_update_sources_level(void);
 extern void func_L00_0061E1C0(s32 arg0);
 extern s32 func_L00_0061F220(s32 arg0);
 extern s32 func_L00_0061F240(s32 arg0);
@@ -31,7 +31,7 @@ void memcard_flow_update(void) {
     s32 slot;
 
     i = 0;
-    func_L00_0061E178();
+    gui_manager_update_sources_level();
     if (*hero_count_ptr > 0) {
         do {
             func_L00_0061E1C0(i);

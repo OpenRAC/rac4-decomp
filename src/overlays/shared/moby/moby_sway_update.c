@@ -48,7 +48,7 @@ extern f32 angle_add(f32, f32);
 extern void *moby_pvar_header_word08(Moby *);
 extern vu0_q moby_inverse_rotate_vector(Moby *, vu0_q, s32);
 extern void joint_set_turn_between_angles(void *, vu0_q, vu0_q *, vu0_q *);
-extern vu0_q func_L01_0059F500(Moby *, vu0_q, f32);
+extern vu0_q moby_gravity_move_point(Moby *, vu0_q, f32);
 
 /* Turns three angles into three rows. */
 static __inline__ void euler_rows(vu0_q *rows, const f32 *angle) {
@@ -204,7 +204,7 @@ void moby_sway_update(Moby *moby, Sway *sway, const vu0_q *point) {
     position = moby->position;
     turned = vu0_turn(vu0_add_z(sway->pivot, vu0_load_x(wobble[2])), moby->basis);
     moby->position = vu0_add_xyz(position, vu0_sub_xyz(sway->anchor, vu0_add_xyz(turned, position)));
-    moby->position = func_L01_0059F500(moby, moby->position, clamped(-sway->tilt[2], sway->limit[2]));
+    moby->position = moby_gravity_move_point(moby, moby->position, clamped(-sway->tilt[2], sway->limit[2]));
     carried = moby_pvar_header_word08(moby);
     if (carried != NULL) {
         joint_set_turn_between_angles(carried, vu0_sub_xyz(moby->position, old_position), old_angles, &moby->angles);

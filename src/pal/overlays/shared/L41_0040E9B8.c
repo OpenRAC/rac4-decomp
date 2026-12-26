@@ -23,7 +23,7 @@ s32 func_L41_0040E9B8(s32 index)
 
 extern f32 command_menu_label_heights_l41[];
 extern f32 command_menu_press_label_heights_l41[];
-extern s32 func_L00_005C8380(s32);
+extern s32 func_L00_005C9620(s32);
 extern s32 gui_context_select(s32);
 extern s32 gui_context_current(void);
 extern void gui_element_set_visible(s32, s32);
@@ -43,7 +43,7 @@ void command_menu_fade_press(s32 index) {
 
     saved = gui_context_current();
     gui_context_select(index);
-    which = func_L00_005C8380(index);
+    which = func_L00_005C9620(index);
     value = D_L41_00221388[index] - 0.05f;
     D_L41_00221388[index] = value;
     if (value <= 0.0f) {

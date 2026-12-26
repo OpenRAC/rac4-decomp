@@ -96,9 +96,9 @@ extern void web_settings_init(Config *);
 extern s32 web_load_settings_file(Config *, char *);
 extern s32 libc_sprintf(char *, const char *, ...);
 extern void *urischeme_mgr_get_instance(void);
-extern void func_01F074CC(void *, s32);
+extern void urischeme_mgr_reset(void *, s32);
 extern void web_create_connections(Session *);
-extern void *func_01F042B8(s32);
+extern void *ui_string_table_alloc(s32);
 extern void ui_string_table_init(void *);
 extern void *ui_form_alloc(s32);
 extern void ui_form_fields_reset(void *);
@@ -148,7 +148,7 @@ static inline char *config_path(Config *config) {
 
 /* A new list. */
 static inline void *new_list(void) {
-    void *list = func_01F042B8(0x204);
+    void *list = ui_string_table_alloc(0x204);
     ui_string_table_init(list);
     return list;
 }
@@ -251,7 +251,7 @@ Session *web_manager_create(WebManagerSettings *settings) {
         assert_fail(str_svbrowser_cpp, 0x190);
         break;
     }
-    func_01F074CC(urischeme_mgr_get_instance(), web_manager->f84);
+    urischeme_mgr_reset(urischeme_mgr_get_instance(), web_manager->f84);
     web_create_connections(web_manager);
     {
         Session *s = web_manager;

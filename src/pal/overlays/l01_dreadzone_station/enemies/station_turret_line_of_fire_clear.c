@@ -37,7 +37,7 @@ extern s32 func_0053F550(void *object);
 extern void func_004EE000(s32 owner_id);
 extern s32 coll_test_line(u128 *, void *, s32, s32, s32);
 extern void moby_set_state(void *o, u8 state, s32 type);
-extern void func_004EF188(void);
+extern void player_mobys_clear_collision(void);
 
 /* Whether moby m is in state */
 static inline s32 func_L01_00510860_in_state(Type3 *m, s32 state)
@@ -70,7 +70,7 @@ static inline s32 func_L01_00510860_trace(u128 *from, u128 *to, Type2 *obj)
         }
         func_L01_00510860_wake(found);
     }
-    func_004EF188();
+    player_mobys_clear_collision();
     return hit;
 }
 

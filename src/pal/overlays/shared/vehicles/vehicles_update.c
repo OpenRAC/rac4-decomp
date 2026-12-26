@@ -155,7 +155,7 @@ extern void moby_damage_queue_hit_pal(Moby *, Moby *, f32, s32, vu0_q, vu0_q);
 extern s32 func_00513820(Hero *);
 extern void vehicle_set_color(Vehicle *, s32);
 extern void vehicle_event_send(Vehicle *, u32, u16, s32);
-extern Moby *func_L00_005B6FD8(s32 *, Moby *, Moby *, s32);
+extern Moby *vehicle_delivery_start(s32 *, Moby *, Moby *, s32);
 extern s32 coll_test_sphere(vu0_q *, f32, s32, Moby *, s32);
 extern void *class_vtable_get_pal(s32, s32, s32);
 extern void vehicle_net_history_reset(vu0_q *, vu0_q *, s32);
@@ -165,7 +165,7 @@ extern void moby_update_tint(Moby *, s32);
 extern void vehicle_update_damage(Vehicle *);
 extern void vehicle_net_move_update(Vehicle *, s32);
 extern void vehicle_seats_update(Vehicle *, u8 *);
-extern void func_L00_006F7C50(Vehicle *);
+extern void vehicle_add_map_marker(Vehicle *);
 extern void vehicle_exit_driver(Vehicle *, Hero *, s32, s32);
 extern void vehicle_exit_passenger(Vehicle *, Hero *, s32, s32);
 extern void hero_kill(Hero *, s32);
@@ -330,7 +330,7 @@ void vehicles_update(void) {
             timer_tick_pal(&vehicle->respawn_timer);
             if (vehicle->respawn_timer <= 0 && !(vehicle->flags & 0x20000000)) {
                 if (vehicle->spawn_pad != 0 && vehicle->spawn_effect == 0) {
-                    vehicle->spawn_effect = func_L00_005B6FD8(&D_221280, vehicle->moby, vehicle->spawn_pad, vehicle->team);
+                    vehicle->spawn_effect = vehicle_delivery_start(&D_221280, vehicle->moby, vehicle->spawn_pad, vehicle->team);
                     if (vehicle->spawn_effect != 0) {
                         vehicle->respawn_timer = 200;
                         if (vehicle_class->f8C != 0) {
@@ -398,7 +398,7 @@ void vehicles_update(void) {
             if (vehicle->moby->f67 != 10) {
                 vehicle_net_move_update(vehicle, game_time);
                 vehicle_seats_update(vehicle, &seat_changed);
-                func_L00_006F7C50(vehicle);
+                vehicle_add_map_marker(vehicle);
                 if (vehicle_class->fA8 != 0) {
                     vehicle_class->fA8(vehicle->moby);
                 }

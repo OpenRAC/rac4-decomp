@@ -144,7 +144,7 @@ extern void moby_get_rgb(Moby *, s32 *, s32 *, s32 *);
 extern s32 moby_find_light_volume(Moby *);
 extern void moby_set_anim_frame(Moby *, s32, f32);
 extern void afterimage_clear(u8 *);
-extern void func_0048F7E0(s32);
+extern void pad_clear_history(s32);
 extern void camera_cut_refresh(s32);
 extern void hero_remove_joint_modifiers(Hero *);
 extern void hero_cancel_weapon_action(Hero *);
@@ -305,7 +305,7 @@ void hero_teleport(Hero *hero, vu0_q *position, vu0_q *rotation, s32 state, s32 
         hero_restore_current_weapon(hero, 1);
     }
     if (clear_pad != 0) {
-        func_0048F7E0(hero->pad);
+        pad_clear_history(hero->pad);
     }
     if (hero->vehicle != 0) {
         moby_find_light_volume(hero->body);

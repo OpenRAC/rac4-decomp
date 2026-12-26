@@ -7,7 +7,7 @@
 #include "names/pal/levels.h"
 
 extern void terminal_moby_first_update(void *);
-extern s32 func_004FDEE8(s32, s32 *, s32 *);
+extern s32 bonus_goal_try_award(s32, s32 *, s32 *);
 extern void prompt_claim_pal(s32, s32, s32);
 extern void func_L01_005D73D0();
 extern f32 angle_add_pal(f32, f32);
@@ -36,7 +36,7 @@ void terminal_moby_update(u8 *moby)
     vu0_q delta[1];
 
     terminal_moby_first_update(moby);
-    if (func_004FDEE8(*(s16 *)(moby + 0xBC), pvars, pvars + 1)) {
+    if (bonus_goal_try_award(*(s16 *)(moby + 0xBC), pvars, pvars + 1)) {
         moby[0x31] = 1;
         *(u16 *)(moby + 0x34) &= ~1;
         *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);

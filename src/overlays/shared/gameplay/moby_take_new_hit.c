@@ -17,7 +17,7 @@ typedef struct {
 extern Target D_0023EE80[];
 
 extern void func_00541E10(u8 *, u8 *);
-extern s32 gui_base_set_alpha(s16 *);
+extern s32 timer_tick_short(s16 *);
 extern u8 *func_0053F490(u8 *, s32, s32);
 extern s32 func_00492888(u8 *);
 extern void func_00541BE8(u8 *, s32, s32, s32);
@@ -40,7 +40,7 @@ f32 moby_take_new_hit(u8 *moby) {
             goto clear;
         }
     }
-    if (gui_base_set_alpha((s16 *)(vars + 0x74)) != 0) {
+    if (timer_tick_short((s16 *)(vars + 0x74)) != 0) {
     clear:
         memory->last_attacker = NULL;
     }

@@ -282,7 +282,7 @@ extern void squad_bot_say_task_done_line(void *, s32);
 extern void squad_bot_say_downed_line(void *);
 extern void squad_bot_gun_event(void);
 extern void squad_bot_tool_action_event(void);
-extern s32 func_L01_004A93E8(void);
+extern s32 squad_bot_tool_wait_event(void);
 extern s32 squad_bot_melee_action_event(void);
 extern void squad_bot_mount_event(void);
 extern s32 squad_bot_board_action_event(void);
@@ -1055,7 +1055,7 @@ void squad_bot_update_state(Moby *moby) {
             if (moby_get_action(moby) != 6) {
                 vars->tool_moby->fBE &= ~4;
                 if (hooks != 0 && !hooks->f14(vars->task->f4) && !hooks->fC(vars->task->f4)) {
-                    moby_start_action(moby, 6, func_L01_004A93E8, 0, 1, 0, 0.0f);
+                    moby_start_action(moby, 6, squad_bot_tool_wait_event, 0, 1, 0, 0.0f);
                 } else {
                     Moby *next = moby_group_find_closest(vars->task->f4);
 

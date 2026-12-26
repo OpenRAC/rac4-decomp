@@ -48,14 +48,14 @@ extern void hud_moby_delete_all(void);
 extern void hud_moby_set_window(s32, s32, s32, s32);
 extern Moby *hud_moby_create(s32, s32, const vu0_q *);
 extern void moby_start_anim_blend(void *, void *, s32, f32, s32);
-extern void func_0047EB60(Moby *, s32);
+extern void moby_set_skin_bits(Moby *, s32);
 extern void gui_moby_animate_and_draw(Moby *);
 extern void moby_update_pose(Moby *);
 extern void moby_update_bounds(Moby *);
-extern s32 func_0047D420(s32);
-extern s32 func_0047D4B0(s32);
+extern s32 bot_skin_get_selected(s32);
+extern s32 bot_model_part_get_selected(s32);
 extern void item_select_load_texture_set(Moby *, s32);
-extern void func_004CD6B0(Moby *, Moby *, s32);
+extern void item_select_show_bot_part(Moby *, Moby *, s32);
 extern void moby_attach_to_joint(Moby *, Moby *, s32, s32);
 
 /* Sets up the three models of the current record, in the places for a normal or a wide screen, and draws them. */
@@ -90,7 +90,7 @@ void item_select_setup_models(void) {
         moby_start_anim_blend(rec->f20, rec->f20->class_data->sequences[track], track, 0.0f, 0);
         rec->sequence_frames = rec->f20->class_data->sequences[track]->frame_count;
         rec->f20->f74 |= 0x1003;
-        func_0047EB60(rec->f20, 1);
+        moby_set_skin_bits(rec->f20, 1);
         gui_moby_animate_and_draw(rec->f20);
         moby_update_pose(rec->f20);
         moby_update_bounds(rec->f20);
@@ -109,7 +109,7 @@ void item_select_setup_models(void) {
         }
         rec->holder_model = hud_moby_create(1, 0x268B, at);
         moby_start_anim_blend(rec->holder_model, rec->holder_model->class_data->sequences[8], 8, 0.0f, 0);
-        item_select_load_texture_set(rec->holder_model, func_0047D420(0));
+        item_select_load_texture_set(rec->holder_model, bot_skin_get_selected(0));
         if (is_online_game == 0 && D_0021EDD8 == 1) {
             rec->holder_model->alpha = 0;
         } else {
@@ -132,7 +132,7 @@ void item_select_setup_models(void) {
             }
             rec->holder_model->alpha = 0;
         }
-        func_004CD6B0(rec->holder_model, rec->attached_model, func_0047D4B0(0));
+        item_select_show_bot_part(rec->holder_model, rec->attached_model, bot_model_part_get_selected(0));
         gui_moby_animate_and_draw(rec->holder_model);
         moby_update_pose(rec->holder_model);
         moby_update_bounds(rec->holder_model);

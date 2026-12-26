@@ -46,7 +46,7 @@ extern s32 font_bank_font_count;
 extern f32 lod_distance_scale;
 extern f32 lod_blend_distances[];
 extern s32 D_00241B18[];
-extern void func_004E2B40(void);
+extern void lod_update_blend_matrix(void);
 
 /* Takes over a loaded font bank: turns its packet offsets into addresses and rewrites every texture request as the GS registers that select it. */
 void font_bank_relocate(s32 *header, Texture *textures) {
@@ -63,7 +63,7 @@ void font_bank_relocate(s32 *header, Texture *textures) {
     lod_blend_distances[0] = scale * 6.0f;
     lod_blend_distances[1] = scale * 4.0f;
     lod_blend_distances[2] = scale + scale;
-    func_004E2B40();
+    lod_update_blend_matrix();
     entries = (Entry *)((u8 *)header + header[0]);
     D_00221D00 = entries;
     for (n = 0; n < font_bank_font_count; n++) {

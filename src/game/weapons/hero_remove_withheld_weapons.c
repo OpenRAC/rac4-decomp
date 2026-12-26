@@ -3,7 +3,7 @@
 #include "names/resident_data.h"
 
 extern void recent_weapons_clear(int arg0);
-extern void func_00522868(void *arg0, s32 arg1);
+extern void hero_equip_weapon_slot(void *arg0, s32 arg1);
 extern void weapon_set_level(s32 arg0, s32 arg1, s32 arg2);
 extern s32 alpha_mods_remove_all(s32 arg0, s32 arg1, s32 arg2);
 extern u8 player_progress[];
@@ -34,7 +34,7 @@ void hero_remove_withheld_weapons(void *hero) {
                 entry[0] = btwo;
             }
             if (*(s32 *)((u8 *)hero + 0x2318) == entry[2]) {
-                func_00522868(hero, 2);
+                hero_equip_weapon_slot(hero, 2);
                 *(s32 *)((u8 *)hero + 0x268C) = 0;
             }
             recent_weapons_clear(i);

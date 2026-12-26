@@ -22,8 +22,8 @@ typedef struct {
 
 extern f32 math_cos(f32);
 extern f32 math_sin(f32);
-extern void func_004EE000(s32);
-extern void func_004EE150(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, u8 *, s32);
 extern void moby_set_state(void *, s32, s32);
 
@@ -84,7 +84,7 @@ s32 station_boss_pick_position_near_target(u8 *moby)
                 u8 *target = vars->target;
                 s32 hit;
 
-                func_004EE000(-1);
+                player_mobys_restore_collision_except(-1);
                 hit = coll_test_line(&vars->center, &points[i], 0, target, 0);
                 if (hit) {
                     if (hit_entry(&trace_result)) {
@@ -93,7 +93,7 @@ s32 station_boss_pick_position_near_target(u8 *moby)
                             moby_set_state(entry, 4, -1);
                     }
                 }
-                func_004EE150();
+                player_mobys_clear_collision();
                 if (!hit) {
                     continue;
                 }

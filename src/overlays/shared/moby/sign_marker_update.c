@@ -40,7 +40,7 @@ extern s16 *moby_group_lists[];
 extern void moby_set_state(Moby *, s32, s32);
 extern void recent_weapons_try_add_level(Moby *, s32, s32);
 extern s32 squad_condition_is_met(void *, void *);
-extern s32 func_L01_0056DB18(s32);
+extern s32 area_contains_any_player(s32);
 
 /* Updates a marker: waits until it is asked for, then sits at a moby, in the middle of a group or at a place,
    and shows its sign until its time is over. */
@@ -56,7 +56,7 @@ void sign_marker_update(Moby *moby) {
         moby_set_state(moby, 1, -1);
         break;
     case 1:
-        if (vars->start_area != -1 && !func_L01_0056DB18(vars->start_area)) {
+        if (vars->start_area != -1 && !area_contains_any_player(vars->start_area)) {
             break;
         }
         if (vars->start_trigger_mode == 0 || (vars->start_trigger_mode == 1 && (moby->fBE & 4)) || (vars->start_trigger_mode == 2 && squad_condition_is_met(vars->start_condition, 0))) {
@@ -89,7 +89,7 @@ void sign_marker_update(Moby *moby) {
             moby->position = vu0_set_xy(moby->position, vu0_join(vu0_quad_floats(vars->x, vars->y), vu0_pair_const_q(0, 0)));
         }
         recent_weapons_try_add_level(moby, vars->f0, -1);
-        if (vars->end_area != -1 && !func_L01_0056DB18(vars->end_area)) {
+        if (vars->end_area != -1 && !area_contains_any_player(vars->end_area)) {
             break;
         }
         if ((vars->end_trigger_mode == 1 && (moby->fBE & 4)) || (vars->end_trigger_mode == 2 && squad_condition_is_met(vars->end_condition, 0))) {

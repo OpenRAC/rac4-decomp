@@ -3,7 +3,7 @@
 #include "names/levels.h"
 
 extern s32 func_L00_005C9F50(s32 arg0);
-extern s32 func_L00_00708468(void *arg0, s32 arg1);
+extern s32 mp_dns_resolve_host(void *arg0, s32 arg1);
 extern s32 mp_menu_show_message_box(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, f32 arg7);
 extern s32 mp_session_connect_server(s32 arg0, void *arg1, s32 arg2);
 extern void *mp_menu_manager;
@@ -24,7 +24,7 @@ s32 mp_session_connect_by_name(s32 arg0, s32 arg1) {
 
     s3 = mp_menu_manager;
     s4 = *(s32 *)((u8 *)mp_session + 0x64);
-    result = func_L00_00708468(buf, arg0);
+    result = mp_dns_resolve_host(buf, arg0);
     if (result != 0) {
         do {
             done = 1;

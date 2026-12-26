@@ -37,7 +37,7 @@ typedef struct {
 
 extern u8 *moby_array_start;
 extern Player *local_hero_get(s32);
-extern s32 func_L41_003E06E8(u8 *, u8 *);
+extern s32 moby_get_pool_number(u8 *, u8 *);
 extern s32 guber_event_exists_level(void *, s32);
 extern void prompt_pad_send_event(void *, s32, void *, s32, s32, f32);
 
@@ -62,7 +62,7 @@ void prompt_pad_shot_hit(s32 player_index, u8 *shot, Moby *moby) {
             if (vars->f1C >= 0) {
                 entry = moby_array_start + (vars->f1C << 8);
             }
-            part = func_L41_003E06E8((u8 *)moby, shot);
+            part = moby_get_pool_number((u8 *)moby, shot);
             if (guber_event_exists_level(moby, player->player_index) == 0 && player->state != 0x66 && part != -1) {
                 hit_position = moby->position;
                 raise(&hit_position, vu0_const_x(0x3E4CCCCD));

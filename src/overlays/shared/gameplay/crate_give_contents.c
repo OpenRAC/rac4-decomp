@@ -56,7 +56,7 @@ extern f32 rand_range_signed(f32, f32);
 extern u8 *particle_spawn_fading_ember(vu0_q *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void vector_random_speed(vu0_q *, f32, f32);
 extern void particle_spawn_ray(vu0_q *, vu0_q *, s32, f32);
-extern s32 func_0053F9D8(void);
+extern s32 local_vehicle_suppresses_ammo_drops(void);
 extern s32 ammo_pickup_choose_weapon(Moby *, s32 *);
 extern Hook *class_vtable_get(s32, s32, s32);
 
@@ -139,7 +139,7 @@ void crate_give_contents(Moby *moby) {
             }
         } else {
             kind = vars->f15F;
-            busy = func_0053F9D8();
+            busy = local_vehicle_suppresses_ammo_drops();
             if (busy == 0) {
                 total = ammo_pickup_choose_weapon(moby, &kind);
                 total = total > 0 ? total : 1;

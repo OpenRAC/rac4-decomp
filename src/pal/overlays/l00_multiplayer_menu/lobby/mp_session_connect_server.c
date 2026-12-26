@@ -36,10 +36,10 @@ typedef struct ConnectParams {
 
 char *libc_strcpy(void *, void *);
 void *libc_memset(void *, s32, s32);
-s32 timer_get_ticks(void);
-long func_0012FEB0(s32, long);
+s64 timer_get_ticks(void);
+long func_0012FEB0(s64, long);
 void net_connect_params_init(void *, s32, void *, s32, s32);
-void func_01EE325C(void *);
+void net_copy_default_key(void *);
 s32 net_connect(void *, void *, s32);
 void net_set_last_result_pal(s32);
 s32 net_get_last_result(void);
@@ -73,7 +73,7 @@ s32 mp_session_connect_server(u8 *session, char *address, s32 port)
     params.x114 = 0;
     params.x118 = 0;
     if (session[0x11C] != 0) {
-        func_01EE325C(&key);
+        net_copy_default_key(&key);
     } else {
         libc_memset(&key, 0, 0x40);
     }

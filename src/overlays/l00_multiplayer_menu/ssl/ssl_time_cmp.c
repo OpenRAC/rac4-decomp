@@ -18,14 +18,14 @@ typedef struct {
     MenuTimeFormat fC;
 } TimeCallbacks;
 
-extern MenuTimeRead ssl_time_compare_callback;
+extern MenuTimeCompare ssl_time_compare_callback;
 
-TimeValue *ssl_time_cmp(TimeValue *out);
+s32 ssl_time_cmp(const TimeValue *left, const TimeValue *right);
 
-/* Calls the registered time comparison callback, or returns null if none is set. */
-TimeValue *ssl_time_cmp(TimeValue *out) {
+/* Calls the registered time comparison callback, or returns 0 if none is set. */
+s32 ssl_time_cmp(const TimeValue *left, const TimeValue *right) {
     if (ssl_time_compare_callback != NULL) {
-        return ssl_time_compare_callback(out);
+        return ssl_time_compare_callback(left, right);
     }
-    return NULL;
+    return 0;
 }

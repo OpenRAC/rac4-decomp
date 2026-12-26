@@ -28,7 +28,7 @@ extern u64 func_0012FEB0(u64, u64);
 extern void net_run_wait_update_callback(void);
 extern void net_set_last_result(s32 val);
 extern s32 net_get_last_result(void);
-extern void func_0015D778(void);
+extern void net_forward_ladder_entry_count_reply(void);
 extern s32 net_send_request_1_d8(u8 *obj, s32 arg1, s32 arg2);
 extern s32 net_request_check_timeout(u8 *arg0, s32 arg1);
 extern u16 mp_ladder_message_header[];
@@ -48,7 +48,7 @@ s32 mp_ladder_get_entry_count(u8 *arg0, s32 arg1) {
     arg0[0x15] = 1;
     ctx->busy = 1;
     ctx->request_time = (s32)func_0012FEB0(timer_get_ticks(), 0x24000);
-    net_set_last_result(net_send_request_1_d8((u8 *)&sp, (s32)func_0015D778, 0));
+    net_set_last_result(net_send_request_1_d8((u8 *)&sp, (s32)net_forward_ladder_entry_count_reply, 0));
     state = online_session_state_short;
     ok = 1;
     while (arg0[0x15] != 0) {

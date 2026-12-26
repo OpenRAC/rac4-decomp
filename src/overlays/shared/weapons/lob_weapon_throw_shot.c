@@ -89,7 +89,7 @@ extern void omega_mod_unlock(s32, s32, s32, s32);
 extern GuberBody *guber_find_by_id(s32);
 extern void throw_solve_velocity(Player *, vu0_q *, vu0_q *, Moby *, s32, f32, f32, f32, f32);
 extern void weapon_point_keep_above_ground(vu0_q *, Player *);
-extern f32 func_00548580(s32);
+extern f32 weapon_get_fire_interval(s32);
 extern void hero_equip_item_mobys(Player *, s32);
 extern s32 rumble_start(void *, void *);
 extern void moby_set_anim_flags(Moby *, s32, s32, s32, f32);
@@ -181,5 +181,5 @@ void lob_weapon_throw_shot(Moby *moby, Player *player, LobShotMessage *shot, vu0
     }
     way = vu0_set_z(way, vu0_float_x(vec_z(way) + 0.03f));
     lob_weapon_bomb_spawn(moby, &muzzle, &way, 0, player->moby, player, shot->f4, 0);
-    vars->wait = func_00548580(7);
+    vars->wait = weapon_get_fire_interval(7);
 }

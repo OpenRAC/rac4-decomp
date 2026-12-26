@@ -101,7 +101,7 @@ extern f32 math_atan2(f32, f32);
 extern f32 angle_distance(f32, f32);
 extern f32 fast_fmod(f32, f32);
 extern s32 rand_below(s32);
-extern f32 func_0046C060(Moby *);
+extern f32 moby_compute_anim_time(Moby *);
 extern void moby_set_anim(Moby *, s32, s32, f32);
 extern s32 moby_motion_pick_anim_by_masks(Moby *, MotionContext *, s32, s32, f32, f32);
 
@@ -222,7 +222,7 @@ s32 moby_motion_update_anim(Moby *moby, MotionContext *motion, Moby *leader)
                 AnimTraits *other = leader->class_data->sequences[leader->anim_id]->info->traits;
 
                 if (other != 0 && (other->flags & 0x20)) {
-                    f32 at = func_0046C060(leader);
+                    f32 at = moby_compute_anim_time(leader);
 
                     frame = same_part(at, leader->class_data->sequences[leader->anim_id]->frame_count, moby->class_data->sequences[best]->frame_count);
                     if (leader != 0 && leader->anim_layers != 0) {

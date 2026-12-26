@@ -23,6 +23,7 @@ typedef struct {
 extern s32 is_online_game;
 extern s32 D_0021EDD8;
 extern PauseMenuState pause_menu_states[];
+extern char pause_menu_second_page_back[];
 extern char func_004B6BA0[];
 extern char pause_menu_open_screen_9[];
 extern char pause_menu_open_options[];
@@ -77,6 +78,6 @@ void pause_menu_build_second_page(s32 player) {
     pause_menu_add_item(player, text_get(0x143), pause_menu_open_screen_8, 1);
     pause_menu_add_item(player, text_get(0x144), pause_menu_open_save_dialog, 1);
     pause_menu_add_item(player, text_get(0x239B), pause_menu_open_multiplayer_prompt, 1);
-    pause_menu_add_item(player, text_get(0x362D), func_004B6BA0 + 8, 1);
-    pause_menu_show_list(player, func_004B6BA0 + 8, text_get(0x107));
+    pause_menu_add_item(player, text_get(0x362D), pause_menu_second_page_back, 1);
+    pause_menu_show_list(player, pause_menu_second_page_back, text_get(0x107));
 }

@@ -9,7 +9,7 @@ extern s32 func_L00_005C9F50(s32);
 extern s32 mp_message_send(void *);
 extern void mp_lobby_join_player(s32, s32);
 extern s32 mp_menu_show_message_box(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, f32 arg7);
-extern void func_L00_00719EE8(void);
+extern void mp_lobby_must_abort(void);
 extern char mp_lobby_id_format[];
 extern s32 mp_lobby_invite_reply_format[];
 extern void *mp_menu_manager;
@@ -46,7 +46,7 @@ s32 mp_lobby_on_invite(s32 event, NetMessage *message) {
         if (libc_sscanf(message->f1B, mp_lobby_id_format, &sp2A0, temp_a3) == 1) {
             temp_s2 = message->f8;
             libc_sprintf((s8 *)sp, (s8 *)func_L00_005C9F50(0x340A), message->fC);
-            if (mp_menu_show_message_box((void *)temp_s3, func_L00_005C9F50(0x33FE), (s32)sp, 3, (s32)func_L00_00719EE8, 0, 0, 0.6f) == 1) {
+            if (mp_menu_show_message_box((void *)temp_s3, func_L00_005C9F50(0x33FE), (s32)sp, 3, (s32)mp_lobby_must_abort, 0, 0, 0.6f) == 1) {
                 mp_lobby_join_player(temp_s2, sp2A0);
                 mp_lobby_invite_queued = 0;
                 return 2;

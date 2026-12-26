@@ -13,7 +13,7 @@ struct DroneMoby {
 };
 
 s32 drone_reset(void *);
-s32 func_L01_004C8070(void *);
+s32 drone_play_spawn_effect(void *);
 s32 drone_is_destroyed(void *);
 
 
@@ -22,6 +22,6 @@ s32 drone_is_destroyed(void *);
 void drone_respawn_if_destroyed(DroneMoby *moby) {
     if ((moby->vars->squad != 0) && (drone_is_destroyed(moby) != 0)) {
         drone_reset(moby);
-        func_L01_004C8070(moby);
+        drone_play_spawn_effect(moby);
     }
 }

@@ -27,7 +27,7 @@ extern u16 D_001F6808[];
 extern s32 is_multiplayer;
 extern s32 local_play_mode;
 
-extern s32 func_L01_0058A000(void *);
+extern s32 mission_moby_take_out_if_marked(void *);
 extern void checkpoint_course_init(Moby *m);
 extern s32 timer_tick_short(s16 *p);
 extern void sound_play_moby_pal(s32 a, s32 b, Moby *m);
@@ -35,16 +35,16 @@ extern s32 challenge_check_result(Moby *m);
 extern void func_00474368(Moby *m, s32 a, s32 b);
 extern s32 text_get(s32 id);
 extern void hud_counter_show_default(s32 a, s32 b, s32 c, s32 d);
-extern void func_L01_005DBFA0(s32 a, s32 b, s32 c);
+extern void hud_popup_show_time_default(s32 a, s32 b, s32 c);
 
-// Per-frame update of a moby with a counter at vars+0x84: calls `sound_play_moby_pal` at some counter values, then calls `hud_counter_show_default` and func_L01_005DBFA0 for player 0 (and player 1 when `local_play_mode` == 1).
+// Per-frame update of a moby with a counter at vars+0x84: calls `sound_play_moby_pal` at some counter values, then calls `hud_counter_show_default` and `hud_popup_show_time_default` for player 0 (and player 1 when `local_play_mode` == 1).
 void checkpoint_course_update(Moby *m) {
     Vars *v;
 
     if (game_state == 2) {
         return;
     }
-    if (func_L01_0058A000(m) != 0) {
+    if (mission_moby_take_out_if_marked(m) != 0) {
         return;
     }
     if (m->state == 0) {
@@ -64,9 +64,9 @@ void checkpoint_course_update(Moby *m) {
         }
     }
     hud_counter_show_default(0, text_get(0x255C), v->x89, v->x8A);
-    func_L01_005DBFA0(0, text_get(0x255D), v->x84);
+    hud_popup_show_time_default(0, text_get(0x255D), v->x84);
     if (is_multiplayer == 0 && local_play_mode == 1) {
         hud_counter_show_default(1, text_get(0x255C), v->x89, v->x8A);
-        func_L01_005DBFA0(1, text_get(0x255D), v->x84);
+        hud_popup_show_time_default(1, text_get(0x255D), v->x84);
     }
 }

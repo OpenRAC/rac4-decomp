@@ -17,8 +17,8 @@ typedef struct Ctx {
 
 extern s32 net_get_last_result(void);
 extern void net_run_wait_update_callback_pal(void);
-extern s32 timer_get_ticks(void);
-extern s64 func_0012FEB0(s32, s64);
+extern s64 timer_get_ticks(void);
+extern s64 func_0012FEB0(s64, s64);
 
 // wait loop twin
 s32 mp_buddies_wait_request(u8 *st) {

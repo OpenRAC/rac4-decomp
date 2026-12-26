@@ -40,7 +40,7 @@ extern s32 libc_sscanf(s8 *, char *, s32 *);
 extern s32 text_get(s32);
 extern s32 libc_sprintf(s8 *arg0, s8 *arg1, ...);
 extern s32 mp_menu_show_message_box(s32, s32, s32, s32, void *, s32, s32, f32);
-extern void func_L00_00719EE8(void);
+extern void mp_lobby_must_abort(void);
 
 static inline Modal *active_modal(Context *ctx)
 {
@@ -88,7 +88,7 @@ s32 mp_lobby_on_kicked(s32 enabled, Message *msg)
         if (active_modal(ctx) == 0) {
             if (libc_sscanf(msg->code, mp_lobby_id_prefix_format, &code) == 1 && code == mp_lobby_id) {
                 libc_sprintf(buf, (s8 *)text_get(0x33F5), msg->name);
-                mp_menu_show_message_box((s32)ctx, text_get(0x33F6), (s32)buf, 4, func_L00_00719EE8, 0, 0, 0.6f);
+                mp_menu_show_message_box((s32)ctx, text_get(0x33F6), (s32)buf, 4, mp_lobby_must_abort, 0, 0, 0.6f);
             }
             result = 2;
         } else {

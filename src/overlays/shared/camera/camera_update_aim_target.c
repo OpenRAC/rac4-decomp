@@ -46,7 +46,7 @@ extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern f32 math_cos(f32);
 extern Rig *moby_get_motion_vars(Moby *);
 extern Body *moby_get_damage_vars(Moby *);
-extern s32 func_004776D8(Moby *);
+extern s32 moby_is_crate(Moby *);
 extern f32 camera_get_look_height(Camera *);
 extern s32 hero_has_line_of_sight(Camera *, Moby *);
 extern s32 moby_is_targetable(Camera *, Moby *);
@@ -135,7 +135,7 @@ void camera_update_aim_target(Camera *camera, s32 any) {
     if (hook != NULL) {
         hook->run(1);
     }
-    if (is_multiplayer == 0 && camera->target != NULL && func_004776D8(camera->target) != 0) {
+    if (is_multiplayer == 0 && camera->target != NULL && moby_is_crate(camera->target) != 0) {
         camera->target = NULL;
         camera->aim = end;
     }
@@ -188,10 +188,10 @@ void camera_update_aim_target(Camera *camera, s32 any) {
             }
             weight = (dot - least) / (1.0f - least);
             score = distance + distance * weight;
-            if (is_multiplayer == 0 && func_004776D8(moby) != 0) {
+            if (is_multiplayer == 0 && moby_is_crate(moby) != 0) {
                 continue;
             }
-            if (func_004776D8(moby) != 0) {
+            if (moby_is_crate(moby) != 0) {
                 score += 10.0f;
             }
             if (score < best) {

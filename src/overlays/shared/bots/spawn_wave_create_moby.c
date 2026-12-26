@@ -20,7 +20,7 @@ extern s32 func_L00_005E6560(u8 *);
 extern void spawn_wave_mark_entry_spawned(u8 *, SpawnEntry *);
 extern void encounter_member_setup(u8 *, s32, SpawnEntry *, u8 *, u8 *);
 extern s32 moby_list_add(u8 *, u8 *);
-extern u8 *func_L01_00588BC0(s32);
+extern u8 *moby_list_take_stored(s32);
 extern s32 zone_point_is_in_current_zone(u128 value);
 
 /* Gets the moby of a wave entry: an existing one by index, or a newly spawned one of the entry's
@@ -41,7 +41,7 @@ u8 *spawn_wave_create_moby(u128 position, Quad rotation, SpawnEntry *entry, u8 *
         if (class_id == 0x253B) {
             class_id = 0x99C;
         }
-        moby = func_L01_00588BC0(class_id);
+        moby = moby_list_take_stored(class_id);
         if (moby != 0) {
         *(u128 *)(moby + 0x10) = position;
         *(Quad *)(moby + 0xF0) = rotation;

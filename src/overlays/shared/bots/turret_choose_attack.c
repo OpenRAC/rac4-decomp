@@ -3,7 +3,7 @@
 #include "names/levels.h"
 
 extern s32 turret_get_attack_type(void *);
-extern s32 func_L01_0045B578(void *, s32);
+extern s32 turret_attack_condition_met(void *, s32);
 extern f32 func_L00_005E6118(f32, f32);
 extern f32 turret_attack_weights[];
 
@@ -29,14 +29,14 @@ s32 turret_choose_attack(void *moby)
         attack = 3;
         break;
     }
-    if (attack != -1 && func_L01_0045B578(moby, attack) != 0) {
+    if (attack != -1 && turret_attack_condition_met(moby, attack) != 0) {
         return attack;
     }
     total_weight = 0.0f;
     allowed_mask = 0;
     attack = 0;
     do {
-        if (func_L01_0045B578(moby, attack) != 0) {
+        if (turret_attack_condition_met(moby, attack) != 0) {
             total_weight += turret_attack_weights[attack * 4 + 2];
             allowed_mask |= 1 << attack;
         }

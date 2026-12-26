@@ -53,9 +53,9 @@ extern Player *D_L01_003660F8[];
 extern Moby *sphere_hit_mobys[];
 extern Hit trace_result;
 u8 flail_swing_hit_l01 = 0;
-extern void func_004EF038(s32);
+extern void player_mobys_restore_collision_except(s32);
 extern s32 coll_test_sphere(vu0_q *, s32, Moby *, vu0_q *, f32);
-extern void func_004EF188(void);
+extern void player_mobys_clear_collision(void);
 extern Body *moby_get_damage_vars_pal(Moby *);
 extern s32 coll_line_if_near(vu0_q *, vu0_q *, s32, Moby *, s32);
 extern s32 alpha_mod_installed_count(s32, s32, s32);
@@ -109,9 +109,9 @@ void flail_hit_in_radius(Moby *moby, vu0_q position, vu0_q direction, f32 radius
     s32 i;
     u8 power;
 
-    func_004EF038(target_owner(&vars->player->target));
+    player_mobys_restore_collision_except(target_owner(&vars->player->target));
     count = strike(&position, moby, radius);
-    func_004EF188();
+    player_mobys_clear_collision();
     power = damage->power;
     flail_swing_hit_l01 = count != 0;
     do { /* weight only: raises the counter's place in the register order; no plain wording gives the disc's $s3 */

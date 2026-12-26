@@ -14,6 +14,6 @@ struct Type1 {
 };
 
 /* Calls the default-timeout method of the connection's protocol. */
-void ssl_get_default_timeout(Type1 *ssl) {
-    ssl->method->get_default_timeout();
+s32 ssl_get_default_timeout(Type1 *ssl) {
+    return ssl->method->get_default_timeout();
 }

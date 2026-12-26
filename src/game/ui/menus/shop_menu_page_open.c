@@ -35,9 +35,9 @@ extern void hud_moby_set_window(s32, s32, s32, s32);
 extern Moby *hud_moby_create(s32, s32, const vu0_q *);
 extern void moby_attach_to_joint(Moby *, Moby *, s32, s32);
 extern void moby_start_anim_blend(Moby *, void *, s32, f32, s32);
-extern s32 func_0047D4B0(s32);
-extern s32 func_0047D420(s32);
-extern void func_004D5BB0(Moby *, Moby *, s32);
+extern s32 bot_model_part_get_selected(s32);
+extern s32 bot_skin_get_selected(s32);
+extern void shop_menu_show_bot_part(Moby *, Moby *, s32);
 extern void menu_preview_load_texture_set(Moby *, s32);
 extern void gui_moby_animate_and_draw(Moby *);
 extern void moby_update_pose(Moby *);
@@ -70,9 +70,9 @@ void shop_menu_page_open(void) {
     }
     moby_attach_to_joint(a, b, 5, 0);
     moby_start_anim_blend(a, ((MobyClass *)a->moby_class)->f68, 8, 0.0f, 0);
-    D_0021FBB4 = func_0047D4B0(0);
-    D_0021FBB0 = func_0047D420(0);
-    func_004D5BB0(a, b, D_0021FBB4);
+    D_0021FBB4 = bot_model_part_get_selected(0);
+    D_0021FBB0 = bot_skin_get_selected(0);
+    shop_menu_show_bot_part(a, b, D_0021FBB4);
     menu_preview_load_texture_set(a, D_0021FBB0);
     gui_moby_animate_and_draw(a);
     moby_update_pose(a);

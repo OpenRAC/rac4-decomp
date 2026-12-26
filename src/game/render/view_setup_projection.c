@@ -49,7 +49,7 @@ extern T_ view_constants_packet;
 extern f32 D_0021FDC0[4];
 extern f32 math_atan2(f32, f32);
 extern f32 math_cos(f32);
-extern void func_004E2B40(void);
+extern void lod_update_blend_matrix(void);
 extern void copy_aligned();
 
 
@@ -179,7 +179,7 @@ void view_setup_projection(void) {
     D_003DA2E0.near_int = near_bits;
     D_003DA290.max = 0x437EFFFF;
     D_003DA2E0.max = 0x437EFFFF;
-    func_004E2B40();
+    lod_update_blend_matrix();
 
     near_clip = clip_view->near_clip;
     far_clip = clip_view->far_clip;

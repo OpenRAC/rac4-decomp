@@ -67,13 +67,13 @@ extern void shadow_blob_add(Moby *, f32, f32);
 extern f32 angle_add(f32, f32);
 extern void up_vector_at(vu0_q *, vu0_q *, s32);
 extern void projectile_path_follow_ground(s32, vu0_q *, s32, s32);
-extern void func_004EA168(vu0_q *, vu0_q *, f32);
+extern void projectile_offset_down(vu0_q *, vu0_q *, f32);
 extern void callback_list_append(void *, void (*)(Moby *), Moby *);
-extern void func_L01_004339D0(Moby *);
+extern void bouncing_charge_draw_flashes(Moby *);
 extern void platform_carry_point(vu0_q *, vu0_q *, s32);
 extern Moby *moby_201d_spawn_facing_camera(s32, vu0_q *, vu0_q *, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
-extern s32 func_004776D8(Moby *);
+extern s32 moby_is_crate(Moby *);
 extern void moby_set_state(Moby *, s32, s32);
 extern vu0_q vector_reflect_off_plane(vu0_q, vu0_q);
 extern s32 coll_sphere_push(vu0_q *, f32, s32, Moby *);
@@ -140,7 +140,7 @@ void bouncing_charge_flashing_update(Moby *moby) {
     vu0_q *from;
 
     shadow_blob_add(moby, 0.75f, 0.0f);
-    callback_list_append(&draw_callbacks, func_L01_004339D0, moby);
+    callback_list_append(&draw_callbacks, bouncing_charge_draw_flashes, moby);
     switch (moby->state) {
     case 0: {
         {
@@ -156,14 +156,14 @@ void bouncing_charge_flashing_update(Moby *moby) {
             *from = moby->pos;
             move_by(&moby->pos, &vars->speed);
             projectile_path_follow_ground(vars->track, &vars->speed, 0, 0);
-            func_004EA168(&moby->pos, &vars->speed, 0.00333333341f);
+            projectile_offset_down(&moby->pos, &vars->speed, 0.00333333341f);
             if (coll_test_line(from, &moby->pos, 0, moby, 0) != 0) {
                 Moby *other = coll_hit_moby[0];
 
                 if (other != 0 && (other->kind == 0x1865 || other->kind == 0 || other->kind == 0x1885 || other->kind == 0xC5D  || 
                                    other->kind == 0x268B)) {
                     moby_set_state(moby, 0, -1);
-                } else if (other != 0 && func_004776D8(other) == 0) {
+                } else if (other != 0 && moby_is_crate(other) == 0) {
                     moby_set_state(moby, 1, -1);
                 } else {
                 moby_set_state(moby, 2, -1);
@@ -173,7 +173,7 @@ void bouncing_charge_flashing_update(Moby *moby) {
                 }
             }
             if (coll_sphere_push(&moby->pos, 1.5f, 0, 0) != 0) {
-                if (trace_result.moby != 0 && func_004776D8(trace_result.moby) == 0) {
+                if (trace_result.moby != 0 && moby_is_crate(trace_result.moby) == 0) {
                     Moby *other = trace_result.moby;
 
                     if (other != 0 && other->class_ != 0 && other->class_->kind == 5 && other->kind != 0x1AE6 && other->kind != 0xC5D &&
@@ -199,7 +199,7 @@ void bouncing_charge_flashing_update(Moby *moby) {
         if (timer_tick(&vars->fuse) == 0) {
             move_by(&moby->pos, &vars->speed);
             projectile_path_follow_ground(vars->track, &vars->speed, 0, 0);
-            func_004EA168(&moby->pos, &vars->speed, 0.00333333341f);
+            projectile_offset_down(&moby->pos, &vars->speed, 0.00333333341f);
             platform_carry_point(&moby->pos, &moby->pos, 0);
         } else {
             moby_set_state(moby, 1, -1);

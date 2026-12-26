@@ -182,8 +182,8 @@ extern f32 weapon_get_level_value(s32, s32, s32, s32);
 extern Item *func_0054A290__pal(s32, s32);
 extern s32 alpha_mod_installed_count(s32, s32, s32);
 extern s32 weapon_get_omega_mod(s32, s32);
-extern void func_004EF038(s32);
-extern void func_004EF188(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern Obj *coll_test_line(vu0_q *, vu0_q *, s32, Obj *, void *);
 extern void moby_damage_queue(Obj *, Event *);
 extern Motion *moby_get_motion_vars_pal(Obj *);
@@ -279,14 +279,14 @@ static __inline__ Obj *trace(s32 index, vu0_q *from, vu0_q *to, s32 mode, Obj *i
     } else {
         index = -1;
     }
-    func_004EF038(index);
+    player_mobys_restore_collision_except(index);
     hit = coll_test_line(from, to, mode, ignore, ev);
     if (hit != 0) {
         if (isPod(trace_result.f18) && inState(trace_result.f18, 3)) {
             func_00474368(trace_result.f18, 4, -1);
         }
     }
-    func_004EF188();
+    player_mobys_clear_collision();
     return hit;
 }
 

@@ -31,8 +31,8 @@ typedef struct Req {
 extern u8 D_0015D048[];
 
 void libc_strcpy(void *, void *);
-s32 timer_get_ticks(void);
-long func_0012FEB0(s32, long);
+s64 timer_get_ticks(void);
+long func_0012FEB0(s64, long);
 s32 net_send_request_1_76(void *, void *, s32);
 void net_run_wait_update_callback_pal(void);
 s32 net_request_check_timeout_pal(Ctx *c, s32 a);

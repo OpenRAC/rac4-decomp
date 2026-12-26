@@ -78,8 +78,8 @@ extern void moby_set_state(Moby *, s32, s32);
 extern void damage_record_init(Query *, Moby *, s32, vu0_q, f32);
 extern f32 lerp_float(f32, f32, f32);
 extern f32 math_approach(f32 *, f32, f32);
-extern void func_004EE000(s32);
-extern void func_004EE150(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern Player *moby_get_guber(Moby *);
 extern void shot_update_target_point(Moby *, Vars *);
 extern void trail_update(void *, vu0_q, void *);
@@ -189,7 +189,7 @@ void homing_shot_update(Moby *moby) {
             Query *q = &damage_query;
 
             damage_query.f28 = vars->f04;
-            func_004EE000(team_of(vars->owner));
+            player_mobys_restore_collision_except(team_of(vars->owner));
             hit = coll_test_line(from, to, 0x1000, parent, q);
         }
         if (hit) {
@@ -201,7 +201,7 @@ void homing_shot_update(Moby *moby) {
                 }
             }
         }
-        func_004EE150();
+        player_mobys_clear_collision();
         if (hit && shot_resolve_hit(moby, vars)) {
             homing_shot_explode(moby, vars);
             moby_set_state(moby, 3, -1);

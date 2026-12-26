@@ -52,7 +52,7 @@ extern s32 explosion_spawn(vu0_q, f32, f32, f32, s32, s32, s32, s32, f32, s32, s
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, void *);
 extern void callback_list_append(void *, void (*)(void *), void *);
-extern s32 func_0044E100(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
+extern s32 ribbon_moby_request_spawn(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_add(f32, f32);
 extern s32 color_mix(s32, s32, f32);
@@ -64,8 +64,8 @@ extern void moby_set_state(void *, s32, s32);
 extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
 extern f32 math_approach(f32 *, f32, f32);
 extern s32 sound_play_class_at(s32, s32, void *, void *, s32);
-extern void func_004EE000(s32);
-extern void func_004EE150(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern vu0_q vector_from_angles(void *, f32, f32, f32);
 extern void effect_spawn_impact_burst(void *, vu0_q, vu0_q, f32, s32, s32, s32, s32);
 extern void effect_spawn_spark_burst(void *, vu0_q, vu0_q, s32, f32, f32, f32, s32, s32, s32, s32);
@@ -162,7 +162,7 @@ static __inline__ s32 hit_shield(Hit *hit) {
 static __inline__ s32 find_hit(vu0_q *from, vu0_q *to, s32 flags, void *skip, void *damage) {
     s32 hit;
 
-    func_004EE000(-1);
+    player_mobys_restore_collision_except(-1);
     hit = coll_test_line(from, to, flags, skip, damage);
     if (hit) {
         if (hit_shield(&collision_hit)) {
@@ -173,7 +173,7 @@ static __inline__ s32 find_hit(vu0_q *from, vu0_q *to, s32 flags, void *skip, vo
             }
         }
     }
-    func_004EE150();
+    player_mobys_clear_collision();
     return hit;
 }
 
@@ -280,7 +280,7 @@ void homing_shot_update_l15(Moby *moby) {
                 if (height != 0.0f) {
                     end = vu0_set_z(end, vu0_float_x(height));
                 }
-                func_0044E100(D_002224A0, &moby->position, &end, rand_int(0xA, 0x1E), 4, 0, 0, 0, 0, 0x7F7F2000);
+                ribbon_moby_request_spawn(D_002224A0, &moby->position, &end, rand_int(0xA, 0x1E), 4, 0, 0, 0, 0, 0x7F7F2000);
                 effect_spawn_impact_burst(D_002224A0, moby->position, D_0023FEE0, 1.0f, 0x7F808080, 0x808080, 1, 1);
             }
         }

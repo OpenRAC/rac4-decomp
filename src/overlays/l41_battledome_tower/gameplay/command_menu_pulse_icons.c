@@ -24,7 +24,7 @@ extern s32 gui_context_select(s32);
 extern s32 overlay_voice_done_level(s32);
 extern s32 command_menu_entry_is_empty(s32, s32);
 extern f32 lerp_float(f32, f32, f32);
-extern s32 func_L00_0069C890(s32, f32, f32);
+extern s32 gui_element_set_scale_level(s32, f32, f32);
 
 /* Pulses the four icons of a slot that are still running, drawing each at the size for its phase. */
 void command_menu_pulse_icons(s32 index) {
@@ -49,7 +49,7 @@ void command_menu_pulse_icons(s32 index) {
                 v = 2.0f - command_menu_entries_l41[index][i].phase;
             }
             size = lerp_float(command_menu_element_scales[which], step, v);
-            func_L00_0069C890(command_menu_root_ids_l41[which] + command_menu_button_widget_offsets[i], size, size * 1.33333f);
+            gui_element_set_scale_level(command_menu_root_ids_l41[which] + command_menu_button_widget_offsets[i], size, size * 1.33333f);
         }
     }
     gui_context_select(saved);

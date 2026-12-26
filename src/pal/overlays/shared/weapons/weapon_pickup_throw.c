@@ -27,7 +27,7 @@ typedef struct {
 extern Moby *moby_spawn_pal(s32, s32);
 extern void func_00474368(void *, s32, s32);
 extern void weapon_pickup_init(Moby *);
-extern s32 func_L01_004B1D28(Moby *);
+extern s32 weapon_pickup_spawn_weapon_model(Moby *);
 
 /* Throws a new object from a place along a direction over the ground, rising a little, for its owner. */
 Moby *weapon_pickup_throw(vu0_q pos, vu0_q direction, s32 owner, s32 kind) {
@@ -46,7 +46,7 @@ Moby *weapon_pickup_throw(vu0_q pos, vu0_q direction, s32 owner, s32 kind) {
         vars->velocity = vu0_resize_xy(&direction, 0.10000001f);
         vars->velocity = vu0_set_z(vars->velocity, vu0_const_x(0x3DCCCCCE));
         weapon_pickup_init(moby);
-        if (func_L01_004B1D28(moby)) {
+        if (weapon_pickup_spawn_weapon_model(moby)) {
             moby->pos = vu0_add_z(moby->pos, vu0_float_x(*(f32 *)(vars->f4 + 0xC) * 0.0009765625f));
             func_00474368(moby, 4, -1);
         }

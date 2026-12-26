@@ -44,13 +44,13 @@ extern s32 current_level[2];
 extern s32 draw_callbacks[2];
 extern Player *hero_list[];
 
-extern s32 func_L01_00585D40(void *);
+extern s32 mission_moby_take_out_if_marked(void *);
 extern s32 challenge_check_result(void *);
 extern void meteor_shower_init(void *);
 extern void func_L15_004A0E68(void *);
 extern void meteor_shower_burst(vu0_q);
 extern void meteor_shower_intro(void);
-extern void func_L01_005D74F0(s32, s32, s32);
+extern void hud_popup_show_time_default(s32, s32, s32);
 extern s32 timer_tick(s32 *);
 extern s32 sound_play_moby(s32, s32, void *);
 extern f32 rand_range(f32, f32);
@@ -90,7 +90,7 @@ static __inline__ vu0_q lift(f32 height) {
  * second of the last part and each minute before that. target is read before it is set, as on the disc: only its w is left.
  * (The do { } while (0) keeps the choice of a random spot apart from the test that follows it.) */
 void meteor_shower_update(Moby *moby) {
-    if (func_L01_00585D40(moby) == 0) {
+    if (mission_moby_take_out_if_marked(moby) == 0) {
         Vars *vars;
 
         if (moby->state == 0) {
@@ -152,6 +152,6 @@ void meteor_shower_update(Moby *moby) {
                 moby_set_state(moby, 2, -1);
             }
         }
-        func_L01_005D74F0(0, text_get(0x255D), vars->frames_left);
+        hud_popup_show_time_default(0, text_get(0x255D), vars->frames_left);
     }
 }

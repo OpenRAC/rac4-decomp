@@ -23,7 +23,7 @@ typedef struct {
     u8 padB448[0xB8C8 - 0xB448];
     Pair aB8C8[20];
     u8 padB968[0xC330 - 0xB968];
-    Pair aC330[20];
+    Pair aC330[15];
 } Type1;
 
 typedef struct {

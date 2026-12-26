@@ -186,7 +186,7 @@ extern s32 disc_read_is_busy(void);
 extern void view_load_fog_settings(s32);
 extern void screen_info_setup(void);
 extern void view_setup_projection(void);
-extern void func_00448720(void);
+extern void level_render_state_reset(void);
 extern void screen_fade_to_black(s32, s32);
 extern void fill_words(void *, s32, s32);
 extern void mem_clear_quadword_pairs(void *, s32);
@@ -200,12 +200,12 @@ extern void level_textures_upload(u8 *, s32, s32, u8 *);
 extern void moby_class_register_slot(u8 *, u8 *, s32 *, s32);
 extern void font_bank_relocate(u8 *, u8 *);
 extern void level_state_reset(void);
-extern s32 func_00469C40(u8 *, u8 *);
+extern s32 file_decompress_from_disc_buffer(u8 *, u8 *);
 extern void moby_init(Moby *, s32, s32);
 extern u8 *moby_vars_pool_init(s32, u8 *);
 extern void moby_pack_render_fields(Moby *, u32, s32, s32, s32);
 extern void dma_buffer_reset(void);
-extern void func_004FECA0(void);
+extern void level_asset_load_abort(void);
 
 static __inline__ void keep_alive(void) {
     if (is_online_game == 1) {
@@ -281,7 +281,7 @@ void transition_scene_load(void) {
     view_setup_projection();
     dma_buffer_reset();
     keep_alive();
-    func_004FECA0();
+    level_asset_load_abort();
     disc_read_wait(1);
     disc_read_start(0, memory_layout.f20 + 0x400000, disc_file_table.entries[level_change_state.chunk].start + disc_file_table.base,
                   disc_file_table.entries[level_change_state.chunk].size, 0, 0, 0);
@@ -293,7 +293,7 @@ void transition_scene_load(void) {
         disc_read_update(frame_delta_seconds);
         keep_alive();
     }
-    size = func_00469C40(memory_layout.f20 + 0x400000, memory_layout.f20);
+    size = file_decompress_from_disc_buffer(memory_layout.f20 + 0x400000, memory_layout.f20);
     keep_alive();
     last_word = transition_scene_spawn_w;
     chunk = (s32 *)memory_layout.f20;
@@ -452,7 +452,7 @@ void transition_scene_load(void) {
     D_002213B0 = 0;
     D_002213B8 = 0;
     keep_alive();
-    func_00448720();
+    level_render_state_reset();
     regions->heap_ptr = heap_end;
     D_00221D30 = 983040.0f;
     D_00221434 = 0x3C0;

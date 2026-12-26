@@ -6,8 +6,8 @@
 extern Score score_display_state;
 extern Pl *hero_list_l07[];
 extern u8 D_L07_0038BACC[];
-extern void ui_menu_enter_pending_page_forward(s32);
-extern void ui_menu_enter_pending_page_level(s32, s32);
+extern void ui_ranked_list_set_priority_forward(s32);
+extern void func_L00_0061E868(s32, s32);
 extern s32 match_get_player_score(s32);
 extern s32 func_00512748(Pl *);
 
@@ -32,13 +32,13 @@ static inline u8 *score_output(void)
 /* Passes the time value to the display. */
 static inline void score_set_time(s32 value)
 {
-    ui_menu_enter_pending_page_forward(value);
+    ui_ranked_list_set_priority_forward(value);
 }
 
 /* Sets the points shown in one row of the display. */
 static inline void score_set_points(s32 row, s32 value)
 {
-    ui_menu_enter_pending_page_level(row, value);
+    func_L00_0061E868(row, value);
 }
 
 /* Returns the score of a player slot. */

@@ -16,14 +16,14 @@ typedef union {
     u16 half;
 } Counter;
 extern Counter extra_class_stack[];
-extern u32 func_0046A500(const void *, void *);
+extern u32 file_decompress_from_disc_buffer(const void *, void *);
 extern void memory_copy_quads_backward(void *, const void *, u32);
 extern void moby_extra_class_register(s32, void *, void *, s32, s32);
 /* Unpacks the loaded class bundle, moves it to the top of the buffer and registers each class it
    lists, keeping the number of classes added. */
 void level_chunk_register_classes(void)
 {
-    u32 size = func_0046A500(level_load_state[0].buffer, level_load_state[0].source);
+    u32 size = file_decompress_from_disc_buffer(level_load_state[0].buffer, level_load_state[0].source);
     u8 *bundle = (u8 *)((u32)level_load_state[0].end - size);
     s32 *record;
     s32 class_id, count_before;

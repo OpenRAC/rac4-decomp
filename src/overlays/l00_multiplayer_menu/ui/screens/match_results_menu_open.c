@@ -92,7 +92,7 @@ extern char *libc_strcpy(void *, void *);
 extern s32 net_server_time(s32);
 extern s32 libc_snprintf(char *, s32, char *, ...);
 extern void net_file_upload(s32, char *, MatchResults *, s32, void *, s32);
-extern void func_L00_0073AAA0(void);
+extern void match_results_on_score_posted(void);
 
 /* Opens the results screen: titles its three tabs, hides the table, shows the team scores and
    resets the selection state. When the player is in a game it also sends the match record
@@ -151,7 +151,7 @@ void match_results_menu_open(MatchResultsMenu *menu) {
                 s32 who = mp_session->x68;
                 libc_strcpy(name, online_session_state.xFE);
                 libc_snprintf(buf, 0x100, str_score_post_score, online_session_state.x34, net_server_time(who));
-                net_file_upload(room, buf, &match_results, 0x888, (void *)func_L00_0073AAA0, 0);
+                net_file_upload(room, buf, &match_results, 0x888, (void *)match_results_on_score_posted, 0);
             }
         }
     }

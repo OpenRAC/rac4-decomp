@@ -51,7 +51,7 @@ extern s32 draw_callback_queue_add(void *, void *, s32);
 extern void bot_mark_tactical_map(void *, s32);
 extern void blade_weapon_draw_glow(Moby *);
 extern void callback_list_append_pal(void *, void (*)(Moby *), Moby *);
-extern void func_0047F5F8(Moby *);
+extern void moby_apply_neutral_light(Moby *);
 
 /* Updates the bot's two aims, fades it and its gun in with a tint that flickers, and starts its two draws. */
 void bot_update_visuals(Moby *moby) {
@@ -103,7 +103,7 @@ void bot_update_visuals(Moby *moby) {
         callback_list_append_pal(&draw_callbacks, blade_weapon_draw_glow, moby);
     }
     if (moby->class_id == 0x246D && vars->weapon_moby != 0) {
-        func_0047F5F8(moby);
-        func_0047F5F8(vars->weapon_moby);
+        moby_apply_neutral_light(moby);
+        moby_apply_neutral_light(vars->weapon_moby);
     }
 }

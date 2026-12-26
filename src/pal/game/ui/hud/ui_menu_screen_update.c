@@ -34,7 +34,7 @@ extern s32 gui_context_current_pal(void);
 extern Unk0049BA80Obj *local_hero_get_pal(s32);
 extern void ui_player_set_lock_owner_pal(s32, s32, s32);
 extern void pad_reset_input(Unk0049BA80Sub *);
-extern void func_00490298(Unk0049BA80Sub *);
+extern void pad_clear_history(Unk0049BA80Sub *);
 extern void gui_id_base_clear(void *);
 extern void ui_menu_open(s32);
 extern void ui_menu_close(s32);
@@ -80,7 +80,7 @@ void ui_menu_screen_update(void *screen) {
                 j++;
             } while (j < 7);
             pad_reset_input(obj->unk2F00);
-            func_00490298(obj->unk2F00);
+            pad_clear_history(obj->unk2F00);
             j = 0;
             p = buf;
             do {
@@ -89,7 +89,7 @@ void ui_menu_screen_update(void *screen) {
             } while (j < 7);
         } else {
             pad_reset_input(obj->unk2F00);
-            func_00490298(obj->unk2F00);
+            pad_clear_history(obj->unk2F00);
         }
         if (entry->unk4 == 0) {
             o = class_vtable_get(0x2120, 0, 0xC);

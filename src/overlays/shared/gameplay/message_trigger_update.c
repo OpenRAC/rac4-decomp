@@ -11,7 +11,7 @@ extern u8 *moby_array;
 extern void message_trigger_init(u8 *);
 extern s32 func_L00_005A00F8(void);
 extern s32 timer_tick(void *);
-extern s32 func_L01_0056DB18(s32);
+extern s32 area_contains_any_player(s32);
 extern s32 squad_condition_is_met(void *, void *);
 extern void message_trigger_pick_message(u8 *, s32 *, s32 *);
 extern s32 message_trigger_play(u8 *, s32, s32);
@@ -61,7 +61,7 @@ void message_trigger_update(u8 *moby) {
             *(s32 *)(pvars + 0x80) = (f32)*(s32 *)(pvars + 0x74) * 60.0f;
         }
         ok = 0;
-        if (*(s32 *)(pvars + 0x70) == -1 || func_L01_0056DB18(*(s32 *)(pvars + 0x70)) != 0) {
+        if (*(s32 *)(pvars + 0x70) == -1 || area_contains_any_player(*(s32 *)(pvars + 0x70)) != 0) {
             ok = 1;
         }
         low = 0;

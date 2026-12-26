@@ -5,7 +5,7 @@ extern s32 ui_take_menu_button(s32 mode);
 extern void arena_menu_back(void);
 extern void arena_menu_move_selection(s32 backward);
 extern void arena_menu_confirm_entry(void);
-extern void func_004BBA80(void);
+extern void arena_menu_open_skill_points(void);
 extern void arena_menu_close_all(void);
 
 /* Reads menu input 6 and acts on it: back, moving the list, confirming, a secondary action or
@@ -27,7 +27,7 @@ void arena_menu_handle_input(void)
         arena_menu_confirm_entry();
         break;
     case 4:
-        func_004BBA80();
+        arena_menu_open_skill_points();
         break;
     case 13:
         arena_menu_close_all();

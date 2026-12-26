@@ -5,9 +5,9 @@
 
 extern s32 func_L00_005BC9B8(void *);
 extern s32 func_L00_005C9F50(s32);
-extern void mp_widget_set_fitted_text_primary(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void hud_counter_show_default(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern s32 challenge_check_result(u8 *object);
-extern s32 func_L01_00585D40(void *arg0);
+extern s32 mission_moby_take_out_if_marked(void *arg0);
 extern void moby_set_state_level(u8 *object, s32 new_state, s32 param);
 extern void func_00580010(s32 arg0, s32 arg1, s32 arg2);
 extern void score_objective_init(void *arg0);
@@ -23,7 +23,7 @@ void score_objective_update(u8 *moby) {
     u8 *goals;
     s32 var_v0;
 
-    if (game_state != 2 && func_L01_00585D40(moby) == 0) {
+    if (game_state != 2 && mission_moby_take_out_if_marked(moby) == 0) {
         if (moby[0x20] == 0) {
             score_objective_init(moby);
         }
@@ -38,7 +38,7 @@ void score_objective_update(u8 *moby) {
             }
         }
         goals = vars + 0x74;
-        mp_widget_set_fitted_text_primary(0, func_L00_005C9F50(0x255C), *(s32 *)(vars + 0x88), *(s32 *)(goals + (game_difficulty << 2)));
+        hud_counter_show_default(0, func_L00_005C9F50(0x255C), *(s32 *)(vars + 0x88), *(s32 *)(goals + (game_difficulty << 2)));
         if (*(s16 *)(vars + 0x90) != 0) {
             func_00580010(0, func_L00_005C9F50(0x255E), *(s16 *)(vars + 0x90));
             var_v0 = is_multiplayer;
@@ -46,7 +46,7 @@ void score_objective_update(u8 *moby) {
             var_v0 = is_multiplayer;
         }
         if (var_v0 == 0 && local_play_mode == 1) {
-            mp_widget_set_fitted_text_primary(1, func_L00_005C9F50(0x255C), *(s32 *)(vars + 0x88), *(s32 *)(goals + (game_difficulty << 2)));
+            hud_counter_show_default(1, func_L00_005C9F50(0x255C), *(s32 *)(vars + 0x88), *(s32 *)(goals + (game_difficulty << 2)));
             if (*(s16 *)(vars + 0x90) != 0) {
                 func_00580010(1, func_L00_005C9F50(0x255E), *(s16 *)(vars + 0x90));
             }

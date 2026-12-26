@@ -9,7 +9,7 @@
 #include "names/pal/levels.h"
 extern u8 D_L00_00220A98;
 extern const char *text_get(s32);
-extern s32 func_L00_0070C228(void *, s32);
+extern s32 mp_dns_resolve_host(void *, s32);
 extern s32 mp_session_connect_server(void *, void *, s32);
 
 /* Converts the input, sends it through `mp_session_connect_server` and asks in a message box whether to
@@ -24,7 +24,7 @@ s32 mp_session_connect_by_name(s32 index, s32 option) {
     const char *title;
     const char *detail;
 
-    result = func_L00_0070C228(request, index);
+    result = mp_dns_resolve_host(request, index);
     if (result) {
         do {
             result = mp_session_connect_server(service, request, option);

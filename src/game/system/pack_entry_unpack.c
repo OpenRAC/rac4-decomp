@@ -2,7 +2,7 @@
 #include "names/game.h"
 #include "names/game_data.h"
 
-extern s32 func_00469C40(u8 *, s32);
+extern s32 file_decompress_from_disc_buffer(u8 *, s32);
 extern u8 *level_pack_buffer[];
 extern s32 pack_entry_index_map[];
 
@@ -29,5 +29,5 @@ void pack_entry_unpack(s32 id, s32 *out_size, s32 dest)
 
 selected:
     offset = pack_entry_index_map[id];
-    *out_size = func_00469C40(section + (s32)entries[offset], dest);
+    *out_size = file_decompress_from_disc_buffer(section + (s32)entries[offset], dest);
 }

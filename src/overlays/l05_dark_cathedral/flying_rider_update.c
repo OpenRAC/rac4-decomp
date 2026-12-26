@@ -48,15 +48,15 @@ extern void moby_set_anim(void *, s32, s32, f32);
 extern void moby_set_state(void *, s32, s32);
 extern s32 camera_test_sphere(vu0_q, f32, f32 *);
 extern s32 encounter_request_reinforcement(s32, void *, s32);
-extern s32 func_L01_0056CDB0(void *);
+extern s32 encounter_refund_reinforcement(void *);
 extern void moby_motion_move(Moby *, vu0_q, f32);
 extern void flying_rider_init(Moby *);
 extern void func_L05_004F2288(Moby *);
-extern void func_L05_004F24B0(Moby *);
+extern void flying_rider_update_gun(Moby *);
 extern void flying_rider_destroy(Moby *);
 extern void flying_rider_move_to_offset(Moby *);
 extern void flying_rider_approach_angles(Moby *);
-extern vu0_q func_L05_004F2930(Moby *, f32, f32, f32);
+extern vu0_q flying_rider_get_offset_point(Moby *, f32, f32, f32);
 extern void flying_rider_pick_formation_slot(Moby *);
 extern void flying_rider_fire_shot(Moby *);
 extern s32 flying_rider_check_target(Moby *);
@@ -108,7 +108,7 @@ void flying_rider_update(Moby *moby) {
     case 2:
         if (entered(moby)) {
             flying_rider_pick_formation_slot(moby);
-            vars->timer = distance(func_L05_004F2930(moby, vars->f454, vars->f458, vars->f45C), moby->pos) / 0.13333334f;
+            vars->timer = distance(flying_rider_get_offset_point(moby, vars->f454, vars->f458, vars->f45C), moby->pos) / 0.13333334f;
         }
         if (flying_rider_check_target(moby)) {
             flying_rider_approach_angles(moby);
@@ -161,7 +161,7 @@ void flying_rider_update(Moby *moby) {
             timer_tick_short(&vars->shots_left);
             flying_rider_fire_shot(moby);
             if (vars->shots_left == 0) {
-                func_L01_0056CDB0(moby);
+                encounter_refund_reinforcement(moby);
                 moby_set_anim(vars->rider, 0, 10, 0.0f);
                 moby_set_state(moby, 2, 2);
             } else {
@@ -188,5 +188,5 @@ void flying_rider_update(Moby *moby) {
         }
         break;
     }
-    func_L05_004F24B0(moby);
+    flying_rider_update_gun(moby);
 }

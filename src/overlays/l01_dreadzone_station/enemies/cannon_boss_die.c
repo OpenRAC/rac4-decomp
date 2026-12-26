@@ -9,7 +9,7 @@ extern void func_L00_005DD4A0(void *);
 extern void func_L00_005DE048(void *, s32, void *);
 extern void func_L00_005E6720(void *);
 extern s32 big_blast_spawn(u8 *, vu0_q, vu0_q, s32, s32, f32);
-extern s32 func_L01_0056CDB0(u8 *);
+extern s32 encounter_refund_reinforcement(u8 *);
 extern void spawn_link_clear(void *);
 extern s32 moby_pool_release(void *);
 extern void moby_set_state_level(u8 *, s32, s32);
@@ -35,7 +35,7 @@ extern CameraShake cameras_short[];
 void cannon_boss_die(u8 *moby, s32 keep) {
     u8 *vars = *(u8 **)(moby + 0xAC);
     vu0_q f00, f10;
-    func_L01_0056CDB0(moby);
+    encounter_refund_reinforcement(moby);
     spawn_link_clear(moby);
     moby_unit_disable(moby);
     func_L00_005DE048(moby, 0, &f00);

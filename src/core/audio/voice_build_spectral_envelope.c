@@ -28,7 +28,7 @@ extern f32 *D_0016F814[];
 extern f32 voice_radians_to_table_index[];
 extern void *voice_clear_memory(void *, s32, s32);
 extern void voice_reflection_to_predictor(f32 *, f32 *);
-extern void func_0014F150(f32 *, f32, f32 *);
+extern void voice_predictor_to_cepstrum(f32 *, f32, f32 *);
 extern void voice_copy_memory(s32, const void *, u32);
 extern void voice_vu_read_data(void *, s32, u32);
 extern void voice_unpack_real_spectrum(f32 *, f32 *, s32);
@@ -61,7 +61,7 @@ void voice_build_spectral_envelope(f32 *input, f32 *work, s16 offset, s16 start,
     filter = out + 0x38;
     voice_reflection_to_predictor(out, filter);
     terms = out + 0xC;
-    func_0014F150(filter, first, terms);
+    voice_predictor_to_cepstrum(filter, first, terms);
     voice_copy_memory(0x11004000, terms, 0xB0);
     at = ((s32)voice_spectral_envelope_entry - (s32)voice_vu_program_origin) >> 3;
     start_vu0_program(at);

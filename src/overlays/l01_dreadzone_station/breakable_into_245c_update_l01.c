@@ -31,7 +31,7 @@ extern vu0_q vector_limit_length(vu0_q, f32);
 extern void moby_get_bangle_mask(Moby *, s32 *, s32 *);
 extern void moby_break_into_pieces(Moby *, s32, vu0_q, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32, f32,
                           s32, s32, s32, s32);
-extern void func_L00_005F08A0(Moby *);
+extern void breakable_drop_bolts(Moby *);
 extern void moby_spawn_copy(Moby *, s32, s32);
 extern s32 sound_play_moby(s32, s32, Moby *);
 extern void moby_delete(Moby *);
@@ -57,7 +57,7 @@ void breakable_into_245c_update_l01(Moby *moby) {
         moby_get_bangle_mask(moby, &bone, &other);
         moby_break_into_pieces(moby, bone, push, 0xFF, 0xB4, 0, 0, 0x23, 3.0f, 6.0f, 3.0f, 6.0f, -1.0f, -1.0f, 1.0f, 1.0f,
                       0, 3, 0, 0);
-        func_L00_005F08A0(moby);
+        breakable_drop_bolts(moby);
         moby_spawn_copy(moby, 0x245C, 0);
         sound_play_moby(0, 0, moby);
         moby_delete(moby);

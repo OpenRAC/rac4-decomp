@@ -17,7 +17,7 @@ s32 scroll_glow_212d_strip_heights[2] = { 0 };
 s32 scroll_glow_212d_particle_sizes[2] = { 0 };
 
 extern void moby_pool_release_pal(Type1 *);
-extern void func_L01_00516098(Type1 *);
+extern void moby_scroll_glow_queue(Type1 *);
 
 /* First call: fills the nine words at fAC from small globals, then runs the common update. */
 void scroll_glow_212d_update(Type1 *a0) {
@@ -36,5 +36,5 @@ void scroll_glow_212d_update(Type1 *a0) {
         p[8] = D_002217F4;
         moby_pool_release_pal(a0);
     }
-    func_L01_00516098(a0);
+    moby_scroll_glow_queue(a0);
 }

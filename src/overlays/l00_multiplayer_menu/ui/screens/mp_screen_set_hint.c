@@ -14,7 +14,7 @@ typedef struct {
 
 extern s32 func_L00_00623A60(s32, s32, s32, s32);
 extern s32 func_L00_00623B08(s32, s32);
-extern s32 func_L00_00623B50(s32);
+extern s32 func_L00_00623B50(s32, u32);
 extern s32 func_L00_00623C30(s32, s32, s32);
 
 /* Shows help text `hint` in the screen's frame slot, or clears it for -1; unchanged text is not
@@ -30,7 +30,7 @@ void mp_screen_set_hint(MpScreen *screen, u32 hint) {
         }
         screen->hint = hint;
         if (hint == 0xFFFFFFFFU) {
-            func_L00_00623B50(layer);
+            func_L00_00623B50(layer, frame);
             return;
         }
         func_L00_00623A60(layer, frame, screen->widget_id_base | hint, 0);

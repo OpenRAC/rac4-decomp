@@ -97,7 +97,7 @@ extern View view_cameras[];
 extern Player *hero_list[];
 extern u8 control_boss_arc_style[];
 
-extern void func_0044E100(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, Moby *, Moby *, s32);
+extern void ribbon_moby_request_spawn(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, Moby *, Moby *, s32);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_add(f32, f32);
 extern f32 angle_sub(f32, f32);
@@ -238,7 +238,7 @@ static __inline__ void strike(Moby *moby, Vars *vars, const vu0_q *target, f32 n
     from = vu0_add_xyz(moby->position, offset);
     offset = vector_level_from_angle(D_00223350, far, angle_add(angle, rand_range(-1.5707964f, 1.5707964f)));
     to = vu0_add_xyz(*target, offset);
-    func_0044E100(D_002224A0, &from, &to, size, 4, 1, control_boss_arc_style, moby, object_at(&vars->body_moby), 0x7F7F2000);
+    ribbon_moby_request_spawn(D_002224A0, &from, &to, size, 4, 1, control_boss_arc_style, moby, object_at(&vars->body_moby), 0x7F7F2000);
 }
 
 /* Moves the boss's flying body: picks a destination by its movement state, follows it with

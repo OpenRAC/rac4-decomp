@@ -11,7 +11,7 @@ typedef struct {
 } DmaTag;
 
 s32 moby_texture_upload_write_chain(s32);
-void func_004E7B88(void);
+void dma_add_texture_flush_ref(void);
 extern s32 vram_alloc_ptr;
 extern DmaTag *moby_texture_upload_tag;
 extern DmaTag *display_list_cursor;
@@ -26,7 +26,7 @@ void moby_texture_upload_append(void) {
     ((s32 *)moby_texture_upload_tag)[2] = 0;
     ((s32 *)moby_texture_upload_tag)[3] = 0;
     vram_alloc_ptr = moby_texture_upload_write_chain(vram_alloc_ptr);
-    func_004E7B88();
+    dma_add_texture_flush_ref();
     ((s32 *)display_list_cursor)[0] = 0x20000000;
     ((s32 *)display_list_cursor)[1] = (s32)(moby_texture_upload_tag + 1);
     ((s32 *)display_list_cursor)[2] = 0;

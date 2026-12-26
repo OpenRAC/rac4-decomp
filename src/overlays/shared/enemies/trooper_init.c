@@ -88,7 +88,7 @@ extern void moby_motion_set_speed_params(TrooperMoby *, f32, f32, f32, f32, f32,
 extern void moby_motion_set_turn_rates(TrooperMoby *, f32, f32, f32);
 extern void moby_motion_set_anim_sets(TrooperMoby *, Sub39EF08 *, s32);
 extern void nav_target_init(void *, vu0_q *, u32, f32, f32);
-extern void func_0047BC38(TrooperMoby *, s32);
+extern void moby_set_target_flags(TrooperMoby *, s32);
 extern void moby_reaction_vars_setup(TrooperMoby *, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void spawn_link_clear(TrooperMoby *);
 extern void func_004887D8(TrooperMoby *, s32);
@@ -128,7 +128,7 @@ s32 trooper_init(TrooperMoby *moby) {
     nav_target_init(&pvars->nav_target, &moby->position, 0x8300, 1.0f, 4.0f);
     pvars->f6A = 1;
     pvars->f6C = 3;
-    func_0047BC38(moby, 8);
+    moby_set_target_flags(moby, 8);
 
     pvars->f378 = 0x14;
     pvars->f37A = 0xE;

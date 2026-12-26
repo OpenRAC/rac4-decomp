@@ -20,7 +20,7 @@ extern s32 gui_element_set_text_level(s32 handle, u32 value);
 extern s32 gui_element_get_text_size_level(s32 handle, float *a, float *b);
 extern s32 gui_element_set_y_level(u32 id, f32 value);
 extern s32 gui_element_set_size_level(s32 handle, f32 a, f32 b);
-extern void func_L00_00625838(s32 param_a, s32 param_b, s32 source);
+extern void ui_plate_set_rect_from_element_level(s32 param_a, s32 param_b, s32 source);
 
 /* Under context 4, sets bit 2 and timer f1C of `hud_popup_screen_state` (300 when time < 0), sets handle 0xE0002 to value and places it; restores the context. */
 void hud_popup_show_text_level(u32 value, s32 time) {
@@ -46,7 +46,7 @@ void hud_popup_show_text_level(u32 value, s32 time) {
     }
     gui_element_set_size_level(0xE0002, 0.40625f, y);
     if (hud_popup_screen_state.f20 != 0) {
-        func_L00_00625838(4, 0, 0xE0002);
+        ui_plate_set_rect_from_element_level(4, 0, 0xE0002);
     }
     gui_context_select(saved);
 }

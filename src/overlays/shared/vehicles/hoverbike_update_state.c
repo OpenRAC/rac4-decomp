@@ -68,11 +68,11 @@ typedef struct {
 extern Probe hoverbike_ground_probes[3];
 
 extern s32 timer_tick_byte(void *);
-extern f32 func_0046C060(void *);
+extern f32 moby_compute_anim_time(void *);
 extern void moby_set_state(void *, s32, s32);
 extern s32 sound_play_moby(s32, s32, void *);
 extern s32 hoverbike_has_driver(Moby *, HoverbikeVars *);
-extern s32 func_L02_004C4C98(Moby *, HoverbikeVars *);
+extern s32 hoverbike_start_target_camera(Moby *, HoverbikeVars *);
 extern void hoverbike_start_ride(Moby *, HoverbikeVars *);
 extern void hoverbike_end_ride(Moby *, HoverbikeVars *);
 extern s32 hoverbike_read_input(Moby *, HoverbikeVars *);
@@ -133,9 +133,9 @@ void hoverbike_update_state(Moby *moby) {
         }
         break;
     case 3:
-        if (func_L02_004C4C98(moby, vars)) {
+        if (hoverbike_start_target_camera(moby, vars)) {
             hoverbike_end_ride(moby, vars);
-        } else if (func_0046C060(vehicle->hero->moby) > 7.0f) {
+        } else if (moby_compute_anim_time(vehicle->hero->moby) > 7.0f) {
             vars->mount_progress += 0.022727273f;
             if (vars->mount_progress >= 1.0f) {
                 vars->mount_progress = 1.0f;
@@ -152,7 +152,7 @@ void hoverbike_update_state(Moby *moby) {
     case 4: {
         s32 buttons;
 
-        if (func_L02_004C4C98(moby, vars)) {
+        if (hoverbike_start_target_camera(moby, vars)) {
             hoverbike_end_ride(moby, vars);
             hoverbike_clear_input(moby, vars);
             buttons = 0;

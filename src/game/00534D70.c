@@ -419,8 +419,8 @@ f32 ballistic_descent_height(vu0_q, vu0_q, s32, f32);
 f32 ballistic_launch_speed(vu0_q, vu0_q, s32, f32, f32);
 f32 math_approach(f32 *, f32, f32);
 Moby *moby_get_damage_vars(void *);
-s32 func_00478FF8(void *, f32);
-s32 func_0047EC78(s32);
+s32 moby_anim_passed_frame(void *, f32);
+s32 match_get_team_lives_left(s32);
 s32 pad_buttons_latest(HeroPad *);
 s32 pad_pressed_within(s32, s32, void *, HeroPad *);
 s32 pad_button_remap_for_player(s32, s32);
@@ -443,7 +443,7 @@ vu0_q vector_limit_length(vu0_q, f32);
 Hero *local_hero_get(s32);
 s32 hero_get_weapon_anim(void *, s32);
 void hero_take_damage(void *, f32);
-void func_00512D08(void *);
+void hero_play_surface_step_effect(void *);
 void hero_play_footstep_sound(void *, s32, s32, s32, s32);
 void hero_stop_moby_loop_sounds(void *);
 void hero_set_anim_speed_to_frame(void *, f32, f32, f32, f32);
@@ -470,8 +470,8 @@ s32 hero_get_stick_direction(void *);
 s32 hero_try_start_jump(void *, s32, s32);
 void hero_update_walk_anim(void *);
 s32 hero_roll_random_event(void *, s32 *);
-void func_00522118(void *);
-s32 func_00522380(void *);
+void hero_check_start_walking(void *);
+s32 hero_try_jump_after_delay(void *);
 s32 hero_is_moving_toward_ground(void *);
 s32 hero_end_weapon_action(void *);
 void hero_update_target(void *);
@@ -1148,7 +1148,7 @@ void hero_update_state_transitions(Hero *hero) {
                     rate = 60.0f;
                     cents = (s32)(hero->respawn_timer / rate * 100.0f) % 100;
                     libc_sprintf(*hero_countdown_text_buffer.f0, hero_countdown_text_format, text_get(0x25FB), secs, cents);
-                    lives = func_0047EC78(who);
+                    lives = match_get_team_lives_left(who);
                     if (map_selection_is_active_forward(who) != 0 && lives <= 0) {
                         map_selection_cancel_forward(who);
                     }
@@ -1184,7 +1184,7 @@ void hero_update_state_transitions(Hero *hero) {
             } else if (is_online_game.f0 == 1 && hero->is_local != 0) {
                 s32 who;
                 who = hero->methods->get_player_index(hero);
-                if (map_selection_is_active_forward(who) != 0 && func_0047EC78(who) <= 0) {
+                if (map_selection_is_active_forward(who) != 0 && match_get_team_lives_left(who) <= 0) {
                     map_selection_cancel_forward(who);
                 }
                 if (map_selection_is_active_forward(who) != 0) {
@@ -1702,7 +1702,7 @@ void hero_update_state_transitions(Hero *hero) {
             hero->methods->set_state(hero, 0x78, 1, 0, 1);
             break;
         }
-        if (func_00522380(hero) != 0) {
+        if (hero_try_jump_after_delay(hero) != 0) {
             break;
         }
         if (pad_pressed_within(0x80, 0xF, 0, hero->pad) != 0 && hero->gadgets[0].f1A == 0 && hero->gadgets[0].item_id == 1) {
@@ -1734,7 +1734,7 @@ void hero_update_state_transitions(Hero *hero) {
         }
         break;
     case 0x23:
-        if (func_00478FF8(hero->moby, 8.0f) != 0) {
+        if (moby_anim_passed_frame(hero->moby, 8.0f) != 0) {
             hero->methods->set_state(hero, 0x24, 1, 0, 1);
         }
         break;
@@ -2131,7 +2131,7 @@ void hero_update_state_transitions(Hero *hero) {
             s32 hard;
             vu0_q low;
 
-            func_00512D08(hero);
+            hero_play_surface_step_effect(hero);
             low = vu0_const_x(0xBE19999A);
             hero->f150.q = max_z(hero->f150.q, low);
             hero->velocity.q = max_z(hero->velocity.q, low);
@@ -2397,7 +2397,7 @@ void hero_update_state_transitions(Hero *hero) {
         if (hero->jump_landed_frames != 0) {
             hero->jump_landed_frames = hero->jump_landed_frames + hero->time_scale;
         } else if (hero->airborne_frames == 0 && hero->jump_falling != 0 && !slam) {
-            func_00512D08(hero);
+            hero_play_surface_step_effect(hero);
             hero->jump_landed_frames = 1;
             hero->f2E41 = 0;
             if (hero->stick_magnitude < 0.2f) {
@@ -2467,7 +2467,7 @@ void hero_update_state_transitions(Hero *hero) {
             }
         }
         if (hero->jump_landed_frames >= 2 && hero->state != 0xA) {
-            func_00522118(hero);
+            hero_check_start_walking(hero);
         } else if (hero->jump_falling != 0 && hero->state_frames >= hero->jump_fall_min_frames && hero->ground_distance > hero->jump_fall_height) {
             hero->methods->set_state(hero, 6, 1, 0, 1);
         }

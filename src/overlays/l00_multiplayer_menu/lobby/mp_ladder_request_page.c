@@ -29,8 +29,8 @@ typedef struct MpLadderPageState {
 extern u16 mp_ladder_message_header[];
 extern u8 mp_ladder_page_reply[];
 
-s32 timer_get_ticks(void);
-long func_0012FEB0(s32, long);
+s64 timer_get_ticks(void);
+long func_0012FEB0(s64, long);
 s32 net_send_request_4_0f(void *, void *, s32);
 void net_set_last_result(s32);
 s32 net_get_last_result(void);

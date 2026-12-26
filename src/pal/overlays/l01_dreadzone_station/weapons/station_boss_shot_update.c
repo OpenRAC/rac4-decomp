@@ -18,8 +18,8 @@ extern void func_L01_00591BD8(void *, u8, s32);
 extern void damage_record_init_pal(void *, s32, s32, vu0_q, f32);
 extern void sound_stop_handle(s32);
 extern s32 sound_play_class_on_moby_pal(s32, s32, s32, s32);
-extern void func_004EF038(s32);
-extern void func_004EF188(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern s32 aim_marker_follow_trace(u8 *, u8 *);
 extern void shot_update_target_point_ntsc(s32, void *);
 extern void station_boss_shot_move(u8 *, u8 *);
@@ -174,7 +174,7 @@ void station_boss_shot_update(u8 *moby)
         ignore = *(u8 **)(moby + 0xB8);
         params = &query;
         query.f28 = *(s32 *)(vars + 4);
-        func_004EF038(func_L01_00511098_owner(*(s32 *)(vars + 8)));
+        player_mobys_restore_collision_except(func_L01_00511098_owner(*(s32 *)(vars + 8)));
         hit = coll_test_line(origin, position, 0x1000, ignore, params);
 
         if (hit) {
@@ -185,7 +185,7 @@ void station_boss_shot_update(u8 *moby)
                 }
             }
         }
-        func_004EF188();
+        player_mobys_clear_collision();
         if (hit && aim_marker_follow_trace(moby, vars)) {
             station_boss_shot_explode(moby, vars);
             *(u8 **)(vars + 0x2C) = moby;

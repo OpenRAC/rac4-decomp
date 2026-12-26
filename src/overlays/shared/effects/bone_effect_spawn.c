@@ -63,7 +63,7 @@ extern Moby *moby_spawn(s32, s32);
 extern void fill_words(void *, s32, s32);
 extern void copy_aligned(void *, const void *, u32);
 extern void moby_set_state(Moby *, s32, s32);
-extern s32 func_L00_005EE760(s32);
+extern s32 moby_get_rgb_packed(s32);
 extern Health *moby_get_damage_vars(Moby *);
 extern s32 sound_play_moby(s32, s32, Moby *);
 extern s32 sound_play_class_on_moby(s32, s32, Moby *, s32);
@@ -311,7 +311,7 @@ s32 bone_effect_spawn(Moby *moby, const vu0_q *position, const vu0_q *angle, Mob
                 moby->alpha = 0;
             }
             vars->saved_mode_bits = moby->mode_flags;
-            vars->f4 = func_L00_005EE760((s32)moby);
+            vars->f4 = moby_get_rgb_packed((s32)moby);
             count = count < 3 ? count : 2;
             if (bone_total != 0) {
                 vars->radius = width;
@@ -339,7 +339,7 @@ s32 bone_effect_spawn(Moby *moby, const vu0_q *position, const vu0_q *angle, Mob
 
                 vars->extras[i] = other;
                 vars->extra_mode_bits[i] = other->mode_flags;
-                vars->f48[i] = func_L00_005EE760((s32)other);
+                vars->f48[i] = moby_get_rgb_packed((s32)other);
                 vars->extra_bone_counts[i] = extra_bone_counts[i];
                 vars->extra_volumes[i] = extra_volumes[i];
                 vars->extra_radii[i] = extra_radii[i];

@@ -17,7 +17,7 @@ typedef struct {
     Attach attach;
 } AttachedSprite;
 extern AttachedSprite *particle_alloc(s32);
-extern AttachedSprite *func_L00_005E4298(s32);
+extern AttachedSprite *func_L00_00508570(s32);
 extern u8 *particle_texture_table[];
 
 /* Allocate a local sprite and initialize its placement and visual properties. */
@@ -25,7 +25,7 @@ AttachedSprite *particle_spawn_attached_sprite(const vu0_q *origin,u32 colour,u8
 {
     AttachedSprite *sprite;
     if (resource != -1) sprite = particle_alloc(0x3B);
-    else sprite = func_L00_005E4298(0x3B);
+    else sprite = func_L00_00508570(0x3B);
     if (sprite) {
         Attach *anchor=&sprite->attach;
         anchor->mode=attachMode;

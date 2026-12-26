@@ -73,7 +73,7 @@ typedef struct {
 extern s32 mp_game_setting_index(s32);
 extern s32 mp_game_setting_value_get(s32 *, s32);
 extern s32 mp_map_index_by_level(s32);
-extern s32 func_L00_00764E48(s32);
+extern s32 mp_map_info_get(s32);
 
 /* Read values from ws through `mp_game_setting_value_get` into the widgets of p by mode, then into its flag bytes. */
 void create_game_menu_load_settings(CreateGameMenu *p, s32 *ws) {
@@ -151,7 +151,7 @@ void create_game_menu_load_settings(CreateGameMenu *p, s32 *ws) {
     p->x748[1] = mp_game_setting_value_get(ws, mp_game_setting_index(0xB)) != 0;
     p->x748[2] = mp_game_setting_value_get(ws, mp_game_setting_index(0xC)) != 0;
     p->x748[3] = mp_game_setting_value_get(ws, mp_game_setting_index(0xE)) != 0;
-    list = (s32 *)func_L00_00764E48(p->map_selector->vtable->get_selected(p->map_selector));
+    list = (s32 *)mp_map_info_get(p->map_selector->vtable->get_selected(p->map_selector));
     for (i = 0; i < 4; i++) {
         if (list[i] == 0) {
             p->x748[i] = 1;

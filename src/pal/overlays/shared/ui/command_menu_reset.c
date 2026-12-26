@@ -18,11 +18,11 @@ typedef struct {
 extern CommandMenuResetEntry command_menu_entries_l41[][4];
 extern s32 command_menu_root_ids_l41[];
 extern f32 command_menu_element_scales[];
-extern s32 func_L00_005C8380(s32);
+extern s32 func_L00_005C9620(s32);
 extern s32 gui_context_select(s32);
 extern s32 gui_context_current(void);
 extern void gui_element_set_color_level(s32, s32);
-extern s32 func_L00_006A0070(s32, f32, f32);
+extern s32 gui_element_set_scale_level(s32, f32, f32);
 extern void command_menu_place(s32);
 
 s32 command_menu_button_widget_offsets_l41[4] = {6, 9, 8, 7};
@@ -41,7 +41,7 @@ void command_menu_reset(s32 index)
 
     saved = gui_context_current();
     gui_context_select(index);
-    which = func_L00_005C8380(index);
+    which = func_L00_005C9620(index);
     row = command_menu_entries_l41[index];
     scale = 1.33333f;
     i = 3;
@@ -54,7 +54,7 @@ void command_menu_reset(s32 index)
         row->f10 = 0;
         row->f14 = 0;
         gui_element_set_color_level(base + *addp, 0x80D0D0D0);
-        func_L00_006A0070(command_menu_root_ids_l41[which] + *addp, command_menu_element_scales[which], command_menu_element_scales[which] * scale);
+        gui_element_set_scale_level(command_menu_root_ids_l41[which] + *addp, command_menu_element_scales[which], command_menu_element_scales[which] * scale);
         row += 1;
         addp += 1;
         i -= 1;

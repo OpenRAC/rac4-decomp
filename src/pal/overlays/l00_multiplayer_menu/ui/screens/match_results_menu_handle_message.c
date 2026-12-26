@@ -190,14 +190,14 @@ extern s32 mp_lobby_slot_find_pal(s32 arg0);
 extern int *mp_game_settings_construct(int *arg0);
 extern void mp_game_settings_destructor(int *arg0, int arg1);
 extern s32 mp_game_setting_value_get_pal(s32 *a0, s32 a1);
-extern void func_L00_007106E0(s32 object, s32 source);
+extern void mp_game_settings_load_from_game_info(s32 object, s32 source);
 extern void mp_lobby_disband(void);
 extern s32 mp_lobby_move_to_new_channel(void);
 extern s32 mp_lobby_channel_create(void);
 extern s32 mp_lobby_leave(s32 send_request);
 extern s32 mp_menu_show_message_box_pal(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 (*arg4)(void), s32 arg5, f32 arg6, s32 arg7);
 extern s32 mp_menu_show_choice_box_pal(void *arg0, s32 arg1, const u32 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
-extern s32 func_L00_0071DD50(void);
+extern s32 mp_lobby_must_abort(void);
 extern s32 mp_screen_input_selected_widget(MatchResultsMenu *arg0, s32 arg1);
 extern void mp_screen_set_hint(MatchResultsMenu *arg0, u32 arg1);
 extern void create_game_menu_remember_game(s32 *arg0);
@@ -328,7 +328,7 @@ s32 match_results_menu_handle_message(MatchResultsMenu *menu, s32 msg) {
     if (prof->report_pending != 0) {
         net_game_report_set_from_info(prof->game_info);
         prof->report_pending = 0;
-        func_L00_007106E0((s32)buf, (s32)prof->game_info);
+        mp_game_settings_load_from_game_info((s32)buf, (s32)prof->game_info);
     } else {
         mp_game_settings_load_from_record(buf, prof->f490);
     }
@@ -548,7 +548,7 @@ s32 match_results_menu_handle_message(MatchResultsMenu *menu, s32 msg) {
             mp_game_leave(g48);
             if (IsHost(none)) {
                 if (mp_lobby_move_to_new_channel() == 0) {
-                    mp_menu_show_message_box_pal(manager, text_get(0x3105), text_get(0x3639), 4, func_L00_0071DD50, 0, 0.6f, 0);
+                    mp_menu_show_message_box_pal(manager, text_get(0x3105), text_get(0x3639), 4, mp_lobby_must_abort, 0, 0.6f, 0);
                     mp_lobby_disband();
                     state = 0x1B;
                 } else {

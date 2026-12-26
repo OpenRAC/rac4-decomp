@@ -13,7 +13,7 @@ typedef struct {
 
 extern char str_list_box_tag_cpp[];
 extern char list_box_tag_empty_text[];
-extern s32 func_01EEE39C(void);
+extern s32 web_get_sound(void);
 extern void assert_fail(char *arg0, s32 arg1);
 
 /* Moves the ring cursor by dir (-1 or 1) with wrap-around, keeps the window around it, and notifies when it moved. */
@@ -75,7 +75,7 @@ void list_box_tag_move_selection(ListBoxTag *r, s32 dir)
         assert_fail(str_list_box_tag_cpp, 0x1F0);
     }
     if (old != r->selected_index) {
-        obj = func_01EEE39C();
+        obj = web_get_sound();
         ((void (*)(s32, s32, char *))(*(s32 **)obj)[3])(obj, 5, list_box_tag_empty_text);
     }
 }

@@ -129,11 +129,11 @@ extern const char *text_get(s32);
 extern s32 mp_skill_level(f32);
 extern u8 *mp_game_get_info(u8 *, s32);
 extern void mp_game_settings_construct(void *);
-extern void func_L00_0070C8C0(void *, u8 *);
+extern void mp_game_settings_load_from_game_info(void *, u8 *);
 extern s32 mp_game_setting_index(s32);
 extern s32 mp_game_setting_value_get(void *, s32);
 extern void mp_game_settings_destructor(void *, s32);
-extern s32 func_L00_00750930(PlayerDetailsScreen *);
+extern s32 mp_player_details_can_join(PlayerDetailsScreen *);
 
 #define SETTEXT(it, s) (it)->vt->set_text((it), (s))
 #define SETLABEL(it, id) (it)->vt->set_text((it), func_0045E038(id))
@@ -275,10 +275,10 @@ void mp_player_details_refresh(PlayerDetailsScreen *screen)
                 if (game != 0) {
                     Widget settings;
                     mp_game_settings_construct(&settings);
-                    func_L00_0070C8C0(&settings, game);
+                    mp_game_settings_load_from_game_info(&settings, game);
                     ready = mp_game_setting_value_get(&settings, mp_game_setting_index(0x44)) ? ready : 0;
                     if (!ready) {
-                        func_L00_00750930(screen);
+                        mp_player_details_can_join(screen);
                     }
                     mp_game_settings_destructor(&settings, 2);
                 }

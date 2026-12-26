@@ -419,8 +419,8 @@ f32 ballistic_descent_height(vu0_q, vu0_q, s32, f32);
 f32 ballistic_launch_speed(vu0_q, vu0_q, s32, f32, f32);
 f32 func_00476080(f32 *, f32, f32);
 Moby *moby_get_damage_vars_pal(void *);
-s32 func_00479920(void *, f32);
-s32 func_0047F5A8(s32);
+s32 moby_anim_passed_frame(void *, f32);
+s32 match_get_team_lives_left(s32);
 s32 pad_buttons_latest(HeroPad *);
 s32 pad_pressed_within(s32, s32, void *, HeroPad *);
 s32 pad_button_remap_for_player(s32, s32);
@@ -444,7 +444,7 @@ vu0_q vector_limit_length(vu0_q, f32);
 Hero *local_hero_get_pal(s32);
 s32 hero_get_weapon_anim(void *, s32);
 void hero_take_damage(void *, f32);
-void func_00513DE0(void *);
+void hero_play_surface_step_effect(void *);
 void hero_play_footstep_sound(void *, s32, s32, s32, s32);
 void hero_stop_moby_loop_sounds(void *);
 void hero_set_anim_speed_to_frame(void *, f32, f32, f32, f32);
@@ -452,7 +452,7 @@ void hero_spawn_splash(void *, s32, s32, s32);
 s32 hero_check_obstacle_ahead(void *, f32 *, f32, f32);
 s32 hero_find_ledge(void *, void *, void *, s32);
 s32 hero_find_rail(void *, vu0_q, s32 *, void *, s32 *, s32 *, s32 *, s32, s32, s32);
-s32 func_005167E8(void *);
+s32 hero_get_held_weapon_id(void *);
 void hero_cancel_weapon_action(void *);
 s32 hero_handle_hit(void *, s32);
 void hero_kill(void *, s32);
@@ -471,8 +471,8 @@ s32 hero_get_stick_direction(void *);
 s32 hero_try_start_jump(void *, s32, s32);
 void hero_update_walk_anim(void *);
 s32 hero_roll_random_event(void *, s32 *);
-void func_00523310(void *);
-s32 func_00523578(void *);
+void hero_check_start_walking(void *);
+s32 hero_try_jump_after_delay(void *);
 s32 hero_is_moving_toward_ground(void *);
 s32 hero_end_weapon_action(void *);
 void hero_update_target(void *);
@@ -1120,7 +1120,7 @@ void hero_update_state_transitions(Hero *hero) {
                     rate = 60.0f;
                     cents = (s32)(hero->respawn_timer / rate * 100.0f) % 100;
                     libc_sprintf(*hero_countdown_text_buffer.f0, hero_countdown_text_format, text_get(0x25FB), secs, cents);
-                    lives = func_0047F5A8(who);
+                    lives = match_get_team_lives_left(who);
                     if (lives > 0 && map_selection_is_active_forward(who) == 0 && D_00354694[0] == 0 && local_hero_get_pal(who)->f31E0 == NULL) {
                         s32 mode = ui_player_get_mode_forward(who);
                         if (mode != 2 && func_004985D0(who) == mode) {
@@ -1166,7 +1166,7 @@ void hero_update_state_transitions(Hero *hero) {
                 s32 who;
                 s32 lives;
                 who = hero->methods->get_player_index(hero);
-                lives = func_0047F5A8(who);
+                lives = match_get_team_lives_left(who);
                 if (lives > 0 && map_selection_is_active_forward(who) == 0 && D_00354694[0] == 0 && local_hero_get_pal(who)->f31E0 == NULL) {
                     s32 mode = ui_player_get_mode_forward(who);
                     if (mode != 2 && func_004985D0(who) == mode) {
@@ -1414,7 +1414,7 @@ void hero_update_state_transitions(Hero *hero) {
             if (hero_try_start_jump(hero, frames, 1) == 0) {
                 if (hero->stick_magnitude > 0.85f) {
                     s32 kind;
-                    if (hero->strafe_timer != 0 || ((kind = hero->view_mode) == 1 && pad_pressed_within(0x28, 2, 0, hero->pad) != 0 && func_005167E8(hero) != kind && func_005167E8(hero) != 0xF)) {
+                    if (hero->strafe_timer != 0 || ((kind = hero->view_mode) == 1 && pad_pressed_within(0x28, 2, 0, hero->pad) != 0 && hero_get_held_weapon_id(hero) != kind && hero_get_held_weapon_id(hero) != 0xF)) {
                         if (hero->state != 0x10) {
                             hero->methods->set_state(hero, 7, 1, 0, 1);
                             break;
@@ -1699,7 +1699,7 @@ void hero_update_state_transitions(Hero *hero) {
             hero->methods->set_state(hero, 0x78, 1, 0, 1);
             break;
         }
-        if (func_00523578(hero) != 0) {
+        if (hero_try_jump_after_delay(hero) != 0) {
             break;
         }
         if (pad_pressed_within(0x80, 0xC, 0, hero->pad) != 0 && hero->gadgets[0].f1A == 0 && hero->gadgets[0].item_id == 1) {
@@ -1731,7 +1731,7 @@ void hero_update_state_transitions(Hero *hero) {
         }
         break;
     case 0x23:
-        if (func_00479920(hero->moby, 8.0f) != 0) {
+        if (moby_anim_passed_frame(hero->moby, 8.0f) != 0) {
             hero->methods->set_state(hero, 0x24, 1, 0, 1);
         }
         break;
@@ -2128,7 +2128,7 @@ void hero_update_state_transitions(Hero *hero) {
             s32 hard;
             vu0_q low;
 
-            func_00513DE0(hero);
+            hero_play_surface_step_effect(hero);
             low = vu0_const_x(0xBE3851EC);
             hero->f150.q = max_z(hero->f150.q, low);
             hero->velocity.q = max_z(hero->velocity.q, low);
@@ -2394,7 +2394,7 @@ void hero_update_state_transitions(Hero *hero) {
         if (hero->jump_landed_frames != 0) {
             hero->jump_landed_frames = hero->jump_landed_frames + hero->time_scale;
         } else if (hero->airborne_frames == 0 && hero->jump_falling != 0 && !slam) {
-            func_00513DE0(hero);
+            hero_play_surface_step_effect(hero);
             hero->jump_landed_frames = 1;
             hero->f2E41 = 0;
             if (hero->stick_magnitude < 0.2f) {
@@ -2452,7 +2452,7 @@ void hero_update_state_transitions(Hero *hero) {
                 break;
             }
             if (hero->f438 == 0 && hero->input_lock_timer == 0 && pad_pressed_within(pad_button_remap_for_player(0x40, hero->player_index), 7, 0, hero->pad) != 0 && hero->airborne_frames < 3) {
-                if ((hero->strafe_timer != 0 || ((kind = hero->view_mode) == 1 && pad_pressed_within(0x28, 2, 0, hero->pad) != 0 && func_005167E8(hero) != kind && func_005167E8(hero) != 0xF)) && hero->state != 0x10 && hero->stick_magnitude > 0.9f && hero_get_stick_direction(hero) != 2 && (game_settings.fA8[hero->player_index] != 2 || hero->strafe_side != 3)) {
+                if ((hero->strafe_timer != 0 || ((kind = hero->view_mode) == 1 && pad_pressed_within(0x28, 2, 0, hero->pad) != 0 && hero_get_held_weapon_id(hero) != kind && hero_get_held_weapon_id(hero) != 0xF)) && hero->state != 0x10 && hero->stick_magnitude > 0.9f && hero_get_stick_direction(hero) != 2 && (game_settings.fA8[hero->player_index] != 2 || hero->strafe_side != 3)) {
                     hero->methods->set_state(hero, 0xB, 1, 0, 1);
                 } else if (hero_gait_speed_bands.fC * hero->speed_scale < hero->target_speed && angle_distance(hero->stick_angle, hero->rotation.f[2]) < 1.0471976f
                            && times(times(hero_gait_speed_bands.f18 * hero->speed_scale, 0.020000001f), 0.85f) < hero->f1B4) {
@@ -2464,7 +2464,7 @@ void hero_update_state_transitions(Hero *hero) {
             }
         }
         if (hero->jump_landed_frames >= 2 && hero->state != 0xA) {
-            func_00523310(hero);
+            hero_check_start_walking(hero);
         } else if (hero->jump_falling != 0 && hero->state_frames >= hero->jump_fall_min_frames && hero->ground_distance > hero->jump_fall_height) {
             hero->methods->set_state(hero, 6, 1, 0, 1);
         }

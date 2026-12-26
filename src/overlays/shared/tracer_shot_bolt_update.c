@@ -70,8 +70,8 @@ extern void moby_set_state(void *, s32, s32);
 extern void damage_record_init(void *, void *, s32, f32, vu0_q);
 extern void moby_damage_sphere(void *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
 extern void *moby_get_motion_vars(void *);
-extern void func_004EE000(s32);
-extern void func_004EE150(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern s32 coll_test_sphere(vu0_q *, s32, void *, void *, f32);
 extern void tracer_shot_spawn_burst(vu0_q *, f32, s32, s32, s32, s32, s32);
 extern void tracer_shot_draw_callback(void *);
@@ -109,9 +109,9 @@ static __inline__ void turn_about(vu0_q *out, vu0_q in, vu0_q axis, f32 angle) {
 
 /* Damages everything within a radius of a point. */
 static __inline__ void blast(vu0_q *position, s32 flags, void *skip, void *damage, f32 radius) {
-    func_004EE000(-1);
+    player_mobys_restore_collision_except(-1);
     coll_test_sphere(position, flags, skip, damage, radius);
-    func_004EE150();
+    player_mobys_clear_collision();
 }
 
 /* Moves a bolt, damages what it hits apart from its owner and what the owner rides, bursts at the end and removes it after a while. */

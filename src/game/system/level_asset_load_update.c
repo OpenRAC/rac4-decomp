@@ -43,7 +43,7 @@ extern s32 snd_dispatch_callbacks(void);
 extern void disc_read_wait(s32 repeat);
 extern s32 disc_read_start(s32, s32, s32, s32, s32, void (*)(), AssetLoad *);
 extern s32 disc_read_is_busy(void);
-extern s32 func_00469C40();
+extern s32 file_decompress_from_disc_buffer();
 extern void level_asset_read_done(AssetLoad *arg0, s32 arg1);
 extern void func_004FED60();
 
@@ -79,7 +79,7 @@ void level_asset_load_update(void) {
         DiscToc *base4 = disc_file_table;
         s32 *hdr4 = (s32 *)(level_asset_load[0].buffer + base4->f4BC4 - (base4->e[level_asset_load[0].level].b << 11));
         if (hdr4[0] != 0) {
-            func_00469C40((u8 *)hdr4 + hdr4[0] - (base4->e[level_asset_load[0].level].a << 11), level_asset_unpack_address[0]);
+            file_decompress_from_disc_buffer((u8 *)hdr4 + hdr4[0] - (base4->e[level_asset_load[0].level].a << 11), level_asset_unpack_address[0]);
             level_asset_load[0].has_first_part = 1;
         } else {
             level_asset_load[0].has_first_part = 0;
@@ -91,7 +91,7 @@ void level_asset_load_update(void) {
         DiscToc *base5 = disc_file_table;
         s32 *hdr5 = (s32 *)(level_asset_load[0].buffer + base5->f4BC4 - (base5->e[level_asset_load[0].level].b << 11));
         if (hdr5[2] != 0) {
-            func_00469C40((u8 *)hdr5 + hdr5[2] - (base5->e[level_asset_load[0].level].a << 11), level_asset_load[0].buffer);
+            file_decompress_from_disc_buffer((u8 *)hdr5 + hdr5[2] - (base5->e[level_asset_load[0].level].a << 11), level_asset_load[0].buffer);
             level_asset_load[0].has_second_part = 1;
         } else {
             level_asset_load[0].has_second_part = 0;

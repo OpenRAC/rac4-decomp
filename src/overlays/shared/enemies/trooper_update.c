@@ -164,22 +164,22 @@ extern void trooper_update_visuals(Moby *);
 extern void func_L01_004C1108(Moby *, u8);
 extern s32 func_L01_004C11A8(Moby *);
 extern s32 func_L01_004C1260(Moby *, s32);
-extern void func_L01_004C1350(void);
-extern void func_L01_004C17F0(void);
+extern void trooper_handle_break_event(void);
+extern void trooper_no_collision_action(void);
 extern void trooper_fuse_action(void);
-extern void func_L01_004C19B0(void);
+extern void trooper_hop_action(void);
 extern void trooper_jump_action(void);
 extern void trooper_draw_weapon_action(void);
 extern void trooper_throw_action(void);
 extern void trooper_leap_action(void);
 extern void trooper_strike_action(void);
-extern s32 func_L01_00550790(void *, void *, void *, void *, s32, s32, s32);
+extern s32 spawn_effect_class_dispatch(void *, void *, void *, void *, s32, s32, s32);
 extern void *func_L01_0055B180(void *, void *, void *, u32, u32, u32, u32, u32, u32, u32);
 extern s32 encounter_request_reinforcement(u8 *, void *, s32);
 extern void moby_try_circle_point(void *, vu0_q, f32, f32);
 extern s32 moby_follow_spline_by_index(void *, s32, f32);
 extern s32 func_L01_005B4EB0(void *, void *);
-extern s32 func_L01_005B4FE8(void *, s32, s32);
+extern s32 moby_set_anim_mask_bit(void *, s32, s32);
 extern u8 *particle_spawn_fading_sprite(vu0_q *, s32, s32, f32, f32, s32);
 extern f32 path_find_best_point_by_id(void *, void *, void *, s32, f32, s32);
 
@@ -399,7 +399,7 @@ void trooper_update(Moby *moby)
             pvars->f4A2 = rand_int(100, 400);
             pvars->f4D4 = rand_int(140, 320);
             pvars->walk_speed = rand_range(8.7f, 9.3f);
-            func_L01_005B4FE8(moby, 3, 1);
+            moby_set_anim_mask_bit(moby, 3, 1);
             if ((pvars->attack_flags & 4) && pvars->f4BF == 0 && (pvars->f49C & 0x1F)) {
                 moby_start_action(moby, 6, trooper_draw_weapon_action, 1, 1, 0, 0.0f);
             }
@@ -442,7 +442,7 @@ void trooper_update(Moby *moby)
         if (set_once(moby)) {
             pvars->f4A2 = rand_int(100, 400);
             pvars->f4D4 = rand_int(140, 320);
-            func_L01_005B4FE8(moby, 3, 0);
+            moby_set_anim_mask_bit(moby, 3, 0);
             pvars->walk_speed = rand_range(1.7f, 1.7f);
         }
         if (pvars->f123 == 0) {
@@ -476,7 +476,7 @@ void trooper_update(Moby *moby)
         if (pvars->f123 != 2) {
             moby_walk_to(moby, pvars->goal_position, pvars->walk_speed * 0.016666668f);
             if ((moby_get_motion_vars(moby)->f4 & 4) || (moby_get_motion_vars(moby)->f4 & 0x200)) {
-                moby_start_action(moby, 2, func_L01_004C19B0, 0, 0, 0, 0.0f);
+                moby_start_action(moby, 2, trooper_hop_action, 0, 0, 0, 0.0f);
             }
         }
         break;
@@ -516,7 +516,7 @@ void trooper_update(Moby *moby)
         active = 0;
         if (timer_tick_short(&pvars->walk_timer)) {
             trooper_randomize_look(moby);
-            func_L01_00550790(D_00222B20, moby, &moby->position, &moby->fF0, 0, 0, 0);
+            spawn_effect_class_dispatch(D_00222B20, moby, &moby->position, &moby->fF0, 0, 0, 0);
             pvars->f4B0 = 0x8C;
             pvars->f38F = 1;
             moby_set_state(moby, 1, -1);
@@ -536,7 +536,7 @@ void trooper_update(Moby *moby)
             pvars->walk_timer = rand_int(0, 90);
             if (pvars->f4CC == 0) {
                 trooper_randomize_look(moby);
-                moby_start_action(moby, 9, func_L01_004C17F0, 0, 0, 0, 0.0f);
+                moby_start_action(moby, 9, trooper_no_collision_action, 0, 0, 0, 0.0f);
                 moby->position = vu0_add_z(moby->position, vu0_const_x(0x3DCCCCCD));
             }
         }
@@ -544,7 +544,7 @@ void trooper_update(Moby *moby)
         active = 0;
         if (pvars->walk_timer >= 0 && timer_tick_short(&pvars->walk_timer)) {
             pvars->f4B0 = 0x8C;
-            moby_start_action(moby, 5, func_L01_004C1350, 0, 0, 0, 0.0f);
+            moby_start_action(moby, 5, trooper_handle_break_event, 0, 0, 0, 0.0f);
             pvars->walk_timer = -1;
         }
         break;
@@ -668,7 +668,7 @@ void trooper_update(Moby *moby)
     case 14:
         if (set_once(moby) && pvars->f4CC != 0) {
             trooper_randomize_look(moby);
-            moby_start_action(moby, 9, func_L01_004C17F0, 0, 0, 0, 0.0f);
+            moby_start_action(moby, 9, trooper_no_collision_action, 0, 0, 0, 0.0f);
             moby->position = vu0_add_z(moby->position, vu0_const_x(0x3DCCCCCD));
         }
         moby->mode_flags &= ~0x1000;
@@ -682,7 +682,7 @@ void trooper_update(Moby *moby)
             if (pvars->f4A8 >= 0) {
                 moby_array[pvars->f4A8].fBE |= 4;
             }
-            moby_start_action(moby, 2, func_L01_004C19B0, 1, 0, 0, 0.0f);
+            moby_start_action(moby, 2, trooper_hop_action, 1, 0, 0, 0.0f);
         }
         break;
     }

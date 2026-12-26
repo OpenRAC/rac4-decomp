@@ -8,7 +8,7 @@ f32 command_menu_press_amounts_l41[4] = {0};
 
 extern f32 command_menu_label_heights_l41[];
 extern f32 command_menu_press_label_heights_l41[];
-extern s32 ui_player_set_weapon_override_level(s32);
+extern s32 overlay_voice_done_level(s32);
 extern s32 gui_context_select(s32);
 extern s32 gui_context_current(void);
 extern void gui_element_set_visible(s32, s32);
@@ -28,7 +28,7 @@ void command_menu_fade_press(s32 index) {
 
     saved = gui_context_current();
     gui_context_select(index);
-    which = ui_player_set_weapon_override_level(index);
+    which = overlay_voice_done_level(index);
     value = command_menu_press_amounts_l41[index] - 0.05f;
     command_menu_press_amounts_l41[index] = value;
     if (value <= 0.0f) {

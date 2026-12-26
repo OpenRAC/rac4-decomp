@@ -64,7 +64,7 @@ extern void *viewport_get_record(s32);
 extern void screen_info_update_pixel_size(void);
 extern void gs_add_scissor(s32, s32, s32, s32);
 extern void view_setup_projection(void);
-extern void func_004E2C88(s32);
+extern void lod_set_distances_for_zoom(s32);
 
 /* Sets up the screen for a view layout: the viewport size and rectangle, the scissor, and the
    view's center, half sizes and zoom. */
@@ -105,5 +105,5 @@ void viewport_apply_layout(s32 layout_index) {
         vu0_join(vu0_pair_floats(fw * layout->centerX + 2048.0f, fh * layout->centerY + 2048.0f), vu0_pair_const_q(0, 0)));
     view_setup_projection();
     D_0021EA94 = D_0021EA98[current_view];
-    func_004E2C88(0);
+    lod_set_distances_for_zoom(0);
 }

@@ -44,7 +44,7 @@ extern Link *web_get_manager(QuickLinkTag *);
 extern void web_manager_dispatch_event(Link *, s32, QuickLinkTag *);
 extern s32 libc_strlen(s32) __attribute__((pure));
 extern void web_page_open_address(Ctx *, s32, s32);
-extern Sink *func_01EEE39C(void);
+extern Sink *web_get_sound(void);
 extern void assert_fail(void *, s32);
 extern s32 str_quick_link_tag_cpp[];
 extern s32 quick_link_empty_argument[];
@@ -110,7 +110,7 @@ s32 quick_link_tag_handle_input(QuickLinkTag *arg0, Ctx *arg1) {
             if (arg1->f5B10 == 0) {
                 if (text_length(arg0->href) != 0) {
                     web_page_open_address(arg1, arg0->href, arg0->link_option);
-                    sink = func_01EEE39C();
+                    sink = web_get_sound();
                     sink->vt->button_pressed((Obj *)sink, 1, (s32)quick_link_empty_argument);
                 }
                 return 0;

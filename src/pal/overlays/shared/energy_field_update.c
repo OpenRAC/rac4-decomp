@@ -3,7 +3,7 @@
 #include "names/pal/levels.h"
 typedef struct { char a[0x20]; unsigned char state; char b[0x8b]; void *data; char c[0xe]; unsigned char flags; } Obj;
 typedef struct { char a[0x128]; int count; float rate; float value; } Data;
-extern int func_L05_003E6D78(Obj *);
+extern int energy_field_start(Obj *);
 extern int func_L05_003E6DC0(Obj *);
 extern int energy_field_is_anyone_near(Obj *);
 extern void sound_play_moby_pal(int,int,Obj *);
@@ -16,7 +16,7 @@ extern void energy_field_queue_draw(Obj *);
 static inline int enter(Obj *o) { if ((o->flags ^ 1) & 1) { o->flags |= 1; return 1; } return 0; }
 void energy_field_update(Obj *o) {
  Data *d = (Data *)o->data;
- if (func_L05_003E6D78(o)) return;
+ if (energy_field_start(o)) return;
  if (func_L05_003E6DC0(o)) return;
  switch(o->state) {
  case 1:

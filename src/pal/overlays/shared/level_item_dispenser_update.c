@@ -95,13 +95,13 @@ typedef struct {
     u8 pad20[0x60];
 } View;
 
-extern s32 func_L01_00518F20(Moby *);
+extern s32 item_dropship_first_update(Moby *);
 extern void func_L01_005DC070(Moby *, s32, s32);
 extern s32 effect_sphere_is_visible(void *, vu0_q *, f32, f32);
 extern void callback_list_append_pal(void *, void (*)(Moby *), Moby *);
-extern void func_L01_0051A100(Moby *);
-extern void func_L01_00519280(Moby *);
-extern void func_L01_00519BC8(Moby *);
+extern void item_dropship_spawn_exhaust_particles(Moby *);
+extern void item_dropship_draw_light_beam(Moby *);
+extern void item_dropship_draw_exhaust_sparks(Moby *);
 extern void hero_teleport(Player *, void *, void *, s32, s32, s32, s32, s32);
 extern s32 prompt_claim_pal(s32, s32, s32);
 extern void water_start_ripple_patch(s32, s32);
@@ -109,11 +109,11 @@ extern void camera_scripted_start(s32, vu0_q, vu0_q *, s32, s32, s32);
 extern void camera_scripted_set_position(s32, vu0_q);
 extern void camera_scripted_set_angles(s32, void *);
 extern s32 scene_fade_in_advance(f32);
-extern s32 func_L01_0054FCC0(f32);
+extern s32 view_blend_weights_fade_out(f32);
 extern void camera_end_scripted_mode(s32, s32);
 extern s32 func_L01_005BB1E0(void *, s32, s32, s32, s32, s32);
 extern void func_L01_005DFBD8(void);
-extern void func_L01_005DBE80(s32, s32);
+extern void ui_player_open_menu_page(s32, s32);
 extern s32 timer_tick_pal(s32 *);
 extern s32 sound_voice_is_active(s32, void *);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
@@ -265,8 +265,8 @@ static __inline__ void wait(Moby *moby, ItemDispenserVars *vars) {
     moby->color = -1;
     if (is_visible(moby) && effect_sphere_is_visible(&D_00221388, &moby->position, 128.0f, 10.0f) != -1) {
         if (current_level == 1 || current_level == 0x15)
-            callback_list_append_pal(&draw_callbacks, func_L01_00519BC8, moby);
-        func_L01_0051A100(moby);
+            callback_list_append_pal(&draw_callbacks, item_dropship_draw_exhaust_sparks, moby);
+        item_dropship_spawn_exhaust_particles(moby);
     }
     if (vars->timer > 0) {
         set_turn(turn, 0.0f, 0.0f, 1.07f);
@@ -300,7 +300,7 @@ static __inline__ void wait(Moby *moby, ItemDispenserVars *vars) {
             if (vars->timer >= 0x79)
                 scene_fade_in_advance(0.2f);
             else if (vars->timer >= 0x75)
-                func_L01_0054FCC0(0.2f);
+                view_blend_weights_fade_out(0.2f);
             if (vars->timer == 1) {
                 if (scene_fade_in_advance(0.1f)) {
                     camera_end_scripted_mode(vars->player->index, 0);
@@ -316,7 +316,7 @@ static __inline__ void wait(Moby *moby, ItemDispenserVars *vars) {
                     }
                     func_L01_005BB1E0(&message_voice_stream, 6, 0, 300, 0, 0);
                     func_L01_005DFBD8();
-                    func_L01_005DBE80(vars->player->index, 3);
+                    ui_player_open_menu_page(vars->player->index, 3);
                     func_L01_005DFBD8();
                     timer_tick_pal(&vars->timer);
                 }
@@ -324,10 +324,10 @@ static __inline__ void wait(Moby *moby, ItemDispenserVars *vars) {
                 timer_tick_pal(&vars->timer);
             }
         }
-        callback_list_append_pal(&draw_callbacks, func_L01_00519280, moby);
+        callback_list_append_pal(&draw_callbacks, item_dropship_draw_light_beam, moby);
     } else {
         if (D_L01_00223EE4 == 1) {
-            if (func_L01_0054FCC0(0.1f))
+            if (view_blend_weights_fade_out(0.1f))
                 D_L01_00223EE4 = 0;
             {
                 s32 i;
@@ -342,7 +342,7 @@ static __inline__ void wait(Moby *moby, ItemDispenserVars *vars) {
             }
         }
         vars->timer = -0x50;
-        callback_list_append_pal(&draw_callbacks, func_L01_00519280, moby);
+        callback_list_append_pal(&draw_callbacks, item_dropship_draw_light_beam, moby);
     }
     if (state_begins(moby))
         show(moby);
@@ -392,7 +392,7 @@ void level_item_dispenser_update(Moby *moby) {
     ItemDispenserVars *vars = moby->vars;
     Hook *hook;
 
-    if (func_L01_00518F20(moby))
+    if (item_dropship_first_update(moby))
         return;
     if (vars->f0B == 0 || is_taken(vars->first) || is_taken(vars->second)) {
         if (game_state == 2)

@@ -177,15 +177,15 @@ extern s32 color_cycle_get(s32);
 extern u8 *particle_spawn_flat_ring(vu0_q *, s32, f32, f32, u32, s32, s32, vu0_q, f32, s32);
 extern u8 *particle_spawn_shrinking_spark(vu0_q *, s32, f32, f32, u32, s32, s32, vu0_q *, s32, s32, s32, s32);
 extern void up_vector_at(vu0_q *, vu0_q *, s32);
-extern void func_004EF038(s32);
-extern void func_004EF188(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern Guber *moby_get_guber(Moby *);
 extern f32 weapon_get_level_value(s32, s32, s32, s32);
 extern Item *func_0054A290__pal(s32, s32);
 extern s32 alpha_mod_installed_count(s32, s32, s32);
 extern s32 weapon_get_omega_mod(s32, s32);
 extern s32 coll_test_sphere(vu0_q *, f32, s32, Moby *, void *);
-extern s32 func_L00_005EAAE0(Moby *);
+extern s32 moby_has_collision(Moby *);
 extern void moby_get_aim_point(Moby *, vu0_q *, s32);
 extern u8 *func_L00_0061AB40(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern Level *alpha_mod_def_get_level(s32);
@@ -287,9 +287,9 @@ static __inline__ s32 find_targets(s32 index, vu0_q *position, Moby *moby, f32 r
     } else {
         index = -1;
     }
-    func_004EF038(index);
+    player_mobys_restore_collision_except(index);
     count = coll_test_sphere(position, range, 0, moby, NULL);
-    func_004EF188();
+    player_mobys_clear_collision();
     return count;
 }
 
@@ -514,7 +514,7 @@ void explosive_shot_blast_update(Moby *moby) {
             radius *= 1.25f;
         }
         if (multiplayer_match_mode.value == 1) {
-            func_004EF038(player->team);
+            player_mobys_restore_collision_except(player->team);
         }
         if (is_first(moby)) {
             count = find_targets(vars->owner->index, &center.q, moby, radius);
@@ -539,7 +539,7 @@ void explosive_shot_blast_update(Moby *moby) {
                         continue;
                     }
                     if (sphere_hit_mobys[i]->cls != 0x20C4 && sphere_hit_mobys[i]->cls != 0x2008) {
-                        s32 open = func_L00_005EAAE0(sphere_hit_mobys[i]) != 0;
+                        s32 open = moby_has_collision(sphere_hit_mobys[i]) != 0;
                         s32 hit = coll_test_line(&from.q, &place, 2, NULL, 0) != 0;
 
                         if (hit && trace_result.moby == sphere_hit_mobys[i]) {
@@ -617,7 +617,7 @@ void explosive_shot_blast_update(Moby *moby) {
             }
         }
         if (multiplayer_match_mode.value == 1) {
-            func_004EF188();
+            player_mobys_clear_collision();
         }
         if (multiplayer_match_mode.value != 1) {
             if (count) {

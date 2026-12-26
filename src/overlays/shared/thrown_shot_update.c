@@ -23,8 +23,8 @@ extern void moby_damage_sphere(void *, vu0_q, s32, s32, f32, f32, f32, s32, s32)
 extern void damage_record_init(void *, void *, s32, f32, vu0_q);
 extern void moby_set_state(void *, s32, s32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, s32, void *);
-extern void func_004EE000(s32);
-extern void func_004EE150(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern s32 coll_test_sphere(vu0_q *, s32, s32, void *, f32);
 extern void callback_list_append(void *, void (*)(void), void *);
 extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
@@ -51,7 +51,7 @@ static __inline__ s32 is_target(CollContext *context) {
 
 /* Looks for something between two points. */
 static __inline__ s32 sweep(vu0_q *from, vu0_q *to, s32 owner, DamageRecord *damage) {
-    func_004EE000(-1);
+    player_mobys_restore_collision_except(-1);
     return coll_test_line(from, to, 0, owner, damage);
 }
 
@@ -82,7 +82,7 @@ void thrown_shot_update(u8 *object) {
                     moby_set_state(entry, 4, -1);
             }
         }
-        func_004EE150();
+        player_mobys_clear_collision();
         if (hit) {
             if (trace_result.entry != 0) {
                 if (trace_result.entry != *(u8 **)(data + 0x10)) {

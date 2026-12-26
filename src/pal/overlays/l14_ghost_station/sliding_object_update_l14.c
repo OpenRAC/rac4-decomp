@@ -20,7 +20,7 @@ typedef struct {
 } Moby;
 
 extern void func_00474368(Moby *, s32, s32);
-extern void func_L14_003EA368(Moby *);
+extern void sliding_object_reset(Moby *);
 
 /* Moves the object along its axis. */
 static __inline__ void slide(Moby *moby, f32 length) {
@@ -36,7 +36,7 @@ void sliding_object_update_l14(Moby *moby) {
 
     switch (moby->state) {
     case 0:
-        func_L14_003EA368(moby);
+        sliding_object_reset(moby);
         break;
     case 1:
         if (vars->left > 0.0f) {

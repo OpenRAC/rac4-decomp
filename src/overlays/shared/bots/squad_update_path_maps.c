@@ -5,12 +5,12 @@
 
 s32 D_0021E924 = 0;
 extern u8 *game_frame_count;
-s32 SSL_state(void *);
+s32 moby_list_count(void *);
 void squad_add_area_to_map(void *, s32);
 void squad_add_member_to_map(void *, s32);
 s32 spawn_wave_is_finished(void *);
 s32 encounter_is_player_in_area(void);
-s32 func_L01_0056D560(void *);
+s32 spawn_wave_overlaps_are_finished(void *);
 s32 moby_list_get(void *, s32);
 void cell_list_clear(void *);
 void cell_list_copy(void *, void *);
@@ -49,8 +49,8 @@ void squad_update_path_maps(u8 *squad) {
             tactical_query_start(tactical_queries, *(u16 *)(squad + 0x3E2),
                               game_frame_count + (D_0021E924 + 1), 1);
         }
-        if (SSL_state(squad + 0xD0) != 0) {
-            for (i = 0; i < SSL_state(squad + 0xD0); i++) {
+        if (moby_list_count(squad + 0xD0) != 0) {
+            for (i = 0; i < moby_list_count(squad + 0xD0); i++) {
                 squad_add_member_to_map(squad, moby_list_get(squad + 0xD0, i));
             }
         }
@@ -59,7 +59,7 @@ void squad_update_path_maps(u8 *squad) {
         }
         for (wave = *(u8 **)(squad + 0x3F0); wave != 0; wave = *(u8 **)(wave + 0x1AC)) {
             if (*(s32 *)(wave + 0x1B4) != -1 && spawn_wave_is_finished(wave) == 0 &&
-                func_L01_0056D560(wave) != 0) {
+                spawn_wave_overlaps_are_finished(wave) != 0) {
                 squad_add_area_to_map(squad, *(s32 *)(wave + 0x1B4));
             }
         }

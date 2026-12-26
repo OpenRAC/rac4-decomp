@@ -105,7 +105,7 @@ extern f32 rand_angle(void);
 extern void moby_set_state(Moby *, s32, s32);
 extern void up_vector_on_magnetic_surface(Hero *, vu0_q *, vu0_q *);
 extern s32 weapon_get_level(void *, s32);
-extern s32 func_L01_00418248(Hero *);
+extern s32 thrown_shield_get_color_index(Hero *);
 
 /* The distance between two points. */
 static __inline__ f32 distance(vu0_q a, vu0_q b) {
@@ -159,7 +159,7 @@ Moby *thrown_shield_spawn(s32 unused, Hero *hero, vu0_q from, vu0_q to, s32 star
     moby->basis = hero->moby->basis;
     resize_side(&moby->basis, vars->side_scale);
     resize_up(&moby->basis, vars->up_scale);
-    color_index = func_L01_00418248(hero);
+    color_index = thrown_shield_get_color_index(hero);
     axes = (u32)hero->basis;
     vars->color_index = color_index;
     vars->player_index = hero->f2F10;

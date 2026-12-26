@@ -19,8 +19,8 @@ typedef solver_s128 s128; typedef solver_u128 u128;
 s32 area_contains_point(s128, s32);                       /* extern */
 s32 moby_group_count(s32, M2C_UNK, M2C_UNK);       /* extern */
 M2C_UNK inactive_controller_start(void *);                  /* extern */
-M2C_UNK func_L13_0046E750(void *);                  /* extern */
-M2C_UNK func_L13_0046E7E0(void *);                  /* extern */
+M2C_UNK area_trigger_enter_l13(void *);                  /* extern */
+M2C_UNK area_trigger_leave_l13(void *);                  /* extern */
 extern void *hero_list[];
 
 /* Updates a trigger moby: in state 1 it reacts to each of ten players inside the area named in
@@ -48,7 +48,7 @@ void area_trigger_update_l13(void *moby) {
             if (player != NULL) {
                 area = M2C_FIELD(vars, s32 *, 0x18);
                 if ((area >= 0) && (area_contains_point(M2C_FIELD(player, s128 *, 0xA0), area) != 0)) {
-                    func_L13_0046E750(moby);
+                    area_trigger_enter_l13(moby);
                 }
             }
             player_slot = (void **)((unsigned char *)(player_slot) + (4));
@@ -60,7 +60,7 @@ void area_trigger_update_l13(void *moby) {
         wait_id = M2C_FIELD(vars, s32 *, 0x1C);
         if (wait_id >= 0) {
             if (moby_group_count(wait_id, -1, 0) == 0) {
-                func_L13_0046E7E0(moby);
+                area_trigger_leave_l13(moby);
             }
         }
         break;

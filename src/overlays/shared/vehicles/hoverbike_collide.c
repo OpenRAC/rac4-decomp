@@ -88,10 +88,10 @@ extern void vehicle_event_send(void *, u32, u16, s32);
 extern f32 lerp_float(f32, f32, f32);
 extern s32 lerp_int(s32, s32, f32);
 extern void moby_damage_queue_hit(Moby *, Moby *, s32, f32, vu0_q, vu0_q);
-extern s32 func_004776D8(Moby *);
+extern s32 moby_is_crate(Moby *);
 extern s32 func_L01_005917A0(Moby *);
 extern Health *moby_get_damage_vars(Moby *);
-extern void func_L00_005E85D0(Moby *, Moby *, s32, vu0_q, f32);
+extern void moby_damage_queue_hit_default_direction(Moby *, Moby *, s32, vu0_q, f32);
 extern s32 func_00510CA8(Moby *);
 extern f32 rand_range(f32, f32);
 extern void vector_random_speed(vu0_q *, f32, f32);
@@ -292,7 +292,7 @@ s32 hoverbike_collide(Moby *moby, Vehicle *bike_vars) {
                         if (other->class_id == 0x24C8) {
                             moby_damage_queue_hit(other, moby, 0x800, 999.0f, point, push);
                             bounce = 0.25f;
-                        } else if (func_004776D8(other)) {
+                        } else if (moby_is_crate(other)) {
                             if (speed >= hoverbike_tuning.ram_speed_min * 0.5f) {
                                 moby_damage_queue_hit(other, moby, 0x800, damage, point, push);
                                 bounce = 0.25f;
@@ -309,7 +309,7 @@ s32 hoverbike_collide(Moby *moby, Vehicle *bike_vars) {
                             } else {
                                 amount = 9999.9f;
                             }
-                            func_L00_005E85D0(other, moby, 0x800, D_0023EEE0, amount);
+                            moby_damage_queue_hit_default_direction(other, moby, 0x800, D_0023EEE0, amount);
                         } else if (speed >= hoverbike_tuning.ram_speed_min) {
                             if (other && other->class_data && other->class_data->kind == 0x16) {
                                 moby_damage_queue_hit(other, moby, 0x800, damage, point, push);

@@ -15,7 +15,7 @@ extern char hero_size_effect_time_format[];
 extern void gui_context_select(s32);
 extern const char *text_get(s32 id);
 extern s32 gui_element_set_text_level_pal(s32, const char *);
-extern void func_L01_005DBFA0(s32 a0, const char *a1, s32 a2);
+extern void hud_popup_show_time_default(s32 a0, const char *a1, s32 a2);
 extern s32 libc_sprintf(char *destination, const char *format, ...);
 
 void hero_size_effect_draw_hud(u8 *moby) {
@@ -41,7 +41,7 @@ void hero_size_effect_draw_hud(u8 *moby) {
             gui_element_set_text_level_pal(0xE0008, (char *)&hero_size_effect_percent_text);
         } else {
             s32 frames = *(s32 *)(*(u8 **)(*(u8 **)((u8 *)vars + 0xC) + 0xAC) + 0xAC);
-            func_L01_005DBFA0(0, text_get(0x255D), frames);
+            hud_popup_show_time_default(0, text_get(0x255D), frames);
             total_seconds = frames / 50;
             libc_sprintf(hero_size_effect_time_text, hero_size_effect_time_format, total_seconds / 60, total_seconds - total_seconds / 60 * 60, (frames - total_seconds * 50) * 2);
             gui_element_set_text_level_pal(0xE0008, hero_size_effect_time_text);

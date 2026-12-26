@@ -4,13 +4,13 @@
 #include "names/level_01.h"
 #include "names/levels.h"
 
-extern vu0_q func_L01_00495378(u8 *);
+extern vu0_q combat_bot_get_target_position(u8 *);
 extern f32 combat_bot_attack_ranges[][2];
 
 /* Test the squared XY distance against the selected inclusive range. */
 s32 combat_bot_target_in_attack_range(u8 *self, s32 index) {
     vu0_q distance[1];
-    vu0_q point = func_L01_00495378(self);
+    vu0_q point = combat_bot_get_target_position(self);
     vu0_q delta = vu0_sub_xyz(*(vu0_q *)(self + 0x10), point);
     f32 distSquared, lo, hi;
     s32 result = 0;

@@ -3,9 +3,9 @@
 #include "names/pal/game.h"
 #include "names/pal/level_01.h"
 #include "names/pal/levels.h"
-extern s32 func_L01_00496AB8(const u8 *);
+extern s32 combat_bot_find_waiting_peer(const u8 *);
 extern s32 rand_below(s32);
-extern vu0_q func_L01_00495378(u8 *);
+extern vu0_q combat_bot_get_target_position(u8 *);
 extern f32 combat_bot_attack_ranges[][2];
 extern s32 timer_tick_pal(s32 *);
 
@@ -17,11 +17,11 @@ s32 combat_bot_choose_attack(u8 *moby) {
     s32 mask, count, i;
     vu0_q delta;
     f32 dist;
-    if (func_L01_00496AB8(moby))
+    if (combat_bot_find_waiting_peer(moby))
         return rand_below(4) ? 1 : 2;
     mask = 0;
     count = 0;
-    delta = func_L01_00495378(moby);
+    delta = combat_bot_get_target_position(moby);
     delta = vu0_sub_xyz(*(vu0_q *)(moby + 0x10), delta);
     vec[0] = vu0_sum_xy(vu0_mul(delta, delta));
     dist = vec_x(vec[0]);

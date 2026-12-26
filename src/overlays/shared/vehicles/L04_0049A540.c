@@ -194,7 +194,7 @@ extern f32 math_approach(f32 *, f32, f32);
 extern f32 game_spring(f32 *, f32 *, f32, f32, f32, f32);
 extern f32 angle_spring_step(f32 *, f32 *, s32, f32, f32, f32, f32);
 extern Type9 *moby_get_damage_vars(void *);
-extern s32 func_004776D8(void *);
+extern s32 moby_is_crate(void *);
 extern vu0_q moby_inverse_rotate_vector(void *, vu0_q, const vu0_q *);
 extern s32 sound_play_moby(s32, s32, void *);
 extern vu0_q vector_limit_length_xy(vu0_q, f32);
@@ -203,7 +203,7 @@ extern vu0_q vector_from_angles(void *, f32, f32, f32);
 extern s32 func_00510CA8(void *);
 extern s32 coll_test_sphere(vu0_q *, s32, void *, s32, f32);
 extern s32 help_message_show_with_cooldown(s32, s32, s32, s32);
-extern void func_L00_005E85D0(void *, void *, s32, vu0_q, f32);
+extern void moby_damage_queue_hit_default_direction(void *, void *, s32, vu0_q, f32);
 extern s32 vector_any_xyz_above(vu0_q, f32);
 extern s32 vector_any_component_below(vu0_q, f32);
 extern void moby_get_scaled_joint_matrix(void *, s32, vu0_q *);
@@ -798,7 +798,7 @@ void hover_vehicle_update(Moby *moby) {
             if (dot(&scratch[0], heading, to_target) < 0.5f) {
                 continue;
             }
-            if (func_004776D8(hover_vehicle_nearby_mobys[i])) {
+            if (moby_is_crate(hover_vehicle_nearby_mobys[i])) {
                 if (length_squared(&scratch[0], vu0_sub_xyz(hover_vehicle_nearby_mobys[i]->position, moby->position)) < 4.0f) {
                     vu0_q push;
                     vu0_set_xyz_here(push, push_of(moby->yaw, 0.2f, &scratch[0]));
@@ -806,7 +806,7 @@ void hover_vehicle_update(Moby *moby) {
                 }
             } else if (hover_vehicle_nearby_mobys[i]->class_id == 0x2073 || hover_vehicle_nearby_mobys[i]->class_id == 0x2639 || func_L01_005917A0(hover_vehicle_nearby_mobys[i])) {
                 f32 damage = lethal_damage(hover_vehicle_nearby_mobys[i]);
-                func_L00_005E85D0(hover_vehicle_nearby_mobys[i], moby, 0x820, coll_hit_point[0], damage);
+                moby_damage_queue_hit_default_direction(hover_vehicle_nearby_mobys[i], moby, 0x820, coll_hit_point[0], damage);
             } else if (hover_vehicle_nearby_mobys[i] != 0 && hover_vehicle_nearby_mobys[i]->class_data != 0 && hover_vehicle_nearby_mobys[i]->class_data[0x46] == 0x16) {
                 vu0_q v, push;
                 do {

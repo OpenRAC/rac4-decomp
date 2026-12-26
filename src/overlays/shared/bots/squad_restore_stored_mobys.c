@@ -39,7 +39,7 @@ extern void **func_L00_005C8EB8(void *);
 extern SquadMemberVtable *func_L00_005DEBD0(s32, s32, s32);
 extern s32 moby_list_add(void *, void *);
 extern s32 volume_contains_any_player(s32);
-extern u8 *func_L01_00588BC0(s32);
+extern u8 *moby_list_take_stored(s32);
 extern StoredMoby squad_stored_mobys[];
 
 /* Releases every stored moby record of the squad: restores the flags of a live moby, or creates
@@ -97,7 +97,7 @@ void squad_restore_stored_mobys(u8 *squad) {
                 }
             }
         } else {
-            moby = func_L01_00588BC0(func_L00_005C8CF0(record->class_id));
+            moby = moby_list_take_stored(func_L00_005C8CF0(record->class_id));
             if (moby == 0) {
                 continue;
             }

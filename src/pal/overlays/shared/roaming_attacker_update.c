@@ -120,9 +120,9 @@ extern void npc_try_wake(Moby *, s32);
 extern void func_L01_0043B970(Moby *);
 extern s32 npc_wait_state_handler(Moby *, s32);
 extern void npc_attack_state_handler(void);
-extern void func_L01_0043BF50(void);
+extern void roaming_attacker_jump_event(void);
 extern void npc_jump_state_handler(void);
-extern s32 func_L01_00553130(void *, void *, void *, void *, s32, s32, s32);
+extern s32 spawn_effect_class_dispatch(void *, void *, void *, void *, s32, s32, s32);
 extern void func_L01_0055DD70(Moby *, vu0_q *, vu0_q *, s32, s32, s32, s32, s32, u32, u32);
 extern void cuboid_group_pick_point(void *, vu0_q *, s32);
 extern s32 moby_set_far_drawing(Moby *, f32, f32, f32);
@@ -320,7 +320,7 @@ void roaming_attacker_update(Moby *moby) {
         }
         moby_walk_to_pal(moby, vars->f4D0, vars->f4B4 * 0.020000001f);
         if ((moby_get_motion_vars_pal(moby)->flags & 4) || (moby_get_motion_vars_pal(moby)->flags & 0x200)) {
-            moby_start_action_pal(moby, 11, func_L01_0043BF50, 0, 0, 0, 0.0f);
+            moby_start_action_pal(moby, 11, roaming_attacker_jump_event, 0, 0, 0, 0.0f);
         }
         break;
     case 5:
@@ -365,7 +365,7 @@ void roaming_attacker_update(Moby *moby) {
         shown = 0;
         if (timer_tick_pal(&vars->f4A4)) {
             npc_activate(moby);
-            func_L01_00553130(&D_221280, moby, &moby->position, &moby->rotation, 0, 0, 0);
+            spawn_effect_class_dispatch(&D_221280, moby, &moby->position, &moby->rotation, 0, 0, 0);
             vars->f4B0 = 50;
             vars->f38F = 1;
         }

@@ -7,13 +7,13 @@
 #include "names/resident_data.h"
 
 extern s32 shield_boss_is_dead(void *);
-extern s32 func_L01_00506DD8(void *);
+extern s32 shield_boss_update_has_target(void *);
 extern void shield_boss_revive(void *);
 extern void shield_boss_scale_damage(void *);
 extern s32 moby_handle_hit(void *p);
 extern void moby_update_tint(void *, s32);
 extern s32 moby_set_far_drawing(void *, f32, f32, f32);
-extern void func_L00_00658420(f32);
+extern void cheat_menu_change_value_level(f32);
 extern void moby_delete(void *);
 extern void moby_set_state(void *object, s32 new_state, s32 param);
 extern void moby_set_anim(void *, s32, s32, f32);
@@ -69,7 +69,7 @@ s32 shield_boss_update(u8 *moby) {
     s32 i;
 
     if (shield_boss_is_dead(moby)) {
-        if (vars->f458 != 0 && func_L01_00506DD8(moby) != 0) {
+        if (vars->f458 != 0 && shield_boss_update_has_target(moby) != 0) {
             shield_boss_revive(moby);
         }
         return 0;
@@ -97,7 +97,7 @@ s32 shield_boss_update(u8 *moby) {
     }
     moby_update_tint(moby, 0);
     moby_set_far_drawing(moby, 32.0f, -1.0f, 0.0f);
-    func_L00_00658420(vars->health / (f32)vars->max_health);
+    cheat_menu_change_value_level(vars->health / (f32)vars->max_health);
     health_ratio = vars->health / (f32)vars->max_health;
     if (vars->phase == 0 && health_ratio <= 0.75f) {
         if (vars->f520 != 0) {

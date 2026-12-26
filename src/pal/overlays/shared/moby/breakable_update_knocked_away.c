@@ -21,7 +21,7 @@ extern f32 rand_range_pal(f32, f32);
 extern u128 vector_limit_length(u128, f32);
 extern void moby_get_bangle_mask(u8 *, s32 *, s32 *);
 extern void moby_break_into_pieces(u8 *, s32, u128, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32, u8 *, s32);
-extern void func_L00_005F32B0(u8 *);
+extern void breakable_drop_bolts(u8 *);
 extern void moby_hurt_in_front(u8 *, s32, s32, s32, f32);
 extern void sound_play_moby_pal(s32, s32, u8 *);
 extern void moby_delete_pal(u8 *);
@@ -48,7 +48,7 @@ void breakable_update_knocked_away(u8 *moby) {
         vel = vector_limit_length((u128)dir, 0.34000003f);
         moby_get_bangle_mask(moby, &a, &b);
         moby_break_into_pieces(moby, a, vel, 0xFF, 0xB4, 0, 0, 0x23, 3.0f, 5.0f, 3.0f, 5.0f, 11.0f, -1.0f, 1.0f, 1.0f, 0, 3, 0, 0);
-        func_L00_005F32B0(moby);
+        breakable_drop_bolts(moby);
         moby_hurt_in_front(moby, 0x80800, 2, 3, 1.0f);
         sound_play_moby_pal(0, 0, moby);
         moby_delete_pal(moby);

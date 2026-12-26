@@ -16,7 +16,7 @@ extern s32 level_change_destination;
 extern s32 requested_challenge_id;
 extern s32 next_level;
 extern u8 memcard_state[];
-extern void func_004FECA0(void);
+extern void level_asset_load_abort(void);
 extern void func_0045CA58(s32 *);
 extern void memcard_request_clear(s32);
 extern void func_0045CB70(void);
@@ -33,7 +33,7 @@ void level_change_request(s32 destination, s32 prepare, s32 param)
     s32 state;
     s32 value;
 
-    func_004FECA0();
+    level_asset_load_abort();
     func_0045CA58(&destination);
     value = destination;
     state = current_level;

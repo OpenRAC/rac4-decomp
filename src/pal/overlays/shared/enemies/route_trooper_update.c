@@ -93,7 +93,7 @@ extern s32 timer_tick_short(s16 *);
 extern f32 math_atan2_pal(f32, f32);
 extern f32 angle_add_pal(f32, f32);
 extern f32 angle_distance(f32, f32);
-extern f32 func_0046C940(void *);
+extern f32 moby_compute_anim_time(void *);
 extern void moby_joint_world_matrix_pal(Moby *, s32, vu0_q *);
 extern Hook *class_vtable_get_pal(s32, s32, s32);
 extern s32 rand_below_pal(s32);
@@ -448,7 +448,7 @@ void route_trooper_update(Moby *moby) {
             vars->f684 = 0;
             moby_start_action_pal(moby, 4, route_trooper_attack_action_callback, 0, 0, 0, 0.0f);
         }
-        time = func_0046C940(moby);
+        time = moby_compute_anim_time(moby);
         if (time > 19.0f && time < 25.0f) {
             route_trooper_blade_attack(moby);
         }

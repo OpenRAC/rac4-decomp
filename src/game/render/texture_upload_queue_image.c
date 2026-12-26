@@ -7,7 +7,7 @@ extern u8 *display_list_cursor;
 extern s32 vram_alloc_ptr;
 extern u8 texture_upload_packet_template[];
 extern void copy_aligned(void *, void *, s32);
-extern void func_004E7B88(void);
+extern void dma_add_texture_flush_ref(void);
 
 /* Queues the upload of a texture of the given size and format into the next free VRAM and returns its block address.
    quadwords is read before it is set for any other format, as on the disc. */
@@ -50,6 +50,6 @@ s32 texture_upload_queue_image(s32 src, s32 width_log2, s32 height_log2, s32 psm
     *(s32 *)(packet + 0x60) = quadwords | 0x30000000;
     *(s32 *)(packet + 0x6C) = quadwords | 0x50000000;
     display_list_cursor = display_list_cursor + 0x70;
-    func_004E7B88();
+    dma_add_texture_flush_ref();
     return block;
 }

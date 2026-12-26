@@ -2,9 +2,9 @@
 #include "names/level_02.h"
 #include "names/levels.h"
 
-extern void func_L02_004CF710(void);
+extern void target_objective_get_progress(void);
 extern void func_L02_004CF700(void);
-static void *target_object_interface[2] = {(void *)func_L02_004CF710, (void *)func_L02_004CF700};
+static void *target_object_interface[2] = {(void *)target_objective_get_progress, (void *)func_L02_004CF700};
 
 /* Interface lookup: for id 20 returns a table of two functions and stores its size in bytes;
    returns 0 for other ids. */

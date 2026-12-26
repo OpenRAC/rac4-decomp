@@ -41,7 +41,7 @@ extern s32 libc_sprintf(char *, const char *, ...);
 extern char *libc_strcpy(char *, const char *);
 extern char *libc_strncpy(char *, const char *, s32);
 extern s32 mp_menu_show_message_box(void *, s32, s32, s32, Predicate, s32, f32, s32);
-extern s32 func_L00_00719EE8(void *);
+extern s32 mp_lobby_must_abort(void *);
 extern void mp_lobby_disband(void);
 extern s32 mp_lobby_leave(s32);
 extern s32 mp_game_join_with_dialogs(s32, s32, s32, s32);
@@ -103,7 +103,7 @@ s32 mp_game_invite_handle_message(s32 kind, Message *message) {
             scale = 0.6f;
             title = text_get(0x344C);
             accept = 1;
-            ask = func_L00_00719EE8;
+            ask = mp_lobby_must_abort;
             answer = mp_menu_show_message_box(screen, title, (s32)text, 3, ask, 0, scale, 0);
             if (answer == accept) {
                 join = 0;

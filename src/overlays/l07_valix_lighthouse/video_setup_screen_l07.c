@@ -10,11 +10,11 @@ extern u64 display_setup_image[];
 #define DISPLAY_SETUP_CLIP D_L07_0023C800
 #define DISPLAY_SETUP_IMAGE D_L07_002401C0
 
-extern void func_L00_00702C48(void);
+extern void func_L00_00680CC0(void);
 
 /* Set the screen dimensions and drawing state, optionally clearing video memory. */
 void video_setup_screen_l07(s32 clear)
 {
 #include "display_setup.inc"
-    func_L00_00702C48();
+    func_L00_00680CC0();
 }

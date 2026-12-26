@@ -22,10 +22,10 @@ src/net/session/net_server_clock_advance.c
 src/net/rt/rt_send_platform_stream_list.c
 src/net/rt/rt_get_platform_status.c
 src/net/objects/net_stream_create.c
-src/net/objects/01ECCE40.c
+src/net/objects/net_peer_mark_streams.c
 src/net/objects/net_alloc_buffers.c
 src/net/objects/net_handle_object_create.c
-src/net/objects/01ECEA28.c
+src/net/objects/net_handle_ownership_release.c
 src/net/objects/net_handle_stream_data.c
 src/net/media/net_media_get_channel_member_count.c
 src/net/lobby/net_field_cursor_read.c
@@ -117,7 +117,7 @@ src/game/crypto/des_parity_key_type_get.c
 src/game/crypto/byte_key_type_get.c
 src/net/media/net_media_get_channel_talkers.c
 src/net/dme/dme_send_peer_description.c
-src/net/objects/01ECE8F8.c
+src/net/objects/net_handle_ownership_reply.c
 src/net/web/web_page_visit_document_nodes.c
 src/game/dnas/dnas_init_des_decrypt.c
 # NTSC-U versions of functions that #341 matched on PAL too, audited with audit_relocs.py on a full build on 2026-12-25: 52 relocations, 0 mismatches, 0 unresolved.

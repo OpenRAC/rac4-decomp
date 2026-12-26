@@ -6,7 +6,7 @@
 extern s32 encounter_wave_is_cleared(void *, void *);
 extern void moby_set_switch(void *, s32);
 extern s32 spawn_wave_is_finished(void *);
-extern s32 func_L01_00570140(void *);
+extern s32 spawn_wave_overlaps_are_finished(void *);
 extern s32 squad_condition_is_met(void *, void *);
 extern s32 timer_tick_pal(void *);
 extern void spawn_wave_update(void *, void *);
@@ -32,7 +32,7 @@ void encounter_update_waves(u8 *encounter) {
             continue;
         }
         all_complete = 0;
-        if (func_L01_00570140(wave) == 0) {
+        if (spawn_wave_overlaps_are_finished(wave) == 0) {
             continue;
         }
         if (wave[0x17C] == 0 && squad_condition_is_met(wave, encounter + 0xD0) == 0) {

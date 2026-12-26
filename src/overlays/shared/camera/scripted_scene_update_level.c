@@ -44,7 +44,7 @@ extern s32 *hero_count_ptr;
 extern void popup_queue_flush(s8 *);
 extern s32 popup_queue_show_next(s8 *);
 extern void game_state_request_previous(s32, s32);
-extern void func_004E5590(void);
+extern void scene_callbacks_reset(void);
 extern void scene_screen_refresh(void);
 extern void moby_update_all_by_order(void);
 extern void sound_instances_update(void);
@@ -68,7 +68,7 @@ extern void shadow_offset_update(void);
 extern void play_time_tick_with_pad_idle(void);
 extern s32 ui_player_get_mode(s32);
 extern s32 func_L00_0061F240(s32);
-extern void func_L00_0061E178(void);
+extern void gui_manager_update_sources_level(void);
 extern void gui_update(s32);
 
 /* The distance between two points. */
@@ -124,7 +124,7 @@ void scripted_scene_update_level(void) {
         s32 k = scripted_scene.f80 - 15;
         view_black_fade = (f32)(scripted_scene.frame - k) * 0.06666667f;
     }
-    func_004E5590();
+    scene_callbacks_reset();
     scene_screen_refresh();
     moby_update_all_by_order();
     sound_instances_update();
@@ -248,7 +248,7 @@ void scripted_scene_update_level(void) {
             }
         }
         if (update_gui) {
-            func_L00_0061E178();
+            gui_manager_update_sources_level();
             for (k = 0; k < *hero_count_ptr; k++) {
                 gui_update(k);
             }

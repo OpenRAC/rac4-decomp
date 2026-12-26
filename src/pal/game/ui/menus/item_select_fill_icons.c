@@ -26,7 +26,7 @@ extern void gui_image_set_source_pal(s32, s32);
 extern s32 gui_element_set_visible(s32, s32);
 extern s32 item_select_is_available(s32);
 extern void gui_element_set_color(s32, u32);
-extern s32 func_004CD748(s32);
+extern s32 item_select_get_icon(s32);
 extern void item_select_update_extra_icons(s32);
 
 /* Shows the icon of each of the eight item slots that is available, greyed out when the online
@@ -62,7 +62,7 @@ void item_select_fill_icons(void) {
                     rec->unk4 = i;
                 }
                 gui_element_set_color(ui_id_offset_pal(&item_select_gui, *table), 0x80808080u);
-                gui_element_set_image_index(ui_id_offset_pal(&item_select_gui, *table), func_004CD748(i));
+                gui_element_set_image_index(ui_id_offset_pal(&item_select_gui, *table), item_select_get_icon(i));
             }
         } else {
             gui_element_set_visible(ui_id_offset_pal(&item_select_gui, *table), 0);

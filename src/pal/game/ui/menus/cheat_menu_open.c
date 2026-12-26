@@ -62,8 +62,8 @@ extern void ui_list_init_with_callback(List *, Row *, s32, Renderer, s32, s32);
 extern void ui_list_insert_row_pal(List *, Item *, s32);
 extern s32 ui_id_offset_pal(s32 *, s32);
 extern void cheat_menu_draw_row(List *, Row *, s32);
-extern s32 challenge_completed_count(void);
-extern s32 func_004FE208(void);
+extern s32 skill_point_completed_count(void);
+extern s32 bonus_goal_count_earned(void);
 extern void gui_layout_instantiate(s32 *, s32, s32);
 extern s32 gui_context_set_anim_frame(s32 *, s32, f32);
 extern s32 gui_element_set_visible(s32, s64);
@@ -122,7 +122,7 @@ void cheat_menu_open(void)
         ui_list_insert_row_pal(&state->list, item, -1);
         item->row = &state->rows[i];
         libc_sprintf(item->text, cheat_menu_requirement_format, item->price);
-        if (challenge_completed_count() >= item->price && item->price != -1) {
+        if (skill_point_completed_count() >= item->price && item->price != -1) {
             item->locked = 0;
             gui_element_set_text(ui_id_offset_pal(&item->row->handle, 3), text_get(item->name));
             gui_element_set_text(ui_id_offset_pal(&item->row->handle, 2), text_get(item->choices[cheat_values[item->index]]));
@@ -156,7 +156,7 @@ void cheat_menu_open(void)
             flag = 1;
             item->locked = flag;
             cheat_values[item->index] = 0;
-        } else if (func_004FE208() >= 6) {
+        } else if (bonus_goal_count_earned() >= 6) {
             gui_element_set_text(ui_id_offset_pal(&item->row->handle, 3), text_get(item->name));
             gui_element_set_text(ui_id_offset_pal(&item->row->handle, 2), text_get(item->choices[cheat_values[item->index]]));
             item->locked = 0;

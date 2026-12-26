@@ -38,7 +38,7 @@ extern void func_00474368(Moby *, s32, s32);
 extern u8 *moby_damage_get(Moby *, s32, s32);
 extern void moby_break_into_pieces(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32);
 extern void sound_play_moby_pal(s32, s32, Moby *);
-extern void func_L00_005F32B0(Moby *);
+extern void breakable_drop_bolts(Moby *);
 extern vu0_q moby_local_to_world(Moby *, vu0_q, f32, f32, f32);
 extern void moby_spawn_copy(Moby *, s32, s32);
 
@@ -83,7 +83,7 @@ void breakable_blast_cluster_update(Moby *moby) {
         moby_get_bangle_mask(moby, &a, &b);
         moby_break_into_pieces(moby, a, vu0_scale_xyz(way, vu0_const_x(0x3F266666)), 2.0f, 4.0f, 2.0f, 4.0f, 0xFF, 0xB4, 0, 0, 13.0f, -1.0f, 1.0f, 1.0f,
                       0x23, 0, 3, 0, 0);
-        func_L00_005F32B0(moby);
+        breakable_drop_bolts(moby);
         moby_spawn_copy(moby, 0x2460, 0);
         if (D_00222C8C < 0.9f) {
             pos[0] = moby_local_to_world(moby, pos[0], moby->scale * 3.5f, moby->scale * 3.7f, 0.0f);

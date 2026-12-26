@@ -20,7 +20,7 @@ typedef struct {
     Data004935B0 *pvars;
 } Obj004935B0;
 
-extern f32 func_0046C940(void *);
+extern f32 moby_compute_anim_time(void *);
 extern void moby_mover_turn_to_point(u8 *arg0, u128 arg1);
 extern s32 moby_mover_hold_position_ntsc(void *);
 extern s32 anim_passed_frame_mp(u8 *moby, f32 value);
@@ -35,14 +35,14 @@ s32 creature_23ff_melee_action(Obj004935B0 *obj, s32 state)
 
     switch (state) {
     case 1:
-        if (func_0046C940(obj) < 27.0f) {
+        if (moby_compute_anim_time(obj) < 27.0f) {
             moby_mover_turn_to_point((u8 *)obj, data->turn_point);
         } else {
             moby_mover_hold_position_ntsc(obj);
         }
         if (anim_passed_frame_mp((u8 *)obj, 27.0f) != 0) {
             ball_damage_pushed_at_joint(0.5f, (f32)data->f350, 1.0f, obj, 0, (data->f6C & 0x1000) ? 0x800 : 1, 0, 1, 0);
-        } else if (func_0046C940(obj) > 39.0f) {
+        } else if (moby_compute_anim_time(obj) > 39.0f) {
             moby_stop_action(obj, data->f123, 0);
         }
         break;

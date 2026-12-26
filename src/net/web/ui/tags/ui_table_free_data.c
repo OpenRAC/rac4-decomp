@@ -16,13 +16,13 @@ typedef struct {
     char _pF4[0x8C];
     s32 timer;
 } Obj;
-extern void func_01F004CC(Obj *);
+extern void grid_tag_free_data(Obj *);
 extern void timer_delete(s32, s32);
 s32 heap_free(s32, s32);
 /* Empties the table and frees its heap blocks, including the player record, then releases the
    object at +0x180. */
 void ui_table_free_data(Obj *table) {
-    func_01F004CC(table);
+    grid_tag_free_data(table);
     heap_free(table->context->heap, table->fD0);
     if (table->fF0 != 0) {
         heap_free(table->context->heap, table->fF0);

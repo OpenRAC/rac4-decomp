@@ -53,7 +53,7 @@ typedef struct {
 
 typedef struct { s32 n; } Count;
 extern Count game_frame_count;
-extern void func_L01_004C4560(Moby *);
+extern void home_wanderer_enable_copy(Moby *);
 extern s32 moby_raise_reaction_level(Moby *, s32);
 extern f32 math_atan2(f32, f32);
 extern void moby_list_add(void *, Moby *);
@@ -78,7 +78,7 @@ void home_wanderer_handle_message(Moby *moby, s32 arg1, Moby *src) {
     vars->f461 = 0;
     vars->f460 = 0;
     moby->f74 = 0;
-    func_L01_004C4560(moby);
+    home_wanderer_enable_copy(moby);
     if (moby_raise_reaction_level(moby, 3)) {
         f32 angle = math_atan2(vec_x(src->fC0), vec_y(src->fC0));
         f32 pair[2];

@@ -21,8 +21,8 @@ typedef struct {
 } MpSession;
 
 extern s32 voice_headset_is_open(void);
-extern s32 timer_get_ticks(void);
-extern s64 func_0012FEB0(s32, s64);
+extern s64 timer_get_ticks(void);
+extern s64 func_0012FEB0(s64, s64);
 extern s32 mp_lobby_move_to_new_channel(void);
 
 extern MpSession *mp_session;

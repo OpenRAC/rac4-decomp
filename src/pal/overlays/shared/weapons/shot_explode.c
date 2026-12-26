@@ -59,9 +59,9 @@ extern u8 sphere_hit_mobys[];
 extern s32 D_00222C50[2];
 extern Trail shot_trail_effect_defaults;
 
-extern void func_004EF038(s32);
+extern void player_mobys_restore_collision_except(s32);
 extern s32 coll_test_sphere(vu0_q *, s32, Moby *, vu0_q *, f32);
-extern void func_004EF188(void);
+extern void player_mobys_clear_collision(void);
 extern void moby_damage_queue_list(Moby *, vu0_q, u8 *, s32, Moby *, s32, s32, s32, s32, f32, f32, f32);
 extern vu0_q gravity_get_direction(vu0_q, s32);
 extern s32 sound_play_class_on_moby_pal(s32, s32, Moby *, s32);
@@ -93,9 +93,9 @@ void shot_explode(Moby *moby) {
     } else {
         player = -1;
     }
-    func_004EF038(player);
+    player_mobys_restore_collision_except(player);
     hit = coll_test_sphere(pos, 0x1000, moby, NULL, 4.0f);
-    func_004EF188();
+    player_mobys_clear_collision();
     moby_damage_queue_list(moby, vars->impact, sphere_hit_mobys, hit, moby->parent, vars->flags, 3, 3, vars->f24, vars->damage, 2.0f,
                       2.0f);
     up = gravity_get_direction(vars->impact, 1);

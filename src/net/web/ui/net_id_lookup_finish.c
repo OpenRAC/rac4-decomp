@@ -6,7 +6,7 @@
 typedef struct { u64 v; } __attribute__((packed)) U64P;
 extern s32 rt_socket_update();
 extern void web_set_error(s32 arg0);
-extern void *func_01F07FE4(void);
+extern void *dns_cache_get_instance(void);
 extern s32 dns_cache_add_from_lookup();
 extern s32 D_0016E554[];
 extern s32 net_id_lookup_done_flag_short[];
@@ -22,7 +22,7 @@ s32 net_id_lookup_finish(u8 *request, s32 **out)
             if (D_0016E554[0] == 0) {
                 dest += 8;
                 *(U64P *)dest = *(U64P *)((u8 *)D_0016E554 - 0x84);
-                dns_cache_add_from_lookup(func_01F07FE4(), request + 0x38, dest);
+                dns_cache_add_from_lookup(dns_cache_get_instance(), request + 0x38, dest);
                 return 1;
             }
             web_set_error(0x24);

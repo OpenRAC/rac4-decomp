@@ -168,7 +168,7 @@ extern void match_queue_kill(const void *);
 extern void match_flush_kill_queue(void);
 extern void hero_clear_last_attacker(Hero *);
 extern void hero_send_item_masks(Hero *);
-extern s32 func_0047EC78(s32);
+extern s32 match_get_team_lives_left(s32);
 extern void map_selection_begin_forward(s32, s32, void *, void *, s32, s32);
 
 /* The distance between two points on the ground plane. */
@@ -336,6 +336,6 @@ void hero_kill(Hero *hero, s32 quiet) {
         hero->f640 = 0;
     hero->stowed_for_hook = 0;
     if (hero->local && is_online_game == 1 && D_00354694[0] == 0 && match_rules->respawn >= 0
-        && func_0047EC78(hero->ops->pad(hero)) > 0)
+        && match_get_team_lives_left(hero->ops->pad(hero)) > 0)
         map_selection_begin_forward(hero->ops->pad(hero), 0x10, D_0047EBC0, D_0047EC08, 3, 0);
 }

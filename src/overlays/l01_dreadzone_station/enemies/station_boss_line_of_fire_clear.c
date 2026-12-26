@@ -32,10 +32,10 @@ typedef struct {
 
 extern SightTraceResult trace_result_l01;
 
-extern void func_004EE000(s32 owner_id);
+extern void player_mobys_restore_collision_except(s32 owner_id);
 extern s32 coll_test_line(u128 *, u128 *, s32, void *, s32);
 extern void moby_set_state(void *o, s32 state, s32 type);
-extern void func_004EE150(void);
+extern void player_mobys_clear_collision(void);
 
 static inline s32 model_in_state(Moby *m, s32 state)
 {
@@ -55,7 +55,7 @@ static inline s32 trace_to_target(u128 *from, u128 *to, Object *obj)
     s32 found;
     Moby *m;
 
-    func_004EE000(-1);
+    player_mobys_restore_collision_except(-1);
     hit = coll_test_line(from, to, 0, obj, 0);
     if (hit != 0) {
         found = 0;
@@ -65,7 +65,7 @@ static inline s32 trace_to_target(u128 *from, u128 *to, Object *obj)
         }
         wake_target(found);
     }
-    func_004EE150();
+    player_mobys_clear_collision();
     return hit;
 }
 

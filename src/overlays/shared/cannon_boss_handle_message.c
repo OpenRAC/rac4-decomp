@@ -1,9 +1,9 @@
 #include "common.h"
 #include "names/levels.h"
 
-void func_L01_004E35D0(void *object);
+void boss_moby_reset(void *object);
 void moby_launch_forward(void *object, f32 x, f32 y);
-void func_L01_004E36C8(void);
+void boss_moby_handle_anim_event(void);
 void func_L00_005F6AE0(
     void *object,
     s32 mode,
@@ -22,7 +22,7 @@ void cannon_boss_handle_message(void *moby, s32 flag, f32 *velocity)
     f32 seconds_per_frame;
 
     if (flag == 0) {
-        func_L01_004E35D0(moby);
+        boss_moby_reset(moby);
 
         seconds_per_frame = 0.0166666675f;
 
@@ -35,7 +35,7 @@ void cannon_boss_handle_message(void *moby, s32 flag, f32 *velocity)
         func_L00_005F6AE0(
             moby,
             2,
-            func_L01_004E36C8,
+            boss_moby_handle_anim_event,
             0,
             0,
             0,

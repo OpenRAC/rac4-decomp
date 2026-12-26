@@ -26,7 +26,7 @@ extern vu0_q coll_normal;
 extern f32 angle_add_pal(f32, f32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern vu0_q vector_reflect_off_plane(vu0_q, vu0_q);
-extern vu0_q func_L01_005A3878(void *, vu0_q, f32);
+extern vu0_q moby_gravity_move_point(void *, vu0_q, f32);
 extern s32 rand_below_pal(s32);
 extern vu0_q vector_random_in_box(f32);
 extern u8 *particle_spawn_smoke_puff(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32);
@@ -73,7 +73,7 @@ void colliding_debris_update(u8 *moby)
     } else {
         add_to((vu0_q *)(moby + 0x10), debris->velocity);
     }
-    debris->velocity = func_L01_005A3878(moby, debris->velocity,
+    debris->velocity = moby_gravity_move_point(moby, debris->velocity,
                                          (f32)debris->weight * 0.0078125f * 0.00040000002f);
     if (debris->kind == 1) {
         if (rand_below_pal(2)) {

@@ -178,9 +178,9 @@ extern s32 moby_set_far_drawing(Moby *, f32, f32, f32);
 extern void moby_update_tint(Moby *, s32);
 extern void func_L01_005AC970(Moby *, s32, s32);
 extern void squad_bot_update_orders(Moby *);
-extern s32 func_0047DDE8(s32);
+extern s32 bot_model_part_get_selected(s32);
 extern void squad_bot_set_visible_part(Moby *, s32);
-extern s32 func_0047DD58(s32);
+extern s32 bot_skin_get_selected(s32);
 extern void func_L01_004A4B00(Moby *, s32);
 extern void moby_motion_set_collision_size(Moby *, f32, f32, f32, f32);
 extern void moby_motion_set_speed_params(Moby *, f32, f32, f32, f32, f32, f32, f32);
@@ -204,7 +204,7 @@ extern s32 func_L01_004A7770(Moby *);
 extern void squad_notice_add_for_moby(Moby *, s32);
 extern s32 squad_member_goal_is_visible(s32);
 extern s32 message_index_find(s32);
-extern s32 func_L01_005BB5A0(void *, s32, s32 *);
+extern s32 voice_stream_get_sound_id(void *, s32, s32 *);
 extern s32 message_is_pending(s16);
 extern f32 math_sin(f32);
 extern s32 color_mix_pal(s32, s32, f32);
@@ -212,7 +212,7 @@ extern void moby_draw_glow_marker(Moby *);
 extern void callback_list_append_pal(void *, void *, Moby *);
 extern void spawn_spark_trails(Moby *, f32);
 extern s32 rand_below_pal(s32);
-extern void func_L00_005EAF80(Moby *, s32, s32, vu0_q, f32);
+extern void moby_damage_queue_hit_default_direction(Moby *, s32, s32, vu0_q, f32);
 
 /* A flag of one byte. As a plain u8 or s32 the compiler makes a compare of it; the disc has the branch and the mask. */
 typedef struct Flag {
@@ -362,11 +362,11 @@ s32 squad_bot_pre_update(Moby *moby) {
     }
     squad_update();
     squad_bot_update_orders(moby);
-    if (vars->model_part != func_0047DDE8(vars->slot)) {
-        squad_bot_set_visible_part(moby, func_0047DDE8(vars->slot));
+    if (vars->model_part != bot_model_part_get_selected(vars->slot)) {
+        squad_bot_set_visible_part(moby, bot_model_part_get_selected(vars->slot));
     }
-    if (vars->skin != func_0047DD58(vars->slot)) {
-        func_L01_004A4B00(moby, func_0047DD58(vars->slot));
+    if (vars->skin != bot_skin_get_selected(vars->slot)) {
+        func_L01_004A4B00(moby, bot_skin_get_selected(vars->slot));
     }
     if (moby->state == 22 || moby->state == 23) {
         return 1;
@@ -505,7 +505,7 @@ s32 squad_bot_pre_update(Moby *moby) {
         if (index >= 0) {
             s32 playing;
 
-            func_L01_005BB5A0(&message_voice_stream, D_L01_0024AE3C[0], &playing);
+            voice_stream_get_sound_id(&message_voice_stream, D_L01_0024AE3C[0], &playing);
             if (playing == (D_00221484[index].id & 0x7FFF)) {
                 speaking = 1;
             } else if (!message_is_pending(vars->line)) {
@@ -534,7 +534,7 @@ s32 squad_bot_pre_update(Moby *moby) {
                 motion->f4 = 100;
                 motion->f0 = motion->f4;
             }
-            func_L00_005EAF80(moby, 0, 0x800, current_hero->pos, 1000.0f);
+            moby_damage_queue_hit_default_direction(moby, 0, 0x800, current_hero->pos, 1000.0f);
         }
     }
     return 1;

@@ -76,7 +76,7 @@ extern s32 *level_splines[];
 
 extern s32 timer_tick_short(s16 *);
 extern f32 math_atan2_pal(f32, f32);
-extern f32 func_0046C940(void *);
+extern f32 moby_compute_anim_time(void *);
 extern Hook *class_vtable_get_pal(s32, s32, s32);
 extern s32 rand_below_pal(s32);
 extern s32 rand_int_pal(s32, s32);
@@ -91,7 +91,7 @@ extern s32 moby_get_jump_state_pal(void *);
 extern f32 moby_get_time_scale(void *);
 extern s32 func_L01_005C1050(u16);
 extern void func_L00_005668B0(Moby *, f32);
-extern void func_L00_00621580(Moby *, vu0_q, f32, f32);
+extern void ui_player_set_lock_owner_default_mp_menu(Moby *, vu0_q, f32, f32);
 extern void jumping_bot_init(Moby *);
 extern void jumping_bot_update_common(Moby *);
 extern void jumping_bot_respawn_if_dead(Moby *, s32);
@@ -245,7 +245,7 @@ void jumping_bot_update(Moby *moby) {
         }
         position = moby->position;
         goal = vars->goal;
-        func_L00_00621580(moby, goal, 0.20000002f,
+        ui_player_set_lock_owner_default_mp_menu(moby, goal, 0.20000002f,
                           math_atan2_pal(vec_x(goal) - vec_x(position), vec_y(goal) - vec_y(position)));
         if ((moby_get_motion_vars_pal(moby)->flags & 4) || (moby_get_motion_vars_pal(moby)->flags & 0x200)
             || (moby_get_motion_vars_pal(moby)->flags & 0x400)) {
@@ -404,7 +404,7 @@ void jumping_bot_update(Moby *moby) {
         }
         func_L00_005668B0(moby, moby->yaw);
         if (func_L01_005B3880(moby) == 0xA) {
-            f32 d = func_0046C940(moby);
+            f32 d = moby_compute_anim_time(moby);
 
             if (d >= 7.0f && d <= 10.0f) {
                 jumping_bot_fire_attack(moby);
@@ -417,7 +417,7 @@ void jumping_bot_update(Moby *moby) {
         }
         func_L00_005668B0(moby, moby->yaw);
         if (func_L01_005B3880(moby) == 6) {
-            f32 d = func_0046C940(moby);
+            f32 d = moby_compute_anim_time(moby);
 
             if ((d >= 9.0f && d <= 11.0f) || (d >= 20.0f && d <= 22.0f)) {
                 jumping_bot_fire_attack(moby);
@@ -432,7 +432,7 @@ void jumping_bot_update(Moby *moby) {
         }
         fired = 0;
         if (func_L01_005B3880(moby) == 9) {
-            f32 d = func_0046C940(moby);
+            f32 d = moby_compute_anim_time(moby);
 
             if (d >= 16.0f && d <= 20.0f) {
                 jumping_bot_hit_between_joints(moby);
@@ -478,7 +478,7 @@ void jumping_bot_update(Moby *moby) {
             moby_start_action_pal(moby, 4, jumping_bot_attack_end_action, 0, 0, 0, 0.0f);
         }
         if (func_L01_005B3880(moby) == 4) {
-            f32 d = func_0046C940(moby);
+            f32 d = moby_compute_anim_time(moby);
 
             if (d >= 6.5f && d <= 18.0f) {
                 moby_motion_move(moby, vu0_resize_xy(&moby->fD0, moby_get_time_scale(moby) * 0.10000001f), moby->yaw);
@@ -492,7 +492,7 @@ void jumping_bot_update(Moby *moby) {
             moby_start_action_pal(moby, 3, jumping_bot_attack_end_action, 0, 0, 0, 0.0f);
         }
         if (func_L01_005B3880(moby) == 3) {
-            f32 d = func_0046C940(moby);
+            f32 d = moby_compute_anim_time(moby);
 
             if (d >= 6.5f && d <= 20.5f) {
                 moby_motion_move(moby, vu0_resize_xy(&moby->fD0, moby_get_time_scale(moby) * -0.10000001f), moby->yaw);
@@ -506,7 +506,7 @@ void jumping_bot_update(Moby *moby) {
             moby_start_action_pal(moby, 5, jumping_bot_attack_end_action, 0, 0, 0, 0.0f);
         }
         if (func_L01_005B3880(moby) == 5) {
-            f32 d = func_0046C940(moby);
+            f32 d = moby_compute_anim_time(moby);
 
             if (d >= 7.0f && d <= 20.0f) {
                 moby_motion_move(moby, vu0_resize_xy(&moby->fC0, moby_get_time_scale(moby) * -0.10000001f), moby->yaw);

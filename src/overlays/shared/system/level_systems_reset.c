@@ -27,7 +27,7 @@ extern void dma_buffer_reset(void);
 extern void particle_types_init(void);
 extern void gfx_install_dma_handlers(void);
 extern void moby_groups_reset(void);
-extern void func_L00_005DEDA8(void);
+extern void moby_class_pools_reset(void);
 s32 D_gp_v = 0;
 
 /* Resets per-level rendering and system state: clears the class and instance tables,
@@ -57,7 +57,7 @@ void level_systems_reset(void) {
     particle_types_init();
     gfx_install_dma_handlers();
     moby_groups_reset();
-    func_L00_005DEDA8();
+    moby_class_pools_reset();
     for (i = 0x7F; i >= 0; i--) {
         D_0026B7E0[i] = 0;
     }

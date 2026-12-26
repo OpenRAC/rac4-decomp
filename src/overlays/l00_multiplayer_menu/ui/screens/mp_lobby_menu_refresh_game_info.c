@@ -14,7 +14,7 @@ extern void func_0070C990(void *, void *);
 extern int *mp_game_settings_construct(int *arg0);
 extern void mp_game_settings_destructor(int *arg0, int arg1);
 extern s32 mp_game_setting_value_get(s32 *a0, s32 a1);
-extern void func_L00_0070C8C0(s32 object, s32 source);
+extern void mp_game_settings_load_from_game_info(s32 object, s32 source);
 extern s32 mp_map_name_for_level(s32);
 extern s32 mp_game_type_name(s32);
 extern u8 *mp_game_get_info(u8 *arg0, s32 arg1);
@@ -54,7 +54,7 @@ void mp_lobby_menu_refresh_game_info(u8 *page) {
                 have_settings = 1;
                 libc_strncpy(game_name, (char *)(obj + 0x134), 0x10);
                 game_name[0xF] = 0;
-                func_L00_0070C8C0((s32)settings, (s32)obj);
+                mp_game_settings_load_from_game_info((s32)settings, (s32)obj);
             }
             page[0x261] = 0;
         } else {

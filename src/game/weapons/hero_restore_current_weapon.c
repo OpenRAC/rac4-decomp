@@ -2,7 +2,7 @@
 #include "names/game.h"
 
 extern s32 weapon_get_current(s32 arg0);
-extern void func_00522868(void *arg0, s32 arg1);
+extern void hero_equip_weapon_slot(void *arg0, s32 arg1);
 
 /* Clears the override flag at 0x2EE8 and the byte at 0x2666 for a local player, or for any hero
    when force is set; a local player then gets the current weapon registered again. */
@@ -14,7 +14,7 @@ void hero_restore_current_weapon(u8 *hero, s32 force) {
         hero[0x2666] = 0;
         if (u != 0) {
             s32 (*hook)(void *) = *(s32 (**)(void *))(*(u8 **)(hero + 0x14) + 0x4C);
-            func_00522868(hero, weapon_get_current(hook(hero)));
+            hero_equip_weapon_slot(hero, weapon_get_current(hook(hero)));
         }
     }
 }

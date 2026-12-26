@@ -6,8 +6,8 @@
 extern Score score_state_block;
 extern Pl *hero_list_l02[];
 extern u8 score_ready_row_points[];
-extern void func_L00_00658420(s32);
-extern void item_select_get_page_level(s32, s32);
+extern void ui_player_widgets_create_level(s32);
+extern void mission_banner_close_level(s32, s32);
 extern s32 match_get_player_score(s32);
 extern s32 func_00512748(Pl *);
 
@@ -32,13 +32,13 @@ static inline u8 *score_output(void)
 /* Sends the remaining match time to the display; -1 means no limit. */
 static inline void score_set_time(s32 value)
 {
-    func_L00_00658420(value);
+    ui_player_widgets_create_level(value);
 }
 
 /* Sends one row's score to the display. */
 static inline void score_set_points(s32 row, s32 value)
 {
-    item_select_get_page_level(row, value);
+    mission_banner_close_level(row, value);
 }
 
 /* Returns the match score of a player slot. */

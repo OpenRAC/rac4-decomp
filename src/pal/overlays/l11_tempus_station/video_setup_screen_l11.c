@@ -6,5 +6,5 @@
 void video_setup_screen_l11(s32 clear)
 {
 #include "pal/display_setup.inc"
-    func_L00_00726378();
+    dma_close_draw_section_forward();
 }

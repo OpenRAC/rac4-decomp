@@ -54,7 +54,7 @@ typedef struct SslConnection {
     s32 client_version;
 } SslConnection;
 
-/* Reset the connection state and preserve the current method when requested. */
+/* Reset the connection state. Without the keep flag, a new connection gets the method of its context again. */
 s32 SSL_clear(void *arg0, s32 keep) {
     SslConnection *s = (SslConnection *)arg0;
 

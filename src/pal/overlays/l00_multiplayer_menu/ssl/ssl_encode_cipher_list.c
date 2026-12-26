@@ -86,7 +86,7 @@ extern s32 ssl_session_compare(s32, s32);
 extern void *ssl_dispatch_store_new(void);
 extern s32 ssl_get_ex_data_x509_store_ctx_idx(void);
 extern void ssl_create_cipher_list(PalMenuConnectionMethods *owner, MenuEntryArray **left, MenuEntryArray **right, const char *ciphers);
-extern void *func_L00_0051AE70(const char *name);
+extern void *obj_name_get_digest(const char *name);
 extern s32 ssl_test_algorithms(s32 flag);
 extern MenuEntryArray *sk_new(s32 mode);
 extern const char str_all_adh_rc4_rsa_high_medium[];
@@ -163,23 +163,23 @@ PalMenuPacketContext *ssl_ctx_new(PalMenuConnectionMethods *owner)
         goto cleanup;
     }
 
-    packet->f100 = func_L00_0051AE70(str_ssl2_md5_2);
+    packet->f100 = obj_name_get_digest(str_ssl2_md5_2);
     if (packet->f100 == NULL) {
         ERR_put_error_pal(0x14, 0xA8, 0xF1, NULL, 0);
         goto cleanup;
     }
-    packet->f104 = func_L00_0051AE70(str_ssl3_md5_2);
+    packet->f104 = obj_name_get_digest(str_ssl3_md5_2);
     if (packet->f104 == NULL) {
         ERR_put_error_pal(0x14, 0xA8, 0xF2, NULL, 0);
         goto cleanup;
     }
-    packet->f108 = func_L00_0051AE70(str_ssl3_sha1_2);
+    packet->f108 = obj_name_get_digest(str_ssl3_sha1_2);
     if (packet->f108 == NULL) {
         ERR_put_error_pal(0x14, 0xA8, 0xF3, NULL, 0);
         goto cleanup;
     }
     if (ssl_test_algorithms(2) != 0) {
-        packet->f10C = func_L00_0051AE70(str_dsa_sha1);
+        packet->f10C = obj_name_get_digest(str_dsa_sha1);
         if (packet->f10C == NULL) {
             ERR_put_error_pal(0x14, 0xA8, 0x44E, NULL, 0);
             goto cleanup;

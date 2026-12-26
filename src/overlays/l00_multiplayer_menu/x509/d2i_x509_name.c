@@ -58,6 +58,7 @@ extern MenuPacketParseObject *X509_NAME_new(void);
 extern void X509_NAME_free(MenuPacketParseObject *);
 extern void *d2i_ASN1_SET(void *, Asn1DecodeContext *, s64, void *, void *, s32, s32);
 extern s32 asn1_check_infinite_end(void *, s64);
+extern char d2i_X509_NAME_ENTRY[];
 extern char func_L00_0054651C[];
 
 /* Decodes a DER distinguished name (a SEQUENCE of SETs of entries), numbering each SET's entries
@@ -104,7 +105,7 @@ MenuPacketParseObject *d2i_X509_NAME(MenuPacketParseObject **out, s32 *pp, s64 l
             break;
         }
         c.q = c.p;
-        if (d2i_ASN1_SET(&name->f4, &c, c.slen.l, func_L00_0054651C + 4,
+        if (d2i_ASN1_SET(&name->f4, &c, c.slen.l, d2i_X509_NAME_ENTRY,
                               func_00536A10, 0x11, 0) == 0) {
             c.line = 0xC0;
             goto fail;

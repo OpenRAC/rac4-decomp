@@ -62,9 +62,9 @@ s32 team_upgrade_cooldown_start_times_l41[2] = {0};
 
 extern void guber_event_read(u32 *, void *, s32);
 extern void team_upgrade_clear_player_flags(Object *, s32, s32);
-extern void save_select_exit_level(s32);
-extern void ui_menu_enter_pending_page_forward(s32, s32, s32);
-extern void team_upgrade_create_ui_level(s32, s32);
+extern void team_scoreboard_set_mark_count_forward(s32);
+extern void ui_ranked_list_set_priority_forward(s32, s32, s32);
+extern void func_L00_0061E8A8(s32, s32);
 extern void hud_popup_show_text_id(u8, s32);
 extern void falling_explosive_set_state(u8, char *);
 extern f32 team_upgrade_get_duration_scale(Object *, s32);
@@ -170,10 +170,10 @@ void team_upgrade_handle_event(Object *moby, u32 *event)
             if (match_player_stats_l41.f594[0][slot]) kind = 2;
             if (match_player_stats_l41.f594[1][slot]) kind = 3;
             team_upgrade_clear_player_flags(moby, slot, kind);
-            save_select_exit_level(slot);
+            team_scoreboard_set_mark_count_forward(slot);
         }
         if (snd != -1) {
-            ui_menu_enter_pending_page_forward(slot, kind - 1, snd);
+            ui_ranked_list_set_priority_forward(slot, kind - 1, snd);
         }
         {
         Player *p;
@@ -246,9 +246,9 @@ void team_upgrade_handle_event(Object *moby, u32 *event)
                 break;
             }
             if (other != -1) {
-                ui_menu_enter_pending_page_forward(slot, kind - 1, other);
+                ui_ranked_list_set_priority_forward(slot, kind - 1, other);
             }
-            team_upgrade_create_ui_level(slot, kind - 1);
+            func_L00_0061E8A8(slot, kind - 1);
             if (snd == -1) {
                 enable = 0;
                 goto done;

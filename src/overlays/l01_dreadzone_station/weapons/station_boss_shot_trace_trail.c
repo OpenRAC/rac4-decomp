@@ -13,8 +13,8 @@ typedef struct {
 
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, u8 *, s32);
 extern void damage_record_init(void *, u8 *, s32, vu0_q, f32);
-extern void func_004EE000(s32);
-extern void func_004EE150(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern s32 aim_marker_follow_trace(u8 *, u8 *);
 extern void station_boss_shot_explode(u8 *, u8 *);
 extern void moby_set_state(u8 *, s32, s32);
@@ -131,7 +131,7 @@ void station_boss_shot_trace_trail(u8 *moby)
         } else {
             index = -1;
         }
-        func_004EE000(index);
+        player_mobys_restore_collision_except(index);
         hit = coll_test_line(point, second, 0x1000, arg, (s32)&query);
         if (hit) {
             if (func_L01_005104E8_check(&trace_result_short)) {
@@ -141,7 +141,7 @@ void station_boss_shot_trace_trail(u8 *moby)
                 }
             }
         }
-        func_004EE150();
+        player_mobys_clear_collision();
         if (hit && aim_marker_follow_trace(moby, vars)) {
             station_boss_shot_explode(moby, vars);
             *(u8 **)(vars + 0x2C) = moby;

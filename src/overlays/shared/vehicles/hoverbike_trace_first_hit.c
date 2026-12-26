@@ -20,7 +20,7 @@ typedef struct {
 } Hit;
 
 extern Hit coll_hit;
-extern s32 func_L00_005A7B18(vu0_q *, vu0_q *);
+extern s32 coll_test_line_pieces(vu0_q *, vu0_q *);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, s32, s32);
 
 /* The squared distance between two points. */
@@ -48,7 +48,7 @@ static __inline__ u8 nearer(f32 a, f32 b) {
 
 /* Looks for the first thing between two points: what the ray meets, or the scenery if that is nearer. */
 s32 hoverbike_trace_first_hit(vu0_q from, vu0_q to) {
-    if (func_L00_005A7B18(&from, &to)) {
+    if (coll_test_line_pieces(&from, &to)) {
         Hit hit;
         Contact *contact;
         f32 distance;

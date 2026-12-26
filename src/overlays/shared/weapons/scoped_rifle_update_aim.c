@@ -6,7 +6,7 @@
 /* No donor. Reconstructed from the retail object-effect callback and its two draw sites. */
 #define FIELD(o,t,n) (*(t)((u8 *)(o)+(n)))
 extern s32 D_0038EB24[],D_0024AEF0[],*hero_count_ptr; extern void *D_00222AA4[];
-extern void func_L01_004116F0(void *);
+extern void scoped_rifle_draw_scope_overlay(void *);
 extern void callback_list_append(void *,void (*)(void *),void *);
 extern s32 hero_current_weapon_has_ammo(void *);
 extern void target_marker_add(s32, void *, u32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
@@ -24,7 +24,7 @@ void scoped_rifle_update_aim(void *moby, void *hero) {
         FIELD(moby, u16 *, 0x34) = (u16) (FIELD(moby, u16 *, 0x34) | 1);
     }
     if ((FIELD(hero, u8 *, 0x266D) != 0) && (D_0038EB24[0] == 0)) {
-        void (*draw_overlay)(void *)=func_L01_004116F0;
+        void (*draw_overlay)(void *)=scoped_rifle_draw_scope_overlay;
         callback_list_append(D_00222AA4,draw_overlay,moby);
         mode = *hero_count_ptr;
         if (mode == 1) {

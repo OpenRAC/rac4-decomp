@@ -46,7 +46,7 @@ extern Player local_heroes[];
 extern s32 *hero_count_ptr;
 
 extern void team_barrier_init(Moby *);
-extern void func_L41_00449EA8(Moby *);
+extern void team_barrier_spawn_beam_model(Moby *);
 extern void moby_make_guber(Moby *, s32, s32);
 extern void func_L41_0044A958(Moby *);
 extern void func_00474368(Moby *, s32, s32);
@@ -56,7 +56,7 @@ extern void sound_stop_handle(s32);
 extern SoundVoice *sound_from_handle(s16);
 extern s32 timer_tick_pal(s32 *);
 extern f32 math_lerp_cosine(f32 start, f32 end, f32 t);
-extern s32 func_L41_00449C20(Moby *);
+extern s32 team_barrier_get_team(Moby *);
 extern void team_barrier_damage_enemies(Moby *);
 extern void team_barrier_update_beam(Moby *);
 
@@ -94,7 +94,7 @@ void team_barrier_update(Moby *moby) {
     switch (moby->state) {
     case 0:
         team_barrier_init(moby);
-        func_L41_00449EA8(moby);
+        team_barrier_spawn_beam_model(moby);
         moby_make_guber(moby, -1, 1);
         func_L41_0044A958(moby);
         moby->modeBits &= 0xFFBE;
@@ -121,7 +121,7 @@ void team_barrier_update(Moby *moby) {
             vars->timer = 0x32;
             vars->rise = 1.0f;
         }
-        team = func_L41_00449C20(moby);
+        team = team_barrier_get_team(moby);
         if (other_team_near(moby, team) && team != 10) {
             team_barrier_damage_enemies(moby);
         }

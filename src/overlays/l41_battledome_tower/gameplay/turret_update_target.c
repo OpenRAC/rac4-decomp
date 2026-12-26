@@ -6,12 +6,12 @@
 #include "names/levels.h"
 
 extern s32 null_guber_uid;
-extern u8 *func_L01_006AE9A0(s32);
+extern u8 *vehicle_find_by_id(s32);
 extern s32 hero_net_is_responsive(u8 *);
 extern u8 *guber_find_by_id(s32);
 extern s32 hero_vehicle_is_wrecked(u8 *);
 extern s32 turret_target_is_vehicle(u8 *);
-extern s32 func_L01_004D5698(u8 *, s32);
+extern s32 turret_find_enemy_target(u8 *, s32);
 
 typedef struct {
     u8 on;
@@ -53,7 +53,7 @@ s32 turret_update_target(u8 *moby) {
     position = *(vu0_q *)(moby + 0x10);
     type = ((u32)target_id >> 24) & 0xF;
     if (type == 2) {
-        u8 *vehicle = func_L01_006AE9A0(target_id);
+        u8 *vehicle = vehicle_find_by_id(target_id);
         s32 a = hero_net_is_responsive(*(u8 **)(vehicle + 0x2B8));
         s32 b = hero_net_is_responsive(*(u8 **)(vehicle + 0x2BC));
 
@@ -114,7 +114,7 @@ s32 turret_update_target(u8 *moby) {
         }
     }
     if (target_id == null_guber_uid) {
-        target_id = func_L01_004D5698(moby, 1);
+        target_id = turret_find_enemy_target(moby, 1);
     }
     return target_id;
 }

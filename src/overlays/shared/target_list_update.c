@@ -57,11 +57,11 @@ extern s32 timer_tick_short(s16 *);
 extern Query *moby_pvar_header_word0c(Moby *);
 extern s32 int_wrap_range(s32 *, s32, s32, s32);
 extern s32 func_L00_005A00F8(void);
-extern void func_L00_005F1430(Moby *);
-extern void func_L00_005F1498(Moby *);
+extern void target_record_clear(Moby *);
+extern void moby_target_slots_release(Moby *);
 extern void func_L00_00710C08(void);
 extern void func_L00_00710C10(void);
-extern s32 func_L01_0056E6F0(Moby *);
+extern s32 encounter_member_get_target_zone(Moby *);
 extern void enemy_zone_targets_refresh(s32);
 extern s32 target_query_accepts(Moby *, Query *, Moby *, s32);
 extern void target_update_watch_share(Query *, Moby *, s32, vu0_q, s32);
@@ -79,10 +79,10 @@ Moby *target_list_update(Moby *moby) {
         return 0;
     }
     if (func_L00_005A00F8()) {
-        func_L00_005F1498(moby);
+        moby_target_slots_release(moby);
         return 0;
     }
-    zone = func_L01_0056E6F0(moby);
+    zone = encounter_member_get_target_zone(moby);
     if (query->zone == -1) {
         query->zone = zone;
     } else if (zone != -1) {
@@ -112,7 +112,7 @@ Moby *target_list_update(Moby *moby) {
                     if (query->mode == 2 && !(query->flags & 1)) {
                         continue;
                     }
-                    func_L00_005F1430(moby);
+                    target_record_clear(moby);
                 }
                 query->slots[i] = 0;
                 query->scores[i] = 0;
@@ -200,7 +200,7 @@ Moby *target_list_update(Moby *moby) {
         func_L00_00710C08();
     }
     if (query->mode == 2 && query->hold == 0 && query->scores[query->index] < query->limit && (query->flags & 1)) {
-        func_L00_005F1430(moby);
+        target_record_clear(moby);
     }
     if ((game_frame_count & mask) == (((s32)moby >> 8) & mask)) {
         target = target_pick_from_list(moby);

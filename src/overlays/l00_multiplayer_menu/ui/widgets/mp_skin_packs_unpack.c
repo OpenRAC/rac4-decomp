@@ -1,5 +1,6 @@
 /* cflags: -mvu0-use-vf0-vf10 */
 #include "common.h"
+#include "names/game.h"
 #include "names/level_00.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
@@ -39,7 +40,7 @@ extern Pack *mp_skin_pack_table_others[22];
 extern s32 D_001DFBF0[10];
 extern s32 D_001DFC18[10];
 
-extern s32 func_00469C40(u8 *, s32);
+extern s32 file_decompress_from_disc_buffer(u8 *, s32);
 
 /* Takes each slot's pending pack and unpacks its two parts one after the other, noting where each was put. */
 void mp_skin_packs_unpack(void) {
@@ -65,10 +66,10 @@ void mp_skin_packs_unpack(void) {
         } else {
             s32 size, second;
 
-            size = func_00469C40(mp_menu_data_buffer + pack->first, next);
+            size = file_decompress_from_disc_buffer(mp_menu_data_buffer + pack->first, next);
             D_001DFBF0[i] = next;
             second = (next + size + 0x3F) & 0xFFFFFFC0;
-            size = func_00469C40(mp_menu_data_buffer + pack->second, second);
+            size = file_decompress_from_disc_buffer(mp_menu_data_buffer + pack->second, second);
             D_001DFC18[i] = second;
             next = (second + size + 0x3F) & 0xFFFFFFC0;
         }

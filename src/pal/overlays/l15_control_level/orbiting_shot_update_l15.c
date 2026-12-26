@@ -51,8 +51,8 @@ extern s32 rand_int_pal(s32, s32);
 extern void func_00474368(Moby *, s32, s32);
 extern f32 func_00476080(f32 *, f32, f32);
 extern s32 sound_play_class_at(s32, s32, Moby *, void *, s32);
-extern void func_004EF038(s32);
-extern void func_004EF188(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern void control_boss_shot_explode(Moby *, vu0_q *, f32, f32);
 extern void circling_shot_draw_glow(Moby *);
 extern f32 moby_target_distance_scaled(Moby *);
@@ -145,7 +145,7 @@ static __inline__ s32 on_switch(Hit *hit) {
 static __inline__ s32 trace(vu0_q *from, vu0_q *to, Moby *moby) {
     s32 hit;
 
-    func_004EF038(-1);
+    player_mobys_restore_collision_except(-1);
     hit = coll_test_line(from, to, 0, moby, 0);
     if (hit) {
         if (on_switch(&collision_hit)) {
@@ -156,7 +156,7 @@ static __inline__ s32 trace(vu0_q *from, vu0_q *to, Moby *moby) {
             }
         }
     }
-    func_004EF188();
+    player_mobys_clear_collision();
     return hit;
 }
 

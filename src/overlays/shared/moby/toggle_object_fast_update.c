@@ -2,7 +2,7 @@
 #include "names/game.h"
 #include "names/levels.h"
 
-void func_L05_003E50A8(u8 *);
+void toggle_object_fast_start(u8 *);
 void moby_set_state(u8 *, s32, s32);
 void toggle_object_fast_move_parts(u8 *);
 
@@ -12,7 +12,7 @@ void toggle_object_fast_update(u8 *moby) {
     u8 *vars;
 
     if (*(u8 *)(moby + 0x20) == 0) {
-        func_L05_003E50A8(moby);
+        toggle_object_fast_start(moby);
     }
 
     vars = *(u8 **)(moby + 0xAC);

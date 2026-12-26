@@ -12,7 +12,7 @@ extern s32 hill_init(u8 *, u8 *);
 extern void sound_play_moby_pal(s32, s32, u8 *);
 extern void func_00474368(u8 *, s32, s32);
 extern void message_request_once_pal(s32, s32, s32);
-extern void func_L41_00446000(u8 *);
+extern void hill_apply_glow_color(u8 *);
 extern void help_message_show_with_cooldown(s32, s32, s32, s32);
 extern void hill_update_occupants(u8 *);
 extern void callback_list_append_pal(void *, void (*)(), u8 *);
@@ -71,7 +71,7 @@ void hill_update(u8 *moby) {
         if (*(f32 *)(vars + 0x64) <= 0.0f) {
             *(f32 *)(vars + 0x64) = 0.0f;
             func_00474368(moby, 1, -1);
-            func_L41_00446000(moby);
+            hill_apply_glow_color(moby);
             if (match_rules[0x2C] != 0) {
                 help_message_show_with_cooldown(0x29AF, 0x326, 0x1F4, 2);
             }

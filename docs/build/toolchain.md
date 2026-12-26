@@ -109,7 +109,7 @@ route retains its existing assembler invocation.
 
 `/* cflags: @ee29-01 -O2 -G0 -Wa,-G0 */` selects the original
 `2.9-ee-991111-01` C compiler, then the existing SN assembler driver.
-This profile emits the divide padding needed by `src/core/audio/0014D010.c`.
+This profile emits the divide padding needed by `src/core/audio/voice_limit_harmonic_bins.c`.
 No SN output fixups run on this route: its compiler-generated assembly is
 assembled without rewriting it. Existing SN and `@ee29` routes are unchanged.
 

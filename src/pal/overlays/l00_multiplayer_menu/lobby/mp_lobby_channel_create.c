@@ -70,7 +70,7 @@ s32 mp_lobby_channel_create(void)
         } else {
             title = text_get(0x2ED6);
             detail = text_get(0x33FA);
-            if (mp_menu_show_message_box_pal(ctx, (s32)title, (s32)detail, 0x18, func_L00_0071DD50, 0, 0.6f, 0) == 0x10) {
+            if (mp_menu_show_message_box_pal(ctx, (s32)title, (s32)detail, 0x18, mp_lobby_must_abort, 0, 0.6f, 0) == 0x10) {
                 done = 1;
                 result = 0;
             }
@@ -86,7 +86,7 @@ s32 mp_lobby_channel_create(void)
                 break;
             title = text_get(0x2ED6);
             detail = text_get(0x3400);
-            if (mp_menu_show_message_box_pal(ctx, (s32)title, (s32)detail, 0x18, func_L00_0071DD50, 0, 0.6f, 0) == 0x10) {
+            if (mp_menu_show_message_box_pal(ctx, (s32)title, (s32)detail, 0x18, mp_lobby_must_abort, 0, 0.6f, 0) == 0x10) {
                 done = 1;
                 result = 0;
             }

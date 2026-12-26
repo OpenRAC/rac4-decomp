@@ -151,11 +151,11 @@ extern s32 flyer_post_update(Moby *);
 extern s32 flyer_update_attack_entry(Moby *, s32);
 extern s32 flyer_claim_attack_slot(Moby *);
 extern void flyer_attack_action_callback(void);
-extern s32 func_L01_00553130(void *, Moby *, vu0_q *, vu0_q *, s32, s32, s32);
+extern s32 spawn_effect_class_dispatch(void *, Moby *, vu0_q *, vu0_q *, s32, s32, s32);
 extern void func_L01_0055DD70(Moby *, vu0_q *, vu0_q *, s32, s32, s32, s32, s32, u32, u32);
 extern void damage_record_init_level(void *, Moby *, s32, f32);
-extern s32 func_L01_005AF830(Moby *, vu0_q, f32);
-extern void func_L01_005AF920(Moby *);
+extern s32 moby_move_toward_point(Moby *, vu0_q, f32);
+extern void moby_move_hold_heading(Moby *);
 extern s32 moby_follow_spline_by_index(Moby *, s32, f32);
 extern s32 func_L01_005B93B8(Moby *, s32);
 
@@ -266,7 +266,7 @@ static __inline__ void hurry_to(Moby *moby, FlyerVars *vars, vu0_q p) {
     f32 rate = vars->rate;
 
     rate *= 4.0f;
-    func_L01_005AF830(moby, p, rate * 0.020000001f);
+    moby_move_toward_point(moby, p, rate * 0.020000001f);
 }
 
 /* Flies to the goal, a little above the ground. */
@@ -274,7 +274,7 @@ static __inline__ void fly_to_goal(Moby *moby, FlyerVars *vars) {
     f32 z = height(moby, vars, vars->goal) + 1.0f;
 
     vars->goal = vu0_set_z(vars->goal, vu0_float_x(z));
-    func_L01_005AF830(moby, vars->goal, vars->rate * 0.020000001f);
+    moby_move_toward_point(moby, vars->goal, vars->rate * 0.020000001f);
 }
 
 /* Whether the creature is at its goal. */
@@ -342,7 +342,7 @@ void flyer_update(Moby *moby) {
                 moby->f67++;
             }
         } else {
-            func_L01_005AF920(moby);
+            moby_move_hold_heading(moby);
             if (timer_tick_pal(&vars->f4A4)) {
                 vars->f4A4 = frames(rand_int_pal(200, 400));
                 moby->f67--;
@@ -364,7 +364,7 @@ void flyer_update(Moby *moby) {
         if (vars->f123 == 0 && vars->f4A0 == 0) {
             func_00474368(moby, 1, -1);
         }
-        func_L01_005AF920(moby);
+        moby_move_hold_heading(moby);
         timer_tick_pal(&vars->f4A8);
         timer_tick_pal(&vars->f4A0);
         flyer_update_attack_entry(moby, 1);
@@ -433,9 +433,9 @@ void flyer_update(Moby *moby) {
                 }
             }
             collision_ground_height(vars->aim, 0, moby, 0.5f, 32.0f);
-            func_L01_005AF830(moby, vars->aim, rate * 0.020000001f);
+            moby_move_toward_point(moby, vars->aim, rate * 0.020000001f);
         } else {
-            func_L01_005AF920(moby);
+            moby_move_hold_heading(moby);
         }
         break;
     case 5:
@@ -509,7 +509,7 @@ void flyer_update(Moby *moby) {
         shown = 0;
         if (timer_tick_pal(&vars->f4A4)) {
             flyer_reset(moby);
-            func_L01_00553130(&D_221280, moby, &moby->position, &moby->rotation, 0, 0, 0);
+            spawn_effect_class_dispatch(&D_221280, moby, &moby->position, &moby->rotation, 0, 0, 0);
             vars->f4AC = 50;
             vars->f38F = 1;
             func_00474368(moby, 1, -1);
@@ -519,7 +519,7 @@ void flyer_update(Moby *moby) {
         if (is_first(moby)) {
             vars->f4A4 = frames(rand_int_pal(30, 60));
         }
-        func_L01_005AF920(moby);
+        moby_move_hold_heading(moby);
         if (timer_tick_pal(&vars->f4A4)) {
             func_L01_0055DD70(moby, &moby->position, &moby->rotation, 1, 2, 3, 37, 37, 0xFF8040, 0x8F1010);
         }

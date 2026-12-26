@@ -6,5 +6,5 @@
 void video_setup_screen_l07(s32 clear)
 {
 #include "pal/display_setup.inc"
-    func_L00_00726378();
+    func_L00_00684450();
 }

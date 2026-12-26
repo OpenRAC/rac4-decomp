@@ -90,7 +90,7 @@ extern void moby_joint_world_position(Moby *, s32, vu0_q *);
 extern vu0_q vector_from_angles(void *, f32, f32, f32);
 extern void moby_get_aim_point(Moby *, vu0_q *, s32);
 extern Moby *weapon_target_get(Hero *, vu0_q *, vu0_q *, s32, s32, f32, f32, f32, f32, f32);
-extern s32 func_L01_006B5358(Hero *, s32, u8, Moby *, vu0_q *, s32);
+extern s32 shot_net_note_fired(Hero *, s32, u8, Moby *, vu0_q *, s32);
 extern void target_marker_add(void *, Moby *, s32, f32, vu0_q *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
 
 /* Distance between two points. */
@@ -169,7 +169,7 @@ void hover_vehicle_turret_update(Moby *moby) {
         aim = vu0_add_xyz(from, way);
     }
     if (hero->input_lock_timer == 0 && (hero->pad->held & 0x28) && vars->gun_delay == 0) {
-        func_L01_006B5358(hero, 7, vehicle->side, target, &aim, 0);
+        shot_net_note_fired(hero, 7, vehicle->side, target, &aim, 0);
         vehicle->side ^= 1;
         vars->gun_delay = 4;
     }
@@ -192,7 +192,7 @@ void hover_vehicle_turret_update(Moby *moby) {
     if (hero->input_lock_timer == 0 && (hero->pad->held & 4) && vars->rocket_delay == 0) {
         moby_joint_world_position(moby, 12, &from);
         shot = vu0_resize_copy(vu0_sub_xyz(aim, from), 1.5000001f);
-        func_L01_006B5358(hero, 8, 0, target, &shot, 1);
+        shot_net_note_fired(hero, 8, 0, target, &shot, 1);
         vars->rocket_delay = 60;
     }
     timer_tick_byte(&vars->rocket_delay);

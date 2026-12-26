@@ -70,11 +70,11 @@ extern s32 mp_session_join_by_name(char *, s32);
 extern void mp_session_close_current(void);
 extern void mp_account_sign_out(void);
 extern s32 mp_account_delete_with_dialog(char *, char *, void *, s32);
-extern u32 func_L00_00708F70(s32);
+extern u32 mp_account_profile_is_found(s32);
 extern s32 mp_menu_show_message_box(void *, s32, s32, s32, s32, s32, f32, s32);
 extern s32 mp_menu_show_text_entry(u8 *, s32, char *, s32, s32, s32, s32, s32, s32);
 extern void mp_menu_play_sound(s32);
-extern s32 func_L00_00765A68(Who *);
+extern s32 mp_account_anonymous_login(Who *);
 extern s32 mp_session_request_list(u8 *, void *, s32);
 
 #define SETTEXT(it, id) (it)->vt->set_text((it), func_0045E038(id))
@@ -127,11 +127,11 @@ void mp_profile_menu_fetch_online_profile(ProfileMenuScreen *menu, s32 slot, s32
                 }
                 if (ok && mp_session_join_by_name(name, id)) {
                     SETTEXT(menu->status_text, 0xF76);
-                    if (!func_L00_00765A68(who)) {
+                    if (!mp_account_anonymous_login(who)) {
                         mp_session_close_current();
                     } else if (ask) {
                         SETTEXT(menu->status_text, 0xF96);
-                        if (func_L00_00708F70(slot)) {
+                        if (mp_account_profile_is_found(slot)) {
                             done = 1;
                             if (mp_menu_show_message_box(dialog, text_get(0xF62), text_get(0x1946), 0x103, 0, 0, 0.6f, 0) == 1) {
                                 char title[0x10];

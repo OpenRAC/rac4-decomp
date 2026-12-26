@@ -24,7 +24,7 @@ typedef struct {
 extern PoolSpark spark_pool[];
 extern s32 spark_pool_is_used(s32);
 extern void spark_pool_free(s32);
-extern void func_L01_0055CC10(PoolSpark *, s32, s32, f32, f32, f32);
+extern void effect_draw_refracting_glow(PoolSpark *, s32, s32, f32, f32, f32);
 extern s32 timer_tick(s32 *);
 
 /* Fades and draws one spark that is in the air, lifts it, and frees it when its time is over. */
@@ -39,7 +39,7 @@ static __inline__ void step(PoolSpark *p, s32 i) {
             t = (f32)p->frames_left / (f32)half;
         }
         p->alpha = (f32)(s32)(t * 64.0f);
-        func_L01_0055CC10(p, (s32)p->alpha, 0, p->size, p->spread, 0.08f);
+        effect_draw_refracting_glow(p, (s32)p->alpha, 0, p->size, p->spread, 0.08f);
         z = vu0_lane_by(p->pos, 2) + p->rise_speed;
         p->rise_speed += p->rise_accel;
         p->pos = vu0_set_z(p->pos, vu0_float_x(z));

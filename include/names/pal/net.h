@@ -26,6 +26,7 @@
 #define net_ring_get_descriptor func_01E9B240
 #define net_ring_set_remote_descriptor func_01E9B268
 #define net_ring_reserve func_01E9B2D0
+#define net_ring_commit_record func_01E9B460
 #define net_ring_flush_send func_01E9B468
 #define net_ring_read func_01E9B640
 #define net_ring_release func_01E9B700
@@ -63,6 +64,7 @@
 #define net_queue_endpoint_query func_01E9D188
 #define net_socket_control func_01E9D2A0
 #define net_peek_socket_result func_01E9D348
+#define net_rpc_get_status func_01E9D378
 #define net_get_socket_status func_01E9D380
 #define net_dispatch_messages func_01E9D390
 #define net_connect_rings func_01E9D4F0__pal
@@ -184,6 +186,7 @@
 #define dme_peer_flags func_01EA4F08
 #define dme_on_peer_ready func_01EA4F68
 #define dme_on_peer_close func_01EA50C0
+#define dme_on_peer_status func_01EA51A0__pal
 #define dme_on_address_resolved func_01EA5278
 #define dme_on_peer_membership func_01EA5370__pal
 #define dme_inject_packet func_01EA5618
@@ -493,11 +496,14 @@
 #define net_session_find_joined_peer func_01EB9880__pal
 #define net_session_make_peer_info func_01EB9990__pal
 #define net_session_dispatch_message func_01EB9B08__pal
+#define net_session_on_peer_added func_01EB9D10
 #define net_session_on_peer_ready_reply func_01EBA0D0
 #define net_session_on_greeting func_01EBA1B0
 #define net_session_on_peer_value func_01EBA250
 #define net_session_on_lost_peer_report func_01EBA2B0
 #define net_session_on_peer_removed func_01EBA388
+#define net_session_on_keepalive func_01EBA420
+#define net_group_on_mode func_01EBA450
 #define net_group_on_member_joined func_01EBA498
 #define net_group_on_member_reply func_01EBA5D0
 #define net_group_on_member_left func_01EBA680
@@ -692,6 +698,7 @@
 #define net_stop func_01ECCB50
 #define net_reset_peer_record func_01ECCCD8
 #define net_add_peer func_01ECCD48
+#define net_peer_mark_streams func_01ECCE40__pal
 #define net_init_function_table func_01ECCEC8
 #define net_set_local_player_object func_01ECD2D0
 #define net_remove_peer func_01ECD368__pal
@@ -701,7 +708,10 @@
 #define net_handle_object_create func_01ECDF68__pal
 #define net_handle_object_update func_01ECE350__pal
 #define net_handle_ownership_request func_01ECE678__pal
+#define net_handle_ownership_reply func_01ECE8F8__pal
+#define net_handle_ownership_release func_01ECEA28__pal
 #define net_handle_stream_data func_01ECEB10__pal
+#define net_handle_stream_close func_01ECED98
 #define net_handle_peer_status func_01ECEEC8
 #define net_handle_join_order func_01ECEF80
 #define net_find_free_object_ids func_01ECF028
@@ -929,6 +939,7 @@
 #define net_rpc_packet_send func_01EDB798
 #define net_rpc_send_reply func_01EDB8B8
 #define net_rpc_send_call func_01EDB908
+#define net_rpc_send_status func_01EDB980
 #define net_rpc_send_error func_01EDBA40
 #define net_handle_msg_1_4a func_01EDBB28
 #define net_on_session_key_reply func_01EDBB60
@@ -1115,6 +1126,7 @@
 #define cert_key_length func_01EE2FE0
 #define cert_public_encrypt func_01EE2FE8
 #define cert_verify_chain func_01EE3070
+#define net_copy_default_key func_01EE325C
 #define xml_dom_element func_01EE32FC
 #define xml_dom_text func_01EE347C
 #define xml_dom_free func_01EE34A8
@@ -1177,6 +1189,9 @@
 #define web_page_push_history func_01EE6AF8
 #define web_page_post_url func_01EE6B64
 #define web_page_load_url func_01EE6B80__pal
+#define web_page_on_svml_page_response func_01EE6EE0
+#define web_page_on_svml_message_response func_01EE6F78
+#define web_page_on_xml_message_response func_01EE7010
 #define web_page_build_from_document func_01EE7098__pal
 #define web_page_build_alt_document func_01EE7260__pal
 #define web_page_visit_document_nodes func_01EE73DC
@@ -1191,7 +1206,7 @@
 #define web_page_resolve_link func_01EE8220
 #define web_page_dispatch_message func_01EE8B88
 #define web_page_handle_response func_01EE8D18
-#define web_page_notify_loaded func_01EE90EC__pal
+#define web_page_notify_reset func_01EE90EC__pal
 #define web_page_get_focused_value func_01EE91E0
 #define web_page_finish_load func_01EE9270
 #define web_page_check_refresh func_01EE944C
@@ -1214,6 +1229,7 @@
 #define http_digest_hash_request func_01EEA678
 #define http_digest_hash_credentials func_01EEA774
 #define http_connection_step func_01EEA8E8
+#define http_connection_read_body func_01EEA9A8
 #define http_connection_on_data func_01EEAAA4
 #define http_connection_read_header func_01EEAB08
 #define http_connection_parse_headers func_01EEACC8__pal
@@ -1239,6 +1255,7 @@
 #define web_renderer_draw_text_panel func_01EED26C__pal
 #define web_set_error func_01EED528
 #define web_get_error func_01EED598__pal
+#define web_input_interface_construct func_01EED5A8
 #define web_input_init func_01EED5EC
 #define web_input_set_mapping func_01EED628
 #define web_input_apply_mapping func_01EED7A8
@@ -1260,6 +1277,7 @@
 #define web_get_alt_renderer func_01EEE27C
 #define web_get_input func_01EEE2DC
 #define web_get_alt_input func_01EEE33C
+#define web_get_sound func_01EEE39C
 #define web_get_host func_01EEE45C
 #define web_get_alt_host func_01EEE4BC
 #define web_manager_copy_key func_01EEE588
@@ -1311,6 +1329,7 @@
 #define md5_finish func_01EF1F70
 #define digest_to_hex_string func_01EF2190__pal
 #define string_pair_list_init func_01EF21FC
+#define string_pair_list_destroy func_01EF221C
 #define string_pair_list_add func_01EF235C
 #define string_pair_list_clear func_01EF24D4
 #define string_pair_list_append func_01EF2588
@@ -1331,6 +1350,7 @@
 #define ui_find_widget_by_name func_01EF33D4
 #define xml_find_child func_01EF3470
 #define xml_find_children func_01EF3520
+#define ui_tag_module_handle_node func_01EF36C0__pal
 #define ui_widget_alloc func_01EF370C
 #define ui_widget_delete func_01EF3748
 #define ui_widget_reset func_01EF3780
@@ -1387,6 +1407,7 @@
 #define image_tag_handle_input func_01EF86D0
 #define image_tag_draw func_01EF88C0
 #define image_tag_is_selectable func_01EF89B8
+#define image_tag_parse_type func_01EF89D8
 #define image_tag_set_image func_01EF8A64
 #define static_image_tag_module_matches func_01EF8B54
 #define static_image_tag_module_create func_01EF8BB4
@@ -1588,8 +1609,10 @@
 #define urischeme_mgr_add_names func_01F07198__pal
 #define urischeme_mgr_find_handler func_01F07320
 #define urischeme_mgr_start_request func_01F07458
+#define urischeme_mgr_release_handlers func_01F074FC
 #define login_tag_module_parse_response func_01F077F8__pal
 #define login_tag_module_get func_01F07C34
+#define dns_cache_get_instance func_01F07FE4
 #define dns_cache_find func_01F0833C
 #define net_download_update func_01F086EC__pal
 #define net_download_close func_01F087F8

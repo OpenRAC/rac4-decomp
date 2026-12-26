@@ -90,7 +90,7 @@ extern s32 hero_take_weapon_message(Hero *, s32, s32, u8 *);
 extern s32 func_L01_005DC118(s32);
 extern Hero *player_get(s32);
 extern s32 hero_weapon_is_usable(Hero *, s32);
-extern void func_L01_0044CEB8(Moby *, Moby *);
+extern void tether_beam_mark_target(Moby *, Moby *);
 extern void tether_beam_fire(Moby *, Moby *, vu0_q, vu0_q);
 extern void tether_beam_init(Moby *);
 extern void target_marker_add(s32, Moby *, u32, const vu0_q *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
@@ -208,10 +208,10 @@ void tether_beam_update(Moby *moby) {
                 } else {
                     target = weapon_target_get(hero, &from, &aim, 1.3962634f, 2.6179938f, 30.0f, 0.31415927f, 0.31415927f, 0, 0);
                 }
-                func_L01_0044CEB8(moby, target);
+                tether_beam_mark_target(moby, target);
             } else if (share != 0.0f && hero->lock_target != 0 && distance2(hero->lock_target->position, from) < 64.0f) {
                 target = hero->lock_target;
-                func_L01_0044CEB8(moby, target);
+                tether_beam_mark_target(moby, target);
             }
         } else if (is_near(vars->target->position, from, range)) {
             target = vars->target;

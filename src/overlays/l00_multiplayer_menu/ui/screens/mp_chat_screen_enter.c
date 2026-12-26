@@ -73,7 +73,7 @@ extern s32 gui_element_get_position_level(s32 handle, float *a, float *b);
 extern s32 func_L00_0069D028(s32, s32);
 extern void *mp_unread_message_icon_set(void *arg0);
 extern void *mp_unread_message_label_set(void *arg0);
-extern s32 func_L00_0070B0F8(void);
+extern s32 mp_clan_channel_create(void);
 extern void mp_screen_start_widgets(void *menu);
 extern void mp_screen_setup_frame(void *arg0, s32 arg1, u32 arg2);
 extern void mp_screen_set_image(void *, s32, s32, s32, u32);
@@ -139,7 +139,7 @@ void mp_chat_screen_enter(ChatScreen *p) {
     p->typing = 0;
     p->x2881 = 0;
     p->text_entry->vtable->update(p->text_entry);
-    func_L00_0070B0F8();
+    mp_clan_channel_create();
     mp_chat_screen_setup_widgets(p);
     p->x2882 = 0;
 }

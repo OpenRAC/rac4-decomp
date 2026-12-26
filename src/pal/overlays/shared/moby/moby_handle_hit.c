@@ -131,9 +131,9 @@ extern void moby_update_jump(Moby *, Motion *);
 extern s32 moby_motion_update_anim(Moby *, Motion *, Moby *);
 extern s32 func_004892E0(Moby *);
 extern vu0_q vector_limit_length(vu0_q, f32);
-extern void *func_L01_00594170(Moby *);
+extern void *moby_get_parts_data(Moby *);
 extern s32 moby_break_off_parts(Moby *, void *, Health *);
-extern void func_L01_005A6848(Moby *, s32);
+extern void moby_start_hit_flash(Moby *, s32);
 extern s32 moby_raise_reaction_level(Moby *, s32);
 extern s32 knockback_aim_at_nearby_targets(Moby *, vu0_q *, vu0_q, f32, f32, f32);
 
@@ -142,7 +142,7 @@ static __inline__ void wake(Moby *moby) {
     Contact *contact = moby_pvar_header_word0c(moby);
 
     if (contact != 0 && contact->f24 < 0) {
-        func_L01_005A6848(moby, 200);
+        moby_start_hit_flash(moby, 200);
     }
 }
 
@@ -201,7 +201,7 @@ s32 moby_handle_hit(Moby *moby) {
     if (health != 0) {
         health->health -= damage;
     }
-    state = func_L01_00594170(moby);
+    state = moby_get_parts_data(moby);
     if (state != 0 && health != 0) {
         if (moby->class_id == 0x20B5) {
             if (moby->f67 != 0) {

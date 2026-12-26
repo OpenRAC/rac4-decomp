@@ -58,7 +58,7 @@ extern u8 electric_blast_lightning_params[];
 extern void moby_timed_attachment_update(Moby *, ElectricBlastVars *, s16, s32, s32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern void callback_list_append_pal(void *, void (*)(Moby *), Moby *);
-extern s32 func_0044E7A8(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, Moby *, u32);
+extern s32 ribbon_moby_request_spawn(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, Moby *, u32);
 extern s32 timer_tick_pal(s32 *);
 extern s32 timer_tick_byte(void *);
 extern void point_light_remove(s32);
@@ -166,7 +166,7 @@ void electric_blast_update(Moby *moby) {
                     to.q = moby_get_random_surface_point(vars->targets[i], -1);
                     effect_spawn_streak_burst(D_221280, &from.q, &still.q, 0, 4, 5.0f, 15.0f, 5.0f, 15.0f, 20, 30, 20.0f);
                     effect_spawn_streak_burst(D_221280, &to.q, &still.q, 0, 4, 5.0f, 15.0f, 5.0f, 15.0f, 20, 30, 20.0f);
-                    func_0044E7A8(D_221280, &from.q, &to.q, vars->f44, 4, 1, electric_blast_lightning_params, 0, vars->targets[i], 0x80804020);
+                    ribbon_moby_request_spawn(D_221280, &from.q, &to.q, vars->f44, 4, 1, electric_blast_lightning_params, 0, vars->targets[i], 0x80804020);
                     way = vu0_resize_copy_own(0.20000002f, vu0_sub_xyz(to.q, from.q));
                     moby_damage_queue_hit_pal(vars->targets[i], moby->parent, 0x20800, vars->targets[i]->position, way, damage);
                 } else if (!moby_is_dead_or_excluded_pal(vars->anchor_moby)) {
@@ -190,7 +190,7 @@ void electric_blast_update(Moby *moby) {
                         end.q = collision_hit_point[0];
                         effect_spawn_streak_burst(D_221280, &start.q, &still.q, 0, 4, 5.0f, 15.0f, 5.0f, 15.0f, 20, 30, 20.0f);
                         effect_spawn_spinning_sprites(D_221280, &end.q, 0, 0, 2, 50, 80, 5.0f, 7.5f, 5.0f, 7.5f, 0.06f, 0.22f, 15.6f);
-                        func_0044E7A8(D_221280, &start.q, &end.q, vars->f44 * 0.5f, 2, 1, electric_blast_lightning_params, 0, 0, 0x80804020);
+                        ribbon_moby_request_spawn(D_221280, &start.q, &end.q, vars->f44 * 0.5f, 2, 1, electric_blast_lightning_params, 0, 0, 0x80804020);
                     }
                 }
             }

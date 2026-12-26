@@ -89,7 +89,7 @@ void asset_cache_release_handle(s32);
 s32 asset_cache_request(void*, s32);
 s32 gui_image_set_source(void*, s32);
 s32 gui_element_set_image_index(void*, s32);
-void func_00498C98(void*);
+void mission_rewards_copy(void*);
 void results_screen_set_unlock_slot(s32, void*);
 
 /* Builds the results screen from the mission statistics: headline, player colors, stat rows and
@@ -184,7 +184,7 @@ void results_screen_setup(void) {
         gui_element_set_image_index(ui_id_offset(&results_screen_widgets, 0x12), 1);
 
         for (k = 0; k < results_screen_state.reward_count; k++) {
-            func_00498C98(results_screen_state.rewards + k * 0x18);
+            mission_rewards_copy(results_screen_state.rewards + k * 0x18);
         }
 
         switch (results_screen_state.reward_count) {

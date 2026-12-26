@@ -46,9 +46,9 @@ s32 mp_chat_send_message(char *name, s32 mode, s32 value)
             if (state == 3) {
                 done = 1;
                 mp_menu_show_message_box_pal(context, (s32)text_get(0x3114), (s32)text_get(0x3115), 4,
-                                  func_L00_0071DD50, 0, 0.6f, 0);
+                                  mp_lobby_must_abort, 0, 0.6f, 0);
             } else if (mp_menu_show_message_box_pal(context, (s32)text_get(0x2ED6), (s32)text_get(0x3430), 0x18,
-                                         func_L00_0071DD50, 0, 0.6f, 0) == 0x10) {
+                                         mp_lobby_must_abort, 0, 0.6f, 0) == 0x10) {
                 done = 1;
             }
         }
@@ -67,7 +67,7 @@ s32 mp_chat_send_message(char *name, s32 mode, s32 value)
             result = mp_message_send(&request);
             if (result == 0) {
                 if (mp_menu_show_message_box_pal(context, (s32)text_get(0x2ED6), (s32)text_get(0x3430), 0x18,
-                                      func_L00_0071DD50, 0, 0.6f, 0) == 0x10) {
+                                      mp_lobby_must_abort, 0, 0.6f, 0) == 0x10) {
                     done = 1;
                 }
             } else {

@@ -26,7 +26,7 @@ typedef struct {
 
 extern f32 math_atan2_pal(f32, f32);
 extern void moby_launch_forward(void *, f32, f32);
-extern f32 func_0046C940(void *);
+extern f32 moby_compute_anim_time(void *);
 extern void moby_walk_to_pal(void *, vu0_q, f32);
 extern void moby_jump_sync_anim(void *, f32, f32, f32);
 extern void moby_stop_action(void *, s32, s32);
@@ -55,7 +55,7 @@ s32 trooper_leap_action(Object *moby, s32 event) {
         break;
     }
     case 1:
-        if (func_0046C940(moby) < 16.0f) {
+        if (moby_compute_anim_time(moby) < 16.0f) {
             moby_walk_to_pal(moby, pvars->goal, pvars->rate * 0.020000001f);
         }
         moby_jump_sync_anim(moby, 16.0f, 21.0f, 25.0f);

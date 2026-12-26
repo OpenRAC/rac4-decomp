@@ -17,7 +17,7 @@ extern s32 dme_update(void);
 extern s32 dme_configure_voice(s32 arg0, s32 arg1);
 extern s32 dme_join(s32 arg0, s32 arg1);
 extern s32 current_level;
-/* Keep the retail gp-relative store. The strong definition is in src/core/network/0015A8B0.c. */
+/* Keep the retail gp-relative store. The strong definition is in src/core/network/net_join_session_blocking.c. */
 s8 net_time_request_pending __attribute__((weak)) = 0;
 
 struct S {

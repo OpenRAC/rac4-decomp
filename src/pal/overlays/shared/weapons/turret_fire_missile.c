@@ -35,7 +35,7 @@ extern s32 moby_group_add(s32, Moby *);
 extern s32 sound_play_moby_pal(s32, s32, void *);
 extern u32 color_mix_pal(u32, u32, f32);
 extern Moby *flash_spawn(Moby *, vu0_q, vu0_q *, s32, u32, u32, f32, f32, f32);
-extern void func_L01_004429A0(Moby *, vu0_q, vu0_q *, f32, f32, f32, f32, s32, u32, u32);
+extern void flash_init_vars(Moby *, vu0_q, vu0_q *, f32, f32, f32, f32, s32, u32, u32);
 
 /* A vector from its two halves. */
 static __inline__ vu0_q four(vu0_q xy, vu0_q zw) {
@@ -82,7 +82,7 @@ Moby *turret_fire_missile(Moby *moby, vu0_q point, s32 barrel, void *target) {
             outer = color_mix_pal(D_L01_003BDE20[level_shot_color].color | 0x70000000, 0x70808080, 0.5f);
             back = four(vu0_pair_const_q(0xBF800000, 0), vu0_pair_const_q(0, 0));
             offset = four(vu0_pair_const_q(0xBD4CCCCD, 0), vu0_pair_const_q(0, 0x3F800000));
-            func_L01_004429A0(flash, offset, &back, 0.5f, 0.8f, 0.35f, 0.125f, barrel + 19, inner, outer);
+            flash_init_vars(flash, offset, &back, 0.5f, 0.8f, 0.35f, 0.125f, barrel + 19, inner, outer);
         }
     }
     return shot;

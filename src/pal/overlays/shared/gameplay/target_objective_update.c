@@ -8,13 +8,13 @@
 #include "names/pal/levels.h"
 
 extern u8 *moby_pool_end;
-extern s32 func_L01_0058A000(u8 *);
+extern s32 mission_moby_take_out_if_marked(u8 *);
 extern void func_L00_006D7268(u8 *);
 extern void func_00474368(u8 *, s32, s32);
 extern s32 timer_tick_pal(s32 *);
 extern s32 challenge_check_result(u8 *);
 extern s32 text_get(s32);
-extern void func_L01_005DBFA0(s32, s32, s32);
+extern void hud_popup_show_time_default(s32, s32, s32);
 extern void hud_counter_show_default(s32, s32, s32, s32);
 
 /* First-seen setup and per-state counters for class 0x2402, then the two status lines. */
@@ -26,7 +26,7 @@ void target_objective_update(u8 *moby) {
     s32 (*fn)(u8 *);
     s32 fresh;
 
-    if (func_L01_0058A000(moby) != 0) {
+    if (mission_moby_take_out_if_marked(moby) != 0) {
         return;
     }
     vars = (u8 *)((PalObject *)moby)->data;
@@ -72,7 +72,7 @@ void target_objective_update(u8 *moby) {
         }
     }
     if (*(s32 *)(vars + 0x6C) > 0) {
-        func_L01_005DBFA0(0, text_get(0x255D), *(s32 *)(vars + 0x70));
+        hud_popup_show_time_default(0, text_get(0x255D), *(s32 *)(vars + 0x70));
     }
     hud_counter_show_default(0, text_get(0x255C), *(s32 *)(vars + 0x78), *(s32 *)(vars + 0x74));
 }

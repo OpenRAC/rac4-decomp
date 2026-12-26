@@ -6,8 +6,8 @@
 extern Score match_player_stats_l41;
 extern Pl *hero_list_l41[];
 extern u8 D_L41_0036DC4C[];
-extern void ui_player_widgets_create_level(s32);
-extern void mission_banner_close_level(s32, s32);
+extern void hud_icon_feed_push_level(s32);
+extern void hud_multiplier_set_level(s32, s32);
 extern s32 match_get_player_score(s32);
 extern s32 func_00512748(Pl *);
 
@@ -28,12 +28,12 @@ static inline u8 *score_output(void)
 
 static inline void score_set_time(s32 value)
 {
-    ui_player_widgets_create_level(value);
+    hud_icon_feed_push_level(value);
 }
 
 static inline void score_set_points(s32 row, s32 value)
 {
-    mission_banner_close_level(row, value);
+    hud_multiplier_set_level(row, value);
 }
 
 static inline s32 score_lookup(s32 slot)

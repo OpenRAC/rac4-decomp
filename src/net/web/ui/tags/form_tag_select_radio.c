@@ -46,7 +46,7 @@ typedef struct Message {
 
 extern s32 libc_strcmp(const char *, const char *);
 extern void radio_input_tag_set_checked(Client *, s32);
-extern Message *func_01EEE39C(void);
+extern Message *web_get_sound(void);
 extern void assert_fail(const char *, s32);
 extern char str_form_tag_cpp[];
 extern char radio_select_empty_argument[];
@@ -77,11 +77,11 @@ void form_tag_select_radio(Session *session, Client *client) {
                     if (member->open == 0) {
                         radio_input_tag_set_checked(member, 1);
                         {
-                            Message *message = func_01EEE39C();
+                            Message *message = web_get_sound();
                             message->cls->send(message, 2, radio_select_empty_argument);
                         }
                     } else {
-                        Message *message = func_01EEE39C();
+                        Message *message = web_get_sound();
                         message->cls->send(message, 6, radio_select_empty_argument);
                     }
                 } else if (member->open != 0) {

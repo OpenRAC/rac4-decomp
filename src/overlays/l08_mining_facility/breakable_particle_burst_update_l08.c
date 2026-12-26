@@ -21,7 +21,7 @@ extern f32 rand_range(f32, f32);
 extern u128 vector_limit_length(u128, f32);
 extern void moby_get_bangle_mask(u8 *, s32 *, s32 *);
 extern void moby_spawn_particles(u8 *, s32, u128, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32, s32);
-extern void func_L00_005F08A0(u8 *);
+extern void breakable_drop_bolts(u8 *);
 extern void sound_play_moby(s32, s32, u8 *);
 extern void moby_delete(u8 *);
 
@@ -47,7 +47,7 @@ void breakable_particle_burst_update_l08(u8 *moby) {
         vel = vector_limit_length((u128)dir, 0.28333336f);
         moby_get_bangle_mask(moby, &a, &b);
         moby_spawn_particles(moby, a, vel, 1, 0x23, 0xFF, 0xB4, 0, -1.0f, 3.0f, 6.0f, 3.0f, 6.0f, -1.0f, -1.0f, 0);
-        func_L00_005F08A0(moby);
+        breakable_drop_bolts(moby);
         sound_play_moby(0, 0, moby);
         moby_delete(moby);
     }

@@ -11,7 +11,7 @@ extern s32 sound_play_class_at(s32, s32, void *, void *, s32);
 extern s32 lesson_target_init(void *);
 extern void lesson_target_handle_hit(void *);
 extern void lesson_target_update_shield(void *);
-extern s32 func_L01_00456E48(void *, void *, s32);
+extern s32 lesson_target_is_aimed_at(void *, void *, s32);
 extern s32 moby_set_far_drawing(void *, f32, f32, f32);
 extern u8 *hero_pointers[];
 
@@ -35,7 +35,7 @@ void lesson_target_update(u8 *a0)
         entry = *p;
         do {
             if (entry) {
-                s32 result = func_L01_00456E48(entry, a0, 0);
+                s32 result = lesson_target_is_aimed_at(entry, a0, 0);
                 target = result == 0 ? target : entry;
             }
             p++;

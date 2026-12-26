@@ -38,5 +38,5 @@ void func_L01_004B76B8(DroneActionMoby *arg0) {
         s->motion_flags |= 0x40;
     }
     moby_reaction_vars_setup(arg0, 0x24, 9, 1, 5, 0xFFFF, 0xFFFF, -1, -1);
-    func_L01_005B4FE8(arg0, 1, 1);
+    moby_set_anim_mask_bit(arg0, 1, 1);
 }

@@ -24,7 +24,7 @@ extern f32 rand_range(f32, f32);
 extern u128 moby_local_to_world(u8 *, u128, f32, f32, f32);
 extern void effect_spawn_impact_burst(void *, u128, u128, f32, s32, s32, s32, s32);
 extern void moby_break_into_pieces(u8 *, s32, u128, f32, f32, f32, f32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32);
-extern void func_L00_005F08A0(u8 *);
+extern void breakable_drop_bolts(u8 *);
 extern void *moby_spawn_copy(void *, s32, s32);
 extern s32 sound_play_moby(s32, s32, u8 *);
 
@@ -64,7 +64,7 @@ void light_fixture_update(u8 *moby) {
         at = pos[0];
         effect_spawn_impact_burst(D_00222B20, at, *(u128 *)(moby + 0xE0), rand_range(size, 4.0f), 0x7F808080, 0x808080, 1, 1);
         moby_break_into_pieces(moby, a, *(u128 *)D_00222B50, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, 0xB4, 0, 0, -1.0f, -1.0f, size, size, 0x23, 0, 3, 0, 0);
-        func_L00_005F08A0(moby);
+        breakable_drop_bolts(moby);
         moby_spawn_copy(moby, 0x2464, 0);
         sound_play_moby(0, 0, moby);
         moby_delete(moby);

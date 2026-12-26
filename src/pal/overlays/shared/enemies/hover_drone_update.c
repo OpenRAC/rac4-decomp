@@ -100,7 +100,7 @@ extern s32 timer_tick_short(s16 *);
 extern f32 math_atan2_pal(f32, f32);
 extern f32 angle_add_pal(f32, f32);
 extern f32 angle_distance(f32, f32);
-extern f32 func_0046C940(void *);
+extern f32 moby_compute_anim_time(void *);
 extern s32 rand_below_pal(s32);
 extern s32 rand_int_pal(s32, s32);
 extern f32 rand_range_pal(f32, f32);
@@ -145,11 +145,11 @@ extern vu0_q projectile_lead_target(void *, void *, vu0_q, f32, f32);
 extern vu0_q projectile_lead_target_capped(void *, void *, vu0_q, f32, f32, s32);
 extern void matrix_normalize_rows_shared(vu0_q *);
 
-extern s32 func_L01_004BA750(void *, s32);
-extern s32 func_L01_004BA7B0(void *, s32);
+extern s32 hover_drone_landing_action_callback(void *, s32);
+extern s32 hover_drone_takeoff_action_callback(void *, s32);
 extern s32 hover_drone_handle_event(void *, s32);
 extern s32 hover_drone_shot_anim_callback(void *, s32);
-extern s32 func_L01_004BA908(void *, s32);
+extern s32 hover_drone_attack_end_callback(void *, s32);
 extern s32 hover_drone_jump_anim_callback(void *, s32);
 
 extern DroneAttackRange D_L01_003AAD98[];
@@ -370,7 +370,7 @@ void hover_drone_update(HoverDroneMoby *moby)
         break;
     case 3:
         if (first_frame(moby)) {
-            moby_start_action_pal(moby, 2, func_L01_004BA750, 1, 0, 0.0f, 0);
+            moby_start_action_pal(moby, 2, hover_drone_landing_action_callback, 1, 0, 0.0f, 0);
             vars->f5EC = 1.0f;
         }
         if (vars->f5EC > 0.0f) {
@@ -381,7 +381,7 @@ void hover_drone_update(HoverDroneMoby *moby)
         break;
     case 5:
         if (first_frame(moby)) {
-            moby_start_action_pal(moby, 1, func_L01_004BA7B0, 1, 0, 0.0f, 0);
+            moby_start_action_pal(moby, 1, hover_drone_takeoff_action_callback, 1, 0, 0.0f, 0);
             moby->f98 = moby->moby_class->f10;
             vars->f5EC = 0.0f;
         }
@@ -446,7 +446,7 @@ void hover_drone_update(HoverDroneMoby *moby)
         vu0_q pos = hover_drone_get_point_behind(moby);
 
         hover_drone_move_to(moby, pos, heading(pos, vars->aim_point));
-        if (first_frame(moby)) moby_start_action_pal(moby, 10, func_L01_004BA908, 0, 0, 0.0f, 0);
+        if (first_frame(moby)) moby_start_action_pal(moby, 10, hover_drone_attack_end_callback, 0, 0, 0.0f, 0);
         break;
     }
     case 11: {
@@ -598,7 +598,7 @@ void hover_drone_update(HoverDroneMoby *moby)
     case 29:
         hover_drone_turn_joints_toward(moby, vars->aim_point);
         moby_mover_turn_to_yaw(moby, moby->yaw);
-        if (first_frame(moby)) moby_start_action_pal(moby, 10, func_L01_004BA908, 0, 0, 0.0f, 0);
+        if (first_frame(moby)) moby_start_action_pal(moby, 10, hover_drone_attack_end_callback, 0, 0, 0.0f, 0);
         break;
     case 30:
         if (first_frame(moby)) hover_drone_set_reposition_point(moby);
@@ -663,7 +663,7 @@ void hover_drone_update(HoverDroneMoby *moby)
     case 34:
         if (first_frame(moby)) moby_start_action_pal(moby, 15, 0, 0, 0, 0.0f, 0);
         if (func_L01_005B3880(moby) == 15) {
-            f32 frame = func_0046C940(moby);
+            f32 frame = moby_compute_anim_time(moby);
 
             if (frame >= 16.0f && frame <= 20.0f) moby_damage_around_first_joint(moby);
         }

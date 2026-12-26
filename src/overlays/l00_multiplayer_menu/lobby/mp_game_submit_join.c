@@ -21,7 +21,7 @@ extern s32 libc_memset(void *, s32, s32);
 extern u32 libc_strlen(const char *);
 extern void text_to_utf8_n_mp(s32, s32, s32);
 extern s32 net_send_request_1_f3(void *, void (*)(void), s32);
-extern void func_0015D128(void);
+extern void net_forward_game_submit_join_reply(void);
 
 /* Submits the optional description and waits for the transfer result. */
 s32 mp_game_submit_join(u8 *state, s32 value, const char *description, s32 option) {
@@ -43,7 +43,7 @@ s32 mp_game_submit_join(u8 *state, s32 value, const char *description, s32 optio
     session[0] = 1;
     busy = 1;
     *(s32 *)(session + 8) = (s32)func_0012FEB0(timer_get_ticks(), 0x24000);
-    net_set_last_result(net_send_request_1_f3(request, func_0015D128, 0));
+    net_set_last_result(net_send_request_1_f3(request, net_forward_game_submit_join_reply, 0));
     while (state[2] != 0) {
         if (net_get_last_result() != 0 || online_session_state_short[0xB1] != 0) {
             *(s32 *)(session + 0x10) = 0x30;

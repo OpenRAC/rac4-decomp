@@ -13,7 +13,7 @@ extern s32 D_002225A0[2];
 extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
 extern void effect_spawn_impact_burst(void *, vu0_q, vu0_q, f32, s32, s32, s32, s32);
-extern void func_0044E100(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
+extern void ribbon_moby_request_spawn(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
 
 static __inline__ void add_to_x(vu0_q *v, f32 x) {
     *v = vu0_add_x(*v, vu0_float_x(x));
@@ -53,5 +53,5 @@ void lightning_bolt_draw(Moby *moby, vu0_q from, vu0_q to, s32 flash_from, s32 f
     }
     count = rand_int(3, 4);
     parts = rand_int(2, 3);
-    func_0044E100(D_002225A0, &from, &to, count, parts, 0, 0, 0, 0, 0x7F7F2000);
+    ribbon_moby_request_spawn(D_002225A0, &from, &to, count, parts, 0, 0, 0, 0, 0x7F7F2000);
 }

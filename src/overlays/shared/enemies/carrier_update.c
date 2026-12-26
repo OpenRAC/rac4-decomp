@@ -96,12 +96,12 @@ extern void func_L01_0048DED0(Moby *, CarrierUpdateVars *);
 extern s32 moby_sync_linked_health(Moby *, CarrierUpdateVars *);
 extern void rig_joints_aim(Moby *, CarrierUpdateVars *);
 extern void carrier_fire_guns(Moby *, CarrierUpdateVars *);
-extern void func_L01_0048EC90(Moby *, CarrierUpdateVars *);
+extern void carrier_play_start_sound(Moby *, CarrierUpdateVars *);
 extern void carrier_animate_joints(Moby *, CarrierUpdateVars *);
 extern void carrier_launch_wave_unit(Moby *, CarrierUpdateVars *);
-extern void func_L01_0048F020(Moby *, CarrierUpdateVars *, s32);
+extern void carrier_play_second_sound(Moby *, CarrierUpdateVars *, s32);
 extern void carrier_animate_joints_compact(Moby *, CarrierUpdateVars *);
-extern s32 func_L01_00550790(s32 *, void *, void *, void *, s32, s32, s32);
+extern s32 spawn_effect_class_dispatch(s32 *, void *, void *, void *, s32, s32, s32);
 extern s32 spawn_wave_is_finished(void *);
 extern void moby_set_mode_level(Moby *, s32);
 extern s32 D_00222B20[2];
@@ -223,7 +223,7 @@ void carrier_update(Moby *moby) {
             moby_delete(moby);
             return;
         }
-        func_L01_0048F020(moby, vars, 1);
+        carrier_play_second_sound(moby, vars, 1);
         moby_set_state(moby, 1, 1);
         vars->f188 = 0;
         carrier_start_path(moby, vars);
@@ -243,7 +243,7 @@ void carrier_update(Moby *moby) {
             CarrierRiderSettings *config = vars->config;
 
             if (vars->spawn_wave) {
-                func_L01_0048EC90(moby, vars);
+                carrier_play_start_sound(moby, vars);
             }
             moby_set_state(moby, 3, -1);
             vars->wait_timer = vars->stop_frames + 60;
@@ -279,7 +279,7 @@ void carrier_update(Moby *moby) {
                 return;
             }
             if (carrier_get_path_length(moby, vars, 16.0f) < 15.0f && !vars->arrival_effect_done) {
-                func_L01_00550790(D_00222B20, vars->rider, &vars->rider->position, vars->rider->angle, 0, 0, 1);
+                spawn_effect_class_dispatch(D_00222B20, vars->rider, &vars->rider->position, vars->rider->angle, 0, 0, 1);
                 vars->arrival_effect_done = 1;
             }
         }
@@ -309,7 +309,7 @@ void carrier_update(Moby *moby) {
         }
         if (vars->rider_effect_pending) {
             vars->rider_effect_pending = 0;
-            func_L01_00550790(D_00222B20, vars->rider, &vars->rider->position, vars->rider->angle, 0, 0, 0);
+            spawn_effect_class_dispatch(D_00222B20, vars->rider, &vars->rider->position, vars->rider->angle, 0, 0, 0);
         }
     }
 }

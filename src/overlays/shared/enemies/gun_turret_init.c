@@ -68,7 +68,7 @@ struct GunTurretMoby {
 extern s32 multiplayer_match_mode;
 extern s32 coop_campaign_active;
 
-extern void func_0047BC38(s32 arg0, s32 arg1);
+extern void moby_set_target_flags(s32 arg0, s32 arg1);
 extern void spawn_link_clear(void *arg0);
 extern void moby_unit_disable(u8 *obj);
 extern void moby_set_state_level(u8 *object, s32 new_state, s32 param);
@@ -95,7 +95,7 @@ s32 gun_turret_init(GunTurretMoby *moby) {
     }
     vars->f6C = 1;
     vars->f6A = 7;
-    func_0047BC38((s32)moby, 0x10);
+    moby_set_target_flags((s32)moby, 0x10);
     vars->f120 = 0x14;
     vars->f122 = 0xE;
     vars->f126 = 0;

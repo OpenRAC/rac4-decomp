@@ -7,7 +7,7 @@ extern PalConnectionRequest *bio_pop(PalConnectionRequest *request);
 extern s32 bio_free(PalConnectionRequest *request);
 extern s32 ssl_algorithm_flags[];
 
-extern void *func_L00_005161D8(void);
+extern void *bio_get_buffer_method(void);
 extern PalConnectionRequest *bio_new(void *table);
 extern s32 func_L00_00517148(PalConnectionRequest *request, s32 command, s32 option, void *value);
 extern s32 bio_int_ctrl(PalConnectionRequest *request, s32 command, s32 option, s32 value);
@@ -21,7 +21,7 @@ s32 ssl_init_buffering(PalMenuConnection *connection, s32 attach)
     PalConnectionRequest *request;
 
     if (connection->f14 == NULL) {
-        request = bio_new(func_L00_005161D8());
+        request = bio_new(bio_get_buffer_method());
         if (request == NULL) {
             return 0;
         }

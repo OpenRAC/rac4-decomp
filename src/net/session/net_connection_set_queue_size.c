@@ -3,8 +3,8 @@
 #include "names/net.h"
 
 typedef struct { s32 state; char _p4[0x10]; s32 first_queue[4]; s32 second_queue[4]; } NetConnection;
-s32 func_01EB6748(s32 *arg0, u32 arg1);
-/* Passes size `size` to func_01EB6748 for one of a connection's two queues (which: 0 or 1). Returns
+s32 net_queue_set_size(s32 *arg0, u32 arg1);
+/* Passes size `size` to `net_queue_set_size` for one of a connection's two queues (which: 0 or 1). Returns
    2 for a zero size or unknown queue. */
 s32 net_connection_set_queue_size(s32 endpoint, NetConnection *connection, s32 which, u32 size) {
     if (endpoint == 0) {
@@ -20,10 +20,10 @@ s32 net_connection_set_queue_size(s32 endpoint, NetConnection *connection, s32 w
         return 2;
     }
     if (which == 0) {
-        return func_01EB6748(connection->first_queue, size);
+        return net_queue_set_size(connection->first_queue, size);
     }
     if (which == 1) {
-        return func_01EB6748(connection->second_queue, size);
+        return net_queue_set_size(connection->second_queue, size);
     }
     return 2;
 }

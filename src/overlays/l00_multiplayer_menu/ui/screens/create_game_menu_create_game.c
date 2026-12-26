@@ -293,7 +293,7 @@ extern s32 func_L00_0072D110(CreateGameMenu *, s32);
 extern s32 mp_map_level_by_index(s32);
 extern s32 mp_eight_toggle_screen_option_count(void);
 extern s32 mp_eight_toggle_screen_flag_index(s32);
-extern s32 *func_L00_00764E48(s32);
+extern s32 *mp_map_info_get(s32);
 
 /* Stores one attribute of the game that is about to be announced. */
 static inline void set_attribute(Attributes *attributes, s32 id, s32 value) {
@@ -430,7 +430,7 @@ s32 create_game_menu_create_game(CreateGameMenu *self) {
     net_game_settings.x1F = self->xD8->vt->get_selected(self->xD8) == 1;
     net_game_settings.x21 = self->xDC->vt->get_selected(self->xDC) != 0;
     net_game_settings.x20 = self->xE0->vt->get_selected(self->xE0) != 0;
-    slots = func_L00_00764E48(self->xC0->vt->get_selected(self->xC0));
+    slots = mp_map_info_get(self->xC0->vt->get_selected(self->xC0));
     for (from = 0; from < 4; from++) {
         open[from] = self->x748[from];
     }

@@ -62,7 +62,7 @@ extern void mp_screen_set_hint(MpGameOptions *, u32);
 extern void mp_menu_play_sound(s32);
 extern s32 mp_map_index_by_level(s32);
 extern void mp_menu_scrollbar_place(s32, s32, s32, s32, s32, s32, s32, s32);
-extern s32 *func_L00_00769E58(s32);
+extern s32 *mp_map_info_get(s32);
 extern void mp_menu_show_four_toggle_screen(s32, s32 *, s32);
 extern void mp_menu_show_eight_toggle_screen(s32, void *, s32);
 extern void mp_game_options_set_rows(MpGameOptions *);
@@ -221,7 +221,7 @@ s32 mp_game_options_input(MpGameOptions *self, s32 arg1)
         mp_menu_show_eight_toggle_screen(mp_menu_manager, self->toggle_flags, 0);
     } else if (arg1 == 7 && self->focused_item == 0x22) {
         s32 buf[4];
-        s32 *p = func_L00_00769E58(CALL(0xBC, xA8));
+        s32 *p = mp_map_info_get(CALL(0xBC, xA8));
         s32 j, j2;
 
         for (j = 0; j < 4; j++) {

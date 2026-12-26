@@ -106,9 +106,9 @@ extern Round match_results;
 extern s32 message_request(s16 id, s16 a, s16 b, s32 c, f32 x, f32 y, f32 z, f32 w);
 extern s32 message_request_once(s16 a, s16 b, s32 c);
 extern void hud_kill_feed_push_forward(s32, s32, s32);
-extern Player *func_00510C30(Player *player);
+extern Player *hero_if_local(Player *player);
 extern void hero_heal(void *, f32);
-extern void func_005160D8(Player *);
+extern void juggernaut_send_player(Player *);
 extern void hero_score_weapon_hit(Player *, Kill *);
 extern s32 hero_vehicle_is_wrecked(Player *);
 extern void juggernaut_player_clear(void);
@@ -200,37 +200,37 @@ void match_record_kill(Kill *kill) {
         if (kill->flags & 2) {
             match_stats.f49A[kill->killer]++;
             if (!quiet && player->is_local) {
-                hud_kill_feed_push_forward(func_00510C30(player)->net_slot, 0x7596, 1);
+                hud_kill_feed_push_forward(hero_if_local(player)->net_slot, 0x7596, 1);
             }
         }
         if (kill->flags & 4) {
             match_stats.f3C8[kill->killer]++;
             if (!quiet && player->is_local) {
-                hud_kill_feed_push_forward(func_00510C30(player)->net_slot, 0x7597, 1);
+                hud_kill_feed_push_forward(hero_if_local(player)->net_slot, 0x7597, 1);
             }
         }
         if (kill->flags & 1) {
             match_stats.f4A4[kill->killer]++;
             if (!quiet && player->is_local) {
-                hud_kill_feed_push_forward(func_00510C30(player)->net_slot, 0x7592, 1);
+                hud_kill_feed_push_forward(hero_if_local(player)->net_slot, 0x7592, 1);
             }
         }
         if (kill->flags & 0x10) {
             match_stats.f468[kill->killer]++;
             if (!quiet && player->is_local) {
-                hud_kill_feed_push_forward(func_00510C30(player)->net_slot, 0x7598, 1);
+                hud_kill_feed_push_forward(hero_if_local(player)->net_slot, 0x7598, 1);
             }
         }
         if (kill->flags & 8) {
             match_stats.f47C[kill->killer]++;
             if (!quiet && player->is_local) {
-                hud_kill_feed_push_forward(func_00510C30(player)->net_slot, 0x7594, 1);
+                hud_kill_feed_push_forward(hero_if_local(player)->net_slot, 0x7594, 1);
             }
         }
         if (kill->flags & 0x20) {
             match_stats.f454[kill->killer]++;
             if (!quiet && player->is_local) {
-                hud_kill_feed_push_forward(func_00510C30(player)->net_slot, 0x7595, 1);
+                hud_kill_feed_push_forward(hero_if_local(player)->net_slot, 0x7595, 1);
             }
         }
         if (player != NULL) {
@@ -244,7 +244,7 @@ void match_record_kill(Kill *kill) {
                     if (player->team != 1) {
                         if (local_is_host[0]) {
                             if (!IS_OUT(player)) {
-                                func_005160D8(player);
+                                juggernaut_send_player(player);
                             } else {
                                 Player *leader = hero_list[juggernaut_player];
 

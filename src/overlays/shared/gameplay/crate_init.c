@@ -72,7 +72,7 @@ extern void moby_delete(Moby *);
 extern void moby_pool_release(Moby *);
 extern s32 rand_int(s32, s32);
 extern s32 rand_below(s32);
-extern s32 func_004776D8(void *);
+extern s32 moby_is_crate(void *);
 extern vu0_q gravity_get_direction(vu0_q, s32);
 extern void matrix_turn_half_away(vu0_q *, vu0_q, vu0_q *);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
@@ -117,10 +117,10 @@ s32 crate_init(Moby *moby) {
     } else {
         pvars->f16C = 1;
     }
-    if (pvars->crate_above && !func_004776D8(pvars->crate_above)) {
+    if (pvars->crate_above && !moby_is_crate(pvars->crate_above)) {
         pvars->crate_above = 0;
     }
-    if (pvars->crate_below && !func_004776D8(pvars->crate_below)) {
+    if (pvars->crate_below && !moby_is_crate(pvars->crate_below)) {
         pvars->crate_below = 0;
     }
     qzero_r(&pvars->velocity);

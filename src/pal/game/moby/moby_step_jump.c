@@ -83,7 +83,7 @@ typedef struct {
 
 extern Jump *moby_get_reaction_vars(Moby *);
 extern Motion *moby_get_motion_vars_pal(Moby *);
-extern f32 func_0046C940(Moby *);
+extern f32 moby_compute_anim_time(Moby *);
 extern f32 moby_get_time_scale(Moby *);
 extern f32 func_00476080(f32 *, f32, f32);
 extern s32 moby_motion_collide(Moby *, Motion *, s32);
@@ -187,7 +187,7 @@ s32 moby_step_jump(Moby *moby) {
         return 2;
     }
     clip = *moby->class_data->sequences[moby->anim_id]->f18;
-    time = func_0046C940(moby);
+    time = moby_compute_anim_time(moby);
     if (motion->f32_ >= 5) {
         if (reaction->f60) {
             return 3;

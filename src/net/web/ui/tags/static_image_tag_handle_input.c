@@ -5,7 +5,7 @@
 
 extern void web_page_open_address(void *, void *, s32);
 extern u32 web_input_get_action(s32, s32, s32);
-extern s32 func_01EEE39C(void);
+extern s32 web_get_sound(void);
 extern s32 ui_focus_move(void *, s32, s32, s32, void *);
 extern void assert_fail(const char *, s32);
 extern char str_static_image_tag_cpp[];
@@ -40,7 +40,7 @@ s32 static_image_tag_handle_input(u8 *tag, u8 *browser)
                 }
                 if (*(s8 *)(tag + 0xB4) != 0) {
                     web_page_open_address(browser, tag + 0xB4, 0);
-                    temp_v0 = (u8 *)func_01EEE39C();
+                    temp_v0 = (u8 *)web_get_sound();
                     (*(s32 (**)(void *, s32, char *))(*(u8 **)temp_v0 + 0xC))(temp_v0, 1, static_image_empty_argument);
                     return 0;
                 }

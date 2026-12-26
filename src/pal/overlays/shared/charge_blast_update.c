@@ -61,7 +61,7 @@ extern s32 level_loop_exit_is_requested(void);
 extern s32 func_L01_004763A0(void);
 extern s32 func_L01_004763B8(void);
 extern void func_L01_00476390(void);
-extern vu0_q func_L01_004763A8(void);
+extern vu0_q charge_blast_get_center(void);
 extern void weapon10_fill_damage(Moby *, Damage *, vu0_q);
 extern void charge_blast_mark_players(Moby *);
 extern void moby_throw_sparks(Moby *);
@@ -223,7 +223,7 @@ void charge_blast_update(Moby *moby) {
                     list[i] = 0;
                     gone++;
                 } else {
-                    f32 part = distance(other->position, func_L01_004763A8());
+                    f32 part = distance(other->position, charge_blast_get_center());
 
                     part /= 70.0f;
                     if (part > reach) {

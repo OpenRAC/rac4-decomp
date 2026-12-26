@@ -5,7 +5,7 @@ extern void *func_00595D00(void *);
 extern void *func_00595D70(void *);
 extern void func_L00_005E7538(void *, s32, f32);
 extern void *func_L00_005EAC30(void *);
-extern void func_L00_005F1498(void *);
+extern void moby_target_slots_release(void *);
 extern void moby_apply_class_replacement_level(void *);
 extern void moby_enable_interaction(void *);
 extern void moby_motion_reset(void *);
@@ -52,7 +52,7 @@ void moby_unit_enable(u8 *obj) {
             p[i] = 0;
         }
     }
-    func_L00_005F1498(obj);
+    moby_target_slots_release(obj);
     *(u16 *)(obj + 0x34) = (*(u16 *)(obj + 0x34) & 0xFFBA) | 0x5000;
     *(s32 *)(obj + 0x98) = *(s32 *)(*(u8 **)(obj + 0x24) + 0x10);
     *(u8 *)(obj + 0x23) = 0x80;

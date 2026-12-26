@@ -90,8 +90,8 @@ extern void func_00429F80(Moby *, Player *, RocketVars *, s32, s32);
 extern void volley_fire(Moby *, s32, vu0_q, s32, s32, s32, s32, f32, f32);
 extern f32 math_atan2_pal(f32, f32);
 extern void moby_damage_queue(Moby *, DamageRecord *);
-extern void func_004EF038(s32);
-extern void func_004EF188(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern s32 weapon_get_level_pal(s32, s32);
 extern f32 weapon_get_level_value(s32, s32, s32, s32);
 extern s32 alpha_mod_installed_count(s32, s32, s32);
@@ -220,10 +220,10 @@ void rocket_burst(Moby *moby, vu0_q *up, Moby *direct_hit, s32 weak) {
         range += level.range_per_mod * upgrades;
     }
     at = &moby->position;
-    func_004EF038(owner_of(vars->player->index));
+    player_mobys_restore_collision_except(owner_of(vars->player->index));
     flags = 0x80800;
     count = coll_test_sphere(at, range, 0x1000, moby, 0);
-    func_004EF188();
+    player_mobys_clear_collision();
     if (!weak) {
         flags = 0x80801;
     }

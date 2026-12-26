@@ -103,9 +103,9 @@ extern s32 is_multiplayer;
 extern Descriptor *weapon_def_get(s32, s32);
 extern Object *moby_spawn(s32, s32);
 extern s16 weapon_get_level(void *, s32);
-extern void func_00549840(Object *, s32, s32);
+extern void weapon_set_upgraded_appearance(Object *, s32, s32);
 extern s32 func_L00_006FFE50(u8 *, s32);
-extern f32 func_00548580(s32);
+extern f32 weapon_get_fire_interval(s32);
 extern s32 weapon_has_ammo(u8 *, s32);
 extern void moby_set_anim(void *, s32, s32, f32);
 extern void moby_delete(void *);
@@ -139,7 +139,7 @@ static inline void setup(EquipmentHero *p, Object *obj, s32 id, Descriptor *def,
     if (secondary) obj->flags |= 0x8000;
     obj->scale = obj->model->scale * 1.2f;
     obj->state |= 0x10;
-    func_00549840(obj, def->fields.selector, weapon_get_level(p->equipment, def->fields.selector));
+    weapon_set_upgraded_appearance(obj, def->fields.selector, weapon_get_level(p->equipment, def->fields.selector));
     set_detail(p, obj);
     if (secondary) p->second_weapon_moby = obj;
     else p->weapon_moby = obj;
@@ -147,10 +147,10 @@ static inline void setup(EquipmentHero *p, Object *obj, s32 id, Descriptor *def,
     p->mode = 2;
     frames_since_use = game_frame_count - func_L00_006FFE50(p->equipment, id);
     if (frames_since_use >= 0) {
-        if (frames_since_use > (s32)(func_00548580(id) * 60.0f)) {
+        if (frames_since_use > (s32)(weapon_get_fire_interval(id) * 60.0f)) {
             p->cooldown = 0.0f;
         } else {
-            seconds_left = ((s32)(func_00548580(id) * 60.0f) - frames_since_use) * (1.0f / 60.0f);
+            seconds_left = ((s32)(weapon_get_fire_interval(id) * 60.0f) - frames_since_use) * (1.0f / 60.0f);
             if (seconds_left == 1275627648.0f) p->cooldown = 0.0f;
             else p->cooldown = seconds_left;
         }

@@ -33,7 +33,7 @@ extern s16 weapon_get_level(s32, s32);
 extern s32 weapon_get_ammo(s32, s32);
 extern s16 weapon_get_max_ammo(s32, s32);
 extern f32 weapon_get_level_progress(s32, s32);
-extern s32 func_00548518(s32, s32);
+extern s32 weapon_get_display_damage_owned(s32, s32);
 extern Info2 *weapon_def_get(s32, s32);
 
 /* Rewrites the text panel and progress bar for the selected weapon and clears flag bit 1. Weapon
@@ -51,11 +51,11 @@ void weapon_mod_menu_refresh_weapon_info(void)
     if (weapon == 8) {
         s32 h = ui_id_offset(&D_00221880, 0x48);
         gui_element_set_text(h, text_get(0x34B2));
-        libc_sprintf(menu->text2, weapon_mod_number_format, func_00548518(*(s32 *)(hero + 0x26E4), 8));
+        libc_sprintf(menu->text2, weapon_mod_number_format, weapon_get_display_damage_owned(*(s32 *)(hero + 0x26E4), 8));
     } else {
         s32 h = ui_id_offset(&D_00221880, 0x48);
         gui_element_set_text(h, text_get(0x239F));
-        libc_sprintf(menu->text2, weapon_mod_number_format, func_00548518(*(s32 *)(hero + 0x26E4), weapon));
+        libc_sprintf(menu->text2, weapon_mod_number_format, weapon_get_display_damage_owned(*(s32 *)(hero + 0x26E4), weapon));
     }
     gui_element_set_text(ui_id_offset(&D_00221880, 0x3F), weapon_get_display_name(context, weapon, 1, 1, 1));
     gui_element_set_text(ui_id_offset(&D_00221888, 0x53), text_get(weapon_def_get(weapon, 0)->label));

@@ -7,7 +7,7 @@ extern u8 mp_current_message_text[];
 extern s32 D_00223194;
 s32 func_L00_005BC980(void *);
 void message_show_queued(s32);
-void func_L00_0061E540(s32, void *);
+void hud_popup_show_message_default_mp_menu(s32, void *);
 void func_L00_007009A0(s32, s32, s32, s32);
 void weapon_stats_apply_level(s32);
 /* Ticks the message countdown, then either promotes the queued message or keeps showing the
@@ -21,7 +21,7 @@ void func_L00_007023C8(s32 arg0) {
         message_show_queued(message_value);
         state = is_multiplayer;
     } else {
-        func_L00_0061E540(message_value, mp_current_message_text);
+        hud_popup_show_message_default_mp_menu(message_value, mp_current_message_text);
         func_L00_007009A0(-1, -1, 0, -1);
         state = is_multiplayer;
     }

@@ -273,7 +273,7 @@ languages; nine have no PAL function with the same code at all.
 | `func_L00_006091A8` | `src/overlays/shared/particles/particle_fade_frames_update.c` | - | no PAL function has the US code (changed for PAL) |
 | `func_L00_006ADAA0` | `src/overlays/shared/hero/hero_update_state_flash.c` | `func_L00_006B12C0` | `slti $a0, $v0, 0x1E` → `slti $a0, $v0, 0x19` |
 | `func_L00_006B7EB8` | `src/overlays/shared/hero/hero_update_timed_anim_layer.c` | `func_L00_006BB798` | `lwc1 $f0, -0x541F($gp)` → `lwc1 $f0, -0x53EF($gp)`; `lbu $v0, -0x21C3($v0)` → `lbu $v0, -0x213B($v0)` (+2 more) |
-| `func_L00_006EE7E8` | `src/overlays/shared/network/L00_006EE7E8.c` | `func_L00_006F23A8` | `slti $v0, $v0, 0x97` → `slti $v0, $v0, 0x7E` |
+| `func_L00_006EE7E8` | `src/overlays/shared/network/hero_net_apply_remote_action.c` | `func_L00_006F23A8` | `slti $v0, $v0, 0x97` → `slti $v0, $v0, 0x7E` |
 | `func_L00_00711A80` | `src/overlays/l00_multiplayer_menu/ui/widgets/mp_choice_row_update.c` | `func_L00_007158A0` | `addiu $a2, $zero, 0x2D` → `addiu $a2, $zero, 0x25`; `addiu $a1, $a1, 0xC10` → `addiu $a1, $a1, 0xCD0` |
 | `func_L00_00714610` | `src/overlays/l00_multiplayer_menu/ui/widgets/mp_spinner_update.c` | `func_L00_00718458` | `addiu $a2, $zero, 0x2D` → `addiu $a2, $zero, 0x25`; `addiu $a1, $a1, 0xC68` → `addiu $a1, $a1, 0xD28` |
 | `func_L00_00719430` | `src/overlays/l00_multiplayer_menu/ui/widgets/mp_menu_change_page.c` | - | no PAL function has the US code (changed for PAL) |
@@ -284,8 +284,8 @@ languages; nine have no PAL function with the same code at all.
 | `func_L01_00469AF8` | `src/overlays/shared/bots/jumping_bot_jump_action_callback.c` | `func_L01_0046AEE0` | `addiu $v1, $zero, 0x6` → `addiu $v1, $zero, 0x5` |
 | `func_L01_0047E238` | `src/overlays/shared/gameplay/trigger_update.c` | `func_L01_0047F798` | `sltiu $v0, $v0, 0x5` → `sltiu $v0, $v0, 0x4` |
 | `func_L01_004B6F50` | `src/overlays/shared/enemies/hover_drone_start_default.c` | `func_L01_004B8A78` | `addiu $a1, $zero, 0x3C` → `addiu $a1, $zero, 0x32` |
-| `func_L01_004C22F0` | `src/overlays/shared/enemies/L01_004C22F0.c` | - | no PAL function has the US code (changed for PAL) |
-| `func_L01_004CF6B0` | `src/overlays/shared/gameplay/L01_004CF6B0.c` | `func_L01_004D15D8` | `addiu $a1, $zero, 0x78` → `addiu $a1, $zero, 0x64` |
+| `func_L01_004C22F0` | `src/overlays/shared/enemies/trooper_strike_hold_action.c` | - | no PAL function has the US code (changed for PAL) |
+| `func_L01_004CF6B0` | `src/overlays/shared/gameplay/node_hide_or_spawn_drop_beam.c` | `func_L01_004D15D8` | `addiu $a1, $zero, 0x78` → `addiu $a1, $zero, 0x64` |
 | `func_L01_004DDFC8` | `src/overlays/shared/L01_004DDFC8.c` | `func_L01_004DFF68` | `lui $at, 0x4270` → `lui $at, 0x4248` |
 | `func_L01_004EFD50` | `src/overlays/shared/vehicles/walker_legs_is_at_rest.c` | `func_L01_004F1D18` | `sltiu $v0, $v0, 0x78` → `sltiu $v0, $v0, 0x64` |
 | `func_L01_00558B10` | `src/overlays/shared/effects/ribbon_group_start_playback.c` | `func_L01_0055B6A8` | `lw $v0, -0x2248($v0)` → `lw $v0, -0x21C0($v0)`; `lw $v0, -0x2248($v0)` → `lw $v0, -0x21C0($v0)` |
@@ -294,7 +294,7 @@ languages; nine have no PAL function with the same code at all.
 | `func_L04_0049A500` | `src/overlays/shared/vehicles/L04_0049A500.c` | `func_L04_0049BDD0` | `addiu $v0, $zero, 0x17` → `addiu $v0, $zero, 0x13` |
 | `func_L06_004C8430` | `src/overlays/shared/gameplay/score_objective_add_double_points_time.c` | `func_L06_004C9C68` | `addiu $v0, $v0, 0x258` → `addiu $v0, $v0, 0x1F4` |
 | `func_L08_004CFFC0` | `src/overlays/shared/moby/chain_explosive_arm.c` | `func_L08_004D1BD8` | `addiu $v0, $zero, 0x1E` → `addiu $v0, $zero, 0x19` |
-| `func_L41_003BBFE8` | `src/overlays/shared/moby/L41_003BBFE8.c` | `func_L41_003BC668` | `addiu $v1, $zero, 0x12C` → `addiu $v1, $zero, 0xFA` |
+| `func_L41_003BBFE8` | `src/overlays/shared/moby/pickup_start_collected_state.c` | `func_L41_003BC668` | `addiu $v1, $zero, 0x12C` → `addiu $v1, $zero, 0xFA` |
 | `func_L41_003DF608` | `src/overlays/shared/prompt_pad_handle_message.c` | `func_L41_003DFDA0` | `lw $v0, 0x2794($v0)` → `lw $v0, 0x2894($v0)`; `addiu $a3, $zero, 0x3E` → `addiu $a3, $zero, 0x34` (+2 more) |
 
 `config/<version>/map.tsv` holds the source names, files, catalogue names and places (program,

@@ -20,7 +20,7 @@ extern s32 gui_element_set_text_level(s32 handle, u32 value);
 extern s32 func_L00_0069D6C0(s32 handle, u32 value);
 extern s32 gui_element_set_color_level(s32 handle, u32 value);
 extern s32 func_L00_0069C7A8(s32 handle, u32 value);
-extern s32 func_L00_006A0070(s32 handle, f32 a, f32 b);
+extern s32 gui_element_set_scale_level(s32 handle, f32 a, f32 b);
 
 /* When a text is given, sets up HUD element 0xE0001 with that text, color and scale and marks
    its timer block active; the previous level selection is restored afterwards. */
@@ -38,7 +38,7 @@ void hud_message_show(s32 value, s32 index, f32 scale) {
         func_L00_0069D6C0(0xE0001, 1);
         gui_element_set_color_level(0xE0001, index);
         func_L00_0069C7A8(0xE0001, 0x40000000);
-        func_L00_006A0070(0xE0001, scale, scale);
+        gui_element_set_scale_level(0xE0001, scale, scale);
     }
     gui_context_select(saved);
 }

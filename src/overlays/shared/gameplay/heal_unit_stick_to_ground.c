@@ -38,7 +38,7 @@ extern void moby_set_state(void *, s32, s32);
 extern void moby_joint_offset_to_world(Object *, Object *, vu0_q, vu0_q *, vu0_q *, vu0_q *);
 extern vu0_q gravity_move_point(vu0_q, vu0_q, f32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
-extern s32 func_004776D8(Object *);
+extern s32 moby_is_crate(Object *);
 extern s32 moby_pvar_header_word08(Object *);
 extern void joint_to_local_frame(Object *, Object *, vu0_q, vu0_q *, vu0_q *, vu0_q *);
 
@@ -73,7 +73,7 @@ void heal_unit_stick_to_ground(Object *o) {
         height = ((f32 *)end)[2];
     }
     if (found && trace_result.moby != 0) {
-        if (func_004776D8(trace_result.moby)) {
+        if (moby_is_crate(trace_result.moby)) {
             o->position = vu0_set_xy(o->position, trace_result.moby->position);
             vars->fall_point = vu0_set_xy(vars->fall_point, trace_result.moby->position);
             vars->fall_point = o->position = vu0_copy_z(o->position, trace_result.position);

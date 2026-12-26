@@ -20,7 +20,7 @@ extern void ui_list_set_geometry(s32, f32, f32, f32, f32);
 extern void ui_list_set_header_image(s32, s32);
 extern void ui_list_set_items(s32, s32, MenuEntry *);
 extern void ui_list_open(s32, Callback);
-extern void *func_004A2AC0(void);
+extern void *title_menu_screen_get(void);
 extern void gui_id_base_reset(void *);
 extern s32 gui_queue_screen(void *);
 
@@ -45,6 +45,6 @@ void title_menu_open(s32 index)
     ui_list_set_header_image(index, 0);
     ui_list_set_items(index, 5, title_menu_entries);
     ui_list_open(index, NULL);
-    gui_id_base_reset(func_004A2AC0());
-    gui_queue_screen(func_004A2AC0());
+    gui_id_base_reset(title_menu_screen_get());
+    gui_queue_screen(title_menu_screen_get());
 }

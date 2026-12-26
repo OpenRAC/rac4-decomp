@@ -5,7 +5,7 @@
 extern void hud_moby_delete_all(void);
 extern s32 hud_moby_get(s32);
 extern void ui_play_sound(s32);
-extern void func_004D5BB0(s32, s32, s32);
+extern void shop_menu_show_bot_part(s32, s32, s32);
 extern void menu_preview_load_texture_set(s32, s32);
 extern void sound_stop_by_index(s32, s32);
 
@@ -24,7 +24,7 @@ void shop_menu_page_close(void) {
     val1 = hud_moby_get(1);
 
     if ((val0 != 0) && (val1 != 0)) {
-        func_004D5BB0(val0, val1, D_0021FBB4);
+        shop_menu_show_bot_part(val0, val1, D_0021FBB4);
         menu_preview_load_texture_set(val0, D_0021FBB0);
     }
 

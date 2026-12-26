@@ -43,8 +43,8 @@ extern void ui_anim_set_rect_from_element(void *, s32, s32);
 extern void ui_list_init_with_callback(void *, void *, s32, void *, s32, s32);
 extern void ui_list_insert_row(void *, void *, s32);
 extern s32 ui_id_offset(s32 *, s32);
-extern s32 challenge_completed_count(void);
-extern s32 func_004FD198(void);
+extern s32 skill_point_completed_count(void);
+extern s32 bonus_goal_count_earned(void);
 extern void gui_layout_instantiate(s32 *, s32, s32);
 extern void gui_context_set_anim_frame(s32 *, s32, f32);
 extern s32 gui_element_set_visible(s32, s64);
@@ -121,7 +121,7 @@ void cheat_menu_open(void) {
         ui_list_insert_row(&screen->list, item, -1);
         item->row = row;
         libc_sprintf((s8 *)item->name, cheat_menu_requirement_format, item->requirement);
-        if (challenge_completed_count() >= item->requirement && item->requirement != none) {
+        if (skill_point_completed_count() >= item->requirement && item->requirement != none) {
             item->locked = 0;
             widget = ui_id_offset(item->row->group, 3);
             gui_element_set_text(widget, text_get(item->descId));
@@ -165,7 +165,7 @@ void cheat_menu_open(void) {
             gui_element_set_text(ui_id_offset(item->row->group, 2), (u32)item->name);
             item->locked = locked;
             cheat_values[item->state] = 0;
-        } else if (func_004FD198() >= 6) {
+        } else if (bonus_goal_count_earned() >= 6) {
             widget = ui_id_offset(item->row->group, 3);
             gui_element_set_text(widget, text_get(item->descId));
             widget = ui_id_offset(item->row->group, 2);

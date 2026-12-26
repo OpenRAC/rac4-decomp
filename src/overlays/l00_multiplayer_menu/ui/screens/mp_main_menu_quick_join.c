@@ -72,7 +72,7 @@ extern void mp_game_list_sync_filters(void *);
 extern void mp_game_list_request_refresh(void *);
 extern List *mp_game_list_front_queue(Browser *);
 extern Query *mp_game_settings_construct(Query *);
-extern void func_L00_0070C928(Query *, Entry *);
+extern void mp_game_settings_load_from_list_entry(Query *, Entry *);
 extern s32 mp_game_setting_index(s32);
 extern s32 mp_game_setting_value_get(Query *, s32);
 extern s32 mp_game_filter_matches(void *, Entry *);
@@ -174,7 +174,7 @@ s32 mp_main_menu_quick_join(Screen *screen) {
                         s32 entry_state;
                         s32 owner;
 
-                        func_L00_0070C928(&query, entry);
+                        mp_game_settings_load_from_list_entry(&query, entry);
                         id = entry->id;
                         entry_state = entry->state;
                         owner = query_value(&query, 0x45);
@@ -200,7 +200,7 @@ s32 mp_main_menu_quick_join(Screen *screen) {
 
                     mp_game_settings_construct(&other);
                     pick = found[rand_int(0, count - 1)];
-                    func_L00_0070C928(&other, pick);
+                    mp_game_settings_load_from_list_entry(&other, pick);
                     mp_game_join_with_dialogs(query_value(&other, 7), pick->id, 0, 1);
                     mp_game_settings_destructor(&other, 2);
                 } else {

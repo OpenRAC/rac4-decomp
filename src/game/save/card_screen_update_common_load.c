@@ -5,7 +5,7 @@
 extern void memcard_request(s32, s32, s32, s32);
 extern void game_state_request(s32, s32, s32, s32, s32);
 extern void card_screen_close(void);
-extern void func_004690E8(void);
+extern void memcard_queue_common_load(void);
 
 s32 card_screen_step = 0;
 
@@ -15,7 +15,7 @@ void card_screen_update_common_load(void) {
 
     switch (v1) {
     case 0:
-        memcard_request(3, 0, (s32)func_004690E8, 0);
+        memcard_request(3, 0, (s32)memcard_queue_common_load, 0);
         /* fall through */
     case 1:
         game_state_request(4, 1, 1, 0, 0);

@@ -9,7 +9,7 @@ extern char memcard_state[];
 extern int *level_patch_table;
 extern int level_change_pending, next_level;
 int title_card_dialog_step = 0, title_card_dialog_frames = 0;
-extern int func_004691F0(int *, int);
+extern int memcard_queue_record_read(int *, int);
 extern int func_00469280(int *);
 extern int dnas_record_unwrap(int *, int, void *);
 extern int message_text_get(int);
@@ -27,7 +27,7 @@ void title_memcard_dialog_update(void) {
  case 1:
    if (DATA.f1c4 < 3 && DATA.f1cc < 0) {
     DATA.f1b0 = 0;
-    if (DATA.f18 < -1 || !func_004691F0(p, 0x10000)) { *p = 0; title_card_dialog_step = 4; break; }
+    if (DATA.f18 < -1 || !memcard_queue_record_read(p, 0x10000)) { *p = 0; title_card_dialog_step = 4; break; }
     ui_message_box_open(0, message_text_get(0x3777), 0, 1, 0, 0, 0, -1.0f);
     title_card_dialog_step = 2;
    } break;

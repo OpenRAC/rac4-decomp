@@ -4,7 +4,7 @@
 #include "names/levels.h"
 #include "names/resident_data.h"
 typedef s32 (*DialogPredicate)(void);
-s32 func_L00_00719EE8(void);
+s32 mp_lobby_must_abort(void);
 s32 mp_menu_show_message_box(void *, s32, s32, s32, DialogPredicate, s32, f32, s32);
 
 typedef struct MpMenuManager {
@@ -102,7 +102,7 @@ s32 player_picker_menu_handle_message(PlayerPickerMenu *menu, s32 msg)
                 } else {
                     manager = mp_menu_manager;
                     title_text = text_get(0x3645);
-                    mp_menu_show_message_box(manager, title_text, text_get(0x101B), 4, func_L00_00719EE8, 0, 0.6f, 0);
+                    mp_menu_show_message_box(manager, title_text, text_get(0x101B), 4, mp_lobby_must_abort, 0, 0.6f, 0);
                 }
             }
         } else {
@@ -114,7 +114,7 @@ s32 player_picker_menu_handle_message(PlayerPickerMenu *menu, s32 msg)
                 } else {
                     manager = mp_menu_manager;
                     title_text = text_get(0x3645);
-                    mp_menu_show_message_box(manager, title_text, text_get(0x101A), 4, func_L00_00719EE8, 0, 0.6f, 0);
+                    mp_menu_show_message_box(manager, title_text, text_get(0x101A), 4, mp_lobby_must_abort, 0, 0.6f, 0);
                 }
                 break;
             case 1:
@@ -124,7 +124,7 @@ s32 player_picker_menu_handle_message(PlayerPickerMenu *menu, s32 msg)
                 } else {
                     manager = mp_menu_manager;
                     title_text = text_get(0x3645);
-                    mp_menu_show_message_box(manager, title_text, text_get(0x101B), 4, func_L00_00719EE8, 0, 0.6f, 0);
+                    mp_menu_show_message_box(manager, title_text, text_get(0x101B), 4, mp_lobby_must_abort, 0, 0.6f, 0);
                 }
                 break;
             case 2:
@@ -134,7 +134,7 @@ s32 player_picker_menu_handle_message(PlayerPickerMenu *menu, s32 msg)
                 } else {
                     manager = mp_menu_manager;
                     title_text = text_get(0x3645);
-                    mp_menu_show_message_box(manager, title_text, text_get(0x3434), 4, func_L00_00719EE8, 0, 0.6f, 0);
+                    mp_menu_show_message_box(manager, title_text, text_get(0x3434), 4, mp_lobby_must_abort, 0, 0.6f, 0);
                 }
                 break;
             case 3:

@@ -65,10 +65,10 @@ extern f32 rand_range(f32, f32);
 extern void moby_set_state(Moby *, s32, s32);
 extern void shadow_blob_add(Moby *, f32, f32);
 extern void moby_update_tint(Moby *, s32);
-extern s32 func_004776D8(Moby *);
+extern s32 moby_is_crate(Moby *);
 extern s32 sound_play_moby(s32, s32, Moby *);
 extern vu0_q vector_reflect_off_plane(vu0_q, vu0_q);
-extern void func_L00_0061E540(Moby *, s32);
+extern void hud_popup_show_message_default_mp_menu(Moby *, s32);
 extern Moby *moby_1c9e_spawn(s32, vu0_q *, f32, f32, s32, f32, f32, f32, u8, u8, s16, s16, vu0_q *);
 extern void thrown_charge_draw_flashes(Moby *);
 extern void thrown_charge_explosion_effects(Moby *, vu0_q, vu0_q);
@@ -139,7 +139,7 @@ void thrown_charge_update(Moby *moby) {
                     vars->speed = vu0_scale_xyz(vars->speed, vu0_const_x(0x3F19999A));
                 }
             } else if (trace_result.moby != NULL) {
-                func_L00_0061E540(moby, 1);
+                hud_popup_show_message_default_mp_menu(moby, 1);
             } else {
                 vars->frames_left = vars->frames_left > 120 ? 120 : vars->frames_left;
                 bounce(vars, &trace_result.normal);
@@ -150,12 +150,12 @@ void thrown_charge_update(Moby *moby) {
             vars->owner->solid = vars->owner->model->f10;
         }
         if (vars->hits == 0 && coll_sphere_push(position, 1.5f, 0, vars->owner) != 0 && trace_result.moby != NULL
-            && func_004776D8(trace_result.moby) == 0 && trace_result.moby != NULL && trace_result.moby->model != NULL
+            && moby_is_crate(trace_result.moby) == 0 && trace_result.moby != NULL && trace_result.moby->model != NULL
             && trace_result.moby->model->f46 == 5) {
-            func_L00_0061E540(moby, 1);
+            hud_popup_show_message_default_mp_menu(moby, 1);
         }
         if (timer_tick(&vars->frames_left) != 0) {
-            func_L00_0061E540(moby, 1);
+            hud_popup_show_message_default_mp_menu(moby, 1);
         }
         if (moby->age >= 11 && (u8)below(flat_square(vars->goal, last_position), flat_square(vars->goal, moby->position))) {
             moby_set_state(moby, 1, -1);

@@ -4,7 +4,7 @@
 typedef int u128 __attribute__((mode(TI)));
 extern s32 func_L00_005E60A0(s32);
 extern void func_L00_005E76C8(void *object, s32 a1, s32 a2, s32 a3, f32 f);
-extern u8 *func_L01_00588BC0(s32);
+extern u8 *moby_list_take_stored(s32);
 extern void moby_set_state_level(u8 *object, s32 new_state, s32 param);
 extern void moby_unit_enable(u8 *obj);
 
@@ -16,8 +16,8 @@ u8 *flyer_follower_take_from_pool(u128 arg0) {
     u8 *src;
     s32 i;
 
-    obj = func_L01_00588BC0(0x242C);
-    if (obj != 0 || (obj = func_L01_00588BC0(0x2473), obj != 0)) {
+    obj = moby_list_take_stored(0x242C);
+    if (obj != 0 || (obj = moby_list_take_stored(0x2473), obj != 0)) {
         state = *(u8 **)(obj + 0xAC);
         moby_unit_enable(obj);
         *(s32 *)(state + 0x2A8) = 0;

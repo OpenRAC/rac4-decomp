@@ -19,7 +19,7 @@ extern UiPlate ui_full_screen_plates[];
 extern UiPlateContext ui_player_plates[];
 
 extern f32 math_approach_fraction(f32 *value, f32 target, f32 fraction, f32 minimum);
-extern s32 func_0049B650(s32 arg0);
+extern s32 ui_value_decay_step(s32 arg0);
 extern s32 gui_context_current(void);
 void ui_plate_redraw(s32 player, s32 index);
 
@@ -47,7 +47,7 @@ void ui_plates_update(void) {
         if (plate->fade == 0.0f && plate->visible == 0) {
             continue;
         }
-        r = func_0049B650((s32)plate);
+        r = ui_value_decay_step((s32)plate);
         changed = math_approach_fraction(&plate->fade, (f32)plate->visible, 0.0f, 0.04f) != 0.0f;
         if (changed | r) {
             ui_plate_redraw(context, i);

@@ -84,7 +84,7 @@ extern s32 cup_is_new(s32);
 extern s32 game_is_challenge_mode(void);
 extern void ui_list_insert_row(List *, ArenaCupListEntry *, s32);
 extern s32 menu_list_get_entry_icon_level(ArenaCupListEntry *, s32);
-extern s32 func_L00_00648E78(ArenaCupListEntry *, s32);
+extern s32 menu_list_get_entry_color_for_cup_level(ArenaCupListEntry *, s32);
 extern s32 ui_id_offset(s32 *, s32);
 extern s32 gui_element_set_visible(s32, s32);
 extern s32 gui_element_set_image_index_level(s32, s32);
@@ -187,7 +187,7 @@ void cup_list_rebuild_l10(void)
                     gui_element_set_visible(ui_id_offset(q, 2), 1);
                     gui_element_set_image_index_level(ui_id_offset(q, 2), h);
                     t = ui_id_offset(q, 2);
-                    gui_element_set_color_level(t, func_L00_00648E78(e, 0));
+                    gui_element_set_color_level(t, menu_list_get_entry_color_for_cup_level(e, 0));
                 } else {
                     gui_element_set_visible(ui_id_offset(&it->element_id, 2), 0);
                 }

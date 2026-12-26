@@ -34,7 +34,7 @@ extern f32 hover_ship_gunner_tilt_max_pitch;
 extern f32 angle_add(f32, f32);
 extern f32 lerp_float(f32, f32, f32);
 extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
-extern f32 func_L05_00467320(Moby *);
+extern f32 vehicle_gun_camera_pivot_height(Moby *);
 extern void vehicle_gun_camera_apply(Moby *, Camera *, vu0_q, vu0_q, f32 *);
 
 /* One row of a matrix. */
@@ -109,7 +109,7 @@ void vehicle_gun_camera_update(Moby *moby, Camera *camera) {
         euler_basis(m, angle);
         wanted = turn_about(m, (u32)moby->basis, pivot, offset);
         place = moby->position;
-        place = vu0_set_z(place, vu0_float_x(func_L05_00467320(moby)));
+        place = vu0_set_z(place, vu0_float_x(vehicle_gun_camera_pivot_height(moby)));
         place = vu0_add_xyz(place, m[3]);
         vehicle_gun_camera_apply(moby, camera, place, wanted, angle);
     }

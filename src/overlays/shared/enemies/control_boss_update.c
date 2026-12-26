@@ -8,7 +8,7 @@ extern void func_L00_005B0038(void *, void *, s32);
 extern void func_L00_005CBF20(s32);
 extern void control_boss_switch_group(void *arg0, s32 arg1, s32 arg2);
 extern void func_L15_004D74D0();
-extern void func_L15_004D80A8(void *);
+extern void control_boss_update_common(void *);
 extern void control_boss_update_parts(void *);
 extern void control_boss_closeup_camera(void *);
 extern void control_boss_update_attacks(void *);
@@ -17,7 +17,7 @@ extern void control_boss_update_form_two(void *);
 extern void beam_gun_puffs_update(void);
 extern void beam_gun_sparks_update(void);
 extern void spark_pool_update_all(void);
-extern void func_L15_004E3BA0(void *arg0, s32 arg1);
+extern void control_boss_clear_preview(void *arg0, s32 arg1);
 extern s32 game_state;
 extern s32 game_frame_count;
 extern s32 draw_callbacks_short;
@@ -71,7 +71,7 @@ active:
     switch (moby[0x69]) {
     case 1:
         control_boss_switch_group(moby, 1, 1);
-        func_L15_004E3BA0(moby, 1);
+        control_boss_clear_preview(moby, 1);
     case 3:
         control_boss_update_attacks(moby);
         break;
@@ -82,7 +82,7 @@ active:
         control_boss_death_update(moby);
         break;
     }
-    func_L15_004D80A8(moby);
+    control_boss_update_common(moby);
     func_L00_005B0038(&draw_callbacks_short, (void *)beam_gun_puffs_update, (s32)moby);
     func_L00_005B0038(&draw_callbacks_short, (void *)beam_gun_sparks_update, (s32)moby);
     func_L00_005B0038(&draw_callbacks_short, (void *)spark_pool_update_all, (s32)moby);

@@ -33,7 +33,7 @@ extern void voice_stream_start(s32, s32);
 extern s32 memcard_screen_get_state_level(void);
 extern s32 game_state_request(s32, s32, s32, s32, s32);
 extern s32 func_L00_00676088(void);
-extern void func_004E5590(void);
+extern void scene_callbacks_reset(void);
 extern void func_004FE4A0(void);
 extern s32 moby_update_list_build(void *);
 extern void func_004FE4D8(void);
@@ -67,7 +67,7 @@ void level_objects_update_frame(s32 pass) {
     if (func_L00_00676088() != 0) {
         return;
     }
-    func_004E5590();
+    scene_callbacks_reset();
     func_004FE4A0();
     moby_active_list = (Object *)moby_update_list_build(&moby_active_list_tail);
     func_004FE4D8();

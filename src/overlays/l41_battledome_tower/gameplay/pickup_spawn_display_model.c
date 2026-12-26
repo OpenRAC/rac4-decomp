@@ -43,7 +43,7 @@ typedef struct {
     Moby *glow;
 } Vars;
 
-extern s32 func_L41_00411AD8(Moby *);
+extern s32 pickup_get_display_class(Moby *);
 extern s32 pickup_is_health(Moby *);
 extern Moby *moby_spawn_linked_effect(Moby *, s32);
 extern s32 pickup_gives_weapon(Moby *);
@@ -67,7 +67,7 @@ void pickup_spawn_display_model(Moby *parent)
     if (vars->child != NULL) {
         return;
     }
-    cls = func_L41_00411AD8(parent);
+    cls = pickup_get_display_class(parent);
     {
         vu0_q dir = parent->fE0;
 

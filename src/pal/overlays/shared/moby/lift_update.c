@@ -48,7 +48,7 @@ extern Cuboid *level_cuboids;
 extern void lift_init(Moby *);
 extern void lift_sync_linked_parts(Moby *);
 extern s32 lift_is_hero_on_wanted_side(Moby *);
-extern s32 func_L05_003E4730(Moby *);
+extern s32 lift_check_riders(Moby *);
 extern s32 lift_has_player_on(Moby *);
 extern f32 lift_lowest_clear_height(Moby *, f32);
 extern f32 angle_add_pal(f32, f32);
@@ -119,7 +119,7 @@ void lift_update(Moby *moby) {
     turn[0] = moby->rotation;
     switch (moby->call_state) {
     case 1:
-        if (func_L05_003E4730(moby)) {
+        if (lift_check_riders(moby)) {
             if (moby->state == 1 || moby->state == 2) {
                 vars->go_up = 1;
                 start_sound(moby);
@@ -197,7 +197,7 @@ void lift_update(Moby *moby) {
                 vars->sound_handle = sound_play_moby_pal(0, 4, moby);
             }
         }
-        func_L05_003E4730(moby);
+        lift_check_riders(moby);
     } else if (vars->sound_handle != -1) {
         if (moby->class_id == 0x2607) {
             sound_stop_by_index(1, moby);

@@ -4,7 +4,7 @@
 #include "names/resident_data.h"
 
 extern void ui_player_set_lock_owner(s32 i, s32 a, s32 b);
-extern void func_004B2520(void);
+extern void results_screen_slide_intro_in(void);
 extern void results_screen_slide_stats_up(void);
 extern void results_screen_show_unlocks(void);
 extern void results_screen_slide_stats_in(void);
@@ -43,7 +43,7 @@ void results_screen_update(s32 *descriptor) {
             results_screen_state[0] = 1;
             break;
         case 1:
-            func_004B2520();
+            results_screen_slide_intro_in();
             break;
         case 2:
             results_screen_slide_stats_up();

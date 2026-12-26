@@ -77,7 +77,7 @@ extern u8 *func_L00_0061AB40(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32
 extern s32 moby_line_attack(Moby *, vu0_q *, vu0_q *, s32, f32, f32, s32, s32, s32);
 extern u8 *particle_spawn_ray(vu0_q *, vu0_q *, s32, f32);
 extern f32 math_atan2_pal(f32, f32);
-extern void func_L01_00503EE0(Moby *);
+extern void energy_orb_build_lightning_bolts(Moby *);
 extern void energy_orb_draw_billboards(Moby *);
 extern void jitter_beam_update(Moby *);
 
@@ -208,7 +208,7 @@ void energy_orb_update(Moby *moby) {
                 turn_about(spot, *spot, view, angle);
             }
         }
-        func_L01_00503EE0(moby);
+        energy_orb_build_lightning_bolts(moby);
         vars->f20 = (vars->f1C * 5 + 2) / 6;
         moby->state = 2;
         vars->fC = 2.5f;
@@ -219,7 +219,7 @@ void energy_orb_update(Moby *moby) {
         if (timer_tick_short(&vars->f20)) {
             moby->state = 3;
             vars->f20 = (vars->f14 * 5 + 2) / 6;
-            func_L01_00503EE0(moby);
+            energy_orb_build_lightning_bolts(moby);
         }
         break;
     case 3:
@@ -231,7 +231,7 @@ void energy_orb_update(Moby *moby) {
                 vars->f20 = 4;
             }
         } else if (vars->f22 == 0) {
-            func_L01_00503EE0(moby);
+            energy_orb_build_lightning_bolts(moby);
         }
         break;
     }

@@ -16,7 +16,7 @@ struct MessagePlaybackState {
 
 extern struct WanderingCharacterLines wandering_character_line_table[];
 extern struct MessagePlaybackState message_playback_state;
-extern s32 func_L01_004BDA50(u8 *);
+extern s32 wandering_character_has_pending_line(u8 *);
 extern s32 message_index_find(s32);
 
 /* Returns 1 when one of the three entries of the pvar's `wandering_character_line_table` row has its mask bit set and
@@ -25,7 +25,7 @@ s32 wandering_character_is_line_playing(u8 *moby) {
     u8 *pvars = *(u8 **)(moby + 0xAC);
     s32 i;
 
-    if (func_L01_004BDA50(moby) == 0) {
+    if (wandering_character_has_pending_line(moby) == 0) {
         return 0;
     }
     for (i = 0; i < 3; i++) {

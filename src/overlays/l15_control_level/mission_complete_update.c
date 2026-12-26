@@ -42,7 +42,7 @@ extern u8 D_0021DD2C;
 extern Progress level_progress[];
 extern s32 mission_complete_popup_queue[];
 
-extern void func_L15_004EC258(Moby *);
+extern void mission_complete_hold_object(Moby *);
 extern void challenge_reset_death_count(void);
 extern void challenge_progress_refresh(void);
 extern void moby_set_state(void *, s32, s32);
@@ -51,8 +51,8 @@ extern void popup_queue_push(void *, s32);
 extern s32 popup_queue_show_next(void *);
 extern void game_state_request(s32, s32, s32, s32, s32);
 extern void overlay_open_with_callback(s32, s32, void (*)());
-extern void func_L15_004EC280();
-extern void func_L01_005D73D0(s32, s32);
+extern void mission_complete_apply_choice();
+extern void ui_player_open_menu_page(s32, s32);
 
 static inline s32 first_time(Moby *m) {
     s32 f = m->xBE;
@@ -72,7 +72,7 @@ void mission_complete_update(Moby *moby) {
     s32 difficulty_rank;
 
     if (moby->state == 0) {
-        func_L15_004EC258(moby);
+        mission_complete_hold_object(moby);
     }
     pvars = moby->vars;
     switch (moby->state) {
@@ -123,12 +123,12 @@ void mission_complete_update(Moby *moby) {
         break;
     case 6:
         if (game_state == 0 && D_0021E6C4 == -2 && D_0021DD2C == 0) {
-            overlay_open_with_callback(0x582, 3, func_L15_004EC280);
+            overlay_open_with_callback(0x582, 3, mission_complete_apply_choice);
         }
         break;
     case 7:
         if (game_state == 0 && D_0021E6C4 == -2 && D_0021DD2C == 0) {
-            func_L01_005D73D0(0, 8);
+            ui_player_open_menu_page(0, 8);
         }
         break;
     }

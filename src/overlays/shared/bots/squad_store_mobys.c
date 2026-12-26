@@ -79,7 +79,7 @@ typedef struct Type7 {
 
 extern MemberAttachment *func_00595D00(MobyView *);
 extern Type7 *func_005A16E8(MobyView *);
-extern s32 SSL_state(void *);
+extern s32 moby_list_count(void *);
 extern s32 func_L00_005C8CF0(s16);
 extern SquadMemberVtable *func_L00_005DEBD0(s32, s32, s32);
 extern void func_L00_0066CCE8(MobyView *, s32);
@@ -98,9 +98,9 @@ void squad_store_mobys(Encounter *arg0) {
     Type7 *ext;
     s32 i;
 
-    if (arg0 != NULL && arg0->activation_area != -1 && SSL_state(arg0->members) > 0
+    if (arg0 != NULL && arg0->activation_area != -1 && moby_list_count(arg0->members) > 0
         && volume_contains_any_player(arg0->activation_area) == 0) {
-    while (SSL_state(arg0->members) != 0) {
+    while (moby_list_count(arg0->members) != 0) {
         obj = moby_list_get(arg0->members, 0);
         cls = func_L00_005DEBD0(func_L00_005C8CF0(obj->class_id), 0xE, 0x1C);
         rec = squad_find_free_stored_moby();

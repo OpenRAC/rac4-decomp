@@ -52,7 +52,7 @@ void player_picker_menu_enter_name(SearchScreen *screen)
         input->f58->f2C(input, screen->fE64, screen->fE68);
 
     context = mp_menu_manager;
-    result = mp_menu_show_text_entry(context, player_picker_blank_title, name, 0, 15, 0, 0, func_L00_0071DD50, 1);
+    result = mp_menu_show_text_entry(context, player_picker_blank_title, name, 0, 15, 0, 0, mp_lobby_must_abort, 1);
     input->f264 = reset;
     input->f260 = reset;
 
@@ -62,7 +62,7 @@ void player_picker_menu_enter_name(SearchScreen *screen)
             func_L00_00739E80(screen, match->f48, name);
         } else {
             libc_sprintf((s8 *)message, (s8 *)text_get(0x1175), name);
-            mp_menu_show_message_box_pal(mp_menu_manager, (s32)player_picker_blank_title, (s32)message, 4, func_L00_0071DD50, 0, 0.6f, 0);
+            mp_menu_show_message_box_pal(mp_menu_manager, (s32)player_picker_blank_title, (s32)message, 4, mp_lobby_must_abort, 0, 0.6f, 0);
         }
     }
 }

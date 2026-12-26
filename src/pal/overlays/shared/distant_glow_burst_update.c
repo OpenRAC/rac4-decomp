@@ -30,7 +30,7 @@ typedef struct {
 
 extern s32 D_00222B9C;
 extern GlowKind effect_glow_kinds[];
-extern s32 func_L00_005319A0(Moby *, GlowBurstVars *);
+extern s32 des_method_crypt_block(Moby *, GlowBurstVars *);
 extern void func_00474368(void *, s32, s32);
 extern void moby_delete_pal(void *);
 extern void callback_list_append_pal(void *, void (*)(), void *);
@@ -43,7 +43,7 @@ void distant_glow_burst_update(Moby *moby) {
     GlowBurstVars *vars = moby->vars;
     f32 change;
 
-    if (moby->state == 0 && !func_L00_005319A0(moby, vars)) {
+    if (moby->state == 0 && !des_method_crypt_block(moby, vars)) {
         return;
     }
     switch (moby->state) {

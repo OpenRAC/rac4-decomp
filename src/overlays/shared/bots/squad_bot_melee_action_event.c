@@ -13,7 +13,7 @@ typedef struct DoorObject {
     DoorVars *vars;
 } DoorObject;
 
-extern f32 func_0046C060(void *);
+extern f32 moby_compute_anim_time(void *);
 extern void moby_joint_world_matrix(void *, s32, vu0_q *);
 extern f32 squad_item_get_bonus(s32 selector);
 extern void moby_damage_sphere(void *, vu0_q, int, int, float, float, float, int, int);
@@ -28,7 +28,7 @@ s32 squad_bot_melee_action_event(DoorObject *o, s32 msg)
     DoorVars *vars = o->vars;
 
     if (msg == 1) {
-        f32 dist = func_0046C060(o);
+        f32 dist = moby_compute_anim_time(o);
         if (dist >= 14.0f && dist <= 19.0f) {
             vu0_q mtx[4];
             vu0_q pos;

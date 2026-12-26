@@ -22,6 +22,7 @@ extern void snd_queue_command_32(s32 arg0, void *arg1, u64 arg2);
 extern void snd_queue_command_4f(s32 arg0, void *arg1, u64 arg2);
 extern s32 timer_tick_short(void *arg0);
 extern s32 is_online_game;
+extern char func_00489C90[];
 extern char func_00489C88[];
 extern void stream_poll_callback(void);
 extern void stream_channel_position_callback(void);
@@ -73,7 +74,7 @@ void stream_channel_update(StreamChannel *channel) {
                     snd_queue_command_32(a, music_remaining_time_callback, p);
                     snd_queue_command_19(a, stream_poll_callback, p);
                 } else if (channel->handle != 0xFFFFFFFF && channel->state == 2) {
-                    snd_queue_command_4f(channel->handle, func_00489C88 + 8, (u32)channel);
+                    snd_queue_command_4f(channel->handle, func_00489C90, (u32)channel);
                 }
             } else if (is_online_game == 1 && channel->state == 8) {
                 u32 b = channel->handle;

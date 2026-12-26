@@ -18,7 +18,7 @@ extern f32 moby_motion_pick_anim_by_masks(void *);
 extern s32 moby_get_motion_vars(void *);
 extern void moby_set_state(void *, u8, s32);
 extern void moby_update_tint(u8 *, u8 *);
-extern void func_L01_005AC970(u8 *, s32, s32);
+extern void recent_weapons_try_add_level(u8 *, s32, s32);
 extern void bot_update_target_points(u8 *);
 extern void frame_queue_push_ntsc(s32);
 extern void bot_start_nav_link_action(u8 *);
@@ -63,7 +63,7 @@ void bot_update_common(u8 *obj)
     }
     if (obj[0x20] == 9 || obj[0x20] == 6) *(s32 *)(vars + 0x50) &= ~8;
     else *(s32 *)(vars + 0x50) |= 8;
-    func_L01_005AC970(obj, 5, -1);
+    recent_weapons_try_add_level(obj, 5, -1);
     bot_update_target_points(obj);
     frame_queue_push_ntsc((s32)obj);
     bot_start_nav_link_action(obj);

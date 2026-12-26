@@ -5,7 +5,7 @@
 s32 func_L00_005DD4A0(void *);
 s32 moby_set_state_level(void *, s32, s32);
 s32 func_005ADC30(s32, s32, s32);
-void func_L01_0056CDB0(void *);
+void encounter_refund_reinforcement(void *);
 s32 spawn_link_clear(void *);
 s32 moby_unit_disable(void *);
 
@@ -14,7 +14,7 @@ void dark_cathedral_boss_release(void *object)
 {
     void *data = *(void **)((u8 *)object + 0xAC);
 
-    func_L01_0056CDB0(object);
+    encounter_refund_reinforcement(object);
     spawn_link_clear(object);
     moby_unit_disable(object);
     func_L00_005DD4A0(*(void **)((u8 *)data + 0x530));

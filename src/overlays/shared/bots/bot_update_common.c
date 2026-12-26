@@ -18,7 +18,7 @@ extern f32 moby_get_time_scale(void *);
 extern s32 moby_get_motion_vars(void *);
 extern void moby_set_state(void *, u8, s32);
 extern void moby_update_tint(u8 *, u8 *);
-extern void map_selection_cancel_level(u8 *, s32, s32);
+extern void recent_weapons_try_add_level(u8 *, s32, s32);
 extern void bot_update_target_points(u8 *);
 extern void frame_queue_push(s32);
 extern void bot_start_nav_link_action(u8 *);
@@ -63,7 +63,7 @@ void bot_update_common(u8 *obj)
     }
     if (obj[0x20] == 9 || obj[0x20] == 6) *(s32 *)(vars + 0x50) &= ~8;
     else *(s32 *)(vars + 0x50) |= 8;
-    map_selection_cancel_level(obj, 5, -1);
+    recent_weapons_try_add_level(obj, 5, -1);
     bot_update_target_points(obj);
     frame_queue_push((s32)obj);
     bot_start_nav_link_action(obj);

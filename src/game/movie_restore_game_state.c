@@ -6,7 +6,7 @@
 extern void screen_fade_to_black(s32 a, s32 b);
 extern void fill_words(void *p, s32 v, s32 n);
 extern void music_restart_track(s32 a, s32 b, s32 c);
-extern void func_00489478(void);
+extern void music_request_stop(void);
 extern void dma_buffer_reset(void);
 extern s32 audio_group_fade_levels[];
 extern s32 pending_game_state;
@@ -27,7 +27,7 @@ void movie_restore_game_state(void) {
     screen_fade_to_black(4, 0);
     fill_words(audio_group_fade_levels, 0x400, 0x18);
     music_restart_track(movie_saved_music_track, 1, 0x400);
-    func_00489478();
+    music_request_stop();
     sound_system[0x43] |= 0x10;
     dma_buffer_reset();
     cb = scripted_scene_end_callback;

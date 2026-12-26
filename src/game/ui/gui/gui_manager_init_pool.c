@@ -2,7 +2,7 @@
 #include "common.h"
 #include "names/game.h"
 
-extern void func_00510A78(void *, s32, s32, s32);
+extern void gui_pool_record_init(void *, s32, s32, s32);
 extern s32 gui_pool_get(s32);
 /* Attaches GUI pool index to the manager and initializes it over a buffer of buffer_size bytes (at most
    0x31FFF) with blocks of block_size bytes (below 600); returns 0 when the arguments are out of range
@@ -15,7 +15,7 @@ s32 gui_manager_init_pool(void *manager, s32 index, s32 buffer_size, s32 buffer,
             var1 = index * 4;
             if ((*(s32 *)((u8 *)((*(s32 *)((u8 *)manager + 4)) + var1) + 0x18)) == 0) {
                 (*(s32 *)((u8 *)((*(s32 *)((u8 *)manager + 4)) + var1) + 0x18)) = gui_pool_get(index);
-                func_00510A78((void *)gui_pool_get(index), block_size, buffer, buffer_size);
+                gui_pool_record_init((void *)gui_pool_get(index), block_size, buffer, buffer_size);
                 return 1;
             }
             goto L1;

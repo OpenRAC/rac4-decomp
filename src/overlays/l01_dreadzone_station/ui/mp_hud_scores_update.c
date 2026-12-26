@@ -7,7 +7,7 @@
 extern s32 func_00512748(void *arg0);
 extern s32 match_get_player_score();
 extern void func_L00_00658710();
-extern void func_L00_00680CC0();
+extern void func_L00_006587F8();
 
 typedef struct {
     u8 pad0[0xFA];
@@ -64,10 +64,10 @@ void mp_hud_scores_update(void) {
     time_limit = match_state.time_limit;
     game_mode = match_setup->game_mode;
     if (time_limit == -1) {
-        func_L00_00680CC0(-1);
+        func_L00_006587F8(-1);
     } else {
         time_left = time_limit - (level_game_time[0] - match_state.start_time);
-        func_L00_00680CC0(time_left > -1 ? time_left : 0);
+        func_L00_006587F8(time_left > -1 ? time_left : 0);
     }
 
     if (match_rules->f1D != 0 || game_mode == 3) {

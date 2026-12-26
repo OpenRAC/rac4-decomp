@@ -56,7 +56,7 @@ int mp_lobby_on_channel_move(int event, unsigned char *message) {
       {
        int x = text_get(0x2ED6);
        int y = text_get(0x3400);
-       if (mp_menu_show_message_box_pal(ctx, x, y, 0x18, func_L00_0071DD50, 0, 0.6f, 0) == 0x10) {
+       if (mp_menu_show_message_box_pal(ctx, x, y, 0x18, mp_lobby_must_abort, 0, 0.6f, 0) == 0x10) {
         result = 1;
         retry = 0;
        }

@@ -51,13 +51,13 @@ typedef struct MpGameOptionsRows {
     u8 f2B4[4];
 } MpGameOptionsRows;
 
-extern void func_0015A1A0(s32);
+extern void net_connect_as_player(s32);
 extern void net_connect_game(void);
 extern void net_game_settings_apply_preset(s32);
 extern s32 mp_eight_toggle_screen_option_count(void);
 extern s32 mp_eight_toggle_screen_flag_index_pal(s32);
 extern s16 mp_map_level_by_index(s32);
-extern s32 *func_L00_00769E58(s32);
+extern s32 *mp_map_info_get(s32);
 #include "pal/profile_001721E0.h"
 typedef struct NetGameSettings {
     s8 b[0x3C];
@@ -183,7 +183,7 @@ void mp_game_options_apply(MpGameOptionsRows *menu) {
     net_game_settings_short.b[0x21] = GA8(menu->fD4) != 0;
     net_game_settings_short.b[0x20] = GA8(menu->fD8) != 0;
 
-    t = func_L00_00769E58(GA8(menu->map_widget));
+    t = mp_map_info_get(GA8(menu->map_widget));
     for (c = 0; c < 4; c++) {
         on[c] = menu->f2B4[c];
     }
@@ -220,7 +220,7 @@ void mp_game_options_apply(MpGameOptionsRows *menu) {
     online_session_state_pal.f1C = 1;
     online_session_state_pal.f228 = 0;
     online_session_state_pal.f6C9[0] = 0;
-    func_0015A1A0(0);
+    net_connect_as_player(0);
     net_connect_game();
     online_session_state_pal.f260 = 0;
     D_L00_0021E070[0x1A9] = mode;

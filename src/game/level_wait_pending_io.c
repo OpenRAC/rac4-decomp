@@ -17,7 +17,7 @@ extern void net_update(void);
 extern void voice_headset_update(void);
 extern void disc_read_update(f32);
 extern s32 disc_read_is_busy(void);
-extern void func_00448720(void);
+extern void level_render_state_reset(void);
 extern s32 level_file_load_update(void);
 extern void memcard_screen_update(void);
 extern void memcard_update(void);
@@ -71,7 +71,7 @@ void level_wait_pending_io(void) {
     if (level_change_finish_callback != NULL) {
         level_change_finish_callback();
     }
-    func_00448720();
+    level_render_state_reset();
     if (is_online_game == 1) {
         voice_headset_update();
         net_update();

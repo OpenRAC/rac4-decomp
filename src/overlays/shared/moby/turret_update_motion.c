@@ -7,7 +7,7 @@ typedef int u128 __attribute__((mode(TI)));
 extern void *func_L00_005BD3C0(s16);
 extern void func_L00_0066AA58(void *, void *, s32);
 extern void func_L00_0066CD78(s32);
-extern void trigger_relay_clear_done(u8 *a0);
+extern void turret_stop_pitch(u8 *a0);
 extern void joint_set_turn_between_angles(void *, u128, void *, void *);
 extern u128 zero_vector_short[];
 
@@ -27,7 +27,7 @@ void turret_update_motion(u8 *moby) {
     *(f32 *)(vars + 0x1B8) = joint_angle;
     *(f32 *)(vars + 0x238) = joint_angle;
     if (moby[0x20] != 3) {
-        trigger_relay_clear_done(moby);
+        turret_stop_pitch(moby);
         if (moby[0x20] != 3) {
             goto cmp;
         }

@@ -65,9 +65,9 @@ extern void dnas_sha1_update(u8 *, s32, u8 *, s32, s32);
 extern s32 func_003F8070(void *, u32, void *, void *);
 extern s32 dnas_read_protected_file(u8 *, s32);
 extern s32 dnas_random_mp(void);
-extern s32 func_L00_0055BFB8(void *, void *, s32 *);
-extern s32 func_L00_0055C050(s32);
-extern s32 func_L00_0055C280(void *, void *, s32 *);
+extern s32 dnas_init_rc6_encrypt_key16_mp(void *, void *, s32 *);
+extern s32 dnas_rc6_encrypt_finish_mp(s32);
+extern s32 dnas_init_rc6_decrypt_key16_mp(void *, void *, s32 *);
 extern s32 func_L00_0055C318(s32);
 extern s32 dnas_encrypt_buffer_mp(void *, u32, void *, void *);
 extern s32 dnas_decrypt_buffer_mp(void *, u32, void *, void *);
@@ -205,7 +205,7 @@ s32 dnas_decrypt_file_mp(u8 *out, s32 size) {
             DNAS_BEGIN(func_L00_00561548, 3, func_L00_0055C9C0);
             copy_bytes(state->f10EB4, pair, 0x10);
             copy_bytes(state->f10EC4, pair + 0x10, 0x10);
-            result = func_L00_0055BFB8(state->f10EB4, state->f10EC4, &state->f10ED4);
+            result = dnas_init_rc6_encrypt_key16_mp(state->f10EB4, state->f10EC4, &state->f10ED4);
             if (result != 0) {
                 goto error;
             }
@@ -331,7 +331,7 @@ s32 dnas_decrypt_file_mp(u8 *out, s32 size) {
             fill_random(plain, 0x80);
             fill_random(saved, 0x80);
             fill_random(entry->fC, 0x20);
-            result = func_L00_0055C280(state->f10E90, state->f10EA0, &state->f10EB0);
+            result = dnas_init_rc6_decrypt_key16_mp(state->f10E90, state->f10EA0, &state->f10EB0);
             if (result != 0) {
                 goto error;
             }
@@ -398,7 +398,7 @@ s32 dnas_decrypt_file_mp(u8 *out, s32 size) {
                 }
                 state->f10F40 = 0;
                 if (state->f10ED4 != 0) {
-                    result = func_L00_0055C050(state->f10ED4);
+                    result = dnas_rc6_encrypt_finish_mp(state->f10ED4);
                     if (result != 0) {
                         goto error;
                     }

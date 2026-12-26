@@ -20,7 +20,7 @@ extern s32 net_menu_pump_connection(void);
 extern u8 net_is_game_creator(void);
 extern u8 net_lobby_is_connected(void);
 extern void voice_chat_update(void);
-extern void func_00162720(void);
+extern void voice_end_frame(void);
 extern void func_00162740(void);
 extern s32 dme_update(void);
 extern s32 dme_get_poll_status(s32 arg0);
@@ -156,7 +156,7 @@ s32 net_update(void) {
                     net_reset_report_timers();
                 }
                 if (net_lobby_is_connected() != 0) {
-                    func_00162720();
+                    voice_end_frame();
                     net_menu_pump_connection();
                     online_session_state.last_error_code = 0;
                     info.size = 0x28;
@@ -186,7 +186,7 @@ s32 net_update(void) {
                 }
             } else {
                 net_clock_sync();
-                func_00162720();
+                voice_end_frame();
                 if ((is_online_game != 0) || (D_0021EDD8 != 0)) {
                     if ((online_session_state.f25C == 0) && ((current_level <= 0) || ((u32)(current_level - 0x29) < 0x28) || (current_level == 0x1A0A) || (current_level == 0x25EC))) {
                         dme_update();

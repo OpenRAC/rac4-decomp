@@ -28,7 +28,7 @@ typedef struct TargetingVars {
 extern TargetingVars *moby_pvar_header_word0c(Moby *);
 extern s16 moby_get_target_flags(void *);
 extern MobyDamageVars *moby_get_damage_vars(void *);
-extern void func_L00_005F1430(Moby *);
+extern void target_record_clear(Moby *);
 extern void moby_register_as_attacker(Moby *);
 extern vu0_q moby_random_volume_point(void *, s32);
 
@@ -47,7 +47,7 @@ void moby_force_target(Moby *moby, void *target, s32 kind) {
             s32 slot;
             s32 i;
 
-            func_L00_005F1430(moby);
+            target_record_clear(moby);
             slot = 0;
             for (i = 0; i < 8; i++) {
                 if (contact->targets[i] == target) {

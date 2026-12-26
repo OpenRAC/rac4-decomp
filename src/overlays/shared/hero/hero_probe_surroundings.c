@@ -43,7 +43,7 @@ typedef struct {
 extern void hero_move_by_speed(Hero *);
 extern s32 hero_check_obstacle_ahead(Hero *, f32 *, f32, f32);
 extern f32 math_atan2(f32, f32);
-extern s32 func_004776D8(void *);
+extern s32 moby_is_crate(void *);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern s32 coll_sphere_push(vu0_q *, s32, s32, f32);
 extern s32 game_frame_count;
@@ -96,7 +96,7 @@ void hero_probe_surroundings(Hero *hero) {
             hero->wall_slope = math_atan2(vec_z(coll_hit_normal[0]), length_xy(coll_hit_normal[0]));
             if (collision_hit.moby != 0) {
                 hero->wall_is_moby = 1;
-                if (func_004776D8(collision_hit.moby)) {
+                if (moby_is_crate(collision_hit.moby)) {
                     hero->wall_is_enemy_moby = 1;
                 }
             }

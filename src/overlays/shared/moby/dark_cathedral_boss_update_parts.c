@@ -2,7 +2,7 @@
 #include "names/level_05.h"
 #include "names/levels.h"
 
-extern s64 func_L05_004DB948(u8 *object);
+extern s64 dark_cathedral_boss_is_in_death_state(u8 *object);
 extern void joint_layer_update(void *, void *, s32, f32, f32);
 extern s32 func_L00_005FC990(void *);
 extern s32 moby_set_far_drawing(void *, f32, f32, f32);
@@ -10,14 +10,14 @@ extern void func_L00_005EEA48(void *, s32, s32, s32);
 extern s32 dark_cathedral_boss_part_attach_flags;
 
 /* Advances the counter at +0x6A and runs the moby's per-frame joint, sound and attachment calls,
-   unless func_L05_004DB948 is true or the state is 0xFD or 0xFE. */
+   unless `dark_cathedral_boss_is_in_death_state` is true or the state is 0xFD or 0xFE. */
 void dark_cathedral_boss_update_parts(u8 *moby) {
     u8 *vars;
     u16 frames;
     u8 state;
 
     vars = *(u8 **)(moby + 0xAC);
-    if (func_L05_004DB948(moby) != 0) return;
+    if (dark_cathedral_boss_is_in_death_state(moby) != 0) return;
     if (moby == 0) return;
     state = *(u8 *)(moby + 0x20);
     if (state == 0xFE) return;

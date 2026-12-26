@@ -67,7 +67,7 @@ extern void ui_list_clear_rows(void *);
 extern void text_format_signed_number(char *, s32, s32);
 extern void ui_list_insert_row(void *, void *, s32);
 extern const char *text_get(s32);
-extern s32 challenge_completed_count(void);
+extern s32 skill_point_completed_count(void);
 extern s32 mission_points_earned(void);
 extern s32 libc_sprintf(char *, const char *, ...);
 extern s32 results_count_listed_completions(void);
@@ -85,7 +85,7 @@ extern MatchStats hero_stats[];
 extern s32 is_online_game[1];
 extern s32 D_0021EDD8;
 extern char results_menu_points_text[0x18];
-extern char results_menu_challenges_completed_text[0x18];
+extern char results_menu_skill_points_text[0x18];
 extern char results_menu_win_loss_text[0x18];
 extern char results_menu_listed_completions_text[0x18];
 extern char results_menu_four_listed_completions_text[0x18];
@@ -139,11 +139,11 @@ void results_menu_fill_list(void) {
     ui_list_insert_row(page->list, row, -1);
     row->label = text_get(0x31D7);
     row->value = results_menu_points_text;
-    text_format_signed_number(results_menu_challenges_completed_text, challenge_completed_count(), 0);
+    text_format_signed_number(results_menu_skill_points_text, skill_point_completed_count(), 0);
     row = &results_menu_rows[count++];
     ui_list_insert_row(page->list, row, -1);
     row->label = text_get(0x31D8);
-    row->value = results_menu_challenges_completed_text;
+    row->value = results_menu_skill_points_text;
     {
         s32 most = match_win_loss_record[0].f4;
 

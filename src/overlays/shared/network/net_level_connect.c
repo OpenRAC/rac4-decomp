@@ -19,7 +19,7 @@ typedef struct {
 extern OnlineSessionState online_session_state;
 extern s8 quick_select_pauses_game[];
 
-extern void func_0015A170(s32);
+extern void net_connect_as_player(s32);
 extern s32 net_connect_game(void);
 extern void net_install_game_handlers(void);
 extern void guber_all_pools_reset(void);
@@ -35,7 +35,7 @@ void net_level_connect(void) {
     online_session_state.f1C = 1;
     online_session_state.f228 = 0;
     online_session_state.f6C9 = 0;
-    func_0015A170(0);
+    net_connect_as_player(0);
     net_connect_game();
     if (online_session_state.f20 >= 2) {
         quick_select_pauses_game[0] = 0;

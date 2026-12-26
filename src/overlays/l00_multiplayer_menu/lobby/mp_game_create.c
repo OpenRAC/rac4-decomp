@@ -91,7 +91,7 @@ typedef struct {
 extern s32 mp_game_drain_queries(u8 *);
 extern void net_kicked_ids_clear(void);
 extern s32 mp_game_setting_index(s32);
-extern s32 func_L00_0070C7F0(s32, void *);
+extern s32 mp_game_setting_read_for_create(s32, void *);
 extern void libc_memset(void *, s32, s32);
 extern s32 func_00146D10(void);
 extern s32 libc_strlen(void *);
@@ -141,7 +141,7 @@ s32 mp_game_create(u8 *game, GameSettings *settings, s32 arg2, s32 arg3, s32 arg
     game[0x11] = 0;
     lobby = mp_session;
     s2 = lobby->x64;
-    mp_selected_game_mode = func_L00_0070C7F0(mp_game_setting_index(5), settings);
+    mp_selected_game_mode = mp_game_setting_read_for_create(mp_game_setting_index(5), settings);
     libc_memset(&request, 0, sizeof(request));
     request.x28 = func_00146D10();
     request.x34 = settings->x16C;
@@ -202,7 +202,7 @@ s32 mp_game_create(u8 *game, GameSettings *settings, s32 arg2, s32 arg3, s32 arg
             online_session_state.x20 = online_session_state.x14;
             online_session_state.x24 = settings->x164;
             online_session_state.x2C = arg2;
-            online_session_state.x198 = func_L00_0070C7F0(mp_game_setting_index(3), settings);
+            online_session_state.x198 = mp_game_setting_read_for_create(mp_game_setting_index(3), settings);
             online_session_state.x3C = arg3;
             for (i = 0; i < arg3; i++) {
                 online_session_state.x40[i].a = arg4;

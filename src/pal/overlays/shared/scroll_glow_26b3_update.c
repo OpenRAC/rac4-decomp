@@ -2,7 +2,7 @@
 #include "names/pal/level_02.h"
 #include "names/pal/levels.h"
 
-extern void func_L01_00516098(void *);
+extern void moby_scroll_glow_queue(void *);
 extern u8 D_0039D730[];
 extern u8 D_0039D748[];
 extern u8 D_0039D760[];
@@ -28,5 +28,5 @@ void scroll_glow_26b3_update(u8 *o)
         *(s32 *)(d + 0x0) = 0;
         *(s32 *)(d + 0x20) = scroll_glow_26b3_near_color;
     }
-    func_L01_00516098(o);
+    moby_scroll_glow_queue(o);
 }

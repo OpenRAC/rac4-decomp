@@ -29,7 +29,7 @@ extern void moby_joint_world_matrix(Moby *, s32, vu0_q *);
 extern void moby_joint_world_position(Moby *, s32, vu0_q *);
 extern void particle_spawn_flat_ring(vu0_q *, s32, f32, f32, u32, s32, s32, vu0_q, f32, s32);
 extern void drone_draw_pulsing_glow(Moby *);
-extern void func_L01_004C8460(Moby *, void *, vu0_q, vu0_q, vu0_q, f32, f32);
+extern void drone_beam_start(Moby *, void *, vu0_q, vu0_q, vu0_q, f32, f32);
 
 /* A point moved half way along a vector. */
 static __inline__ vu0_q half_ahead(vu0_q point, vu0_q way) {
@@ -60,21 +60,21 @@ void drone_draw_charge_glow(Moby *moby, f32 scale) {
         center = m[3];
         center = half_ahead(center, back);
         moby_joint_world_position(moby, 3, &point);
-        func_L01_004C8460(moby, vars->sparks[0], point, center, back, length, level);
+        drone_beam_start(moby, vars->sparks[0], point, center, back, length, level);
         moby_joint_world_position(moby, 4, &point);
-        func_L01_004C8460(moby, vars->sparks[1], point, center, back, length, level);
+        drone_beam_start(moby, vars->sparks[1], point, center, back, length, level);
         moby_joint_world_position(moby, 5, &point);
-        func_L01_004C8460(moby, vars->sparks[2], point, center, back, length, level);
+        drone_beam_start(moby, vars->sparks[2], point, center, back, length, level);
         moby_joint_world_matrix(moby, 0, m);
         front = m[0];
         middle = m[3];
         middle = half_ahead(middle, front);
         moby_joint_world_position(moby, 6, &point);
-        func_L01_004C8460(moby, vars->sparks[3], point, middle, front, length, level);
+        drone_beam_start(moby, vars->sparks[3], point, middle, front, length, level);
         moby_joint_world_position(moby, 7, &point);
-        func_L01_004C8460(moby, vars->sparks[4], point, middle, front, length, level);
+        drone_beam_start(moby, vars->sparks[4], point, middle, front, length, level);
         moby_joint_world_position(moby, 8, &point);
-        func_L01_004C8460(moby, vars->sparks[5], point, middle, front, length, level);
+        drone_beam_start(moby, vars->sparks[5], point, middle, front, length, level);
         vars->scale = scale;
     } else {
         moby_joint_world_position(moby, 1, &spot);

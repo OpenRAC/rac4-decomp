@@ -154,20 +154,20 @@ extern u32 hud_pulse_color(f32 *, s32 *, s32, f32);
 extern void target_marker_add(s32, Moby *, u32, const vu0_q *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32);
 extern void hero_find_moby_owner(Moby *, Hero **);
 extern void scoped_rifle_init(Moby *, Hero *);
-extern s32 func_005229A0(Hero *, s32, s32, s32);
+extern s32 hero_peek_weapon_event(Hero *, s32, s32, s32);
 extern s32 hero_weapon_is_usable(Hero *, s32);
 extern s32 moby_marker_add_level(s32);
 extern void water_start_ripple_patch(s32, s32);
 extern s32 sound_play_moby(s32, s32, Moby *);
 extern void sound_stop_moby_voices(Moby *, s32);
 extern void camera_set_fov(s32, s32, s32, f32, f32, f32, f32);
-extern void func_004E2C88(s32);
+extern void lod_set_distances_for_zoom(s32);
 extern void scoped_rifle_restore_view_angles(Hero *, s32);
 extern void scoped_rifle_sight_beam_queue_draw(Moby *);
 extern s32 hero_take_weapon_message(Hero *, s32, s32, u8 *);
 extern void scoped_rifle_aim_and_fire(Moby *, Hero *, u8 *);
-extern void func_L01_00413928(Moby *);
-extern void func_L01_00413950(ScopedRiflePvars *, PadState *);
+extern void scoped_rifle_play_release_sound(Moby *);
+extern void scoped_rifle_stop_rumble(ScopedRiflePvars *, PadState *);
 extern s32 timer_tick_seconds(f32 *);
 extern void scoped_rifle_update_muzzle_light(Moby *, Hero *);
 
@@ -280,7 +280,7 @@ void scoped_rifle_update(Moby *moby) {
         f32 zoom, ratio;
         s32 i, action;
 
-        if (D_00220643 != 0 && hero != 0 && hero->is_local == 0 && func_005229A0(hero, 0, 1, 0) == 0 && hero_weapon_is_usable(hero, 0) == 0) {
+        if (D_00220643 != 0 && hero != 0 && hero->is_local == 0 && hero_peek_weapon_event(hero, 0, 1, 0) == 0 && hero_weapon_is_usable(hero, 0) == 0) {
             D_00220648[3] = 1;
             return;
         }
@@ -343,7 +343,7 @@ void scoped_rifle_update(Moby *moby) {
                 camera_set_fov(hero->methods->player_index(hero), 0, 3, zoom, 0.02f, 0.2f, 0.0f);
             }
             if (hero->is_local != 0) {
-                func_004E2C88(0);
+                lod_set_distances_for_zoom(0);
                 for (i = 0; i < 10; i++) {
                     if (hero_pointers[i] != 0 && hero_pointers[i] != hero && hero_pointers[i]->moby != 0) {
                         hero_pointers[i]->moby->f64 = 0xFF;
@@ -379,10 +379,10 @@ void scoped_rifle_update(Moby *moby) {
         if (action == 8) {
             scoped_rifle_aim_and_fire(moby, hero, shot);
         } else if (action == 4) {
-            func_L01_00413928(moby);
+            scoped_rifle_play_release_sound(moby);
         }
         if (action != 8 || hero->is_firing == 0) {
-            func_L01_00413950(vars, hero->pad);
+            scoped_rifle_stop_rumble(vars, hero->pad);
         }
         break;
     }

@@ -25,7 +25,7 @@ extern void moby_set_tint(void *, s32, s32, s32);
 extern s32 moby_get_random_surface_points(void *, vu0_q *, s32, s32);
 extern s32 particle_spawn_type2(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
 extern void squad_bot_hit_glows_draw(Moby *);
-extern vu0_q func_L01_004A88F8(Moby *, s32);
+extern vu0_q squad_bot_get_muzzle_position(Moby *, s32);
 
 /* The distance of two points. */
 static __inline__ f32 distance(vu0_q a, vu0_q b) {
@@ -76,7 +76,7 @@ void squad_bot_spawn_hit_sparks(Moby *moby, Moby *target) {
         vu0_q center;
 
         moby_get_random_surface_points(target, spots, 4, -1);
-        center = func_L01_004A88F8(moby, 0);
+        center = squad_bot_get_muzzle_position(moby, 0);
         for (i = 0; i < 4; i++) {
             vu0_q way, slowing;
             s32 rise = rand_int(1, 1);

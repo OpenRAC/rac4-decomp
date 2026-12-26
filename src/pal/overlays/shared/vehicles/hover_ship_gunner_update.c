@@ -103,7 +103,7 @@ extern s32 hover_ship_gun_find_target(Moby *, Vars *, vu0_q, Hero *, s32, s32);
 extern vu0_q lock_on_draw_marks(Moby *, Vars *, Hero *, vu0_q, s32 *, s32, s32);
 extern s32 timer_tick_byte(u8 *);
 extern s32 lock_on_take_target(Moby *, Vars *, vu0_q *);
-extern s32 func_L01_006BA920(Hero *, s32, u8, s32, vu0_q *, s32);
+extern s32 shot_net_note_fired(Hero *, s32, u8, s32, vu0_q *, s32);
 
 /* Runs the gun of a vehicle's second seat: the local gunner turns it, marks targets and fires at them; without one it rests. */
 void hover_ship_gunner_update(Moby *moby) {
@@ -180,7 +180,7 @@ void hover_ship_gunner_update(Moby *moby) {
                             vars->loaded_count--;
                         }
                         vars->load_frames = 50;
-                        func_L01_006BA920(hero, 10, vehicle->f2DF, target, &place, 0);
+                        shot_net_note_fired(hero, 10, vehicle->f2DF, target, &place, 0);
                         vehicle->f2DF = (vehicle->f2DF + 1) % 6;
                         vars->f268 = 7;
                         vars->lock_delay = 12;

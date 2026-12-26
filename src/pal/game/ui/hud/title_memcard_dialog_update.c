@@ -19,7 +19,7 @@ extern char memcard_state_pal[];
 extern int *level_patch_table;
 extern int level_change_pending, next_level;
 int D_0021F710 = 0, D_0021F714 = 0;
-extern int func_00469A80(int *, int);
+extern int memcard_queue_record_read(int *, int);
 extern int memcard_value_when_idle_pal(int *);
 extern int dnas_record_unwrap(int *, int, void *);
 extern const char *message_text_get(s32);
@@ -44,7 +44,7 @@ void title_memcard_dialog_update(void)
     case 1:
         if (((MemcardState *)memcard_state_pal)->f1c4 < 3 && ((MemcardState *)memcard_state_pal)->f1cc < 0) {
             ((MemcardState *)memcard_state_pal)->f1b0 = 0;
-            if (((MemcardState *)memcard_state_pal)->f18 < -1 || !func_00469A80(p, 0x10000))
+            if (((MemcardState *)memcard_state_pal)->f18 < -1 || !memcard_queue_record_read(p, 0x10000))
                 goto reset;
             D_0021F710 = 2;
         }

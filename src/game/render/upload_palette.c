@@ -11,7 +11,7 @@ typedef int bool;
 typedef u8 _BYTE; typedef u16 _WORD; typedef u32 _DWORD; typedef u64 _QWORD; typedef unsigned long long _OWORD;
 typedef u8 _BOOL1; typedef u16 _BOOL2; typedef u32 _BOOL4; typedef u64 _BOOL8;
 void copy_aligned(unsigned int arg0, unsigned int arg1, int arg2);
-void func_004E7B88(void);
+void dma_add_texture_flush_ref(void);
 extern int vram_alloc_ptr;
 extern int display_list_cursor;
 extern u8 gs_small_palette_upload_packet[];
@@ -40,6 +40,6 @@ int upload_palette(int source, int pixel_format)
   *(_DWORD *)(display_list_cursor + 100) = source;
   *(_WORD *)(v5 + 36) = block;
   display_list_cursor += 112;
-  func_004E7B88();
+  dma_add_texture_flush_ref();
   return block;
 }

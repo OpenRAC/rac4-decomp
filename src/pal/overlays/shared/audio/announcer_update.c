@@ -18,7 +18,7 @@ extern s16 D_0024AE4C[];
 extern Hero *local_hero_get_pal(s32);
 extern s32 func_L00_005A1078(void);
 extern s32 timer_tick_pal(void *);
-extern s32 func_L01_0049C140(PalTrackedMoby *);
+extern s32 announcer_init(PalTrackedMoby *);
 extern void announcer_play_comment(PalTrackedMoby *);
 
 /* Updates the active announcer moby: runs its two pause timers, plays a comment when allowed and
@@ -29,7 +29,7 @@ void announcer_update(PalTrackedMoby *moby) {
     u8 t;
 
     vars = moby->variables;
-    if (func_L01_0049C140(moby) != 0) {
+    if (announcer_init(moby) != 0) {
         return;
     }
     active = announcer_moby;

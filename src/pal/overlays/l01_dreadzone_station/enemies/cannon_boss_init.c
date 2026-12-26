@@ -60,11 +60,11 @@ extern void moby_motion_set_anim_sets_pal(u8 *, void *, s32);
 extern void moby_reaction_vars_setup(u8 *, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void moby_scale_damage_vars_by_difficulty(u8 *, s32);
 extern void func_L01_0056CA60(u8 *);
-extern void func_L01_004E5570(u8 *);
+extern void boss_moby_reset(u8 *);
 
 // Same family as `jumping_bot_init`: fills the moby's blocks at vars+0x50, +0x280, +0x310
 // and +0x3F0 and its other parameters (clearing six flags of the word at vars+0x2F8), then
-// calls func_L01_004E5570.
+// calls `boss_moby_reset`.
 void cannon_boss_init(u8 *moby) {
     u8 *vars = *(u8 **)(moby + 0xAC);
     Sub50 *s50;
@@ -122,5 +122,5 @@ void cannon_boss_init(u8 *moby) {
     *(s32 *)(vars + 0x54C) = 0;
     *(s32 *)(vars + 0x544) = 0x8CA;
     func_L01_0056CA60(vars + 0x438);
-    func_L01_004E5570(moby);
+    boss_moby_reset(moby);
 }

@@ -53,7 +53,7 @@ extern void hero_credit_kill(Moby *, s32);
 extern void line_sound_release(u32);
 extern void sound_play_moby(s32, s32, void *);
 extern Hook *class_vtable_get(s32, s32, s32);
-extern void func_L01_0056CDB0(void *);
+extern void encounter_refund_reinforcement(void *);
 extern void spawn_link_release_order(int, void *);
 extern void spawn_link_clear(void *);
 extern void moby_unit_disable(void *);
@@ -84,7 +84,7 @@ void gun_turret_explode(Moby *moby) {
     if (hook != 0) {
         hook->call();
     }
-    func_L01_0056CDB0(moby);
+    encounter_refund_reinforcement(moby);
     if (vars->unk184 != 0 && vars->unk180 != 0) {
         spawn_link_release_order(vars->unk184, moby);
     }

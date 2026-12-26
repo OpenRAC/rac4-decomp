@@ -12,8 +12,8 @@ extern s32 net_session_get_local_address_entry[];
 extern s32 net_session_get_statistics_entry[];
 extern s32 net_session_send_request_number_entry[];
 
-extern void func_01EC34B8();
-extern void func_01EC34C8();
+extern void net_session_get_client_version();
+extern void net_session_get_build_timestamp();
 extern void net_session_init();
 extern void net_session_destroy();
 extern void net_session_destroy_all();
@@ -40,8 +40,8 @@ void net_session_install_api(void) {
 
     net_session_api_table[0] = (s32)net_session_create;
     net_session_api[0] = (s32)net_session_api_table;
-    net_session_api_table[1] = (s32)func_01EC34B8;
-    net_session_api_table[2] = (s32)func_01EC34C8;
+    net_session_api_table[1] = (s32)net_session_get_client_version;
+    net_session_api_table[2] = (s32)net_session_get_build_timestamp;
     net_session_api_table[3] = (s32)net_session_init;
     net_session_api_table[4] = (s32)net_session_shutdown_entry;
     net_session_api_table[5] = (s32)net_session_destroy;

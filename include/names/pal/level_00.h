@@ -151,8 +151,8 @@
 #define net_pad_delta_bits_total D_002207CC
 #define net_pad_delta_header_bits_total D_002207D0
 #define screen_capture_effect_flags D_00220A58
-#define mp_name_lookup_pending D_L00_00220A99
-#define mp_name_lookup_status D_L00_00220A9C
+#define mp_dns_lookup_pending D_L00_00220A99
+#define mp_dns_lookup_status D_L00_00220A9C
 #define mp_join_by_name_request_prefix D_00220AA0
 #define mp_message_types_initialized D_00220AB2
 #define mp_message_queue_head D_00220AC0
@@ -477,7 +477,7 @@
 #define menu_charset_loaded D_00223440
 #define menu_charset_table D_00223444
 #define mp_session_pal D_002234A4
-#define mp_looked_up_account_name D_L00_002234A8
+#define mp_dns_looked_up_address D_L00_002234A8
 #define mp_lobby_destination_password D_002234B8
 #define dnas_signon_state D_002234C8
 #define mp_signon_dnas_status D_002234D0

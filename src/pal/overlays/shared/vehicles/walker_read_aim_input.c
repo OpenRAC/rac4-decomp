@@ -12,7 +12,7 @@ typedef struct GameSettings {
 extern GameSettings game_settings;
 extern s32 D_0021E8A4;
 extern s32 coop_campaign_active;
-extern u128 func_L01_004ED018(void *);
+extern u128 walker_get_gun_origin(void *);
 extern void ridden_vehicle_set_collision(void *, s32);
 extern void camera_first_person_update(void *, void *, u128 *, void *, u128 *, s32, s32, f32);
 extern u8 *walker_seat_aim_update(void *, u8 *, u8 *, void *, void *, void *, void *, s32);
@@ -28,7 +28,7 @@ s32 walker_read_aim_input(void *moby, u8 *vars) {
 
     if (driver != 0 && *(s16 *)(driver + 0x3BA) == 0) {
         u8 *c = *(u8 **)(driver + 0x2F00);
-        u128 m = func_L01_004ED018(moby);
+        u128 m = walker_get_gun_origin(moby);
         u8 k = game_settings.camera_modes[*(s32 *)(driver + 0x2F10)];
 
         if (k == 0) {

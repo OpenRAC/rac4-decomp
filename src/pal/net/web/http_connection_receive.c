@@ -26,7 +26,7 @@ struct HttpResponseConnection {
 extern void assert_fail(char *, s32);
 extern char str_chttp_cpp[];
 extern s32 web_get_error(void);
-extern s32 func_01EEA9A8(HttpResponseConnection *);
+extern s32 http_connection_read_body(HttpResponseConnection *);
 extern s32 http_connection_read_header(HttpResponseConnection *);
 extern void web_set_error(s32 arg0);
 extern void http_connection_resend_request(HttpResponseConnection *);
@@ -45,7 +45,7 @@ void http_connection_receive(HttpResponseConnection *connection) {
         return;
     }
     if (connection->headers_done != 0) {
-        r = func_01EEA9A8(connection);
+        r = http_connection_read_body(connection);
     } else {
         r = http_connection_read_header(connection);
     }

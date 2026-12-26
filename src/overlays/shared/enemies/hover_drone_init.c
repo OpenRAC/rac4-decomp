@@ -5,7 +5,7 @@
 #include "names/levels.h"
 #include "names/resident_data.h"
 
-extern void func_L00_00710C48(u8 *);
+extern void func_L00_00710C18(u8 *);
 extern s32 rand_below(s32);
 extern void func_00484098(u8 *);
 extern s32 moby_motion_set_collision_size(u8 *, f32, f32, f32, f32);
@@ -28,7 +28,7 @@ void hover_drone_init(u8 *moby)
     s32 old_max_health, max_health, has_type_9, i;
     f32 ratio, radius;
 
-    func_L00_00710C48(moby);
+    func_L00_00710C18(moby);
     if (rand_below(2)) *(u16 *)(moby + 0x34) |= 0x8000;
     *(f32 *)(vars + 0x5FC) = *(f32 *)(moby + 0x70) / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
     func_00484098(moby);

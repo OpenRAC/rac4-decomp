@@ -106,7 +106,7 @@ extern s32 hill_event2_matches(Moby *, s32);
 extern void hill_send_event2(Moby *, s32, s32);
 extern s32 hill_event3_matches(Moby *, s32);
 extern void hill_send_event3(Moby *, s32, s32);
-extern s32 func_L41_004447E8(void *);
+extern s32 hill_hero_can_update(void *);
 extern s64 hill_hold_timer_get_remaining(s32);
 
 /* Whether at most one side is inside: by team, or by player. */
@@ -179,7 +179,7 @@ void hill_update_occupants(Moby *moby) {
             && player->state != 0x6A && player->state != 0x76 && player->state != 0x7A && player->state != 0x7B
             && player->state != 0x7E && player->state != 0x7F && player->state != 0x94 && player->state != 0x99
             && hero_vehicle_is_wrecked(player) == 0 && player->vehicle == 0 && !isRiding(player)
-            && func_L41_004447E8(player) != 0) {
+            && hill_hero_can_update(player) != 0) {
             inside = cuboid_contains_point(&player->position, vars->area.cuboid_index, &offset) != 0;
             if (inside && vars->area.is_round != 0 && lengthSquaredXY(offset) > 1.0f) {
                 inside = 0;

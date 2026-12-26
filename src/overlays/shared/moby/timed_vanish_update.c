@@ -2,7 +2,7 @@
 #include "names/game.h"
 #include "names/levels.h"
 
-extern void func_L15_004ADB18(void);
+extern void timed_vanish_start(void);
 extern f32 angle_add(f32, f32);
 extern void timed_vanish_place_parts(u8 *);
 extern s32 linked_mobys_all_done(u8 *);
@@ -16,7 +16,7 @@ void timed_vanish_update(u8 *moby) {
     u8 *vars = *(u8 **)(moby + 0xAC);
 
     if (*(u8 *)(moby + 0x20) == 0) {
-        func_L15_004ADB18();
+        timed_vanish_start();
     }
     *(f32 *)(moby + 0xF8) = angle_add(*(f32 *)(moby + 0xF8), 0.0043633235f);
     timed_vanish_place_parts(moby);

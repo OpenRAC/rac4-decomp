@@ -50,7 +50,7 @@ extern s32 libc_sprintf(char *, const char *, ...);
 extern u64 timer_get_ticks(void);
 extern u64 func_0012FEB0(u64, u64);
 extern const char *text_get(s32);
-extern s32 func_L00_00719EE8(void);
+extern s32 mp_lobby_must_abort(void);
 extern s32 mp_menu_show_message_box(void *, const char *, const char *, s32, DialogPredicate, s32, f32, s32);
 extern s32 mp_lobby_drop_player(s32, u8 *);
 
@@ -126,7 +126,7 @@ s32 mp_lobby_on_state_reply(s32 event, LobbyMessage *reply)
                         char text[0x100];
 
                         libc_sprintf(text, text_get(0x33F7), mp_lobby_slots[slot].f10);
-                        mp_menu_show_message_box(ctx, text_get(0x2ED6), text, 4, func_L00_00719EE8, 0, 0.6f, 0);
+                        mp_menu_show_message_box(ctx, text_get(0x2ED6), text, 4, mp_lobby_must_abort, 0, 0.6f, 0);
                         mp_lobby_drop_player(reply->f8, &reply->f1B);
                     }
                     result = 2;

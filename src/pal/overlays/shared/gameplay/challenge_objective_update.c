@@ -20,7 +20,7 @@ typedef struct {
 extern s32 game_state, current_level, current_mission;
 extern s32 D_0021E8A4, coop_campaign_active;
 u8 *active_challenge_objective = NULL;
-extern s32 func_L01_0058A000(void *);
+extern s32 mission_moby_take_out_if_marked(void *);
 extern s32 challenge_objective_init(void *);
 extern s32 area_contains_point(vu0_q, s32);
 extern s32 cuboid_contains_point_ntsc(void *, s32, s32);
@@ -50,7 +50,7 @@ void challenge_objective_update(u8 *moby)
     u8 *p;
     s32 i;
     s32 active;
-    if (game_state == 2 || func_L01_0058A000(moby) || challenge_objective_init(moby)) return;
+    if (game_state == 2 || mission_moby_take_out_if_marked(moby) || challenge_objective_init(moby)) return;
     v = *(Vars **)(moby + 0xAC);
     if ((current_level == 1 || current_level == 21) && current_mission == 25) {
         u8 *other;

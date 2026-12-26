@@ -83,7 +83,7 @@ extern s32 lh_new(void *, void *);
 extern s32 ssl_dispatch_store_new(void);
 extern s32 ssl_get_ex_data_x509_store_ctx_idx(void);
 extern void ssl_create_cipher_list(Type2 *, s32 **, s32 *, char *);
-extern s32 func_L00_0051A970(char *);
+extern s32 obj_name_get_digest(char *);
 extern s32 ssl_test_algorithms(s32);
 extern void crypto_new_ex_data(s32, Type3 *, void *);
 extern void SSL_CTX_free(Type3 *);
@@ -148,20 +148,20 @@ Type3 *ssl_ctx_new(Type2 *method) {
         ERR_put_error(0x14, 0xA8, 0xA1, 0, 0);
         goto cleanup;
     }
-    if ((ctx->ssl2_md5_digest = func_L00_0051A970(str_ssl2_md5_2)) == 0) {
+    if ((ctx->ssl2_md5_digest = obj_name_get_digest(str_ssl2_md5_2)) == 0) {
         ERR_put_error(0x14, 0xA8, 0xF1, 0, 0);
         goto cleanup;
     }
-    if ((ctx->md5_digest = func_L00_0051A970(str_ssl3_md5_2)) == 0) {
+    if ((ctx->md5_digest = obj_name_get_digest(str_ssl3_md5_2)) == 0) {
         ERR_put_error(0x14, 0xA8, 0xF2, 0, 0);
         goto cleanup;
     }
-    if ((ctx->sha1_digest = func_L00_0051A970(str_ssl3_sha1_2)) == 0) {
+    if ((ctx->sha1_digest = obj_name_get_digest(str_ssl3_sha1_2)) == 0) {
         ERR_put_error(0x14, 0xA8, 0xF3, 0, 0);
         goto cleanup;
     }
     if (ssl_test_algorithms(2)) {
-        if ((ctx->dsa_sha1_digest = func_L00_0051A970(str_dsa_sha1)) == 0) {
+        if ((ctx->dsa_sha1_digest = obj_name_get_digest(str_dsa_sha1)) == 0) {
             ERR_put_error(0x14, 0xA8, 0x44E, 0, 0);
             goto cleanup;
         }

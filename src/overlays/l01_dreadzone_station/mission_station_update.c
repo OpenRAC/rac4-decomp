@@ -193,15 +193,15 @@ extern s32 map_selection_is_active_level(s32);
 extern void ui_ranked_list_set_priority_forward(Moby *, s32, s32);
 extern void func_L00_00753168(s32);
 extern s32 station_object_setup(Moby *);
-extern s32 func_L01_00511B50(Moby *);
-extern void func_L01_00512928(void);
-extern void func_L01_00512948(void);
+extern s32 mission_station_run_transport_scene(Moby *);
+extern void mission_station_store_dialog_answer(void);
+extern void mission_station_store_followup_answer(void);
 extern void moby_exhaust_bursts_spawn(Moby *);
 extern void moby_set_phase(Moby *, s32);
 extern s32 moby_set_far_drawing(Moby *, f32, f32, f32);
 extern void joint_layer_update(Moby *, void *, s32, f32, f32);
 extern void water_start_ripple_patch(s32, s32);
-extern void func_L01_005D73D0(s32, s32);
+extern void ui_player_open_menu_page(s32, s32);
 extern s32 sound_voice_is_active(s32, Moby *);
 
 /* Whether the state has just been entered; marks it as seen. */
@@ -397,7 +397,7 @@ void mission_station_update(Moby *moby) {
         message_reset();
         if (is_set(level_progress[13].flags, 3)) {
             station_dialog_answer = -1;
-            overlay_open_with_callback(0x329B, 5, func_L01_00512928);
+            overlay_open_with_callback(0x329B, 5, mission_station_store_dialog_answer);
             moby_set_state(moby, 16, -1);
         } else {
             map_selection_cancel_level(0, 0);
@@ -556,7 +556,7 @@ void mission_station_update(Moby *moby) {
         break;
     case 14:
         if (enter_state(moby)) {
-            func_L01_005D73D0(0, 14);
+            ui_player_open_menu_page(0, 14);
         }
         if (D_0021DD2C != 0) {
             moby_set_state(moby, 15, -1);
@@ -595,7 +595,7 @@ void mission_station_update(Moby *moby) {
         break;
     case 16:
         if (station_dialog_answer == 2) {
-            overlay_open_with_callback(0x354E, 3, func_L01_00512948);
+            overlay_open_with_callback(0x354E, 3, mission_station_store_followup_answer);
             moby_set_state(moby, 17, -1);
         } else if (station_dialog_answer == 1) {
             map_selection_cancel_level(0, 0);
@@ -616,7 +616,7 @@ void mission_station_update(Moby *moby) {
         views_set_black();
         break;
     }
-    if (!func_L01_00511B50(moby)) {
+    if (!mission_station_run_transport_scene(moby)) {
         moby_position_sine_bob(moby, &vars->bob_phase, &vars->f24, 0.05f, 0.043633234f, vu0_lane_z(vars->pos));
         moby_wobble(moby, &vars->wobble_x, &vars->wobble_y, 0.05235988f, 0.0058177644f, 0.008726647f);
     }

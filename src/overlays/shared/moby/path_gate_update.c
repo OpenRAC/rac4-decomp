@@ -51,7 +51,7 @@ extern void route_gate_release_parts(Moby *);
 extern void route_gate_bind_rail(Moby *);
 extern void route_gate_draw_beam(Moby *);
 extern void path_chain_update(Moby *);
-extern s32 func_L01_0056DB18(s32);
+extern s32 area_contains_any_player(s32);
 extern s32 sound_voice_is_active(s32, void *);
 
 /* Updates a gate that follows a route: notes whether the route is a closed loop, then opens and closes with its two
@@ -79,7 +79,7 @@ void path_gate_update(Moby *self) {
     }
     state = self->state;
     if (state == 1) {
-        if (vars->f104 == -1 || func_L01_0056DB18(vars->activation_area) != 0) {
+        if (vars->f104 == -1 || area_contains_any_player(vars->activation_area) != 0) {
             path_chain_create(self);
             if (game_state == 1 || func_L00_005A00F8() != 0) {
                 sound_play_moby(1, 0x110, self);
@@ -102,7 +102,7 @@ void path_gate_update(Moby *self) {
             path_bounding_sphere_update(self);
             self->fBE &= ~4;
         }
-        if (vars->activation_area != -1 && func_L01_0056DB18(vars->activation_area) == 0) {
+        if (vars->activation_area != -1 && area_contains_any_player(vars->activation_area) == 0) {
             route_gate_release_parts(self);
             moby_set_state(self, 1, -1);
         }

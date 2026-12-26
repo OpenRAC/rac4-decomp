@@ -9,7 +9,7 @@ extern u64 timer_get_ticks(void);
 extern u64 func_0012FEB0(u64, u64);
 extern void net_set_last_result(s32 val);
 extern s32 net_get_last_result(void);
-extern void func_0015D1C8(void);
+extern void net_forward_game_info_refresh_reply(void);
 extern s32 net_send_request_4_35(u8 *obj, s32 arg1, s32 arg2);
 extern s32 D_00172284[];
 extern u16 mp_game_request_header[];
@@ -49,7 +49,7 @@ s32 mp_game_request_info_refresh(u8 *arg0) {
     *(s32 *)(arg0 + 0xC) = func_0012FEB0(timer_get_ticks(), 0x24000);
     p->busy = 1;
     p->request_time = func_0012FEB0(timer_get_ticks(), 0x24000);
-    net_set_last_result(net_send_request_4_35((u8 *)&req, (s32)func_0015D1C8, 0));
+    net_set_last_result(net_send_request_4_35((u8 *)&req, (s32)net_forward_game_info_refresh_reply, 0));
     if (net_get_last_result() != 0) {
         p->error_code = 0x38;
         if (p->first_error_code == 0) {

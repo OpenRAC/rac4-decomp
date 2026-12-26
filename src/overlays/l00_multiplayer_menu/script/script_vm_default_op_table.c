@@ -4,9 +4,9 @@
 #include "names/level_00.h"
 #include "names/levels.h"
 
-extern u8 sslv3_client_method_table_body[];
+extern u8 script_vm_default_op_handlers[];
 
 /* Returns the default table of the script machine's instruction handlers. */
 void *script_vm_default_op_table(void) {
-    return sslv3_client_method_table_body;
+    return script_vm_default_op_handlers;
 }

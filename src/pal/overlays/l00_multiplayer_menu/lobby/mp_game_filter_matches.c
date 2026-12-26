@@ -29,7 +29,7 @@ s32 mp_game_filter_matches(MenuFilter *filter, const MenuOptionMixedValues *valu
         if (rule->enabled && !*(const u8 *)&option->f0C) {
             mp_game_settings_insert_bits(i, &word, rule->value);
             limit = mp_game_settings_extract_bits(i, word);
-            current = func_L00_00710440(i, values);
+            current = mp_game_setting_read_from_list_entry(i, values);
             switch (rule->op) {
             case 0:
                 ok = current < limit;

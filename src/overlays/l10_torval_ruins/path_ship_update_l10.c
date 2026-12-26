@@ -50,13 +50,13 @@ extern void moby_motion_set_speed_params(Moby *, f32, f32, f32, f32, f32, f32, f
 extern void moby_motion_set_turn_rates(Moby *, f32, f32, f32);
 extern void moby_compute_anim_time_level(Moby *, s32, s32);
 extern s32 func_L01_005A2F40(Moby *, vu0_q *);
-extern void func_L01_005AB4A0(Moby *, vu0_q, f32);
+extern void moby_move_toward_point(Moby *, vu0_q, f32);
 extern void moby_turn_toward_point(Moby *, vu0_q);
-extern s32 func_L01_005B4FE8(Moby *, s32, s32);
+extern s32 moby_set_anim_mask_bit(Moby *, s32, s32);
 extern void path_ship_init_l10(Moby *);
 extern Moby *path_ship_get_target_l10(Moby *);
 extern void ship_start_path_if_requested(Moby *, s32);
-extern void func_L10_004D44D0(Moby *, s32);
+extern void path_ship_reset_l10(Moby *, s32);
 extern void path_ship_hit_update_l10(Moby *);
 extern void path_ship_update_goal_l10(Moby *);
 extern void ship_flames_tick(Moby *, PathShipVars *);
@@ -176,7 +176,7 @@ void path_ship_update_l10(Moby *moby) {
         Moby *target;
 
         if (entered(moby)) {
-            func_L01_005B4FE8(moby, 1, 1);
+            moby_set_anim_mask_bit(moby, 1, 1);
         }
         speed = 15.0f;
         target = path_ship_find_ahead_l10(moby, 1600.0f);
@@ -191,7 +191,7 @@ void path_ship_update_l10(Moby *moby) {
         }
         for (i = 0; i >= 0; i--) {
             path_ship_update_goal_l10(moby);
-            func_L01_005AB4A0(moby, vars->goal, speed * 0.016666668f);
+            moby_move_toward_point(moby, vars->goal, speed * 0.016666668f);
         }
         if (path_ship_get_target_l10(moby) != 0) {
             moby_set_state(moby, 3, -1);
@@ -205,7 +205,7 @@ void path_ship_update_l10(Moby *moby) {
         if (entered(moby)) {
             moby_motion_set_turn_rates(moby, 0.029088821f, 0.029088821f, 2.9088824f);
             moby_motion_set_speed_params(moby, 0.027777778f, 0.027777778f, 0.116666675f, 0.116666675f, 0.06666667f, 0.06666667f, 1000.0f);
-            func_L01_005B4FE8(moby, 1, 1);
+            moby_set_anim_mask_bit(moby, 1, 1);
         }
         heading = ((f32 *)&vars->goal)[3];
         if (path_ship_get_target_l10(moby) == 0) {
@@ -248,12 +248,12 @@ void path_ship_update_l10(Moby *moby) {
         }
         for (i = 0; i >= 0; i--) {
             path_ship_update_goal_l10(moby);
-            func_L01_005AB4A0(moby, vars->goal, speed * 0.016666668f);
+            moby_move_toward_point(moby, vars->goal, speed * 0.016666668f);
         }
         break;
     }
     case 5:
-        func_L10_004D44D0(moby, 0);
+        path_ship_reset_l10(moby, 0);
         break;
     }
     if (moby->state != 1) {

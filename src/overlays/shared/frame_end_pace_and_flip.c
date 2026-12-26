@@ -16,8 +16,8 @@ extern s32 is_multiplayer;
 extern s32 level_frame_count;
 extern s32 sce_gs_sync_v(s32);
 extern void voice_headset_update(void);
-extern void func_00162720(void);
-extern void func_0015BBF8(void);
+extern void voice_end_frame(void);
+extern void net_voice_frame_update(void);
 extern void spin_wait(s32);
 extern void pad_update_all(void);
 extern void pads_rumble_update(void);
@@ -72,8 +72,8 @@ void frame_end_pace_and_flip(void) {
             if (game_settings[0] != 2) {
                 if (target_frame_rate == 0x1E) {
                     online_session_state[0x1680] = 1;
-                    func_00162720();
-                    func_0015BBF8();
+                    voice_end_frame();
+                    net_voice_frame_update();
                 }
                 level_frame_update();
                 done = 1;

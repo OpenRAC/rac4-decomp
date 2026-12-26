@@ -25,7 +25,7 @@ typedef struct BotMoby {
 
 extern void func_L00_005DD4A0(void *);
 extern void *func_L00_005DEBD0(s32, s32, s32);
-extern s32 func_L01_0056CDB0(u8 *object);
+extern s32 encounter_refund_reinforcement(u8 *object);
 extern void spawn_link_clear(void *);
 extern void moby_pool_release(void *);
 extern void moby_set_state_level(u8 *object, s32 new_state, s32 param);
@@ -49,7 +49,7 @@ void bot_die(BotMoby *moby, s32 keep) {
         vars->f5FC = 0;
         func_L01_005B4EB0(moby, 0);
     }
-    func_L01_0056CDB0((u8 *)moby);
+    encounter_refund_reinforcement((u8 *)moby);
     spawn_link_clear(moby);
     moby_unit_disable(moby);
     moby_set_state_level((u8 *)moby, 0x1B, 7);

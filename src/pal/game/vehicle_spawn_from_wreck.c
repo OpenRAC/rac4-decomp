@@ -153,7 +153,7 @@ extern void func_00474368(Moby *, s32, s32);
 extern WreckMotion *moby_get_motion_vars_pal(Moby *);
 extern VehicleSpawnSource *moby_get_damage_vars_pal(Moby *);
 extern s16 moby_get_target_flags(void *);
-extern void func_0047C570(Moby *, s32);
+extern void moby_set_target_flags(Moby *, s32);
 extern void func_00484A60(Moby *);
 extern void moby_motion_set_anim_sets_pal(Moby *, void *, s32);
 extern u8 func_00489290(Moby *, s32);
@@ -254,7 +254,7 @@ Moby *vehicle_spawn_from_wreck(Moby *from, s32 time, u32 kind) {
         vars->f86 = 1;
         vars->f64 = 0.5f;
         vars->f7A = 100;
-        func_0047C570(moby, 0x40);
+        moby_set_target_flags(moby, 0x40);
         vars->f2A4 = time;
         vars->wreck_moby = from;
         vars->f2A8 = from->scale / from->class_data->scale;

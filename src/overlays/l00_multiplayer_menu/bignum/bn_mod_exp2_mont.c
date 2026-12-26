@@ -32,7 +32,7 @@ extern void bn_init(Type2 *);
 extern s32 bn_ucmp(Type2 *, Type2 *);
 extern s32 bn_mod(Type2 *, Type2 *, Type2 *, Type3 *);
 extern s32 BN_mod_mul_montgomery(Type2 *, Type2 *, Type2 *, Type4 *, Type3 *);
-extern Type2 *func_L00_00546E60(void);
+extern Type2 *bn_value_one(void);
 extern s32 BN_is_bit_set(Type2 *, s32);
 extern s32 bn_to_montgomery(Type2 *, Type2 *, Type4 *, Type3 *);
 extern void BN_MONT_CTX_free(Type4 *);
@@ -107,7 +107,7 @@ s32 bn_mod_exp2_mont(Type2 *result, Type2 *base1, Type2 *exponent1, Type2 *base2
     start = 1;
     wstart = bits - 1;
     wend = 0;
-    if (!BN_mod_mul_montgomery(r, func_L00_00546E60(), &mont->rr, mont, ctx)) goto err;
+    if (!BN_mod_mul_montgomery(r, bn_value_one(), &mont->rr, mont, ctx)) goto err;
 
     for (;;) {
         xvalue = BN_is_bit_set(exponent1, wstart);

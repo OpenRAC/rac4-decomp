@@ -17,7 +17,7 @@ extern s32 movie_audio_decoder;
 extern s32 movie_file;
 extern u8 game_vsync_callback[];
 
-extern void func_004F0990(s32);
+extern void read_buffer_delete(s32);
 extern void vo_buf_delete(s32);
 extern void terminate_thread(s32);
 extern void delete_thread(s32);
@@ -31,7 +31,7 @@ extern void movie_file_close(s32);
 /* Shuts the movie player down: stops the streams, ends the decode thread, removes the handlers
    and destroys the decoders. */
 void movie_player_shutdown(void) {
-    func_004F0990(movie_read_buffer);
+    read_buffer_delete(movie_read_buffer);
     vo_buf_delete(movie_frame_queue);
     terminate_thread(movie_decode_thread_id);
     delete_thread(movie_decode_thread_id);

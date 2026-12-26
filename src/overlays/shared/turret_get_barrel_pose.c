@@ -29,7 +29,7 @@ typedef struct {
 extern TurretAttackWeights turret_attack_weights[];
 extern s32 D_002239D0[2];
 
-extern s32 func_L01_0045B5F8(u32);
+extern s32 turret_barrel_index_from_kind(u32);
 extern s32 bot_target_is_in_vehicle(Moby *);
 extern void moby_joint_world_matrix(u8 *, s32, vu0_q *);
 extern f32 difficulty_scale_value(f32);
@@ -64,7 +64,7 @@ void turret_get_barrel_pose(Moby *moby, s32 kind, vu0_q target, vu0_q *position,
     f32 turn;
     f32 tilt;
 
-    moby_joint_world_matrix(vars->f5F0, func_L01_0045B5F8(kind), frame.row);
+    moby_joint_world_matrix(vars->f5F0, turret_barrel_index_from_kind(kind), frame.row);
     if (pose != NULL) {
         *pose = frame;
     }

@@ -36,7 +36,7 @@ extern u8 *moby_spawn_pal(s32, s32);
 extern void func_00474368(u8 *, s32, s32);
 extern void object_set_random_heading(u8 *);
 extern s32 weapon_get_level_pal(void *, s32);
-extern void func_0054ADA8(void *, s32, s32);
+extern void weapon_set_upgraded_appearance(void *, s32, s32);
 extern s32 joint_modifier_slot_acquire(u8 *, s32);
 extern s32 projectile_path_alloc(u8 *, vu0_q *, u8 *, f32, f32, f32);
 extern void moby_update_bounds(u8 *);
@@ -58,7 +58,7 @@ u8 *weapon9_lob_shot_spawn(u8 *owner, vu0_q *position, vu0_q *velocity, u8 *hero
         *(vu0_q *)(moby + 0x10) = *position;
         vars->velocity = *velocity;
         object_set_random_heading(moby);
-        func_0054ADA8(moby, 9, weapon_get_level_pal(*(void **)(vars->owner + 0x26E4), 9));
+        weapon_set_upgraded_appearance(moby, 9, weapon_get_level_pal(*(void **)(vars->owner + 0x26E4), 9));
         if (weapon_get_level_pal(*(void **)(vars->owner + 0x26E4), 9) >= 0x62) {
             vars->fA4 = 2;
         } else if (weapon_get_level_pal(*(void **)(vars->owner + 0x26E4), 9) >= 9) {

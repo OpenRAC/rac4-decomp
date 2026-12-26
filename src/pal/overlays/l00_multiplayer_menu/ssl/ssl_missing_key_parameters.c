@@ -16,7 +16,7 @@ s32 ssl_missing_key_parameters(MenuRecord *record) {
     return 0;
 }
 
-void func_L00_005083A8(s32 object)
+void evp_pkey_free_forward(s32 object)
 {
     evp_pkey_free(object);
 }

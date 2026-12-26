@@ -99,7 +99,7 @@ extern s32 level_shot_color;
 
 extern void moby_add_joint_modifier(Moby *, s32, Limb *);
 extern void moby_set_state(Moby *, s32, s32);
-extern void func_0047BC38(Moby *, s32);
+extern void moby_set_target_flags(Moby *, s32);
 extern s32 vehicle_color_get(s32);
 extern void level_set_shot_color(void);
 
@@ -150,7 +150,7 @@ s32 turret_init(Moby *moby, Vars *vars) {
     vars->f1D4 = 0;
     vars->f8C = 3;
     vars->f1EC = 6;
-    func_0047BC38(moby, 8);
+    moby_set_target_flags(moby, 8);
     moby->fBE &= 0xE7;
     moby->tint_color = vehicle_color_get(level_shot_color);
     vars->heading_speed.word = 0;

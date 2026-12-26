@@ -25,7 +25,7 @@ typedef union {
 } Packed;
 
 extern void copy_aligned(void *, const void *, u32);
-extern void func_L00_0057EAF8(Msg *);
+extern void shot_apply_net_event(Msg *);
 extern void shot_register(s32, s32, s32, s32, s32, s32, s32, vu0_q *, s32);
 
 /* The three packed numbers are written to memory as signed halves and read back as unsigned ones. */
@@ -70,7 +70,7 @@ s32 net_receive_shot(s32 arg0, s32 arg1, s32 arg2, void *data) {
 
     copy_aligned(&msg, data, sizeof(Msg));
     if (msg.kind == 0xE) {
-        func_L00_0057EAF8(&msg);
+        shot_apply_net_event(&msg);
     } else {
         if (msg.kind & 0x80) {
             msg.kind &= 0x7F;

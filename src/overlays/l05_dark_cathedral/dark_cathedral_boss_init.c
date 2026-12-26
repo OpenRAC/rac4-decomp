@@ -13,7 +13,7 @@ extern void moby_motion_set_speed_params(u8 *, f32, f32, f32, f32, f32, f32, f32
 extern s32 moby_motion_set_turn_rates(u8 *, f32, f32, f32);
 extern s32 game_is_challenge_mode(void);
 extern void ui_ranked_list_set_priority_forward(f32);
-extern void func_L01_004E35D0(void *arg0);
+extern void boss_moby_reset(void *arg0);
 extern void func_L01_00569EA0(void *arg0);
 extern void moby_scale_damage_vars_by_difficulty(void *obj, s32 v);
 extern void moby_reaction_vars_setup(u8 *, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -116,5 +116,5 @@ void dark_cathedral_boss_init(u8 *moby) {
     vars[0x54A] = 0;
     if (*(s32 *)(vars + 0x540) == -1)
         *(s32 *)(vars + 0x540) = *(s32 *)(vars + 0x534);
-    func_L01_004E35D0(moby);
+    boss_moby_reset(moby);
 }

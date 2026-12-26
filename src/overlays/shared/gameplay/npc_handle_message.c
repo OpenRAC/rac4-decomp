@@ -58,7 +58,7 @@ extern s32 moby_start_action(Moby23A8 *, s32, void (*)(void), s32, s32, s32, f32
 extern void moby_set_state(Moby23A8 *, s32, s32);
 extern f32 rand_range(f32, f32);
 extern f32 math_atan2(f32, f32);
-extern void func_L01_00550790(void *, Moby23A8 *, vu0_q *, vu0_q *, s32, s32, s32);
+extern void spawn_effect_class_dispatch(void *, Moby23A8 *, vu0_q *, vu0_q *, s32, s32, s32);
 extern void moby_reaction_vars_setup(Moby23A8 *, s32, s32, s32, s32, s32, s32, s32, s32);
 
 /* Handles a message sent to the moby: moves it, teleports it or changes its animation. */
@@ -103,7 +103,7 @@ void npc_handle_message(Moby23A8 *moby, s32 message, Msg23A8 *args) {
         }
         moby_start_action(moby, 0xB, npc_appear_state_handler, 0, 0, 0, 0.0f);
         if (args->fC.b != 0) {
-            func_L01_00550790(&D_00222B20, moby, &moby->pos, &moby->rot, 0, 0, 0);
+            spawn_effect_class_dispatch(&D_00222B20, moby, &moby->pos, &moby->rot, 0, 0, 0);
         }
         break;
     case 2:

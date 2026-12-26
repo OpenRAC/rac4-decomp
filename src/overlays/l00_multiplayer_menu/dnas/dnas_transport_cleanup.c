@@ -11,7 +11,7 @@ typedef struct DnasTrustAnchor {
 } DnasTrustAnchor;
 
 extern s32 dnas_ssl_enabled;
-extern DnasTrustAnchor func_00498CF8[];
+extern DnasTrustAnchor dnas_trust_anchors[];
 extern void *dnas_ssl_ctx;
 extern s32 dnas_transport_thread_id;
 extern s32 func_00498D80;
@@ -32,9 +32,9 @@ s32 dnas_transport_cleanup(void) {
 
     if (dnas_ssl_enabled != 0) {
         for (i = 0; i < 6; i++) {
-            if (func_00498CF8[i].certificate != 0) {
-                ssl_dispatch_name_free(func_00498CF8[i].certificate);
-                func_00498CF8[i].certificate = 0;
+            if (dnas_trust_anchors[i].certificate != 0) {
+                ssl_dispatch_name_free(dnas_trust_anchors[i].certificate);
+                dnas_trust_anchors[i].certificate = 0;
             }
         }
         if (dnas_ssl_ctx != 0) {

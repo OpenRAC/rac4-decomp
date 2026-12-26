@@ -6,7 +6,7 @@
 
 extern s32 multiplayer_match_mode;
 extern s32 coop_campaign_active;
-extern void func_0047BC38(s32 arg0, s32 arg1);
+extern void moby_set_target_flags(s32 arg0, s32 arg1);
 extern void spawn_link_clear(void *);
 extern void moby_unit_disable(u8 *obj);
 extern s32 moby_pool_release(void *object);
@@ -37,7 +37,7 @@ s32 popup_turret_init(u8 *self)
     }
     *(s16 *)(vars + 0x6C) = 1;
     *(s16 *)(vars + 0x6A) = 7;
-    func_0047BC38((s32)self, 0x10);
+    moby_set_target_flags((s32)self, 0x10);
     vars[0x120] = 0x14;
     vars[0x122] = 0xE;
     vars[0x126] = 0;

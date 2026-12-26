@@ -46,7 +46,7 @@ extern s32 projectile_trace_hit_counts[];
 extern s32 projectile_path_alloc(Moby *, vu0_q *, void *, f32, f32, f32);
 extern void projectile_path_follow_ground(s32, vu0_q *, s32, s32);
 extern void projectile_path_release(s32);
-extern void func_004EB098(vu0_q *, vu0_q *, f32);
+extern void projectile_offset_down(vu0_q *, vu0_q *, f32);
 extern s32 timer_tick_pal(s32 *);
 extern Hero *local_hero_get_pal(s32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
@@ -100,7 +100,7 @@ s32 projectile_trace_hit(Vector *from, vu0_q *dir, vu0_q *out, vu0_q *normal, vo
             projectile_path_follow_ground(path, &velocity.q, 0, 0);
             position.q = vu0_add_xyz(position.q, velocity.q);
             owner.position = position.q;
-            func_004EB098(&position.q, &velocity.q, step);
+            projectile_offset_down(&position.q, &velocity.q, step);
         }
         if (coll_test_line(&start.q, &position.q, 0x1002, ignore, 0) != 0) {
             s32 material = collision_hit_material();

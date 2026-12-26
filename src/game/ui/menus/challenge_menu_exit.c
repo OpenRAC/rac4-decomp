@@ -7,7 +7,7 @@ extern int D_00241B00[];
 extern s8 D_0021F93A;
 extern s8 D_0021F939;
 extern s8 D_0021F938;
-extern void ui_play_sound(int), challenge_menu_exit_confirmed(int), func_00498CF8(void);
+extern void ui_play_sound(int), challenge_menu_exit_confirmed(int), pause_menu_request_open_sound(void);
 extern void ui_player_leave_menu(int, int);
 extern const char *text_get(int);
 extern int gui_context_current(void);
@@ -26,7 +26,7 @@ void challenge_menu_exit(void)
             ui_play_sound(7);
             ui_message_box_open(4, text_get(0x362E), challenge_menu_exit_confirmed, 3, 0, 0, 0, -1.0f);
         } else {
-            func_00498CF8();
+            pause_menu_request_open_sound();
             D_0021F93A = 0;
             D_0021F939 = 0;
             D_0021F938 = 0;

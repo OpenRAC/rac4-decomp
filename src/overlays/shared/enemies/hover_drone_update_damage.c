@@ -10,7 +10,7 @@ extern void moby_update_tint(u8 *, u8 *);
 extern u8 moby_get_jump_state(void *);
 extern void moby_set_state(void *, u8, s32);
 /* Two forwarding wrappers lead to func_L00_00634C70 in each level. */
-extern void map_selection_cancel_level(u8 *, s32, s32);
+extern void recent_weapons_try_add_level(u8 *, s32, s32);
 extern s32 target_list_update(void *);
 extern void frame_queue_push(s32);
 extern void hover_drone_set_height_offset(void *);
@@ -48,9 +48,9 @@ void hover_drone_update_damage(u8 *obj)
     }
     *(s32 *)(vars + 0x2F4) = vars[0x60D] ? 0x1FFF800 : -1;
     if (vars[0x60C])
-        map_selection_cancel_level(obj, 17, -1);
+        recent_weapons_try_add_level(obj, 17, -1);
     else
-        map_selection_cancel_level(obj, 5, -1);
+        recent_weapons_try_add_level(obj, 5, -1);
     target_list_update(obj);
     frame_queue_push((s32)obj);
     hover_drone_set_height_offset(obj);

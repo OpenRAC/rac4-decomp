@@ -1,8 +1,9 @@
 #include "common.h"
+#include "names/levels.h"
 
-void func_L00_00699150();                              /* extern */
+void gui_id_base_clear_level();                              /* extern */
 
-/* Forwards its arguments to func_L00_00699150 and does nothing else. */
+/* Forwards its arguments to `gui_id_base_clear_level` and does nothing else. */
 void func_L00_0065B1E8(void) {
-    func_L00_00699150();
+    gui_id_base_clear_level();
 }

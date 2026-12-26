@@ -21,7 +21,7 @@ extern s32 D_00222B20[2];
 extern s32 D_00222B50[2];
 extern Hit collision_hit_point;
 extern void coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
-extern void func_0044E100(void *, vu0_q *, vu0_q *, s32, s32, s32, s32, void *, s32, s32);
+extern void ribbon_moby_request_spawn(void *, vu0_q *, vu0_q *, s32, s32, s32, s32, void *, s32, s32);
 extern void moby_emit_drifting_volume_particles(void *, void *, vu0_q, s32, s32, s32, s32, f32);
 extern s32 timer_tick_byte(u8 *);
 extern s32 rand_int(s32, s32);
@@ -105,7 +105,7 @@ void moby_ground_lightning_update(void *unused, Moby *moby, u8 *timer, s32 color
                 coll_test_line(&from, &to, 0x82, moby, 0);
                 from = collision_hit_point.point;
                 normal = unit_of(collision_hit_point.normal);
-                func_0044E100(D_00222B20, &points[i], &from, *timer - 2, 2, 1, color, moby, 0, next);
+                ribbon_moby_request_spawn(D_00222B20, &points[i], &from, *timer - 2, 2, 1, color, moby, 0, next);
                 effect_spawn_impact_burst(D_00222B20, from, normal, 1.0f, 0x7F808080, 0x808080, 1, 1);
             }
         }

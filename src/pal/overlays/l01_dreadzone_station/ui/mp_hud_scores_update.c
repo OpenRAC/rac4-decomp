@@ -7,7 +7,7 @@
 extern Score D_L01_0038EAC0;
 extern Pl *D_L01_003660F8[];
 extern u8 mp_hud_player_scores[];
-extern void func_L01_005DC338(s32);
+extern void func_L00_0065BB60(s32);
 extern void func_L01_005DC318(s32, s32);
 extern s32 match_get_player_score(s32);
 extern s32 func_00513820(Pl *);
@@ -29,7 +29,7 @@ static inline u8 *score_output(void)
 
 static inline void score_set_time(s32 value)
 {
-    func_L01_005DC338(value);
+    func_L00_0065BB60(value);
 }
 
 static inline void score_set_points(s32 row, s32 value)

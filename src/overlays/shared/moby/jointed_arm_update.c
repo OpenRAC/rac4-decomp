@@ -18,7 +18,7 @@ typedef struct {
 } MobyView;
 
 void jointed_arm_init(MobyView *);
-void match_finish(MobyView *, s32, s32);
+void moby_set_state(MobyView *, s32, s32);
 void jointed_arm_bend(MobyView *);
 void jointed_arm_update_sound(MobyView *);
 
@@ -35,34 +35,34 @@ void jointed_arm_update(MobyView *moby) {
     switch (moby->state) {
         case 1:
             if (pvars->close_requested == 0) {
-                match_finish(moby, 2, -1);
+                moby_set_state(moby, 2, -1);
             }
             break;
         case 2:
             if (pvars->close_requested == 1) {
-                match_finish(moby, 4, -1);
+                moby_set_state(moby, 4, -1);
             } else {
                 pvars->open_fraction += 0.01f;
                 if (pvars->open_fraction >= 1.0f) {
                     pvars->open_fraction = 1.0f;
-                    match_finish(moby, 3, -1);
+                    moby_set_state(moby, 3, -1);
                 }
                 jointed_arm_bend(moby);
             }
             break;
         case 3:
             if (pvars->close_requested == 1) {
-                match_finish(moby, 4, -1);
+                moby_set_state(moby, 4, -1);
             }
             break;
         case 4:
             if (pvars->close_requested == 0) {
-                match_finish(moby, 2, -1);
+                moby_set_state(moby, 2, -1);
             } else {
                 pvars->open_fraction -= 0.01f;
                 if (pvars->open_fraction <= 0.0f) {
                     pvars->open_fraction = 0.0f;
-                    match_finish(moby, 1, -1);
+                    moby_set_state(moby, 1, -1);
                 }
                 jointed_arm_bend(moby);
             }

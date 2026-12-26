@@ -84,7 +84,7 @@ extern s32 cup_is_new_pal(s32);
 extern s32 game_is_challenge_mode(void);
 extern void ui_list_insert_row_pal(List *, Ent *, s32);
 extern s32 star_map_row_icon_text(Ent *, s32);
-extern s32 func_L00_0064C168(Ent *, s32);
+extern s32 menu_list_get_entry_color_for_cup_level(Ent *, s32);
 extern s32 ui_id_offset_pal(s32 *, s32);
 extern s32 gui_element_set_visible(s32, s32);
 extern s32 gui_element_set_image_index_level_pal(s32, s32);
@@ -187,7 +187,7 @@ void cup_menu_list_build_l11(void)
                     gui_element_set_visible(ui_id_offset_pal(q, 2), 1);
                     gui_element_set_image_index_level_pal(ui_id_offset_pal(q, 2), h);
                     t = ui_id_offset_pal(q, 2);
-                    gui_element_set_color_level_pal(t, func_L00_0064C168(e, 0));
+                    gui_element_set_color_level_pal(t, menu_list_get_entry_color_for_cup_level(e, 0));
                 } else {
                     gui_element_set_visible(ui_id_offset_pal(&it->widget_id, 2), 0);
                 }

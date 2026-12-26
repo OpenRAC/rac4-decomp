@@ -104,13 +104,13 @@ extern DamageSlot damage_queue[];
 extern s32 level_game_time[];
 
 extern s32 pickup_is_enabled(Moby *);
-extern s32 func_L41_00625378(void);
+extern s32 match_rules_count_enabled_items(void);
 extern s32 func_L41_00411460(Moby *);
 extern s32 match_rules_allow_item(s32);
 extern void moby_delete(Moby *);
 extern s32 moby_make_guber(Moby *, s32, s32);
 extern s32 pickup_get_weapon_id(Moby *);
-extern s32 func_L41_00411A80(s32);
+extern s32 pickup_item_to_pickup_class(s32);
 extern void moby_set_class(Moby *, s32);
 extern void pickup_place_on_ground(Moby *);
 extern void autoaim_table_add_moby(Moby *, s32);
@@ -118,7 +118,7 @@ extern void moby_set_state(Moby *, s32, s32);
 extern s32 pickup_is_health(Moby *);
 extern void pickup_spawn_display_model(Moby *);
 extern void sound_stop_moby_voices(Moby *, s32);
-extern s32 func_L41_0061C668(Moby *);
+extern s32 pickup_is_locally_owned(Moby *);
 extern DamageHit *moby_damage_get(Moby *, s32, s32);
 extern void pickup_play_collect_effects(Moby *, s32, DamageHit *);
 extern Player *func_00510FB8(s32);
@@ -205,7 +205,7 @@ void item_pickup_update(Moby *moby)
 
         if (first_frame(moby)) {
             if (pickup_is_enabled(moby)) {
-                players = func_L41_00625378();
+                players = match_rules_count_enabled_items();
                 variable_weapon = func_L41_00411460(moby);
                 if (variable_weapon == 0 || (players != 0 && (players != 1 || match_rules_allow_item(2) == 0))) {
                     goto keep;
@@ -220,10 +220,10 @@ void item_pickup_update(Moby *moby)
             if (variable_weapon != 0) {
                 class_id = 0x1F1E;
                 slot = pickup_get_weapon_id(moby);
-                if (func_L41_00625378() == 1) {
+                if (match_rules_count_enabled_items() == 1) {
                     for (i = 0; i < 20; i++) {
                         if (match_rules_allow_item(i)) {
-                            class_id = func_L41_00411A80(i);
+                            class_id = pickup_item_to_pickup_class(i);
                             break;
                         }
                     }
@@ -259,7 +259,7 @@ void item_pickup_update(Moby *moby)
         Player *player;
         s32 by_hero;
 
-        if (func_L41_0061C668(moby) == 0) {
+        if (pickup_is_locally_owned(moby) == 0) {
             hit = get_hit(moby);
             if (hit != 0 && hit->f24 == 0x100000) {
                 hit = 0;

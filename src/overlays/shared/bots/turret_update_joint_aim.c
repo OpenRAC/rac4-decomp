@@ -25,7 +25,7 @@ typedef struct {
 } Moby;
 
 extern void moby_joint_world_matrix(u8 *, s32, vu0_q *);
-extern s32 func_L01_0045B648(u8);
+extern s32 turret_joint_index_from_mode(u8);
 extern vu0_q turret_get_aim_position(Moby *);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_sub(f32, f32);
@@ -57,7 +57,7 @@ void turret_update_joint_aim(Moby *moby) {
     f32 turn;
     f32 tilt;
 
-    moby_joint_world_matrix(vars->weapon_moby, func_L01_0045B648(vars->f618), frame);
+    moby_joint_world_matrix(vars->weapon_moby, turret_joint_index_from_mode(vars->f618), frame);
     dir = vu0_neg_xyz(frame[1]);
     yaw = math_atan2(vec_x(dir), vec_y(dir));
     pitch = math_atan2(length_xy(dir), vec_z(dir));

@@ -9,7 +9,7 @@ extern s32 *hero_count_ptr;
 extern u8 *local_hero_get_pal(s32);
 extern void ui_player_set_lock_owner_pal(s32, s32, s32);
 extern void results_screen_setup(void);
-extern void func_004B33E8(void);
+extern void results_screen_slide_intro_in(void);
 extern void results_screen_slide_stats_up(void);
 extern void results_screen_show_unlocks(void);
 extern void results_screen_slide_stats_in(void);
@@ -51,7 +51,7 @@ void results_screen_update(u8 *arg) {
             results_screen_state.state = 1;
             break;
         case 1:
-            func_004B33E8();
+            results_screen_slide_intro_in();
             break;
         case 2:
             results_screen_slide_stats_up();

@@ -47,7 +47,7 @@ extern s32 func_L01_005B93B8(void *, s32);
 extern s32 moby_set_far_drawing(void *, f32, f32, f32);
 extern f32 int_move_toward(s32 *current, s32 target, s32 step);
 extern void moby_pack_render_fields_pal(void *object, u32 color, u64 first, u64 second, u64 third);
-extern void func_0047F5F8(u8 *);
+extern void moby_apply_neutral_light(u8 *);
 extern void moby_attach_to_joint(void *, void *, s32, s32);
 
 /* Updates motion, attached weapon and saved position each frame, and fades and tints the moby
@@ -106,7 +106,7 @@ s32 trooper_update_visuals(u8 *object)
         self->field36 |= 8;
     }
     if (self->fieldBC == 0x2463) {
-        func_0047F5F8(object);
+        moby_apply_neutral_light(object);
     }
     return 1;
 }

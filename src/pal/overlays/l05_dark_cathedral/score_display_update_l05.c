@@ -55,7 +55,7 @@ extern Pl *hero_list[];
 extern u8 D_0038C04C[];
 
 extern void func_L00_006295A0(s32);
-extern void func_L00_00623208(s32, s32);
+extern void ui_widgets_destroy_level(s32, s32);
 extern s32 match_get_player_score(s32);
 extern s32 func_00513820(Pl *);
 
@@ -92,12 +92,12 @@ void score_display_update_l05(void) {
                         sum += D_0038BA00.x4CC[j];
                     }
                 }
-                func_L00_00623208(i, (s32)sum);
+                ui_widgets_destroy_level(i, (s32)sum);
             }
         } else {
             for (b = 0; b < 10; b++) {
                 if (D_L00_0021E070->x104[b] != 0xFF && hero_list[b] != NULL) {
-                    func_L00_00623208(hero_list[b]->x2F14, (s32)D_0038BA00.x4CC[b]);
+                    ui_widgets_destroy_level(hero_list[b]->x2F14, (s32)D_0038BA00.x4CC[b]);
                 }
             }
         }
@@ -114,18 +114,18 @@ void score_display_update_l05(void) {
                         total += match_get_player_score(cj);
                     }
                 }
-                func_L00_00623208(c, total);
+                ui_widgets_destroy_level(c, total);
             }
         } else {
             for (d = 0; d < 10; d++) {
                 if (D_L00_0021E070->x104[d] != 0xFF && hero_list[d] != NULL) {
-                    func_L00_00623208(func_00513820(hero_list[d]), match_get_player_score(d));
+                    ui_widgets_destroy_level(func_00513820(hero_list[d]), match_get_player_score(d));
                 }
             }
         }
     } else if (o->x1A != 0 || mode == 1) {
         for (e = 0; e < 10; e++) {
-            func_L00_00623208(e, D_0038C04C[e]);
+            ui_widgets_destroy_level(e, D_0038C04C[e]);
         }
     }
 }

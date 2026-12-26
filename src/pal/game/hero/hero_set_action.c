@@ -461,7 +461,7 @@ extern void hero_play_footstep_sound(Player *, u8, s32, s32, s32);
 extern void hero_stop_moby_loop_sounds(Player *);
 extern void hero_spawn_splash(Player *, s32, s32, s32);
 extern void func_00515B28(Player *);
-extern s32 func_005167E8(Player *);
+extern s32 hero_get_held_weapon_id(Player *);
 extern s32 func_00516810(Player *);
 extern f32 hero_get_history_value(Player *, s32);
 extern void hero_cancel_weapon_action(Player *);

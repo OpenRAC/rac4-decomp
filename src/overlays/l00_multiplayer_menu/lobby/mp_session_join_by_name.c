@@ -7,7 +7,7 @@
 #include "names/net.h"
 #include "names/resident_data.h"
 
-extern s32 func_L00_00708468(void *, s32);
+extern s32 mp_dns_resolve_host(void *, s32);
 extern s32 mp_session_lookup_and_join(s32, u8, void *, s32);
 extern s32 mp_menu_show_message_box(void *, s32, s32, s32, s32, s32, s32, f32);
 extern s32 text_get(s32);
@@ -42,7 +42,7 @@ s32 mp_session_join_by_name(s32 arg0, s32 arg1) {
 
     context = mp_menu_manager;
     menu = *(s32 *)((u8 *)mp_session + 0x64);
-    result = func_L00_00708468(buf, arg0);
+    result = mp_dns_resolve_host(buf, arg0);
     if (result != 0) {
         p = online_session_state;
         do {

@@ -8,7 +8,7 @@ extern void voice_select_spectral_peaks(f32 *values, s32 count, f32 *peaks, s32 
 extern f32 voice_map_bin_energy(f32 value);
 extern s32 voice_search_period_candidates(f32 *values, s32 count, f32 *peaks, s32 peak_count, f32 *candidates, f32 *weights,
                          s32 *choice, f32 x, f32 y);
-extern s32 func_0014D010(s32 arg0, f32 fparg0);
+extern s32 voice_limit_harmonic_bins(s32 arg0, f32 fparg0);
 extern f32 voice_harmonic_fit(const f32 *real, const f32 *imaginary, s32 length, f32 frequency);
 extern s32 voice_choose_pitch_candidate(f32 *arg0, s32 arg1, s32 arg2);
 extern void voice_save_pitch(f32 *a0, f32 f12, f32 f13);
@@ -42,7 +42,7 @@ f32 voice_pick_spectrum_period(const f32 *real, const f32 *imaginary, void *stat
     }
     found = voice_search_period_candidates(spectrum, count, peaks, peak_count, candidates, weights, &choice,
                           ((f32 *)state)[0], ((f32 *)state)[1]);
-    count = func_0014D010(count, candidates[found - 1]);
+    count = voice_limit_harmonic_bins(count, candidates[found - 1]);
     for (i = found - 1; i >= 0; i--) {
         scores[i] = voice_harmonic_fit(real, imaginary, count, candidates[i]);
     }

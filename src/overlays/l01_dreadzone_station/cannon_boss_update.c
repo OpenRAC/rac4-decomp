@@ -124,7 +124,7 @@ extern f32 math_atan2(f32, f32);
 extern f32 angle_distance(f32, f32);
 extern s32 message_request(s16, s16, s16, s32, f32, f32, f32, f32);
 extern void moby_delete(Moby *);
-extern f32 func_0046C060(void *);
+extern f32 moby_compute_anim_time(void *);
 extern void moby_joint_world_position(Moby *, s32, vu0_q *);
 extern void *moby_add_anim_layer(Moby *, s32, s32, s32, f32, s32, s32);
 extern void moby_fade_out_anim_layer(void *, void *, s32);
@@ -146,14 +146,14 @@ extern void ui_menu_enter_pending_page_level(s32, s32, s32);
 extern void func_L00_00658440(s32);
 extern Moby *moby_1c9e_spawn(Moby *, vu0_q *, f32, f32, s32, f32, f32, u8, u8, f32, s16, s16, vu0_q *);
 extern void blast_projectile_spawn(Moby *, vu0_q *, vu0_q *, f32, s32);
-extern Moby *func_L01_004E0060(Moby *, Moby *, vu0_q, vu0_q, f32, f32);
+extern Moby *cannon_boss_shot_spawn(Moby *, Moby *, vu0_q, vu0_q, f32, f32);
 extern void cannon_boss_init(void);
 extern void cannon_boss_pre_update(Moby *);
 extern void cannon_boss_reset_if_destroyed(Moby *, s32);
 extern void cannon_boss_update_animation(Moby *);
 extern void cannon_boss_die(Moby *, s32);
-extern void func_L01_004E3818(Moby *);
-extern void func_L01_004E39B0(void *);
+extern void cannon_boss_smooth_aim_angle(Moby *);
+extern void cannon_boss_draw_joint_glow(void *);
 extern s32 message_request_if_not_shown(s16, s16, s32);
 extern s32 ball_damage_pushed_at_joint(Moby *, s32, f32, f32, s32, f32, s32, s32, s32);
 extern s32 moby_mover_turn_to_yaw(Moby *, f32);
@@ -443,7 +443,7 @@ void cannon_boss_update(Moby *moby) {
         Player *player;
 
         vars->f85 = 2;
-        time = func_0046C060(moby);
+        time = moby_compute_anim_time(moby);
         vars->f83 = 1;
         if (time < 9.0f && time > 5.0f) {
             moby->anim_speed = 0.5f;
@@ -599,7 +599,7 @@ void cannon_boss_update(Moby *moby) {
             moby_damage_sphere(moby, vu0_add_z(vu0_set_w(moby->position, vu0_w_bits(0x3F800000)), vu0_const_x(0x3F800000)), 9.0f,
                           vars->f28B, 1, 4.0f, 0, 1, 0);
         }
-        time = func_0046C060(moby);
+        time = moby_compute_anim_time(moby);
         if (time > 6.0f && time < 30.0f) {
             moby_mover_turn_to_point(moby, vars->aim);
         } else {
@@ -613,7 +613,7 @@ void cannon_boss_update(Moby *moby) {
     case 5:
         moby_mover_turn_to_yaw(moby, moby->turn[2]);
         vars->f85 = 2;
-        func_L01_004E3818(moby);
+        cannon_boss_smooth_aim_angle(moby);
         if (moby->age > 30) {
             play(moby, 0xE, 10, 0.0f);
             moby_set_state(moby, 6, -1);
@@ -628,7 +628,7 @@ void cannon_boss_update(Moby *moby) {
         }
         moby_mover_turn_to_yaw(moby, moby->turn[2]);
         vars->f85 = 2;
-        func_L01_004E3818(moby);
+        cannon_boss_smooth_aim_angle(moby);
         if (moby->age > 200 && (moby->anim_flags & 2)) {
             play(moby, 0x19, 8, 0.0f);
             moby_set_state(moby, 20, -1);
@@ -700,7 +700,7 @@ void cannon_boss_update(Moby *moby) {
     case 9:
         moby_mover_turn_to_yaw(moby, moby->turn[2]);
         vars->f85 = 2;
-        func_L01_004E3818(moby);
+        cannon_boss_smooth_aim_angle(moby);
         if (step_over(moby)) {
             moby_set_state(moby, 10, -1);
             play(moby, 0x12, 10, 0.0f);
@@ -713,7 +713,7 @@ void cannon_boss_update(Moby *moby) {
         s32 i, j;
         u8 *p;
 
-        func_L01_004E3818(moby);
+        cannon_boss_smooth_aim_angle(moby);
         moby_mover_turn_to_point(moby, vars->aim);
         if (enter_state(moby)) {
             speak(vars, 0x2AE4, 0x438);
@@ -759,7 +759,7 @@ void cannon_boss_update(Moby *moby) {
     case 11:
         moby_mover_turn_to_yaw(moby, moby->turn[2]);
         vars->f85 = 2;
-        func_L01_004E3818(moby);
+        cannon_boss_smooth_aim_angle(moby);
         if (anim_passed_frame_mp(moby, 12.0f)) {
             vu0_q hand, shot;
 
@@ -767,9 +767,9 @@ void cannon_boss_update(Moby *moby) {
             moby_joint_world_position(moby, 3, &hand);
             between(&shot, &vars->aim, &hand);
             shot = vu0_resize_at(&shot, 0.6666667f);
-            func_L01_004E0060(moby, vars->target, hand, shot, 0.0f, vars->f289);
+            cannon_boss_shot_spawn(moby, vars->target, hand, shot, 0.0f, vars->f289);
         }
-        if (func_0046C060(moby) < 12.0f) {
+        if (moby_compute_anim_time(moby) < 12.0f) {
             vu0_q place, near, offset;
             f32 size;
             s32 i;
@@ -807,7 +807,7 @@ void cannon_boss_update(Moby *moby) {
         break;
     case 18:
         moby_mover_turn_to_yaw(moby, moby->turn[2]);
-        func_L01_004E3818(moby);
+        cannon_boss_smooth_aim_angle(moby);
         vars->f85 = 2;
         if (step_over(moby)) {
             moby_set_state(moby, 3, -1);
@@ -834,5 +834,5 @@ void cannon_boss_update(Moby *moby) {
     }
     cannon_boss_reset_if_destroyed(moby, 1);
     cannon_boss_update_animation(moby);
-    callback_list_append(&draw_callbacks, func_L01_004E39B0, moby);
+    callback_list_append(&draw_callbacks, cannon_boss_draw_joint_glow, moby);
 }

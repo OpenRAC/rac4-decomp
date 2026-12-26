@@ -6,7 +6,7 @@
 
 extern s32 snd_dispatch_callbacks(void);
 extern void snd_queue_command_17(s32 arg0);
-extern void func_00489478(void);
+extern void music_request_stop(void);
 extern void message_request(s32, s32, s32, s32, f32, f32, f32, f32);
 
 typedef struct Type1 {
@@ -30,7 +30,7 @@ extern MenuPreview menu_preview[];
    mode 1 and marks no item as previewed. */
 void menu_preview_close(void) {
     snd_queue_command_17(0xCD);
-    func_00489478();
+    music_request_stop();
     snd_dispatch_callbacks();
     if (is_online_game != 1) {
         if (message_records[0].f4E00 == 0) {

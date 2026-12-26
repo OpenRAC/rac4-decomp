@@ -12,7 +12,7 @@ typedef struct Object {
 extern void transition_picture_queue_draw(Object *object);
 extern void transition_exhaust_moby_update(Object *object);
 extern s32 transition_scene_moby_color;
-extern void moby_pack_render_fields(Object *, u32, u64, u64, u64);
+extern void moby_pack_render_fields(Object *, s32, u64, u64, u64);
 /* The BC discriminator installs one of two owner callbacks.  Other kinds
 * still set bit 1;
 the flag store is unconditional in the retail routine. */

@@ -31,7 +31,7 @@ extern void screen_effects_draw_capture(void);
 extern void screen_effects_draw_blur_overlay(void);
 extern void screen_region_effect_draw(void);
 extern void vu1_program_packet_append(void);
-extern void func_004FB940(void);
+extern void vif_add_clear_write_mask(void);
 extern void func_004FE4A0(void);
 extern void func_004FE4D8(void);
 
@@ -117,5 +117,5 @@ void transition_scene_draw(void) {
         screen_region_effect_draw();
         screen_region_effect_pending = 0;
     }
-    func_004FB940();
+    vif_add_clear_write_mask();
 }

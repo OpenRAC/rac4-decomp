@@ -28,7 +28,7 @@ extern s32 rand_below_pal(s32);
 extern void sound_play_class_on_moby_pal(s32 a, s32 b, Moby *m, s32 c);
 extern u128 vector_lerp(u128, u128, f32);
 extern s32 rand_int_pal(s32, s32);
-extern void func_0044E7A8(void *, u128 *, u128 *, s32, s32, s32, void *, s32, s32, s32);
+extern void ribbon_moby_request_spawn(void *, u128 *, u128 *, s32, s32, s32, void *, s32, s32, s32);
 extern f32 D_0022260C;
 extern s32 D_002225A0;
 extern u8 sweeping_arc_style[];
@@ -51,6 +51,6 @@ void sweeping_arc_update(Moby *moby) {
         sound_play_class_on_moby_pal(1, 4, moby, 0x275C);
         start = vector_lerp((*(Node **)((u8 *)vars + 4))->start_point, (*(Node **)((u8 *)vars + 4))->end_point, (f32)*(s32 *)vars / 180.0f);
         end = vector_lerp((*(Node **)((u8 *)vars + 8))->start_point, (*(Node **)((u8 *)vars + 8))->end_point, (f32)*(s32 *)vars / 180.0f);
-        func_0044E7A8(&D_002225A0, &start, &end, rand_int_pal(0x32, 0x4B), 2, 1, sweeping_arc_style, 0, 0, -0x5556);
+        ribbon_moby_request_spawn(&D_002225A0, &start, &end, rand_int_pal(0x32, 0x4B), 2, 1, sweeping_arc_style, 0, 0, -0x5556);
     }
 }

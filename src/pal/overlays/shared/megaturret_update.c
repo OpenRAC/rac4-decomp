@@ -106,23 +106,23 @@ extern void callback_list_append_pal(void *, void (*)(Moby *), Moby *);
 extern s32 timer_tick_pal(s32 *);
 extern s32 timer_tick_seconds(s32 *);
 extern void moby_delete_pal(Moby *);
-extern f32 func_0046C940(Moby *);
+extern f32 moby_compute_anim_time(Moby *);
 extern void moby_set_anim_flags(Moby *, s32, s32, s32, f32);
 extern void func_00474368(Moby *, s32, s32);
 extern void explosion_small_spawn(Moby *, vu0_q, s32, f32, f32);
 extern s32 sound_play_class_on_moby_pal(s32, s32, Moby *, s32);
 extern void water_disturb_surface(s32, s32, s32, f32, f32, f32, f32);
-extern void func_004EB098(vu0_q *, vu0_q *, f32);
+extern void projectile_offset_down(vu0_q *, vu0_q *, f32);
 extern s32 projectile_path_alloc(Moby *, vu0_q *, Hero *, f32, f32, f32);
 extern void projectile_path_release(s32);
 extern void projectile_path_follow_ground(s32, vu0_q *, vu0_q *, Hero *);
 extern void object_set_random_heading(Moby *);
-extern void func_L01_004700C0(Hero *);
+extern void weapon9_lob_list_keep_nearest_per_frame(Hero *);
 extern void moby_settle_on_ground(Moby *);
 extern void weapon9_lob_move(Moby *);
-extern void func_L01_00470B90(Moby *);
+extern void megaturret_spawn_sink_particle(Moby *);
 extern void megaturret_joint_collision_check(Moby *);
-extern void func_L01_00470CA0(Moby *);
+extern void megaturret_follow_platform(Moby *);
 extern void megaturret_search_target(Moby *);
 extern void megaturret_aim_at_target(Moby *);
 extern void weapon_charge_sparks_update(Moby *);
@@ -135,8 +135,8 @@ extern s32 projectile_collide_bounce(ProjectileSweep *, s32);
 extern s32 joint_modifier_slot_acquire(Moby *, s32);
 extern void joint_modifier_slot_release(s32);
 extern s32 moby_list_add_free_slot(Table *, Moby *);
-extern void func_L01_006402B0(Table *, s32);
-extern s32 func_L01_00640468(s32);
+extern void slot_list_remove(Table *, s32);
+extern s32 surface_bounce_group(s32);
 
 /* A turret of the hero's: flies and is swept for a hit, unfolds on the ground or bursts on what it hit, then looks for
    targets and shoots until it is destroyed or its time is over. */
@@ -151,7 +151,7 @@ void megaturret_update(Moby *moby) {
     if (vars->owner == 0) {
         return;
     }
-    func_L01_004700C0(vars->owner);
+    weapon9_lob_list_keep_nearest_per_frame(vars->owner);
     if (moby->state >= 2 && moby->state <= 5) {
         moby_set_far_drawing(moby, 32.0f, -1.0f, 0.0f);
     }
@@ -171,7 +171,7 @@ void megaturret_update(Moby *moby) {
         old = moby->position;
         moby->position = vu0_add_xyz(old, vars->velocity);
         projectile_path_follow_ground(vars->trail, &vars->velocity, &moby->position, vars->owner);
-        func_004EB098(&moby->position, &vars->velocity, D_L01_0022199C * 0.00040000002f);
+        projectile_offset_down(&moby->position, &vars->velocity, D_L01_0022199C * 0.00040000002f);
         options[0] = 0;
         options[1] = 0xC5A;
         sweep.start = old;
@@ -200,7 +200,7 @@ void megaturret_update(Moby *moby) {
             if (vars->attached != 0) {
                 vec_unpack(vars->f74, vars->attached->position);
             }
-            material = func_L01_00640468(sweep.material);
+            material = surface_bounce_group(sweep.material);
             if (material == 2) {
                 vars->velocity = vu0_set_z(vars->velocity, vu0_const_x(0xBCF5C290));
                 moby->state = 7;
@@ -230,7 +230,7 @@ void megaturret_update(Moby *moby) {
         }
         break;
     case 2:
-        if (func_0046C940(moby) >= 6.5f) {
+        if (moby_compute_anim_time(moby) >= 6.5f) {
             object_set_random_heading(moby);
             moby_set_anim_flags(moby, 2, 0, 0, 0.0f);
             moby->state = 3;
@@ -257,7 +257,7 @@ void megaturret_update(Moby *moby) {
         }
         break;
     case 5:
-        if (func_0046C940(moby) <= 1.0f) {
+        if (moby_compute_anim_time(moby) <= 1.0f) {
             moby_set_anim_flags(moby, 0, 0, 0, 0.0f);
             moby->anim_speed = 1.0f;
             moby->state = 6;
@@ -273,7 +273,7 @@ void megaturret_update(Moby *moby) {
         break;
     case 7:
         weapon9_lob_move(moby);
-        func_L01_00470B90(moby);
+        megaturret_spawn_sink_particle(moby);
         break;
     case 8:
         sound_play_class_on_moby_pal(3, 0, moby, 0x24F8);
@@ -288,7 +288,7 @@ void megaturret_update(Moby *moby) {
             joint_modifier_slot_release(vars->f48);
         }
         if (vars->slot != none) {
-            func_L01_006402B0(&D_357D68, vars->slot);
+            slot_list_remove(&D_357D68, vars->slot);
         }
         moby_delete_pal(moby);
         return;
@@ -330,7 +330,7 @@ void megaturret_update(Moby *moby) {
     }
     if (moby->state < 8 && vars->attached != 0) {
         if (vars->attached->class != 0) {
-            func_L01_00470CA0(moby);
+            megaturret_follow_platform(moby);
         } else {
             vars->attached = 0;
         }

@@ -45,7 +45,7 @@ extern void moby_set_anim_frame(void *, s32, f32);
 extern s32 timer_tick(s32 *);
 extern void moby_joint_world_matrix(void *, s32, vu0_q *);
 extern void rumble_start_id(s32, void *);
-extern s32 func_L01_006B5358(void *, s32, u8, s32, vu0_q *, s32);
+extern s32 shot_net_note_fired(void *, s32, u8, s32, vu0_q *, s32);
 
 /* The dot product of two vectors. */
 static __inline__ f32 dot(vu0_q a, vu0_q b, vu0_q ones) {
@@ -106,7 +106,7 @@ void vehicle_update_barrels(Moby *moby) {
             aim = way;
         }
         rumble_start_id(0x1B, player->pad);
-        func_L01_006B5358(player, 0xB, vars->f248, 0, &aim, 1);
+        shot_net_note_fired(player, 0xB, vars->f248, 0, &aim, 1);
         vars->f24C = 8;
         vars->f248 ^= 1;
     }

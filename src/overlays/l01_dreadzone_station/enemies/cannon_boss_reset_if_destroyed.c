@@ -12,13 +12,13 @@ struct Moby {
     CannonBossVars *pvars;
 };
 
-s32 func_L01_004E35D0(void *);
+s32 boss_moby_reset(void *);
 s32 cannon_boss_is_destroyed(void *);
 
 
 /* When the pvars word at +0x410 is set and the boss is destroyed, sets it up again. */
 void cannon_boss_reset_if_destroyed(Moby *moby) {
     if ((moby->pvars->f410 != 0) && (cannon_boss_is_destroyed(moby) != 0)) {
-        func_L01_004E35D0(moby);
+        boss_moby_reset(moby);
     }
 }

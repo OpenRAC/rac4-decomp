@@ -185,8 +185,8 @@ extern s16 moby_get_target_flags(Moby *);
 extern void moby_release_attack_slot(Moby *);
 extern void squad_notice_add_for_moby(Moby *, s32);
 extern s32 squad_command_is_available(s32);
-extern s32 func_0047D420(s32);
-extern s32 func_0047D4B0(s32);
+extern s32 bot_skin_get_selected(s32);
+extern s32 bot_model_part_get_selected(s32);
 extern Squad *squad_get(void);
 extern s32 moby_mover_hold_position(Moby *);
 extern s32 moby_get_action(Moby *);
@@ -197,7 +197,7 @@ extern void moby_motion_set_speed_params(Moby *, f32, f32, f32, f32, f32, f32, f
 extern void sound_stop_by_index(s32, Moby *);
 extern s32 sound_play_moby(s32, s32, Moby *);
 extern s32 func_L00_005A00F8(void);
-extern void func_L00_005E85D0(Moby *, f32, s32, s32, vu0_q);
+extern void moby_damage_queue_hit_default_direction(Moby *, f32, s32, s32, vu0_q);
 extern void frame_queue_push(Moby *);
 extern void recent_weapons_try_add_level(Moby *, s32, s32);
 extern s32 squad_bot_init(Moby *);
@@ -224,7 +224,7 @@ extern s32 squad_member_goal_is_visible(s32);
 extern void squad_update(void);
 extern s32 moby_handle_hit(Moby *);
 extern s32 func_L01_005B4EB0(Moby *, Moby *);
-extern s32 func_L01_005B6FC8(void *, s32, s32 *);
+extern s32 voice_stream_get_sound_id(void *, s32, s32 *);
 
 /* The last of the owners of a moby, following at most eight of them. */
 #define TOP(o) \
@@ -429,11 +429,11 @@ s32 squad_bot_pre_update(Moby *moby) {
     }
     squad_update();
     squad_bot_update_orders(moby);
-    if (vars->model_part != func_0047D4B0(vars->slot)) {
-        squad_bot_set_visible_part(moby, func_0047D4B0(vars->slot));
+    if (vars->model_part != bot_model_part_get_selected(vars->slot)) {
+        squad_bot_set_visible_part(moby, bot_model_part_get_selected(vars->slot));
     }
-    if (vars->skin != func_0047D420(vars->slot)) {
-        func_L01_004A31C0(moby, func_0047D420(vars->slot));
+    if (vars->skin != bot_skin_get_selected(vars->slot)) {
+        func_L01_004A31C0(moby, bot_skin_get_selected(vars->slot));
     }
     if (moby->state == 0x16 || moby->state == 0x17) {
         return 1;
@@ -542,7 +542,7 @@ s32 squad_bot_pre_update(Moby *moby) {
         s32 sound;
 
         if (row >= 0) {
-            func_L01_005B6FC8(message_voice_stream, message_playback_state[0].handle, &sound);
+            voice_stream_get_sound_id(message_voice_stream, message_playback_state[0].handle, &sound);
             if (sound == (D_00222C24[row].sound & 0x7FFF)) {
                 speaking = 1;
             } else if (message_is_pending(vars->text) == 0) {
@@ -571,7 +571,7 @@ s32 squad_bot_pre_update(Moby *moby) {
                 own->most = 100;
                 own->now = own->most;
             }
-            func_L00_005E85D0(moby, 1000.0f, 0, 0x800, current_hero->pos);
+            moby_damage_queue_hit_default_direction(moby, 1000.0f, 0, 0x800, current_hero->pos);
         }
     }
     return 1;

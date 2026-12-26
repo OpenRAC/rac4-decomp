@@ -28,7 +28,7 @@ extern void *ssl_dispatch_public_key(void *);
 extern s32 ssl_cert_type_ntsc(void *, void *);
 extern s32 ssl_copy_key_parameters(void *, void *);
 extern void err_clear_error(void);
-extern s32 func_L00_005269F0(void *);
+extern s32 rsa_get_flags(void *);
 extern s32 ssl_dispatch_key_check(void *, void *);
 extern void ssl_dispatch_cert_free_ntsc(void *);
 extern void ssl_dispatch_key_free_ntsc(void *);
@@ -52,7 +52,7 @@ s32 ssl_set_pkey(CERT *c, PKEY *pkey)
         ssl_copy_key_parameters(pktmp, pkey);
         err_clear_error();
 
-        if ((pkey->type == 6) && (func_L00_005269F0(pkey->rsa) & 1))
+        if ((pkey->type == 6) && (rsa_get_flags(pkey->rsa) & 1))
             ok = 1;
         else if (!ssl_dispatch_key_check(c->pkeys[i].certificate, pkey)) {
             if ((i == 3) || (i == 4)) {

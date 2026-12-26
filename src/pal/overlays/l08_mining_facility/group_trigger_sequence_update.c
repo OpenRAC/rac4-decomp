@@ -37,10 +37,10 @@ extern void moby_set_phase(u8 *, s32);
 extern s32 camera_scene_is_showing(s32);
 extern s32 timer_tick_pal(void *);
 extern Hook *class_vtable_get_pal(s32, s32, s32);
-extern void func_L08_003E7C08(u8 *);
+extern void group_trigger_spray_effects(u8 *);
 
 /* Waits for its moby groups, then depending on the mode byte at +0x67 activates two linked
-   objects, calls func_L08_003E7C08, or raises the value at +0x48 to 1; delays are counted down
+   objects, calls `group_trigger_spray_effects`, or raises the value at +0x48 to 1; delays are counted down
    first. */
 void group_trigger_sequence_update(u8 *moby) {
     Vars *vars = *(Vars **)(moby + 0xAC);
@@ -134,7 +134,7 @@ void group_trigger_sequence_update(u8 *moby) {
                 vars->timer = (moby[0x20] == 2) ? 25 : 50;
             }
             if (timer_tick_pal(&vars->timer) != 0) {
-                func_L08_003E7C08(moby);
+                group_trigger_spray_effects(moby);
                 moby_set_phase(moby, 2);
             }
             break;

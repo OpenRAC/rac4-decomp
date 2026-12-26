@@ -73,10 +73,10 @@ extern void text_format_signed_number(char *, s32, s32);
 extern char *text_get(s32);
 extern s32 libc_sprintf(char *, const char *, ...);
 extern s32 func_004C2118(s32);
-extern void func_004999D0(RewardDisplay *);
+extern void mission_rewards_copy(RewardDisplay *);
 extern s32 level_get_challenge_set(s32);
 extern ChallengeSet *challenge_set_get(s32);
-extern s32 level_challenge_count(s32);
+extern s32 skill_point_count(s32);
 extern s32 level_count_optional_challenges(s32);
 extern s32 level_count_completed_optional_challenges(s32);
 extern void asset_cache_release_handle(s32);
@@ -123,7 +123,7 @@ void star_map_show_planet_info(StarMapEntry *item)
             gui_element_set_text(ui_id_offset_pal(&star_map_page, 0x23), star_map_planet_second_multiplier_text);
             c.kind = 0;
             c.level = level_info->requirement_kind;
-            func_004999D0(&c);
+            mission_rewards_copy(&c);
             gui_element_set_image_index(ui_id_offset_pal(&star_map_page, 0x1E), c.image);
             gui_element_set_image_index(ui_id_offset_pal(&star_map_page, 0x22), c.image);
             gui_element_set_color(ui_id_offset_pal(&star_map_page, 0x1E), c.color);
@@ -137,8 +137,8 @@ void star_map_show_planet_info(StarMapEntry *item)
             c2.kind = 5;
             c.level = level_info->x2C;
             c2.level = totals->x36;
-            func_004999D0(&c);
-            func_004999D0(&c2);
+            mission_rewards_copy(&c);
+            mission_rewards_copy(&c2);
             gui_element_set_text(ui_id_offset_pal(&star_map_page, 0x23), text_get(c.name_text));
             gui_element_set_text(ui_id_offset_pal(&star_map_page, 0x1F), text_get(c2.name_text));
             gui_element_set_image_index(ui_id_offset_pal(&star_map_page, 0x22), c.image);
@@ -160,7 +160,7 @@ void star_map_show_planet_info(StarMapEntry *item)
         gui_element_set_visible(ui_id_offset_pal(&star_map_page, 0x18), 0);
         gui_element_set_visible(ui_id_offset_pal(&star_map_page, 0x24), 1);
         gui_element_set_text(ui_id_offset_pal(&star_map_page, 0x25), text_get(level_info->name_text));
-        libc_sprintf(star_map_planet_challenge_count_text, text_get(0x2EEA), level_challenge_count(item->id), slotCount(item->id));
+        libc_sprintf(star_map_planet_challenge_count_text, text_get(0x2EEA), skill_point_count(item->id), slotCount(item->id));
         gui_element_set_text(ui_id_offset_pal(&star_map_page, 0x27), star_map_planet_challenge_count_text);
         gui_element_set_visible(ui_id_offset_pal(&star_map_page, 0x27), 1);
         if (item->has_extra_line) {

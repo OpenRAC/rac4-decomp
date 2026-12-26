@@ -69,8 +69,8 @@ extern s32 moby_get_jump_state_pal(Moby *);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
 extern void frame_queue_push(Moby *);
 extern s32 trooper_die(Moby *);
-extern s32 func_L01_0056F988(Moby *);
-extern Moby *func_L01_0058CEA0(s32);
+extern s32 encounter_refund_reinforcement(Moby *);
+extern Moby *moby_list_take_stored(s32);
 extern s32 moby_set_far_drawing(Moby *, f32, f32, f32);
 extern s32 target_list_update(Moby *);
 extern s32 moby_handle_hit(Moby *);
@@ -85,7 +85,7 @@ static __inline__ Hit *own_hit(Moby *self) {
 
 /* Makes an object of the given class and lets its class set it up for its owner. */
 static __inline__ Moby *spawn(s32 type, Moby *owner) {
-    Moby *object = func_L01_0058CEA0(type);
+    Moby *object = moby_list_take_stored(type);
 
     if (object != NULL) {
         Hook *hook = class_vtable_get_pal(type, 0xD, 4);
@@ -150,7 +150,7 @@ s32 trooper_pre_update(Moby *self) {
     if (leave.on) {
         moby_release_attack_slot(self);
         vars->reposition_timer = (rand_int_pal(140, 320) * 5 + 2) / 6;
-        func_L01_0056F988(self);
+        encounter_refund_reinforcement(self);
         func_00474368(self, 3, -1);
     }
     target_list_update(self);

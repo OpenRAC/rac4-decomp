@@ -85,12 +85,12 @@ extern s32 sound_play_moby(s32, s32, Moby *);
 extern void hero_find_moby_owner(Moby *, Hero **);
 extern void hero_cancel_weapon_action(Hero *);
 extern void hero_queue_slot_sound_event(Hero *, u8, s32, s16, s32, void *);
-extern s32 func_005229A0(Hero *, s32, s32, s32);
+extern s32 hero_peek_weapon_event(Hero *, s32, s32, s32);
 extern s32 hero_take_weapon_message(Hero *, s32, s32, Aim *);
 extern s32 hero_weapon_is_usable(Hero *, s32);
-extern void func_L01_003EA770(Moby *, Hero *, Aim *);
+extern void straight_shot_weapon_fire(Moby *, Hero *, Aim *);
 extern void hero_gun_aim_update(Moby *, Hero *);
-extern s32 func_L01_005337D0(s32, s32);
+extern s32 rumble_is_playing_for_hero(s32, s32);
 
 /* Updates a hand-held weapon: places its muzzle, fires on the button and drives its icon.
  * input is read before it is set where f67 is not 1, as on the disc. */
@@ -112,7 +112,7 @@ void straight_shot_weapon_update(Moby *moby) {
     if (hero->state == 1) {
         hero->ops->setState(hero, 0x1D, 1, 0, 1);
     }
-    if (D_00220640 != 0 && hero != 0 && hero->is_local == 0 && func_005229A0(hero, 0, 1, 0) == 0 &&
+    if (D_00220640 != 0 && hero != 0 && hero->is_local == 0 && hero_peek_weapon_event(hero, 0, 1, 0) == 0 &&
         hero_weapon_is_usable(hero, 0) == 0) {
         D_00220648[3] = 1;
         return;
@@ -135,7 +135,7 @@ void straight_shot_weapon_update(Moby *moby) {
         vars->shots++;
         vars->idle = 0;
         if (input == 8) {
-            func_L01_003EA770(moby, hero, &aim);
+            straight_shot_weapon_fire(moby, hero, &aim);
             moby->f67 = 0;
             vars->shot->f67 = 1;
         } else if (input == 4 && vars->ready == 1) {
@@ -166,7 +166,7 @@ void straight_shot_weapon_update(Moby *moby) {
             vars->icon = -1;
         }
     }
-    if (vars->icon > 0 && func_L01_005337D0(vars->icon - 1, hero->pad) == 0) {
+    if (vars->icon > 0 && rumble_is_playing_for_hero(vars->icon - 1, hero->pad) == 0) {
         vars->icon = -1;
     }
 }

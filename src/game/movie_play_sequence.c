@@ -73,7 +73,7 @@ extern s32 popup_queue_pop(MovieQueue *, s32 *, s32 *);
 extern void sceGsSyncVCallback(void (*)(void));
 extern void vblank_count_handler(void);
 extern void graphics_wait_paths_idle(s32, s32);
-extern void func_004E49D0(void);
+extern void view_instance_lists_reset(void);
 extern void joint_pool_update_poses(void);
 extern void dma_buffer_reset(void);
 extern s32 game_state_request(s32, s32, s32, s32, s32);
@@ -210,7 +210,7 @@ void movie_play_sequence(s32 playBuffer, s32 playSize, s32 streamBuffer, s32 str
     snd_cd_sync(0);
     sceGsSyncVCallback(vblank_count_handler);
     graphics_wait_paths_idle(0, 0);
-    func_004E49D0();
+    view_instance_lists_reset();
     texture_cache_entries[1].key = 0;
     joint_pool_update_poses();
     dma_buffer_reset();

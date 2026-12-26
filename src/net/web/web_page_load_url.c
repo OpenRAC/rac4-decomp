@@ -69,9 +69,9 @@ extern char *url_history_get_current(void *);
 extern void url_history_push(void *, char *);
 extern void *urischeme_mgr_get_instance(void);
 extern void *urischeme_mgr_start_request(void *, Request *, void *, Page *);
-extern void func_01EE6F78(s32, s32, s32, s32, s32);
-extern void func_01EE6EE0(s32, s32, s32, s32, s32);
-extern void func_01EE7010(s32, s32, s32, s32);
+extern void web_page_on_svml_message_response(s32, s32, s32, s32, s32);
+extern void web_page_on_svml_page_response(s32, s32, s32, s32, s32);
+extern void web_page_on_xml_message_response(s32, s32, s32, s32);
 extern void web_page_set_state(Page *, s32);
 extern void assert_fail(const char *, s32);
 
@@ -183,9 +183,9 @@ s32 web_page_load_url(Page *page, char *source, s32 first, s32 second, s32 keep,
     if (keep != 0) {
         url_history_push(page->history, address);
     }
-    page->main_document_callback = func_01EE6F78;
-    page->buffered_document_callback = func_01EE6EE0;
-    page->alt_document_callback = func_01EE7010;
+    page->main_document_callback = web_page_on_svml_message_response;
+    page->buffered_document_callback = web_page_on_svml_page_response;
+    page->alt_document_callback = web_page_on_xml_message_response;
     page->f636C = 0;
     page->body_data = 0;
     page->body_size = 0;

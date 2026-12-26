@@ -102,8 +102,8 @@ extern s32 cuboid_contains_point(void *, s32, s32);
 extern void func_00474368(Moby *, s32, s32);
 extern f32 math_lerp_cosine(f32, f32, f32);
 extern Player *local_hero_get_pal(s32);
-extern s32 func_005167E8(Player *);
-extern s32 func_00523A60(Player *, s32);
+extern s32 hero_get_held_weapon_id(Player *);
+extern s32 hero_equip_weapon_slot(Player *, s32);
 extern void help_message_show_with_cooldown(s32, s32, s32, s32);
 extern void recent_weapons_try_add_level(void *, s32, s32);
 extern s32 func_L01_00460AC8(Moby *);
@@ -257,7 +257,7 @@ void func_L01_00460070(Moby *moby) {
 
                 for (i = 0, player = hero_pointers[0]; i < 10; player = hero_pointers[++i]) {
                     if (player != NULL) {
-                        func_00523A60(player, 1);
+                        hero_equip_weapon_slot(player, 1);
                     }
                 }
             }
@@ -313,7 +313,7 @@ void func_L01_00460070(Moby *moby) {
         if (claim_first(&moby->fBE)) {
             message_stop_playback();
         }
-        if ((D_0021E8A4 != 0 || coop_campaign_active != 1) && func_005167E8(hero_pointers[0]) != 3) {
+        if ((D_0021E8A4 != 0 || coop_campaign_active != 1) && hero_get_held_weapon_id(hero_pointers[0]) != 3) {
             message_request_once_pal(0x309E, 0x6D8, 2);
         }
         if (encounter_is_finished(moby_array[vars->encounter_index].pvars)) {

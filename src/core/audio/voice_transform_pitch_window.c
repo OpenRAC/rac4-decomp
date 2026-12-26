@@ -5,7 +5,7 @@
 typedef struct Ring Ring;
 extern s32 voice_vu_mode[];
 extern s32 voice_window_length(f32 frequency);
-extern s32 func_00148A78(void *state, const Ring *ring, s32 position, s32 length, f32 *work);
+extern s32 voice_find_attack_offset(void *state, const Ring *ring, s32 position, s32 length, f32 *work);
 extern void voice_read_window(const Ring *ring, s32 position, s32 length, void *destination);
 extern void voice_scale_vector(const f32 *input, s32 count, f32 scale, f32 *output);
 extern void voice_apply_hamming_window(f32 *values, s32 count);
@@ -17,7 +17,7 @@ void voice_transform_pitch_window(void *state, const Ring *ring, f32 *real, f32 
 {
     f32 work[261];
     s32 length = voice_window_length(period);
-    s32 offset = func_00148A78(state, ring, 145, length, work);
+    s32 offset = voice_find_attack_offset(state, ring, 145, length, work);
     *offset_out = offset;
     voice_read_window(ring, offset + 145, length, work);
     voice_scale_vector(work, length, 2.0f, work);

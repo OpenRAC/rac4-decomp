@@ -39,7 +39,7 @@ extern s32 rand_int_pal(s32, s32);
 extern f32 rand_range_pal(f32, f32);
 extern void sweeping_arc_spawn(Moby *, Moby *, void *);
 extern s32 camera_test_sphere(vu0_q, f32, f32 *);
-extern void func_0044E7A8(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
+extern void ribbon_moby_request_spawn(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
 extern s32 timer_tick_pal(s32 *);
 extern void callback_list_append_pal(void *, void (*)(Moby *), Moby *);
@@ -84,7 +84,7 @@ void lightning_rod_update_l11(Moby *self) {
         zw = vu0_zw_const(0x44160000);
         way = vu0_pack(xy, zw);
         sky = vu0_add_xyz(self->position, way);
-        func_0044E7A8(&D_002225A0, &self->position, &sky, 25, 2, 1, lightning_rod_arc_style, 0, 0, 0xFFFFAAAA);
+        ribbon_moby_request_spawn(&D_002225A0, &self->position, &sky, 25, 2, 1, lightning_rod_arc_style, 0, 0, 0xFFFFAAAA);
     }
     if (vars->struck == 1) {
         if (vars->ends[0] != -1 && vars->ends[1] != -1) {
@@ -105,7 +105,7 @@ void lightning_rod_update_l11(Moby *self) {
                     if (other->glow == 0 && D_0022260C < 0.95f) {
                         other->struck = 1;
                         other->power = vars->power - rand_int_pal(40, 60);
-                        func_0044E7A8(&D_002225A0, &self->position, &next->position, rand_range_pal(0.5f, 1.0f) * 50.0f, 2, 1,
+                        ribbon_moby_request_spawn(&D_002225A0, &self->position, &next->position, rand_range_pal(0.5f, 1.0f) * 50.0f, 2, 1,
                                       lightning_rod_arc_style, 0, 0, blue);
                         sound_play_moby_pal(0, 0, self);
                     }

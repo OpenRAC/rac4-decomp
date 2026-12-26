@@ -85,7 +85,7 @@ extern void ui_message_box_open(s32, char *, void (*)(void), s32, f32, s32, s32,
 extern void gui_context_select(s32);
 extern void gui_sources_update(void);
 extern void gui_update(s32);
-extern void func_004E5550(void);
+extern void game_request_level_one(void);
 extern void screen_fade_to_black(s32, s32);
 extern s32 game_state_request_previous(s32, s32);
 extern s32 memcard_screen_get_state(void);
@@ -99,7 +99,7 @@ extern void overlay_clear_result(void);
 extern void video_mode_apply(void);
 extern void sound_play_by_index(s32, s32, s32);
 extern void game_state_request(s32, s32, s32, s32, s32);
-extern void func_0047F548(s32);
+extern void game_state_set_delay_frames(s32);
 extern void message_update(void);
 extern void func_0053C8F8(s32);
 extern void camera_update_all(void);
@@ -630,7 +630,7 @@ void overlay_update(void) {
         }
         if (overlay_state.delay == 0 && (first_player_pad->pressed_buttons & 0x40)) {
             D_00171B2C[0] = 0;
-            func_004E5550();
+            game_request_level_one();
         }
         break;
     case 3:
@@ -706,7 +706,7 @@ void overlay_update(void) {
                     }
                 } else {
                     overlay_state.result = 2;
-                    func_004E5550();
+                    game_request_level_one();
                 }
             }
             break;
@@ -724,7 +724,7 @@ void overlay_update(void) {
                     }
                 } else {
                     overlay_state.result = 2;
-                    func_004E5550();
+                    game_request_level_one();
                 }
             }
             break;
@@ -773,7 +773,7 @@ void overlay_update(void) {
                         game_state_request_previous(0, 0);
                     } else {
                         overlay_state.result = 2;
-                        func_004E5550();
+                        game_request_level_one();
                     }
                 }
             } else if (overlay_state.delay == 0 && (first_player_pad->pressed_buttons & 0x40)) {
@@ -821,7 +821,7 @@ void overlay_update(void) {
                         savegame_load_default();
                         memcard_request_clear(0);
                         overlay_state.result = 2;
-                        func_004E5550();
+                        game_request_level_one();
                     } else if (is_online_game == 0 && (pad & 0x10)) {
                         memcard_request_clear(0);
                         overlay_state.result = 1;
@@ -831,7 +831,7 @@ void overlay_update(void) {
             } else if (D_0021EE19 != 0) {
                 if (overlay_state.delay == 0 && (first_player_pad->pressed_buttons & 0x40)) {
                     overlay_state.result = 2;
-                    func_004E5550();
+                    game_request_level_one();
                 }
             } else if (overlay_state.delay == 0) {
                 s32 buttons = first_player_pad->pressed_buttons;
@@ -858,7 +858,7 @@ void overlay_update(void) {
                     memcard_request_clear(0);
                     memcard_screen_set_reply(3);
                     overlay_state.result = 2;
-                    func_004E5550();
+                    game_request_level_one();
                 } else if (pad & 0x10) {
                     memcard_screen_set_reply(3);
                     overlay_state.result = 1;
@@ -874,7 +874,7 @@ void overlay_update(void) {
                             savegame_load_default();
                             overlay_state.result = 2;
                             memcard_request_clear(0);
-                            func_004E5550();
+                            game_request_level_one();
                         }
                         if (overlay_state.delay == 0 && (first_player_pad->pressed_buttons & 0x10)) {
                             memcard_request_clear(0);
@@ -893,7 +893,7 @@ void overlay_update(void) {
             } else if (D_0021EE19 != 0) {
                 if (overlay_state.delay == 0 && (first_player_pad->pressed_buttons & 0x20)) {
                     overlay_state.result = 2;
-                    func_004E5550();
+                    game_request_level_one();
                 }
             } else {
                 mode = is_online_game;
@@ -1039,7 +1039,7 @@ void overlay_update(void) {
             }
         } else {
             game_state_request(3, 2, overlay_state.f54, 0, 0);
-            func_0047F548(3);
+            game_state_set_delay_frames(3);
             overlay_state.step++;
         }
         break;

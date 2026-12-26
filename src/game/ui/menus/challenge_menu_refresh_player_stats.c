@@ -31,7 +31,7 @@ typedef struct {
 extern s32 libc_sprintf(char *arg0, char *arg1, ...);
 extern s32 text_get(s32);
 extern void text_format_signed_number(void *, s32, s32);
-extern void func_00498C98(void *);
+extern void mission_rewards_copy(void *);
 extern s32 ui_id_offset(s32 *arg0, s32 arg1);
 extern s32 gui_element_set_text(s32, void *);
 extern void gui_element_set_color(s32, u32);
@@ -61,7 +61,7 @@ void challenge_menu_refresh_player_stats(void) {
     gui_element_set_color(ui_id_offset(&challenge_menu_widgets, 0x24), 0x80D0D0D0);
     challenge_menu_player_title_record.kind = 5;
     challenge_menu_player_title_record.level = player_progress[0].unk36;
-    func_00498C98(&challenge_menu_player_title_record);
+    mission_rewards_copy(&challenge_menu_player_title_record);
     widget = ui_id_offset(&challenge_menu_widgets, 0x2A);
     gui_element_set_text(widget, (void *)text_get(challenge_menu_player_title_record.name_text));
     gui_element_set_color(ui_id_offset(&challenge_menu_widgets, 0x2A), 0x80D0D0D0);

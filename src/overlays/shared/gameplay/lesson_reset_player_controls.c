@@ -1,5 +1,6 @@
 /* Decompiled by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched). */
 #include "common.h"
+#include "names/game.h"
 #include "names/levels.h"
 #include "names/resident_data.h"
 
@@ -15,11 +16,11 @@ extern s32 camera_invert_yaw[][10];
 extern struct D171D38 game_settings;
 extern s32 camera_invert_pitch[][10];
 
-extern void func_00522868(void *, s32);
+extern void hero_equip_weapon_slot(void *, s32);
 extern void lesson_take_over_pads(void);
 
 /* Start of a lesson: clears the camera invert options stored for the player's control layout,
-   calls func_00522868 on the player with 2 or 3, resets the lesson's timers and gives the player
+   calls `hero_equip_weapon_slot` on the player with 2 or 3, resets the lesson's timers and gives the player
    a private copy of the pad data. */
 void lesson_reset_player_controls(u8 *moby) {
     u8 *vars = *(u8 **)(moby + 0xAC);
@@ -30,9 +31,9 @@ void lesson_reset_player_controls(u8 *moby) {
     game_settings.pitch_inverts[control_layout[*(s32 *)(*(u8 **)(vars + 0x48) + 0x2F10)]][*(u8 *)(vars + 0x3C)] = 0;
 
     if (*(s32 *)vars == 0) {
-        func_00522868(*(void **)(vars + 0x48), 2);
+        hero_equip_weapon_slot(*(void **)(vars + 0x48), 2);
     } else {
-        func_00522868(*(void **)(vars + 0x48), 3);
+        hero_equip_weapon_slot(*(void **)(vars + 0x48), 3);
     }
     *(s16 *)(vars + 0x40) = 0;
     *(s32 *)(vars + 0x44) = 0;

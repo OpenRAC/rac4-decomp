@@ -91,8 +91,8 @@
 #define str_low D_00220000
 #define weather_zone_active_id D_0022045C
 #define terminal_opening_class_id D_002204C8
-#define challenge_reward_message_format D_002204D0
-#define challenge_complete_voice_handle D_002204E0
+#define skill_point_reward_message_format D_002204D0
+#define skill_point_complete_voice_handle D_002204E0
 #define guber_uid_type_shift D_00220620
 #define guber_uid_type_mask D_00220628
 #define guber_uid_none D_00220630
@@ -171,7 +171,7 @@
 #define linked_moby_dispenser_hit_cooldown D_00220E5C
 #define encounter_moby_interface D_00220E60
 #define burst_offset_cursor D_00220E68
-#define straight_shot_flare_checked_frame D_00220E6C
+#define straight_shot_limit_checked_frame D_00220E6C
 #define straight_shot_laser_texture D_00220E70
 #define straight_shot_laser_color D_00220E74
 #define straight_shot_laser_corner_width_scale D_00220E7C
@@ -404,8 +404,8 @@
 #define lob_gravity_l01 D_L01_002218EC
 #define lob_throw_speed D_002218F0
 #define weapon9_lob_shot_life_frames D_00221914
-#define weapon9_lob_effect_table_cleared D_00221918
-#define weapon9_lob_last_effect_frame D_00221928
+#define weapon9_lob_moby_list_initialized D_00221918
+#define weapon9_lob_last_list_frame D_00221928
 #define megaturret_skipped_classes D_00221930
 #define surface_mark_ring_rate_range D_00221960
 #define surface_mark_scatter_colors D_00221970
@@ -583,7 +583,7 @@
 #define progress_mover_progress_interface D_00222240
 #define progress_mover_carry_mode D_00222248
 #define progress_mover_rider_height_offset D_0022224C
-#define vehicle_dropped_trap_interface D_00222250
+#define vehicle_shield_interface D_00222250
 #define vehicle_pad_sizes_ptr D_00222258
 #define vehicle_spawn_pad_offset_distance D_0022225C
 #define vehicle_spawn_pad_control_interface D_00222270
@@ -818,7 +818,7 @@
 #define weather_rain_center_direction D_00223900
 #define squad_collision_hidden_slots D_00223A28
 #define ammo_pickup_sound_frame D_00223AEC
-#define straight_shot_flare_age_threshold D_00223B10
+#define straight_shot_limit_age_bucket D_00223B10
 #define straight_shot_target_rotation D_00223B14
 #define crate_break_sound_frame D_00223B20
 #define object_data_block D_L01_00223B38
@@ -1243,7 +1243,7 @@
 #define shot_colors D_003BDC60
 #define shot_colors_l01 D_L01_003BDC60
 #define missile_colors_full D_003BDD98__pal
-#define level_challenge_completion_rewards D_003C56C0
+#define skill_point_completion_rewards D_003C56C0
 #define unit_square_corners_pal D_003CFFF0__pal
 #define weapon9_lob_draw_callback D_0046DFC0
 #define strip_texcoord_sets_pal D_004B1210__pal

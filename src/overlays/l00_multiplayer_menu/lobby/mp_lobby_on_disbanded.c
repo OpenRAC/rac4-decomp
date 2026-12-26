@@ -18,7 +18,7 @@ extern s32 mp_lobby_slots[];
 
 s32 text_get(s32);
 void mp_menu_show_message_box(void *, s32, s32, s32, void *, s32, f32, s32);
-void func_L00_00719EE8(void);
+void mp_lobby_must_abort(void);
 void mp_lobby_leave(s32);
 
 /* For event 2 with no confirmation panel open, if in a lobby shows message 0x340C and leaves it
@@ -44,7 +44,7 @@ s32 mp_lobby_on_disbanded(s32 event) {
             if (ok) {
                 s32 x = text_get(0x340C);
                 s32 y = text_get(0x340D);
-                mp_menu_show_message_box(ctx, x, y, 4, func_L00_00719EE8, 0, 0.6f, 0);
+                mp_menu_show_message_box(ctx, x, y, 4, mp_lobby_must_abort, 0, 0.6f, 0);
                 mp_lobby_leave(0);
             }
             result = 2;

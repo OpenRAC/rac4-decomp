@@ -54,7 +54,7 @@ struct Moby {
 };
 
 extern Moby *moby_spawn_pal(s32, s32);
-extern f32 func_00549AB8(s32);
+extern f32 weapon_get_shot_speed(s32);
 extern void sound_stop_moby_voices(Moby *, s32);
 extern void func_00474368(Moby *, s32, s32);
 extern s32 scoped_rifle_shot_advance_and_hit(Moby *, vu0_q *);
@@ -115,7 +115,7 @@ Moby *scoped_rifle_shot_spawn(vu0_q start, vu0_q target, vu0_q way, vu0_q up, Pl
     vars->up = unit_of(up);
     put_unit(&moby->basis[0], way);
     fill_rows(moby->basis, &vars->up);
-    life = 207.0f / func_00549AB8(5);
+    life = 207.0f / weapon_get_shot_speed(5);
     vars->life = (life * 5 + 2) / 6;
     vars->life_left = vars->life - 5;
     vars->mode = mode;

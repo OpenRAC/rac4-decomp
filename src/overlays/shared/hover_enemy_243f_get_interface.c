@@ -1,5 +1,5 @@
 /* cflags: @ee29 -O2 -G16 */
-/* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/overlays/shared/enemies/L01_004C45F0.c, with the US names. */
+/* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from our PAL C in src/pal/overlays/shared/enemies/exploder_get_interface.c, with the US names. */
 #include "common.h"
 #include "names/level_01.h"
 #include "names/levels.h"

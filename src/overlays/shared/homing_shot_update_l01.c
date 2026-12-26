@@ -88,9 +88,9 @@ extern f32 angle_wrap_floor(f32);
 extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
 extern u8 *moby_damage_get(Moby *, s32, s32);
 extern void damage_record_init(void *, void *, s32, vu0_q, f32);
-extern void func_004EE000(s32);
+extern void player_mobys_restore_collision_except(s32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, void *);
-extern void func_004EE150(void);
+extern void player_mobys_clear_collision(void);
 extern void sound_stop_moby_voices(Moby *, s32);
 extern void moby_set_state(Moby *, s32, s32);
 extern s32 timer_tick_short(s16 *);
@@ -175,14 +175,14 @@ static __inline__ s32 in_state(Moby *m, s32 state) {
 static __inline__ s32 trace(s32 team, vu0_q *from, vu0_q *to, s32 mode, Moby *ignore, void *record) {
     s32 hit;
 
-    func_004EE000(team);
+    player_mobys_restore_collision_except(team);
     hit = coll_test_line(from, to, mode, ignore, record);
     if (hit != 0) {
         if (is_pod(trace_result.moby) && in_state(trace_result.moby, 3)) {
             moby_set_state(trace_result.moby, 4, -1);
         }
     }
-    func_004EE150();
+    player_mobys_clear_collision();
     return hit;
 }
 

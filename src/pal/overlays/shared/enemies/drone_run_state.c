@@ -88,10 +88,10 @@ extern void drone_fire_barrels(Moby *);
 extern void drone_lead_target(Moby *);
 extern void drone_draw_charge_glow(Moby *, f32);
 extern s32 encounter_request_reinforcement(void *, Moby *, s32);
-extern s32 func_L01_0056F988(Moby *);
+extern s32 encounter_refund_reinforcement(Moby *);
 extern vu0_q moby_group_find_second_best_spot(Moby *, s32);
-extern void func_L01_005AF830(Moby *, vu0_q, f32);
-extern s32 func_L01_005AF8A8(Moby *, vu0_q, vu0_q, f32);
+extern void moby_move_toward_point(Moby *, vu0_q, f32);
+extern s32 moby_move_to_point_facing(Moby *, vu0_q, vu0_q, f32);
 extern void moby_mover_hover_to_yaw(Moby *, f32);
 extern s32 moby_turn_toward_point(Moby *, vu0_q);
 extern s32 moby_follow_spline_by_index(Moby *, s32, f32);
@@ -156,7 +156,7 @@ void drone_run_state(Moby *moby) {
 
             vars->goal = vu0_add_xyz(vars->home, offset);
         }
-        func_L01_005AF830(moby, vars->goal, 0.120000005f);
+        moby_move_toward_point(moby, vars->goal, 0.120000005f);
         if ((moby_get_motion_vars_pal(moby)->flags & 4) || (moby_get_motion_vars_pal(moby)->flags & 0x200)
             || (moby_get_motion_vars_pal(moby)->flags & 0x400)) {
             if (rand_below_pal(5) == 0) {
@@ -244,7 +244,7 @@ void drone_run_state(Moby *moby) {
             }
         }
         there = near(vars->goal, moby->position, 4.0f);
-        func_L01_005AF8A8(moby, vars->goal, vars->target, 0.22000001f);
+        moby_move_to_point_facing(moby, vars->goal, vars->target, 0.22000001f);
         if ((moby_get_motion_vars_pal(moby)->flags & 0x200) || (moby_get_motion_vars_pal(moby)->flags & 0x400) || there) {
             if (encounter_request_reinforcement(vars->f3C0, moby, 0) != 0) {
                 func_L01_005B9478(moby, 2);
@@ -271,7 +271,7 @@ void drone_run_state(Moby *moby) {
             vars->timer = 0x64;
         }
         drone_lead_target(moby);
-        func_L01_005AF8A8(moby, vars->goal, vars->target, 0.22000001f);
+        moby_move_to_point_facing(moby, vars->goal, vars->target, 0.22000001f);
         if (vars->f328 == 0 && vars->f334 >= 0) {
             vars->timer = 0x64;
         }
@@ -318,7 +318,7 @@ void drone_run_state(Moby *moby) {
         break;
     case 11:
         if (enterState(moby)) {
-            func_L01_0056F988(moby);
+            encounter_refund_reinforcement(moby);
             vars->timer = 0x25;
         }
         moby_turn_toward_point(moby, vars->target);

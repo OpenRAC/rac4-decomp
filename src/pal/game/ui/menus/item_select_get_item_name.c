@@ -7,7 +7,7 @@ extern s32 D_0021EE58;
 extern s32 gui_context_current(void);
 extern const char *func_004CCB18(void);
 extern s32 item_select_get_slot_item(s32);
-extern s32 func_004CCFD8(s32);
+extern s32 item_select_get_split_screen_weapon(s32);
 extern const char *text_get(s32);
 
 const char *item_select_get_item_name(s32 a0)
@@ -34,7 +34,7 @@ const char *item_select_get_item_name(s32 a0)
     goto done;
 
 special:
-    id = ((PalCategoryDescriptor *)weapon_def_get(func_004CCFD8(a0), 0))->title_id;
+    id = ((PalCategoryDescriptor *)weapon_def_get(item_select_get_split_screen_weapon(a0), 0))->title_id;
 done:
     return text_get(id);
 }

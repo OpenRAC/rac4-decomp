@@ -2,7 +2,7 @@
 #include "vu0.h"
 #include "names/pal/game.h"
 #include "names/pal/levels.h"
-extern s32 func_L41_003E3898(u8 *);
+extern s32 team_base_can_accept(u8 *);
 extern int camera_test_sphere(vu0_q, f32, f32 *);
 extern f32 angle_add_pal(f32, f32);
 extern f32 angle_wrap_floor(f32);
@@ -14,7 +14,7 @@ extern f32 angle_sub_pal(f32, f32);
    and updates the part transforms. */
 void team_base_update_assembly(u8 *moby)
 {
-    s32 active = func_L41_003E3898(moby);
+    s32 active = team_base_can_accept(moby);
     u8 *pvars = *(u8 **)(moby + 0xAC);
     u8 *linked_moby = *(u8 **)(pvars + 0x10);
     f32 angle;

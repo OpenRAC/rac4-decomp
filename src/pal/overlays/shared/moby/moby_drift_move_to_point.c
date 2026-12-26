@@ -14,7 +14,7 @@ typedef struct {
     MovementVars *vars;
 } Moby;
 
-extern s32 func_L01_005AF8A8(Moby *, vu0_q, vu0_q, f32);
+extern s32 moby_move_to_point_facing(Moby *, vu0_q, vu0_q, f32);
 extern s32 moby_follow_spline_by_index(Moby *, s32, f32);
 extern void moby_hover_drift_update(Moby *, vu0_q);
 
@@ -28,7 +28,7 @@ void moby_drift_move_to_point(Moby *moby, vu0_q position, vu0_q target, f32 amou
 
     offset = vu0_scale_f(offset, vec_w(offset));
     moby->position = vu0_sub_xyz(origin, offset);
-    func_L01_005AF8A8(moby, position, target, amount);
+    moby_move_to_point_facing(moby, position, target, amount);
     moby_hover_drift_update(moby, old_position);
 }
 

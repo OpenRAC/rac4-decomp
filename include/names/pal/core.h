@@ -458,6 +458,8 @@
 #define voice_quantize_frame func_00148800
 #define voice_search_cosine_peak func_001488B8
 #define voice_create_pitch_history func_00148978
+#define voice_find_attack_offset func_00148A78__pal
+#define voice_create_attack_tracker func_00148D10
 #define voice_map_bin_energy func_00148DD8
 #define voice_pick_spectrum_period func_00148F20
 #define voice_period_candidates func_00149150
@@ -510,6 +512,7 @@
 #define voice_map_pitch_strength func_0014CBD0
 #define voice_smooth_strength func_0014CCA0
 #define voice_harmonic_fit func_0014CDF8
+#define voice_limit_harmonic_bins func_0014D010
 #define voice_warp_spectrum func_0014D058
 #define voice_window_length func_0014D0E0
 #define voice_energy_level func_0014D1D8
@@ -524,6 +527,8 @@
 #define voice_age_histogram func_0014D870
 #define voice_create_histogram func_0014D8E8
 #define voice_free_histogram func_0014D970
+#define voice_test_speech_threshold func_0014D9E0
+#define voice_confirm_speech func_0014DA78
 #define voice_track_noise func_0014DB18
 #define voice_gate_release func_0014DDC0__pal
 #define voice_can_measure_gain func_0014DE80
@@ -695,6 +700,7 @@
 #define net_run_wait_begin_callback func_0015A058
 #define net_run_wait_update_callback_pal func_0015A080
 #define vu0_dma_send_chain_and_wait func_0015A0A8
+#define net_connect_as_player func_0015A1A0
 #define net_disconnect_and_wait func_0015A780
 #define net_connect_game func_0015AA88
 #define net_clock_sync func_0015AC60
@@ -714,6 +720,7 @@
 #define net_request_game_report func_0015B960
 #define net_request_game_report_pal func_0015B970
 #define net_ladder_write_stats_and_wait func_0015BA30
+#define net_voice_frame_update func_0015BC08
 #define net_on_ladder_write_reply func_0015BC58
 #define net_upload_skill_record func_0015BC70
 #define net_upload_skill_record_pal func_0015BC80
@@ -724,12 +731,18 @@
 #define net_on_host_changed func_0015C6B0
 #define net_make_unique_id func_0015C6F8
 #define net_reset_report_timers func_0015C730
+#define net_set_relationship_callback func_0015C738
 #define net_retained_client_get_id func_0015C748
 #define net_retained_client_set_ntsc func_0015C750
 #define net_retained_client_set func_0015C760
 #define net_retained_client_clear func_0015C770
 #define net_on_time_reply func_0015CAF8
 #define net_forward_clan_request_challenges_reply func_0015CE18
+#define net_forward_clan_request_invitations_reply func_0015CE68
+#define net_forward_clan_request_sent_invites_reply func_0015CEE0
+#define net_forward_game_info_refresh_reply func_0015D1D8
+#define net_forward_game_player_refresh_reply func_0015D200
+#define net_forward_player_mask_change_reply func_0015D4A8
 #define net_init func_0015D828
 #define net_shutdown func_0015DA28
 #define net_heap_free func_0015DB58
@@ -765,6 +778,7 @@
 #define net_player_record_release func_0015EF98
 #define net_session_on_create func_0015F028
 #define net_session_on_update func_0015F078
+#define net_match_setup_publish func_0015F0E0
 #define net_object_mark_field_changed func_0015F1E0
 #define net_player_records_release_all func_0015F298
 #define net_pick_team func_0015F308
@@ -812,6 +826,7 @@
 #define voice_chat_update func_00161E70
 #define voice_stream_fill_capture func_00162548
 #define voice_stream_params_init func_001626A0
+#define voice_end_frame func_00162720
 #define voice_set_team_channel func_00162760
 #define voice_set_team_channel_pal func_00162768
 #define voice_player_set_muted func_00162848

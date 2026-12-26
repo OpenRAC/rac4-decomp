@@ -10,13 +10,13 @@ typedef struct {
     u8 pad[0x18];
 } SlotState;
 
-extern void ui_menu_enter_pending_page_forward(u8 *, s32, s32);
+extern void ui_ranked_list_set_priority_forward(u8 *, s32, s32);
 extern void callback_list_append(void *, void *, u8 *);
 extern void prompt_claim(s32, s32, s32);
 extern s32 sound_play_moby(s32, s32, void *);
-extern s32 func_L01_005154A0(u8 *);
+extern s32 ring_pad_activate_once(u8 *);
 extern void ring_pad_draw_rings(void);
-extern void func_L01_005D73D0(s32, s32);
+extern void ui_player_open_menu_page(s32, s32);
 extern s32 sound_voice_is_active(s32, u8 *);
 extern SlotState player_prompt_slots[];
 extern u8 draw_callbacks;
@@ -37,10 +37,10 @@ void ring_pad_update(u8 *moby)
     s32 mode;
     f32 limit;
 
-    if (func_L01_005154A0(moby))
+    if (ring_pad_activate_once(moby))
         return;
 
-    ui_menu_enter_pending_page_forward(moby, 14, -1);
+    ui_ranked_list_set_priority_forward(moby, 14, -1);
     if (!sound_voice_is_active(0, moby))
         sound_play_moby(0, 4, moby);
     if (moby[0x20] != 1)
@@ -80,7 +80,7 @@ void ring_pad_update(u8 *moby)
                         mode = 2;
                         value = game_state;
                         if (value != mode && D_0021E814 != mode)
-                            func_L01_005D73D0(*(s32 *)(hero + 0x2F10), 24);
+                            ui_player_open_menu_page(*(s32 *)(hero + 0x2F10), 24);
                     }
                 }
             }

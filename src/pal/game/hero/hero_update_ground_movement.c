@@ -115,7 +115,7 @@ extern f32 func_00476080(f32 *, f32, f32);
 extern f32 angle_spring_step(f32 *, f32 *, s32, f32, f32, f32, f32);
 extern s32 pad_pressed_within(s32, s32, s32, s32);
 extern void hero_rotate_about_center(Hero *, f32, f32, f32);
-extern s32 func_005167E8(Hero *);
+extern s32 hero_get_held_weapon_id(Hero *);
 extern void hero_turn_to_camera(Hero *);
 extern void hero_turn_to_heading(Hero *, s32, f32, f32, f32);
 extern void hero_approach_speed(Hero *, f32, f32);
@@ -229,7 +229,7 @@ void hero_update_ground_movement(Hero *hero) {
         s32 stopped;
 
         if ((hero->strafing != 0 || (hero->cameraMode == 1 && pad_pressed_within(0x28, 2, 0, hero->pad) != 0
-            && func_005167E8(hero) != 1 && func_005167E8(hero) != 15))
+            && hero_get_held_weapon_id(hero) != 1 && hero_get_held_weapon_id(hero) != 15))
         && hero->state != 16) {
             hero_turn_to_camera(hero);
         } else {
@@ -311,14 +311,14 @@ void hero_update_ground_movement(Hero *hero) {
             vu0_q direction = hero->direction;
 
             if ((hero->strafing != 0 || (hero->cameraMode == 1 && pad_pressed_within(0x28, 2, 0, hero->pad) != 0
-            && func_005167E8(hero) != 1 && func_005167E8(hero) != 15))
+            && hero_get_held_weapon_id(hero) != 1 && hero_get_held_weapon_id(hero) != 15))
         && hero->state != 16) {
                 hero->moveAngle = hero->view_camera_yaw;
                 hero->direction = hero->view_camera_basis;
             }
             hero_turn_to_heading(hero, 0, paced(hero_motion_rate_scale.value, 0.04f, hero->timeScale), paced(hero_motion_rate_scale.value, 0.2f, hero->timeScale), hero->jump_turn_speed);
             if ((hero->strafing != 0 || (hero->cameraMode == 1 && pad_pressed_within(0x28, 2, 0, hero->pad) != 0
-            && func_005167E8(hero) != 1 && func_005167E8(hero) != 15))
+            && hero_get_held_weapon_id(hero) != 1 && hero_get_held_weapon_id(hero) != 15))
         && hero->state != 16) {
                 hero->strafeHeading = angle;
                 hero->strafeDirection = direction;

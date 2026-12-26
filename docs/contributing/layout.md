@@ -97,7 +97,8 @@ the line that includes the names is one line more.
 - `src/overlays/l11_tempus_station/`: `L11_00408108`
 - `src/overlays/l15_control_level/`: `L15_004E0C40`
 - `src/overlays/l41_battledome_tower/`: `L41_003BCD00`
-- `src/overlays/shared/`: `L01_0042C730`, `L01_0047BF18`, `L41_003BBC28`, `repair_drone_update`
+- `src/overlays/shared/`: `L01_003F4C10`, `L01_0042C730`, `L01_0047BF18`, `L41_003BBC28`,
+  `repair_drone_update`
 - `src/overlays/shared/bots/`: `L01_005A5A08`
 - `src/overlays/shared/effects/`: `L01_004027A0`
 - `src/overlays/shared/particles/`: `L01_004AE0D8`

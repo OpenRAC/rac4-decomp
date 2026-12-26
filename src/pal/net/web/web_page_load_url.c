@@ -73,7 +73,7 @@ extern void url_parse_address(char *, AddressParts *);
 extern void *urischeme_mgr_get_instance(void);
 extern void *urischeme_mgr_start_request(void *, Request *, void *, Page *);
 extern void assert_fail(const char *, s32);
-extern void func_01EE6EE0(void), func_01EE6F78(void), func_01EE7010(void);
+extern void web_page_on_svml_page_response(void), web_page_on_svml_message_response(void), web_page_on_xml_message_response(void);
 
 static __inline__ char *current_address(Page *page)
 {
@@ -170,9 +170,9 @@ s32 web_page_load_url(Page *page, char *address, void *fields, s32 option, s32 k
         return 0;
     if (keep)
         url_history_push(page->history, opened);
-    page->main_document_callback = func_01EE6F78;
-    page->buffered_document_callback = func_01EE6EE0;
-    page->alt_document_callback = func_01EE7010;
+    page->main_document_callback = web_page_on_svml_message_response;
+    page->buffered_document_callback = web_page_on_svml_page_response;
+    page->alt_document_callback = web_page_on_xml_message_response;
     page->f636C = 0;
     page->body_data = 0;
     page->body_size = 0;

@@ -65,7 +65,7 @@ typedef struct Hit Hit;
 extern s32 game_frame_count;
 extern Player *current_hero;
 extern vu0_q collision_hit_point;
-extern s32 func_00478000(Moby *);
+extern s32 moby_is_crate(Moby *);
 extern Carrier *moby_pvar_header_word08(Moby *);
 extern f32 func_00476080(f32 *, f32, f32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
@@ -177,7 +177,7 @@ void crate_stack_update(Moby *moby) {
             vars->f13C &= ~0x10;
         }
         vars->f13C &= ~4;
-        if (!func_00478000(moby)) {
+        if (!moby_is_crate(moby)) {
             return;
         }
         if (vars->f13C & 2) {

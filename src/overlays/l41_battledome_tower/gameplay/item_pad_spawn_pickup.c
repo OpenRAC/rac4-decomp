@@ -55,7 +55,7 @@ struct Moby {
     f32 angle;
 };
 
-extern s32 func_L41_00446418(s32);
+extern s32 weapon_pad_kind_to_item(s32);
 extern s32 match_rules_allow_item(s32);
 extern WeaponDef *weapon_def_get(s32, s32);
 extern void moby_delete(void *);
@@ -81,7 +81,7 @@ void item_pad_spawn_pickup(Moby *moby) {
     s32 id;
     Moby *spawned;
 
-    if (vars->state == 3 && !match_rules_allow_item(func_L41_00446418(vars->pad_kind))) {
+    if (vars->state == 3 && !match_rules_allow_item(weapon_pad_kind_to_item(vars->pad_kind))) {
         return;
     }
     if (vars->state != 3 && vars->state != 4) {
@@ -90,7 +90,7 @@ void item_pad_spawn_pickup(Moby *moby) {
     if (vars->pad_kind <= 0) {
         return;
     }
-    kind = func_L41_00446418(vars->pad_kind);
+    kind = weapon_pad_kind_to_item(vars->pad_kind);
     if (kind == 0x11) {
         id = 0x1B0C;
     } else {

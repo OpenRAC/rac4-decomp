@@ -127,7 +127,7 @@ extern f32 math_approach(f32 *, f32, f32);
 extern s32 prompt_claim(s32, s32, s32);
 extern s32 sound_play_moby(s32, s32, Moby *);
 extern void hero_teleport(Player *, vu0_q *, vu0_q *, s32, s32, s32, s32, s32);
-extern s32 func_00525120(Player *);
+extern s32 hero_get_teleport_state_kind(Player *);
 extern s32 coll_test_sphere(vu0_q *, s32, void *, Damage *, f32);
 extern void chunk_switch(s32, s32);
 extern void teleporter_set_camera_blend(Moby *);
@@ -220,7 +220,7 @@ void teleporter_update(Moby *moby) {
         }
         break;
     case 2: {
-        s32 status = func_00525120(vars->traveler);
+        s32 status = hero_get_teleport_state_kind(vars->traveler);
 
         vars->traveler->input_lock_timer = 5;
         water_start_ripple_patch(vars->traveler->player_index, 5);

@@ -24,7 +24,7 @@ extern s32 color_mix_pal(s32, s32, f32);
 extern void moby_set_tint(u8 *, s32, s32, void *);
 extern void moby_get_random_surface_points(u8 *, vu0_q *, s32, s32);
 extern void callback_list_append_pal(void *, void *, Moby *);
-extern vu0_q func_L01_004AA338(Moby *, s32);
+extern vu0_q squad_bot_get_muzzle_position(Moby *, s32);
 extern void squad_bot_hit_glows_draw(Moby *);
 extern s32 particle_spawn_type2(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
 
@@ -113,7 +113,7 @@ void squad_bot_spawn_hit_sparks(Moby *moby, u8 *object) {
         vu0_q target;
 
         moby_get_random_surface_points(object, points, 4, -1);
-        target = func_L01_004AA338(moby, 0);
+        target = squad_bot_get_muzzle_position(moby, 0);
         for (j = 0; j < 4; j++) {
             vu0_q speed, drag;
             s32 delay = frames_50(rand_int_pal(1, 1));

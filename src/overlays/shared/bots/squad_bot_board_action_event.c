@@ -53,7 +53,7 @@ typedef struct Type1 {
 extern Type1 *current_hero;
 extern vu0_q squad_bot_get_ride_position(void *arg0);
 extern void squad_bot_set_stand_point(void *, vu0_q);
-extern f32 func_0046C060(void *);
+extern f32 moby_compute_anim_time(void *);
 extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
 
 /* Lift message handler: 0 records the start position, 1 moves along the path with a vertical arc, 3 sets a flag. Returns 1. */
@@ -74,7 +74,7 @@ s32 squad_bot_board_action_event(BotMoby *o, s32 msg)
         vu0_q rise;
 
         squad_bot_set_stand_point(o, squad_bot_get_ride_position(o));
-        t = func_0046C060(o) / (f32)o->moby_class->nodes[o->anim_sequence]->count;
+        t = moby_compute_anim_time(o) / (f32)o->moby_class->nodes[o->anim_sequence]->count;
         pos = vector_lerp(vars->start_position, vars->end_position, t);
         o->position = pos;
         lift = 1.0f - __builtin_fabsf(1.0f - (t + t));

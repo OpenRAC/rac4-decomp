@@ -171,7 +171,7 @@
 #define save_select_screen_table_level D_0021F308
 #define item_select_screen_table_level D_0021F350
 #define tip_menu_screen_table_level D_0021F368
-#define level_challenge_screen_table_level D_0021F380
+#define skill_point_screen_table_level D_0021F380
 #define help_log_screen_table_level D_0021F3A0
 #define cheat_menu_screen_table_level D_0021F3B0
 #define picture_list_screen_table_level D_0021F3D0
@@ -259,8 +259,8 @@
 #define mp_menu_data_loaded D_002209BC
 #define mp_menu_data_buffer D_002209C0
 #define mp_request_retry_dialog_enabled D_002209E8
-#define mp_name_lookup_pending D_002209E9
-#define mp_name_lookup_status D_002209EC
+#define mp_dns_lookup_pending D_002209E9
+#define mp_dns_lookup_status D_002209EC
 #define mp_join_by_name_request_prefix D_002209F0
 #define mp_message_types_initialized D_00220A02
 #define mp_message_queue_busy D_00220A03
@@ -768,10 +768,10 @@
 #define tip_menu_screen_second_initialized_l00 D_002229C0
 #define tip_menu_screen_third_initialized_l00 D_002229C4
 #define tip_menu_screen_fourth_initialized_l00 D_002229C8
-#define level_challenge_screen_first_initialized_l00 D_002229DC
-#define level_challenge_screen_second_initialized_l00 D_002229E0
-#define level_challenge_screen_third_initialized_l00 D_002229E4
-#define level_challenge_screen_fourth_initialized_l00 D_002229E8
+#define skill_point_screen_first_initialized_l00 D_002229DC
+#define skill_point_screen_second_initialized_l00 D_002229E0
+#define skill_point_screen_third_initialized_l00 D_002229E4
+#define skill_point_screen_fourth_initialized_l00 D_002229E8
 #define help_log_screen_first_initialized_l00 D_002229FC
 #define help_log_screen_second_initialized_l00 D_00222A00
 #define help_log_screen_third_initialized_l00 D_00222A04
@@ -935,7 +935,7 @@
 #define guber_local_creator_id D_002233A0
 #define mp_session D_002233A4
 #define mp_session_l00 D_L00_002233A4
-#define mp_looked_up_account_name D_002233A8
+#define mp_dns_looked_up_address D_002233A8
 #define mp_lobby_destination_password D_002233B8
 #define mp_lobby_destination_password_l00 D_L00_002233B8
 #define dnas_signon_state D_002233C8
@@ -1131,10 +1131,10 @@
 #define tip_menu_screen_second_view D_00314A48
 #define tip_menu_screen_third_view D_00314A60
 #define tip_menu_screen_fourth_view D_00314A78
-#define level_challenge_screen_first_view D_003155C0
-#define level_challenge_screen_second_view D_003155D8
-#define level_challenge_screen_third_view D_003155F0
-#define level_challenge_screen_fourth_view D_00315608
+#define skill_point_screen_first_view D_003155C0
+#define skill_point_screen_second_view D_003155D8
+#define skill_point_screen_third_view D_003155F0
+#define skill_point_screen_fourth_view D_00315608
 #define help_log_screen_first_view D_0031CAA0
 #define help_log_screen_second_view D_0031CAB8
 #define help_log_screen_third_view D_0031CAD0
@@ -1323,7 +1323,7 @@
 #define mp_lobby_message_types_l00 D_L00_003F41D0
 #define mp_lobby_invite_reply_message_type D_003F41D4
 #define mp_lobby_state_reply_message_type D_003F41D8
-#define mp_lobby_slot_ack_message_type D_003F41DC
+#define mp_lobby_destination_request_message_type D_003F41DC
 #define mp_lobby_kick_message_type D_003F41E8
 #define mp_lobby_game_destination_message_type D_003F41F0
 #define mp_lobby_channel_id_message_type D_003F41F4
@@ -1591,8 +1591,8 @@
 #define str_xit D_L00_004A3630
 #define asn1_tag_type_masks D_004A3818
 #define bn_exp_window_tables D_004A3920
-#define sslv3_client_method_table_body D_004A3A70
-#define sslv3_client_method_table_body_l00 D_L00_004A3A70
+#define script_vm_default_op_handlers D_004A3A70
+#define script_vm_default_op_handlers_l00 D_L00_004A3A70
 #define dnas_memory_source_offset D_004A3B34
 #define dnas_memory_source_buffer D_004A3B38
 #define dnas_nonce_xor_key D_004A8238
@@ -1897,6 +1897,7 @@
 #define remote_hero_vtable D_004B5A70
 #define guber_pool_kind_3_node_methods D_004B5E60
 #define guber_pool_kind_4_node_methods D_004B5E88
+#define mp_result_team_name_text_ids D_L00_004B5EB0
 #define guber_pool_kind_5_node_methods D_004B5ED8
 #define guber_pool_kind_6_node_methods D_004B5F18
 #define guber_proxy_kind_4_node_methods D_004B5F40

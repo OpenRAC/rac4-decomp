@@ -73,7 +73,7 @@ extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
 extern void flyer_link_nearby(Moby *, Moby *);
 extern SoundInstance *sound_from_handle(s16);
 extern s32 sound_play_class_on_moby_pal(s32, s32, Moby *, s32);
-extern void func_L01_00553130(void *, Moby *, vu0_q *, vu0_q *, s32, s32, s32);
+extern void spawn_effect_class_dispatch(void *, Moby *, vu0_q *, vu0_q *, s32, s32, s32);
 extern void flyer_leader_gather_followers(Moby *);
 extern void flyer_leader_tick_age(Moby *);
 
@@ -441,7 +441,7 @@ void flyer_leader_update(Moby *moby) {
         }
         break;
     case 6:
-        func_L01_00553130(&D_00222A20, moby, &moby->position, &moby->fF0, 0, 0, 0);
+        spawn_effect_class_dispatch(&D_00222A20, moby, &moby->position, &moby->fF0, 0, 0, 0);
         flyer_leader_gather_followers(moby);
         break;
     }

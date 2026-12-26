@@ -9,14 +9,14 @@ typedef struct {
     s32 handler_context;
 } Conn;
 
-extern s32 func_01EB9D10(Conn *c, u16 src, u8 *pkt);
+extern s32 net_session_on_peer_added(Conn *c, u16 src, u8 *pkt);
 extern s32 net_session_on_greeting(void *c, u16 idx);
 extern s32 net_session_on_peer_ready_reply(void *c, u16 idx);
 extern s32 net_session_on_peer_value(void *c, u16 idx, void *pkt);
 extern s32 net_session_on_peer_removed(u8 *c, s32 unused, void *pkt);
 extern s32 net_session_on_lost_peer_report(u8 *c, s32 src, void *pkt);
-extern s32 func_01EBA420(u8 *c, s32 src);
-extern s32 func_01EBA450(u8 *c, s32 unused, void *pkt);
+extern s32 net_session_on_keepalive(u8 *c, s32 src);
+extern s32 net_group_on_mode(u8 *c, s32 unused, void *pkt);
 extern s32 net_group_on_member_joined(void *c, s32 src, void *pkt);
 extern s32 net_group_on_member_reply(void *c, u16 src, void *pkt);
 extern s32 net_group_on_member_left(u8 *c, s32 src, void *pkt);
@@ -34,7 +34,7 @@ s32 net_session_dispatch_message(Conn *c, u16 src, s32 type, u8 *pkt, s32 size, 
 
     switch (type) {
     case 0:
-        res = func_01EB9D10(c, src, pkt);
+        res = net_session_on_peer_added(c, src, pkt);
         if (res != 0) {
             return res;
         }
@@ -70,13 +70,13 @@ s32 net_session_dispatch_message(Conn *c, u16 src, s32 type, u8 *pkt, s32 size, 
         }
         break;
     case 4:
-        res = func_01EBA420((u8 *)c, src);
+        res = net_session_on_keepalive((u8 *)c, src);
         if (res != 0) {
             return res;
         }
         break;
     case 5:
-        res = func_01EBA450((u8 *)c, src, pkt);
+        res = net_group_on_mode((u8 *)c, src, pkt);
         if (res != 0) {
             return res;
         }

@@ -25,7 +25,7 @@ extern void web_request_set_user_name_length(void *arg0, s32 arg1);
 extern s32 web_request_set_user_name_field(u8 *a0, s32 a1);
 extern s32 web_request_set_account_id_field(u8 *a0, s32 a1);
 extern void assert_fail(const char *, s32);
-extern void func_01EE7010(void);
+extern void web_page_on_xml_message_response(void);
 extern u8 str_login_tag_module_cpp[];
 extern u8 str_ipaddress_2[];
 extern u8 str_user_name[];
@@ -46,7 +46,7 @@ void login_tag_module_send_request(void *a0, s32 node, void *arg2, s32 arg3, voi
     web_request_set_url((s32)buf, arg3);
     web_request_set_kind(buf, 1);
     web_request_set_skip_pending(buf);
-    web_request_set_callback(buf, (s32)func_01EE7010);
+    web_request_set_callback(buf, (s32)web_page_on_xml_message_response);
     temp_v0 = xml_node_attribute(node, str_ipaddress_2);
     if (temp_v0 != 0) {
         web_set_string(str_ipaddress_2, temp_v0);

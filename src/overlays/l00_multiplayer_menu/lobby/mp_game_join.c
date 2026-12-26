@@ -5,7 +5,7 @@
 #include "names/resident_data.h"
 
 extern void libc_strcpy(void *, void *);
-extern s32 func_0015A170(void *);
+extern s32 net_connect_as_player(void *);
 extern s32 net_connect_game(void);
 extern void net_game_set_world_id(s32 val);
 extern u8 net_is_game_creator(void);
@@ -17,7 +17,7 @@ extern s32 mp_game_check_join_reply(void *);
 extern void mp_game_leave(void *);
 extern s32 mp_game_request_player_refresh(void *);
 extern s32 mp_game_drain_queries(void *);
-extern void func_L00_0077CC50(s32);
+extern void mp_server_time_request(s32);
 extern void *mp_session;
 extern u8 online_session_state_short[];
 extern u8 mp_game_join_password[];
@@ -32,13 +32,13 @@ s32 mp_game_join(u8 *game, s32 world_id, s32 password, s32 arg3, s32 arg4, s32 a
         return 0;
     }
     s4p = online_session_state_short;
-    func_L00_0077CC50(*(s32 *)((u8 *)mp_session + 0x68));
+    mp_server_time_request(*(s32 *)((u8 *)mp_session + 0x68));
     game[3] = 0;
     game[0x11] = 0;
     *(s32 *)(s4p + 0x124) = world_id;
     ok = mp_game_submit_join(game, world_id, password, arg4);
     if (ok != 0) {
-        ok = (func_0015A170(game + 0x48) != 0) ? 0 : ok;
+        ok = (net_connect_as_player(game + 0x48) != 0) ? 0 : ok;
         if (ok != 0) {
             *(s32 *)(s4p + 0x2C) = arg3;
             ok = (net_connect_game() != 0) ? 0 : ok;

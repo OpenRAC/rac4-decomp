@@ -100,7 +100,7 @@ s32 player_picker_menu_handle_message(PlayerPickerMenu *menu, s32 msg)
                 } else {
                     manager = mp_menu_manager;
                     title_text = text_get(0x3645);
-                    mp_menu_show_message_box_pal(manager, title_text, text_get(0x101B), 4, func_L00_0071DD50, 0, 0.6f, 0);
+                    mp_menu_show_message_box_pal(manager, title_text, text_get(0x101B), 4, mp_lobby_must_abort, 0, 0.6f, 0);
                 }
             }
         } else {
@@ -112,7 +112,7 @@ s32 player_picker_menu_handle_message(PlayerPickerMenu *menu, s32 msg)
                 } else {
                     manager = mp_menu_manager;
                     title_text = text_get(0x3645);
-                    mp_menu_show_message_box_pal(manager, title_text, text_get(0x101A), 4, func_L00_0071DD50, 0, 0.6f, 0);
+                    mp_menu_show_message_box_pal(manager, title_text, text_get(0x101A), 4, mp_lobby_must_abort, 0, 0.6f, 0);
                 }
                 break;
             case 1:
@@ -122,7 +122,7 @@ s32 player_picker_menu_handle_message(PlayerPickerMenu *menu, s32 msg)
                 } else {
                     manager = mp_menu_manager;
                     title_text = text_get(0x3645);
-                    mp_menu_show_message_box_pal(manager, title_text, text_get(0x101B), 4, func_L00_0071DD50, 0, 0.6f, 0);
+                    mp_menu_show_message_box_pal(manager, title_text, text_get(0x101B), 4, mp_lobby_must_abort, 0, 0.6f, 0);
                 }
                 break;
             case 2:
@@ -132,7 +132,7 @@ s32 player_picker_menu_handle_message(PlayerPickerMenu *menu, s32 msg)
                 } else {
                     manager = mp_menu_manager;
                     title_text = text_get(0x3645);
-                    mp_menu_show_message_box_pal(manager, title_text, text_get(0x3434), 4, func_L00_0071DD50, 0, 0.6f, 0);
+                    mp_menu_show_message_box_pal(manager, title_text, text_get(0x3434), 4, mp_lobby_must_abort, 0, 0.6f, 0);
                 }
                 break;
             case 3:

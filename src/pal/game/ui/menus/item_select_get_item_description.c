@@ -7,7 +7,7 @@ extern s32 D_0021EE58;
 extern s32 gui_context_current(void);
 extern const char *func_004CCCD0(void);
 extern s32 item_select_get_slot_item(s32);
-extern s32 func_004CCFD8(s32);
+extern s32 item_select_get_split_screen_weapon(s32);
 extern const char *text_get(s32);
 const char *item_select_get_item_description(s32 index)
 {
@@ -31,7 +31,7 @@ const char *item_select_get_item_description(s32 index)
         }
         selection = item_select_get_slot_item(index);
     } else
-        selection = func_004CCFD8(index);
+        selection = item_select_get_split_screen_weapon(index);
     text = ((PalCategoryDescriptor *)weapon_def_get(selection, 0))->text_id;
 display:
     return text_get(text);

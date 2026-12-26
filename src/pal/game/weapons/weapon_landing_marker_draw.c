@@ -40,7 +40,7 @@ extern f32 angle_add_pal(f32, f32);
 extern f32 angle_wrap_floor(f32);
 extern s32 map_selection_is_active_forward(s32);
 extern Player *local_hero_get_pal(s32);
-extern s32 func_00526318(Player *);
+extern s32 hero_get_teleport_state_kind(Player *);
 
 /* A time in 60 Hz frames as 50 Hz frames. A macro, because the disc has it for whole numbers (150) and for floats (150.33333). */
 #define PAL_FRAMES(n) (((n) * 5 + 2) / 6)
@@ -110,7 +110,7 @@ void weapon_landing_marker_draw(const vu0_q *position, const vu0_q *direction, c
 
         if ((u32)(state - 0x17) < 2 || state == 0x1B || state == 0x19 || state == 0x1A || state == 0x71)
             return;
-        if (func_00526318(player))
+        if (hero_get_teleport_state_kind(player))
             return;
     }
     if (is_online_game == 1) {

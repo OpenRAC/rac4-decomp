@@ -88,10 +88,10 @@ extern u32 guber_uid_type_shift;
 extern f32 math_atan2(f32, f32);
 extern f32 angle_distance(f32, f32);
 extern f32 cubic_hermite_scalar(f32, f32, f32, f32, f32);
-extern s32 func_004776D8(void *);
+extern s32 moby_is_crate(void *);
 extern Hero *moby_get_guber(Moby *);
 extern DamageVars *moby_get_damage_vars(void *);
-extern s32 func_0053F600(void *, s32);
+extern s32 vehicle_moby_is_targetable_by_team(void *, s32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 
 /* The kind of a moby's class, 0 without one. */
@@ -201,7 +201,7 @@ void *target_list_search_cone(vu0_q from, vu0_q dir, s32 mode, s32 *count, void 
             }
         }
         special = 0;
-        vehicle = func_004776D8(moby);
+        vehicle = moby_is_crate(moby);
         if (moby->class_id == 0x1099 || moby->class_id == 0x253A) {
             special = 1;
         }
@@ -247,7 +247,7 @@ void *target_list_search_cone(vu0_q from, vu0_q dir, s32 mode, s32 *count, void 
         }
         kind = class_kind(moby);
         if (kind == 0xD) {
-            if (func_0053F600(moby, mode) == 0) {
+            if (vehicle_moby_is_targetable_by_team(moby, mode) == 0) {
                 continue;
             }
         } else if (kind != 5 && extra == 0 && vehicle == 0 && special == 0) {

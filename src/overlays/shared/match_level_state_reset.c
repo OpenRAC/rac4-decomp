@@ -10,7 +10,7 @@ extern void hero_skin_classes_register(void);
 extern void hero_init_by_mode(s32 unused, s32 mode);
 extern void shot_pool_reset(void);
 extern void weapon_overrides_apply(void);
-extern void func_L00_00570A60(void);
+extern void net_rocket_set_state(void);
 extern s32 light_volumes;
 extern s32 light_volume_count;
 extern s32 D_00222398;
@@ -45,7 +45,7 @@ void match_level_state_reset(void)
   moby_collect_classes_19c4_2f6();
   *((u8 *) (((u8 *) online_session_state_short) + s1)) = 0;
   weapon_overrides_apply();
-  net_message_zero_game_handler_short[2] = ((u32) (&func_L00_00570A60)) + 0x28;
+  net_message_zero_game_handler_short[2] = (u32) (&net_rocket_set_state);
   light_volume_count = 0;
   light_volumes = 0;
   D_00222398 = 0;

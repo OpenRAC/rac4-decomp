@@ -14,7 +14,7 @@ s32 input_idle_timeout_countdown = 0;
 u8 memcard_flow_finish_pending = 0;
 extern void disc_read_on_drive_event(f32 fparg0);
 extern s32 func_L00_005D6FC8(void);
-extern void func_L00_0061E178(void);
+extern void gui_manager_update_sources_level(void);
 extern void gui_update(s32 arg0);
 extern s32 ui_player_get_mode(s32 arg0);
 extern s32 func_L00_0061F240(s32 arg0);
@@ -32,7 +32,7 @@ void memcard_flow_update(void) {
     s32 slot;
 
     i = 0;
-    func_L00_0061E178();
+    gui_manager_update_sources_level();
     if (*hero_count_ptr > 0) {
         do {
             gui_update(i);

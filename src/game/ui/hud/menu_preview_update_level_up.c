@@ -103,7 +103,7 @@ extern s32 game_state_request(s32, s32, s32, s32, s32);
 extern s32 voice_stream_get_state(s32 *, s32, s32 *);
 extern s32 voice_stream_start(s32 *, s32);
 extern s32 voice_stream_stop(void *, u32, f32);
-extern void func_004E2C88(s32);
+extern void lod_set_distances_for_zoom(s32);
 extern void menu_preview_hide_mobys(Object *);
 extern void menu_preview_draw_card(void);
 extern void menu_preview_draw_screen_static(void);
@@ -113,7 +113,7 @@ extern void menu_preview_update_mobys(void);
 extern void menu_preview_update_fade(void);
 extern Player *local_hero_get(s32);
 extern f32 func_00548398(s32, s32, s32, s32);
-extern s32 func_005484C8(s32, s32);
+extern s32 weapon_get_display_damage(s32, s32);
 
 /* Joins the two halves of a vector. */
 static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
@@ -179,8 +179,8 @@ void menu_preview_update_level_up(Player *player) {
     next = slot + 1;
     D_002208C0 = func_00548398(item, slot, 0, 1) * 100.0f;
     D_002208C4 = func_00548398(item, next, 0, 1) * 100.0f;
-    D_002208C0 = func_005484C8(item, slot);
-    D_002208C4 = func_005484C8(item, next);
+    D_002208C0 = weapon_get_display_damage(item, slot);
+    D_002208C4 = weapon_get_display_damage(item, next);
     if (menu_preview.objects[0] != 0 && menu_preview.objects[0]->state != 0xFE && menu_preview.objects[0]->state != 0xFD && menu_preview.mode > 0) {
         if (menu_preview.f32) {
             menu_preview.zoom_frames++;
@@ -322,7 +322,7 @@ void menu_preview_update_level_up(Player *player) {
             D_002209DC = menu_preview.saved_screen_offset;
             camera_set_fov(0, 0, 3, 1.11002934f, 0.005f, 0.2f, 0.0f);
             D_0021F1D8 = 0xE0;
-            func_004E2C88(1);
+            lod_set_distances_for_zoom(1);
             menu_preview.mode = 7;
         } else {
             callback_list_append(&D_00221224, menu_preview_update_fade, 0);

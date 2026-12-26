@@ -87,7 +87,7 @@ void screen_downscale_copy(void)
 /* Appends a packet that draws the screen-sized texture at `screen_region_source_address` into the rectangle of
    `screen_downscale_rect` inside a 256 by 256 target, with its texture offsets taken from the rectangle
    settings. */
-void func_L00_00695700__pal(void)
+void screen_downscale_copy_from_region(void)
 {
     emitRectangle(&screen_region_source_address, &screen_capture_buffer_256);
 }

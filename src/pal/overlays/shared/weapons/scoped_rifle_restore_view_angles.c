@@ -27,9 +27,9 @@ extern f32 D_L01_00222950[4];
 extern f32 D_L01_00222960[4];
 extern s32 D_L01_0021EC94;
 extern void camera_set_fov(s32, s32, s32, f32, f32, f32, f32);
-extern void func_004E3BB0(s32);
+extern void lod_set_distances_for_zoom(s32);
 
-// If obj is set and its byte 0x266D is nonzero, gets idx from method 0x4C of obj->f14 and copies entry idx of D_L01_00221070/80/90/A0 into D_L01_00222940/50/60/30; if arg1 is set, also calls `camera_set_fov`(idx, 0, 3, ...), sets D_L01_0021EC94 to 0xE0 and calls func_004E3BB0(1).
+// If obj is set and its byte 0x266D is nonzero, gets idx from method 0x4C of obj->f14 and copies entry idx of D_L01_00221070/80/90/A0 into D_L01_00222940/50/60/30; if arg1 is set, also calls `camera_set_fov`(idx, 0, 3, ...), sets D_L01_0021EC94 to 0xE0 and calls `lod_set_distances_for_zoom`(1).
 void scoped_rifle_restore_view_angles(ScopeHero *obj, s32 arg1)
 {
     s32 idx;
@@ -45,6 +45,6 @@ void scoped_rifle_restore_view_angles(ScopeHero *obj, s32 arg1)
     if (arg1 != 0) {
         camera_set_fov(idx, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
         D_L01_0021EC94 = 0xE0;
-        func_004E3BB0(1);
+        lod_set_distances_for_zoom(1);
     }
 }

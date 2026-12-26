@@ -8,9 +8,9 @@
 #include "names/pal/resident_data.h"
 
 extern s32 mp_game_drain_queries(u8 *);
-extern void func_L00_00782030(s32);
+extern void mp_server_time_request(s32);
 extern s32 mp_game_submit_join(u8 *, s32, char *, s32);
-extern s32 func_0015A1A0(u8 *);
+extern s32 net_connect_as_player(u8 *);
 extern s32 net_connect_game(void);
 extern s32 net_is_game_creator(void);
 extern void mp_game_leave(u8 *);
@@ -32,12 +32,12 @@ s32 mp_game_join(u8 *st, s32 id, char *str, s32 arg3, s32 arg4, s32 arg5, s32 ar
         return 0;
     }
     g = (u8 *)&online_session_state_pal;
-    func_L00_00782030(*(s32 *)((u8 *)mp_session_pal + 0x68));
+    mp_server_time_request(*(s32 *)((u8 *)mp_session_pal + 0x68));
     st[3] = 0;
     st[0x11] = 0;
     *(s32 *)(g + 0x124) = id;
     ok = mp_game_submit_join(st, id, str, arg4);
-    if (ok != 0 && func_0015A1A0(st + 0x48) != 0) {
+    if (ok != 0 && net_connect_as_player(st + 0x48) != 0) {
         ok = 0;
     }
     if (ok != 0) {

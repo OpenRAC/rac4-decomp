@@ -59,7 +59,7 @@ extern s32 moby_group_add(s32, Moby *);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
 extern u32 color_mix_pal(u32, u32, f32);
 extern Moby *flash_spawn(Moby *, vu0_q, vu0_q *, s32, u32, u32, f32, f32, f32);
-extern void func_L01_004429A0(Moby *, vu0_q, vu0_q *, f32, f32, f32, f32, s32, u32, u32);
+extern void flash_init_vars(Moby *, vu0_q, vu0_q *, f32, f32, f32, f32, s32, u32, u32);
 extern void rumble_start_id(s32, s32);
 
 /* A vector from its two halves. */
@@ -124,7 +124,7 @@ Moby *walker_fire_beam(Moby *moby, vu0_q position, s32 barrel, s32 kind, s32 fla
             outer = color_mix_pal(shot_colors_l01[rig->team].color | 0x70000000, 0x70808080, 0.5f);
             back = four(vu0_pair_const_q(0xBF800000, 0), vu0_pair_const_q(0, 0));
             place = four(vu0_pair_const_q(0xBD4CCCCD, 0), vu0_pair_const_q(0, 0x3F800000));
-            func_L01_004429A0(flash, place, &back, 0.5f, 0.8f, 0.35f, 0.125f, barrel + 19, inner, outer);
+            flash_init_vars(flash, place, &back, 0.5f, 0.8f, 0.35f, 0.125f, barrel + 19, inner, outer);
         }
         if (rig->first != 0 && rig->first->is_local != 0) {
             rumble_start_id(0x1B, rig->first->f2F00);

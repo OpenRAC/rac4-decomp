@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/game.h"
 #include "names/levels.h"
 
-void func_004A7D48();                                  /* extern */
+void quick_select_clear_weapon_override();                                  /* extern */
 
-/* Forwards its arguments to func_004A7D48 and does nothing else. */
+/* Forwards its arguments to `quick_select_clear_weapon_override` and does nothing else. */
 void quick_select_clear_weapon_override_level(void) {
-    func_004A7D48();
+    quick_select_clear_weapon_override();
 }

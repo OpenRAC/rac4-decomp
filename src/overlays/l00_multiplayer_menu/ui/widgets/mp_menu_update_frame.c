@@ -5,7 +5,7 @@
 
 extern void net_update(void);
 extern void usb_keyboard_poll(void);
-extern void func_L00_0061E178(void);
+extern void gui_manager_update_sources_level(void);
 extern void func_L00_0061E1C0(s32);
 extern void func_L00_0066B1A8();
 extern void mp_lobby_update_requests(s32);
@@ -18,7 +18,7 @@ void mp_menu_update_frame(void) {
 
     net_update();
     usb_keyboard_poll();
-    func_L00_0061E178();
+    gui_manager_update_sources_level();
     func_L00_0061E1C0(4);
     func_L00_0061E1C0(0);
     func_L00_0066B1A8();

@@ -71,7 +71,7 @@ extern s32 *level_splines[];
 extern s32 timer_tick_short(s16 *);
 extern f32 math_atan2_pal(f32, f32);
 extern f32 angle_distance(f32, f32);
-extern f32 func_0046C940(void *);
+extern f32 moby_compute_anim_time(void *);
 extern s32 rand_below_pal(s32);
 extern s32 rand_int_pal(s32, s32);
 extern f32 rand_range_pal(f32, f32);
@@ -362,7 +362,7 @@ void combat_bot_update(Moby *moby) {
             moby_start_action_pal(moby, 8, combat_bot_attack_action, 0, 0, 0, 0.0f);
         }
         if (func_L01_005B3880(moby) == 8) {
-            f32 time = func_0046C940(moby);
+            f32 time = moby_compute_anim_time(moby);
 
             if (time >= 13.0f && time <= 16.0f && rand_below_pal(3) != 0) {
                 combat_bot_fire_shot(moby);
@@ -396,7 +396,7 @@ void combat_bot_update(Moby *moby) {
             moby_start_action_pal(moby, 9, combat_bot_attack_action, 0, 0, 0, 0.0f);
         }
         if (func_L01_005B3880(moby) == 9) {
-            f32 time = func_0046C940(moby);
+            f32 time = moby_compute_anim_time(moby);
 
             if (time >= 10.0f && time <= 18.0f) {
                 combat_bot_apply_joint_damage(moby);

@@ -4,15 +4,14 @@
 #include "names/level_00.h"
 #include "names/levels.h"
 
-s32 libc_free();
-extern s32 (*net_free_hook)();
+extern void libc_free(void *);
+extern s32 (*net_free_hook)(void *);
 
-/* Frees a block through the hook in `net_free_hook`, or through `libc_free` when no hook is set;
-   the pointer is passed through in the argument register. */
-void net_free_mp(void) {
+/* Frees a block through the hook in `net_free_hook`, or through `libc_free` when no hook is set. */
+void net_free_mp(void *memory) {
     if (net_free_hook == NULL) {
-        libc_free();
+        libc_free(memory);
         return;
     }
-    net_free_hook();
+    net_free_hook(memory);
 }

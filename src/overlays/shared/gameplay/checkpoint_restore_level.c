@@ -76,7 +76,7 @@ extern void copy_aligned(void *, const void *, u32);
 extern void chunk_switch(s32, s32);
 extern void moby_update_bounds(Moby *);
 extern void camera_reset(s32, s32);
-extern void func_L00_00665218(void);
+extern void checkpoint_apply_moby_patches(void);
 extern void camera_place_at_heading(void *, vu0_q *, f32, f32);
 typedef struct {
     vu0_q q;
@@ -194,7 +194,7 @@ void checkpoint_restore_level(void) {
             camera_reset(i, 1);
         }
     }
-    func_L00_00665218();
+    checkpoint_apply_moby_patches();
     for (i = 0, player = hero_by_player[0]; i < 10; i++, player = hero_by_player[i]) {
         if (player != 0) {
             target.q = vu0_resize_copy(player->forward, player->reach);

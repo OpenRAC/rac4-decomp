@@ -40,9 +40,9 @@ extern u8 coll_sphere_hits_l05[];
 extern s32 zero_vector_l05[2];
 extern Trail homing_shot_debris_template;
 
-extern void func_004EE000(s32 owner_id);
+extern void player_mobys_restore_collision_except(s32 owner_id);
 extern s32 coll_test_sphere(PalEffectQuad *, s32, u8 *, PalEffectQuad *, f32);
-extern void func_004EE150(void);
+extern void player_mobys_clear_collision(void);
 extern void moby_damage_queue_list(s32, PalEffectQuad, u8 *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 extern PalEffectQuad gravity_get_direction(PalEffectQuad, s32);
 extern s32 sound_play_moby(s32, s32, void *);
@@ -74,9 +74,9 @@ void hover_ship_shot_explode(u8 *moby) {
     } else {
         owner_id = -1;
     }
-    func_004EE000(owner_id);
+    player_mobys_restore_collision_except(owner_id);
     r = coll_test_sphere(position, 0x1000, moby, NULL, 4.0f);
-    func_004EE150();
+    player_mobys_clear_collision();
     moby_damage_queue_list((s32)moby, *(PalEffectQuad *)(vars + 0x10), coll_sphere_hits_l05, r, *(s32 *)(moby + 0xB8),
                       *(s32 *)(vars + 0x28), 3, 2, *(s32 *)(vars + 0x24), *(f32 *)(vars + 0x2C), 2.0f, 2.0f);
     dir = gravity_get_direction(*(PalEffectQuad *)(vars + 0x10), 1);

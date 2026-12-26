@@ -26,7 +26,7 @@ extern s32 D_0021F19C;
 extern Type3 hud_texture_tables[];
 
 extern void weapon_level_up_effect_spawn(void *, s32);
-extern void func_004EAB80(s32 a, s32 b);
+extern void weapon_level_up_queue_preview(s32 a, s32 b);
 extern s32 weapon_get_max_level(s32 arg0);
 extern void weapon_set_level(s32 arg0, s32 arg1, s32 arg2);
 extern s16 weapon_get_level(s32 arg0, s32 arg1);
@@ -38,7 +38,7 @@ extern s32 weapon_get_experience(s32 arg0, s32 arg1);
 extern s32 weapon_get_level_experience(s32, s32);
 extern void *weapon_def_get(s32 arg0, s32 arg1);
 extern void weapon_level_up_popup_show(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void func_00549840(void *, s32, s32);
+extern void weapon_set_upgraded_appearance(void *, s32, s32);
 extern void alpha_mod_add(s32, s32, s32, s32);
 extern s32 weapon_get_level_mod(s32 arg0, s32 arg1);
 
@@ -81,7 +81,7 @@ void weapon_level_up(s32 inventory, s32 weapon, LevelUpWeaponMoby *weapon_moby, 
     if ((is_online_game != 0 || D_0021EDD8 != 1) && show_screen != 0 && weapon >= 2 && D_0021F19C == 0) {
         hud_texture_tables[0].unk20 = 1;
         D_0021EDCC = 0;
-        func_004EAB80(weapon, level);
+        weapon_level_up_queue_preview(weapon, level);
         hud_texture_tables[0].unk20 = 0;
         if (weapon_moby != NULL) {
             if (weapon == 2 && weapon_moby->class_id == 0x1094 && effect_arg != 0 && weapon_moby->pvars->attached_moby != NULL) {
@@ -114,11 +114,11 @@ void weapon_level_up(s32 inventory, s32 weapon, LevelUpWeaponMoby *weapon_moby, 
         weapon_set_ammo(inventory, weapon, ammo_floor < ammo ? ammo : ammo_floor);
     }
     if (weapon_moby != NULL) {
-        func_00549840(weapon_moby, weapon, weapon_get_level(inventory, weapon));
+        weapon_set_upgraded_appearance(weapon_moby, weapon, weapon_get_level(inventory, weapon));
         if (weapon == 2 && weapon_moby->class_id == 0x1094) {
             sub = weapon_moby->pvars;
             if (sub->attached_moby != NULL) {
-                func_00549840(sub->attached_moby, 2, weapon_get_level(inventory, 2));
+                weapon_set_upgraded_appearance(sub->attached_moby, 2, weapon_get_level(inventory, 2));
             }
         }
     }

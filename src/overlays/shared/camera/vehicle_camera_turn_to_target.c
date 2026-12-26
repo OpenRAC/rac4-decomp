@@ -82,7 +82,7 @@ extern Settings game_settings;
 extern s32 camera_invert_yaw[][10];
 extern f32 vehicle_camera_fov_by_kind_l04[];
 extern Player *local_hero_get(s32);
-extern Vehicle *func_L01_006AE9E8(Moby *);
+extern Vehicle *vehicle_find_by_moby(Moby *);
 extern f32 game_spring(f32 *, f32 *, f32, f32, f32, f32);
 extern f32 angle_add(f32, f32);
 extern Hook *class_vtable_get(s32, s32, s32);
@@ -152,7 +152,7 @@ void vehicle_camera_turn_to_target(Camera *camera) {
         s32 kind;
 
         moby = target;
-        vehicle = func_L01_006AE9E8(moby);
+        vehicle = vehicle_find_by_moby(moby);
         view = vehicle_camera_fov_by_kind_l04[vehicle->type];
         kind = *vehicle->kind;
         if (kind == steered) {

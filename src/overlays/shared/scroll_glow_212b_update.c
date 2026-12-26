@@ -2,7 +2,7 @@
 #include "names/level_01.h"
 #include "names/levels.h"
 
-extern s32 func_L01_00513E78();
+extern s32 moby_scroll_glow_queue();
 extern s32 moby_pool_release(void *object);
 extern s32 scroll_glow_212b_strip_widths[];
 extern s32 scroll_glow_212b_strip_heights[];
@@ -27,5 +27,5 @@ void scroll_glow_212b_update(u8 *o) {
         p[8] = scroll_glow_212b_near_color;
         moby_pool_release(o);
     }
-    func_L01_00513E78(o);
+    moby_scroll_glow_queue(o);
 }

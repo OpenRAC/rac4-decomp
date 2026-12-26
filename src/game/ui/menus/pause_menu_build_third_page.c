@@ -21,7 +21,7 @@ extern void pause_menu_show_list(s32, MenuCallback, const char *);
 extern void pause_menu_third_page_back(s32);
 extern void pause_menu_open_leaderboard(s32);
 extern void pause_menu_open_cheat_menu(s32);
-extern void pause_menu_open_level_challenge_menu(s32);
+extern void pause_menu_open_skill_point_menu(s32);
 extern void pause_menu_open_skin_menu(s32);
 extern void pause_menu_open_results_menu(s32);
 extern void pause_menu_open_fourth_page(s32);
@@ -39,7 +39,7 @@ void pause_menu_build_third_page(s32 player)
     ui_list_set_selection(player, pause_menu_states[player].selection);
     pause_menu_clear_items(player);
     label = text_get(0x2383);
-    pause_menu_add_item(player, label, pause_menu_open_level_challenge_menu, menuFlag(current_level != 15 && current_level != 35));
+    pause_menu_add_item(player, label, pause_menu_open_skill_point_menu, menuFlag(current_level != 15 && current_level != 35));
     pause_menu_add_item(player, text_get(0x3469), pause_menu_open_leaderboard, 1);
     pause_menu_add_item(player, text_get(0x31CE), pause_menu_open_results_menu, 1);
     pause_menu_add_item(player, text_get(0x01C1), pause_menu_open_cheat_menu, 1);

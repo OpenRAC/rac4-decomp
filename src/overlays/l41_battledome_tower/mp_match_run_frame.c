@@ -41,7 +41,7 @@ extern Player *hero_list_full[];
 extern s32 game_frame_count;
 u8 mp_match_player_slots_reset_done = 0;
 
-extern void func_L01_0054D320(f32);
+extern void view_blend_weights_fade_out(f32);
 extern void match_flush_kill_queue(void);
 extern void guber_type7_node_init(void);
 extern void func_L41_005CDA90(void);
@@ -83,7 +83,7 @@ void mp_match_run_frame(void) {
         return;
     }
     if (game_frame_count < 0x7D0) {
-        func_L01_0054D320(0.2f);
+        view_blend_weights_fade_out(0.2f);
     }
     if (mp_match_player_slots_reset_done == 0) {
         n = 0;

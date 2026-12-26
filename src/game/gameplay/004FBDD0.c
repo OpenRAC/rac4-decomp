@@ -15,7 +15,7 @@ typedef struct {
     u8 pad1C[0x8];
 } DifficultyRecord;
 
-extern s32 func_0053F9D8(void);
+extern s32 local_vehicle_suppresses_ammo_drops(void);
 extern f32 rand_range(f32, f32);
 extern s32 rand_below(s32);
 extern Hero *hero_list[];
@@ -35,7 +35,7 @@ s32 func_004FBDD0(s32 amount) {
     Hero **p;
     Hero *x;
 
-    if (func_0053F9D8() != 0) {
+    if (local_vehicle_suppresses_ammo_drops() != 0) {
         return 0;
     }
     difficulty_scales[0].drop_accumulator += (f32)amount;

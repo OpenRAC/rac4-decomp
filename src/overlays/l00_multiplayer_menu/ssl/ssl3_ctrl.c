@@ -1,7 +1,6 @@
 /* cflags: @ee29 @eeas -O2 -G8 -fno-strict-aliasing */
 /* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from rac3-decomp's func_L39_004C27E0 (src/levels/39_multiplayer_menu/L39_004C2588.c at fbb91ce4), with this game's names and offsets. */
 #include "common.h"
-#include "names/game.h"
 #include "names/levels.h"
 
 /* ssl3_ctrl (OpenSSL 0.9.x s3_lib.c), as DNAS trimmed it */
@@ -20,7 +19,7 @@ typedef struct {
 
 extern void *sk_new(void *);
 extern s32 sk_push(void *, void *);
-extern void vif_copy_buffer_256(void *);
+extern void ssl_dispatch_cert_retain(void *);
 extern void ssl_dispatch_cert_free(void *);
 extern void sk_pop_free(void *, void (*)(void *));
 
@@ -51,7 +50,7 @@ s32 ssl3_ctrl(SslConnection *ssl, s32 cmd, s32 larg, void *parg) {
             return 0;
         }
         if (sk_push(ssl->certs, parg) > 0) {
-            vif_copy_buffer_256(parg);
+            ssl_dispatch_cert_retain(parg);
             ret = 1;
         }
         break;

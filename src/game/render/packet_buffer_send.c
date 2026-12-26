@@ -14,7 +14,7 @@ extern u32 *display_list_cursor;
 extern s32 *sce_dma_get_chan(s32);
 extern void sce_dma_send(s32 *, s32);
 extern void flush_cache(s32);
-extern void func_004E49D0(void);
+extern void view_instance_lists_reset(void);
 extern void packet_buffer_swap(void);
 extern void packet_wait_flags(s32);
 
@@ -48,6 +48,6 @@ void packet_buffer_send(void) {
         }
     } else {
         packet_pending_flags = 0;
-        func_004E49D0();
+        view_instance_lists_reset();
     }
 }

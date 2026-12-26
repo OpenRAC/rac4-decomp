@@ -4,7 +4,7 @@
 #include "names/level_15.h"
 #include "names/levels.h"
 
-extern s32 func_L13_004DC518(u8 *);
+extern s32 moby_is_fallen_l13(u8 *);
 extern void moby_damage_queue_hit(u8 *, u8 *, s32, f32, vu0_q, vu0_q);
 extern s32 control_boss_arena_center[2];
 extern s32 moby_array;
@@ -41,7 +41,7 @@ s32 group_prune_fallen(u8 *moby) {
         member = (u8 *)(((u32)moby_array) + ((((u32)(*(u16 *)member_id)) & 0x7FFF) << 8));
         if (member == 0)
             break;
-        if (func_L13_004DC518(member) == 0) {
+        if (moby_is_fallen_l13(member) == 0) {
             if (higher(vu0_lane_z(*(vu0_q *)control_boss_arena_center) - 10.0f, vu0_lane_z(*(vu0_q *)(member + 0x10)))) {
                 vu0_q low = vu0_pair_const_q(0, 0);
                 vu0_q high = vu0_pair_const_q(0, 0x3F800000);

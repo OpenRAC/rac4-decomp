@@ -40,7 +40,7 @@ extern void checkpoint_bob(Moby *);
 extern s32 moby_spark_nearby_hero(Moby *);
 extern void *func_L00_005DE138(void);
 extern void checkpoint_course_add_time(void *, s32);
-extern void hud_popup_show_text(Moby *, s32, s32);
+extern void moby_marker_add_forward(Moby *, s32, s32);
 extern void checkpoint_course_record_pass(void *, Moby *);
 extern void func_00474368(Moby *, s32, s32);
 extern void callback_list_append_pal(void *, void (*)(), void *);
@@ -90,7 +90,7 @@ void checkpoint_update(Moby *moby)
             if (pvars->time_bonus != 0) {
                 checkpoint_course_add_time(course, pvars->time_bonus);
             }
-            hud_popup_show_text(moby, 0x11, -1);
+            moby_marker_add_forward(moby, 0x11, -1);
             checkpoint_course_record_pass(course, moby);
             moby->alpha = 0x80;
             pvars->fade = 1.0f;
@@ -142,7 +142,7 @@ void checkpoint_update(Moby *moby)
             checkpoint_course_record_pass(other_course, moby);
             func_00474368(moby, 5, -1);
         }
-        hud_popup_show_text(moby, 0x11, -1);
+        moby_marker_add_forward(moby, 0x11, -1);
         callback_list_append_pal(&draw_callbacks, checkpoint_draw_glow, moby);
         break;
     case 4:
@@ -155,7 +155,7 @@ void checkpoint_update(Moby *moby)
             checkpoint_course_record_pass(other_course, moby);
             func_00474368(moby, 5, -1);
         }
-        hud_popup_show_text(moby, 0x11, -1);
+        moby_marker_add_forward(moby, 0x11, -1);
         callback_list_append_pal(&draw_callbacks, checkpoint_draw_glow, moby);
         break;
     case 5:

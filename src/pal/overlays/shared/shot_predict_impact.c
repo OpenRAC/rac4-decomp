@@ -60,9 +60,9 @@ extern vu0_q coll_normal;
 extern s32 coll_test_line(vu0_q *from, vu0_q *to, s32 flags, void *ignored, s32 out);
 extern s32 timer_tick_byte(s8 *timer);
 extern void func_00474368(Moby *moby, s32 state, s32 type);
-extern void func_004EF038(s32 owner);
-extern void func_004EF188(void);
-extern s32 func_L01_003F1FE8(Moby *moby);
+extern void player_mobys_restore_collision_except(s32 owner);
+extern void player_mobys_clear_collision(void);
+extern s32 shot_prediction_passes_moby(Moby *moby);
 
 static __inline__ s32 in_state(Moby *moby, s32 state) {
     return moby->state == state;
@@ -81,7 +81,7 @@ static __inline__ s32 trace(vu0_q *from, vu0_q *to) {
     s32 found;
     Moby *moby;
 
-    func_004EF038(-1);
+    player_mobys_restore_collision_except(-1);
     hit = coll_test_line(from, to, 2, 0, 0);
     if (hit != 0) {
         found = 0;
@@ -92,7 +92,7 @@ static __inline__ s32 trace(vu0_q *from, vu0_q *to) {
         }
         wake(found);
     }
-    func_004EF188();
+    player_mobys_clear_collision();
     return hit;
 }
 
@@ -122,11 +122,11 @@ void shot_predict_impact(Moby *moby) {
                                        vu0_lit_x(0.25f)));
         from = &moby->position;
         if (!vars->own) {
-            func_004EF038(vars->owner->team);
+            player_mobys_restore_collision_except(vars->owner->team);
         }
     again:
         if ((!vars->own && coll_test_line(from, &to, 2, 0, 0)) || (vars->own && trace(from, &to))) {
-            if (count < 4 && func_L01_003F1FE8(trace_result.moby)) {
+            if (count < 4 && shot_prediction_passes_moby(trace_result.moby)) {
                 passed[count++] = trace_result.moby;
                 trace_result.moby->collision = 0;
                 goto again;
@@ -142,7 +142,7 @@ void shot_predict_impact(Moby *moby) {
             vars->impact_time = (s32)(vu0_read_x(length) / vars->speed);
         }
         if (!vars->own) {
-            func_004EF188();
+            player_mobys_clear_collision();
         }
     }
     for (i = 0; i < count; i++) {

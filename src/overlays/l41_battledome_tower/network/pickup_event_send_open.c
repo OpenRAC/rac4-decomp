@@ -9,7 +9,7 @@
 extern u8 *match_rules;
 extern void *moby_guber_event_new(void *, s32, s32, s32);
 extern s32 pickup_is_variable_weapon(void *);
-extern s32 func_L41_00625378(void);
+extern s32 match_rules_count_enabled_items(void);
 extern s32 match_rules_allow_item(s32);
 extern s32 random_next_int(void);
 extern void guber_event_write(void *, void *, s32);
@@ -43,7 +43,7 @@ void pickup_event_send_open(u8 *moby, u8 *player)
     if (pickup_is_variable_weapon(moby) != 0) {
         s32 allowed_weapons = *(s32 *)(match_rules + 0x3C);
         s32 pick = 0;
-        s32 choices = func_L41_00625378();
+        s32 choices = match_rules_count_enabled_items();
         s32 weapon_id;
         s32 me;
 

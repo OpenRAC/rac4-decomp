@@ -103,7 +103,7 @@ extern void shadow_offset_update(void);
 extern s32 func_L00_005A00F8(s32);
 extern s32 func_L00_0061F220(s32);
 extern s32 func_L00_0061F240(s32);
-extern void func_L00_0061E178(void);
+extern void gui_manager_update_sources_level(void);
 extern void func_L00_0061E1C0(s32);
 extern void subtitle_update_mp(void);
 extern void play_time_tick_with_pad_idle(void);
@@ -226,7 +226,7 @@ void level_frame_update(void) {
         i = 0;
     }
     if (i != 0) {
-        func_L00_0061E178();
+        gui_manager_update_sources_level();
         for (i = 0; i < *hero_count_ptr; i++) {
             func_L00_0061E1C0(i);
         }

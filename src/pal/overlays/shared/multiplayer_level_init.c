@@ -9,7 +9,7 @@ extern s32 pad_input_delay_frames_l00;
 extern u8 D_L00_00220548;
 extern void net_set_player_join_callback(s32);
 extern void net_set_player_leave_callback(s32);
-extern s32 func_0015A1A0(u8 *);
+extern s32 net_connect_as_player(u8 *);
 extern s32 net_connect_game(void);
 extern void hero_net_spawn_remote();
 extern void hero_net_remove_remote(s32 *);
@@ -51,7 +51,7 @@ void net_level_connect(void) {
     profile->f1C = 1;
     profile->f228 = 0;
     profile->f6C9[0] = 0;
-    func_0015A1A0(NULL);
+    net_connect_as_player(NULL);
     net_connect_game();
     if (*(s32 *)profile->region20.bytes >= 2) {
         quick_select_pauses_game[0] = 0;

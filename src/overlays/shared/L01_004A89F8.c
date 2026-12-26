@@ -88,7 +88,7 @@ extern void flash_spawn(Moby *, vu0_q, f32, f32, vu0_q *, s32, u32, u32, f32);
 /* The two ways to throw, the muzzle, the damage and a streak of light. */
 extern Moby *piece_burst_spawn(Moby *, vu0_q *, vu0_q *, vu0_q *, f32);
 extern void chain_bolt_spawn(Moby *, vu0_q, vu0_q);
-extern vu0_q func_L01_004A88F8(Moby *, s32);
+extern vu0_q squad_bot_get_muzzle_position(Moby *, s32);
 extern f32 squad_item_get_bonus(s32);
 extern void particle_spawn_orange_streak(vu0_q *, vu0_q *);
 
@@ -156,7 +156,7 @@ s32 squad_bot_gun_event(Moby *moby, s32 event) {
                 s32 mask;
                 Shot *shot;
 
-                from = func_L01_004A88F8(moby, 0);
+                from = squad_bot_get_muzzle_position(moby, 0);
                 dir.q = vu0_resize_copy(between(&vars->aim_point, &from), 1.6666667f);
 
                 mask = 0x80000000;
@@ -177,7 +177,7 @@ s32 squad_bot_gun_event(Moby *moby, s32 event) {
                 vu0_q aim;
                 Shot *shot;
 
-                from = func_L01_004A88F8(moby, 0);
+                from = squad_bot_get_muzzle_position(moby, 0);
                 aim = quad_at(&vars->aim_point);
                 aim = vu0_add_xyz(aim, vector_from_angles(&D_002239D0, distance(aim, from) * 0.05f,
                     rand_angle(), rand_angle()));
@@ -204,7 +204,7 @@ s32 squad_bot_gun_event(Moby *moby, s32 event) {
                 f32 rise;
                 s32 i;
 
-                from = func_L01_004A88F8(moby, 0);
+                from = squad_bot_get_muzzle_position(moby, 0);
                 target.q = quad_at(&vars->throw_point);
                 dir.q = vu0_resize_copy(vu0_sub_xyz(target.q, moby->position), 0.16666667f);
 

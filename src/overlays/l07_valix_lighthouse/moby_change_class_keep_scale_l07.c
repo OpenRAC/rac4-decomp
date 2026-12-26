@@ -29,7 +29,7 @@ typedef struct {
 extern u8 moby_class_slot_by_id[];
 extern MobyClass *moby_class_table[];
 extern void moby_set_anim_frame(void *, s32, f32);
-extern void func_L00_00507EA8(u8 *);
+extern void evp_pkey_free_forward(u8 *);
 
 /* Change object class while preserving scale relative to the class default. */
 void moby_change_class_keep_scale_l07(ClassObject *object, s32 id)
@@ -52,5 +52,5 @@ void moby_change_class_keep_scale_l07(ClassObject *object, s32 id)
     object->scale = scale;
     object->data = resource->data;
     moby_set_anim_frame(object, 0, 0.0f);
-    func_L00_00507EA8((u8 *)object);
+    evp_pkey_free_forward((u8 *)object);
 }

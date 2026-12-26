@@ -103,15 +103,15 @@ extern u8 D_00221388;
 extern Style multi_launcher_shot_trail_style[];
 
 extern Moby *moby_spawn_pal(s32, s32);
-extern f32 func_00549AB8(s32);
-extern void func_00432630(s32);
+extern f32 weapon_get_shot_speed(s32);
+extern void multi_launcher_pending_shot_clear(s32);
 extern f32 rand_range_pal(f32, f32);
 extern f32 rand_range_signed_pal(f32, f32);
 extern f32 rand_angle_pal(void);
 extern vu0_q gravity_get_direction(vu0_q, s32);
-extern void func_004EF038(s32);
+extern void player_mobys_restore_collision_except(s32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, void *);
-extern void func_004EF188(void);
+extern void player_mobys_clear_collision(void);
 extern void func_00474368(Moby *, s32, s32);
 extern void multi_launcher_shot_get_tail_point(Moby *, vu0_q *);
 extern void moby_update_bounds(Moby *);
@@ -166,14 +166,14 @@ static __inline__ s32 in_state(Moby *m, s32 state) {
 static __inline__ s32 trace(vu0_q *from, vu0_q *to, s32 mode, Moby *ignore, void *record, s32 team) {
     s32 hit;
 
-    func_004EF038(team);
+    player_mobys_restore_collision_except(team);
     hit = coll_test_line(from, to, mode, ignore, record);
     if (hit != 0) {
         if (is_pod(coll_hit.moby) && in_state(coll_hit.moby, 3)) {
             func_00474368(coll_hit.moby, 4, -1);
         }
     }
-    func_004EF188();
+    player_mobys_clear_collision();
     return hit;
 }
 
@@ -209,12 +209,12 @@ Moby *multi_launcher_shot_spawn(Moby *launcher, vu0_q *pos, vu0_q front, vu0_q a
     multi_launcher_shot_slot_counter.value = (s32)(multi_launcher_shot_slot_counter.value + 1) % 0x30;
     vars->owner = hero;
     shot->owner = hero->id;
-    speed = func_00549AB8(10);
+    speed = weapon_get_shot_speed(10);
     vars->fA8 = -1;
     vars->fA4 = -1;
     qzero_r(&vars->f70);
     if (hero->remote != 0) {
-        func_00432630(id);
+        multi_launcher_pending_shot_clear(id);
     }
     vars->f0 = a;
     vars->f10 = b;

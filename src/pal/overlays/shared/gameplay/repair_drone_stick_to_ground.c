@@ -38,7 +38,7 @@ extern void func_00474368(void *, s32, s32);
 extern void moby_joint_offset_to_world(Object *, Object *, vu0_q, vu0_q *, vu0_q *, vu0_q *);
 extern vu0_q gravity_move_point(vu0_q, vu0_q, f32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
-extern s32 func_00478000(Object *);
+extern s32 moby_is_crate(Object *);
 extern s32 moby_pvar_header_word08(Object *);
 extern void joint_to_local_frame(Object *, Object *, vu0_q, vu0_q *, vu0_q *, vu0_q *);
 
@@ -73,7 +73,7 @@ void repair_drone_stick_to_ground(Object *moby) {
         height = ((f32 *)end)[2];
     }
     if (found && D_L01_00242440.moby != 0) {
-        if (func_00478000(D_L01_00242440.moby)) {
+        if (moby_is_crate(D_L01_00242440.moby)) {
             moby->position = vu0_set_xy(moby->position, D_L01_00242440.moby->position);
             pvars->fall_point = vu0_set_xy(pvars->fall_point, D_L01_00242440.moby->position);
             pvars->fall_point = moby->position = vu0_copy_z(moby->position, D_L01_00242440.position);

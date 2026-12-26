@@ -4,9 +4,9 @@
 #include "names/level_01.h"
 #include "names/levels.h"
 
-extern void func_L01_0048F2A0(void);
+extern void rig_apply_moby_params(void);
 extern void rig_set_driver(void);
-s32 D_L01_00221B70 = (s32)func_L01_0048F2A0;
+s32 D_L01_00221B70 = (s32)rig_apply_moby_params;
 s32 carrier_driver_interface = (s32)rig_set_driver;
 extern s32 carrier_interface[];
 extern s32 carrier_interface_block;

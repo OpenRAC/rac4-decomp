@@ -7,7 +7,7 @@ typedef struct WebPage {
     s32 f5B18;
 } WebPage;
 
-s32 func_01F03D08(s32, WebPage *);
+s32 text_editable_tag_handle_input(s32, WebPage *);
 
 /* Returns 1 if the page has no object at 0x5B18, otherwise the result of running it on the page. */
 s32 web_page_update_text_input(WebPage *page)
@@ -15,5 +15,5 @@ s32 web_page_update_text_input(WebPage *page)
     if (page->f5B18 == 0) {
         return 1;
     }
-    return func_01F03D08(page->f5B18, page);
+    return text_editable_tag_handle_input(page->f5B18, page);
 }

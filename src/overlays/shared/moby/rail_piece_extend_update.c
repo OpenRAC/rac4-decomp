@@ -2,7 +2,7 @@
 #include "names/game.h"
 #include "names/levels.h"
 
-extern void func_L05_004F3E38(u8 *);
+extern void rail_piece_init(u8 *);
 extern void moby_set_state(u8 *, s32, s32);
 extern void rail_piece_update(u8 *);
 
@@ -13,7 +13,7 @@ void rail_piece_extend_update(u8 *moby) {
 
     switch (*(u8 *)(moby + 0x20)) {
     case 0:
-        func_L05_004F3E38(moby);
+        rail_piece_init(moby);
         break;
     case 1:
         if (*(u8 *)(vars + 0x11) == 0) {

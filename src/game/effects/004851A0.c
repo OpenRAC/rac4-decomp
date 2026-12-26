@@ -88,7 +88,7 @@ extern Moby *target_mobys[];
 extern u8 *particle_texture_lists[];
 
 extern void callback_list_append(void *, void (*)(void *), void *);
-extern void func_0044E100(void *, vu0_q *, vu0_q *, s32, s32, s32, s32, Moby *, Moby *, u32);
+extern void ribbon_moby_request_spawn(void *, vu0_q *, vu0_q *, s32, s32, s32, s32, Moby *, Moby *, u32);
 extern void moby_spawn_floating_sparks(void *, Moby *, vu0_q, s32, f32);
 extern void moby_emit_drifting_volume_particles(void *, Moby *, vu0_q, s32, s32, s32, s32, f32);
 extern void moby_emit_burn_effects(void *, Moby *, vu0_q, s32, f32, s32, s32);
@@ -329,7 +329,7 @@ void moby_update_status_effects(Moby *moby) {
 
                 from = moby_get_random_surface_point(moby, -1);
                 to = moby_get_random_surface_point(next, -1);
-                func_0044E100(D_00221280, &from, &to, 30, 4, 1, 0, moby, next, 0x80804020);
+                ribbon_moby_request_spawn(D_00221280, &from, &to, 30, 4, 1, 0, moby, next, 0x80804020);
                 jump_to(next, found->f18, D_0021F300[0]);
                 for (i = 0; i < 12; i++) {
                     throw_streak(&to);
@@ -338,7 +338,7 @@ void moby_update_status_effects(Moby *moby) {
                 from = to_world(from);
                 to = next->bounding_sphere;
                 to = to_world(to);
-                func_0044E100(D_00221280, &from, &to, 30, 4, 1, 0, moby, next, 0x80804020);
+                ribbon_moby_request_spawn(D_00221280, &from, &to, 30, 4, 1, 0, moby, next, 0x80804020);
                 jump_to(next, found->f18, D_0021F300[0]);
                 for (k = 0; k < 12; k++) {
                     throw_streak(&to);

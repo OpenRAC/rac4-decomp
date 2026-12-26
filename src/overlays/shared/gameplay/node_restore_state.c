@@ -85,7 +85,7 @@ extern Tbl match_state;
 
 extern void node_show(Moby *, s32);
 extern void *class_vtable_get(s32 object_class, s32 selector, s32 unused);
-extern void *func_L01_006AE9E8(int a);
+extern void *vehicle_find_by_moby(int a);
 
 /* Makes a hidden moby visible and solid again. */
 static inline void reset_flags(Moby *m) {
@@ -153,7 +153,7 @@ void node_restore_state(Moby *node) {
         door = moby_array + pvars->door_index;
         if (door->f67 == 8) {
             door->f67 = 7;
-            other = func_L01_006AE9E8((int)door);
+            other = vehicle_find_by_moby((int)door);
             if (other != NULL) {
                 other->f2D0 = 1;
             }

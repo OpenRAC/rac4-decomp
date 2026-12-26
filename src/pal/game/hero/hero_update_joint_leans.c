@@ -76,7 +76,7 @@ extern f32 angle_add_pal(f32, f32);
 extern f32 angle_sub_pal(f32, f32);
 extern f32 func_00476080(f32 *, f32, f32);
 extern s32 pad_pressed_within(s32, s32, s32, s32);
-extern s32 func_005167E8(Hero *);
+extern s32 hero_get_held_weapon_id(Hero *);
 extern f32 hero_local_heading(Hero *, const f32 *, s32);
 
 /* A rate times a factor, for the length of the frame. */
@@ -129,7 +129,7 @@ static __inline__ void set_right_clavicle_gains(Hero *hero, f32 gain, f32 dampin
 /* Turns the hero's joints on top of the animation: the strafe turns the root to its heading, and the walk, the glide and the jumps lean the body by the turn. */
 void hero_update_joint_leans(Hero *hero) {
     if ((hero->strafing != 0 || (hero->cameraMode == 1 && pad_pressed_within(40, 2, 0, hero->pad) != 0
-            && func_005167E8(hero) != 1 && func_005167E8(hero) != 15))
+            && hero_get_held_weapon_id(hero) != 1 && hero_get_held_weapon_id(hero) != 15))
         && hero->state != 16 && hero->stickLength > 0.15f && hero->state != 11 && hero->state != 100 && hero->state != 103
         && hero->strafingBack == 0) {
         f32 lean;

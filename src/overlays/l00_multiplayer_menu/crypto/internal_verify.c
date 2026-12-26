@@ -29,6 +29,7 @@ struct Ctx {
     Item *item;
 };
 
+extern u8 x509_verify_default_callback[];
 extern u8 func_L00_0052E194[];
 s32 func_0052D4A0(Item *);
 s32 func_0052D728(Item *);
@@ -54,7 +55,7 @@ s32 internal_verify(Ctx *ctx) {
     callback = ctx->cfg->cb;
     list = ctx->list;
     if (callback == NULL) {
-        callback = (Cb)(func_L00_0052E194 + 4);
+        callback = (Cb)(x509_verify_default_callback);
     }
     idx = list->count;
     idx = ctx->idx = idx - 1;

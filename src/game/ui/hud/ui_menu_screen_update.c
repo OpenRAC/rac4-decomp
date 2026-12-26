@@ -4,7 +4,7 @@
 #include "names/game_data.h"
 #include "names/resident_data.h"
 
-extern void func_0048F7E0(void *arg0);
+extern void pad_clear_history(void *arg0);
 extern void pad_reset_input(void *o);
 extern void ui_player_set_lock_owner(s32 i, s32 a, s32 b);
 extern void ui_menu_open(s32 arg0);
@@ -67,7 +67,7 @@ void ui_menu_screen_update(s32 screen) {
                 var_a1 += 1;
             } while (var_a2 < 7);
             pad_reset_input(*(void **)((u8 *)hero + 0x2F00));
-            func_0048F7E0(*(void **)((u8 *)hero + 0x2F00));
+            pad_clear_history(*(void **)((u8 *)hero + 0x2F00));
             var_a2_2 = 0;
             var_a1_2 = sp;
             do {
@@ -79,7 +79,7 @@ void ui_menu_screen_update(s32 screen) {
             } while (var_a2_2 < 7);
         } else {
             pad_reset_input(*(void **)((u8 *)hero + 0x2F00));
-            func_0048F7E0(*(void **)((u8 *)hero + 0x2F00));
+            pad_clear_history(*(void **)((u8 *)hero + 0x2F00));
         }
         if (*(s32 *)(menu + 0x4) == 0) {
             temp_v0_2 = class_vtable_get(0x2120, 0, 0xC);

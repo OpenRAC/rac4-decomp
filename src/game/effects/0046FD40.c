@@ -139,7 +139,7 @@ void rain_init(void) {
     rain_state.f3EC0 = 0;
     rain_state.first_drop = rain_state.drops;
     set = &view_render_params;
-    rain_state.f150 = join(vu0_load_pair(set->fB0, set->fB4), vu0_load_pair(set->fA0, 0));
+    rain_state.f150 = join(vu0_load_pair(set->fB0, set->fB4), vu0_load_pair(set->fA0, 10000.0f));
     rain_state.f3EC8 = 3500.0f;
     rain_state.f3ED0 = 1.0f / 3500.0f;
     rain_state.f3ECC = 28000.0f;

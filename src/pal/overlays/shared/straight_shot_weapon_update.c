@@ -82,12 +82,12 @@ extern s32 sound_play_moby_pal(s32, s32, Moby *);
 extern void hero_find_moby_owner(Moby *, Hero **);
 extern void hero_cancel_weapon_action(Hero *);
 extern void hero_queue_slot_sound_event(Hero *, u8, s32, s16, s32, void *);
-extern s32 func_00523B98(Hero *, s32, s32, s32);
+extern s32 hero_peek_weapon_event(Hero *, s32, s32, s32);
 extern s32 hero_take_weapon_message(Hero *, s32, s32, u8 *);
 extern s32 hero_weapon_is_usable(Hero *, s32);
-extern void func_L01_003EB020(Moby *, Hero *, u8 *);
+extern void straight_shot_weapon_fire(Moby *, Hero *, u8 *);
 extern void hero_gun_aim_update(Moby *, Hero *);
-extern s32 func_L01_00535D10(s32, void *);
+extern s32 rumble_is_playing_for_hero(s32, void *);
 
 /* Updates a gun that a hero holds: aims it, counts and fires its shots, and runs its sounds and the pad's rumble. */
 void straight_shot_weapon_update(Moby *moby) {
@@ -108,7 +108,7 @@ void straight_shot_weapon_update(Moby *moby) {
     if (hero->state == 1) {
         hero->ops->f3C(hero, 0x1D, 1, 0, 1);
     }
-    if (D_L01_002206F0 != 0 && hero != 0 && hero->is_local == 0 && func_00523B98(hero, 0, 1, 0) == 0
+    if (D_L01_002206F0 != 0 && hero != 0 && hero->is_local == 0 && hero_peek_weapon_event(hero, 0, 1, 0) == 0
         && hero_weapon_is_usable(hero, 0) == 0) {
         D_00220648[3] = 1;
         return;
@@ -131,7 +131,7 @@ void straight_shot_weapon_update(Moby *moby) {
         vars->wait = 0x11;
         vars->idle = 0;
         if (kind == 8) {
-            func_L01_003EB020(moby, hero, event);
+            straight_shot_weapon_fire(moby, hero, event);
             moby->f67 = 0;
             vars->shot->f67 = 1;
         } else if (kind == 4 && vars->ready == 1) {
@@ -162,7 +162,7 @@ void straight_shot_weapon_update(Moby *moby) {
             vars->rumble = -1;
         }
     }
-    if (vars->rumble > 0 && func_L01_00535D10(vars->rumble - 1, hero->f2F00) == 0) {
+    if (vars->rumble > 0 && rumble_is_playing_for_hero(vars->rumble - 1, hero->f2F00) == 0) {
         vars->rumble = -1;
     }
 }

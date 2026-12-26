@@ -115,9 +115,9 @@ extern s32 station_turret_handle_hits(Moby *);
 extern void station_turret_post_update(Moby *);
 extern s32 station_turret_line_of_fire_clear(Moby *, s32);
 extern s32 station_turret_pick_spot(Moby *);
-extern void func_L01_0050EDB0(Moby *);
+extern void station_turret_drop_pickups(Moby *);
 extern void moby_mover_turn_to_point(Moby *, vu0_q);
-extern void func_L01_005AB3F8(Moby *, vu0_q, vu0_q, f32, f32);
+extern void moby_mover_circle_facing_point(Moby *, vu0_q, vu0_q, f32, f32);
 
 /* Sets the first flag; says whether it was clear before. */
 static __inline__ s32 claim_first(u8 *flags) {
@@ -244,7 +244,7 @@ void station_turret_update(Moby *moby) {
             } else {
                 vars->f54 = 0;
                 vars->f83 = 1;
-                func_L01_005AB3F8(moby, vars->spot, vars->spot, vars->f444, 0.15f);
+                moby_mover_circle_facing_point(moby, vars->spot, vars->spot, vars->f444, 0.15f);
             }
         } else if (!hold_fire) {
             moby_set_state(moby, 2, -1);
@@ -337,7 +337,7 @@ void station_turret_update(Moby *moby) {
             moby->mode_flags |= 0x300;
             vars->opacity = vars->saved_opacity;
             vars->size = vars->saved_size;
-            func_L01_0050EDB0(moby);
+            station_turret_drop_pickups(moby);
             release(moby, vars->target_hero);
             sound_play_class_on_moby(7, 0, moby, 0x2510);
         }

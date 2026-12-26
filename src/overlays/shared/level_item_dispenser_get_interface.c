@@ -7,11 +7,11 @@
 extern void level_item_dispenser_deactivate(void);
 extern void level_item_dispenser_activate(void);
 extern void level_item_dispenser_is_active(void);
-extern void func_L01_00516FE0(void);
-extern void func_L01_00517020(void);
+extern void level_item_dispenser_get_progress(void);
+extern void level_item_dispenser_is_complete(void);
 void *level_item_dispenser_activation_interface[2] = { level_item_dispenser_deactivate, level_item_dispenser_activate };
 void *level_item_dispenser_is_active_method = level_item_dispenser_is_active; /* third entry of the 0x13 table (*len = 0xC) */
-void *level_item_dispenser_progress_interface[2] = { func_L01_00516FE0, func_L01_00517020 };
+void *level_item_dispenser_progress_interface[2] = { level_item_dispenser_get_progress, level_item_dispenser_is_complete };
 extern u8 level_item_dispenser_interface[];
 
 /* Returns the callback table for this id (0, 0x13 or 0x14) and stores its length in *len; 0 for any other id. */

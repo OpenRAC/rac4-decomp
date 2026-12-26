@@ -137,7 +137,7 @@ extern void moby_motion_update(Moby *);
 extern s32 func_00488828(Moby *);
 extern void sound_keep_playing_on_moby(s32 *, Moby *, s32);
 extern void sound_stop_handle(s32);
-extern vu0_q func_L01_004A88F8(Moby *, s32);
+extern vu0_q squad_bot_get_muzzle_position(Moby *, s32);
 extern vu0_q squad_bot_get_aim_direction(Moby *);
 extern void squad_bot_draw_order_icons(Moby *);
 extern void squad_bot_draw_thruster_flames(Moby *);
@@ -341,8 +341,8 @@ void squad_bot_update_common(Moby *moby) {
             f32 pitch, yaw;
             Lean lean;
 
-            pitch = -math_atan2(flat_length(way_from(func_L01_004A88F8(moby, 0), vars->goal)),
-                                   vec_z(way_from(func_L01_004A88F8(moby, 0), vars->goal)));
+            pitch = -math_atan2(flat_length(way_from(squad_bot_get_muzzle_position(moby, 0), vars->goal)),
+                                   vec_z(way_from(squad_bot_get_muzzle_position(moby, 0), vars->goal)));
             lean.angle = -math_atan2(flat_length(dir), vec_z(dir));
             pitch -= lean.angle;
             pitch += vars->joints[2].f44 * 2.0f;

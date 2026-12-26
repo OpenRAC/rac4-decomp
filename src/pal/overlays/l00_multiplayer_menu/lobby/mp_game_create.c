@@ -63,7 +63,7 @@ s32 mp_selected_game_mode = 0;
 extern s32 mp_game_drain_queries(u8 *);
 extern void net_kicked_ids_clear(void);
 extern s32 mp_game_setting_index(s32);
-extern s32 func_L00_00710610(s32, const MenuOptionValues *);
+extern s32 mp_game_setting_read_for_create(s32, const MenuOptionValues *);
 extern void *libc_memset(void *, s32, s32);
 extern s32 func_00146D10(void);
 extern u32 libc_strlen(const char *);
@@ -102,7 +102,7 @@ s32 mp_game_create(u8 *state, MenuOptionValues *values, s32 mode, s32 count, s32
     state[0x11] = 0;
     session = mp_session_pal;
     service = session->service;
-    mp_selected_game_mode = func_L00_00710610(mp_game_setting_index(5), values);
+    mp_selected_game_mode = mp_game_setting_read_for_create(mp_game_setting_index(5), values);
     libc_memset(&req, 0, sizeof(req));
     req.stamp = func_00146D10();
     req.option = values->f148[9];
@@ -157,7 +157,7 @@ s32 mp_game_create(u8 *state, MenuOptionValues *values, s32 mode, s32 count, s32
             online_session_state_pal.current = online_session_state_pal.f14;
             online_session_state_pal.value = values->f148[7];
             online_session_state_pal.mode = mode;
-            online_session_state_pal.option = func_L00_00710610(mp_game_setting_index(3), values);
+            online_session_state_pal.option = mp_game_setting_read_for_create(mp_game_setting_index(3), values);
             online_session_state_pal.count = count;
             for (i = 0; i < count; i++) {
                 online_session_state_pal.timers[i].id = id;

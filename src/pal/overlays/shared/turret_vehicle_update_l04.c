@@ -121,7 +121,7 @@ extern void hover_vehicle_update_sounds(Moby *);
 extern s32 func_L00_005A1078(void);
 extern void overlay_open_with_callback(s32, s32, void *);
 extern void ridden_vehicle_hint_callback(void);
-extern void func_L04_00524D88(s32, s32, s32);
+extern void mission_hint_request(s32, s32, s32);
 extern s32 timer_tick_short(s16 *);
 
 /* The length of v's x and y. */
@@ -289,7 +289,7 @@ void turret_vehicle_update_l04(Moby *moby) {
         if (vars->f32F < 50) {
             vars->f32F++;
             if (vars->f32F == 50) {
-                func_L04_00524D88(0x2877, 0x1F5, 2);
+                mission_hint_request(0x2877, 0x1F5, 2);
             }
         }
         timer_tick_short(&vars->f330);

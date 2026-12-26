@@ -60,18 +60,18 @@ extern Hero *hero_pointers[];
 extern Moby *sphere_hit_mobys[];
 extern u8 beam_ribbon_params[];
 extern Moby *beam_weapon_get_target(Moby *, s32);
-extern vu0_q func_L01_00465FE8(Moby *);
+extern vu0_q beam_weapon_get_aim_point(Moby *);
 extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
 extern s32 ribbon_build_path(vu0_q *, vu0_q *, s32, void *);
 extern f32 weapon_get_level_value(s32, s32, s32, s32);
 extern void damage_record_init(void *, void *, s32, vu0_q, f32);
 extern void beam_weapon_add_target_on_line(Moby *, vu0_q, vu0_q, LockBeamDamageRecord *, Moby **, s32 *);
-extern void func_004EE000(s32);
+extern void player_mobys_restore_collision_except(s32);
 extern s32 coll_test_sphere(vu0_q *, s32, void *, void *, f32);
-extern void func_004EE150(void);
+extern void player_mobys_clear_collision(void);
 extern s32 beam_weapon_is_target_excluded(Moby *, Moby **, s32);
 extern void beam_weapon_append_target(Moby *, Moby *, s32);
-extern void func_L01_004669F0(Moby **, s32, LockBeamDamageRecord *);
+extern void beam_weapon_damage_targets(Moby **, s32, LockBeamDamageRecord *);
 
 /* The scalar product of two vectors. */
 static __inline__ f32 dot(vu0_q a, vu0_q b, vu0_q *saved) {
@@ -124,7 +124,7 @@ void beam_weapon_collect_targets(Moby *moby, Beam *beam, vu0_q aim) {
     vu0_q point;
 
     beam->aim = aim;
-    point = func_L01_00465FE8(beam_weapon_get_target(moby, 0));
+    point = beam_weapon_get_aim_point(beam_weapon_get_target(moby, 0));
     if (dot(point, point, saved) > 0.0f) {
         vars->goal = point;
     }
@@ -156,9 +156,9 @@ void beam_weapon_collect_targets(Moby *moby, Beam *beam, vu0_q aim) {
         }
         beam_weapon_add_target_on_line(moby, path[i], path[i + 2], &record, hits, &count);
     }
-    func_004EE000(owner_of(vars->hero->player));
+    player_mobys_restore_collision_except(owner_of(vars->hero->player));
     n = coll_test_sphere(&beam->eye, 0x85, 0, 0, 1.0f);
-    func_004EE150();
+    player_mobys_clear_collision();
     for (i = 0; i < n; i++) {
         Moby *target = sphere_hit_mobys[i];
 
@@ -166,7 +166,7 @@ void beam_weapon_collect_targets(Moby *moby, Beam *beam, vu0_q aim) {
             beam_weapon_append_target(moby, target, target->cls);
         }
     }
-    func_L01_004669F0(vars->targets, vars->count, &record);
+    beam_weapon_damage_targets(vars->targets, vars->count, &record);
     {
         vu0_q step, end = vars->eye;
 

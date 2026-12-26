@@ -57,7 +57,7 @@ typedef struct {
 extern s32 game_frame_count;
 extern CrateStackHero *current_hero;
 extern vu0_q collision_hit_point[];
-extern s32 func_004776D8(void *);
+extern s32 moby_is_crate(void *);
 extern void crate_break(void *, s32, s32);
 extern void crate_give_contents(void *);
 extern f32 math_approach(f32 *, f32, f32);
@@ -145,7 +145,7 @@ void crate_stack_update(CrateStackMoby *crate) {
             vars->flags &= ~0x10;
         }
         vars->flags &= ~4;
-        if (func_004776D8(crate) == 0) {
+        if (moby_is_crate(crate) == 0) {
             return;
         }
         if (vars->flags & 2) {

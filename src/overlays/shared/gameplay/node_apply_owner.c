@@ -135,7 +135,7 @@ extern s32 game_frame_count;
 extern Handler *class_vtable_get(s32, s32, s32);
 extern s32 overlay_voice_done_level(void *);
 extern s32 node_turret_is_in_line(Moby *, Moby *);
-extern void func_L01_004CF6B0(void *);
+extern void node_hide_or_spawn_drop_beam(void *);
 extern void node_restore_state(void *);
 extern void node_vehicle_respawn(void *);
 extern void node_turret_respawn(void *);
@@ -173,7 +173,7 @@ void node_apply_owner(Moby *node) {
                 if (capture->fC == overlay_voice_done_level(node)) {
                     vars->capture_point = other;
                     if (match_rules->f23 != 0) {
-                        func_L01_004CF6B0(node);
+                        node_hide_or_spawn_drop_beam(node);
                     }
                     if (match_rules->f0A != 0) {
                         if (vars->capture_point->state != 0) {

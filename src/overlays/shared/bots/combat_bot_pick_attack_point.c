@@ -10,7 +10,7 @@ typedef struct {
 } Moby;
 
 extern s32 D_002239D0;
-extern vu0_q func_L01_00495378(Moby *);
+extern vu0_q combat_bot_get_target_position(Moby *);
 extern f32 rand_range(f32, f32);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_add(f32, f32);
@@ -25,7 +25,7 @@ static __inline__ vu0_q unit_of(vu0_q v) {
 
 /* A random point up to 10 from the target, within 50 degrees of the direction to the moby, less the unit vector that points to the moby. */
 vu0_q combat_bot_pick_attack_point(Moby *moby) {
-    vu0_q target = func_L01_00495378(moby);
+    vu0_q target = combat_bot_get_target_position(moby);
     vu0_q step = moby->position;
     f32 reach = rand_range(0.0f, 10.0f);
     f32 angle, y;

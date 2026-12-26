@@ -7,7 +7,7 @@ typedef struct Type1 {
 } Type1;
 extern void func_L00_005DD4A0(void *);
 extern Type1 *func_L00_005DEBD0(s32, s32, s32);
-extern s32 func_L01_0056CDB0(void *);
+extern s32 encounter_refund_reinforcement(void *);
 extern void spawn_link_clear(void *);
 extern void moby_pool_release(void *);
 extern void moby_set_state_level(void *, s32, s32);
@@ -18,7 +18,7 @@ void hover_drone_die(void *object, s32 flag) {
     u8 *linked = *(u8 **)((u8 *)object + 0xAC);
     Type1 *callback;
 
-    func_L01_0056CDB0(object);
+    encounter_refund_reinforcement(object);
     spawn_link_clear(object);
     moby_unit_disable(object);
     if (flag == 0) {

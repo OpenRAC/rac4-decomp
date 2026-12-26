@@ -40,7 +40,7 @@ struct Vars {
 extern s32 current_view;
 extern void mine_launcher_draw_ribbons(Entity *entity);
 extern void mine_launcher_draw_pulse_sphere(Entity *entity);
-extern Hero *func_00511D08(Hero *hero);
+extern Hero *hero_if_local(Hero *hero);
 extern void weapon_landing_marker_draw(void *first, void *second, s32 flags, s32 reserved, Hero *hero, f32 scale);
 
 /* Draw callback of the beam moby: draws its records and, when its owner is the local player's
@@ -76,7 +76,7 @@ void mine_launcher_draw(Entity *moby)
         u32 effect = (u32)vars->effect->vars;
         void *first = (void *)(effect + 0xF0);
         void *second = (void *)(effect + 0x100);
-        Hero *activeHero = func_00511D08(hero);
+        Hero *activeHero = hero_if_local(hero);
         weapon_landing_marker_draw(first, second, 0, 1, activeHero, 1.0f);
     }
 }

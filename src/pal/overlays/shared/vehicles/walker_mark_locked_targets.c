@@ -49,8 +49,8 @@ extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
 extern f32 lerp_float_pal(f32, f32, f32);
 extern Health *moby_get_damage_vars_pal(Moby *);
 extern void ridden_vehicle_set_collision(Moby *, s32);
-extern vu0_q func_L01_004ED018(void *);
-extern vu0_q func_L01_004ED050(void *);
+extern vu0_q walker_get_gun_origin(void *);
+extern vu0_q walker_get_other_gun_origin(void *);
 extern s32 walker_target_count(Moby *, Vars *);
 extern void target_marker_add(s32, Moby *, s32, f32, vu0_q *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
 
@@ -88,9 +88,9 @@ vu0_q walker_mark_locked_targets(Moby *moby, Vars *vars, Hero *hero, vu0_q aim, 
     vu0_q *start;
 
     if (first != 0) {
-        from = func_L01_004ED018(moby);
+        from = walker_get_gun_origin(moby);
     } else {
-        from = func_L01_004ED050(moby);
+        from = walker_get_other_gun_origin(moby);
     }
     at = moby->position;
     count = walker_target_count(moby, vars);

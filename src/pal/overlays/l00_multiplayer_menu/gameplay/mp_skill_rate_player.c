@@ -20,7 +20,7 @@ extern Roster match_results;
 s32 mp_skill_slot_in_use(s32 i);
 s32 mp_slot_team(s32 i);
 f32 mp_skill_rating_delta(s32 ta, s32 tb, f32 a, f32 b);
-f32 func_L00_0077FCA0(f32 x, f32 lo, f32 hi);
+f32 float_clamp_mp_menu(f32 x, f32 lo, f32 hi);
 
 /* Returns a player slot's new rating after the match: the old one plus the average rating change
    against each opponent, limited to the maximum at +0x166C. Returns 0 for an unused slot. */
@@ -56,7 +56,7 @@ f32 mp_skill_rate_player(s32 slot) {
         delta += change / opponents;
     }
     g = (u8 *)&online_session_state_pal;
-    result = func_L00_0077FCA0(rating + delta, 0.0f, *(f32 *)(g + 0x166C));
+    result = float_clamp_mp_menu(rating + delta, 0.0f, *(f32 *)(g + 0x166C));
     } else {
         result = 0.0f;
     }

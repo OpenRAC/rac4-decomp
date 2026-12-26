@@ -18,7 +18,7 @@ extern ScriptedScene scripted_scene;
 extern s32 current_level;
 extern void scripted_scene_moby_pulse_color(s32, s32, s32, s32);
 extern void exhaust_flames_set_enabled(s32);
-extern void func_L01_0052F358(void);
+extern void scripted_scene_update_effects_l01(void);
 
 // // Goes through the mobys in the table at +0x1F0 of the block (count at +0x84). Depending on the value at each
 // // moby's +0xBC it calls `scripted_scene_moby_pulse_color` with fixed values and sets bits in its +0x74. Then it calls
@@ -59,7 +59,7 @@ void scripted_scene_update_actor_colors(void) {
             }
         }
     }
-    func_L01_0052F358();
+    scripted_scene_update_effects_l01();
     if (scripted_scene.shot == 0x14 && scripted_scene.frame < 0xA0) {
         exhaust_flames_set_enabled(0);
     }

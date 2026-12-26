@@ -144,7 +144,7 @@ extern void gun_turret_post_update(Moby *);
 extern void approach_point_update(Moby *);
 extern void turret_beam_charge(Moby *, f32);
 extern s32 encounter_request_reinforcement(s32, Moby *, s32);
-extern s32 func_L01_0056CDB0(Moby *);
+extern s32 encounter_refund_reinforcement(Moby *);
 extern void moby_set_phase(Moby *, s32);
 extern s32 line_sound_create_empty(void);
 extern s32 line_sound_set_radius(s32, f32);
@@ -516,7 +516,7 @@ void shield_beam_turret_update(Moby *moby) {
         case 5:
             if (enter_mode(moby)) {
                 vars->fire_timer_frames = vars->f288;
-                func_L01_0056CDB0(moby);
+                encounter_refund_reinforcement(moby);
             }
             loop_anim(moby, 2);
             raise_to(vars, distance_xy(moby->pos, vars->hit), vu0_lane_z(vars->hit) - vu0_lane_z(moby->pos));

@@ -5,7 +5,7 @@
 
 extern void *net_client_record_get();
 extern void *net_client_record_alloc();
-extern void func_01ECCE40();
+extern void net_peer_mark_streams();
 extern u8 *net_object_context;
 
 /* Finds or creates the record of client `client`, sets its main object to the object limit (meaning
@@ -22,5 +22,5 @@ void net_reset_peer_record(s32 conn, s32 client) {
     }
     object_limit = *(s32 *)(net_object_context + 0x100);
     *(s32 *)(peer + 4) = object_limit;
-    func_01ECCE40(peer);
+    net_peer_mark_streams(peer);
 }

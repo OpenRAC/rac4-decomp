@@ -41,7 +41,7 @@ extern void snd_queue_command_4e(s32 a, s32 b, s32 c);
 extern void sound_update_group_volumes(void);
 extern void snd_queue_command_09(s32 a, s32 b);
 extern void snd_queue_command_60(s32 a, ReverbSettings *r);
-extern void func_004E2568(void);
+extern void sound_voices_clear(void);
 
 // Sound setup: clears four 16-byte entries at D_001D2250, two words of
 // `sound_system` and, in each of 0x34 blocks of 0x80 bytes from `sound_system`, the
@@ -93,5 +93,5 @@ void sound_system_init(void) {
     r.xC = 0x8000;
     r.x10 = 0x8000;
     snd_queue_command_60(1, &r);
-    func_004E2568();
+    sound_voices_clear();
 }

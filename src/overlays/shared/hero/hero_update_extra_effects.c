@@ -37,7 +37,7 @@ extern u32 play_time_frames;
 extern MessageRecord message_records[];
 
 extern s32 weapon_is_owned(s32, s32);
-extern void func_0047ECC8(ItemMoby *);
+extern void moby_apply_neutral_light(ItemMoby *);
 extern void help_message_show_with_cooldown(s32, s32, s32, s32);
 extern s32 func_00515740(u8 *);
 extern f32 math_atan2(f32, f32);
@@ -104,8 +104,8 @@ void hero_update_extra_effects(u8 *hero) {
                 F(hero, ItemMoby *, 0x2340)->alpha = F(hero, u8 *, 0x2EF0)[0x23];
                 F(hero, ItemMoby *, 0x2344)->alpha = F(hero, u8 *, 0x2EF0)[0x23];
             } else if (current_level == 0x36 || current_level == 0x4A) {
-                func_0047ECC8(F(hero, ItemMoby *, 0x2340));
-                func_0047ECC8(F(hero, ItemMoby *, 0x2344));
+                moby_apply_neutral_light(F(hero, ItemMoby *, 0x2340));
+                moby_apply_neutral_light(F(hero, ItemMoby *, 0x2344));
             }
         } else {
             if (F(hero, s32, 0x25CC) == 0x7D) {

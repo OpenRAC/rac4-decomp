@@ -72,11 +72,11 @@ extern void func_00474368(Moby *, s32, s32);
 extern void moby_damage_queue_hit_pal(Moby *, Moby *, f32, s32, vu0_q, vu0_q);
 extern f32 lerp_float_pal(f32, f32, f32);
 extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
-extern void func_004EF038(s32);
-extern void func_004EF188(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern void shot_split(Moby *, vu0_q, vu0_q);
 extern void splash_scale_axes(Moby *);
-extern void func_L01_0049B608(void *);
+extern void splash_apply_blast(void *);
 extern void splash_spawn_spark(Moby *);
 extern void splash_emit_trail(Moby *, s32, s32);
 
@@ -160,9 +160,9 @@ void splash_update(Moby *moby) {
             Moby *owner = moby->owner;
             s32 touched;
 
-            func_004EF038(-1);
+            player_mobys_restore_collision_except(-1);
             touched = coll_sphere_push(&moby->position, 0, owner, radius);
-            func_004EF188();
+            player_mobys_clear_collision();
             if (touched) {
                 Hit *hit = &trace_result;
 
@@ -242,7 +242,7 @@ void splash_update(Moby *moby) {
             moby->alpha = (s32)(part * 64.0f);
         }
         if (vars->size > 0.4f && turn_of(moby) == 0 && moby->timer > 12) {
-            func_L01_0049B608(moby);
+            splash_apply_blast(moby);
         }
         if (timer_tick_halfword(&moby->timer)) {
             moby_delete_pal(moby);

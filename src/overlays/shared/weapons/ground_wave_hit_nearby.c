@@ -36,9 +36,9 @@ typedef struct {
 
 extern Player *hero_pointers[];
 extern Moby *sphere_hit_mobys[];
-extern void func_004EE000(s32);
+extern void player_mobys_restore_collision_except(s32);
 extern s32 coll_test_sphere(vu0_q *, s32, Moby *, vu0_q *, f32);
-extern void func_004EE150(void);
+extern void player_mobys_clear_collision(void);
 extern Body *moby_get_damage_vars(Moby *);
 extern void ground_wave_build_damage(Moby *, vu0_q, u8 *);
 extern void moby_damage_queue(Moby *, u8 *);
@@ -69,9 +69,9 @@ void ground_wave_hit_nearby(Moby *moby) {
     s32 count, i;
     u8 event[0x30];
 
-    func_004EE000(target_owner(vars->player->target));
+    player_mobys_restore_collision_except(target_owner(vars->player->target));
     count = coll_test_sphere(position, 0x1000, moby, 0, 3.0f);
-    func_004EE150();
+    player_mobys_clear_collision();
     for (i = 0; i < count; i++) {
         Moby *hit = sphere_hit_mobys[i];
 

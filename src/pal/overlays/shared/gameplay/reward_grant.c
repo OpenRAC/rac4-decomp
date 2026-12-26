@@ -17,13 +17,13 @@ typedef struct Rec {
 } Rec;
 
 extern Stats player_progress;
-extern Rec *level_challenge_def_get(s32 record);
+extern Rec *skill_point_def_get(s32 record);
 extern void reward_record_apply(u8 *p);
 
 /* Grants a reward record: its items, its amount rounded down to hundreds and its second amount
    added to the saved totals. */
 void reward_grant(s32 reward_id) {
-    Rec *reward = level_challenge_def_get(reward_id);
+    Rec *reward = skill_point_def_get(reward_id);
     reward_record_apply(reward->item_ids);
     if (reward->bolt_reward != 0) {
         player_progress.x0 += (s32)(reward->bolt_reward * 0.01f) * 100;

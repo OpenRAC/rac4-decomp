@@ -42,7 +42,7 @@ extern void crypto_random_reseed(s32, s32);
 extern void err_clear_error(void);
 extern s32 *libc_errno_ptr(void);
 extern s32 SSL_state(SslConnection *);
-extern void func_L00_004FF488(SslConnection *);
+extern void ssl_clear_and_restore_method(SslConnection *);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern void *buf_mem_new(void);
 extern s32 buf_mem_grow(void *, s32);
@@ -70,7 +70,7 @@ s32 ssl23_connect(SslConnection *s) {
     }
 
     if (!(SSL_state(s) & 0x3000) || (SSL_state(s) & 0x4000)) {
-        func_L00_004FF488(s);
+        ssl_clear_and_restore_method(s);
     }
     s->in_handshake++;
 

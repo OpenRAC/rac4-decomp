@@ -36,7 +36,7 @@ extern void func_00474368(Moby *, s32, s32);
 extern void sound_play_moby_pal(s32, s32, Moby *);
 extern void bubble_spawn(void *, vu0_q, vu0_q, vu0_q, f32, f32, s32, s32);
 extern void shot_explosion_throw_pieces(Moby *, vu0_q, vu0_q);
-extern void func_L01_004805B0(Moby *);
+extern void tracked_mobys_tick_and_queue_draw(Moby *);
 
 /* The up axis. */
 static __inline__ vu0_q up_axis(void) {
@@ -92,7 +92,7 @@ void shot_explosion_update(Moby *moby) {
         /* fall through */
     }
     case 2:
-        func_L01_004805B0(moby);
+        tracked_mobys_tick_and_queue_draw(moby);
         break;
     case 3:
         moby_delete_pal(moby);

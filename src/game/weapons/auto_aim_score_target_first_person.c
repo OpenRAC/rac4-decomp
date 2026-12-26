@@ -26,7 +26,7 @@ typedef struct {
 
 extern f32 math_atan2(f32, f32);
 extern f32 angle_distance(f32, f32);
-extern s32 func_004776D8(Target *);
+extern s32 moby_is_crate(Target *);
 
 /* A point turned and moved by a matrix; the caller's ACC variable lets two of them overlap. */
 static __inline__ vu0_q transformed(vu0_q v, const vu0_q *m, s32 *acc) {
@@ -100,7 +100,7 @@ f32 auto_aim_score_target_first_person(Hero *hero, Target *target, vu0_q *forwar
         *out = 1;
     }
     result = range_to + yaw * range_to;
-    if (func_004776D8(target)) {
+    if (moby_is_crate(target)) {
         result += range * 0.8f;
     }
     return result;

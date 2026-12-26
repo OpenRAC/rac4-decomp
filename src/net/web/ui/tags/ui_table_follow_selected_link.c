@@ -6,7 +6,7 @@
 
 extern s32 libc_strcmp(const char *, const char *);
 extern void web_page_open_address(void *, s8 *, s32);
-extern s32 func_01EEE39C(void);
+extern s32 web_get_sound(void);
 extern void ui_table_get_selected_cell(void *, void *);
 extern s8 ui_table_link_anchor_mark[];
 extern s8 ui_table_link_empty_argument[];
@@ -55,7 +55,7 @@ void ui_table_follow_selected_link(Obj0 *self, Obj1 *state)
         if (local != 0) {
             if (((Ent *)local)->link != 0) {
                 if (libc_strcmp(((Ent *)local)->link, ui_table_link_anchor_mark) != 0) {
-                    Base *t = (Base *)func_01EEE39C();
+                    Base *t = (Base *)web_get_sound();
                     void *vt = t->vt;
                     vt = *(void **)((char *)vt + 0xC);
                     ((void (*)(void *, s32, s8 *))vt)(t, 1, ui_table_link_empty_argument);
@@ -66,7 +66,7 @@ void ui_table_follow_selected_link(Obj0 *self, Obj1 *state)
             Arr *base = (Arr *)((self->idx << 5) + (s32)self->arr);
             if (base->link != 0) {
                 if (libc_strcmp(base->link, ui_table_link_anchor_mark) != 0) {
-                    Base *t = (Base *)func_01EEE39C();
+                    Base *t = (Base *)web_get_sound();
                     void *vt = t->vt;
                     vt = *(void **)((char *)vt + 0xC);
                     ((void (*)(void *, s32, s8 *))vt)(t, 1, ui_table_link_empty_argument);

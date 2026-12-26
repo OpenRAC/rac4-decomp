@@ -7,14 +7,14 @@ typedef struct CryptoMethodContext CryptoMethodContext;
 
 typedef struct CryptoMethod {
     char _p0[0x18];
-    void (*get_param)(CryptoMethodContext *arg0);
+    s32 (*get_param)(CryptoMethodContext *arg0, s32 command, s32 id, s32 record);
 } CryptoMethod;
 
 struct CryptoMethodContext {
     CryptoMethod *method;
 };
 
-/* Calls the method's query slot on the context; further arguments pass through to it. */
-void crypto_method_query(CryptoMethodContext *ctx) {
-    ctx->method->get_param(ctx);
+/* Calls the method's query slot on the context. */
+s32 crypto_method_query(CryptoMethodContext *ctx, s32 command, s32 id, s32 record) {
+    return ctx->method->get_param(ctx, command, id, record);
 }

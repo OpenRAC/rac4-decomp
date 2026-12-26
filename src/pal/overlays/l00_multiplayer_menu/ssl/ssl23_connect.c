@@ -44,7 +44,7 @@ extern s32 crypto_random_reseed_pal(void *object, s32 mode);
 extern void err_clear_error_pal(void);
 extern s32 *libc_errno_ptr(void);
 extern s32 SSL_state(Type1 *connection);
-extern s32 func_L00_004FF988(Type1 *connection);
+extern s32 ssl_clear_and_restore_method(Type1 *connection);
 extern s32 ssl23_get_server_hello(Type1 *connection);
 extern void *buf_mem_new_pal(void);
 extern s32 buf_mem_grow(void *buffer, s32 size);
@@ -73,7 +73,7 @@ s32 ssl23_connect(Type1 *connection)
         callback = connection->fDC->f7C;
     }
     if (!(SSL_state(connection) & 0x3000) || (SSL_state(connection) & 0x4000)) {
-        func_L00_004FF988(connection);
+        ssl_clear_and_restore_method(connection);
     }
     connection->f1C++;
     for (;;) {

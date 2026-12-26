@@ -13,14 +13,14 @@ typedef struct {
     u8 *f26E4;
 } Type2;
 
-extern s32 func_004989F0(s32 kind);
+extern s32 ui_palette_get_omega_mod_color(s32 kind);
 extern s32 ui_id_offset(s32 *arg0, s32 arg1);
 extern void quick_select_set_weapon_icon(s32 slot, s32 kind);
 extern s32 gui_element_set_visible(u32 id, s32 enabled);
 extern s32 gui_element_set_color(s32 handle, u32 value);
 extern s32 gui_context_current(void);
 extern void *local_hero_get(s32 arg0);
-extern s32 func_00547A98(s32 arg0);
+extern s32 weapon_is_multiplayer_only(s32 arg0);
 extern s32 weapon_is_owned(u8 *a0, s32 a1);
 extern u8 weapon_get_omega_mod(s32 base, s32 i);
 
@@ -42,12 +42,12 @@ void quick_select_update_weapon_slots(void) {
 
     for (i = 0; i < 8; i++) {
         if (row[i] != 0 && (u8)weapon_is_owned(obj->f26E4, row[i]) != 0 &&
-            !(is_online_game == 0 && D_0021EDD8 == 0 && func_00547A98(i) != 0)) {
+            !(is_online_game == 0 && D_0021EDD8 == 0 && weapon_is_multiplayer_only(i) != 0)) {
             s32 val = weapon_get_omega_mod((s32)obj->f26E4, row[i]);
             s32 h;
             gui_element_set_visible(ui_id_offset(&quick_select_widgets_short, col[i] + 0x18), val > 0);
             h = ui_id_offset(&quick_select_widgets_short, col[i] + 0x18);
-            gui_element_set_color(h, func_004989F0(val));
+            gui_element_set_color(h, ui_palette_get_omega_mod_color(val));
             quick_select_set_weapon_icon(ui_id_offset(&quick_select_widgets_short, col[i] + 0xF), row[i]);
         } else {
             gui_element_set_visible(ui_id_offset(&quick_select_widgets_short, col[i] + 0x18), 0);

@@ -20,7 +20,7 @@ extern s32 local_play_mode;
 extern void moby_delete_pal(u8 *);
 extern void func_00474368(u8 *, s32, s32);
 extern s32 timer_tick_halfword(s16 *);
-extern s32 func_L06_0049C768(void);
+extern s32 coop_any_hero_is_down(void);
 extern u8 *local_hero_get_pal(s32);
 extern s32 area_contains_point(u128, s32);
 extern s32 respawn_history_find(u8 **, u8 *, s32);
@@ -57,7 +57,7 @@ void coop_teammate_warp_update(u8 *moby) {
         }
         break;
     case 2:
-        if (func_L06_0049C768() != 0) {
+        if (coop_any_hero_is_down() != 0) {
             break;
         }
         inside_mask = 0;
@@ -80,7 +80,7 @@ void coop_teammate_warp_update(u8 *moby) {
         func_00474368(moby, 3, -1);
         break;
     case 3:
-        if (func_L06_0049C768() != 0 ||
+        if (coop_any_hero_is_down() != 0 ||
             (vars->area1 != -1 && area_contains_point(*(u128 *)(vars->from + 0xA0), vars->area1))) {
             func_00474368(moby, 2, -1);
             break;

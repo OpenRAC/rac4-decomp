@@ -9,7 +9,7 @@ typedef struct {
     u8 f274;
 } Menu;
 
-extern s32 func_L00_00764DD8(s32);
+extern s32 mp_four_toggle_screen_string(s32);
 extern s32 mp_screen_first_selectable(PalMultiplayerMenu *);
 
 /* Sets up the four-option screen: creates 17 choices and colors each of the four option entries
@@ -21,7 +21,7 @@ s32 mp_four_toggle_screen_refresh(Menu *menu) {
     palMenuInitChoices(&menu->base, 17);
 
     mp_screen_start_widgets(&menu->base);
-    palMenuChoiceMethods(menu->base.fB0[0])->fE8(menu->base.fB0[0], func_L00_00764DD8(0));
+    palMenuChoiceMethods(menu->base.fB0[0])->fE8(menu->base.fB0[0], mp_four_toggle_screen_string(0));
     for (i = 0; i < 4; i++) {
         if (menu->flags[i] == -1) {
             menu->base.fB0[i + 1]->f58->f20(menu->base.fB0[i + 1], 3, 0);

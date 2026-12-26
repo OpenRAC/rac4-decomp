@@ -27,9 +27,9 @@ typedef struct Req {
 
 extern s32 D_00172304[];
 extern char *libc_strcpy(char *, char *);
-extern s32 timer_get_ticks(void);
-extern s64 func_0012FEB0(s32, s64);
-extern void func_0015D1D8(void);
+extern s64 timer_get_ticks(void);
+extern s64 func_0012FEB0(s64, s64);
+extern void net_forward_game_info_refresh_reply(void);
 extern s32 net_send_request_4_35(void *, void *, s32);
 extern void net_set_last_result_pal(s32);
 extern s32 net_get_last_result(void);
@@ -49,7 +49,7 @@ s32 mp_game_request_info_refresh(u8 *st) {
     *(s32 *)(st + 0xC) = func_0012FEB0(timer_get_ticks(), 0x24000);
     c->x0 = 1;
     c->x8 = func_0012FEB0(timer_get_ticks(), 0x24000);
-    net_set_last_result_pal(net_send_request_4_35(&req, func_0015D1D8, 0));
+    net_set_last_result_pal(net_send_request_4_35(&req, net_forward_game_info_refresh_reply, 0));
     if (net_get_last_result() != 0) {
         c->x10 = 0x38;
         if (c->x14 == 0) {

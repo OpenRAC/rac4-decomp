@@ -7,7 +7,7 @@ typedef int u128 __attribute__((mode(TI)));
 extern u8 *moby_spawn_pal(s32, s32);
 extern f32 rand_range_pal(f32, f32);
 extern void moby_update_bounds(u8 *);
-extern void func_L00_00621678(u8 *, s32);
+extern void hud_popup_show_message_default_mp_menu(u8 *, s32);
 extern void moby_set_rgb_packed(u8 *, u32);
 extern void moby_set_tint(u8 *, s32, u32, s32);
 
@@ -39,7 +39,7 @@ u8 *bot_projectile_spawn(u8 *owner, u128 *pos, u128 *dir, s32 flag, u128 *target
         *(f32 *)(moby + 0x70) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * 0.9f;
         *(u16 *)(moby + 0x34) |= 0x20;
         moby_update_bounds(moby);
-        func_L00_00621678(moby, 0);
+        hud_popup_show_message_default_mp_menu(moby, 0);
         *(u128 *)(vars + 0x60) = *dir;
         *(s32 *)(vars + 0x80) = flag ^ 1;
         if (speed <= 0.0f) {

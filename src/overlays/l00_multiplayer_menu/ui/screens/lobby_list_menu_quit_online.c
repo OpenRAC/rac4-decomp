@@ -26,7 +26,7 @@ typedef struct {
 } OnlineSessionState;
 
 extern void mp_skin_packs_unpack(void);
-extern void func_0015F0D0(void);
+extern void net_match_setup_publish(void);
 extern void voice_timer_stop(void);
 extern void voice_timer_start(s32);
 extern void voice_set_team_channel(s32);
@@ -53,7 +53,7 @@ void lobby_list_menu_quit_online(MenuScreen *menu) {
     if (online_session_state.is_host != 0) {
         match_setup[0x10E] = 7;
         *(s32 *)(match_setup + 0x1A0) = online_session_state.server_time;
-        func_0015F0D0();
+        net_match_setup_publish();
     }
     D_001DFBE0[0] = 0;
     menu->vtable->exit(menu);

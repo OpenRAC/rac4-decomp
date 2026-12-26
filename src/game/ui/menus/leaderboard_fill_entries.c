@@ -4,7 +4,7 @@
 #include "names/resident_data.h"
 typedef struct LeaderboardEntries { s32 name0; s32 amount0; s32 marker0; s32 name1; s32 amount1; s32 marker1; s32 name2; s32 amount2; s32 marker2; s32 name3; s32 amount3; s32 marker3; s32 name4; s32 amount4; s32 marker4; s32 name5; s32 amount5; s32 marker5; s32 name6; s32 amount6; s32 marker6; s32 name7; s32 amount7; s32 marker7; s32 name8; s32 amount8; s32 marker8; s32 name9; s32 amount9; s32 marker9; s32 name10; s32 amount10; s32 marker10; s32 name11; s32 amount11; s32 marker11; s32 name12; s32 amount12; s32 marker12; } LeaderboardEntries;
 extern LeaderboardEntries leaderboard_entries;
-extern s32 player_bolts[];
+extern s32 player_dread_points[];
 extern s32 text_get(s32);
 /* Fills the 13 leaderboard entries with their names, amounts and marker kinds; the last one is
    the player, with the current bolts. */
@@ -64,5 +64,5 @@ void leaderboard_fill_entries(void) {
     leaderboard_entries.marker11 = 0;
     leaderboard_entries.name12 = text_get(0x2CF4);
     leaderboard_entries.marker12 = 0;
-    leaderboard_entries.amount12 = (s32) player_bolts[0];
+    leaderboard_entries.amount12 = (s32) player_dread_points[0];
 }

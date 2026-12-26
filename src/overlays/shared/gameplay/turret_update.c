@@ -125,7 +125,7 @@ extern Sound *sound_from_handle(s16);
 extern void sound_stop_handle(s32);
 extern s32 sound_play_moby(s32, s32, void *);
 extern void moby_delete(void *);
-extern s32 func_L01_004FB6F0(Object *, TurretVars *);
+extern s32 turret_pre_update(Object *, TurretVars *);
 extern void gun_turret_reset(Object *);
 extern s32 turret_has_owner(Object *, TurretVars *);
 extern void func_L01_004FBE10(Object *, TurretVars *);
@@ -407,7 +407,7 @@ void turret_update(Object *obj) {
         obj->mode_flags |= 2;
         return;
     }
-    if (func_L01_004FB6F0(obj, vars) == 0) {
+    if (turret_pre_update(obj, vars) == 0) {
         return;
     }
     old = vars->heading;

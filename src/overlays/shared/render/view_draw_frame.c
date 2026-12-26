@@ -91,7 +91,7 @@ extern void screen_effects_draw_capture(void);
 extern void screen_effects_draw_blur_overlay(void);
 extern void screen_region_effect_draw(void);
 extern void vu1_program_packet_append(void);
-extern void func_004FB940(void);
+extern void vif_add_clear_write_mask(void);
 extern void func_004FE4A0(void);
 extern void func_004FE4D8(void);
 extern void func_L00_0059EEA8(void);
@@ -106,16 +106,16 @@ extern void screen_overlay_region_draw(u8 *);
 extern void gs_setup_depth_state(void);
 extern void func_L00_005C50F8(void);
 extern void func_L00_005C95D0(void);
-extern void func_L00_0061E2A0(void);
+extern void gui_manager_run_deferred_calls_level(void);
 extern void gui_manager_run_deferred_calls_2_level(void);
 extern void shrub_patch_gifs_level(void);
 extern void shrubs_draw_frame_pass(void);
 extern void shrub_instances_compute_light_colors(void *);
 extern void tie_apply_texture_overrides_level(void);
-extern void func_L00_006703A0(void);
+extern void frame_draw_object_pass(void);
 extern void tie_colors_update(void);
 extern void gs_alpha_blend_state_add_mp_menu(void);
-extern void func_L00_0068AC58(s32, s32, s32);
+extern void gs_draw_screen_columns_level(s32, s32, s32);
 extern void screen_effects_draw(void);
 
 /* Builds and runs one frame of a view: every layer that `frame_draw_layer_mask` switches on, the lists of draw
@@ -145,7 +145,7 @@ void view_draw_frame(s32 view) {
     }
     dma_add_irq_tag(0x2010000);
     if (frame_draw_layer_mask & 4) {
-        func_L00_006703A0();
+        frame_draw_object_pass();
     }
     dma_add_irq_tag(0x2020000);
     if ((frame_draw_layer_mask & 0x20) && screen_effect_draw_callbacks != 0) {
@@ -222,11 +222,11 @@ void view_draw_frame(s32 view) {
             screen_effects_draw();
         }
         if (D_0021DE37.f1 == 1) {
-            func_L00_0068AC58(0x80, 0x80, 0x80);
+            gs_draw_screen_columns_level(0x80, 0x80, 0x80);
         } else if (D_0021DE37.f1 == 2) {
-            func_L00_0068AC58(0x80, 0x80, 0x64);
+            gs_draw_screen_columns_level(0x80, 0x80, 0x64);
         }
-        func_004FB940();
+        vif_add_clear_write_mask();
         gs_state_cache_begin(screen_effects_gs_state_cache);
         texture_uploads_frame_begin(0);
         if (name_tag_draw_callbacks != 0) {
@@ -246,7 +246,7 @@ void view_draw_frame(s32 view) {
         texture_uploads_frame_begin(0);
         gs_add_register_write(0x47, 0x33001, 0);
         if (frame_draw_layer_mask & 0x80) {
-            func_L00_0061E2A0();
+            gui_manager_run_deferred_calls_level();
             gui_show_page(current_view);
             gui_manager_run_deferred_calls_2_level();
             func_L00_005C95D0();

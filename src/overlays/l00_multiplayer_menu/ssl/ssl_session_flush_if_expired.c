@@ -30,7 +30,7 @@ extern void ssl_session_free(void *session);
 extern s32 ssl_time_new(void);
 extern void ssl_time_add(s32, s32, s32, s32);
 extern s32 ssl_time_cmp(s32, s32);
-extern void func_L00_00520F68(s32);
+extern void crypto_free_level(s32);
 
 /* Remove session during a cache sweep if its expiry is at or before the
  * cutoff time. */
@@ -42,7 +42,7 @@ void ssl_session_flush_if_expired(Sess *session, SslSessionTimeoutView2 *sweep)
     expiry = ssl_time_new();
     ssl_time_add(expiry, session->time, session->timeout, 0);
     comparison = ssl_time_cmp(expiry, sweep->time);
-    func_L00_00520F68(expiry);
+    crypto_free_level(expiry);
     if (comparison <= 0) {
         ((void *(*)(s32, void *))lh_delete)(sweep->cache, session);
         ssl_session_list_remove((struct S *)sweep->ctx, (struct S *)session);

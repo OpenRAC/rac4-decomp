@@ -11,7 +11,7 @@ typedef struct {
 } ChallengeRequirement;
 extern s32 challenge_requirement_met(const ChallengeRequirement *state);
 extern s32 challenge_id_get_set_index(s32 id, s32 *row);
-extern s32 player_bolts[];
+extern s32 player_dread_points[];
 extern u8 tip_seen_bits[];
 typedef struct {
     u8 unknown0[9];
@@ -25,7 +25,7 @@ s32 challenge_is_available(ChallengeRequirement *requirement)
 {
     if (!challenge_requirement_met(requirement))
         return 0;
-    if (player_bolts[0] < requirement->bolt_cost)
+    if (player_dread_points[0] < requirement->bolt_cost)
         return 0;
     if ((u32)requirement->prerequisite_id + 1 >= 2) {
         s32 level;

@@ -42,7 +42,7 @@ typedef struct {
 
 extern f32 death_height;
 extern void moby_unit_enable(Moby *);
-extern s32 func_L01_005B4FE8(Moby *, s32, s32);
+extern s32 moby_set_anim_mask_bit(Moby *, s32, s32);
 extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
 
@@ -77,6 +77,6 @@ void trooper_randomize_look(Moby *moby) {
     vars->speed = rand_range(1.7f, 2.3f);
     vars->floor = floor_below(vu0_lane_z(moby->position), vu0_load_f(&death_height));
     for (i = 1; i < 4; i++) {
-        func_L01_005B4FE8(moby, i, vars->shown == i);
+        moby_set_anim_mask_bit(moby, i, vars->shown == i);
     }
 }

@@ -22,7 +22,7 @@ typedef struct {
     u8 pad20[0x30];
 } JointLayer;
 
-extern JointLayer *func_L01_00636D50(u32);
+extern JointLayer *joint_layer_get(u32);
 extern void matrix_to_quaternion(vu0_q *, vu0_q *);
 extern void moby_joint_world_position(Moby *, s32, vu0_q *);
 
@@ -54,7 +54,7 @@ static __inline__ void face(vu0_q *m, vu0_q dir) {
 
 /* Gives the record that an object belongs to the orientation of a direction, and works out where the object's joint is. */
 void moby_orient_record_to_dir(Moby *moby, const vu0_q *dir) {
-    JointLayer *record = func_L01_00636D50(moby->pvars->joint_layer_handle);
+    JointLayer *record = joint_layer_get(moby->pvars->joint_layer_handle);
     vu0_q m[3], joint;
 
     if (record == 0) {

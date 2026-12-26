@@ -95,7 +95,7 @@ extern s32 libc_sprintf(char *, char *, ...);
 extern void mp_clan_challenge_cancel(void);
 extern void mp_clan_challenge_clear_incoming(void);
 extern void mp_clan_challenge_clear_replies(void);
-extern void func_L00_0070ADF0(void);
+extern void mp_clan_challenge_show_confirm(void);
 extern void mp_clan_challenge_show_notices(void);
 extern void mp_clan_send_disband_message(s32);
 extern s32 mp_menu_show_message_box(void *, char *, char *, s32, s32, s32, s32, f32);
@@ -114,7 +114,7 @@ extern void mp_menu_play_sound(s32);
 extern void mp_menu_scrollbar_place(s32, s32, s32, s32, s32, s32, s32, s32);
 extern s32 mp_clan_refresh(void *, s32);
 extern s32 mp_clan_disband(void *);
-extern s32 func_L00_00768240(void *, s32, char *);
+extern s32 mp_clan_transfer_leadership(void *, s32, char *);
 extern s32 mp_clan_remove_member(void *, s32);
 extern s32 mp_clan_set_tag(s32 *, char *, Answer *);
 extern s32 mp_channel_join_clan_chat(void *, s32, s32 *);
@@ -274,7 +274,7 @@ s32 mp_clan_leader_screen_update(Menu *menu, s32 button) {
                 mp_menu_play_sound(0xA5);
                 mp_clan_challenge_cancel();
             } else if (mp_clan_incoming_challenge_prompted != 0) {
-                func_L00_0070ADF0();
+                mp_clan_challenge_show_confirm();
                 mp_clan_challenge_clear_incoming();
             } else if (is_sending()) {
                 mp_clan_challenge_show_notices();
@@ -312,7 +312,7 @@ s32 mp_clan_leader_screen_update(Menu *menu, s32 button) {
                 s32 row = mp_menu_show_choice_box(view, text_get(0x1707), &menu->names[1], menu->count - 1, 0, 0, 1);
 
                 if (row >= 0) {
-                    func_L00_00768240(clan, menu->ids[row + 1], menu->names[row]);
+                    mp_clan_transfer_leadership(clan, menu->ids[row + 1], menu->names[row]);
                     mp_clan_refresh(clan, 0);
                     view->back = 5;
                     return 1;

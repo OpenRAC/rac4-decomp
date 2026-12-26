@@ -3,7 +3,7 @@
 #include "names/resident_data.h"
 
 extern s32 current_level;
-extern s32 level_challenge_flags_short[];
+extern s32 skill_point_flags_short[];
 extern void *func_006658C0();
 extern void moby_set_state_level(void *a, s32 b, s32 c);
 
@@ -69,7 +69,7 @@ s32 objective_tracker_init(Moby *moby) {
     }
     vars = moby->vars;
     level_row = (current_level - 1) % 20;
-    if ((level_challenge_flags_short[level_row] >> (vars->objective_id - level_row * 30)) & 1) {
+    if ((skill_point_flags_short[level_row] >> (vars->objective_id - level_row * 30)) & 1) {
         goto set2;
     }
     if (func_set_once(&moby->init_flags)) {

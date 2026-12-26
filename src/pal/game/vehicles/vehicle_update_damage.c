@@ -210,7 +210,7 @@ extern void moby_resolve_hit(Moby *, f32 *, f32 *, vu0_q *, u8 *, Hit *);
 extern void moby_update_status_effects(Moby *);
 extern void hud_multiplier_set_forward(s32, s32);
 extern vu0_q vector_limit_length(vu0_q, f32);
-extern Player *func_00511D08(Player *);
+extern Player *hero_if_local(Player *);
 extern s32 func_00511D80(Moby *);
 extern Player *moby_resolve_from_parents(Moby *);
 extern s32 hero_record_attacker(Player *, Moby *, s32);
@@ -380,7 +380,7 @@ void vehicle_update_damage(Vehicle *vehicle) {
         vehicle->flags &= 0xFFFFFCFF;
         driver = vehicle->driver;
         if (driver != 0) {
-            Player *other = func_00511D08(driver);
+            Player *other = hero_if_local(driver);
 
             if (other != 0) {
                 vehicle->f308 = other->net_slot + 1;
@@ -416,7 +416,7 @@ void vehicle_update_damage(Vehicle *vehicle) {
             driver->vehicle_hit_cooldown = 50;
         }
         if (vehicle->passenger != 0) {
-            Player *other = func_00511D08(vehicle->passenger);
+            Player *other = hero_if_local(vehicle->passenger);
 
             if (other != 0) {
                 vehicle->f308 = other->net_slot + 1;

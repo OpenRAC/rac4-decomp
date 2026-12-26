@@ -29,8 +29,8 @@ typedef struct {
 } PathMover;
 
 extern PathMover *moby_get_motion_vars(Moby *);
-extern void func_L00_0061E448(Moby *, vu0_q, f32, f32);
-extern void func_L01_005AB480(Moby *, vu0_q, f32, f32);
+extern void ui_player_set_lock_owner_default_mp_menu(Moby *, vu0_q, f32, f32);
+extern void moby_mover_fly_to(Moby *, vu0_q, f32, f32);
 extern s32 moby_motion_set_path(Moby *, Path *, s32, s32);
 
 #define POINT(p, i) (((vu0_q *)(p))[(i) + 1])
@@ -84,9 +84,9 @@ s32 moby_follow_path(Moby *moby, Path *path, f32 speed, f32 turn) {
         vu0_q last = POINT(path, mover->last);
 
         if (!mover->flat) {
-            func_L01_005AB480(moby, last, speed, turn);
+            moby_mover_fly_to(moby, last, speed, turn);
         } else {
-            func_L00_0061E448(moby, last, speed, turn);
+            ui_player_set_lock_owner_default_mp_menu(moby, last, speed, turn);
         }
         return mover->flags & 4;
     }
@@ -130,11 +130,11 @@ s32 moby_follow_path(Moby *moby, Path *path, f32 speed, f32 turn) {
     goal = vu0_add_xyz(moby->position, step);
     point = goal;
     if (!mover->flat) {
-        func_L01_005AB480(moby, goal, speed, turn);
+        moby_mover_fly_to(moby, goal, speed, turn);
     } else {
         __asm__("" : "=j"(point) : "0"(point) : "vf2"); /* FAKEMATCH: no instruction; hides that point equals goal, else cse1 passes goal here and drops the copy, and keeps point off $vf2. */
         __asm__(""); /* FAKEMATCH: an empty barrier; without it sched2 puts the first float argument in front of point. */
-        func_L00_0061E448(moby, point, speed, turn);
+        ui_player_set_lock_owner_default_mp_menu(moby, point, speed, turn);
     }
     if (!mover->flat) {
         passed = dot(way, moby->position);

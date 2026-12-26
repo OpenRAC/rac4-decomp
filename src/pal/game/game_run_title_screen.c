@@ -107,9 +107,9 @@ extern void frame_draw_state_setup(void);
 extern s32 sce_gs_sync_v(s32);
 extern void display_env_apply(void);
 extern s32 disc_read_wait_update_streams(s32);
-extern u32 func_0046A500(const void *, void *);
+extern u32 file_decompress_from_disc_buffer(const void *, void *);
 extern void sound_bank_load_into_slot(u8 *, s32);
-extern u8 *func_00438430(s32);
+extern u8 *title_get_buffer(s32);
 extern void hud_header_load_banks(void);
 extern void message_table_load_language(u16);
 extern void game_state_apply_pending(void);
@@ -133,7 +133,7 @@ extern void packet_buffer_swap(void);
 extern void gfx_queue_second_draw_env(void);
 extern void gfx_queue_frame_composite(s32);
 extern void pad_update_all(void);
-extern void func_00438C68(void);
+extern void intro_banner_update(void);
 extern int texture_add_upload_pal(u8 *, s32, s32, s32);
 extern void draw_screen_rect_pal(s32, s32, s32, s32, u64);
 extern void func_004472B0(void);
@@ -212,12 +212,12 @@ void game_run_title_screen(void) {
     display_env_apply();
     disc_read_wait_update_streams(1);
     data = message_table_packed_data;
-    func_0046A500(data + ((Block *)data)->f58[8], memory_layout.load_buffer);
+    file_decompress_from_disc_buffer(data + ((Block *)data)->f58[8], memory_layout.load_buffer);
     sound_bank_load_into_slot(memory_layout.load_buffer, 0);
     D_0021EE60 = 0x52;
     D_0022140C = D_003D4F40;
     for (i = 0; i < 4; i++) {
-        func_0046A500(data + ((Block *)data)->f58[i * 2], func_00438430(i));
+        file_decompress_from_disc_buffer(data + ((Block *)data)->f58[i * 2], title_get_buffer(i));
     }
     for (k = 0; k < 6; k++) {
         ((Block *)data)->f28[k * 2] -= 8;
@@ -235,7 +235,7 @@ void game_run_title_screen(void) {
     sound_streaming_start_without_banks();
     texts = title_screen_compressed_modules;
     snd_cd_read_sync_pal(disc_file_table.text_sector + disc_file_table.base_sector, disc_file_table.text_sector_count, texts);
-    func_0046A500(texts, title_screen_modules_buffer);
+    file_decompress_from_disc_buffer(texts, title_screen_modules_buffer);
     if (level_patch_table != 0) {
         mem_clear_even_range(level_patch_table, 0x10000);
     }
@@ -265,10 +265,10 @@ void game_run_title_screen(void) {
         case 0:
             if (D_0021E26C != 0) {
                 pad_update_all();
-                func_00438C68();
+                intro_banner_update();
                 break;
             }
-            texture_add_upload_pal(func_00438430(title_screen_image_index) + 0x10, vram_layout[1], 0x200, 0x1A0);
+            texture_add_upload_pal(title_get_buffer(title_screen_image_index) + 0x10, vram_layout[1], 0x200, 0x1A0);
             draw_screen_rect_pal(0, 0x1A0, 0, 0x200, title_screen_fade_color);
             pad_update_all();
             if (title_screen_fade_color != 0) {

@@ -91,7 +91,7 @@ extern MpListPage *mp_game_list_front_queue(GameList *);
 extern s32 mp_game_list_request_refresh(GameList *);
 extern s32 mp_game_filter_matches(void *, Record *);
 extern void mp_game_settings_construct(Settings *);
-extern void func_L00_0070C928(Settings *, Record *);
+extern void mp_game_settings_load_from_list_entry(Settings *, Record *);
 extern s32 mp_game_setting_index(s32);
 extern s32 mp_game_setting_value_get(Settings *, s32);
 extern void mp_game_settings_destructor(Settings *, s32);
@@ -187,7 +187,7 @@ void game_list_menu_refresh(GameListMenuRows *menu)
             s32 owner;
 
             mp_game_settings_construct(&settings);
-            func_L00_0070C928(&settings, record);
+            mp_game_settings_load_from_list_entry(&settings, record);
             closed = setting(&settings, 0x3A) != 0;
             owner = setting(&settings, 0x45);
             if (closed || is_member(blocked, owner)) {

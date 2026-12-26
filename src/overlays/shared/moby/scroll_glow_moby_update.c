@@ -5,13 +5,13 @@
 extern s32 D_0039DCB0[];
 extern s32 D_0039DCC8[];
 extern s32 D_0039DCE0[];
-extern void func_L01_00513E78();
+extern void moby_scroll_glow_queue();
 
 s32 D_00220D40 = 0;
 s32 scroll_glow_color = 0;
 s32 D_00220D48 = 0;
 
-// Initialise the state block on first use (state 0), then run func_L01_00513E78 unless the block's +0x140 is set.
+// Initialise the state block on first use (state 0), then run `moby_scroll_glow_queue` unless the block's +0x140 is set.
 void scroll_glow_moby_update(u8 *arg0) {
     s32 *block = *(s32 **)(arg0 + 0xAC);
 
@@ -28,6 +28,6 @@ void scroll_glow_moby_update(u8 *arg0) {
             block[0] = 0;
             block[0x20 / 4] = scroll_glow_color;
         }
-        func_L01_00513E78(arg0);
+        moby_scroll_glow_queue(arg0);
     }
 }

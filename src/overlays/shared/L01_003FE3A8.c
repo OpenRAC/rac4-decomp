@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/levels.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -16,7 +17,7 @@ typedef struct {
 } LooseObjectMessage;
 
 extern s32 D_00222B20;
-extern void func_L01_00550790(void *, LooseObjectMoby *, vu0_q *, vu0_q *, s32, s32, s32);
+extern void spawn_effect_class_dispatch(void *, LooseObjectMoby *, vu0_q *, vu0_q *, s32, s32, s32);
 extern f32 rand_range(f32, f32);
 extern f32 rand_angle(void);
 
@@ -24,7 +25,7 @@ extern f32 rand_angle(void);
 void func_L01_003FE3A8(LooseObjectMoby *self, s32 kind, LooseObjectMessage *message) {
     if (kind == 1) {
         if (message->fC) {
-            func_L01_00550790(&D_00222B20, self, &self->position, &self->rotation, 0, 0, 0);
+            spawn_effect_class_dispatch(&D_00222B20, self, &self->position, &self->rotation, 0, 0, 0);
         }
     } else if (kind >= 2) {
         if (kind < 4) {

@@ -55,7 +55,7 @@ extern s32 moby_start_action_pal(Moby *, s32, void (*)(void), s32, s32, s32, f32
 extern void func_00474368(Moby *, s32, s32);
 extern f32 rand_range_pal(f32, f32);
 extern f32 rand_angle_pal(void);
-extern void func_L01_00553130(void *, Moby *, vu0_q *, vu0_q *, s32, s32, s32);
+extern void spawn_effect_class_dispatch(void *, Moby *, vu0_q *, vu0_q *, s32, s32, s32);
 extern void moby_reaction_vars_setup(Moby *, s32, s32, s32, s32, s32, s32, s32, s32);
 
 /* Handles a command sent to the trooper: walk in, appear near the spot, jump in, move to a
@@ -101,7 +101,7 @@ void trooper_handle_command(Moby *moby, s32 command, TrooperCommand *params) {
         }
         moby_start_action_pal(moby, 2, trooper_grow_in_action, 0, 0, 0, 0.0f);
         if (params->fC.b != 0) {
-            func_L01_00553130(&D_221280, moby, &moby->pos, &moby->rot, 0, 0, 0);
+            spawn_effect_class_dispatch(&D_221280, moby, &moby->pos, &moby->rot, 0, 0, 0);
         }
         func_00474368(moby, 1, -1);
         break;

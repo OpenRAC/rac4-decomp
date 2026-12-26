@@ -5,11 +5,11 @@
 
 extern s32 func_L00_005C9F50(s32);
 extern s32 func_L00_005E6560();
-extern void mp_widget_set_fitted_text_primary(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void func_L01_004E4308(void *object);
+extern void hud_counter_show_default(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void remaining_counter_init(void *object);
 extern u8 remaining_counter_count_live(void *arg0);
 extern s32 challenge_check_result(u8 *object);
-extern s32 func_L01_00585D40(void *arg0);
+extern s32 mission_moby_take_out_if_marked(void *arg0);
 extern void moby_set_state_level(u8 *object, s32 new_state, s32 param);
 extern s32 current_level;
 extern u32 play_time_frames;
@@ -58,11 +58,11 @@ void challenge_counter_update(u8 *object) {
     s32 r;
 
     linked = *(Type1 **)(object + 0xAC);
-    if (func_L01_00585D40(object) != 0) {
+    if (mission_moby_take_out_if_marked(object) != 0) {
         return;
     }
     if (object[0x20] == 0) {
-        func_L01_004E4308(object);
+        remaining_counter_init(object);
     }
     if (object[0x20] != 1) {
         return;
@@ -70,10 +70,10 @@ void challenge_counter_update(u8 *object) {
     linked->f75 = remaining_counter_count_live(object);
     if (linked->f74 != 0) {
         if (linked->f77 != 0) {
-            mp_widget_set_fitted_text_primary(0, func_L00_005C9F50(0x34B5), linked->f75, linked->f76);
+            hud_counter_show_default(0, func_L00_005C9F50(0x34B5), linked->f75, linked->f76);
         } else {
             r = func_L00_005C9F50(0x255C);
-            mp_widget_set_fitted_text_primary(0, r, linked->f76 - linked->f75, linked->f76);
+            hud_counter_show_default(0, r, linked->f76 - linked->f75, linked->f76);
         }
     } else if ((current_level == 0xE || current_level == 0x22) && current_mission == 3) {
         total = 0;
@@ -110,7 +110,7 @@ void challenge_counter_update(u8 *object) {
             }
         }
         if (count != 0) {
-            mp_widget_set_fitted_text_primary(0, func_L00_005C9F50(0x376F), count, total);
+            hud_counter_show_default(0, func_L00_005C9F50(0x376F), count, total);
         } else {
             base = message_records_short;
             if (base->f6180.f0 == 0) {
@@ -121,7 +121,7 @@ void challenge_counter_update(u8 *object) {
                 }
                 p->f8 = p->f8 | (1 << ((current_level - 1) % 20)) | 0x80000000;
             }
-            mp_widget_set_fitted_text_primary(0, func_L00_005C9F50(0x34B5), linked->f75, linked->f76);
+            hud_counter_show_default(0, func_L00_005C9F50(0x34B5), linked->f75, linked->f76);
         }
     }
     if (challenge_check_result(object) != 0) {

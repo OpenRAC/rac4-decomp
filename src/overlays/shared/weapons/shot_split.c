@@ -25,7 +25,7 @@ extern f32 math_atan2(f32, f32);
 extern f32 angle_add(f32, f32);
 extern vu0_q vector_reflect_off_plane(vu0_q, vu0_q);
 extern vu0_q vector_from_angles(void *, f32, f32, f32);
-extern void func_L01_004999B0(s32, vu0_q, vu0_q, u8, f32, f32, f32);
+extern void combat_bot_shot_spawn(s32, vu0_q, vu0_q, u8, f32, f32, f32);
 
 /* Returns the length of a vector in the ground plane. */
 static __inline__ f32 length_xy(vu0_q v)
@@ -81,7 +81,7 @@ void shot_split(Moby *moby, vu0_q position, vu0_q direction)
         vu0_q part_velocity = vector_from_angles(D_002239D0, length, part_yaw, part_pitch);
         f32 size = vars->size * rand_range(0.25f, 0.5f);
 
-        func_L01_004999B0(moby->parent, vu0_add_xyz(position, resized(part_velocity, size * 0.25f)), part_velocity, vars->generation + 1, size,
+        combat_bot_shot_spawn(moby->parent, vu0_add_xyz(position, resized(part_velocity, size * 0.25f)), part_velocity, vars->generation + 1, size,
                           size, vars->f3C);
     }
 }

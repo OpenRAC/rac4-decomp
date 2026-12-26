@@ -18,7 +18,7 @@ extern u8 *hero_pointers[];
 extern s32 current_level;
 extern void scripted_scene_moby_pulse_color(s32, s32, s32, s32);
 extern void exhaust_flames_set_enabled(s32);
-extern void func_L01_0052CE98(void);
+extern void scripted_scene_update_effects_l01(void);
 
 /* Updates the mobys of a scripted scene by class: pulses their colors, sets draw flags, and
    after set points in shots 0x14 and 0x15 calls `exhaust_flames_set_enabled`. Also clears a byte in the
@@ -58,7 +58,7 @@ void scripted_scene_update_actor_colors(void) {
             }
         }
     }
-    func_L01_0052CE98();
+    scripted_scene_update_effects_l01();
     if (scripted_scene.shot == 0x14 && scripted_scene.frame < 0xA0) {
         exhaust_flames_set_enabled(0);
     }

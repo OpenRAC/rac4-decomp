@@ -84,8 +84,8 @@ typedef struct Req2 {
 
 char *libc_strcpy(void *, void *);
 void *libc_memset(void *, s32, s32);
-s32 timer_get_ticks(void);
-long func_0012FEB0(s32, long);
+s64 timer_get_ticks(void);
+long func_0012FEB0(s64, long);
 s32 net_connect(void *, void *, s32);
 s32 net_send_request_1_49(void *);
 void net_set_last_result(s32);

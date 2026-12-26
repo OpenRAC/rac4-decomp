@@ -18,9 +18,9 @@ extern u8 *hero_list[];
 extern s32 current_level;
 extern void scripted_scene_moby_pulse_color(s32, s32, s32, s32);
 extern void exhaust_flames_set_enabled(s32);
-extern void func_L15_00502480(void);
+extern void scene_update_effects_by_mode_l15(void);
 
-// Same as `dark_cathedral_setup_mobys` for level 15: per-moby effects by class id at +0xBC, then func_L15_00502480,
+// Same as `dark_cathedral_setup_mobys` for level 15: per-moby effects by class id at +0xBC, then `scene_update_effects_by_mode_l15`,
 // `exhaust_flames_set_enabled`(0) and clears byte +0x31 of each `hero_list` entry's +0x2EF0 object.
 void scripted_scene_setup_mobys_l15(void) {
     u8 *moby;
@@ -57,7 +57,7 @@ void scripted_scene_setup_mobys_l15(void) {
             }
         }
     }
-    func_L15_00502480();
+    scene_update_effects_by_mode_l15();
     exhaust_flames_set_enabled(0);
     for (j = 0, q = hero_list[0]; j < 10; q = hero_list[++j]) {
         if (q != NULL) {

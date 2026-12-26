@@ -123,7 +123,7 @@ extern void prompt_pad_send_event(Moby *, s32, vu0_q *, s32, s32, f32);
 extern void prompt_pad_shot_hit(s32, u8 *, Moby *);
 extern s32 prompt_pad_team_matches(s32, u8 *, u8 *);
 extern void recent_weapons_try_add_level(s32, s32, void *, void *, s32, Moby *);
-extern s32 func_0047F5A8(s32);
+extern s32 match_get_team_lives_left(s32);
 extern s32 text_get(s32);
 extern void weapon_set_current_level(s32, s32);
 extern void func_L00_00621748(s32, s32);
@@ -269,7 +269,7 @@ void prompt_pad_update(Moby *moby) {
                                     vars->prompts &= ~(1 << player->slot);
                                 } else if (board->f64 == 0) {
                                     recent_weapons_try_add_level(player->slot, 0x10, prompt_pad_shot_hit, prompt_pad_team_matches, 2, moby);
-                                    if (func_0047F5A8(player->slot) >= 3) {
+                                    if (match_get_team_lives_left(player->slot) >= 3) {
                                         weapon_set_current_level(player->slot, text_get(0x25FA));
                                     }
                                     func_L00_00621748(player->slot, text_get(0x25F8));

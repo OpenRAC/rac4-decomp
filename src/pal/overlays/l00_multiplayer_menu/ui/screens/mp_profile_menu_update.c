@@ -133,7 +133,7 @@ extern void mp_profile_menu_show_profiles(Screen *);
 extern void mp_profile_menu_load_profile(Screen *, s32, s32);
 extern s32 func_L00_0075A970(Screen *, s32 *);
 extern void mp_menu_play_sound(s32);
-extern void func_L00_0076AA50(s32 *);
+extern void mp_account_logout_checked(s32 *);
 extern void mp_lobby_reset_pal(Session *);
 extern s32 mp_lobby_start(Session *);
 extern s32 mp_lobby_stop(Session *);
@@ -193,7 +193,7 @@ s32 mp_profile_menu_update(Screen *page, s32 *input)
             if (~*profile) {
                 page->items[8]->methods->description(page->items[8], text_get(0xF79));
                 if (link[0x11E]) mp_account_sign_out();
-                else func_L00_0076AA50(profile);
+                else mp_account_logout_checked(profile);
             }
             if (link[0x11E]) {
                 page->items[8]->methods->description(page->items[8], text_get(0xF79));

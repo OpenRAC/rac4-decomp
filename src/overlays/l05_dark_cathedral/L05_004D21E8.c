@@ -111,18 +111,18 @@ extern void shadow_blob_add(Moby *, f32, f32);
 extern u8 *moby_damage_get(Moby *, s32, s32);
 extern f32 math_approach(f32 *, f32, f32);
 extern Health *moby_get_damage_vars(Moby *);
-extern s32 func_004776D8(Moby *);
+extern s32 moby_is_crate(Moby *);
 extern vu0_q gravity_get_direction(vu0_q, s32);
 extern Squad *squad_get(void);
 extern s32 sound_play_moby(s32, s32, void *);
-extern void func_004EA168(vu0_q *, vu0_q *, f32);
+extern void projectile_offset_down(vu0_q *, vu0_q *, f32);
 extern void projectile_path_release(s32);
 extern void projectile_path_follow_ground(s32, vu0_q *, s32, s32);
 extern void platform_carry_point(vu0_q *, vu0_q *, s32);
 extern s16 hero_held_class_id(s32);
 extern s32 coll_test_sphere(vu0_q *, s32, Moby *, vu0_q *, f32);
 extern s32 projectile_collide_bounce(SweepParams *, s32);
-extern s32 func_L01_0063B370(s32);
+extern s32 surface_bounce_group(s32);
 
 s32 local_play_mode = 0;
 f32 bouncing_bomb_restitution_l05 = 0.95f;
@@ -307,7 +307,7 @@ void bouncing_bomb_update_l05(Moby *moby) {
 
         moby->position = vu0_add_xyz(moby->position, bomb->velocity);
         projectile_path_follow_ground(bomb->curve, &bomb->velocity, 0, 0);
-        func_004EA168(&moby->position, &bomb->velocity, 0.0044444446f);
+        projectile_offset_down(&moby->position, &bomb->velocity, 0.0044444446f);
 
         options = bouncing_bomb_sweep_options_l05;
         move.start = old;
@@ -324,7 +324,7 @@ void bouncing_bomb_update_l05(Moby *moby) {
         move.f58 = 0;
 
         result = projectile_collide_bounce(&move, 0);
-        surface = func_L01_0063B370(move.surface);
+        surface = surface_bounce_group(move.surface);
         moby->position = move.end;
         bomb->velocity = move.velocity;
 
@@ -349,7 +349,7 @@ void bouncing_bomb_update_l05(Moby *moby) {
                     f32 distance;
 
                     if (other->f31 == 0) continue;
-                    if (func_004776D8(other)) continue;
+                    if (moby_is_crate(other)) continue;
                     health = moby_get_damage_vars(other);
                     if (health == 0) continue;
                     if (health->value <= 0.0f) continue;
@@ -428,7 +428,7 @@ void bouncing_bomb_update_l05(Moby *moby) {
                     Moby *other = coll_sphere_hits[i];
 
                     moby_get_damage_vars(other);
-                    func_004776D8(other);
+                    moby_is_crate(other);
                     if (other == target) {
                         if (bomb->f2C == 0 && other != 0) {
                             s32 k = other->classId;

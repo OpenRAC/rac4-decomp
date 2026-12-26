@@ -6,7 +6,7 @@
 #include "names/resident_data.h"
 
 extern f32 rand_range(f32 low, f32 high);
-extern void func_L01_00513E78(void *self);
+extern void moby_scroll_glow_queue(void *self);
 extern void callback_list_append(void *list, void *callback, void *arg);
 extern void moby_side_screens_draw(void *self);
 extern s32 game_state;
@@ -56,7 +56,7 @@ void side_screens_moby_update(u8 *self) {
         *(u16 *)(self + 0x34) &= ~1;
     }
 
-    func_L01_00513E78(self);
+    moby_scroll_glow_queue(self);
 
     if (self[0x31] != 0) {
         callback_list_append(&draw_callbacks, (void *)moby_side_screens_draw, self);

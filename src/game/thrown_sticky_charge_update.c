@@ -76,17 +76,17 @@ extern void shadow_blob_add(Moby *, f32, f32);
 extern f32 angle_add(f32, f32);
 extern void up_vector_at(vu0_q *, vu0_q *, s32);
 extern void projectile_path_follow_ground(s32, vu0_q *, s32, s32);
-extern void func_004EA168(vu0_q *, vu0_q *, f32);
+extern void projectile_offset_down(vu0_q *, vu0_q *, f32);
 extern s32 hero_held_class_id(s32);
 extern void platform_carry_point(vu0_q *, vu0_q *, s32);
 extern void sparks_spray_from_target(Moby *, f32, f32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
-extern s32 func_004776D8(Moby *);
+extern s32 moby_is_crate(Moby *);
 extern void moby_set_state(Moby *, s32, s32);
 extern vu0_q vector_reflect_off_plane(vu0_q, vu0_q);
 extern s32 coll_sphere_push(vu0_q *, s32, Moby *, f32);
 extern s32 timer_tick_short(s16 *);
-extern void func_00422A08(Moby *);
+extern void thrown_charge_step_position(Moby *);
 extern void charge_homing_update(Moby *, StickyChargeVars *, void (*)(Moby *), s32, vu0_q, s32, s32, s32, s32);
 extern void moby_timed_attachment_update(Moby *, StickyChargeVars *, s16, s32, s32);
 extern Moby *effect_2047_spawn(void *, Player *, vu0_q *, vu0_q *);
@@ -118,7 +118,7 @@ static __inline__ void step(Moby *moby) {
     vars->last = moby->pos;
     moby->pos = vu0_add_xyz(moby->pos, vars->velocity);
     projectile_path_follow_ground(vars->track, &vars->velocity, 0, 0);
-    func_004EA168(&moby->pos, &vars->velocity, 0.00333333341f);
+    projectile_offset_down(&moby->pos, &vars->velocity, 0.00333333341f);
     if (hero_held_class_id(0)) {
         platform_carry_point(&moby->pos, &moby->pos, 0);
     }
@@ -151,7 +151,7 @@ static __inline__ s32 is_passable(Moby *moby) {
 
 /* True for a moby that is no enemy. */
 static __inline__ s32 is_plain(Moby *moby) {
-    return moby != 0 && func_004776D8(moby) == 0;
+    return moby != 0 && moby_is_crate(moby) == 0;
 }
 
 /* Updates a thrown charge: it flies, tumbles and bounces, sticks to what it hits, and goes off when its time is up. */
@@ -195,7 +195,7 @@ void thrown_sticky_charge_update(Moby *moby) {
         }
         set(&D_0021EDB8->moby->collision, D_0021EDB8->moby->class_->collision);
         if (coll_sphere_push(&moby->pos, 0, D_0021EDB8->moby, 1.5f) != 0) {
-            if (coll_hit.moby != 0 && func_004776D8(coll_hit.moby) == 0) {
+            if (coll_hit.moby != 0 && moby_is_crate(coll_hit.moby) == 0) {
                 Moby *other = coll_hit.moby;
 
                 if (other != 0 && other->class_ != 0 && other->class_->kind == 5 && other->kind != 0x1AE6 && other->kind != 0xC5D) {
@@ -213,7 +213,7 @@ void thrown_sticky_charge_update(Moby *moby) {
         }
         break;
     case 2:
-        charge_homing_update(moby, vars, func_00422A08, 60, vars->last, 0, 3, 4, 1);
+        charge_homing_update(moby, vars, thrown_charge_step_position, 60, vars->last, 0, 3, 4, 1);
         break;
     case 3:
         moby_timed_attachment_update(moby, vars, 180, 4, 1);
@@ -222,7 +222,7 @@ void thrown_sticky_charge_update(Moby *moby) {
         if (timer_tick_short(&vars->fuse) == 0) {
             moby->pos = vu0_add_xyz(moby->pos, vars->velocity);
             projectile_path_follow_ground(vars->track, &vars->velocity, 0, 0);
-            func_004EA168(&moby->pos, &vars->velocity, 0.00333333341f);
+            projectile_offset_down(&moby->pos, &vars->velocity, 0.00333333341f);
             platform_carry_point(&moby->pos, &moby->pos, 0);
         } else {
             moby_set_state(moby, 4, -1);

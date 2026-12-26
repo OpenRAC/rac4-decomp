@@ -17,7 +17,7 @@ typedef struct { u8 pad[12]; s32 value; u8 tail[488]; } Record;
 extern Record pause_menu_states[];
 extern int pause_menu_fourth_page_back();
 extern int pause_menu_open_tip_menu();
-extern int func_004B8448();
+extern int pause_menu_open_credits();
 extern int pause_menu_open_picture_gallery();
 extern int pause_menu_open_info_menu();
 extern int pause_menu_open_small_gallery();
@@ -37,7 +37,7 @@ void pause_menu_build_fourth_page(s32 player) {
         unlocked = 1;
     }
     pause_menu_add_item(player, text_get(0x3264), (s32)&pause_menu_open_info_menu, unlocked);
-    pause_menu_add_item(player, text_get(0x31D3), (s32)&func_004B8448, unlocked);
+    pause_menu_add_item(player, text_get(0x31D3), (s32)&pause_menu_open_credits, unlocked);
     pause_menu_add_item(player, text_get(0x362D), (s32)&pause_menu_fourth_page_back, 1);
     pause_menu_show_list(player, &pause_menu_fourth_page_back, text_get(0x31CF));
 }

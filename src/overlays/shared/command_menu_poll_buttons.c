@@ -6,7 +6,7 @@ s32 func_00540040();
 s32 func_005400C0();
 void command_menu_set_open();
 s32 command_menu_entry_is_empty();
-s32 func_L41_0040E518();
+s32 command_menu_entry_is_enabled();
 void command_menu_press_button();
 s32 command_menu_button_masks[2] = {0};
 
@@ -22,7 +22,7 @@ s32 command_menu_poll_buttons(u8 *arg0) {
     if (func_005400C0(arg0[0x2FEA]) != 2) {
         p = command_menu_button_masks;
         for (i = 0; i < 4; i++, p++) {
-            if (command_menu_entry_is_empty(arg0[0x2FEA], i) == 0 && func_L41_0040E518(arg0[0x2FEA], i) != 0) {
+            if (command_menu_entry_is_empty(arg0[0x2FEA], i) == 0 && command_menu_entry_is_enabled(arg0[0x2FEA], i) != 0) {
                 obj = *(u8 **)(arg0 + 0x2F00);
                 if (~*(s32 *)(obj + 0x1BC) & *(s32 *)(obj + 0x1B0) & *p) {
                     command_menu_press_button(arg0[0x2FEA], i);

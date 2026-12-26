@@ -27,7 +27,7 @@ extern s32 sound_play_moby(s32, s32, void *);
 extern f32 rand_range(f32, f32);
 extern void moby_get_bangle_mask(u8 *, s32 *, s32 *);
 extern void moby_break_into_pieces(u8 *, s32, u128, f32, f32, f32, f32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32);
-extern void func_L00_005F08A0(u8 *);
+extern void breakable_drop_bolts(u8 *);
 extern void moby_delete(void *);
 
 
@@ -50,7 +50,7 @@ void breakable_axis_burst_update_l15(u8 *moby) {
         direction = vu0_resize_copy(vu0_neg_xyz(*(vu0_q *)(moby + 0xE0)), speed);
         moby_get_bangle_mask(moby, &first, &second);
         moby_break_into_pieces(moby, first, direction, 2.0f, 6.0f, 0.0f, 0.0f, 0xFF, 0xB4, 0, 0, -1.0f, -1.0f, 1.0f, 1.0f, 0x23, 0, 3, 0, 0);
-        func_L00_005F08A0(moby);
+        breakable_drop_bolts(moby);
         sound_play_moby(0, 0, moby);
         moby_delete(moby);
     }

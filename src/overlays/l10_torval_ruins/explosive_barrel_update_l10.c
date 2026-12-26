@@ -45,7 +45,7 @@ extern vu0_q moby_local_to_world(void *, vu0_q, f32, f32, f32);
 extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
 extern void moby_spawn_particles(Moby *, s32, vu0_q, s32, s32, f32, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32);
-extern void func_L00_005F08A0(Moby *);
+extern void breakable_drop_bolts(Moby *);
 extern void sound_stop_by_index(s32, Moby *);
 extern s32 sound_play_moby(s32, s32, Moby *);
 extern void moby_delete(Moby *);
@@ -108,7 +108,7 @@ void explosive_barrel_update_l10(Moby *moby) {
                       0, 0, vector);
         direction = vu0_resize_at(&moby->basis_z, 6.0f * 0.016666668f);
         moby_spawn_particles(moby, source, direction, 1, 0x23, -1.0f, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0);
-        func_L00_005F08A0(moby);
+        breakable_drop_bolts(moby);
         sound_stop_by_index(0, moby);
         sound_play_moby(1, 0, moby);
         moby_delete(moby);

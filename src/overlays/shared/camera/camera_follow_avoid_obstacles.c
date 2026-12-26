@@ -98,7 +98,7 @@ extern vu0_q coll_hit_point_l00;
 
 s32 coll_test_sphere(vu0_q *, s32, void *, s32, f32);
 void camera_follow_set_sweep_params(s32, f32, f32, f32);
-s32 func_L00_005E8130(Moby *);
+s32 moby_has_collision(Moby *);
 f32 fast_asin(f32);
 s32 camera_arm_sweep_collision(Camera *);
 s32 func_L00_0058CAE0(Camera *);
@@ -198,7 +198,7 @@ void camera_follow_avoid_obstacles(Camera *camera) {
             if (moby->class_id == 0x191F || moby->class_id == 0x1920) {
                 camera_follow_set_sweep_params(camera->player_index, -1.0f, -1.0f, D_00221F98);
             }
-            if (moby->collision != 0 && (!func_L00_005E8130(moby) || moby->class_id == 0xB6B)) {
+            if (moby->collision != 0 && (!moby_has_collision(moby) || moby->class_id == 0xB6B)) {
                 if (moby->class_id != 0x477 && moby->class_id != 0xB && moby->class_id != 0x1AD6 && moby->class_id != 0x1ADA
                     && moby->class_id != 0x1944 && moby->class_id != 0x18DE && moby->class_id != 0x1F89 && moby->class_id != 0x1CAA
                     && moby->class_id != 0x109E && moby->class_id != 0x109F && moby->class_id != 0x253A) {

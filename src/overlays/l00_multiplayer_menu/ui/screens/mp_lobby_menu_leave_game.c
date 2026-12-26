@@ -45,7 +45,7 @@ extern s32 mp_lobby_move_to_new_channel(void);
 extern s32 mp_lobby_channel_create(void);
 extern s32 mp_lobby_leave(s32);
 extern s32 mp_menu_show_message_box(void *, const char *, const char *, s32, s32 (*)(void), s32, f32, s32);
-extern s32 func_L00_00719EE8(void);
+extern s32 mp_lobby_must_abort(void);
 extern void mp_game_leave(void *);
 extern s32 mp_channel_join_game_chat(u8 *, s32);
 
@@ -81,14 +81,14 @@ void mp_lobby_menu_leave_game(MpPanel *panel, s32 dropped)
     mp_game_leave(mp_session->game);
     if (dropped != 0) {
         title = text_get(0x3103);
-        mp_menu_show_message_box(ui, title, text_get(0x3104), 4, func_L00_00719EE8, 0, 0.6f, 0);
+        mp_menu_show_message_box(ui, title, text_get(0x3104), 4, mp_lobby_must_abort, 0, 0.6f, 0);
     }
     id = mp_lobby_slots[0];
     if (is_known(id)) {
         if (is_same(*mp_session->host, id)) {
             if (mp_lobby_move_to_new_channel() == 0) {
                 title = text_get(0x3105);
-                mp_menu_show_message_box(ui, title, text_get(0x3639), 4, func_L00_00719EE8, 0, 0.6f, 0);
+                mp_menu_show_message_box(ui, title, text_get(0x3639), 4, mp_lobby_must_abort, 0, 0.6f, 0);
                 mp_lobby_disband();
                 next = 0x1B;
             } else {
@@ -97,10 +97,10 @@ void mp_lobby_menu_leave_game(MpPanel *panel, s32 dropped)
         } else if (retry != 0 && mp_lobby_channel_create() != 0) {
             next = 0x2A;
             title = text_get(0x33FE);
-            mp_menu_show_message_box(ui, title, text_get(0x33FF), 4, func_L00_00719EE8, 0, 0.6f, 0);
+            mp_menu_show_message_box(ui, title, text_get(0x33FF), 4, mp_lobby_must_abort, 0, 0.6f, 0);
         } else {
             title = text_get(0x3105);
-            mp_menu_show_message_box(ui, title, text_get(0x3107), 4, func_L00_00719EE8, 0, 0.6f, 0);
+            mp_menu_show_message_box(ui, title, text_get(0x3107), 4, mp_lobby_must_abort, 0, 0.6f, 0);
             mp_lobby_leave(1);
             next = 0x1B;
         }

@@ -137,7 +137,7 @@ extern s32 libc_memset(void *, s32, s32);
 extern char *libc_strcpy(char *, const char *);
 extern s32 libc_strlen(const char *);
 extern s32 net_is_player_ignored(s32);
-extern void func_0015F0D0(void);
+extern void net_match_setup_publish(void);
 extern s32 net_is_player_barred(s32);
 extern s32 net_kicked_ids_take(s32);
 extern void net_game_set_status(s32);
@@ -152,14 +152,14 @@ extern s32 mp_game_setting_index(s32);
 extern void mp_game_setting_value_set(Request *, s32, s32);
 extern void mp_game_setting_write(Request *, s32, u8 *);
 extern s32 mp_menu_show_message_box(void *, const char *, const char *, s32, s32 (*)(void), s32, f32, s32);
-extern s32 func_L00_00719AF0(void *, const char *, s32, s32 (*)(void), f32, f32);
-extern void func_L00_00719D28(void *, s32, s32 (*)(void));
-extern s32 func_L00_00719EE8(void);
+extern s32 mp_menu_show_player_picker(void *, const char *, s32, s32 (*)(void), f32, f32);
+extern void mp_menu_show_game_info(void *, s32, s32 (*)(void));
+extern s32 mp_lobby_must_abort(void);
 extern s32 mp_screen_input_selected_widget(LobbyScreen *, s32);
 extern void mp_screen_set_hint(LobbyScreen *, u32);
 extern void mp_screen_trim_widget_text(LobbyScreen *, s32, s32);
 extern void mp_keyboard_update_key_labels(Widget *);
-extern s16 func_L00_00741918(Widget *);
+extern s16 mp_keyboard_is_submitted(Widget *);
 extern char *mp_keyboard_get_trimmed_text(Widget *);
 extern void mp_keyboard_clear(Widget *);
 extern void mp_keyboard_select_shift_layout(Widget *);
@@ -228,7 +228,7 @@ static __inline__ void start_countdown(void) {
     match_setup->ready_states[0] = 7;
     match_setup->start_time = online_session_state.network_time + 4000;
     net_game_set_status(2);
-    func_0015F0D0();
+    net_match_setup_publish();
     mp_game_settings_destructor(&request, 2);
 }
 
@@ -263,7 +263,7 @@ s32 mp_lobby_menu_handle_input(LobbyScreen *self, s32 button) {
     if (self->f299 != 0) {
         char *title = text_get(0x33E9);
 
-        mp_menu_show_message_box(ui, title, text_get(0x3634), 4, func_L00_00719EE8, 0, 0.6f, 0);
+        mp_menu_show_message_box(ui, title, text_get(0x3634), 4, mp_lobby_must_abort, 0, 0.6f, 0);
         self->f299 = 0;
     }
     {
@@ -355,7 +355,7 @@ s32 mp_lobby_menu_handle_input(LobbyScreen *self, s32 button) {
             return 1;
         }
         used = self->keyboard->vt->f18(self->keyboard, button);
-        if (used == 0 && func_L00_00741918(self->keyboard)) {
+        if (used == 0 && mp_keyboard_is_submitted(self->keyboard)) {
             self->items[50]->vt->set_text(self->items[50], mp_lobby_screen_empty_label);
             if (libc_strlen(mp_keyboard_get_trimmed_text(self->keyboard))) {
                 mp_chat_send_message(mp_keyboard_get_trimmed_text(self->keyboard), 0, -1);
@@ -398,7 +398,7 @@ s32 mp_lobby_menu_handle_input(LobbyScreen *self, s32 button) {
         } else if (button == 15) {
             if (match_setup != 0 && match_setup->ready_states[0] < 7) {
                 mp_menu_play_sound(0x90);
-                func_L00_00719D28(mp_menu_manager, online_session_state.f124, func_L00_00719EE8);
+                mp_menu_show_game_info(mp_menu_manager, online_session_state.f124, mp_lobby_must_abort);
                 mp_menu_play_sound(0x91);
                 return 1;
             }
@@ -415,7 +415,7 @@ s32 mp_lobby_menu_handle_input(LobbyScreen *self, s32 button) {
 
         libc_memset(name, 0, 0x10);
         gui_element_get_position_level(self->element_id_base | 0x22, &x, &y);
-        id = func_L00_00719AF0(ui, text_get(0xFD0), self->f298, func_L00_00719EE8, x, y);
+        id = mp_menu_show_player_picker(ui, text_get(0xFD0), self->f298, mp_lobby_must_abort, x, y);
         if (self->keyboard->f358 & 1) {
             mp_keyboard_update_key_labels(self->keyboard);
         }
@@ -432,7 +432,7 @@ s32 mp_lobby_menu_handle_input(LobbyScreen *self, s32 button) {
             } else if (online_session_state.f250 != 0 && net_is_player_barred(id)) {
                 char *title = text_get(0x1031);
 
-                if (mp_menu_show_message_box(ui, title, text_get(0x3637), 3, func_L00_00719EE8, 0, 0.6f, 0) == 1) {
+                if (mp_menu_show_message_box(ui, title, text_get(0x3637), 3, mp_lobby_must_abort, 0, 0.6f, 0) == 1) {
                     net_kicked_ids_take(id);
                     mp_lobby_send_game_invite(self, id);
                 }

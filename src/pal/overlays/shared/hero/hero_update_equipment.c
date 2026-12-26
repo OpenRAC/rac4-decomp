@@ -4,7 +4,7 @@
 #include "names/pal/levels.h"
 #include "names/pal/resident_data.h"
 
-extern s32 func_L00_00621580();
+extern s32 ui_player_set_lock_owner_default_mp_menu();
 extern s32 hero_pulse_part_color();
 extern s32 func_00516810();
 extern void hero_spawn_equipment_mobys(void *owner);
@@ -81,7 +81,7 @@ void hero_update_equipment(u8 *hero) {
         }
     }
     if (F(hero, u8, 0x266C) && F(hero, s32, 0x2318) == 0xE && F(hero, u8, 0x266D)) {
-        func_L00_00621580(F(F(hero, u8 *, 0x14), Fn1, 0x4C)(hero), 2);
+        ui_player_set_lock_owner_default_mp_menu(F(F(hero, u8 *, 0x14), Fn1, 0x4C)(hero), 2);
     }
     if (weapon_is_owned(F(hero, s32, 0x26E4), 10) || weapon_is_owned(F(hero, s32, 0x26E4), 9)) {
         message_request_once_after_delay(0x3324, 0x76F, 0xBB8, 2);

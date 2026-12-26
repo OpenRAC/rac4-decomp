@@ -86,7 +86,7 @@ extern void math_velocity_approach_accel(f32 *, f32, f32, f32, f32);
 extern s32 sound_play_moby_pal(s32, s32, void *);
 extern vu0_q vector_limit_length(vu0_q, f32);
 extern void matrix_make_rotation_z(Matrix *, f32);
-extern f32 func_L01_004F05A0(void *, void *);
+extern f32 walker_get_ride_margin(void *, void *);
 extern f32 walker_ground_height(vu0_q, s32 *, f32);
 extern s32 walker_foot_above_deep_surface(void *, s32, s32 *);
 extern void walker_clip_foot_target(Moby *, WalkerVars *, vu0_q *);
@@ -529,8 +529,8 @@ void walker_update_legs(Moby *moby, WalkerVars *vars) {
                 }
             }
             height = vu0_lane_z(Q(vars->feet[s]));
-            if (isLess(func_L01_004F05A0(moby, vars), vars->body_z - height)) {
-                f32 top = vars->body_z - func_L01_004F05A0(moby, vars);
+            if (isLess(walker_get_ride_margin(moby, vars), vars->body_z - height)) {
+                f32 top = vars->body_z - walker_get_ride_margin(moby, vars);
 
                 Q(vars->feet[s]) = withZ(Q(vars->feet[s]), vu0_float_x(top));
                 vars->grounded[s] = 0;
@@ -567,8 +567,8 @@ void walker_update_legs(Moby *moby, WalkerVars *vars) {
                         step.q = vu0_const_x(0x3E23D70B);
                         Q(vars->feet[i]) = vu0_sub_z(Q(vars->feet[i]), step.q);
                         h = vec_z(Q(vars->feet[i]));
-                        if (isLess(func_L01_004F05A0(moby, vars), vars->body_z - h)) {
-                            f32 top = vars->body_z - func_L01_004F05A0(moby, vars);
+                        if (isLess(walker_get_ride_margin(moby, vars), vars->body_z - h)) {
+                            f32 top = vars->body_z - walker_get_ride_margin(moby, vars);
                             Q(vars->feet[i]) = withZ(Q(vars->feet[i]), vu0_float_x(top));
                         }
                     }

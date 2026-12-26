@@ -76,7 +76,7 @@ extern void *class_vtable_get_pal(s32, s32, s32);
 extern f32 collision_sweep_sphere(vu0_q, vu0_q, s32, f32, void *);
 extern s32 func_0053F520(s32);
 extern s32 hero_probe_capsule(vu0_q *, f32, f32, s32, void *);
-extern s32 func_L00_005EAAE0(Moby *);
+extern s32 moby_has_collision(Moby *);
 extern s32 vehicle_coll_test_line(vu0_q, vu0_q);
 
 /* The offset of an angle and a length on the ground. */

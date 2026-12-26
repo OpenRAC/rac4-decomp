@@ -16,7 +16,7 @@ typedef struct {
 } Key;
 
 typedef s32 (*Setup)(Context *, const Key *, s32);
-extern s32 func_L00_0055D660(Context *, u32 *, const u32 *);
+extern s32 rc6_encrypt_unsupported_mp_menu(Context *, u32 *, const u32 *);
 extern s32 func_L00_0055DEF8(Context *, u32 *, const u32 *);
 extern s32 func_L00_0055E768(Context *, const Key *, s32);
 extern s32 func_L00_0055E9A0(Context *, const Key *, s32);
@@ -33,7 +33,7 @@ s32 rc6_decrypt_method_set_key_mp_menu(Context *ctx, const Key *key, const s32 *
 
     ctx->rounds = count;
     if (count == 20) {
-        ctx->encrypt = func_L00_0055D660;
+        ctx->encrypt = rc6_encrypt_unsupported_mp_menu;
         ctx->decrypt = func_L00_0055DEF8;
     } else {
         return 9;

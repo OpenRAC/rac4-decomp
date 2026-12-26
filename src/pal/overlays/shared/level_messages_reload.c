@@ -1,5 +1,6 @@
 #include "common.h"
 #include "names/pal/core.h"
+#include "names/pal/game.h"
 #include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 #include "names/pal/resident_data.h"
@@ -8,7 +9,7 @@ extern void flush_cache(s32);
 extern void disc_read_wait(s32 repeat);
 extern u32 disc_read_blocking_pal(s32 a0, u32 a1, u32 a2, u32 a3, u32 a4, s32 a5, s32 a6);
 extern void level_messages_load(void *, void *);
-extern void func_0046A500(s32, void *);
+extern void file_decompress_from_disc_buffer(s32, void *);
 extern u8 level_asset_pointers[];
 extern u8 disc_file_table_short[];
 extern u8 game_settings[];
@@ -35,7 +36,7 @@ void level_messages_reload(void) {
     disc_read_blocking_pal(0, base, *(s32 *)(s + 0xCC08) + *(s32 *)(s + 0xCBB4),
                   *(s32 *)(s + 0xCC0C), 0, 0, 0);
     flush_cache(0);
-    func_0046A500(base, entry);
+    file_decompress_from_disc_buffer(base, entry);
     flush_cache(0);
     if (entry->language_offsets[0] != 0) {
         if (game_settings[0xBD] == 0) {

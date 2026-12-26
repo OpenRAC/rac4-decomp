@@ -16,6 +16,7 @@ typedef struct {
 } MessageNode;
 
 extern s32 mp_message_type_register(s32, s32, s32);
+extern void mp_message_receive(void *);
 extern void func_L00_007093B8(void *);
 extern void func_L00_007094D8(void *);
 extern s32 mp_chat_log_append_wrapped(s32, void *, s32);
@@ -74,6 +75,6 @@ void mp_message_system_init(void)
     mp_chat_log_wrapped = 0;
     mp_chat_log_next = 0;
     mp_message_queue_busy = 0;
-    *(s32 *)((u8 *)mp_session + 0x24) = (s32)((u8 *)func_L00_007093B8 + 8);
+    *(s32 *)((u8 *)mp_session + 0x24) = (s32)((u8 *)mp_message_receive);
     *(s32 *)((u8 *)mp_session + 0x20) = (s32)func_L00_007094D8;
 }

@@ -155,7 +155,7 @@ extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
 extern f32 func_00476080(f32 *, f32, f32);
 extern f32 game_spring(f32 *, f32 *, f32, f32, f32, f32);
 extern f32 angle_approach_directed(f32 *, f32, f32, s32);
-extern s32 func_00478000(Moby *);
+extern s32 moby_is_crate(Moby *);
 extern s32 pad_pressed_within(s32, s32, s32, s32);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
 extern Hero *local_hero_get_pal(s32);
@@ -444,7 +444,7 @@ void bolt_crank_update(Moby *moby) {
                         free = 0;
                     }
                     for (n = 0, other = D_L00_0026A8E0[0]; other != 0; n++, other = D_L00_0026A8E0[n]) {
-                        if (!func_00478000(other) && (other == 0 || other->kind == 0 || other->kind->f46 != 0x16) &&
+                        if (!moby_is_crate(other) && (other == 0 || other->kind == 0 || other->kind->f46 != 0x16) &&
                             !moby_is_null_or_class_1099_171c(other) &&
                             !vu0_moved(moby->position, other->position, vu0_lit_x(3.2f))) {
                             free = 0;

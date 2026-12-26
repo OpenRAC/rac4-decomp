@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 #include "names/game.h"
+#include "names/levels.h"
 
 typedef struct {
     u8 pad0[0x10];
@@ -11,7 +12,7 @@ typedef struct {
 extern s32 moby_get_motion_vars(void *);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_add(f32, f32);
-extern s32 func_L00_0061E448(void *, vu0_q, f32, f32);
+extern s32 ui_player_set_lock_owner_default_mp_menu(void *, vu0_q, f32, f32);
 
 /* The length of a vector. */
 static __inline__ f32 length_of(vu0_q v) {
@@ -43,5 +44,5 @@ s32 func_L01_005AAF80(Type1 *moby, vu0_q target, f32 turn, f32 a, f32 b)
         delta = vu0_set_xyz(delta, vu0_pack(vu0_pair_floats(pair[1] * length, pair[0] * length), vu0_pair_const(0, 0)));
     }
     delta = vu0_add_xyz(delta, moby->pos);
-    return func_L00_0061E448(moby, delta, a, b);
+    return ui_player_set_lock_owner_default_mp_menu(moby, delta, a, b);
 }

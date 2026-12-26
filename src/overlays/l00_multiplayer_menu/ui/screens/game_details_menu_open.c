@@ -53,7 +53,7 @@ extern void mp_screen_start_widgets(void *);
 extern void mp_screen_setup_frame(void *, s32, u32);
 extern void mp_screen_set_image(void *, s32, s32, s32, s32);
 extern void game_details_menu_refresh(void *, s32);
-extern void func_L00_007391D8(void *);
+extern void game_details_menu_reset_join_button(void *);
 extern u8 game_details_blank_text[];
 
 /* Reset the menu page: hide and clear its widgets, tint the rows, then refresh. */
@@ -132,5 +132,5 @@ void game_details_menu_open(GameDetailsMenu *arg0) {
     arg0->f27C = -1;
     libc_memset(arg0->option_flags, 0, 0x14);
     game_details_menu_refresh(arg0, 1);
-    func_L00_007391D8(arg0);
+    game_details_menu_reset_join_button(arg0);
 }

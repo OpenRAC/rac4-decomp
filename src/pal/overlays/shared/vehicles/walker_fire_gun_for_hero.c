@@ -101,7 +101,7 @@ extern Health *moby_get_damage_vars_pal(Moby *);
 extern Guber *moby_get_guber(Moby *);
 extern Moby *walker_spawn_shot(Moby *, s32, vu0_q, vu0_q, Hero *, Request *, s32);
 extern Mover *func_L01_00599FA8(Moby *);
-extern Vehicle *func_L01_006B3F70(Moby *);
+extern Vehicle *vehicle_find_by_moby(Moby *);
 
 /* Distance between two points. */
 static __inline__ f32 length_of(vu0_q v) {
@@ -178,7 +178,7 @@ void walker_fire_gun_for_hero(Request *request, s32 unused, Moby *target) {
             if (player != NULL) {
                 speed = vu0_add_zf(player->speed, 0x3C75C28F);
             } else if (target != NULL && target->model != NULL && target->model->kind == 13) {
-                speed = func_L01_006B3F70(target)->speed;
+                speed = vehicle_find_by_moby(target)->speed;
             } else {
                 Motion *motion = moby_get_motion_vars_pal(target);
 

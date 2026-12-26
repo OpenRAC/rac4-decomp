@@ -85,9 +85,9 @@ extern void moby_get_bangle_mask(Moby *, s32 *, s32 *);
 extern TargetableMethods *class_vtable_get(s32, s32, s32);
 extern f32 cubic_hermite_scalar(f32, f32, f32, f32, f32);
 extern Health *moby_get_damage_vars(Moby *);
-extern s32 func_004776D8(Moby *);
+extern s32 moby_is_crate(Moby *);
 extern vu0_q gravity_get_direction(vu0_q, s32);
-extern s32 func_0053F600(void *, s32);
+extern s32 vehicle_moby_is_targetable_by_team(void *, s32);
 
 /* The length of a vector. */
 static __inline__ f32 length(vu0_q v) {
@@ -212,7 +212,7 @@ Moby *target_find_aim(vu0_q from, vu0_q aim_direction, f32 max_yaw, f32 max_pitc
             special = 1;
         }
         parts = 0;
-        kind9 = func_004776D8(moby);
+        kind9 = moby_is_crate(moby);
         if (moby != 0 && moby->class_data != 0 && moby->class_data->kind == 22 && (moby->mode_flags & 0x4000) && moby->f31 != 0) {
             moby_get_bangle_mask(moby, &first, &second);
             if (second > 0) {
@@ -234,7 +234,7 @@ Moby *target_find_aim(vu0_q from, vu0_q aim_direction, f32 max_yaw, f32 max_pitc
             s32 kind = kind_of(moby);
 
             if (kind == 13) {
-                if (func_0053F600(moby, hero_list[player]->team) == 0) {
+                if (vehicle_moby_is_targetable_by_team(moby, hero_list[player]->team) == 0) {
                     continue;
                 }
             } else if (kind != 5 && kind9 == 0 && parts == 0) {

@@ -152,10 +152,10 @@ extern void moby_set_state(Moby *, s32, s32);
 extern s32 weapon_get_level(void *, s32);
 extern void rocket_launcher_update_smoke(Moby *);
 extern s32 timer_tick_seconds(f32 *);
-extern s32 func_005229A0(Hero *, s32, s32, s32);
+extern s32 hero_peek_weapon_event(Hero *, s32, s32, s32);
 extern s32 hero_weapon_is_usable(Hero *, s32);
 extern void moby_set_anim_flags(Moby *, s32, s32, s32, f32);
-extern void func_0054AEA0(Hero *);
+extern void hero_sync_remote_target(Hero *);
 extern s32 alpha_mod_installed_count(void *, s32, s32);
 extern u32 hud_pulse_color(f32 *, s32 *, s32, f32);
 extern void target_marker_add(s32, void *, u32, f32, vu0_q *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
@@ -173,13 +173,13 @@ extern s32 weapon_get_omega_mod(void *, s32);
 extern s32 omega_mod_allows_weapon(s32, s32);
 extern void omega_mod_unlock(void *, s32, s32, s32);
 extern s32 coll_test_sphere(vu0_q *, s32, Moby *, s32, f32);
-extern s32 func_004776D8(Moby *);
+extern s32 moby_is_crate(Moby *);
 extern s32 sound_play_moby(s32, s32, Moby *);
 extern s32 rocket_launcher_muzzle_blast(Moby *);
 extern void rocket_launcher_fire(Moby *, Shot0041D370 *, s32);
 extern void hero_equip_item_mobys(Hero *, s32);
 extern s32 rumble_start(void *, void *);
-extern f32 func_00548580(s32);
+extern f32 weapon_get_fire_interval(s32);
 extern void rumble_stop_hero(s32, void *);
 extern void moby_joint_world_position(Moby *, s32, vu0_q *);
 extern s32 point_light_add(vu0_q *, f32, f32, f32, f32, f32);
@@ -328,7 +328,7 @@ void rocket_launcher_update(Moby *moby) {
         if (hero->state == 1) {
             hero->methods->m3C(hero, 0x1D, 0, 0, 1);
         }
-        if (D_00220640.f2 != 0 && hero != 0 && hero->is_local == 0 && func_005229A0(hero, 0, 1, 0) == 0 && hero_weapon_is_usable(hero, 0) == 0) {
+        if (D_00220640.f2 != 0 && hero != 0 && hero->is_local == 0 && hero_peek_weapon_event(hero, 0, 1, 0) == 0 && hero_weapon_is_usable(hero, 0) == 0) {
             D_00220648.f3 = 1;
             return;
         }
@@ -343,7 +343,7 @@ void rocket_launcher_update(Moby *moby) {
             hero->f1848 = hero->f5F0;
         }
         if (hero->is_local == 0) {
-            func_0054AEA0(hero);
+            hero_sync_remote_target(hero);
         }
         target = 0;
         if (hero == 0 || hero->weapon_record == 0) {
@@ -467,7 +467,7 @@ void rocket_launcher_update(Moby *moby) {
                         Moby *m = sphere_hit_mobys[i];
                         f32 *record = moby_get_damage_vars(m);
                         if (m->f31 != 0 && m->f32 > 0 && m != 0 && m->state != 0xFE && m->state != 0xFD && m->oclass != 0xC87 &&
-                            m->oclass != 0xECC && m->oclass != 0x20F0 && record != 0 && (*record > 0.0f || func_004776D8(m) != 0)) {
+                            m->oclass != 0xECC && m->oclass != 0x20F0 && record != 0 && (*record > 0.0f || moby_is_crate(m) != 0)) {
                             if (m->class_data == 0 || m->class_data->f46 != 5) {
                                 vars->target = m;
                                 break;
@@ -501,7 +501,7 @@ void rocket_launcher_update(Moby *moby) {
             hero_equip_item_mobys(hero, -1);
             moby_set_anim(moby, 2, 0, 0.0f);
             vars->rumble = rumble_start(rocket_launcher_rumble_pattern, hero->f2F00);
-            vars->reload_timer = func_00548580(4);
+            vars->reload_timer = weapon_get_fire_interval(4);
         } else if (event == 4) {
             sound_play_moby(1, 0, moby);
         }

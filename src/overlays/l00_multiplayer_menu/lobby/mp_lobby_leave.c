@@ -11,7 +11,7 @@
 #include "names/levels.h"
 extern void *mp_session;
 extern struct Context *mp_menu_manager;
-extern s32 func_L00_00719EE8(void);
+extern s32 mp_lobby_must_abort(void);
 extern s32 mp_menu_show_message_box(void *, s32, s32, s32, PalDialogPredicate, s32, f32, s32);
 
 extern s32 D_L00_003F41E0[];
@@ -55,7 +55,7 @@ s32 mp_lobby_leave(s32 send_request)
             if (!done) {
                 const char *title = text_get(0x2ED6);
                 if (mp_menu_show_message_box(context, (s32)title, (s32)text_get(0x3633),
-                                      0x28, func_L00_00719EE8, 0, 0.6f, 0) == 0x20) {
+                                      0x28, mp_lobby_must_abort, 0, 0.6f, 0) == 0x20) {
                     next_state = 0xE;
                     mp_lobby_log_out();
                     done = 1;

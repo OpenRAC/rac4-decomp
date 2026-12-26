@@ -120,10 +120,10 @@ extern f32 rand_angle_pal(void);
 extern void moby_set_anim_flags(Moby *, s32, s32, s32, f32);
 extern void func_00474368(Moby *, s32, s32);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
-extern void func_004EF038(s32);
-extern void func_004EF188(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern Body *guber_find_by_id(s32);
-extern s32 func_00523B98(Player *, s32, s32, s32);
+extern s32 hero_peek_weapon_event(Player *, s32, s32, s32);
 extern s32 hero_take_weapon_message(Player *, s32, s32, FireMessage *);
 extern s32 weapon_get_stat_column(s32);
 extern s32 weapon_get_level_pal(s32, s32);
@@ -139,7 +139,7 @@ extern void func_L01_00408638(Moby *);
 extern void shock_cannon_reset_state(Moby *);
 extern void shock_cannon_update_aim(Moby *, Player *, vu0_q);
 extern void shock_cannon_fire_shot(Moby *, Player *, Reach *, vu0_q *);
-extern void func_L01_00408980(Moby *);
+extern void shock_cannon_play_release_sound(Moby *);
 extern void shock_cannon_update_target(Moby *, Player *);
 extern void shock_cannon_queue_target_marker(Moby *, Player *, Reach *);
 extern void shock_cannon_muzzle_effects_spawn(Moby *, vu0_q *);
@@ -215,7 +215,7 @@ void shock_cannon_update(Moby *moby) {
     } else if (level >= 9) {
         vars->upgrade_stage = 1;
     }
-    if (D_L01_002206F1 != 0 && player != NULL && player->is_local == 0 && func_00523B98(player, 0, 1, 0) == 0 &&
+    if (D_L01_002206F1 != 0 && player != NULL && player->is_local == 0 && hero_peek_weapon_event(player, 0, 1, 0) == 0 &&
         hero_weapon_is_usable(player, 0) == 0 && moby->state != 2) {
         D_00220648[3] = 1;
         return;
@@ -289,7 +289,7 @@ void shock_cannon_update(Moby *moby) {
             debris_piece_spawn(barrel, vu0_add_xyz(up, out), 100, 30.0f, 2.5f);
             func_00474368(moby, 2, -1);
         } else if (use == 4) {
-            func_L01_00408980(moby);
+            shock_cannon_play_release_sound(moby);
         }
         if (is_over(use, player->is_firing)) {
             stop(vars, player->f2F00);
@@ -299,9 +299,9 @@ void shock_cannon_update(Moby *moby) {
     case 2:
         shock_cannon_update_aim(moby, player, position);
         shock_cannon_build_damage(moby, room.frame);
-        func_004EF038(vars->player->team);
+        player_mobys_restore_collision_except(vars->player->team);
         shock_cannon_fire_shot(moby, player, &reach, room.frame);
-        func_004EF188();
+        player_mobys_clear_collision();
         break;
     }
     timer_tick_short(&vars->f8A);

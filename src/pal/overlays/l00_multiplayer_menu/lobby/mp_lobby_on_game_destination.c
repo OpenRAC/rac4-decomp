@@ -54,7 +54,7 @@ int mp_lobby_on_game_destination(int a0, unsigned char *a1) {
      } else {
       int x = text_get(0x33F0);
       int y = text_get(0x3401);
-      mp_menu_show_message_box_pal(ctx,x,y,4,func_L00_0071DD50,0,0.6f,0);
+      mp_menu_show_message_box_pal(ctx,x,y,4,mp_lobby_must_abort,0,0.6f,0);
       mp_lobby_leave(1);
      }
     }

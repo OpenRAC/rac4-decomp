@@ -31,7 +31,7 @@ extern void moby_set_state(Moby *, s32, s32);
 extern u8 *moby_damage_get(Moby *, s32, s32);
 extern void moby_get_bangle_mask(Moby *, s32 *, s32 *);
 extern void moby_break_into_pieces(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32);
-extern void func_L00_005F08A0(Moby *);
+extern void breakable_drop_bolts(Moby *);
 extern void shard_burst_spawn(Moby *, vu0_q, f32, s32, s32, vu0_q, f32, f32, f32, s32, void *, s32);
 extern vu0_q vector_limit_length(vu0_q, f32);
 extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32,
@@ -74,7 +74,7 @@ void breakable_fixture_update(Moby *moby) {
     case 2:
         moby_get_bangle_mask(moby, &kind, &color);
         moby_break_into_pieces(moby, kind, *(vu0_q *)D_00222B50, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, 0xB4, 0, 0, -1.0f, -1.0f, 1.0f, 1.0f, 0x23, 0, 3, 0, 0);
-        func_L00_005F08A0(moby);
+        breakable_drop_bolts(moby);
         if (D_00222B8C < 0.9f) {
             shard_burst_spawn(moby, moby->pos, moby->size * 8.0f, 8, 1, *(vu0_q *)D_00222B50, 3.0f, moby->size * 20.0f, moby->size * 30.0f, 0x50404040, 0, 0xB4);
             away = vector_limit_length(reversed(moby->dir), 0.116666675f);

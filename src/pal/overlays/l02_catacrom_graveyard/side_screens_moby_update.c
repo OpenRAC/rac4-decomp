@@ -5,7 +5,7 @@
 #include "names/pal/resident_data.h"
 
 extern f32 rand_range_pal(f32, f32);
-extern void func_L01_00516098(void *);
+extern void moby_scroll_glow_queue(void *);
 extern void callback_list_append_pal(void *, void (*)(), void *);
 extern void moby_side_screens_draw();
 
@@ -72,7 +72,7 @@ void side_screens_moby_update(Obj *o)
         o->x31 = 1;
         o->x34 &= ~1;
     }
-    func_L01_00516098(o);
+    moby_scroll_glow_queue(o);
     if (o->x31) {
         callback_list_append_pal(&draw_callbacks, moby_side_screens_draw, o);
     }

@@ -20,7 +20,7 @@ extern s32 rand_int_pal(s32, s32);
 extern f32 rand_range_pal(f32, f32);
 extern s32 moby_get_random_surface_points(Moby *, vu0_q *, s32, s32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
-extern void func_0044E7A8(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, Moby *, s32, u32);
+extern void ribbon_moby_request_spawn(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, Moby *, s32, u32);
 extern void effect_spawn_impact_burst(void *, vu0_q, vu0_q, f32, u32, u32, s32, s32);
 
 /* Scales w by the x lane of scale. */
@@ -102,7 +102,7 @@ void moby_ground_lightning_update(void *unused, Moby *owner, u8 *timer, void *so
             coll_test_line(&from, &to, 0x82, owner, 0);
             from = collision_hit_point[0];
             normal = unit_of(collision_hit_point[2]);
-            func_0044E7A8(&D_221280, &points[i], &from, *timer - 2, 2, 1, source, owner, 0, color);
+            ribbon_moby_request_spawn(&D_221280, &points[i], &from, *timer - 2, 2, 1, source, owner, 0, color);
             effect_spawn_impact_burst(&D_221280, from, normal, 1.0f, 0x7F808080, 0x808080, 1, 1);
         }
     }

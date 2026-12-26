@@ -90,9 +90,9 @@ extern s32 D_L00_001723F8[];
 extern s32 is_multiplayer;
 extern Glob *match_rules_l00;
 extern s32 D_221280;
-extern void func_L00_006D55A8(void *);
+extern void hero_position_history_reset(void *);
 extern void moby_get_aim_point(void *, void *, s32);
-extern void func_00490298(void *);
+extern void pad_clear_history(void *);
 extern u128 vehicle_find_exit_position(void *, s32);
 extern void vehicle_exit_passenger(void *, void *, s32, s32);
 extern void hero_teleport(void *, void *, void *, s32, s32, s32, s32, s32);
@@ -149,7 +149,7 @@ void vehicle_passenger_update(Hero *hero, s32 seat_handled) {
     hero->position = vehicle->moby->position;
     hero->rotation = vehicle->moby->rotation;
     frame(hero->m, &vehicle->moby->axis_x);
-    func_L00_006D55A8(hero);
+    hero_position_history_reset(hero);
     moby_get_aim_point(vehicle->moby, (u8 *)hero + 0xE0, 0);
     hero->w2F0 = vehicle->b2E0 == 0;
     if (seat_handled == 0 && vehicle->moby->state != 0xB) {
@@ -159,7 +159,7 @@ void vehicle_passenger_update(Hero *hero, s32 seat_handled) {
              ((hero->state_frames >= 0x1A && hero->input_lock_timer == 0 && (hero->pad->w1A4 & 0x10)) || hero->health <= 0.0f ||
               riding(hero)))) {
             if (ops->can_exit == 0 || ops->can_exit(vehicle->moby) != 0) {
-            func_00490298(hero->pad);
+            pad_clear_history(hero->pad);
             vehicle->w308 = hero->net_slot + 1;
             exit_pos = vehicle_find_exit_position(vehicle, 0);
             vehicle_exit_passenger(vehicle, hero, 1, 0);

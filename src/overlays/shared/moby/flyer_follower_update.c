@@ -75,7 +75,7 @@ struct Moby {
 extern s32 flyer_follower_init(Moby *);
 extern s32 flyer_follower_handle_damage(Moby *);
 extern void moby_motion_set_speed_params(Moby *, f32, f32, f32, f32, f32, f32, f32);
-extern void func_L01_005AB518(Moby *, vu0_q, vu0_q, f32);
+extern void moby_move_to_point_facing(Moby *, vu0_q, vu0_q, f32);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_approach_accel(f32 *, f32, f32 *, s32, f32, f32, f32);
 extern void moby_update_tint_level(Moby *, s32, s32);
@@ -194,7 +194,7 @@ void flyer_follower_update(Moby *moby) {
             } else if (vars->leader->state == 5) {
                 set_both(&goal, &next, &vars->goal_point);
             }
-            func_L01_005AB518(moby, goal, next, rate);
+            moby_move_to_point_facing(moby, goal, next, rate);
             vars->f64 &= ~0x100000;
             step.q = vu0_sub_xyz(moby->position, old);
             if (vars->leader->state == 4) {

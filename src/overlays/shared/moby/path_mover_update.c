@@ -7,7 +7,7 @@ extern u8 *func_L00_005DD000(s32, s32);
 extern void func_L00_005DD4A0(void *);
 extern void func_L00_005E4118(void *);
 extern void path_mover_place_at_start(void *);
-extern void *func_L01_00588BC0(s32 arg0);
+extern void *moby_list_take_stored(s32 arg0);
 extern s32 *level_splines_short[];
 extern s32 current_level;
 extern u8 *moby_array;
@@ -52,7 +52,7 @@ s32 path_mover_update(u8 *moby) {
         *(s32 *)(vars + 0xEC) = -1;
         slot = *(s32 *)(vars + 0x118);
         if (slot >= 0) goto L338;
-        q = func_L01_00588BC0(*(s32 *)(vars + 0x114));
+        q = moby_list_take_stored(*(s32 *)(vars + 0x114));
         *(void **)(vars + 0x11C) = q;
         if (q == 0) {
             q = func_L00_005DD000(*(s32 *)(vars + 0x114), 0x80);

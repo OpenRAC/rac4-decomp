@@ -18,10 +18,10 @@ typedef struct {
 extern void vector_random_speed(vu0_q *, f32, f32);
 extern s32 rand_int(s32, s32);
 extern u8 *particle_type_61_spawn(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
-extern void func_004EE000(s32);
+extern void player_mobys_restore_collision_except(s32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, u8 *, vu0_q *);
 extern void moby_set_state(u8 *, s32, s32);
-extern void func_004EE150(void);
+extern void player_mobys_clear_collision(void);
 extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
     s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
 extern s32 timer_tick_halfword(u16 *);
@@ -51,7 +51,7 @@ static __inline__ s32 is_target(CollContext *context) {
 static __inline__ s32 hits(vu0_q *from, vu0_q *to, u8 *target, vu0_q *result) {
     s32 hit;
 
-    func_004EE000(-1);
+    player_mobys_restore_collision_except(-1);
     hit = coll_test_line(from, to, 0, target, result);
     return hit;
 }
@@ -122,7 +122,7 @@ void exploding_shot_update(u8 *moby) {
                 moby_set_state(entry, 4, -1);
         }
     }
-    func_004EE150();
+    player_mobys_clear_collision();
     if (hit) {
         if (trace_result.entry != 0 && *(s16 *)(trace_result.entry + 0xBC) == 0x23F7) {
             s32 n;

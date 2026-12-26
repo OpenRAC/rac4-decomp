@@ -101,8 +101,8 @@ extern void damage_record_init(Damage *, Moby *, s32, vu0_q, f32);
 extern vu0_q direction_turn_towards(vu0_q, vu0_q, s32, f32);
 extern void sound_stop_moby_voices(void *, s32);
 extern s32 sound_play_moby(s32, s32, void *);
-extern void func_004EE000(s32);
-extern void func_004EE150(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern s32 coll_test_sphere(vu0_q *, f32, s32, Moby *, Damage *);
 extern s32 artillery_shell_pick_target_l05(Moby *, Orb *);
 extern void artillery_shell_emit_exhaust_l05(Moby *, Orb *);
@@ -253,14 +253,14 @@ static __inline__ void add(vu0_q *out, const vu0_q *a, const vu0_q *b) {
 static __inline__ s32 trace(Damage *damage, vu0_q *to, vu0_q *from, Moby *owner) {
     s32 hit;
 
-    func_004EE000(hero_list[0] ? hero_list[0]->team : -1);
+    player_mobys_restore_collision_except(hero_list[0] ? hero_list[0]->team : -1);
     hit = coll_test_line(from, to, 0, owner, damage);
     if (hit) {
         if (hit_shot(&collision_hit) && is_marking(&collision_hit)) {
             moby_set_state(collision_hit.moby, 4, -1);
         }
     }
-    func_004EE150();
+    player_mobys_clear_collision();
     return hit;
 }
 

@@ -47,7 +47,7 @@ extern void moby_set_state(Moby *, s32, s32);
 extern void sound_keep_playing_on_moby(s32 *, Moby *, s32);
 extern void sound_stop_handle(s32);
 extern void moby_attach_to_joint_l14(Moby *, Moby *, s32, vu0_q, f32 *);
-extern s32 func_L14_003E94E0(Moby *);
+extern s32 two_leaf_door_init_l14(Moby *);
 extern s32 trigger_has_occupant(Moby *);
 
 /* 1 the first time it is asked in a state. */
@@ -94,7 +94,7 @@ void two_leaf_door_update_l14(Moby *moby) {
         return;
     }
     if (moby->state == 0) {
-        func_L14_003E94E0(moby);
+        two_leaf_door_init_l14(moby);
         return;
     }
     switch (moby->state) {

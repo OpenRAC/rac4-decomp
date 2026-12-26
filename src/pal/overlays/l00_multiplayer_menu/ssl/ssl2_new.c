@@ -96,7 +96,7 @@ void ssl23_init_method(void)
     initializeMethodStorage(&ssl23_client_method_data, base);
 }
 
-s32 func_L00_004FBE08(PalMenuConnection *connection)
+s32 ssl23_pending(PalMenuConnection *connection)
 {
     return 0;
 }

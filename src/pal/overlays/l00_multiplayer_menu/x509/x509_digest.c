@@ -12,8 +12,8 @@ typedef struct PalDescriptorItem PalDescriptorItem;
 extern s32 i2d_X509(PalEncodedRecord *, u8 **);
 extern s32 func_L00_00534F68(s32 (*)(PalEncodedRecord *, u8 **), PalDigestConfig *,
                              PalEncodedRecord *, u8 *, u32 *);
-extern PalItemDescriptor *func_L00_0053D440(void);
-extern PalItemDescriptor *func_L00_0053CD90(void);
+extern PalItemDescriptor *x509_lookup_file(void);
+extern PalItemDescriptor *x509_hash_dir_lookup(void);
 extern PalDescriptorItem *X509_STORE_add_lookup(MenuCertificateStore *, PalItemDescriptor *);
 extern s32 func_L00_00541C78(PalDescriptorItem *, s32, const char *, s32, char **);
 extern void err_clear_error_pal(void);
@@ -30,13 +30,13 @@ s32 X509_STORE_set_default_paths(MenuCertificateStore *store)
 {
     PalDescriptorItem *lookup;
 
-    lookup = X509_STORE_add_lookup(store, func_L00_0053D440());
+    lookup = X509_STORE_add_lookup(store, x509_lookup_file());
     if (lookup == NULL) {
         return 0;
     }
     func_L00_00541C78(lookup, 1, NULL, 3, NULL);
 
-    lookup = X509_STORE_add_lookup(store, func_L00_0053CD90());
+    lookup = X509_STORE_add_lookup(store, x509_hash_dir_lookup());
     if (lookup == NULL) {
         return 0;
     }
@@ -55,14 +55,14 @@ s32 X509_STORE_load_locations(MenuCertificateStore *store, const char *file, con
     s32 pathResult = -1;
 
     if (file != NULL) {
-        lookup = X509_STORE_add_lookup(store, func_L00_0053D440());
+        lookup = X509_STORE_add_lookup(store, x509_lookup_file());
         if (lookup == NULL) {
             return 0;
         }
         fileResult = func_L00_00541C78(lookup, 1, file, 1, NULL);
     }
     if (path != NULL) {
-        lookup = X509_STORE_add_lookup(store, func_L00_0053CD90());
+        lookup = X509_STORE_add_lookup(store, x509_hash_dir_lookup());
         if (lookup == NULL) {
             return 0;
         }

@@ -24,8 +24,8 @@ typedef struct Req {
 
 #include "pal/l00_request_template.h"
 extern char *libc_strcpy(char *, char *);
-extern s32 timer_get_ticks(void);
-extern s64 func_0012FEB0(s32, s64);
+extern s64 timer_get_ticks(void);
+extern s64 func_0012FEB0(s64, s64);
 extern void net_forward_clan_request_challenges_reply(void);
 extern s32 net_send_request_1_82(void *, void *, s32);
 

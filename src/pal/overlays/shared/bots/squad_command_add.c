@@ -25,7 +25,7 @@ extern Slot D_003B7F30[8];
 extern Info D_003B7D90[];
 extern s32 game_frame_count[1];
 extern s32 squad_get(void);
-extern u8 *func_L00_005F44F8(const u8 *object);
+extern u8 *moby_get_interact_record(const u8 *object);
 
 /* Queues a squad command for a target: expired entries are cleared, then a free entry is taken,
    or else the oldest. A unique command already queued for the same target is not added again,
@@ -63,7 +63,7 @@ void squad_command_add(s32 kind, u8 *owner, s32 param)
                 found = &D_003B7F30[i];
         }
     }
-    info = func_L00_005F44F8(owner);
+    info = moby_get_interact_record(owner);
     found->kind = kind;
     found->f8 = param;
     found->owner = owner;

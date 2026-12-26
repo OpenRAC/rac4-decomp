@@ -163,7 +163,7 @@ extern s32 rumble_start(void *, void *);
 extern void rumble_stop_hero(s32, void *);
 extern s32 timer_tick_short(s16 *);
 extern void copy_aligned(void *, const void *, u32);
-extern f32 func_0046C940(Moby *);
+extern f32 moby_compute_anim_time(Moby *);
 extern void moby_joint_world_position_pal(Moby *, s32, vu0_q *);
 extern s32 rand_below_pal(s32);
 extern void moby_set_anim(Moby *, s32, s32, f32);
@@ -249,7 +249,7 @@ static __inline__ void start_pause(Moby *moby) {
 
 /* True once a hero's pose is far enough to throw. */
 static __inline__ s32 is_drawn(Moby *weapon) {
-    return func_0046C940(weapon) > 17.9f;
+    return moby_compute_anim_time(weapon) > 17.9f;
 }
 
 /* The hand is empty and there is nothing left to throw. */

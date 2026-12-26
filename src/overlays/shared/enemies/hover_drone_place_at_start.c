@@ -36,7 +36,7 @@ extern void moby_set_anim(void *object, s32 index, s32 mode, f32 frame);
 extern void hover_drone_set_rise_height(DronePlaceMoby *o, f32 t);
 extern void func_L01_004B6CC8(DronePlaceMoby *o);
 extern void moby_reaction_vars_setup(u8 *, s32, s32, s32, s32, s32, s32, s32, s32);
-extern s32 func_L01_005B4FE8(void *object, s32 arg1, s32 arg2);
+extern s32 moby_set_anim_mask_bit(void *object, s32 arg1, s32 arg2);
 
 /* Sets flags of fAC, plays animation 0x1A, places f10 at fAC->f590 plus fC0 times 2.1 * fAC->f5FC, then runs the setup calls. */
 void hover_drone_place_at_start(DronePlaceMoby *o)
@@ -66,5 +66,5 @@ void hover_drone_place_at_start(DronePlaceMoby *o)
     hover_drone_set_rise_height(o, 0.0f);
     func_L01_004B6CC8(o);
     moby_reaction_vars_setup((u8 *)o, 0x11, 5, 1, 5, 0xFFFF, 0xFFFF, -1, -1);
-    func_L01_005B4FE8(o, 1, 0);
+    moby_set_anim_mask_bit(o, 1, 0);
 }

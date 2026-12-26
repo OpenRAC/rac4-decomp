@@ -38,7 +38,7 @@ extern s32 current_challenge_id;
 
 extern void rumble_start_id(s32, s32);
 extern s16 sound_play_moby_pal(s32, s32, u8 *);
-extern void func_L04_00524D88(s32, s32, s32);
+extern void mission_hint_request(s32, s32, s32);
 
 static inline Ent *ent(Obj *o) {
     return &view_cameras[o->vt->get_view_index(o)];
@@ -97,11 +97,11 @@ void vehicle_damage_feedback(u8 *moby) {
         max_health = *(f32 *)(body + 0x2EC);
         health = *(f32 *)(body + 0x2E8);
         if (health < max_health * 0.3f) {
-            func_L04_00524D88(0x2734, 0xDC, 2);
+            mission_hint_request(0x2734, 0xDC, 2);
         } else if (health < max_health * 0.6f) {
-            func_L04_00524D88(0x2733, 0xDB, 2);
+            mission_hint_request(0x2733, 0xDB, 2);
         } else if (health < max_health * 0.95f) {
-            func_L04_00524D88(0x272C, 0xD4, 2);
+            mission_hint_request(0x272C, 0xD4, 2);
         }
     }
 }

@@ -102,7 +102,7 @@ extern s32 npc_update_motion_and_fade(Moby *);
 extern void npc_activate(Moby *);
 extern void npc_despawn(Moby *);
 extern s32 npc_attack_state_handler(Moby *, s32);
-extern s32 func_L01_0043AF78(Moby *, s32);
+extern s32 roaming_attacker_jump_event(Moby *, s32);
 extern s32 npc_jump_state_handler(Moby *, s32);
 extern u8 moby_get_jump_state(Moby *);
 extern u8 moby_get_action(Moby *);
@@ -125,7 +125,7 @@ extern s32 moby_follow_spline_by_index(Moby *, s32, f32);
 extern f32 rand_range(f32, f32);
 extern s32 area_contains_point(vu0_q, s32);
 extern void cuboid_group_pick_point(void *, void *, void *);
-extern void func_L01_00550790(void *, Moby *, vu0_q *, vu0_q *, s32, s32, s32);
+extern void spawn_effect_class_dispatch(void *, Moby *, vu0_q *, vu0_q *, s32, s32, s32);
 extern void func_L01_0055B180(Moby *, vu0_q *, vu0_q *, s32, s32, s32, s32, s32, u32, u32);
 extern s32 moby_set_far_drawing(void *, f32, f32, f32);
 
@@ -311,7 +311,7 @@ void roaming_attacker_update(Moby *moby) {
         if (moby_get_action(moby) != 11) {
             moby_walk_to(moby, vars->goal, vars->turn * 0.0166666675f);
             if ((moby_get_motion_vars(moby)->flags & 4) || (moby_get_motion_vars(moby)->flags & 0x200)) {
-                moby_start_action(moby, 11, func_L01_0043AF78, 0, 0, 0, 0.0f);
+                moby_start_action(moby, 11, roaming_attacker_jump_event, 0, 0, 0, 0.0f);
             }
         }
         break;
@@ -355,7 +355,7 @@ void roaming_attacker_update(Moby *moby) {
         look = 0;
         if (timer_tick(&vars->wait)) {
             npc_activate(moby);
-            func_L01_00550790(&D_00222B20, moby, &moby->position, &moby->rotation, 0, 0, 0);
+            spawn_effect_class_dispatch(&D_00222B20, moby, &moby->position, &moby->rotation, 0, 0, 0);
             vars->f4B0 = 60;
             vars->f38F = 1;
         }

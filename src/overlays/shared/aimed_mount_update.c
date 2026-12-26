@@ -120,7 +120,7 @@ extern void hero_cancel_weapon_action(Player *);
 extern s32 hero_take_weapon_message(Player *, s32, s32, u8 *);
 extern s32 ui_player_widgets_create_level(s32);
 extern s32 hero_weapon_is_usable(Player *, s32);
-extern void func_L01_00474530(Moby *);
+extern void aimed_mount_release_target(Moby *);
 extern s32 moby_target_in_flat_range(Moby *, Moby *);
 extern vu0_q moby_cover_sphere_get(Moby *);
 extern void aimed_mount_charge_sparks_draw(Moby *, Moby *);
@@ -264,13 +264,13 @@ void aimed_mount_update(Moby *moby) {
                     hero_cancel_weapon_action(player);
                     vars->fE = 0;
                 }
-                func_L01_00474530(moby);
+                aimed_mount_release_target(moby);
             }
         } else if ((moby->fBE & 4) && vars->target != 0) {
             if (moby_target_in_flat_range(moby, vars->target))
                 aimed_mount_charge_sparks_draw(moby, vars->target);
         } else {
-            func_L01_00474530(moby);
+            aimed_mount_release_target(moby);
         }
         break;
     }

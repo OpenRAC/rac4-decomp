@@ -27,7 +27,7 @@ extern Hero local_heroes[];
 extern MatchStats match_stats;
 extern void hero_make_juggernaut(u8 *);
 extern void hero_end_juggernaut(u8 *);
-extern void func_005160D8(u8 *);
+extern void juggernaut_send_player(u8 *);
 extern s32 hero_net_is_responsive(u8 *);
 extern s32 hero_vehicle_is_wrecked(void *);
 extern s32 rand_below(s32);
@@ -99,6 +99,6 @@ void juggernaut_update(void) {
         }
     }
     if (hero_vehicle_is_wrecked(hero) == 0) {
-        func_005160D8(hero);
+        juggernaut_send_player(hero);
     }
 }

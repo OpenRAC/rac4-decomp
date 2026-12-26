@@ -45,7 +45,7 @@ extern s32 func_L01_005B4EB0(void *, s32);
 extern s32 moby_set_far_drawing(void *, f32, f32, f32);
 extern void int_move_toward(s32 *, s32, s32);
 extern void moby_pack_render_fields(Moby *, u32, u64, u64, u64);
-extern void func_0047ECC8(void *);
+extern void moby_apply_neutral_light(void *);
 
 /* Updates motion, attached weapon and saved position each frame, and fades and tints the moby
    while the pvar byte at 0x4DC counts up. Returns 0 in states 14, 16 and 17. */
@@ -101,7 +101,7 @@ s32 trooper_update_visuals(Moby *moby)
         moby->f36 |= 8;
     }
     if (moby->class_id == 0x2463) {
-        func_0047ECC8(moby);
+        moby_apply_neutral_light(moby);
     }
     return 1;
 }

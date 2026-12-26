@@ -8,9 +8,9 @@
 extern void terminal_moby_first_update(void *);
 extern s32 func_L00_006941F0(s32, s32 *, s32 *);
 extern void func_L00_005F0FC0(s32, s32, s32);
-extern void func_L01_005D73D0();
+extern void ui_player_open_menu_page();
 extern f32 func_L00_005BCFE8(f32, f32);
-extern void x509_store_ctx_set_ex_data(void *, s32 *, s32 *, f32, f32, f32);
+extern void moby_position_sine_bob(void *, s32 *, s32 *, f32, f32, f32);
 extern u8 *hero_pointers_short[];
 extern s32 terminal_opening_class_id;
 typedef struct {
@@ -64,13 +64,13 @@ void terminal_moby_update(u8 *moby)
                     if (*(s32 *)((u8 *)player_prompt_slots + index * stride) == mode &&
                         (*(u32 *)(*(u8 **)(hero + 0x2F00) + 0x1A4) & 0x10)) {
                         terminal_opening_class_id = *(s16 *)(moby + 0xBC);
-                        func_L01_005D73D0(*(void **)(hero + 0x2F10), 0x1D);
+                        ui_player_open_menu_page(*(void **)(hero + 0x2F10), 0x1D);
                     }
                 }
             }
             hero_entry++;
         }
         *(f32 *)(moby + 0xF8) = func_L00_005BCFE8(*(f32 *)(moby + 0xF8), 0x1.aceea2p-4f);
-        x509_store_ctx_set_ex_data(moby, f8, fC, 0.05f, 0x1.657186p-5f, *(f32 *)(pvars + 4));
+        moby_position_sine_bob(moby, f8, fC, 0.05f, 0x1.657186p-5f, *(f32 *)(pvars + 4));
     }
 }

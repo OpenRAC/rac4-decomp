@@ -22,8 +22,8 @@ extern s32 level_patch_download_size;
 extern struct { s32 v; } mp_menu_manager;
 extern MemcardState memcard_state;
 
-extern s32 func_L00_005DA7C8(Sess *, s32, s32, s32, s32 *);
-extern s32 func_L00_005DA4C0(Sess *, s32);
+extern s32 mp_record_read_and_unwrap(Sess *, s32, s32, s32, s32 *);
+extern s32 memcard_request_patch_write(Sess *, s32);
 extern char *text_get(s32);
 extern s32 mp_menu_show_message_box(s32 a0, s32 a1, char *text, s32 a3, void *t0, s32 t1, f32 scale, s32 t2);
 extern s32 dnas_record_unwrap(Sess *, s32, s32 *);
@@ -36,8 +36,8 @@ s32 mp_profile_read_dnas_record(void) {
     s32 buf[4];
     s32 h;
 
-    if (func_L00_005DA7C8(level_patch_table, level_patch_download_data, level_patch_download_size, 0x10000, buf) == 0) {
-        if (func_L00_005DA4C0(level_patch_table, buf[0]) != 0) {
+    if (mp_record_read_and_unwrap(level_patch_table, level_patch_download_data, level_patch_download_size, 0x10000, buf) == 0) {
+        if (memcard_request_patch_write(level_patch_table, buf[0]) != 0) {
             h = mp_menu_manager.v;
             mp_menu_show_message_box(h, 0, text_get(0x3776), 4, mp_profile_poll_record_read, 0, 0.6f, 0);
             if (memcard_state.x1D4 != 0) {

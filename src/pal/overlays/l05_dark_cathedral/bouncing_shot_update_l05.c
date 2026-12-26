@@ -111,13 +111,13 @@ extern vu0_q gravity_get_direction(vu0_q, s32);
 extern s32 hero_held_class_id_pal(s32);
 extern void platform_carry_point(vu0_q *, vu0_q *, s32);
 extern void projectile_path_follow_ground(s32, vu0_q *, s32, s32);
-extern void func_004EB098(vu0_q *, vu0_q *, f32);
+extern void projectile_offset_down(vu0_q *, vu0_q *, f32);
 extern s32 timer_tick_pal(s32 *);
 extern s32 rand_below_pal(s32);
 extern f32 rand_range_pal(f32, f32);
 extern Smoke *particle_spawn_drifting_smoke(vu0_q *, f32, f32, f32, f32, s32, void *, u32, s32);
 extern s32 projectile_collide_bounce(SweepParams *, s32);
-extern s32 func_L01_00640468(s32);
+extern s32 surface_bounce_group(s32);
 extern WeaponLevel *weapon_level_stats_get(s32, s32);
 extern s32 coll_test_sphere(vu0_q *, f32, s32, Moby *, DamageRecord *);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
@@ -213,7 +213,7 @@ void bouncing_shot_update_l05(Moby *moby) {
         old = moby->position;
         moby->position = vu0_add_xyz(moby->position, shot->velocity);
         projectile_path_follow_ground(shot->trail, &shot->velocity, 0, 0);
-        func_004EB098(&moby->position, &shot->velocity, 0.00584f);
+        projectile_offset_down(&moby->position, &shot->velocity, 0.00584f);
         timer_tick_pal(&shot->life);
         if (shot->life != 0) {
             s32 i;
@@ -262,7 +262,7 @@ void bouncing_shot_update_l05(Moby *moby) {
         move.f4C = 0;
         move.f58 = 0;
         hit = projectile_collide_bounce(&move, 0);
-        material = func_L01_00640468(move.material);
+        material = surface_bounce_group(move.material);
         if (hit > 0 && (material == 1 || material == 2)) {
             canister_burst_l05(moby);
             moby_delete_pal(moby);

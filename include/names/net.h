@@ -27,6 +27,7 @@
 #define net_ring_set_remote_descriptor func_01E9B268
 #define net_ring_destroy func_01E9B290
 #define net_ring_reserve func_01E9B2D0
+#define net_ring_commit_record func_01E9B460
 #define net_ring_flush_send func_01E9B468
 #define net_ring_read func_01E9B640
 #define net_ring_release func_01E9B700
@@ -69,6 +70,7 @@
 #define net_queue_endpoint_query func_01E9D188
 #define net_socket_control func_01E9D2A0
 #define net_peek_socket_result func_01E9D348
+#define net_rpc_get_status func_01E9D378
 #define net_get_socket_status func_01E9D380
 #define net_dispatch_messages func_01E9D390
 #define net_connect_rings func_01E9D4F0
@@ -150,6 +152,7 @@
 #define dme_peer_connected func_01EA0828
 #define dme_reset_client func_01EA0B68
 #define dme_get_sender_address func_01EA0BA0
+#define dme_get_clock_ms func_01EA0BD0
 #define dme_room_milliseconds func_01EA0BF0
 #define dme_get_connection_state func_01EA0C48
 #define dme_count_clients func_01EA0CB0
@@ -210,6 +213,7 @@
 #define dme_on_peer_ready func_01EA4F68
 #define dme_on_peer_close func_01EA50C0
 #define dme_set_peer_flags func_01EA5160
+#define dme_on_peer_status func_01EA51A0
 #define dme_on_address_resolved func_01EA5278
 #define dme_on_peer_membership func_01EA5370
 #define dme_on_peer_data func_01EA54F0
@@ -543,6 +547,7 @@
 #define net_queue_free_packet func_01EB6428
 #define net_queue_extend_packet func_01EB6510
 #define net_queue_last func_01EB66E8
+#define net_queue_set_size func_01EB6748
 #define net_queue_alloc_blocks func_01EB6788
 #define net_pool_free func_01EB6890
 #define net_peer_group_api_init func_01EB6918
@@ -594,11 +599,14 @@
 #define net_session_claim_free_peer func_01EB9918
 #define net_session_make_peer_info func_01EB9990
 #define net_session_dispatch_message func_01EB9B08
+#define net_session_on_peer_added func_01EB9D10
 #define net_session_on_peer_ready_reply func_01EBA0D0
 #define net_session_on_greeting func_01EBA1B0
 #define net_session_on_peer_value func_01EBA250
 #define net_session_on_lost_peer_report func_01EBA2B0
 #define net_session_on_peer_removed func_01EBA388
+#define net_session_on_keepalive func_01EBA420
+#define net_group_on_mode func_01EBA450
 #define net_group_on_member_joined func_01EBA498
 #define net_group_on_member_reply func_01EBA5D0
 #define net_group_on_member_left func_01EBA680
@@ -729,6 +737,8 @@
 #define net_session_register_api func_01EC3408
 #define net_session_lock func_01EC3460
 #define net_session_unlock func_01EC3498
+#define net_session_get_client_version func_01EC34B8
+#define net_session_get_build_timestamp func_01EC34C8
 #define net_session_init func_01EC34D8
 #define net_session_shutdown func_01EC3580
 #define net_session_create func_01EC36A8
@@ -875,6 +885,7 @@
 #define net_stop func_01ECCB50
 #define net_reset_peer_record func_01ECCCD8
 #define net_add_peer func_01ECCD48
+#define net_peer_mark_streams func_01ECCE40
 #define net_init_function_table func_01ECCEC8
 #define net_set_local_player_object func_01ECD2D0
 #define net_remove_peer func_01ECD368
@@ -887,7 +898,10 @@
 #define net_handle_object_update func_01ECE350
 #define net_find_free_stream_range func_01ECE588
 #define net_handle_ownership_request func_01ECE678
+#define net_handle_ownership_reply func_01ECE8F8
+#define net_handle_ownership_release func_01ECEA28
 #define net_handle_stream_data func_01ECEB10
+#define net_handle_stream_close func_01ECED98
 #define net_handle_peer_status func_01ECEEC8
 #define net_handle_join_order func_01ECEF80
 #define net_find_free_object_ids func_01ECF028
@@ -1124,6 +1138,7 @@
 #define net_slot_send_state func_01ED9820
 #define net_slot_close func_01ED9960
 #define net_slot_set_mode func_01ED9A30
+#define net_slot_register_kind_handler func_01ED9AC8
 #define net_slot_notify_event func_01ED9B90
 #define net_slot_notify_failure func_01ED9BE8
 #define net_slot_wants_event func_01ED9C08
@@ -1159,7 +1174,9 @@
 #define net_record_get_count func_01EDAFF0
 #define net_record_get_size func_01EDAFF8
 #define net_record_get_data_size func_01EDB000
+#define net_schema_get_id_mask func_01EDB018
 #define net_schema_make_id_mask func_01EDB030
+#define net_schema_view_get_definition func_01EDB058
 #define net_send_request_1_a5 func_01EDB090
 #define net_send_request_1_a7 func_01EDB108
 #define net_send_request_1_aa func_01EDB198
@@ -1176,6 +1193,7 @@
 #define net_rpc_packet_send func_01EDB798
 #define net_rpc_send_reply func_01EDB8B8
 #define net_rpc_send_call func_01EDB908
+#define net_rpc_send_status func_01EDB980
 #define net_rpc_send_error func_01EDBA40
 #define net_rpc_get_buffer_size func_01EDBB20
 #define net_handle_msg_1_4a func_01EDBB28
@@ -1364,6 +1382,7 @@
 #define cert_key_length func_01EE2FE0
 #define cert_public_encrypt func_01EE2FE8
 #define cert_verify_chain func_01EE3070
+#define net_copy_default_key func_01EE325C
 #define xml_dom_element func_01EE32FC
 #define xml_dom_text func_01EE347C
 #define xml_dom_free func_01EE34A8
@@ -1439,6 +1458,9 @@
 #define web_page_get_current_url func_01EE6B4C
 #define web_page_post_url func_01EE6B64
 #define web_page_load_url func_01EE6B80
+#define web_page_on_svml_page_response func_01EE6EE0
+#define web_page_on_svml_message_response func_01EE6F78
+#define web_page_on_xml_message_response func_01EE7010
 #define web_page_build_from_document func_01EE7098
 #define web_page_build_alt_document func_01EE7260
 #define web_page_visit_document_nodes func_01EE73DC
@@ -1449,8 +1471,10 @@
 #define web_page_find_free_element_slot func_01EE7A2C
 #define web_page_create_element func_01EE7A88
 #define web_page_is_idle func_01EE7B78
+#define web_page_tick_elements func_01EE7B9C
 #define web_page_update_elements func_01EE7C34
 #define web_page_select_interfaces func_01EE7E60
+#define web_page_restore_saved_location func_01EE7EEC
 #define web_page_update_text_input func_01EE7FDC
 #define web_page_update_text_area func_01EE8010
 #define web_page_set_text_area func_01EE8044
@@ -1460,7 +1484,7 @@
 #define web_page_start_next_request func_01EE83D8
 #define web_page_dispatch_message func_01EE8B88
 #define web_page_handle_response func_01EE8D18
-#define web_page_notify_loaded func_01EE90EC
+#define web_page_notify_reset func_01EE90EC
 #define web_page_notify_factories_finished func_01EE918C
 #define web_page_get_focused_value func_01EE91E0
 #define web_page_finish_load func_01EE9270
@@ -1491,6 +1515,7 @@
 #define http_digest_hash_credentials func_01EEA774
 #define http_connection_step func_01EEA8E8
 #define http_connection_is_busy func_01EEA974
+#define http_connection_read_body func_01EEA9A8
 #define http_connection_on_data func_01EEAAA4
 #define http_connection_read_header func_01EEAB08
 #define http_connection_parse_headers func_01EEACC8
@@ -1536,6 +1561,8 @@
 #define web_renderer_draw_text_panel func_01EED26C
 #define web_set_error func_01EED528
 #define web_get_error func_01EED598
+#define web_input_interface_construct func_01EED5A8
+#define web_input_interface_destruct func_01EED5B8
 #define web_input_init func_01EED5EC
 #define web_input_set_mapping func_01EED628
 #define web_input_apply_mapping func_01EED7A8
@@ -1559,6 +1586,8 @@
 #define web_get_alt_renderer func_01EEE27C
 #define web_get_input func_01EEE2DC
 #define web_get_alt_input func_01EEE33C
+#define web_get_sound func_01EEE39C
+#define web_get_alt_sound func_01EEE3FC
 #define web_get_host func_01EEE45C
 #define web_get_alt_host func_01EEE4BC
 #define web_manager_heap_alloc func_01EEE51C
@@ -1581,6 +1610,7 @@
 #define web_manager_step_page_loads func_01EEF25C
 #define web_manager_draw func_01EEF28C
 #define web_manager_update_page func_01EEF358
+#define web_manager_update_page_elements func_01EEF3F8
 #define web_manager_update func_01EEF414
 #define web_manager_take_link func_01EEF6A8
 #define web_address_settings_init func_01EEF7A0
@@ -1636,6 +1666,7 @@
 #define md5_finish func_01EF1F70
 #define digest_to_hex_string func_01EF2190
 #define string_pair_list_init func_01EF21FC
+#define string_pair_list_destroy func_01EF221C
 #define string_pair_list_write_query func_01EF2244
 #define string_pair_list_add func_01EF235C
 #define string_pair_list_clear func_01EF24D4
@@ -1672,6 +1703,8 @@
 #define xml_find_children func_01EF3520
 #define ui_tag_module_alloc func_01EF3654
 #define ui_tag_module_free func_01EF3690
+#define ui_tag_module_handle_node func_01EF36C0
+#define ui_tag_module_handle_node_without_actions func_01EF3704
 #define ui_widget_alloc func_01EF370C
 #define ui_widget_delete func_01EF3748
 #define ui_widget_reset func_01EF3780
@@ -1802,6 +1835,7 @@
 #define image_tag_handle_input func_01EF86D0
 #define image_tag_draw func_01EF88C0
 #define image_tag_is_selectable func_01EF89B8
+#define image_tag_parse_type func_01EF89D8
 #define image_tag_set_image func_01EF8A64
 #define static_image_tag_module_matches func_01EF8B54
 #define static_image_tag_module_create func_01EF8BB4
@@ -1967,6 +2001,7 @@
 #define logout_tag_module_create func_01F003CC
 #define logout_tag_module_get func_01F0044C
 #define logout_tag_module_destroy func_01F00490
+#define grid_tag_free_data func_01F004CC
 #define ui_table_free_data func_01F00574
 #define ui_table_set_defaults func_01F00608
 #define ui_table_destroy func_01F00784
@@ -2020,6 +2055,7 @@
 #define hidden_input_tag_module_create func_01F03BF8
 #define hidden_input_tag_module_get func_01F03C88
 #define hidden_input_tag_module_destroy func_01F03CCC
+#define text_editable_tag_handle_input func_01F03D08
 #define redirect_tag_set_defaults func_01F03E04
 #define redirect_tag_init func_01F03E40
 #define redirect_tag_cleanup func_01F03EAC
@@ -2034,6 +2070,7 @@
 #define ui_string_pair_get_value func_01F0410C
 #define ui_string_pair_has_key func_01F0414C
 #define ui_string_pair_set func_01F041A0
+#define ui_string_table_alloc func_01F042B8
 #define ui_string_table_init func_01F042F4
 #define ui_string_table_add func_01F0435C
 #define ui_string_table_find func_01F0443C
@@ -2115,6 +2152,9 @@
 #define urischeme_mgr_find_handler func_01F07320
 #define urischeme_mgr_find_idle_handler func_01F073AC
 #define urischeme_mgr_start_request func_01F07458
+#define urischeme_mgr_reset func_01F074CC
+#define urischeme_mgr_release_handlers func_01F074FC
+#define urischeme_mgr_restore_cookies func_01F07554
 #define urischeme_mgr_destroy_instance func_01F075D0
 #define web_request_construct func_01F075F4
 #define web_request_destruct func_01F0760C
@@ -2146,14 +2186,23 @@
 #define login_tag_module_take_result func_01F07BCC
 #define login_tag_module_get func_01F07C34
 #define login_tag_module_alloc func_01F07C80
+#define login_tag_module_free func_01F07CE8
 #define login_tag_module_destroy func_01F07D18
+#define web_response_handler_construct func_01F07D54
+#define web_response_handler_destruct func_01F07D64
+#define svml_page_handler_construct func_01F07D98
+#define svml_page_handler_destruct func_01F07DC8
 #define svml_page_handler_get_root_tag func_01F07E30
 #define svml_page_handler_handle_node func_01F07E40
+#define svml_message_handler_construct func_01F07E5C
+#define svml_message_handler_destruct func_01F07E8C
 #define svml_message_handler_get_root_tag func_01F07EF4
 #define svml_message_handler_handle_node func_01F07F04
+#define xml_message_handler_construct func_01F07F20
 #define xml_message_handler_destruct func_01F07F50
 #define xml_message_handler_get_root_tag func_01F07FB8
 #define xml_message_handler_handle_node func_01F07FC8
+#define dns_cache_get_instance func_01F07FE4
 #define dns_cache_clear func_01F08038
 #define dns_cache_add func_01F0808C
 #define dns_cache_add_from_lookup func_01F081E4
@@ -2247,6 +2296,7 @@
 #define browser_init_tag_set_default_name func_01F0C19C
 #define browser_init_tag_destruct func_01F0C1C4
 #define browser_init_tag_construct func_01F0C1F8
+#define browser_init_tag_notify_host func_01F0C22C
 #define browser_init_tag_cleanup func_01F0C28C
 #define browser_init_tag_module_matches func_01F0C2A8
 #define browser_init_tag_module_create func_01F0C308

@@ -6,7 +6,7 @@
 extern MenuOption mp_game_setting_table_l00[];
 extern s32 mp_game_settings_extract_bits(s32 index, s32 value);
 extern void mp_game_settings_insert_bits(s32 index, u32 *word, s32 value);
-extern s32 func_L00_0070C620(s32 index, const MenuOptionMixedValues *values);
+extern s32 mp_game_setting_read_from_list_entry(s32 index, const MenuOptionMixedValues *values);
 
 typedef struct {
     u8 enabled;
@@ -35,7 +35,7 @@ s32 mp_game_filter_matches(MenuFilter *filter, const MenuOptionMixedValues *valu
         if (rule->enabled && !*(const u8 *)&option->f0C) {
             mp_game_settings_insert_bits(i, &word, rule->value);
             limit = mp_game_settings_extract_bits(i, word);
-            current = func_L00_0070C620(i, values);
+            current = mp_game_setting_read_from_list_entry(i, values);
             switch (rule->op) {
             case 0:
                 ok = current < limit;

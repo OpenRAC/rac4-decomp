@@ -67,7 +67,7 @@ extern f32 hero_get_point_height(Hero *, vu0_q *);
 extern void hero_set_point_height(Hero *, vu0_q *, vu0_q *, f32);
 extern void hero_set_ground_length(Hero *, vu0_q *, vu0_q *, f32);
 extern void hero_settle_on_ground(Hero *);
-extern void func_L00_006C2808(Hero *);
+extern void hero_rewind_position(Hero *);
 extern void hero_carry_by_platform(Hero *, s32, vu0_q *, vu0_q *);
 
 /* The squared length of a vector. */
@@ -211,7 +211,7 @@ void hero_move_by_speed(Hero *hero) {
         pushed = 1;
     }
     if (!pushed) {
-        func_L00_006C2808(hero);
+        hero_rewind_position(hero);
         hero_update_ground_probe(hero, 0);
         step = vu0_sub_xyz(hero->position, before);
         hero->f150 = step;
@@ -268,7 +268,7 @@ void hero_move_by_speed(Hero *hero) {
         push = vu0_from_quad(vu0_zero_r());
         hero->f140 = push;
         hero->f140 = vu0_set_w(push, vu0_w_float(w));
-        func_L00_006C2808(hero);
+        hero_rewind_position(hero);
         hero_update_ground_probe(hero, 0);
         hero->f150 = vu0_sub_xyz(hero->position, before);
         hero_settle_on_ground(hero);

@@ -4,7 +4,7 @@
 #include "vu0.h"
 #include "names/game.h"
 #include "names/levels.h"
-extern s32 func_L41_003E3060(u8 *);
+extern s32 team_base_can_accept(u8 *);
 extern int camera_test_sphere(vu0_q, f32, f32 *);
 extern f32 angle_add(f32, f32);
 extern f32 angle_wrap_floor(f32);
@@ -16,7 +16,7 @@ extern f32 angle_sub(f32, f32);
    and updates the part transforms. */
 void team_base_update_assembly(u8 *moby)
 {
-    s32 active = func_L41_003E3060(moby);
+    s32 active = team_base_can_accept(moby);
     u8 *pvars = *(u8 **)(moby + 0xAC);
     u8 *linked_moby = *(u8 **)(pvars + 0x10);
     f32 angle;

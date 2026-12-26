@@ -197,7 +197,7 @@
       "source_alias": "func_004E7B88",
       "evidence": [
         "config/pal/map.tsv maps func_004E7B88 to PAL 004E8AB0",
-        "src/game/render/004E7B88.c",
+        "src/game/render/dma_add_texture_flush_ref.c",
         "PAL direct callers ignore v0 before replacing it"
       ],
       "notes": "A cursor left in v0 at the end is not evidence of a returned pointer. Use the existing void contract. Source names outside src/pal can be US-address aliases."

@@ -176,8 +176,8 @@ extern void moby_damage_queue(Moby *, DamageRecord *);
 extern void moby_index_list_remove(Moby *, s16 *);
 extern void moby_break_into_pieces(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
-extern void func_004EF038(s32);
-extern void func_004EF188(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern s32 weapon_get_level_pal(u8 *, s32);
 extern f32 weapon_level_stat(s32, s32, s32, s32);
 extern LevelInfo *weapon_def_get_pal(s32, s32);
@@ -315,7 +315,7 @@ static __inline__ void hurt_near(Moby *moby, Hero *hero, MineVars *vars) {
             radius += info.f18 * (f32)wide;
         }
         if (is_online_game == 1) {
-            func_004EF038(hero->team);
+            player_mobys_restore_collision_except(hero->team);
         }
         extra = alpha_mod_installed_count(hero->inventory, 6, 4);
     } else {
@@ -460,7 +460,7 @@ void func_00415F40__pal(Moby *moby, Hero *hero, u8 mode) {
         }
     }
     if (is_online_game == 1) {
-        func_004EF188();
+        player_mobys_clear_collision();
     }
     mine_find_ground_point(moby, &ground, &moby->position);
     if (vars->f94 != 0) {

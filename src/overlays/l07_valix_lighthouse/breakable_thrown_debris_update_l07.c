@@ -43,7 +43,7 @@ extern void moby_get_bangle_mask(Moby *, s32 *, s32 *);
 extern void moby_delete(Moby *);
 extern void moby_break_into_pieces(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
 extern void moby_spawn_particles(Moby *, s32, vu0_q, s32, s32, f32, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32);
-extern void func_L00_005F08A0(Moby *);
+extern void breakable_drop_bolts(Moby *);
 
 /* Breaks the object when it is hit: debris is thrown along the hit, and the object is taken away. */
 void breakable_thrown_debris_update_l07(Moby *moby) {
@@ -72,7 +72,7 @@ void breakable_thrown_debris_update_l07(Moby *moby) {
         } else {
             moby_break_into_pieces(moby, first, direction, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3, 0, 0);
         }
-        func_L00_005F08A0(moby);
+        breakable_drop_bolts(moby);
         sound_play_moby(0, 0, moby);
         moby_delete(moby);
     }

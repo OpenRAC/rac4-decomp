@@ -59,7 +59,7 @@ extern void moby_save_scratch_table(void);
 extern void moby_pack_render_fields(Object *, u32, u64, u64, u64);
 extern void moby_draw_list(s32, s32, s32);
 extern void mem_copy_quadword_pairs(void *, const void *, s32);
-extern void func_L00_005AD5F0(s32, s32, s32, f32);
+extern void moby_preview_target_prepare(s32, s32, s32, f32);
 extern void func_0013C478(Matrix *);
 extern void matrix_rotate_x(Matrix *, Matrix *, f32);
 extern void matrix_rotate_y(Matrix *, Matrix *, f32);
@@ -127,7 +127,7 @@ void moby_preview_quads_draw(void)
         mem_copy_quadword_pairs(&saved_camera_matrix, &camera_position_l00.matrix, 64);
         saved_zoom = view_projection_state_l00.zoom;
         saved_camera_position = camera_position_l00.pos;
-        func_L00_005AD5F0(8, 8, 0, 1.0f);
+        moby_preview_target_prepare(8, 8, 0, 1.0f);
         func_0013C478(&view_matrix);
         matrix_rotate_x(&view_matrix, &view_matrix, scene->rotation_x);
         matrix_rotate_y(&view_matrix, &view_matrix, scene->rotation_y);

@@ -6,7 +6,7 @@
 
 extern void libc_memcpy(u8 *, u8 *, s32);
 extern s32 net_ring_reserve(s32, s32, s32 *, s32 *, s32 *, s32 *);
-extern s32 func_01E9B460(s32, s32, s32);
+extern s32 net_ring_commit_record(s32, s32, s32);
 extern s32 net_send_ring;
 
 typedef struct { u8 *p; s32 len; } Pair;
@@ -78,6 +78,6 @@ s32 net_queue_record(u8 *header, s32 header_size, SegmentList *segments) {
         i++;
     }
 
-    func_01E9B460(net_send_ring, first, second);
+    net_ring_commit_record(net_send_ring, first, second);
     return 0;
 }

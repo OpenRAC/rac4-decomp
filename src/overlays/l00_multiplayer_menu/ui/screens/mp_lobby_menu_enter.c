@@ -90,7 +90,7 @@ extern u8 mp_message_prompt_dispatch_enabled;
 
 extern void mp_screen_setup_frame(LobbyScreen *, s32, u32);
 extern void mp_screen_start_widgets(LobbyScreen *);
-extern void func_L00_0075CA50(LobbyScreen *);
+extern void mp_lobby_menu_clear_chat_list(LobbyScreen *);
 extern void mp_screen_set_selection(LobbyScreen *, s32, s32);
 extern void mp_lobby_menu_update_status_button(LobbyScreen *);
 extern void mp_lobby_menu_refresh_game_info(LobbyScreen *);
@@ -133,7 +133,7 @@ void mp_lobby_menu_enter(LobbyScreen *page) {
     page->xD4->vt->setState(page->xD4, 2, 0);
     page->xB4->vt->setState(page->xB4, 1, 0);
     page->xB0->vt->setState(page->xB0, 1, 0);
-    func_L00_0075CA50(page);
+    mp_lobby_menu_clear_chat_list(page);
     page->x260 = 0;
     page->x261 = 0;
     page->x262 = 0;

@@ -29,10 +29,10 @@ typedef struct {
 
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, u8 *, Query *);
 extern void damage_record_init_pal(Query *, u8 *, s32, vu0_q, f32);
-extern void func_004EF038(s32);
-extern void func_004EF188(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern void func_00474368(u8 *, s32, s32);
-extern void func_L01_00446CA8(vu0_q *, s32);
+extern void tracer_shot_spawn_effect(vu0_q *, s32);
 extern void moby_delete_pal(u8 *);
 extern f32 rand_range_pal(f32, f32);
 extern u8 *particle_spawn_drifting_puff_pal(vu0_q *, s32, s32, f32, f32);
@@ -58,7 +58,7 @@ static __inline__ s32 trace(vu0_q *from, vu0_q *to, u8 *moby, Query *query)
 {
     s32 hit;
 
-    func_004EF038(-1);
+    player_mobys_restore_collision_except(-1);
     hit = coll_test_line(from, to, 0, moby, query);
     if (hit) {
         if (check(&trace_result)) {
@@ -68,7 +68,7 @@ static __inline__ s32 trace(vu0_q *from, vu0_q *to, u8 *moby, Query *query)
             }
         }
     }
-    func_004EF188();
+    player_mobys_clear_collision();
     return hit;
 }
 
@@ -93,7 +93,7 @@ void tracer_shot_update(u8 *moby)
         state->position = vu0_add_xyz(state->position, step);
     }
     if ((f32)state->age >= 60.0f) {
-        func_L01_00446CA8(&state->position, 0x14);
+        tracer_shot_spawn_effect(&state->position, 0x14);
         moby_delete_pal(moby);
         return;
     }
@@ -108,7 +108,7 @@ void tracer_shot_update(u8 *moby)
     hit = trace(&from, &state->position, moby, &query);
     if (hit && trace_result.entry != *(u8 **)(moby + 0xB8)) {
         state->position = trace_result.point;
-        func_L01_00446CA8(&trace_result.point, 0x14);
+        tracer_shot_spawn_effect(&trace_result.point, 0x14);
         moby_delete_pal(moby);
         return;
     }

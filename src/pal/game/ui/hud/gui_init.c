@@ -6,9 +6,9 @@ extern void *gui_resource_buffer_get(void);
 extern void gui_resource_buffer_load(void);
 extern void *gui_page_handle_get(s32 arg0);
 extern void ui_players_init_forward();
-extern void *func_004A36B8(void);
+extern void *icon_source_get_instance(void);
 extern void *image_loader_get_pal(s32 arg0);
-extern void *func_004A3778(void);
+extern void *gui_empty_source_get_instance(void);
 extern void *image_unpacker_get_pal(s32 arg0);
 extern void gui_page_set_resource(u8 **a0, s32 a1);
 extern void gui_page_set_load_slot(u8 **a0, s32 a1);
@@ -56,12 +56,12 @@ s32 gui_init(void) {
         gui_page_set_load_slot(gui_page_handle_get(i), 0x20);
         func_00502230(manager, i, (s32)gui_page_handle_get(i));
     }
-    func_00501E90(manager, 0, func_004A36B8());
+    func_00501E90(manager, 0, icon_source_get_instance());
     func_00501E90(manager, 1, image_loader_get_pal(0));
     func_00501E90(manager, 2, image_loader_get_pal(1));
     func_00501E90(manager, 3, image_loader_get_pal(2));
     func_00501E90(manager, 4, image_loader_get_pal(3));
-    func_00501E90(manager, 5, func_004A3778());
+    func_00501E90(manager, 5, gui_empty_source_get_instance());
     func_00501E90(manager, 6, image_unpacker_get_pal(0));
     func_00501E90(manager, 7, image_unpacker_get_pal(1));
     func_00501E90(manager, 8, image_unpacker_get_pal(1));

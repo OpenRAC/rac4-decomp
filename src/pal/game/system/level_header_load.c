@@ -93,7 +93,7 @@ extern u128 level_header_colors[];
 extern Hero *hero_list[];
 u8 level_color_reload_skip_count = 0;
 extern void vif0_send_chain_once(const void *packet);
-extern u32 func_0046A500(const void *, void *);
+extern u32 file_decompress_from_disc_buffer(const void *, void *);
 extern Object_464648 *moby_spawn_pal(s32 classId, s32 flags);
 
 /* Load the current level header: copy its counters and colours and spawn one object per block. */
@@ -104,7 +104,7 @@ void level_header_load(void)
     s32 i;
 
     vif0_send_chain_once(D_001170D0);
-    func_0046A500(state->compressed_data, state->data);
+    file_decompress_from_disc_buffer(state->compressed_data, state->data);
     header = state->data;
     state->camera_frame = 0;
     state->frame_count = header->frame_count;

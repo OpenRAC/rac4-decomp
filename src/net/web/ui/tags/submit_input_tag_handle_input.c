@@ -4,7 +4,7 @@
 #include "names/resident_data.h"
 
 extern u32 web_input_get_action(s32, s32, s32);
-extern s32 func_01EEE39C(void);
+extern s32 web_get_sound(void);
 extern s32 ui_focus_move(void *, s32, s32, s32, void *);
 extern void form_tag_submit(void *, s32);
 extern void assert_fail(char *arg0, s32 arg1);
@@ -63,7 +63,7 @@ s32 submit_input_tag_handle_input(SubmitInputTag *widget, s32 context) {
             assert_fail((char *)str_submit_input_tag_cpp, 0x65);
         }
         form_tag_submit(widget->form, context);
-        o = (Vt2 **)func_01EEE39C();
+        o = (Vt2 **)web_get_sound();
         (*o)->fC(o, 1, submit_input_empty_argument);
     }
     if (web_input_get_action(s1, 0x11, 0) != 0 || web_input_get_action(s1, 0x11, 1) != 0 || web_input_get_action(s1, 0x11, 2) != 0

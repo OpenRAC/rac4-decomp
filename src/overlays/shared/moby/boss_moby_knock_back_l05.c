@@ -2,9 +2,9 @@
 #include "names/game.h"
 #include "names/levels.h"
 
-void func_L01_004E35D0(void *object);
+void boss_moby_reset(void *object);
 void moby_launch_forward(void *object, f32 x, f32 y);
-void func_L01_004E36C8(void);
+void boss_moby_handle_anim_event(void);
 void moby_start_action(
     void *object,
     s32 mode,
@@ -23,7 +23,7 @@ void boss_moby_knock_back_l05(void *moby, s32 flag, f32 *velocity)
     f32 scale;
 
     if (flag == 0) {
-        func_L01_004E35D0(moby);
+        boss_moby_reset(moby);
 
         scale = 0.0166666675f;
 
@@ -36,7 +36,7 @@ void boss_moby_knock_back_l05(void *moby, s32 flag, f32 *velocity)
         moby_start_action(
             moby,
             2,
-            func_L01_004E36C8,
+            boss_moby_handle_anim_event,
             0,
             0,
             0,

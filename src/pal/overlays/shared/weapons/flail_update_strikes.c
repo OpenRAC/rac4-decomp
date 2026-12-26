@@ -107,7 +107,7 @@ extern Level *alpha_mod_def_get_level(s32);
 extern void flail_hit_in_radius(Moby *, vu0_q, vu0_q, f32, DamageRecord *, s32, s32, s32, f32);
 extern void flail_strike_effects(Moby *, vu0_q, vu0_q);
 extern s32 coll_line_if_near(vu0_q *, vu0_q *, s32, Moby *, s32);
-extern void func_L01_00453F00(Player *, vu0_q, vu0_q);
+extern void ground_wave_spawn(Player *, vu0_q, vu0_q);
 
 /* The z axis as a vector. */
 static __inline__ vu0_q z_axis(void) {
@@ -267,7 +267,7 @@ void flail_update_strikes(Moby *moby) {
             flail_hit_in_radius(moby, end, way, range, &damage, 1, 0, 0, 0.0f);
             flail_strike_effects(moby, point, normal);
             if (vars->f37E) {
-                func_L01_00453F00(vars->owner, point, moby->fC0);
+                ground_wave_spawn(vars->owner, point, moby->fC0);
             }
         }
         break;
@@ -308,7 +308,7 @@ void flail_update_strikes(Moby *moby) {
             flail_hit_in_radius(moby, end, way, range, &damage, 1, 0, 0, 0.0f);
             flail_strike_effects(moby, point, normal);
             if (vars->f37E) {
-                func_L01_00453F00(vars->owner, point, moby->fC0);
+                ground_wave_spawn(vars->owner, point, moby->fC0);
             }
         }
         break;

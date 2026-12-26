@@ -156,8 +156,8 @@ extern f32 weapon_get_level_value(s32, s32, s32, s32);
 extern Item *weapon_def_get(s32, s32);
 extern s32 alpha_mod_installed_count(s32, s32, s32);
 extern s32 weapon_get_omega_mod(s32, s32);
-extern void func_004EF038(s32);
-extern void func_004EF188(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern Moby *coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
 extern s32 sound_play_moby_pal(s32, s32, void *);
 extern void collision_ground_height(vu0_q, s32, s32, f32, f32);
@@ -243,14 +243,14 @@ static __inline__ s32 inState(Moby *m, s32 state) {
 /* Tests the line from one point to another and wakes a pod that it hits. */
 static __inline__ Moby *trace(vu0_q *from, vu0_q *to, s32 mode, Moby *ignore, s32 index) {
     Moby *hit;
-    func_004EF038(ownerOf(index));
+    player_mobys_restore_collision_except(ownerOf(index));
     hit = coll_test_line(from, to, mode, ignore, 0);
     if (hit != 0) {
         if (isPod(D_L01_00242440.hit_moby) && inState(D_L01_00242440.hit_moby, 3)) {
             func_00474368(D_L01_00242440.hit_moby, 4, -1);
         }
     }
-    func_004EF188();
+    player_mobys_clear_collision();
     return hit;
 }
 

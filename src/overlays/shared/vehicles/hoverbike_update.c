@@ -102,7 +102,7 @@ extern void message_request_once(s32, s32, s32);
 extern const char *text_get(s32);
 extern void callback_list_append(void *, void (*)(Moby *), Moby *);
 extern void moby_delete(void *);
-extern f32 func_0046C060(Moby *);
+extern f32 moby_compute_anim_time(Moby *);
 extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
 extern void sound_stop_handle(s16);
 extern s32 sound_play_moby(s32, s32, void *);
@@ -118,7 +118,7 @@ extern s32 hoverbike_setup(Moby *, Vars *);
 extern void hoverbike_seat_rider(Moby *);
 extern void hoverbike_start_ride(Moby *, Vars *);
 extern void hoverbike_update_sounds(Moby *, Vars *);
-extern void func_L02_004CB2E8(Moby *);
+extern void hoverbike_start_first_drive(Moby *);
 extern void winged_vehicle_draw_jets(Moby *);
 extern u8 D_00171D3D[];
 extern Stat message_records[];
@@ -205,7 +205,7 @@ void hoverbike_update(Moby *moby) {
         }
         hoverbike_start_ride(moby, vars);
         if (D_0021EAA4) {
-            func_L02_004CB2E8(moby);
+            hoverbike_start_first_drive(moby);
         } else {
             Hero *hero = vars->vehicle->hero;
             vu0_q offset;
@@ -289,7 +289,7 @@ void hoverbike_update(Moby *moby) {
     }
     if (vehicle->hero != NULL) {
         if (moby->state == 3) {
-            if (func_0046C060(vehicle->hero->moby) > 7.0f) {
+            if (moby_compute_anim_time(vehicle->hero->moby) > 7.0f) {
                 f32 part = vars->mount_progress;
                 f32 height;
                 Hero *hero;

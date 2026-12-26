@@ -39,7 +39,7 @@ extern void web_manager_draw(void *, void *, s32);
 extern int net_download_allows_navigation(void *);
 extern void web_manager_update_page(WebManager *, WebPage *);
 extern void web_plugin_manager_update(void *, int);
-extern void func_01EEF3F8(WebManager *, WebPage *);
+extern void web_manager_update_page_elements(WebManager *, WebPage *);
 
 /* Runs one frame of the web interface: checks errors, updates both pages, passes finished
    results to the host and draws according to `mode`. */
@@ -98,9 +98,9 @@ int web_manager_update(WebManager *manager, int mode) {
             break;
         }
         if (manager->a)
-            func_01EEF3F8(manager, manager->a);
+            web_manager_update_page_elements(manager, manager->a);
         if (manager->b)
-            func_01EEF3F8(manager, manager->b);
+            web_manager_update_page_elements(manager, manager->b);
     }
     return func_01EF072C(web_get_heap());
 }

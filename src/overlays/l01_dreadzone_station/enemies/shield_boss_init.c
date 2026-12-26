@@ -12,7 +12,7 @@ extern void func_L00_005FE4A8(void *, f32, f32, f32);
 extern void func_L01_00569EA0(void *arg0);
 extern void moby_scale_damage_vars_by_difficulty(void *, s32);
 extern void moby_reaction_vars_setup();
-extern s32 func_L01_005B4FE8(void *object, s32 arg1, s32 arg2);
+extern s32 moby_set_anim_mask_bit(void *object, s32 arg1, s32 arg2);
 extern s32 shield_boss_hero_defeat_count_short;
 extern s32 shield_boss_anim_sets[];
 f32 D_00222700 = 3.5f;
@@ -31,7 +31,7 @@ void shield_boss_init(void *moby) {
     o[0x30] = 0xFF;
     *(s16 *)(o + 0x32) = 0xFF;
     for (i = 1; i < 0x21; i++) {
-        func_L01_005B4FE8(o, i, 0);
+        moby_set_anim_mask_bit(o, i, 0);
     }
     *(s32 *)(vars + 0x52C) = 0;
     moby_reaction_vars_setup(o, 0x10, -1, 1, -1, 0xFFFF, 0xFFFF, -1, -1);

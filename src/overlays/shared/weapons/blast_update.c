@@ -127,7 +127,7 @@ extern void moby_damage_queue(Moby *, DamageRecord *);
 extern void moby_delete(Moby *);
 
 extern void func_00420CA0(void *);
-extern void moby_move_toward_link_spot(void *);
+extern void blast_draw(void *);
 extern void eruptor_shot_draw_ball(void *);
 extern void func_00421310(void *);
 extern void func_00420F68(void *);
@@ -200,7 +200,7 @@ void blast_update(Moby *moby) {
         timer_tick(&vars->timer);
         vars->scale -= 0.1f;
         if (vars->timer >= 0x5B) {
-            callback_list_append(&D_00222A98, moby_move_toward_link_spot, moby);
+            callback_list_append(&D_00222A98, blast_draw, moby);
             return;
         }
         callback_list_append(&D_00222A98, eruptor_shot_draw_ball, moby);

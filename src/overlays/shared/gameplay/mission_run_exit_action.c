@@ -7,7 +7,7 @@ extern void *func_L00_005DEBD0(s32, s32, s32);
 extern void func_L00_0061F798(s32, s32);
 extern void camera_scene_start(s32);
 extern s32 mission_get_record();
-extern s32 func_L01_005864C8(void);
+extern s32 mission_exit_needs_transition(void);
 extern s32 current_level;
 extern u8 level_progress_short[];
 s32 current_mission = 0;
@@ -47,7 +47,7 @@ s32 mission_run_exit_action(void) {
     if (record == 0) goto L00586734;
     screen_id = record->screen_id;
     if (screen_id != -1) {
-        if (multiplayer_match_mode == 0 && (u32)coop_campaign_active < 2 && func_L01_005864C8()) {
+        if (multiplayer_match_mode == 0 && (u32)coop_campaign_active < 2 && mission_exit_needs_transition()) {
             func_L00_0061F798(0, 3);
         }
         camera_scene_start(screen_id);
@@ -71,7 +71,7 @@ s32 mission_run_exit_action(void) {
     }
     s = *(u8 **)(moby + 0xAC);
     if (r2 != 0 && r2->callback != 0 && !r2->callback(moby)) return 0;
-    if (multiplayer_match_mode == 0 && (u32)coop_campaign_active < 2 && *(s32 *)(s + 0x6C) != 0xA0 && func_L01_005864C8()) {
+    if (multiplayer_match_mode == 0 && (u32)coop_campaign_active < 2 && *(s32 *)(s + 0x6C) != 0xA0 && mission_exit_needs_transition()) {
         func_L00_0061F798(0, 3);
     }
     switch_table->callback(moby);

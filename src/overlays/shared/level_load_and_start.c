@@ -257,7 +257,7 @@ extern void hud_header_load_banks(void);
 extern void level_textures_upload(s32, s32, s32, u8 *);
 extern void moby_class_register_slot(s32, u8 *, u8 *, s32);
 extern void font_bank_relocate(s32, u8 *);
-extern s32 func_00469C40(s32, s32);
+extern s32 file_decompress_from_disc_buffer(s32, s32);
 extern void moby_update_pose(Moby *);
 extern s32 joint_pool_alloc(Moby *);
 extern void moby_update_bounds(Moby *);
@@ -352,7 +352,7 @@ s32 level_load_and_start(s32 load, s32 resume)
             level_asset_pointers.f24 = 0;
         }
         keep_alive();
-        size = func_00469C40(archive[0x50 / 4] + base, dest);
+        size = file_decompress_from_disc_buffer(archive[0x50 / 4] + base, dest);
         level_asset_pointers.f38 = dest + header[0x60 / 4];
         keep_alive();
         D_002478E0[0] = (s32)((vram_layout[0x44 / 4] + header[0x90 / 4] * 4) >> 8) | 0x1DB08000 | ((s64)0xB800 << 19) |
@@ -737,19 +737,19 @@ s32 level_load_and_start(s32 load, s32 resume)
             packed = low;
             data = high - ((archive[0x64 / 4] + 0xFF) & ~0xFF);
             copy_aligned((void *)data, (void *)(base + archive[0x60 / 4]), archive[0x64 / 4]);
-            unpacked = func_00469C40(base + archive[0x58 / 4], packed);
+            unpacked = file_decompress_from_disc_buffer(base + archive[0x58 / 4], packed);
             if (!is_online_level() && challenge_load_file_id >= 0 && !func_L00_005CC578()) {
                 s32 *banks = level_challenge_bank_offsets;
 
                 if (banks[0] > 0 && banks[1] > 0) {
                     level_asset_load.f19 = 1;
-                    func_00469C40((s32)banks + banks[0] - (disc_file_table.fD010[challenge_load_file_id].sector << 11), level_asset_pointers.f5C);
+                    file_decompress_from_disc_buffer((s32)banks + banks[0] - (disc_file_table.fD010[challenge_load_file_id].sector << 11), level_asset_pointers.f5C);
                 } else {
                     level_asset_load.f19 = 0;
                 }
                 if (banks[2] > 0 && banks[3] > 0) {
                     level_asset_load.f1A = 1;
-                    func_00469C40((s32)level_challenge_bank_offsets + banks[2] - (disc_file_table.fD010[challenge_load_file_id].sector << 11), level_asset_load.f20);
+                    file_decompress_from_disc_buffer((s32)level_challenge_bank_offsets + banks[2] - (disc_file_table.fD010[challenge_load_file_id].sector << 11), level_asset_load.f20);
                 } else {
                     level_asset_load.f1A = 0;
                 }
@@ -759,7 +759,7 @@ s32 level_load_and_start(s32 load, s32 resume)
             if (current_level == 0x29 || current_level == 0x3D) {
                 chunk_switch(1, 0);
             }
-            unpacked = func_00469C40(data, low);
+            unpacked = file_decompress_from_disc_buffer(data, low);
             level_asset_pointers.fA8 = level_asset_pointers.f58 = level_gameplay_load(low, unpacked, level_asset_pointers.f54);
         } else {
             used = 1;
@@ -767,7 +767,7 @@ s32 level_load_and_start(s32 load, s32 resume)
             disc_read_wait(1);
             disc_read_blocking(0, low, disc_file_table.fD810.sector + disc_file_table.fCBB4, disc_file_table.fD810.size, 0, 0, 0);
             flush_cache(0);
-            unpacked = func_00469C40(low, packed);
+            unpacked = file_decompress_from_disc_buffer(low, packed);
             flush_cache(0);
             level_asset_pointers.f54 = level_load_scenery(packed, unpacked, level_asset_pointers.f7C);
             data = (s32)level_asset_pointers.fC;
@@ -775,7 +775,7 @@ s32 level_load_and_start(s32 load, s32 resume)
             disc_read_wait(1);
             disc_read_blocking(0, data, disc_file_table.fCC08.sector + disc_file_table.fCBB4, disc_file_table.fCC08.size, 0, 0, 0);
             flush_cache(0);
-            unpacked = func_00469C40(data, packed);
+            unpacked = file_decompress_from_disc_buffer(data, packed);
             flush_cache(0);
             level_asset_pointers.fA8 = level_asset_pointers.f58 = level_gameplay_load(packed, unpacked, level_asset_pointers.f54);
             loading_challenge_id = current_challenge_id;
@@ -783,7 +783,7 @@ s32 level_load_and_start(s32 load, s32 resume)
         }
         if (!func_L00_005CC578()) {
             if (saved != 0) {
-                func_00469C40(saved, packed);
+                file_decompress_from_disc_buffer(saved, packed);
                 level_asset_pointers.fA8 = nav_graph_load(packed, level_asset_pointers.f58, level_asset_pointers.fAC);
             } else {
                 level_asset_pointers.fA8 = level_asset_pointers.f58;

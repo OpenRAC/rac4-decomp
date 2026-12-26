@@ -46,7 +46,7 @@ extern void moby_get_bangle_mask(Moby *, s32 *, s32 *);
 extern void moby_update_bounds(Moby *);
 extern void moby_break_into_pieces(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
 extern void moby_spawn_particles(Moby *, s32, vu0_q, s32, s32, f32, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32);
-extern void func_L00_005F08A0(Moby *);
+extern void breakable_drop_bolts(Moby *);
 extern void moby_change_class_keep_scale_l07(Moby *, s32);
 
 /* Breaks the object once when it is hit: debris thrown along the hit, a sound, and the broken shape at the same size. */
@@ -80,7 +80,7 @@ void breakable_swap_broken_update_l07(Moby *moby) {
         } else {
             moby_break_into_pieces(moby, first, direction, 2.0f, 4.0f, 2.0f, 4.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3, 0, 0);
         }
-        func_L00_005F08A0(moby);
+        breakable_drop_bolts(moby);
         ratio = moby->scale / moby->class_data->f24;
         moby_change_class_keep_scale_l07(moby, 0x24E4);
         moby->f31 = 1;

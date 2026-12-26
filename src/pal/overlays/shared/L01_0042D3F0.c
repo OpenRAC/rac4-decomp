@@ -113,11 +113,11 @@ extern u8 *particle_texture_table[];
 /* Ground and collision tests. */
 extern vu0_q gravity_get_direction(vu0_q, s32);
 extern void projectile_path_follow_ground(s32, vu0_q *, s32, s32);
-extern void func_004EB098(vu0_q *, vu0_q *, f32);
+extern void projectile_offset_down(vu0_q *, vu0_q *, f32);
 extern s32 projectile_collide_bounce(ProjectileSweep *, s32);
-extern s32 func_L01_00640468(s32);
+extern s32 surface_bounce_group(s32);
 extern s32 coll_test_sphere(vu0_q *, s32, Moby *, vu0_q *, f32);
-extern s32 func_00478000(void *);
+extern s32 moby_is_crate(void *);
 extern Body *moby_get_damage_vars_pal(Moby *);
 /* Random numbers. */
 extern f32 rand_range_signed_pal(f32, f32);
@@ -357,7 +357,7 @@ void thrown_bomb_bouncing_update(Moby *moby) {
         move_by(&moby->position, previous, vars->velocity);
         projectile_path_follow_ground(vars->path_slot, &vars->velocity, 0, 0);
         vars->velocity = vu0_resize_at(&vars->velocity, length(vars->velocity) * 0.995f);
-        func_004EB098(&moby->position, &vars->velocity, 0.00584f);
+        projectile_offset_down(&moby->position, &vars->velocity, 0.00584f);
         {
             Options options;
             ProjectileSweep move;
@@ -379,7 +379,7 @@ void thrown_bomb_bouncing_update(Moby *moby) {
             move.f58 = 1;
             move.f50 = 1;
             hits = projectile_collide_bounce(&move, 0);
-            surface = func_L01_00640468(move.f54);
+            surface = surface_bounce_group(move.f54);
             moby->position = move.f10;
             vars->velocity = move.f20;
             turn_rows(moby->basis, &vars->f10);
@@ -397,7 +397,7 @@ void thrown_bomb_bouncing_update(Moby *moby) {
                         Moby *t = sphere_hit_mobys[i];
                         Body *body;
 
-                        if (t->f31 != 0 && !func_00478000(t) && (body = moby_get_damage_vars_pal(t)) != 0 && !(body->f0 <= 0.0f) &&
+                        if (t->f31 != 0 && !moby_is_crate(t) && (body = moby_get_damage_vars_pal(t)) != 0 && !(body->f0 <= 0.0f) &&
                         t != 0 && t->class_data != 0 && t->class_data->kind == 5) {
                             f32 d = distance_to(t, moby);
 
@@ -470,7 +470,7 @@ void thrown_bomb_bouncing_update(Moby *moby) {
                         Moby *t = sphere_hit_mobys[i];
                         Body *body = moby_get_damage_vars_pal(t);
 
-                        if (func_00478000(t) || (body != 0 && 0.0f < body->f0 && body->f2A == 0)) {
+                        if (moby_is_crate(t) || (body != 0 && 0.0f < body->f0 && body->f2A == 0)) {
                             if (t->class_id != 0x189B && t->class_id != 0x1BC3) {
                                 moby_damage_queue(t, &hit);
                                 explode = 1;

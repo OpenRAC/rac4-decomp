@@ -8,7 +8,7 @@ extern Score score_state_block;
 extern Pl *hero_list_l02[];
 extern u8 score_ready_row_points[];
 extern void func_L02_0058C5B0(s32);
-extern void func_L02_0058C590(s32, s32);
+extern void cheat_menu_change_value_level(s32, s32);
 extern s32 match_get_player_score(s32);
 extern s32 func_00513820(Pl *);
 
@@ -34,7 +34,7 @@ static inline void score_set_time(s32 value)
 
 static inline void score_set_points(s32 row, s32 value)
 {
-    func_L02_0058C590(row, value);
+    cheat_menu_change_value_level(row, value);
 }
 
 static inline s32 score_lookup(s32 slot)

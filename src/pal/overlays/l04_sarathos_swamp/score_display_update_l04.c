@@ -7,8 +7,8 @@
 extern Score score_state_block;
 extern Pl *hero_list_l04[];
 extern u8 score_ready_row_points[];
-extern void save_select_exit_level(s32);
-extern void team_upgrade_create_ui_level(s32, s32);
+extern void team_scoreboard_set_mark_count_forward(s32);
+extern void func_L00_006219E0(s32, s32);
 extern s32 match_get_player_score(s32);
 extern s32 func_00513820(Pl *);
 
@@ -29,12 +29,12 @@ static inline u8 *score_output(void)
 
 static inline void score_set_time(s32 value)
 {
-    save_select_exit_level(value);
+    team_scoreboard_set_mark_count_forward(value);
 }
 
 static inline void score_set_points(s32 row, s32 value)
 {
-    team_upgrade_create_ui_level(row, value);
+    func_L00_006219E0(row, value);
 }
 
 static inline s32 score_lookup(s32 slot)

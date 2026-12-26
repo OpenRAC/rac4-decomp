@@ -21,7 +21,7 @@ typedef struct {
 } Moby;
 
 extern void charge_blast_dirt_spawn(vu0_q, vu0_q);
-extern void func_L01_00426C08(vu0_q, vu0_q, f32, f32, f32, f32, f32);
+extern void debris_burst_spawn(vu0_q, vu0_q, f32, f32, f32, f32, f32);
 
 /* The square of the distance between two points on the ground. */
 static __inline__ f32 distance2_xy(vu0_q a, vu0_q b) {
@@ -37,6 +37,6 @@ void charge_blast_sparks_spawn(Moby *moby, vu0_q speed) {
 
     charge_blast_dirt_spawn(moby->position, speed);
     if (vars->target != 0 && distance2_xy(vars->target->position, moby->position) < 100.0f) {
-        func_L01_00426C08(moby->position, vu0_scale_xyz(speed, vu0_const_x(0x3DAAAAAB)), 2.0f, 5.0f, 2.0f, 6.0f, 15.0f);
+        debris_burst_spawn(moby->position, vu0_scale_xyz(speed, vu0_const_x(0x3DAAAAAB)), 2.0f, 5.0f, 2.0f, 6.0f, 15.0f);
     }
 }

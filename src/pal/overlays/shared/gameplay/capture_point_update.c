@@ -296,17 +296,17 @@ extern s32 overlay_voice_done_level(void *);
 extern void func_L01_005AC970(void *, s32, s32);
 extern void func_L01_005DBEC8(s32, s32, s32);
 extern s32 func_L01_005DC178(s32);
-extern Moby *func_L01_00482A08(void *, s32, s32, f32, f32);
+extern Moby *capture_point_spawn_bolt_crank(void *, s32, s32, f32, f32);
 extern void capture_point_hide_links(void *);
 extern void capture_point_spawn_corner_mobys(void *);
 extern void node_defense_destroy(void *);
-extern s32 func_L01_004CE130(void *);
-extern void func_L01_004D01E8(void *);
+extern s32 node_defenses_all_destroyed(void *);
+extern void node_marker_update_joints(void *);
 extern void node_apply_owner(void *);
 extern s32 capture_point_find_nearest_volume(void *);
-extern s32 func_L01_004D0DA8(void *);
+extern s32 node_defenses_can_respawn(void *);
 extern void node_show(void *, s32);
-extern void func_L01_004D15D8(void *);
+extern void node_hide_or_spawn_drop_beam(void *);
 extern void node_restore_state(void *);
 extern void node_vehicle_respawn(void *);
 extern void node_turret_respawn(void *);
@@ -316,7 +316,7 @@ extern void moby_value_set(void *, s32);
 extern s32 func_L01_0058A760(void *);
 extern void pad_store_pulse_color(void *, void *, s32, s32, f32);
 extern s32 sound_voice_is_active(s32, void *);
-extern void *func_L01_006B3F70(void *);
+extern void *vehicle_find_by_moby(void *);
 extern s32 moby_make_guber(void *, s32, s32);
 
 #define IS_HIDDEN(m) (((m)->f30.all & ((u64)0x8208 << 29)) != ((u64)0x8200 << 23) || (m)->collision != 0)
@@ -413,7 +413,7 @@ void capture_point_update(Moby *moby) {
             if (!done) {
                 flag = vars->f2E8 != 0;
             }
-            vars->core = func_L01_00482A08(moby, vars->f4, flag, 3.5f, vars->initial_progress);
+            vars->core = capture_point_spawn_bolt_crank(moby, vars->f4, flag, 3.5f, vars->initial_progress);
             if (vars->f2E9 != 0) {
                 Lamp *lamp;
 
@@ -525,7 +525,7 @@ void capture_point_update(Moby *moby) {
             vars->other_team = 10;
             vars->counted_team = 10;
             if (match_rules[0]->f23 != 0) {
-                func_L01_004D15D8(moby);
+                node_hide_or_spawn_drop_beam(moby);
             }
             if (match_rules[0]->f0A != 0) {
                 {
@@ -591,7 +591,7 @@ void capture_point_update(Moby *moby) {
             if (first_time(moby)) {
                 capture_point_spawn_corner_mobys(moby);
                 if (match_rules[0]->f23 != 0) {
-                    func_L01_004D15D8(moby);
+                    node_hide_or_spawn_drop_beam(moby);
                 }
                 if (match_rules[0]->f0A != 0) {
                     node_restore_state(moby);
@@ -608,7 +608,7 @@ void capture_point_update(Moby *moby) {
             }
             node_apply_owner(moby);
             if (game_settings.f05 != 0 && (game_frame_count & 3) == (((s32)moby >> 8) & 3) && match_rules[0]->f2A == 1 &&
-                vars->f2DD == 0 && IS_HIDDEN(moby) && func_L01_004CE130(moby) == 1) {
+                vars->f2DD == 0 && IS_HIDDEN(moby) && node_defenses_all_destroyed(moby) == 1) {
                 {
                 Player *p;
                 s32 i;
@@ -644,7 +644,7 @@ void capture_point_update(Moby *moby) {
                 }
                 }
             }
-            if (func_L01_004D0DA8(moby) == 1 && vars->spawn_step == 1) {
+            if (node_defenses_can_respawn(moby) == 1 && vars->spawn_step == 1) {
                 vars->spawn_step = 7;
             }
             if (vars->core != NULL) {
@@ -845,7 +845,7 @@ void capture_point_update(Moby *moby) {
                                 Door *door;
 
                                 p->f67 = 7;
-                                door = func_L01_006B3F70(p);
+                                door = vehicle_find_by_moby(p);
                                 if (door != NULL) {
                                     door->f2D0 = 1;
                                 }
@@ -853,7 +853,7 @@ void capture_point_update(Moby *moby) {
                         } else if (p->f67 == 7) {
                             p->f67 = 8;
                         } else if (p->f67 != 8) {
-                            Door *door = func_L01_006B3F70(p);
+                            Door *door = vehicle_find_by_moby(p);
 
                             if (door != NULL) {
                                 door->f2E8 = 0;
@@ -1022,7 +1022,7 @@ void capture_point_update(Moby *moby) {
                 pad_store_pulse_color(moby, &vars->node_color_phase, low, high, 0.12566371f);
             }
             if (vars->core != NULL) {
-                func_L01_004D01E8(moby);
+                node_marker_update_joints(moby);
             }
         } else {
             f32 progress = vars->progress_methods->get_progress(vars->core);
@@ -1041,7 +1041,7 @@ void capture_point_update(Moby *moby) {
             if (vars->lamp != NULL) {
                 ((Lamp *)vars->lamp->pvars)->lamp_progress = progress;
             }
-            func_L01_004D01E8(moby);
+            node_marker_update_joints(moby);
             if (vars->capture_announced == 0 && progress >= 1.0f) {
                 if (current_level == 2 || current_level == 0x16) {
                     message_cancel_pal(0x2FBD, 1);

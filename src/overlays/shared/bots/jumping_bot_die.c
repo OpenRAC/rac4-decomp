@@ -1,7 +1,7 @@
 #include "common.h"
 #include "names/levels.h"
 
-extern void func_L01_0056CDB0(void *);
+extern void encounter_refund_reinforcement(void *);
 extern void spawn_link_clear(void *);
 extern void moby_unit_disable(void *);
 extern void moby_set_state_level(void *, int, int);
@@ -12,7 +12,7 @@ extern void func_L00_005DD4A0(void *);
 // when the +0x458 flag is clear, or func_L00_005DD4A0 when flag is zero.
 void jumping_bot_die(void *object, int flag) {
     unsigned char *linked = *(unsigned char **)((char *)object + 0xAC);
-    func_L01_0056CDB0(object);
+    encounter_refund_reinforcement(object);
     spawn_link_clear(object);
     moby_unit_disable(object);
     moby_set_state_level(object, 0x1B, 8);

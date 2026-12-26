@@ -36,7 +36,7 @@ extern s32 ui_id_offset(s32 *arg0, s32 arg1);
 extern u32 weapon_mod_menu_omega_mod_color(s32 choice);
 extern s32 gui_element_set_color(s32 handle, u32 value);
 extern u8 weapon_get_omega_mod(s32 base, s32 i);
-extern s32 func_004989F0(s32 kind);
+extern s32 ui_palette_get_omega_mod_color(s32 kind);
 extern s32 gui_element_set_visible(u32 id, s32 enabled);
 extern void *omega_mod_def_get(s32 arg0);
 extern s32 gui_element_set_image_index(u32 id, s32 amount);
@@ -55,7 +55,7 @@ void weapon_mod_menu_refresh_omega_mods(void) {
     }
     item = weapon_get_omega_mod(*(s32 *)(hero + 0x26E4), slot);
     if (item != 0) {
-        s32 kind = func_004989F0(item);
+        s32 kind = ui_palette_get_omega_mod_color(item);
 
         gui_element_set_visible(ui_id_offset(&D_00221880, weapon_mod_menu_weapon_widgets[state->selection].third), 1);
         gui_element_set_color(ui_id_offset(&D_00221880, weapon_mod_menu_weapon_widgets[state->selection].third), kind);

@@ -83,7 +83,7 @@ extern s32 timer_tick_short(s16 *);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_add(f32, f32);
 extern f32 angle_distance(f32, f32);
-extern f32 func_0046C060(void *);
+extern f32 moby_compute_anim_time(void *);
 extern void moby_joint_world_matrix(Moby *, s32, vu0_q *);
 extern Hook *class_vtable_get(s32, s32, s32);
 extern s32 rand_below(s32);
@@ -97,7 +97,7 @@ extern u8 moby_get_action(void *);
 extern u8 moby_get_jump_state(void *);
 extern s32 nav_link_get_spline_index(u16);
 extern vu0_q vector_level_from_angle(void *, f32, f32);
-extern void func_L00_0061E448(Moby *, vu0_q, f32, f32);
+extern void ui_player_set_lock_owner_default_mp_menu(Moby *, vu0_q, f32, f32);
 extern void route_trooper_init(Moby *);
 extern void route_trooper_update_damage(Moby *);
 extern void route_trooper_reset_if_destroyed(Moby *, s32);
@@ -277,7 +277,7 @@ void route_trooper_update(Moby *moby) {
         }
         position = moby->position;
         goal = vars->goal;
-        func_L00_0061E448(moby, goal, 0.050000004f,
+        ui_player_set_lock_owner_default_mp_menu(moby, goal, 0.050000004f,
                           math_atan2(vec_x(goal) - vec_x(position), vec_y(goal) - vec_y(position)));
         if ((moby_get_motion_vars(moby)->flags & 4) || (moby_get_motion_vars(moby)->flags & 0x200)
             || (moby_get_motion_vars(moby)->flags & 0x400)) {
@@ -456,7 +456,7 @@ void route_trooper_update(Moby *moby) {
             vars->f684 = 0;
             moby_start_action(moby, 4, route_trooper_attack_action_callback, 0, 0, 0, 0.0f);
         }
-        time = func_0046C060(moby);
+        time = moby_compute_anim_time(moby);
         if (time > 19.0f && time < 25.0f) {
             route_trooper_blade_attack(moby);
         }

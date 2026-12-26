@@ -98,7 +98,7 @@ extern s32 walker_find_aim_target(Moby *, WalkerGunVars *, Player *, vu0_q *);
 extern void walker_add_lock_target(Moby *, WalkerGunVars *, s32);
 extern vu0_q walker_mark_locked_targets(Moby *, WalkerGunVars *, Player *, vu0_q, s32 *, s32);
 extern s32 walker_next_target(Moby *, WalkerGunVars *, vu0_q *);
-extern s32 func_L01_006B5358(Player *, s32, u8, s32, vu0_q *, s32);
+extern s32 shot_net_note_fired(Player *, s32, u8, s32, vu0_q *, s32);
 extern f32 angle_spring_step(f32 *, f32 *, f32, f32, f32, f32, s32);
 
 /* Clears the turret's trigger state and its six targets. */
@@ -162,7 +162,7 @@ void walker_gunner_update(Moby *moby) {
                 if (fired) {
                     s32 target = walker_next_target(moby, vars, &spot);
 
-                    func_L01_006B5358(player, 0x10, vars->f33D, target, &spot, 0);
+                    shot_net_note_fired(player, 0x10, vars->f33D, target, &spot, 0);
                     vars->f33D = 0;
                 }
                 owner->f230.y = vars->aim_pitch;

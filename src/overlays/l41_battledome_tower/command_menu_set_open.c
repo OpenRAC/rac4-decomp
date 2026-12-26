@@ -4,7 +4,7 @@
 #include "names/levels.h"
 
 extern s32 command_menu_root_ids[];
-extern s32 ui_player_set_weapon_override_level(s32);
+extern s32 overlay_voice_done_level(s32);
 extern s32 gui_context_select(s32);
 extern s32 gui_context_current(void);
 extern void gui_element_set_alpha_level(s32, f32);
@@ -27,7 +27,7 @@ void command_menu_set_open(s32 index, s32 flag)
         return;
     saved = gui_context_current();
     gui_context_select(index);
-    which = ui_player_set_weapon_override_level(index);
+    which = overlay_voice_done_level(index);
     gui_element_set_alpha_level(command_menu_root_ids[which], 1.0f);
     gui_context_select(saved);
 }

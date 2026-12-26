@@ -29,7 +29,7 @@ extern f32 angle_add(f32, f32);
 extern f32 rand_range(f32, f32);
 extern void moby_set_state(Moby *, s32, s32);
 extern void math_velocity_approach_accel(f32 *, f32, f32, f32, f32);
-extern void func_L01_005AB4A0(Moby *, vu0_q, f32);
+extern void moby_move_toward_point(Moby *, vu0_q, f32);
 
 /* The offset of an angle and a length on the ground, w kept. */
 static __inline__ void flat_offset(vu0_q *offset, f32 angle, f32 length) {
@@ -59,7 +59,7 @@ s32 flyer_circle_target(Moby *moby, s32 event) {
         angle = math_atan2(vec_x(moby->position) - vec_x(pvars->circle_center), vec_y(moby->position) - vec_y(pvars->circle_center));
         angle = angle_add(angle, pvars->circle_turn_rate * 0.017453292f);
         flat_offset(&offset, angle, pvars->circle_radius);
-        func_L01_005AB4A0(moby, vu0_add_xyz(offset, pvars->circle_center), pvars->circle_speed);
+        moby_move_toward_point(moby, vu0_add_xyz(offset, pvars->circle_center), pvars->circle_speed);
         break;
     }
     case 4:

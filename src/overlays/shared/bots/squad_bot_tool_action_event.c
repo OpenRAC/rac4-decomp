@@ -32,7 +32,7 @@ extern s32 game_frame_count;
 extern s32 D_00222B20[2];
 extern s32 D_002239D0[2];
 
-extern void func_0044E100(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, u32);
+extern void ribbon_moby_request_spawn(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, u32);
 extern void moby_joint_world_position(Moby *, s32, vu0_q *);
 extern f32 rand_range(f32, f32);
 extern f32 rand_angle(void);
@@ -92,7 +92,7 @@ s32 squad_bot_tool_action_event(Moby *moby, s32 event) {
             color = moby->state == 13 ? 0x80204080 : 0x808080;
             particle_spawn_type2(&at, &way, &tail, color | 0x20000000, color | 0x80000000, 1, 20, 1, 0x10019);
             if ((game_frame_count & 7) == (((s32)moby >> 8) & 7)) {
-                func_0044E100(D_00222B20, &point, &position, 7, 4, 1, 0, 0, 0, color | (0x80 << 24));
+                ribbon_moby_request_spawn(D_00222B20, &point, &position, 7, 4, 1, 0, 0, 0, color | (0x80 << 24));
             }
         }
     } else if (event == 3 && vars->f6AE <= 0) {

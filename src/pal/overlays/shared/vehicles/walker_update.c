@@ -5,7 +5,7 @@
 extern s32 walker_is_sinking(u8 *, u8 *);
 extern void walker_sink_wreck(s32);
 extern s32 random_next_int(void);
-extern void func_L01_004F1D78(s32);
+extern void walker_emit_wreck_effects(s32);
 extern void vehicle_emit_wreck_effects(s32, u8 *, s32, void *);
 extern void walker_update_body_lean(u8 *, u8 *);
 extern u8 D_003AB940[];
@@ -26,7 +26,7 @@ void walker_update(u8 *moby) {
         if (*(s32 *)(pv + 0x2F4) != 0) {
             r = random_next_int();
             if (r == r / 4 * 4) {
-                func_L01_004F1D78(*(s32 *)(pv + 0x2F4));
+                walker_emit_wreck_effects(*(s32 *)(pv + 0x2F4));
             } else {
                 vehicle_emit_wreck_effects(owner, moby, 9, D_003AB940);
             }

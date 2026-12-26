@@ -27,7 +27,7 @@ typedef struct Widgets {
     s32 first, second, third, fourth;
 } Widgets;
 extern Widgets item_select_icon_widgets;
-extern void func_00498C98(void *);
+extern void mission_rewards_copy(void *);
 extern s32 ui_id_offset(s32 *, s32);
 extern s32 gui_element_set_color(s32, u32);
 extern s32 gui_element_set_image_index(s32, u32);
@@ -47,7 +47,7 @@ void item_select_update_extra_icons(s32 context)
     Player *player;
     descriptor.type = 5;
     descriptor.id = state->resource;
-    func_00498C98(&descriptor);
+    mission_rewards_copy(&descriptor);
     gui_element_set_color(ui_id_offset(&item_select_gui, items->first), 0x80808080);
     gui_element_set_image_index(ui_id_offset(&item_select_gui, items->first), descriptor.value);
     gui_element_set_visible(ui_id_offset(&item_select_gui, items->first), 1);

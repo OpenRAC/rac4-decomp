@@ -2,9 +2,9 @@
 #include "common.h"
 #include "names/game.h"
 
-extern f32 func_0046C060(void *);
+extern f32 moby_compute_anim_time(void *);
 
 /* Returns the current animation time of a moby (passes on the result of its one call). */
 void moby_get_anim_time(void *moby) {
-    func_0046C060(moby);
+    moby_compute_anim_time(moby);
 }

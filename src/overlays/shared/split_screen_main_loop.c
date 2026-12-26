@@ -32,8 +32,8 @@ s32 split_screen_black_frames = 5;
 
 extern s32 sce_gs_sync_v(s32);
 extern s32 snd_dispatch_callbacks(void);
-extern void func_0015BBF8(void);
-extern void func_00162720(void);
+extern void net_voice_frame_update(void);
+extern void voice_end_frame(void);
 extern void camera_update_all(void);
 extern void screen_fill_color(s32, s32, s32, s32);
 extern void font_request_texture_refresh(void);
@@ -44,7 +44,7 @@ extern void memcard_screen_update(void);
 extern void memcard_update(void);
 extern void joint_pool_compact(void);
 extern void game_state_apply_pending(void);
-extern void func_004E5590(void);
+extern void scene_callbacks_reset(void);
 extern void vif0_send_chain_once(u8 *);
 extern void dma_buffer_reset(void);
 extern void packet_buffer_swap(void);
@@ -58,7 +58,7 @@ extern void split_screen_setup_view2(void);
 extern void split_screen_setup_view3(void);
 extern void split_screen_sort_views_by_time(s32, s32 *);
 extern void split_screen_draw_view(s32, s32, s32, s32);
-extern void func_L00_00596268(void);
+extern void split_screen_frame_end(void);
 extern void func_L00_0059F8D0(s32);
 extern void depth_probes_run(void);
 extern void func_L00_005E0ED0(void);
@@ -84,7 +84,7 @@ void split_screen_main_loop(void) {
     s32 order[8];
     s32 count;
 
-    func_004E5590();
+    scene_callbacks_reset();
     if (split_screen_layout == 1) {
         tie_color_cache_size = 0x8000;
         view_tie_color_buffers[0] = tie_cache_memory;
@@ -151,7 +151,7 @@ void split_screen_main_loop(void) {
         vif0_send_chain_once(D_001170D0);
         func_L00_005F5028();
         D_0021E730 = 1;
-        func_L00_00596268();
+        split_screen_frame_end();
         func_L00_0059F8D0(0);
         {
             s32 limit = 0x251C;
@@ -169,9 +169,9 @@ void split_screen_main_loop(void) {
             D_0021E730 = 0;
         }
         online_session_state[0x1680] = 1;
-        func_00162720();
-        func_0015BBF8();
-        func_L00_00596268();
+        voice_end_frame();
+        net_voice_frame_update();
+        split_screen_frame_end();
         online_session_state[0x1680] = 0;
         if (*hero_count_ptr >= 2) {
             camera_update_all();
@@ -187,7 +187,7 @@ void split_screen_main_loop(void) {
             if (limit < count) {
                 D_0021DDA0 = 2;
                 func_L00_0059F8D0(0);
-                func_L00_00596268();
+                split_screen_frame_end();
                 if (*hero_count_ptr >= 2) {
                     camera_update_all();
                 }

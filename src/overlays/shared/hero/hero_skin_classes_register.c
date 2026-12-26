@@ -1,7 +1,7 @@
 #include "common.h"
 #include "names/levels.h"
 
-s32 func_L00_005D1A18(s32, s32, s32, s32);
+s32 hero_skin_class_register_data(s32, s32, s32, s32);
 s32 moby_class_copy_sequences(s32, s32, s32);
 s32 player_get_skin_class_id(s32);
 extern s32 D_1DFBF0[];
@@ -16,7 +16,7 @@ void hero_skin_classes_register(void) {
     for (i = 0; i < 10; i++) {
         if (D_1DFBF0[i] != 0) {
             class_id = player_get_skin_class_id(i);
-            func_L00_005D1A18(class_id, D_1DFBF0[i], D_1DFC18[i], 0);
+            hero_skin_class_register_data(class_id, D_1DFBF0[i], D_1DFC18[i], 0);
             moby_class_copy_sequences(class_id, 0x251C, 1);
         }
     }

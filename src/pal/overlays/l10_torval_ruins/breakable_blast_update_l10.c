@@ -28,7 +28,7 @@ extern f32 rand_range_pal(f32, f32);
 extern void moby_get_bangle_mask(Moby *, s32 *, s32 *);
 extern void moby_spawn_particles_pal(Moby *, s32, vu0_q, s32, s32, f32, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32);
 extern void explosion_spawn_with_shards(Moby *, vu0_q, vu0_q, s32, s32, s32, vu0_q, s32, f32, f32, f32, f32, f32);
-extern void func_L00_005F32B0(Moby *);
+extern void breakable_drop_bolts(Moby *);
 extern void sound_play_moby_pal(s32, s32, Moby *);
 extern void moby_delete_pal(Moby *);
 
@@ -55,7 +55,7 @@ void breakable_blast_update_l10(Moby *moby) {
             explosion_spawn_with_shards(moby, moby->position, way, 0, 0, 1, way, 8, 0.10000001f, moby->scale * 7.0f, moby->scale * 20.0f,
                               moby->scale * 20.0f, moby->scale * 35.0f);
         }
-        func_L00_005F32B0(moby);
+        breakable_drop_bolts(moby);
         sound_play_moby_pal(0, 0, moby);
         moby_delete_pal(moby);
     }

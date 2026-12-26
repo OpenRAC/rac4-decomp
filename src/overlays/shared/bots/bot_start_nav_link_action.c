@@ -5,7 +5,7 @@
 #include "names/level_01.h"
 #include "names/levels.h"
 
-extern s32 func_L01_0045BFB0(void *);
+extern s32 bot_is_aim_point_across_spline(void *);
 extern s32 func_L01_0045C038(void *);
 extern s32 bot_is_dead(void *);
 extern s32 nav_link_get_spline_index(u16);
@@ -38,7 +38,7 @@ void bot_start_nav_link_action(u8 *object) {
     if (func_L01_0045C038(object) != 0) return;
     value = *(s32 *)(linked + 0x3D0);
     if ((value & 4) != 0) {
-        if (func_L01_0045BFB0(object) != 0) moby_set_state(object, 0xB, 6);
+        if (bot_is_aim_point_across_spline(object) != 0) moby_set_state(object, 0xB, 6);
         return;
     }
     if ((value & 1) == 0) return;

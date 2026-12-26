@@ -2,7 +2,7 @@
 #include "common.h"
 #include "names/levels.h"
 
-extern s32 func_L01_00550790(s32 unused0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+extern s32 spawn_effect_class_dispatch(s32 unused0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 extern void moby_set_state_level(u8 *object, s32 new_state, s32 param);
 extern void moby_unit_enable(u8 *obj);
 extern s32 D_222920[];
@@ -26,5 +26,5 @@ void flying_rider_reset(u8 *moby) {
     link_third = *(u8 **)(vars + 0x450);
     *(s32 *)(link_third + 0x98) = *(s32 *)(*(u8 **)(link_third + 0x24) + 0x10);
     moby_set_state_level(moby, 1, 1);
-    func_L01_00550790((s32)D_222920, (s32)moby, (s32)(moby + 0x10), (s32)(moby + 0xF0), (s32)(vars + 0x450), 1, 0);
+    spawn_effect_class_dispatch((s32)D_222920, (s32)moby, (s32)(moby + 0x10), (s32)(moby + 0xF0), (s32)(vars + 0x450), 1, 0);
 }

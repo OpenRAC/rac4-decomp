@@ -57,7 +57,7 @@ struct NetworkRegistry {
 extern char str_form_tag_cpp[];
 extern char str_unset[];
 extern void *string_pair_list_init(TextPairList *);
-extern void func_01EF221C(void *, s32);
+extern void string_pair_list_destroy(void *, s32);
 extern s32 func_01EFF2DC(void *, void *);
 extern void string_pair_list_add(TextPairList *, char *, char *, s32);
 extern s32 select_tag_get_current_value(void *);
@@ -75,8 +75,8 @@ void form_tag_submit(void *registry, s32 destination)
     string_pair_list_init(&fields);
     string_pair_list_init(&extra);
     if (!r->ready) {
-        func_01EF221C(&extra, 2);
-        func_01EF221C(&fields, 2);
+        string_pair_list_destroy(&extra, 2);
+        string_pair_list_destroy(&fields, 2);
         return;
     }
     if (i < r->count) do {
@@ -166,6 +166,6 @@ void form_tag_submit(void *registry, s32 destination)
     flag = r->f2D4 != 0;
     if (!r->canceled)
         web_page_post_url(destination, r->path, &fields, r->f2D0, flag);
-    func_01EF221C(&extra, 2);
-    func_01EF221C(&fields, 2);
+    string_pair_list_destroy(&extra, 2);
+    string_pair_list_destroy(&fields, 2);
 }

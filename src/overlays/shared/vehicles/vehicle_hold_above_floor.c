@@ -39,7 +39,7 @@ struct Vars {
 extern f32 angle_add(f32, f32);
 extern void moby_joint_world_matrix(Moby *, s32, vu0_q *);
 extern void moby_update_bounds(Moby *);
-extern void func_0047ECC8(Moby *);
+extern void moby_apply_neutral_light(Moby *);
 extern void moby_motion_update(Moby *);
 extern f32 moby_get_time_scale(Moby *);
 extern void flying_enemy_retire(Moby *, s32);
@@ -91,11 +91,11 @@ void vehicle_hold_above_floor(Moby *moby) {
             }
         }
         if (moby->o_class == 10070) {
-            func_0047ECC8(moby);
+            moby_apply_neutral_light(moby);
             if (vars->rider == 0) {
                 goto done;
             }
-            func_0047ECC8(vars->rider);
+            moby_apply_neutral_light(vars->rider);
         }
         rider = vars->rider;
         if (rider != 0) {

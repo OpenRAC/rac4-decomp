@@ -5,7 +5,7 @@ typedef struct GuiElement GuiElement;
 typedef struct GuiElementVtable GuiElementVtable;
 struct GuiElementVtable {
     char _p0[0x1C];
-    void (*draw)(GuiElement *, f32);
+    void (*draw)(GuiElement *, void *, s32, f32);
 };
 struct GuiElement {
     char _p0[0x8];
@@ -20,7 +20,7 @@ s32 gui_draw_close_section();
 
 /* Draws the element through its draw method when it is visible and its combined alpha is above
    0.001, then restores two render settings if flag 0x4000 is set. */
-void gui_element_draw(GuiElement *element, f32 alpha) {
+void gui_element_draw(GuiElement *element, void *rect, s32 context, f32 alpha) {
     f32 temp_f1;
     f32 var_f12;
 
@@ -31,7 +31,7 @@ void gui_element_draw(GuiElement *element, f32 alpha) {
             if (temp_f1 < 0.999f) {
                 var_f12 *= temp_f1;
             }
-            element->vtable->draw(element, var_f12);
+            element->vtable->draw(element, rect, context, var_f12);
         }
     }
     if (element->flags & 0x4000) {

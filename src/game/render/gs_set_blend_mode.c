@@ -35,7 +35,7 @@ u8 D_0021EC30[5] = { 0, 1, 0, 1, 0 };
 extern void gs_restore_default_tex1(unsigned int a1);
 extern void gs_restore_default_zbuf(unsigned int a1);
 extern void gs_set_clamp_mode(void *unused, s32 id);
-extern void func_0044D818(void *arg0, s32 arg1);
+extern void gs_set_blend_secondary_entry(void *arg0, s32 arg1);
 
 /* Queues a reference to a three-quadword packet in the display list. */
 static inline void emit_entry(void *packet)
@@ -68,7 +68,7 @@ void gs_set_blend_mode(void *context, s32 blend_mode, s32 clamp_mode, s32 arg3)
             gs_restore_default_zbuf((u32)cache);
             gs_restore_default_tex1((u32)cache);
             gs_set_clamp_mode(context, clamp_mode);
-            func_0044D818(context, arg3);
+            gs_set_blend_secondary_entry(context, arg3);
             return;
         }
     } else if ((cache->alpha_reg & mask) == (key & mask) && cache->test_reg == gs_blend_mode_packets[blend_mode].key20) {
@@ -76,7 +76,7 @@ void gs_set_blend_mode(void *context, s32 blend_mode, s32 clamp_mode, s32 arg3)
         gs_restore_default_zbuf((u32)cache);
         gs_restore_default_tex1((u32)cache);
         gs_set_clamp_mode(context, clamp_mode);
-        func_0044D818(context, arg3);
+        gs_set_blend_secondary_entry(context, arg3);
         return;
     }
     emit_entry(&gs_blend_mode_packets[blend_mode]);
@@ -86,7 +86,7 @@ void gs_set_blend_mode(void *context, s32 blend_mode, s32 clamp_mode, s32 arg3)
     gs_restore_default_zbuf((u32)&gs_state_cache);
     gs_restore_default_tex1((u32)&gs_state_cache);
     gs_set_clamp_mode(context, clamp_mode);
-    func_0044D818(context, arg3);
+    gs_set_blend_secondary_entry(context, arg3);
     if (D_0021EC30[blend_mode] != 0) {
         D_002209B8 |= 1;
     }

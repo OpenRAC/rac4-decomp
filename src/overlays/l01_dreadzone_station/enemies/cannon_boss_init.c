@@ -7,7 +7,7 @@ extern void func_L00_005FA008(void *obj, void *tab, s32 z);
 extern void func_L00_005FE398(void *obj, f32 a, f32 b, f32 c, f32 d);
 extern void func_L00_005FE408(void *obj, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g);
 extern void func_L00_005FE4A8(void *obj, f32 a, f32 b, f32 c);
-extern void func_L01_004E35D0(void *arg0);
+extern void boss_moby_reset(void *arg0);
 extern void func_L01_00569EA0(void *arg0);
 extern void moby_scale_damage_vars_by_difficulty(void *obj, s32 v);
 extern void moby_reaction_vars_setup();
@@ -82,5 +82,5 @@ void cannon_boss_init(u8 *moby) {
     *(s32 *)(vars + 0x54C) = 0;
     *(s32 *)(vars + 0x544) = 0xA8C;
     func_L01_00569EA0((void *)m1);
-    func_L01_004E35D0(moby);
+    boss_moby_reset(moby);
 }

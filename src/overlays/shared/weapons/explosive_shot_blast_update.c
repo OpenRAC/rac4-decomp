@@ -166,12 +166,12 @@ extern void blast_screen_flash_draw(void *);
 extern void explosive_shot_blast_draw(void *);
 extern s32 alpha_mod_installed_count(const u8 *, s32, s32);
 extern s32 alpha_mod_def_get_level(s32);
-extern void func_004EE000(s32);
+extern void player_mobys_restore_collision_except(s32);
 extern s32 coll_test_sphere(void *, f32, s32, void *, s32);
-extern void func_004EE150(void);
+extern void player_mobys_clear_collision(void);
 extern void *moby_get_damage_vars(void *);
 extern void moby_get_aim_point(void *, void *, s32);
-extern s32 func_L00_005E8130(void *);
+extern s32 moby_has_collision(void *);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern f32 weapon_get_level_value(s32, s32, s32, s32);
 extern f32 weapon_get_distance_damage(void *, s32, f32, f32, f32);
@@ -278,9 +278,9 @@ static __inline__ s32 id_of(s32 index) {
 
 static __inline__ s32 hits(vu0_q *center, s32 index, Moby *moby, f32 range) {
     s32 count;
-    func_004EE000(id_of(index));
+    player_mobys_restore_collision_except(id_of(index));
     count = coll_test_sphere(center, range, 0, moby, 0);
-    func_004EE150();
+    player_mobys_clear_collision();
     return count;
 }
 
@@ -504,7 +504,7 @@ void explosive_shot_blast_update(Moby *moby) {
         if (shot->team != 0)
             range *= 1.25f;
         if (multiplayer_match_mode[0] == 1)
-            func_004EE000(hero->id);
+            player_mobys_restore_collision_except(hero->id);
         if (first_time(&moby->flags)) {
             count = hits(&src.q, shot->owner->pad, moby, range);
         } else {
@@ -541,7 +541,7 @@ void explosive_shot_blast_update(Moby *moby) {
                     }
                 }
                 if (cls != 0x20C4 && cls != 0x2008) {
-                    s32 blocked = func_L00_005E8130(sphere_hit_mobys[i]) != 0;
+                    s32 blocked = moby_has_collision(sphere_hit_mobys[i]) != 0;
                     s32 seen = coll_test_line(&d.q, &hitpos, 2, 0, 0) != 0;
                     if (seen && trace_result.moby == sphere_hit_mobys[i]) {
                         seen = 0;
@@ -605,7 +605,7 @@ void explosive_shot_blast_update(Moby *moby) {
         {
             s32 mode = multiplayer_match_mode[0];
             if (mode == 1)
-                func_004EE150();
+                player_mobys_clear_collision();
             if (mode != 1 || multiplayer_match_mode[0] != 1) {
                 if (count != 0) {
                     count_hits(shot->owner->pad, 7);

@@ -3,6 +3,7 @@
 #include "vu0.h"
 #include "names/game.h"
 #include "names/level_01.h"
+#include "names/levels.h"
 
 typedef struct {
     u8 pad0[0x20];
@@ -96,7 +97,7 @@ static __inline__ vu0_q by_lift(vu0_q v) {
 /* Find the ground under a moby that rides on a player: a test along the player's up direction, with the point and
  * the normal eased towards the ones that were hit, and the way from the eye to them. Without a hit it stays where it
  * is. Returns whether the ground was found and may be used. */
-s32 func_L01_003F4C10(Moby *moby, vu0_q eye) {
+s32 thrown_shield_weapon_find_ground(Moby *moby, vu0_q eye) {
     Vars *vars = moby->vars;
     s32 valid, hit;
     vu0_q place, lift, up;

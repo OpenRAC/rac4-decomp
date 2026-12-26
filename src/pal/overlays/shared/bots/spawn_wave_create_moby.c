@@ -10,7 +10,7 @@ extern s32 moby_is_dead_or_excluded_pal(u8 *);
 extern void spawn_wave_mark_entry_spawned(u8 *, SpawnSlot *);
 extern void encounter_member_setup(u8 *, s32, SpawnSlot *, u8 *, u8 *);
 extern s32 moby_list_add(u8 *, u8 *);
-extern u8 *func_L01_0058CEA0(s32);
+extern u8 *moby_list_take_stored(s32);
 extern s32 zone_point_is_in_current_zone(vu0_q value);
 
 // PAL version of func_L01_0056C6C0: spawn (or reuse) the object of a spawn point; the
@@ -29,7 +29,7 @@ u8 *spawn_wave_create_moby(vu0_q position, SpawnRotation rotation, SpawnSlot *en
         if (class_id == 0x253B) {
             class_id = 0x99C;
         }
-        moby = func_L01_0058CEA0(class_id);
+        moby = moby_list_take_stored(class_id);
         if (moby != 0) {
         *(vu0_q *)(moby + 0x10) = position;
         *(SpawnRotation *)(moby + 0xF0) = rotation;

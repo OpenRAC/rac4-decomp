@@ -7,7 +7,7 @@ s32 mp_menu_heap_free = 0;
 
 extern s32 func_15DB80(s32, s32);
 extern char *mp_text_entry_screen_new(s32);
-extern char *func_L00_0071C1C8(s32);
+extern char *mp_six_button_screen_construct(s32);
 extern char *mp_news_screen_construct(s32);
 extern char *mp_player_list_screen_new(s32);
 extern char *mp_challenges_screen_new(s32);
@@ -52,7 +52,7 @@ char *mp_menu_screen_create(s32 manager, s32 screen_id) {
     char *p = 0;
 
     if (screen_id == 1) {
-        p = func_L00_0071C1C8(func_15DB80(0x27C, mp_menu_heap_next));
+        p = mp_six_button_screen_construct(func_15DB80(0x27C, mp_menu_heap_next));
     } else if (screen_id == 2) {
         p = mp_news_screen_construct(func_15DB80(0x728, mp_menu_heap_next));
     } else if (screen_id == 3) {

@@ -25,7 +25,7 @@ extern s32 *hero_count_ptr;
 extern TieInstance *D_00221D48;
 extern TieInstance *D_00221DA0[];
 extern s32 point_light_remove_from_ties(s16 *, s16 *, s32);
-extern s32 func_004DE778(s16 *, s16 *, s32);
+extern s32 point_light_remove_from_shrubs(s16 *, s16 *, s32);
 extern s32 point_light_remove_from_tfrags(s16 *, s16 *, s32);
 
 static inline void set16(u16 *d, u16 v) {
@@ -56,7 +56,7 @@ void point_light_flush_lists(s32 slot) {
         }
         light->tie_start = 0;
         light->tie_length = 0;
-        func_004DE778(light->indices + light->shrub_start, light->indices + light->shrub_start + light->shrub_length, slot);
+        point_light_remove_from_shrubs(light->indices + light->shrub_start, light->indices + light->shrub_start + light->shrub_length, slot);
         light->shrub_start = 0;
         light->shrub_length = 0;
         point_light_remove_from_tfrags(light->indices + light->tfrag_start, light->indices + light->tfrag_start + light->tfrag_length, slot);

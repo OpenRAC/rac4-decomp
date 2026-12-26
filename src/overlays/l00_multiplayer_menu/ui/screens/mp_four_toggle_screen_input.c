@@ -35,7 +35,7 @@ typedef struct MenuManager {
 
 extern MenuManager *mp_menu_manager;
 
-extern s32 func_L00_00764DD8(s32);
+extern s32 mp_four_toggle_screen_string(s32);
 extern s32 mp_menu_play_sound(s32);
 extern s32 mp_screen_next_selectable(FourToggleScreen *, s32);
 extern s32 mp_screen_previous_selectable(FourToggleScreen *, s32);
@@ -49,7 +49,7 @@ s32 mp_four_toggle_screen_input(FourToggleScreen *s, s32 msg)
     s32 old;
     s32 v;
 
-    s->items[0]->vt->set_text(s->items[0], func_L00_00764DD8(s->cursor));
+    s->items[0]->vt->set_text(s->items[0], mp_four_toggle_screen_string(s->cursor));
     if (msg == 5 || msg == 6) {
         if (msg == 5) {
             s->x274 = 1;

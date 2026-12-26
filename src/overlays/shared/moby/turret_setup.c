@@ -8,7 +8,7 @@ extern void moby_set_anim_frame(u8 *arg0, s32 arg1, f32 fparg0);
 extern f32 point_height_above_surface(vu0_q, u8 *, vu0_q *);
 extern void autoaim_table_add_moby(u8 *, s32);
 extern u8 *vehicle_state_create(s32, u8 *);
-extern void func_L05_004DD810(u8 *);
+extern void turret_reset_to_body(u8 *);
 
 /* Sets the 25.0 period of a timer and its enable bit. */
 static inline void start_timer(u8 *timer)
@@ -65,7 +65,7 @@ void turret_setup(u8 *moby)
     *(u32 *)(obj + 0x2D8) |= 0x20000000;
     *(s32 *)(vars + 0x148) = 10;
     *(u8 **)(moby + 0x90) = *(u8 **)(vars + 0x278);
-    func_L05_004DD810(moby);
+    turret_reset_to_body(moby);
     *(s16 *)(vars + 0x14C) = 1;
     *(s16 *)(vars + 0x14E) = 1;
     start_timer((u8 *)(vars + 0x120));

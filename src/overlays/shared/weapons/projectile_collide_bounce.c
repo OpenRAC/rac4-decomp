@@ -59,8 +59,8 @@ extern s32 coll_sphere_push(vu0_q *, f32, s32, void *);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern s32 collision_hit_material(void);
 extern void up_vector_on_magnetic_surface(Player *, vu0_q *, vu0_q *);
-extern void func_004EE000(s32);
-extern void func_004EE150(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern vu0_q vector_reflect_off_plane(vu0_q, vu0_q);
 
 /* A vector scaled to length 1; a zero vector stays zero. */
@@ -99,7 +99,7 @@ s32 projectile_collide_bounce(Shot *shot, s32 player) {
         if (owner != NULL) {
             player = owner->id;
         }
-        func_004EE000(player);
+        player_mobys_restore_collision_except(player);
     }
     if (coll_sphere_push(&end, shot->radius, shot->flags, shot->ignore)) {
         hit = 1;
@@ -109,7 +109,7 @@ s32 projectile_collide_bounce(Shot *shot, s32 player) {
         hit = 0;
     }
     if (multiplayer_match_mode[0] == 1) {
-        func_004EE150();
+        player_mobys_clear_collision();
     }
     shot->ignore = NULL;
     if (hit) {

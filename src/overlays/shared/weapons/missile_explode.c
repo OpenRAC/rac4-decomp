@@ -49,8 +49,8 @@ extern Player *hero_pointers[];
 extern s32 explosion_spawn(vu0_q, f32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, s32, s32, s32, s32, s32,
                          s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
 extern s32 sound_play_class_on_moby(s32, s32, Moby *, s32);
-extern void func_004EE000(s32);
-extern void func_004EE150(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern s32 coll_test_sphere(vu0_q *, f32, s32, Moby *, void *);
 extern void moby_damage_queue_list(Moby *, vu0_q, u8 *, s32, Moby *, s32, f32, f32, f32, s32, s32, s32);
 extern void func_L01_004F88E0(Moby *, MissileVars *);
@@ -96,9 +96,9 @@ static __inline__ s32 hurt_around(Moby *moby, s32 player, vu0_q *place, f32 rang
     } else {
         player = -1;
     }
-    func_004EE000(player);
+    player_mobys_restore_collision_except(player);
     hit = coll_test_sphere(place, range, 0x1000, moby, 0);
-    func_004EE150();
+    player_mobys_clear_collision();
     return hit;
 }
 

@@ -103,7 +103,7 @@ extern void moby_set_state(Moby *, s32, s32);
 extern f32 math_lerp_cosine(f32, f32, f32);
 extern Player *local_hero_get(s32);
 extern s32 func_00515718(Player *);
-extern s32 func_00522868(Player *, s32);
+extern s32 hero_equip_weapon_slot(Player *, s32);
 extern void help_message_show_with_cooldown(s32, s32, s32, s32);
 extern void recent_weapons_try_add_level(void *, s32, s32);
 extern s32 func_L01_0045F7E0(Moby *);
@@ -257,7 +257,7 @@ void func_L01_0045ED88(Moby *moby) {
 
                 for (i = 0, player = hero_pointers[0]; i < 10; player = hero_pointers[++i]) {
                     if (player != NULL) {
-                        func_00522868(player, 1);
+                        hero_equip_weapon_slot(player, 1);
                     }
                 }
             }

@@ -52,7 +52,7 @@ extern void moby_joint_world_position(Moby *, s32, vu0_q *);
 extern Moby *moby_spawn(s32, s32);
 extern void moby_copy_placement(void *, void *);
 extern s16 weapon_get_level(s32, s32);
-extern void func_00549840(void *, s32, s32);
+extern void weapon_set_upgraded_appearance(void *, s32, s32);
 
 /* The point a moved by b. */
 static __inline__ vu0_q moved(const vu0_q *a, const vu0_q *b) {
@@ -79,7 +79,7 @@ void flail_chain_init(Moby *moby) {
     vars->end = moby_spawn(0x210B, 0);
     moby_copy_placement(vars->end, moby);
     vars->end->light_word = vars->hero->moby->light_word;
-    func_00549840(moby, 15, weapon_get_level(vars->hero->inventory, 15));
+    weapon_set_upgraded_appearance(moby, 15, weapon_get_level(vars->hero->inventory, 15));
     vars->end->scale = vars->end->cls->scale * 2.75f;
     vars->size = 2.75f;
     vars->f374 = -1;

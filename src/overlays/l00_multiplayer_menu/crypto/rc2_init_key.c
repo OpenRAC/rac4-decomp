@@ -22,7 +22,7 @@ typedef struct {
     s32 key_len;
     TripleKey *cipher_data;
 } CipherContext;
-extern long func_L00_0051A738(u8 *object);
+extern long rc2_get_effective_key_bits(u8 *object);
 extern s32 evp_cipher_ctx_key_length(void *);
 extern void rc2_set_key(void *key, s32 len, u8 *data, s32 bits);
 
@@ -36,7 +36,7 @@ void rc2_init_key(CipherContext *ctx, u8 *key, u8 *iv) {
     }
     __builtin_memcpy(&ctx->iv[0], &ctx->oiv[0], 8);
     if (key != 0) {
-        bits = func_L00_0051A738((u8 *)ctx);
+        bits = rc2_get_effective_key_bits((u8 *)ctx);
         if (bits == 0) {
             bits = evp_cipher_ctx_key_length(ctx) * 8;
         }

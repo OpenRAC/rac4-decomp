@@ -50,7 +50,7 @@ extern s32 *hero_count_ptr;
 extern s32 D_0024AFF0[];
 
 extern void callback_list_append_pal(void *, void (*)(), Moby *);
-extern void func_L01_00412298();
+extern void scoped_rifle_draw_scope_overlay();
 extern s32 hero_current_weapon_has_ammo(Player *);
 
 void scoped_rifle_update_aim(Moby *m, Player *p)
@@ -62,7 +62,7 @@ void scoped_rifle_update_aim(Moby *m, Player *p)
         m->mode_flags |= 1;
     }
     if (p->x266D != 0 && D_0038EB24[0] == 0) {
-        callback_list_append_pal(&D_00222BA4, func_L01_00412298, m);
+        callback_list_append_pal(&D_00222BA4, scoped_rifle_draw_scope_overlay, m);
         if (*hero_count_ptr == 1) {
             D_0024AFF0[0] = *hero_count_ptr;
         }

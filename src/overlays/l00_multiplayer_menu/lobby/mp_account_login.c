@@ -20,7 +20,7 @@ extern u16 mp_account_message_id[];
 extern void *mp_session;
 extern s32 online_session_state_short[];
 extern s32 mp_local_account_id[];
-extern void func_0015CC00(void);
+extern void net_forward_account_login_reply(void);
 
 /* Sends the login request with the name and password and pumps the network until the reply. On
    success stores the account id in the object and network state and returns 1; otherwise sets
@@ -44,7 +44,7 @@ s32 mp_account_login(u8 *account, char *username, s32 password) {
     account[0x2C] = 1;
     lobby[0] = 1;
     *(s32 *)(lobby + 0x8) = (s32)func_0012FEB0(timer_get_ticks(), 0x24000);
-    net_set_last_result(net_send_request_1_07(request, (void *)func_0015CC00, 0));
+    net_set_last_result(net_send_request_1_07(request, (void *)net_forward_account_login_reply, 0));
     net = (u8 *)online_session_state_short;
     success = 1;
     while (account[0x2C] != 0) {

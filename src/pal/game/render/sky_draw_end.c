@@ -12,7 +12,7 @@ extern u8 *sky_draw_section_tag;
 extern s32 vram_alloc_base;
 extern s32 vram_alloc_ptr;
 extern void texture_uploads_write_chain(void);
-extern u8 *func_004E8AB0(void);
+extern u8 *dma_add_texture_flush_ref(void);
 
 /* Closes the sky part of the display list: links the reserved tag around the uploads and
    restores the video memory allocation pointer. */
@@ -32,7 +32,7 @@ void sky_draw_end(void)
     *(s32 *)(sky_draw_section_tag + 8) = 0;
     *(s32 *)(sky_draw_section_tag + 12) = 0;
     texture_uploads_write_chain();
-    func_004E8AB0();
+    dma_add_texture_flush_ref();
     *(s32 *)display_list_cursor = tag;
     *(u8 **)(display_list_cursor + 4) = sky_draw_section_tag + 16;
     *(s32 *)(display_list_cursor + 8) = 0;

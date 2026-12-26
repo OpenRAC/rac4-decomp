@@ -11,7 +11,7 @@ extern s32 control_layout[];
 extern s32 gui_context_current(void);
 extern Player *local_hero_get(s32);
 extern void ui_play_sound(s32);
-extern void pause_menu_format_control_layout_row(s32), pause_menu_format_invert_yaw_row(s32), pause_menu_format_invert_pitch_row(s32), pause_menu_format_percent_row(s32), func_004B5CA0(s32);
+extern void pause_menu_format_control_layout_row(s32), pause_menu_format_invert_yaw_row(s32), pause_menu_format_invert_pitch_row(s32), pause_menu_format_percent_row(s32), pause_menu_format_toggle_row(s32);
 /* Steps the current player's character to the next of three settings (probably control layouts),
    plays menu sound 16 and redraws the five option rows. */
 void controls_menu_cycle_layout(void)
@@ -24,5 +24,5 @@ void controls_menu_cycle_layout(void)
     pause_menu_format_invert_yaw_row(player);
     pause_menu_format_invert_pitch_row(player);
     pause_menu_format_percent_row(player);
-    func_004B5CA0(player);
+    pause_menu_format_toggle_row(player);
 }

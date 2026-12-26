@@ -9,6 +9,7 @@ typedef struct __attribute__((packed)) {
 extern void *gui_screen_init(void *, void *, void *, void *, void *, void *);
 extern void weapon_mod_menu_init(void);
 extern void weapon_mod_menu_shutdown(void);
+extern void weapon_mod_menu_update(void);
 extern void func_004C1FA0(void);
 
 s32 weapon_mod_menu_first_screen_initialized = 0;
@@ -30,22 +31,22 @@ s32 weapon_mod_menu_get_screen(s32 index) {
     WordTable4 copy;
     if (weapon_mod_menu_first_screen_initialized == 0) {
         gui_screen_init(weapon_mod_menu_first_screen, (void *)weapon_mod_menu_init, (void *)weapon_mod_menu_shutdown,
-                      (void *)((u8 *)func_004C1FA0 + 8), 0, 0);
+                      (void *)((u8 *)weapon_mod_menu_update), 0, 0);
         weapon_mod_menu_first_screen_initialized = 1;
     }
     if (weapon_mod_menu_second_screen_initialized == 0) {
         gui_screen_init(weapon_mod_menu_second_screen, (void *)weapon_mod_menu_init, (void *)weapon_mod_menu_shutdown,
-                      (void *)((u8 *)func_004C1FA0 + 8), 0, 0);
+                      (void *)((u8 *)weapon_mod_menu_update), 0, 0);
         weapon_mod_menu_second_screen_initialized = 1;
     }
     if (weapon_mod_menu_third_screen_initialized == 0) {
         gui_screen_init(weapon_mod_menu_third_screen, (void *)weapon_mod_menu_init, (void *)weapon_mod_menu_shutdown,
-                      (void *)((u8 *)func_004C1FA0 + 8), 0, 0);
+                      (void *)((u8 *)weapon_mod_menu_update), 0, 0);
         weapon_mod_menu_third_screen_initialized = 1;
     }
     if (weapon_mod_menu_fourth_screen_initialized == 0) {
         gui_screen_init(weapon_mod_menu_fourth_screen, (void *)weapon_mod_menu_init, (void *)weapon_mod_menu_shutdown,
-                      (void *)((u8 *)func_004C1FA0 + 8), 0, 0);
+                      (void *)((u8 *)weapon_mod_menu_update), 0, 0);
         weapon_mod_menu_fourth_screen_initialized = 1;
     }
     copy = weapon_mod_menu_screens;

@@ -21,7 +21,7 @@ extern f32 fabsf(f32);
 extern void *sound_from_handle(s16);
 extern void func_004DFF28(s32 *, s32, s32);
 extern void func_004E1AE8(s32);
-extern void trigger_relay_clear_done(void *);
+extern void turret_stop_pitch(void *);
 extern void joint_set_turn_between_angles(void *, u128, void *, void *);
 extern u128 D_L05_00222A50;
 
@@ -39,7 +39,7 @@ void turret_update_motion(u8 *arg0) {
     *(f32 *)(state + 0x1B8) = *(f32 *)(state + 0x2E0);
     *(f32 *)(state + 0x238) = *(f32 *)(state + 0x2E0);
     if (arg0[0x20] != 3) {
-        trigger_relay_clear_done(arg0);
+        turret_stop_pitch(arg0);
     }
     if (arg0[0x20] == 3) {
         func_004DFF28((s32 *)(state + 0x274), (s32)arg0, 3);

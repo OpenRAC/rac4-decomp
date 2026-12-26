@@ -64,7 +64,7 @@ extern void fill_words(s32, s32, s32);
 extern void challenge_progress_refresh(void);
 extern s32 challenge_pick_next(void);
 extern s32 func_00461430(void);
-extern void func_004E0820(void);
+extern void sound_bank_prepare_level_load(void);
 extern void sound_online_bank_load_start(void);
 
 /* Whether a level is one of the online levels. */
@@ -158,7 +158,7 @@ s32 level_file_load_update(void) {
         level_file_load_state.step = 8;
         break;
     case 8:
-        func_004E0820();
+        sound_bank_prepare_level_load();
         if (is_online_level(current_level))
             sound_online_bank_load_start();
         else

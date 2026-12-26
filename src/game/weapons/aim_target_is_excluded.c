@@ -1,7 +1,7 @@
 #include "common.h"
 #include "names/game.h"
 
-extern s32 func_004776D8(void *);
+extern s32 moby_is_crate(void *);
 
 /* Returns 1 when the object must not be taken as an aim target, depending on its class, its
    guber and the player's first weapon slot. */
@@ -15,7 +15,7 @@ s32 aim_target_is_excluded(void *hero, void *moby, void *guber)
             return 1;
         }
     }
-    if (func_004776D8(moby) != 0) {
+    if (moby_is_crate(moby) != 0) {
         return 1;
     }
     if (((s16 *)moby)[0x5E] == 0x253A) {

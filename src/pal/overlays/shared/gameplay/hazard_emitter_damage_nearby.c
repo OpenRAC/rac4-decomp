@@ -61,8 +61,8 @@ typedef struct {
 
 extern Contact D_00242440;
 extern Moby *sphere_hit_mobys_full[];
-extern void func_004EF038(s32);
-extern void func_004EF188(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern s32 coll_test_sphere(vu0_q *, s32, Moby *, vu0_q *, f32);
 extern void func_00474368(Moby *, s32, s32);
 extern void moby_damage_queue(Moby *, Damage *);
@@ -98,7 +98,7 @@ void hazard_emitter_damage_nearby(Moby *moby) {
     s32 count;
     s32 i;
 
-    func_004EF038(-1);
+    player_mobys_restore_collision_except(-1);
     count = coll_test_sphere(center, 9, moby, 0, reach);
     if (count != 0) {
         if (reacts(&D_00242440)) {
@@ -109,7 +109,7 @@ void hazard_emitter_damage_nearby(Moby *moby) {
             }
         }
     }
-    func_004EF188();
+    player_mobys_clear_collision();
     for (i = 0; i < count; i++) {
         Moby *target = sphere_hit_mobys_full[i];
 

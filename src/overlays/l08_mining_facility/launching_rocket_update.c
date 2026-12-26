@@ -51,7 +51,7 @@ extern void sound_stop_by_index(s32, Moby *);
 extern s32 sound_play_moby(s32, s32, Moby *);
 extern void moby_position_sine_bob(Moby *, f32 *, f32 *, f32, f32, f32);
 extern s32 sound_voice_is_active(s32, Moby *);
-extern s32 func_L08_004D03F0(Moby *);
+extern s32 launching_rocket_init_row(Moby *);
 extern void launching_rocket_place_parts_l08(Moby *);
 extern void launching_rocket_drop_spark_l08(Moby *);
 extern void rocket_chain_pieces_update(Moby *);
@@ -114,7 +114,7 @@ void launching_rocket_update(Moby *moby) {
     Vars *vars = moby->pvars;
     vu0_q step;
 
-    if (func_L08_004D03F0(moby)) {
+    if (launching_rocket_init_row(moby)) {
         return;
     }
     switch (moby->state) {

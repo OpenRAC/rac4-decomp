@@ -197,8 +197,8 @@ extern s32 camera_test_sphere(vu0_q, f32, f32 *);
 extern s32 sound_play_moby(s32, s32, Moby *);
 extern void projectile_path_release(s32);
 extern void projectile_path_follow_ground(s32, vu0_q *, s32, s32);
-extern void func_004EE000(s32);
-extern void func_004EE150(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern f32 weapon_get_level_value(s32, s32, s32, s32);
 extern Item *weapon_def_get(s32, s32);
 extern s32 alpha_mod_installed_count(s32, s32, s32);
@@ -298,14 +298,14 @@ static __inline__ s32 strike(s32 index, vu0_q *from, s32 mode, Moby *skip, Damag
     } else {
         index = -1;
     }
-    func_004EE000(index);
+    player_mobys_restore_collision_except(index);
     hit = coll_test_line(from, to, mode, skip, damage);
     if (hit) {
         if (is_target(&trace_result) && in_state(trace_result.f18, 3)) {
             moby_set_state(trace_result.f18, 4, -1);
         }
     }
-    func_004EE150();
+    player_mobys_clear_collision();
     return hit;
 }
 

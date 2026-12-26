@@ -61,7 +61,7 @@ extern f32 rand_range(f32, f32);
 extern DamageVars *moby_get_damage_vars(Moby *);
 extern TargetList *moby_pvar_header_word0c(Moby *);
 extern s16 moby_get_target_flags(void *);
-extern void func_L00_005F1430(Moby *);
+extern void target_record_clear(Moby *);
 extern s32 moby_is_outside_view_cone(Moby *, Moby *);
 extern void target_switch_to_slot(Moby *, TargetList *, s32);
 extern s32 shot_path_is_clear(Moby *, vu0_q, f32, f32);
@@ -108,7 +108,7 @@ static __inline__ void pick_by_chance(Moby *moby, TargetList *contact) {
         }
     }
     if (total <= 0.0f) {
-        func_L00_005F1430(moby);
+        target_record_clear(moby);
     } else {
         s32 picked = 0;
         f32 roll = rand_range(0.0f, total);
@@ -123,7 +123,7 @@ static __inline__ void pick_by_chance(Moby *moby, TargetList *contact) {
             }
         }
         if (!picked) {
-            func_L00_005F1430(moby);
+            target_record_clear(moby);
         }
     }
 }
@@ -197,7 +197,7 @@ Moby *target_pick_from_list(Moby *moby) {
             if (chosen >= 0) {
                 target_switch_to_slot(moby, contact, chosen);
             } else {
-                func_L00_005F1430(moby);
+                target_record_clear(moby);
             }
         }
     }

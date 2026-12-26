@@ -107,14 +107,14 @@ extern void mine_explode(Moby *, Hero *, s32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
 extern s32 coll_sphere_mobys(vu0_q *, f32, s32, Moby *, s32);
 extern void moby_damage_queue_hit_pal(Moby *, Moby *, s32, vu0_q, vu0_q, f32);
-extern s32 func_00478000(Moby *);
+extern s32 moby_is_crate(Moby *);
 extern void afterimage_update(s32 *, s32);
 extern s32 pad_pressed_within(s32, s32, s32, Pad *);
 extern void water_disturb_surface(s32, s32, s32, f32, f32, f32, f32);
 extern void hero_spawn_particle_burst(Hero *, s32, s32, s32);
 extern void hero_spawn_splash(Hero *, s32, s32, s32);
 extern void hero_update_spark_and_smoke(Hero *);
-extern s32 func_005167E8(Hero *);
+extern s32 hero_get_held_weapon_id(Hero *);
 extern void hero_read_stick_movement(Hero *, s32, f32);
 extern void hero_turn_to_heading(Hero *, s32, f32, f32, f32);
 extern void hero_approach_speed(Hero *, f32, f32);
@@ -226,7 +226,7 @@ void hero_air_update(Hero *hero) {
             hero->speed = speed * 0.4f;
         }
         if ((hero->strafe_timer != 0 || (hero->view_mode == 1 && pad_pressed_within(0x28, 2, 0, hero->pad) &&
-                                 func_005167E8(hero) != 1 && func_005167E8(hero) != 0xF)) &&
+                                 hero_get_held_weapon_id(hero) != 1 && hero_get_held_weapon_id(hero) != 0xF)) &&
             hero->state != 0x10) {
             hero_set_velocity_from_speed(hero, hero->strafe_move_heading);
         } else {
@@ -301,7 +301,7 @@ void hero_air_update(Hero *hero) {
             push = hero->f150;
             push = vu0_scale_xyz(push, vu0_const_x(0x40E00000));
             for (i = 0; i < hit_count; i++) {
-                if (func_00478000(D_L01_00247900[i])) {
+                if (moby_is_crate(D_L01_00247900[i])) {
                     moby_damage_queue_hit_pal(D_L01_00247900[i], hero->moby, 0x800, hero->position.q, push, 1.0f);
                 }
             }

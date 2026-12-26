@@ -49,7 +49,7 @@ s32 mp_lobby_leave(s32 send_request)
             if (!done) {
                 const char *title = text_get(0x2ED6);
                 if (mp_menu_show_message_box_pal(context, (s32)title, (s32)text_get(0x3633),
-                                      0x28, func_L00_0071DD50, 0, 0.6f, 0) == 0x20) {
+                                      0x28, mp_lobby_must_abort, 0, 0.6f, 0) == 0x20) {
                     next_state = 0xE;
                     mp_lobby_log_out();
                     done = 1;

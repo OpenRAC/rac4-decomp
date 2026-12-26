@@ -42,7 +42,7 @@ extern s32 hero_take_weapon_message(Player *, s32, s32, void *);
 extern f32 angle_distance(f32, f32);
 extern s32 hero_weapon_is_usable(Player *, s32);
 extern s32 func_L00_00705F90(s32, Moby *);
-extern void func_L00_00705F70(s32, Moby *);
+extern void effect_detach_owner_forward(s32, Moby *);
 extern void hero_attach_effect_owner(s32, s32, Moby *);
 extern void ui_player_set_weapon_override_level(s32, s32);
 extern s32 ui_player_get_weapon_override_level(s32);
@@ -86,13 +86,13 @@ void hero_update_weapon_11_link(Player *p)
             return;
         }
         if (v != 0 && p->x25CC != 0x23 && p->x25CC != 0x24) {
-            func_L00_00705F70(h, m);
+            effect_detach_owner_forward(h, m);
             ui_player_set_weapon_override_level(p->vt->x4C(p), 0);
         }
         return;
     }
     if (p->x2F54 != 0 && func_L00_00705F90(h, p->x2F54) != 0 && p->x25CC != 0x23 && p->x25CC != 0x24) {
-        func_L00_00705F70(h, p->x2F54);
+        effect_detach_owner_forward(h, p->x2F54);
         ui_player_set_weapon_override_level(p->vt->x4C(p), 0);
         p->x2F54 = 0;
         return;

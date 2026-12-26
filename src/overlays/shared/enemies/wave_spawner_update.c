@@ -56,7 +56,7 @@ extern vu0_q D_00222580[];
 vu0_q *D_00222590 = D_00222580;
 extern s32 zero_vector[2];
 
-extern s32 func_L05_004EEE30(Moby *);
+extern s32 wave_spawner_init(Moby *);
 extern s32 wave_spawner_take_damage(Moby *);
 extern s32 sound_play_moby(s32, s32, Moby *);
 extern f32 math_lerp_cosine(f32, f32, f32);
@@ -105,7 +105,7 @@ static __inline__ void set4(f32 *v, f32 x, f32 y, f32 z, f32 w) {
 void wave_spawner_update(Moby *moby) {
     WaveSpawnerVars *vars = moby->vars;
 
-    if (func_L05_004EEE30(moby)) {
+    if (wave_spawner_init(moby)) {
         return;
     }
     if (wave_spawner_take_damage(moby)) {

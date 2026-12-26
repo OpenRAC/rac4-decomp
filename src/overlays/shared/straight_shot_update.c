@@ -104,10 +104,10 @@ extern f32 rand_range(f32, f32);
 extern f32 rand_angle(void);
 extern void moby_set_state(Moby *, s32, s32);
 extern void damage_record_init(DamageRecord *, Moby *, s32, vu0_q, f32);
-extern void func_004EE000(s32);
-extern void func_004EE150(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern s32 timer_tick_byte_unclamped(void *);
-extern s32 func_L01_003F15E8(Moby *);
+extern s32 straight_shot_exceeds_count_limit(Moby *);
 extern void moby_orient_along_dir_random_roll(Moby *, vu0_q);
 extern void shot_predict_impact(Moby *);
 extern void straight_shot_draw_glow(Moby *);
@@ -177,7 +177,7 @@ static __inline__ s32 is_target(Hit *hit) {
 
 /* Looks for something between two points. */
 static __inline__ s32 sweep(vu0_q *from, vu0_q *to, Moby *owner, DamageRecord *damage) {
-    func_004EE000(-1);
+    player_mobys_restore_collision_except(-1);
     return coll_test_line(from, to, 0, owner, damage);
 }
 
@@ -185,7 +185,7 @@ static __inline__ s32 sweep(vu0_q *from, vu0_q *to, Moby *owner, DamageRecord *d
 void straight_shot_update(Moby *moby) {
     Vars *vars = moby->vars;
 
-    if (func_L01_003F15E8(moby)) {
+    if (straight_shot_exceeds_count_limit(moby)) {
         moby_delete(moby);
         return;
     }
@@ -215,7 +215,7 @@ void straight_shot_update(Moby *moby) {
             s32 hit = 0;
 
             if (vars->landed == 0) {
-                func_004EE000(vars->owner->owner);
+                player_mobys_restore_collision_except(vars->owner->owner);
             }
             if (vars->bounces < 2) {
                 if (vars->landed == 0 && coll_test_line(&vars->last, &vars->contact, 1, vars->owner->moby, 0)) {
@@ -229,7 +229,7 @@ void straight_shot_update(Moby *moby) {
                 }
             }
             if (vars->landed == 0) {
-                func_004EE150();
+                player_mobys_clear_collision();
             }
             if (!hit) {
                 bouncing_shot_impact(moby, vars->contact, 0, 1.0f);
@@ -241,7 +241,7 @@ void straight_shot_update(Moby *moby) {
                 vu0_q from, to, way;
 
                 if (vars->landed == 0) {
-                    func_004EE000(vars->owner->owner);
+                    player_mobys_restore_collision_except(vars->owner->owner);
                 }
                 way = vu0_sub_xyz(moby->pos, vars->last);
                 from = vu0_sub_xyz(vars->last, vu0_scale_xyz(way, vu0_const_x(0x3E4CCCCD)));
@@ -256,7 +256,7 @@ void straight_shot_update(Moby *moby) {
                     }
                 }
                 if (vars->landed == 0) {
-                    func_004EE150();
+                    player_mobys_clear_collision();
                 }
                 vars->last = moby->pos;
             }
@@ -294,7 +294,7 @@ void straight_shot_update(Moby *moby) {
                     }
                 }
             }
-            func_004EE150();
+            player_mobys_clear_collision();
             if (hit) {
                 if (coll_hit_moby[0] != 0 && coll_hit_moby[0]->kind == 0x10A9) {
                     if (moby->parent != 0 && moby->parent->kind == 0x2510) {

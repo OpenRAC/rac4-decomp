@@ -35,11 +35,11 @@ extern s32 func_L00_005A1078(void);
 extern void control_boss_switch_group(Moby *m, s32 a, s32 b);
 extern void control_boss_update_parts(Moby *m);
 extern void control_boss_closeup_camera(Moby *m);
-extern void func_L15_004E5878(Moby *m, s32 a);
+extern void control_boss_clear_preview(Moby *m, s32 a);
 extern void control_boss_update_attacks(Moby *m);
 extern void control_boss_update_form_two(Moby *m);
 extern void control_boss_death_update(Moby *m);
-extern void func_L15_004D9D28(Moby *m);
+extern void control_boss_update_common(Moby *m);
 extern void callback_list_append_pal(void *, void (*)(), Moby *);
 extern void beam_gun_puffs_update();
 extern void beam_gun_sparks_update();
@@ -74,7 +74,7 @@ void control_boss_update(Moby *m) {
     switch (m->state_type) {
     case 1:
         control_boss_switch_group(m, 1, 1);
-        func_L15_004E5878(m, 1);
+        control_boss_clear_preview(m, 1);
     case 3:
         control_boss_update_attacks(m);
         break;
@@ -85,7 +85,7 @@ void control_boss_update(Moby *m) {
         control_boss_death_update(m);
         break;
     }
-    func_L15_004D9D28(m);
+    control_boss_update_common(m);
     callback_list_append_pal(&draw_callbacks, beam_gun_puffs_update, m);
     callback_list_append_pal(&draw_callbacks, beam_gun_sparks_update, m);
     callback_list_append_pal(&draw_callbacks, spark_pool_update_all, m);

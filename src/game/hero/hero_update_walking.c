@@ -93,7 +93,7 @@ extern void hero_emit_gray_particles(Hero *, s32, s32);
 extern void hero_spawn_particle_burst(Hero *, s32, s32, s32);
 extern s32 func_00515718(Hero *);
 extern void hero_update_strafe(Hero *);
-extern void func_0051B668(Hero *);
+extern void hero_update_target_speed(Hero *);
 extern void hero_turn_to_heading(Hero *, s32, f32, f32, f32);
 extern void hero_turn_by_stick(Hero *);
 extern void hero_approach_speed(Hero *, f32, f32);
@@ -192,7 +192,7 @@ void hero_update_walking(Hero *hero) {
     } else {
         s32 item;
 
-        func_0051B668(hero);
+        hero_update_target_speed(hero);
         item = -1;
         if (hero->weapon_equip_state == 2) {
             item = hero->weapon_id;

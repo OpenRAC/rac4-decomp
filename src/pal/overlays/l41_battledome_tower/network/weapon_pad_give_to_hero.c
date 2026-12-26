@@ -59,8 +59,8 @@ extern s32 weapon_pad_second_pickup_record[];
 
 extern s32 sound_play_moby_pal(s32, s32, void *);
 extern s32 sound_set_offset_pal(s16, const vu0_q *);
-extern s32 func_L41_004475C0(Hero *);
-extern s32 func_L41_00447520(s32);
+extern s32 pickup_is_barred_for_hero(Hero *);
+extern s32 weapon_pad_kind_to_item(s32);
 extern s32 weapon_is_owned(u8 *, s32);
 extern void hero_give_weapon(Hero *, s32, s32, s32);
 extern s16 weapon_get_max_ammo_pal(void *, s32);
@@ -69,7 +69,7 @@ extern void weapon_set_ammo_pal(void *, s32, s32);
 extern s32 message_request_once_pal(s32, s32, s32);
 extern void *func_0054A290__pal(s32, s32);
 extern void hud_popup_show_text_id(s32, s32);
-extern void func_L00_006216D8(s32, s32, s32);
+extern void hud_popup_show_time_default_mp_menu(s32, s32, s32);
 extern s32 message_request_pal(s32, s32, s32, s32, f32, f32, f32, f32);
 
 /* Tells whether a text was already shown on the current level. */
@@ -90,7 +90,7 @@ void weapon_pad_give_to_hero(Pickup *obj, Hero *player)
     s32 item;
     s32 amount;
 
-    if (func_L41_004475C0(player) != 0) {
+    if (pickup_is_barred_for_hero(player) != 0) {
         return;
     }
     switch (data->kind) {
@@ -122,7 +122,7 @@ void weapon_pad_give_to_hero(Pickup *obj, Hero *player)
         break;
     case 3:
     case 4:
-        item = func_L41_00447520(data->id);
+        item = weapon_pad_kind_to_item(data->id);
         if (player->active && item == 17) {
             if (!game_settings.layout[player->index])
                 message_request_once_pal(0x2F54, 0x635, 2);
@@ -157,7 +157,7 @@ void weapon_pad_give_to_hero(Pickup *obj, Hero *player)
     }
     if (player->active && name != -1) {
         if (added > 0) {
-            func_L00_006216D8(player->methods->getDisplayIndex(player), name, added);
+            hud_popup_show_time_default_mp_menu(player->methods->getDisplayIndex(player), name, added);
         } else {
             hud_popup_show_text_id(player->methods->getDisplayIndex(player), name);
         }

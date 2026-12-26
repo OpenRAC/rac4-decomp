@@ -3,7 +3,7 @@
 #include "names/levels.h"
 
 extern s32 func_L00_005BCAE0(s32, s32, s32);
-extern s32 func_L00_005A02D8(void *);
+extern s32 remote_hero_record_construct(void *);
 extern void *hero_construct_base(void *);
 extern u8 remote_hero_vtable[];
 
@@ -18,7 +18,7 @@ void hero_construct_remote(u8 *player) {
     record_a = player + 0x2FE0;
     hero_construct_base(player);
     *(void **)(player + 0x14) = remote_hero_vtable;
-    func_L00_005A02D8(record_a);
+    remote_hero_record_construct(record_a);
     *(u8 **)(player + 0x2EFC) = record_a;
     record_b = player + 0x3450;
     *(u8 **)(player + 0x2F00) = record_b;

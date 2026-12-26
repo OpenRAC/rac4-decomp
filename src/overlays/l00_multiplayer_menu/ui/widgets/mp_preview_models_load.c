@@ -36,7 +36,7 @@ extern void func_L00_005E0808(void *);
 extern void func_L00_005E4118(void *);
 extern void moby_class_copy_sequences(s32 to, s32 from, s32 copy_extra);
 extern void func_L00_005E7538(void *, s32, f32);
-extern s32 func_L00_005EE760(s32 arg0);
+extern s32 moby_get_rgb_packed(s32 arg0);
 extern void func_L00_005EE7A8(void *, s32);
 extern void func_L00_005F4648(void *arg0, s32 arg1);
 
@@ -70,7 +70,7 @@ void mp_preview_models_load(void) {
             obj->scale = 0.9f;
             func_L00_005E0158(obj);
             func_L00_005E0808(obj);
-            func_L00_005EE7A8(obj, func_L00_005EE760((s32)obj) * 3 / 2);
+            func_L00_005EE7A8(obj, moby_get_rgb_packed((s32)obj) * 3 / 2);
             func_L00_005E4118(obj);
         }
     }

@@ -70,7 +70,7 @@ extern void weapon9_lob_init(Moby40B498 *);
 extern void hero_cancel_weapon_action(Player40B498 *);
 extern s32 hero_take_weapon_message(Player40B498 *, s32, s32, u8 *);
 extern void weapon9_lob_fire(Moby40B498 *, Player40B498 *, u8 *, vu0_q);
-extern void func_L01_0046FC30(Moby40B498 *, Player40B498 *);
+extern void weapon9_lob_finish_throw(Moby40B498 *, Player40B498 *);
 extern void rumble_stop_hero(s32, s32);
 extern void func_00474368(Moby40B498 *, s32, s32);
 static __inline__ s32 below(f32 a, f32 b) {
@@ -148,7 +148,7 @@ held_check:
     if (message == 8) {
         weapon9_lob_fire(moby, hero, shot, muzzle);
     } else if (message == 4) {
-        func_L01_0046FC30(moby, hero);
+        weapon9_lob_finish_throw(moby, hero);
     }
 
     if (message != 8 || hero->f265A == 0) {

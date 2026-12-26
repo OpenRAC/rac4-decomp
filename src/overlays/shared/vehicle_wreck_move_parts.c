@@ -24,9 +24,9 @@ typedef struct {
 } Moby;
 
 extern void moby_joint_world_position(Moby *, s32, vu0_q *);
-extern s32 func_L01_0047EC80(void);
+extern s32 shot_explosion_get_frame_phase(void);
 extern s32 moby_local_point_is_clear(Moby *, vu0_q);
-extern void func_L01_00440C48(Moby *, s32);
+extern void vehicle_wreck_detach_part(Moby *, s32);
 
 /* Moves the object's four loose shots along their velocity (w is the speed per second); the one that is this
  * player's and hits something goes off and ends the round. Shots still held only read their joint. */
@@ -47,8 +47,8 @@ void vehicle_wreck_move_parts(Moby *moby) {
             step = vu0_scale_xyz(step, vu0_float_x(vec_w(step) * 0.016666668f));
             step = vu0_scale_xyz(step, vu0_lit_x(1024.0f));
             pos = vu0_add_xyz(pos, step);
-            if (i == func_L01_0047EC80() && moby_local_point_is_clear(moby, pos)) {
-                func_L01_00440C48(moby, i);
+            if (i == shot_explosion_get_frame_phase() && moby_local_point_is_clear(moby, pos)) {
+                vehicle_wreck_detach_part(moby, i);
                 return;
             }
             shot->pos = pos;

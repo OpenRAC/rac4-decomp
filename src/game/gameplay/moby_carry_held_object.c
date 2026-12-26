@@ -72,7 +72,7 @@ extern f32 angle_wrap_floor(f32);
 extern void moby_joint_world_matrix(Moby *, s32, vu0_q *);
 extern void moby_joint_world_position(Moby *, s32, vu0_q *);
 extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
-extern s32 func_004776D8(Moby *);
+extern s32 moby_is_crate(Moby *);
 
 /* Puts a point at an offset from another one. */
 static __inline__ void put_beside(vu0_q *out, vu0_q from, vu0_q offset) {
@@ -182,7 +182,7 @@ s32 moby_carry_held_object(Moby *moby) {
             Moby *other = coll_hit_moby[0];
 
             hero = vars->hero;
-            if (other != 0 && !func_004776D8(other) && !passes(moby, other)) {
+            if (other != 0 && !moby_is_crate(other) && !passes(moby, other)) {
                 if (weapon_can_damage_moby(hero->team, other, 0) && moby->f31 && hero->health > 0.0f &&
                     (is_online_game != 1 || (vars->hero != 0 && vars->hero->is_local))) {
                     mine_launcher_detonate_held(moby);

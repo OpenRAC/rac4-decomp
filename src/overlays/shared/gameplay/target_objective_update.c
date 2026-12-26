@@ -3,7 +3,7 @@
 #include "names/level_02.h"
 #include "names/levels.h"
 
-extern s32 func_L01_00585D40(u8 *);
+extern s32 mission_moby_take_out_if_marked(u8 *);
 extern void func_L02_00538488(u8 *);
 extern void moby_set_state(u8 *, s32, s32);
 extern void timer_tick(s32 *);
@@ -22,7 +22,7 @@ extern u8 *moby_pool_end;
 void target_objective_update(u8 *moby) {
     u8 *pvars;
 
-    if (func_L01_00585D40(moby) != 0) {
+    if (mission_moby_take_out_if_marked(moby) != 0) {
         return;
     }
 

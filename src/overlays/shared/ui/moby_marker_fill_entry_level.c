@@ -46,7 +46,7 @@ typedef struct {
     MarkedMoby *f634;
 } Player634;
 
-extern s32 func_L00_006319B8(MarkedMoby *);
+extern s32 moby_marker_slot_find_or_claim(MarkedMoby *);
 extern void *local_hero_get(s32 arg0);
 extern f32 math_atan2(f32, f32);
 extern f32 angle_add(f32, f32);
@@ -59,13 +59,13 @@ extern MobyMarkerSlot D_0030E260[];
 extern Slot634 D_0030E980[];
 extern MobyMarkerType moby_marker_type_table[];
 
-// Fills moby's D_0030E260 entry (slot from func_L00_006319B8): type, arg2, counter +2 capped at 30, 0x10/0x14 floats, f10 from type flag 8.
+// Fills moby's D_0030E260 entry (slot from `moby_marker_slot_find_or_claim`): type, arg2, counter +2 capped at 30, 0x10/0x14 floats, f10 from type flag 8.
 void moby_marker_fill_entry_level(MarkedMoby *moby, s32 type, s32 arg2) {
     s32 idx;
     s32 i;
     MarkedMoby *m;
 
-    idx = func_L00_006319B8(moby);
+    idx = moby_marker_slot_find_or_claim(moby);
     if (idx < 0) {
         return;
     }

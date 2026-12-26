@@ -61,7 +61,7 @@ typedef struct {
 
 extern char mp_challenges_empty_name[], str_bring_it_on[], str_no_thanks[], str_i_challenge_you[];
 extern s32 mp_challenges_screen_check_forced_exit(void);
-extern void func_L00_00723D00(Menu *);
+extern void mp_challenges_sent_list_refresh(Menu *);
 extern void func_L00_00720060(Menu *);
 extern void mp_challenges_screen_refresh_list(Menu *);
 extern s32 libc_strcmp(const char *, const char *);
@@ -105,7 +105,7 @@ s32 mp_challenges_screen_update(Menu *screen, s32 input)
     PalMenuItem *item;
 
     if (mp_challenges_screen_check_forced_exit()) return 1;
-    func_L00_00723D00(screen);
+    mp_challenges_sent_list_refresh(screen);
     func_L00_00720060(screen);
     mp_challenges_screen_refresh_list(screen);
     profile = ((Session *)mp_session_pal)->profile;

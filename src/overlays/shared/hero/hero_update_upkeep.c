@@ -282,13 +282,13 @@ Moby *D_002204D0 = 0;
 s32 juggernaut_marker_sound_handle = -1;
 
 extern void hero_update_tilt(Hero *);
-extern void func_0047EB60(Moby *, s32);
+extern void moby_set_skin_bits(Moby *, s32);
 extern void hud_multiplier_set_level(s32, s32);
 extern void streamed_texture_bank_switch(s32);
 extern s32 pad_pressed_within(s32, s32, void *, s32);
 extern void xp_bar_refresh(Hero *);
 extern s32 pad_buttons_latest(s32);
-extern void func_L00_0061E448(s32, s32);
+extern void ui_player_set_lock_owner_default_mp_menu(s32, s32);
 extern void ui_player_set_weapon_override_level(s32, s32);
 extern s32 timer_tick_short(s16 *);
 extern s32 timer_tick(s32 *);
@@ -396,7 +396,7 @@ void hero_update_upkeep(Hero *hero) {
         if (hero->player_index == 0) {
             hero->team = 1;
         }
-        func_0047EB60(hero->moby, hero->team);
+        moby_set_skin_bits(hero->moby, hero->team);
         if (player_progress.multiplier_level + 1 >= 2) {
             hud_multiplier_set_level(hero->methods->f4C(hero), player_progress.multiplier_level + 1);
         }
@@ -436,7 +436,7 @@ void hero_update_upkeep(Hero *hero) {
             timer_tick(&hero->f2EE0);
         } else if (hero->is_local != 0) {
             hero->f2EE0 = 5;
-            func_L00_0061E448(hero->methods->f4C(hero), 5);
+            ui_player_set_lock_owner_default_mp_menu(hero->methods->f4C(hero), 5);
         }
     }
     timer_tick_short(&hero->input_lock_timer);

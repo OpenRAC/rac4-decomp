@@ -66,7 +66,7 @@ extern s32 mp_lobby_host_time_is_set(void);
 extern void mp_lobby_host_time_stamp(void);
 extern s32 mp_lobby_host_timed_out(void);
 extern const char *text_get(s32);
-extern s32 func_L00_00719EE8(void);
+extern s32 mp_lobby_must_abort(void);
 extern s32 mp_menu_show_message_box(void *, const char *, const char *, s32, DialogPredicate, s32, f32, s32);
 extern s32 mp_lobby_leave(s32);
 extern s32 voice_headset_is_open(void);
@@ -155,7 +155,7 @@ void mp_lobby_update(void) {
                         const char *title = text_get(0x2ED6);
                         const char *detail = text_get(0x3411);
 
-                        mp_menu_show_message_box(context, title, detail, 4, func_L00_00719EE8, 0, 0.6f, 0);
+                        mp_menu_show_message_box(context, title, detail, 4, mp_lobby_must_abort, 0, 0.6f, 0);
                         mp_lobby_leave(1);
                     }
                 }
@@ -190,7 +190,7 @@ void mp_lobby_update(void) {
         for (k = 0; k < 5; k++) {
             if (mp_lobby_dropped_names[k][0]) {
                 libc_sprintf(text, text_get(0x3410), (char *)mp_lobby_dropped_names[k]);
-                mp_menu_show_message_box(context, text_get(0x2ED6), text, 4, func_L00_00719EE8, 0, 0.6f, 0);
+                mp_menu_show_message_box(context, text_get(0x2ED6), text, 4, mp_lobby_must_abort, 0, 0.6f, 0);
                 mp_lobby_dropped_names[k][0] = 0;
                 break;
             }

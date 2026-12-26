@@ -35,7 +35,7 @@ extern s32 gui_element_set_visible(s32, s32);
 extern void ui_list_get_selected_rect(void *, f32 *, f32 *, f32 *, f32 *);
 extern void ui_box_set_rect(s32, s32, s32, f32, f32, f32, f32);
 extern void *hud_moby_get(s32);
-extern void func_004D5BB0(void *, void *, u32);
+extern void shop_menu_show_bot_part(void *, void *, u32);
 extern void menu_preview_load_texture_set(s32, s32);
 extern u32 func_0047D420(u32);
 extern u32 func_0047D4B0(u32);
@@ -73,15 +73,15 @@ void shop_menu_show_selected(void)
             entry = func_004D61E8_current()->data;
             switch (entry[0]) {
             case 11:
-                func_004D5BB0(first, second, entry[1]);
+                shop_menu_show_bot_part(first, second, entry[1]);
                 menu_preview_load_texture_set((s32)first, func_0047D420(0));
                 break;
             case 10:
-                func_004D5BB0(first, second, func_0047D4B0(0));
+                shop_menu_show_bot_part(first, second, func_0047D4B0(0));
                 menu_preview_load_texture_set((s32)first, entry[1]);
                 break;
             default:
-                func_004D5BB0(first, second, func_0047D4B0(0));
+                shop_menu_show_bot_part(first, second, func_0047D4B0(0));
                 menu_preview_load_texture_set((s32)first, func_0047D420(0));
                 break;
             }

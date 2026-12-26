@@ -8,7 +8,7 @@ extern void func_L00_005F69F0(void *, u128, f32);
 extern void func_L00_005F6AE0(void *, f32, s32, void *, s32, s32, s32);
 extern void func_L00_005F6C28(void *, int, int);
 extern int ball_damage_pushed_at_joint(float x, float y, float z, void *object, int bone, int mode, int first, int second, int third);
-extern s32 func_L01_004C22F0(void *object, s32 event);
+extern s32 trooper_strike_hold_action(void *object, s32 event);
 
 /* Action handler for the attack: moves towards the goal, deals damage between animation frames
    11 and 13 and ends the action from frame 19. */
@@ -31,7 +31,7 @@ s32 trooper_strike_action(void *moby, s32 event) {
         }
         break;
     case 4:
-        func_L00_005F6AE0(moby, 0.0f, 0xC, (void *)func_L01_004C22F0, 0, 0, 0);
+        func_L00_005F6AE0(moby, 0.0f, 0xC, (void *)trooper_strike_hold_action, 0, 0, 0);
         break;
     }
     return 1;

@@ -101,7 +101,7 @@ extern vu0_q vector_limit_length(vu0_q, f32);
 extern s32 gun_turret_is_shielded(void *);
 extern void gun_turret_note_hit_direction(void *, GunTurretPvars *, vu0_q);
 extern void message_cancel(s16, s32);
-extern void func_L01_005A24D0(void *, s32);
+extern void moby_start_hit_flash(void *, s32);
 
 /* The object at the top of a chain of parents. */
 static __inline__ Moby *top_of(Moby *a) {
@@ -172,14 +172,14 @@ s32 gun_turret_handle_damage(Moby *moby) {
             }
             damage = 0.0f;
             if (vars->target < 0 && hit->moby != 0 && top_of(hit->moby)->class_id != 0x268B) {
-                func_L01_005A24D0(moby, 0xF0);
+                moby_start_hit_flash(moby, 0xF0);
             }
         } else {
             vars->health = fmax_asm(vars->health - damage, 0.0f);
             moby_set_tint(moby, 1, 0, 0);
             sound_play_moby(3, 0, moby);
             if ((hit == 0 || (hit->moby != 0 && top_of(hit->moby)->class_id != 0x268B)) && vars->target < 0) {
-                func_L01_005A24D0(moby, 0xF0);
+                moby_start_hit_flash(moby, 0xF0);
             }
         }
     }

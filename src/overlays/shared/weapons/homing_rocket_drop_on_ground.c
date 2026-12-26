@@ -53,10 +53,10 @@ extern void moby_joint_world_position(Moby *, s32, vu0_q *);
 extern s32 rand_int(s32, s32);
 extern f32 rand_range(f32, f32);
 extern f32 rand_range_signed(f32, f32);
-extern void func_004EE000(s32);
-extern void func_004EE150(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern s32 coll_test_sphere(vu0_q *, s32, void *, void *, f32);
-extern void func_L01_0047AEC8(vu0_q, vu0_q, Player *);
+extern void ground_sheet_spawn(vu0_q, vu0_q, Player *);
 
 static __inline__ vu0_q up_axis(void) {
     vu0_q up[1];
@@ -104,9 +104,9 @@ static __inline__ s32 count_near(vu0_q *point, Player *player, f32 range) {
     Moby *moby = player->moby;
     s32 count;
 
-    func_004EE000(owner_of(player));
+    player_mobys_restore_collision_except(owner_of(player));
     count = coll_test_sphere(point, 0x81, moby, 0, range);
-    func_004EE150();
+    player_mobys_clear_collision();
     return count;
 }
 
@@ -157,6 +157,6 @@ void homing_rocket_drop_on_ground(Moby *moby) {
                 normal = ground(&from, &to, &vars->point, normal);
             }
         }
-        func_L01_0047AEC8(vars->point, normal, vars->owner);
+        ground_sheet_spawn(vars->point, normal, vars->owner);
     }
 }

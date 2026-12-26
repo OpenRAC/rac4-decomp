@@ -127,7 +127,7 @@ extern struct {
 extern s32 current_mission;
 extern void camera_scripted_start(s32, vu0_q, void *, s32, s32, s32);
 extern void camera_set_fov(s32, s32, s32, f32, f32, f32, f32);
-extern vu0_q func_L01_004EB050(void *);
+extern vu0_q walker_get_gun_origin(void *);
 extern void camera_state_reset(void *, vu0_q *, f32, f32, void *);
 extern void func_L01_0068FE70(void);
 extern s32 sound_play_moby(s32, s32, void *);
@@ -172,7 +172,7 @@ void ridden_vehicle_start_driver_camera(Moby *moby, WalkerGunVars *obj) {
         vu0_q from;
         s32 team;
 
-        from = func_L01_004EB050(moby);
+        from = walker_get_gun_origin(moby);
         camera_state_reset(shot, &from, obj->f2F8, 0.0f, moby);
         obj->camera_state.fB4 = 0.5235988f;
         obj->camera_state.fB8 = -0.5235988f;

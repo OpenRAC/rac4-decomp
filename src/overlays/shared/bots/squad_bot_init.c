@@ -152,9 +152,9 @@ extern Moby *moby_spawn(s32, s32);
 extern void moby_delete(Moby *);
 extern void moby_set_state(Moby *, s32, s32);
 extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
-extern void func_0047BC38(Moby *, s32);
-extern s32 func_0047D420(s32);
-extern s32 func_0047D4B0(s32);
+extern void moby_set_target_flags(Moby *, s32);
+extern s32 bot_skin_get_selected(s32);
+extern s32 bot_model_part_get_selected(s32);
 extern Squad *squad_get(void);
 extern void func_00484098(Moby *);
 extern void moby_motion_set_anim_sets(Moby *, void *, s32);
@@ -170,7 +170,7 @@ extern void squad_bot_set_stand_point(Moby *, vu0_q);
 extern void moby_set_interact_record(Moby *, s32, s32, s32, s32);
 extern f32 squad_bot_get_max_health(void);
 extern void moby_reaction_vars_setup(Moby *, s32, s32, s32, s32, s32, s32, s32, s32);
-extern s32 func_L01_005B4FE8(Moby *, s32, s32);
+extern s32 moby_set_anim_mask_bit(Moby *, s32, s32);
 extern void nav_target_init(void *, vu0_q *, s32, f32, f32);
 
 /* The square of the distance between two points on the ground. */
@@ -221,7 +221,7 @@ s32 squad_bot_init(Moby *moby) {
     moby_motion_set_collision_size(moby, 1.2f, 1.0f, 4.0f, 5.0f);
     moby_motion_set_speed_params(moby, 0.019444445f, 0.019444445f, 0.12083334f, 0.5f, 0.5f, 0.5f, 0.5f);
     moby_motion_set_turn_rates(moby, 0.009696274f, 0.009696274f, 0.2617994f);
-    func_L01_005B4FE8(moby, 8, 0);
+    moby_set_anim_mask_bit(moby, 8, 0);
     func_004887D8(moby, 0);
     if (squad_bot_anim_sets_initialized == 0) {
         libc_memset(squad_bot_anim_sets, 0, 4);
@@ -248,7 +248,7 @@ s32 squad_bot_init(Moby *moby) {
     vars->f86 = 0;
     vars->f8C = 1;
     vars->fC8 |= 0x11;
-    func_0047BC38(moby, 2);
+    moby_set_target_flags(moby, 2);
     vars->f340 = -1;
     vars->f32A = 56;
     vars->f354 = 1.75f;
@@ -280,8 +280,8 @@ s32 squad_bot_init(Moby *moby) {
     squad_bot_set_stand_point(moby, moby->pos);
     moby->vars->f6E0 = vu0_add_xyz(moby->pos, vu0_scale_xyz(current_hero[0]->moby->axes[0], vu0_const_x(0x41200000)));
     squad_bot_set_weapon_model(moby, 2, 0, 1);
-    squad_bot_set_visible_part(moby, func_0047D4B0(vars->slot));
-    func_L01_004A31C0(moby, func_0047D420(vars->slot));
+    squad_bot_set_visible_part(moby, bot_model_part_get_selected(vars->slot));
+    func_L01_004A31C0(moby, bot_skin_get_selected(vars->slot));
     if (vars->f748 >= 0) {
         moby_set_state(moby, 2, 5);
     } else {

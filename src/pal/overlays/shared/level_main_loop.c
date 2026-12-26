@@ -264,7 +264,7 @@ extern void func_L00_005F5028(void);
 extern void music_play_random_in_range_ntsc(s32, s32, s32);
 extern void play_time_tick(void);
 extern void func_L00_0061E1B0(void);
-extern void func_L00_0061E2A0(void);
+extern void gui_manager_run_deferred_calls_level(void);
 extern void gui_manager_run_deferred_calls_2_level(void);
 extern void memcard_flow_update(void);
 extern void tie_classes_override_draw_distances_ntsc(void);
@@ -272,7 +272,7 @@ extern void play_time_tick_with_pad_idle_ntsc(void);
 extern void level_frame_update(void);
 extern void level_reduced_frame_update(void);
 extern void scripted_scene_update_level(void);
-extern void func_L00_0067FAE0(void);
+extern void screen_effect_frame_draw(void);
 extern void level_objects_update_frame(s32);
 extern void screen_effects_init_forward(void);
 extern void func_L00_00696418(void);
@@ -524,7 +524,7 @@ void level_main_loop(void) {
         case 8:
             pad_update_all();
             level_objects_update_frame(0);
-            func_L00_0067FAE0();
+            screen_effect_frame_draw();
             break;
         case 12:
             pad_update_all();
@@ -544,7 +544,7 @@ void level_main_loop(void) {
             if (level_loop_exit_requested == 0) {
                 mp_menu_draw_frame();
             } else {
-                func_L00_0061E2A0();
+                gui_manager_run_deferred_calls_level();
                 gui_show_page_pal(0);
                 gui_manager_run_deferred_calls_2_level();
             }

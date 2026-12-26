@@ -58,7 +58,7 @@ extern MpSession *mp_session;
 extern u32 mp_skin_unlock_flags[];
 
 extern s32 mp_menu_show_two_list_screen(void *, s32 *, s32 *, f32, f32, PadState *, s32, s32, s32, s32, u8, u8, u8, u8, s32 (*)(void));
-extern s32 func_L00_00719EE8(void);
+extern s32 mp_lobby_must_abort(void);
 extern void func_L00_0075B2A0(void);
 extern PadState *mp_lobby_menu_get_player_pad(LobbyScreen *, s32, s32);
 extern s32 mp_lobby_slot_is_local(LobbyScreen *, s32, s32 *);
@@ -95,7 +95,7 @@ s32 mp_lobby_menu_handle_pads(LobbyScreen *page) {
             page->f26C = 0;
             online_session_state.f694 = 0;
         }
-        has_done = func_L00_00719EE8 != 0;
+        has_done = mp_lobby_must_abort != 0;
         for (i = 0; i < 10; i++) {
             OnlineSessionState *session = &online_session_state;
             s32 slot = mp_lobby_menu_row_slot(page, i);

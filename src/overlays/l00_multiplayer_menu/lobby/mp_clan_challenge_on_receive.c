@@ -8,7 +8,7 @@ extern char *libc_strcpy(char *, const char *);
 extern s32 libc_sprintf(char *, const char *, ...);
 extern const char *text_get(s32);
 extern void mp_message_send(void *);
-extern void func_L00_0070ADF0(void);
+extern void mp_clan_challenge_show_confirm(void);
 
 typedef struct {
     s8 pad[0x3C];
@@ -56,7 +56,7 @@ s32 mp_clan_challenge_on_receive(s32 event, s32 *entry) {
     s32 result = 2;
 
     if (event == 1) {
-        func_L00_0070ADF0();
+        mp_clan_challenge_show_confirm();
         mp_clan_incoming_challenge_prompted = 0;
     } else if (event == 0) {
         result = 1;

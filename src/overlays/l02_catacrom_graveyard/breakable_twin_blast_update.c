@@ -23,7 +23,7 @@ extern vu0_q zero_vector;
 extern u8 *moby_damage_get(Moby *, s32, s32);
 extern vu0_q moby_local_to_world(Moby *, vu0_q, f32, f32, f32);
 extern void explosion_spawn_with_shards(Moby *, vu0_q, vu0_q, s32, s32, s32, vu0_q, s32, f32, f32, f32, f32, f32);
-extern void func_L00_005F08A0(Moby *);
+extern void breakable_drop_bolts(Moby *);
 extern void sound_play_moby(s32, s32, Moby *);
 extern void moby_delete(Moby *);
 
@@ -47,7 +47,7 @@ void breakable_twin_blast_update(Moby *moby) {
         position[0] = moby_local_to_world(moby, position[0], -moby->scale * 6.0f, 0.0f, moby->scale * -23.0f);
         explosion_spawn_with_shards(moby, position[0], *from, 0, 0, 0, *from, 8, 3.0f, moby->scale * 1.5f,
                           1.0f, 1.0f, 2.0f);
-        func_L00_005F08A0(moby);
+        breakable_drop_bolts(moby);
         sound_play_moby(0, 0, moby);
         moby_delete(moby);
     }

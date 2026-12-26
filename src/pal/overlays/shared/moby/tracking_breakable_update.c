@@ -50,7 +50,7 @@ extern vu0_q vector_limit_length(vu0_q, f32);
 extern void moby_break_into_pieces(Moby *, s32, vu0_q, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
 extern void moby_spawn_particles_pal(Moby *, s32, vu0_q, s32, s32, f32, f32, f32, f32, f32, s32, f32, f32, s32, s32, s32);
 extern void moby_throw_debris_piece(Moby *, s32, vu0_q, vu0_q *, vu0_q, s32);
-extern void func_L00_005F32B0(Moby *);
+extern void breakable_drop_bolts(Moby *);
 extern void moby_delete_pal(Moby *);
 
 static __inline__ vu0_q length_xy(vu0_q v) {
@@ -116,7 +116,7 @@ void tracking_breakable_update(Moby *moby) {
             rotation[0] = *(vu0_q *)&moby->pitch;
             moby_throw_debris_piece(moby, moby->type, moby->position, rotation, direction, 3);
         }
-        func_L00_005F32B0(moby);
+        breakable_drop_bolts(moby);
         moby_delete_pal(moby);
     }
 }

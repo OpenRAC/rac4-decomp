@@ -2,9 +2,9 @@
 #include "names/level_01.h"
 #include "names/levels.h"
 
-extern void func_L01_004AE578(void);
-extern void func_L01_004AE5F8(void);
-void *no_damage_objective_status_interface[2] = {(void *)func_L01_004AE578, (void *)func_L01_004AE5F8};
+extern void no_damage_objective_is_complete(void);
+extern void no_damage_objective_is_failed(void);
+void *no_damage_objective_status_interface[2] = {(void *)no_damage_objective_is_complete, (void *)no_damage_objective_is_failed};
 
 /* For selector 17, stores 12 in *size and returns the address of the function table at
    `no_damage_objective_status_interface`; otherwise returns 0. */

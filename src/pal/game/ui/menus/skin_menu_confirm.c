@@ -14,7 +14,7 @@ extern u8 skin_menu_list[];
 extern s32 is_online_game;
 extern s32 D_0021EE58;
 extern s32 D_00322F38[];
-extern s32 func_004E7EC8(const Item *item);
+extern s32 shop_item_is_unlocked(const Item *item);
 extern void skin_menu_buy(s32 choice);
 extern const char *text_get(s32 id);
 extern void ui_message_box_open(s32 mode, const char *label,
@@ -47,7 +47,7 @@ void skin_menu_confirm(void)
             }
         }
         if (allowed != 0) {
-            if (func_004E7EC8(item) != 0) {
+            if (shop_item_is_unlocked(item) != 0) {
                 if (item->cost <= 0) {
                     skin_menu_buy(1);
                 } else {

@@ -40,7 +40,7 @@ extern s32 str_required_for_post_3[];
 
 /* Reads a text input tag's attributes (length, colors, size, value, flags such as optional,
    readonly and editable) and then joins its form. */
-void text_input_tag_parse(s32 *tag, s32 node, s32 forms) {
+void text_input_tag_parse(s32 *tag, s32 node, s32 forms, s32 context) {
     u8 buf[16];
     s32 sp10 = (s32)buf;
     s32 *p;
@@ -48,7 +48,7 @@ void text_input_tag_parse(s32 *tag, s32 node, s32 forms) {
     s32 temp_v0_3;
 
     p = tag + 182;
-    ((void (*)(void))((s32 *)tag[44])[29])();
+    ((void (*)(s32 *, s32, s32, s32))((s32 *)tag[44])[29])(tag, node, forms, context);
     ui_read_int_attribute(tag[0], (s32)str_max_length_2, p);
     if (*p >= 0x201) {
         assert_fail((char *)str_text_input_tag_cpp, 0x5C);

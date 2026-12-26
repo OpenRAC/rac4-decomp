@@ -10,11 +10,11 @@ extern u64 video_setup_image[];
 #define DISPLAY_SETUP_CLIP D_L14_0023CA40
 #define DISPLAY_SETUP_IMAGE D_L14_00240400
 
-extern void func_L00_0071C800(void);
+extern void guber_type7_node_init(void);
 
 /* Set the screen dimensions and drawing state, optionally clearing video memory. */
 void video_setup_screen_l14(s32 clear)
 {
 #include "display_setup.inc"
-    func_L00_0071C800();
+    guber_type7_node_init();
 }

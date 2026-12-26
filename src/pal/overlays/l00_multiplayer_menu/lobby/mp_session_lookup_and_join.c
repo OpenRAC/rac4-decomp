@@ -60,7 +60,7 @@ extern u8 language_setting[];
 extern char D_0015D458[];
 extern char D_0015D710[];
 extern s32 mp_session_connect_world_server(S *, s32, s32);
-extern s32 timer_get_ticks(void);
+extern s64 timer_get_ticks(void);
 extern s64 func_0012FEB0(s64, s64);
 extern s32 net_send_request_4_27(Loc *, void *, s32);
 extern s32 net_send_request_1_a3(void *, void *, s32);

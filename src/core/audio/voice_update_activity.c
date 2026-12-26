@@ -15,8 +15,8 @@ typedef struct {
 } State;
 extern f32 voice_get_histogram_level(const DampingState *state);
 extern f32 voice_energy_level(f32 value);
-extern s32 func_0014D9E0(Detector *state, f32 value);
-extern void func_0014DA78(s16 mode, Detector *state, f32 threshold, f32 level);
+extern s32 voice_test_speech_threshold(Detector *state, f32 value);
+extern void voice_confirm_speech(s16 mode, Detector *state, f32 threshold, f32 level);
 extern void voice_track_noise(Detector *state, f32 value);
 extern s32 voice_gate_release(s16 mode, u16 period, Detector *state, f32 threshold);
 extern s32 voice_can_measure_gain(const Detector *state, s32 mode, f32 strength);
@@ -41,8 +41,8 @@ s32 voice_update_activity(State *state, f32 pitch, f32 strength)
         state->period = 90;
     threshold = voice_energy_level(pitch);
     index = (u8)(s32)(threshold + 0.5f);
-    func_0014D9E0(state->detector, pitch);
-    func_0014DA78((s16)state->mode, state->detector, threshold, level);
+    voice_test_speech_threshold(state->detector, pitch);
+    voice_confirm_speech((s16)state->mode, state->detector, threshold, level);
     voice_track_noise(state->detector, pitch);
     state->active = voice_gate_release((s16)state->mode, state->period, state->detector, threshold);
     if (voice_can_measure_gain(state->detector, positive, strength)) {

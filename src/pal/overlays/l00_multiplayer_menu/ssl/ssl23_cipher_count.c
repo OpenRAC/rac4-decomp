@@ -3,14 +3,14 @@
 #include "names/pal/levels.h"
 
 extern s32 ssl3_num_ciphers(void);
-extern s32 func_L00_004FDF10(void);
+extern s32 ssl2_cipher_count(void);
 
 /* Returns the combined number of SSLv3 and SSLv2 cipher entries. */
 s32 ssl23_cipher_count(void)
 {
     s32 count = ssl3_num_ciphers();
 
-    return count + func_L00_004FDF10();
+    return count + ssl2_cipher_count();
 }
 
 /* Returns cipher `n` of the SSLv3 list followed by the SSLv2 list. */

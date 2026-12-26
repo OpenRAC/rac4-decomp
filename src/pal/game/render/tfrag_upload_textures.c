@@ -9,7 +9,7 @@
 
 extern u32 *display_list_cursor, *tfrag_texture_upload_tag;
 extern s32 vram_alloc_ptr, tfrag_texture_peak_address;
-extern void tfrag_mark_visible_textures(void), func_004E8AB0(void);
+extern void tfrag_mark_visible_textures(void), dma_add_texture_flush_ref(void);
 extern s32 tfrag_add_texture_uploads(s32);
 /* Uploads the terrain textures: links a side chain into the DMA list, fills it, and keeps the
    largest amount of texture memory used. */
@@ -24,7 +24,7 @@ void tfrag_upload_textures(void)
     tfrag_texture_upload_tag[3] = 0;
     tfrag_mark_visible_textures();
     size = tfrag_add_texture_uploads(vram_alloc_ptr);
-    func_004E8AB0();
+    dma_add_texture_flush_ref();
     if (tfrag_texture_peak_address < size)
         tfrag_texture_peak_address = size;
     display_list_cursor[0] = 0x20000000;

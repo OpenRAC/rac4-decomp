@@ -39,8 +39,8 @@ typedef struct {
 char *libc_strcpy(char *, char *);
 u64 timer_get_ticks(void);
 u64 func_0012FEB0(u64, u64);
-void func_0015CE68(void);
-void func_0015CEE0(void);
+void net_forward_clan_request_invitations_reply(void);
+void net_forward_clan_request_sent_invites_reply(void);
 s32 lobby_send_request_64(u8 *, s32, s32);
 s32 net_send_request_1_7a(u8 *, s32, s32);
 
@@ -66,7 +66,7 @@ s32 mp_clan_request_sent_invites(u8 *state) {
         request.count = 1;
         request.value = slots->f440.value;
         slots->f440.timestamp = (s32)func_0012FEB0(timer_get_ticks(), 0x24000);
-        net_set_last_result(net_send_request_1_7a((u8 *)&request, (s32)func_0015CEE0, 0));
+        net_set_last_result(net_send_request_1_7a((u8 *)&request, (s32)net_forward_clan_request_sent_invites_reply, 0));
         if (net_set_last_result_pal() != 0) {
             ok = 0;
         }
@@ -86,7 +86,7 @@ s32 mp_clan_request_invitations(u8 *state) {
         request.count = 1;
         request.value = slots->f478.value;
         slots->f478.timestamp = (s32)func_0012FEB0(timer_get_ticks(), 0x24000);
-        net_set_last_result(lobby_send_request_64((u8 *)&request, (s32)func_0015CE68, 0));
+        net_set_last_result(lobby_send_request_64((u8 *)&request, (s32)net_forward_clan_request_invitations_reply, 0));
         if (net_set_last_result_pal() != 0) {
             ok = 0;
         }

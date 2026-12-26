@@ -20,12 +20,12 @@ typedef struct {
 extern u8 ui_player_get_weapon_override(s32 arg0);
 extern s32 ui_player_get_equipped_weapon(s32 arg0);
 extern s32 ui_player_try_equip_weapon(s32 a0, s32 a1);
-extern void func_004A7D48(s32 arg0);
+extern void quick_select_clear_weapon_override(s32 arg0);
 extern void recent_weapons_shuffle(s32 index, s32 count, s32 seed);
 extern s32 recent_weapons_count(s32 index);
 extern s32 *weapon_current_slot(s32 index);
 extern void quick_select_request_split_redraw(void);
-extern void func_004AF168(void);
+extern void dpad_hud_request_redraw(void);
 extern s32 weapon_is_selectable(s32);
 extern Type548D28 *weapon_def_get(s32 arg0, s32 arg1);
 
@@ -84,10 +84,10 @@ s32 weapon_set_current(s32 player, s32 weapon, s32 no_equip) {
                     ui_player_try_equip_weapon(o, *weapon_current_slot(o));
                 }
             } else if (menu->unk28 == other->unk28 && menu->unk28 != 0) {
-                func_004A7D48(player == 0);
+                quick_select_clear_weapon_override(player == 0);
             }
             quick_select_request_split_redraw();
-            func_004AF168();
+            dpad_hud_request_redraw();
         }
     }
     return 1;

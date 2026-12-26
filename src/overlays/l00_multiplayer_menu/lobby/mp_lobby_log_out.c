@@ -32,7 +32,7 @@ extern Menu *mp_menu_manager;
 extern u8 mp_lobby_started[];
 extern s32 mp_game_leave(void *);
 extern void mp_account_sign_out(void);
-extern s32 func_L00_00765A40(s32 *);
+extern s32 mp_account_logout_checked(s32 *);
 extern void mp_session_close_current(void);
 extern void mp_web_manager_destroy(Menu *);
 extern void mp_lobby_stop(Session *);
@@ -69,7 +69,7 @@ void mp_lobby_log_out(void) {
         if (profile[0x11E] != 0) {
             mp_account_sign_out();
         } else {
-            func_L00_00765A40(account);
+            mp_account_logout_checked(account);
         }
     }
     if (profile[0x11E] != 0) {

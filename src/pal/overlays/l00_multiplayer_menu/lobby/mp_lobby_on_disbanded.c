@@ -24,7 +24,7 @@ int mp_lobby_on_disbanded(int event) {
    if (ok) {
     int x = text_get(13324);
     int y = text_get(13325);
-    mp_menu_show_message_box_pal(ctx, x, y, 4, func_L00_0071DD50, 0, 0.6f, 0);
+    mp_menu_show_message_box_pal(ctx, x, y, 4, mp_lobby_must_abort, 0, 0.6f, 0);
     mp_lobby_leave(0);
 
    }

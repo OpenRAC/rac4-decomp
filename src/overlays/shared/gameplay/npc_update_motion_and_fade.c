@@ -35,7 +35,7 @@ extern void moby_update_tint(u8 *, u8 *);
 extern void recent_weapons_try_add_level(u8 *, s32, s32);
 extern void moby_pack_render_fields(void *, u32, s32, s32, s32);
 extern void int_move_toward(void *, s32, s32);
-extern void func_0047ECC8(u8 *);
+extern void moby_apply_neutral_light(u8 *);
 extern s32 func_L01_005B4EB0(void *, s32);
 extern s32 moby_set_far_drawing(void *, f32, f32, f32);
 
@@ -88,7 +88,7 @@ s32 npc_update_motion_and_fade(u8 *object)
         self->field36 |= 8;
     }
     if (self->classNumber == 0x2758) {
-        func_0047ECC8(object);
+        moby_apply_neutral_light(object);
     }
     return 1;
 }

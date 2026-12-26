@@ -25,7 +25,7 @@ typedef struct {
 
 extern void moby_delete(void *);
 extern void callback_list_append(void *, void (*)(void *), void *);
-extern void func_L01_00426B70(void *);
+extern void owner_marker_hide_from_owner(void *);
 extern void func_L01_00426BF8(void *);
 extern s32 D_00222AA4;
 extern s32 D_00222A90;
@@ -39,7 +39,7 @@ void overhead_marker_update(Moby *moby) {
         return;
     }
     if (moby->state == 0) {
-        callback_list_append(&D_00222AA4, func_L01_00426B70, moby);
+        callback_list_append(&D_00222AA4, owner_marker_hide_from_owner, moby);
         moby->state = 1;
     }
     moby->position = vars->owner->position;

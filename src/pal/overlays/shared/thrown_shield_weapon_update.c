@@ -105,11 +105,11 @@ extern s32 pad_buttons_latest(void *);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
 extern void hero_find_moby_owner(Moby *, Player **);
 extern void hero_equip_item_mobys(Player *, s32);
-extern s32 func_00523B98(Player *, s32, s32, s32);
+extern s32 hero_peek_weapon_event(Player *, s32, s32, s32);
 extern s32 hero_take_weapon_message(Player *, s32, s32, Event *);
 extern s32 hero_action_history_has(Player *, s32, s32);
 extern s32 hero_weapon_is_usable(Player *, s32);
-extern s32 func_L01_003F5548(Moby *, vu0_q);
+extern s32 thrown_shield_weapon_find_ground(Moby *, vu0_q);
 extern void moby_10a5_glow_update(Moby *);
 extern void thrown_shield_spawn(Moby *, Player *, vu0_q, vu0_q, s32, f32);
 extern s32 func_L01_005DC118(s32);
@@ -188,7 +188,7 @@ void thrown_shield_weapon_update(Moby *moby) {
     if (player->health > 0.0f && player->state != 0x17 && player->state != 0x18 && player->state != 0x19
         && player->state != 0x1A && (player->local == 0 || func_L01_005DC118(player->class->weapon(player)) == 0)) {
         tip[0] = above(player);
-        aimed = func_L01_003F5548(moby, eye);
+        aimed = thrown_shield_weapon_find_ground(moby, eye);
     }
     vars->aimed = aimed;
     if (aimed != 0 && player->vehicle == 0) {
@@ -201,7 +201,7 @@ void thrown_shield_weapon_update(Moby *moby) {
         player->f2665 = 0;
         func_00474368(moby, 1, -1);
     case 1:
-        if (D_L01_002206F5 != 0 && player != 0 && player->local == 0 && func_00523B98(player, 0, 1, 0) == 0
+        if (D_L01_002206F5 != 0 && player != 0 && player->local == 0 && hero_peek_weapon_event(player, 0, 1, 0) == 0
             && hero_weapon_is_usable(player, 0) == 0) {
             D_00220648[3] = 1;
             break;

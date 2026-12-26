@@ -44,7 +44,7 @@ extern void hud_moby_delete_all(void);
 extern void hud_moby_set_window(s32, s32, s32, s32);
 extern Moby *hud_moby_create(s32, s32, const vu0_q *);
 extern void moby_start_anim_blend(void *, void *, s32, f32, s32);
-extern void func_0047EB60(Moby *, s32);
+extern void moby_set_skin_bits(Moby *, s32);
 extern void gui_moby_animate_and_draw(Moby *);
 extern void moby_update_pose(Moby *);
 extern void moby_update_bounds(Moby *);
@@ -79,7 +79,7 @@ void skin_menu_create_model(void) {
     skin_menu.track_frames = model->moby_class->sequences[track]->frame_count;
     model->alpha = 0x80;
     model->f74 |= 0x1003;
-    func_0047EB60(model, 1);
+    moby_set_skin_bits(model, 1);
     gui_moby_animate_and_draw(model);
     moby_update_pose(model);
     moby_update_bounds(model);
@@ -101,7 +101,7 @@ void skin_menu_create_model(void) {
         streamed_class_request(player_skin_class_id[0]);
         model->f74 |= 0x1003;
         moby_start_anim_blend(model, model->moby_class->sequences[skin_menu.track_index], skin_menu.track_index, 0.0f, 0);
-        func_0047EB60(model, 0);
+        moby_set_skin_bits(model, 0);
         model->alpha = 0;
         gui_moby_animate_and_draw(model);
         moby_update_pose(model);

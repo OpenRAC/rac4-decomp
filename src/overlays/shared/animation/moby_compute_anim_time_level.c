@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/game.h"
 #include "names/levels.h"
 
-void func_0046C060();                                  /* extern */
+void moby_compute_anim_time();                                  /* extern */
 
-/* Passes its arguments straight on to func_0046C060. */
+/* Passes its arguments straight on to `moby_compute_anim_time`. */
 void moby_compute_anim_time_level(void) {
-    func_0046C060();
+    moby_compute_anim_time();
 }

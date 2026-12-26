@@ -4,7 +4,7 @@
 extern void func_00488BD0();
 extern void func_L00_005DD4A0(void *);
 extern void func_L00_0066CCE8(void *, s32);
-extern s32 func_L01_0056CDB0(u8 *object);
+extern s32 encounter_refund_reinforcement(u8 *object);
 extern void spawn_link_clear(void *arg0);
 extern s32 moby_pool_release(void *object);
 extern void moby_set_state_level(u8 *object, s32 new_state, s32 param);
@@ -27,7 +27,7 @@ void flyer_leader_teardown(u8 *arg0, s32 arg1) {
         } while (n != 0);
     }
     *(s32 *)(state + 0x244) = 0;
-    func_L01_0056CDB0(arg0);
+    encounter_refund_reinforcement(arg0);
     spawn_link_clear(arg0);
     moby_unit_disable(arg0);
     moby_pool_release(arg0);

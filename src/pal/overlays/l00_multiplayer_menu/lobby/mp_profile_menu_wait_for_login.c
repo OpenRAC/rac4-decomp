@@ -31,8 +31,8 @@ extern u8 game_settings[];
 
 extern void net_run_wait_begin_callback(void);
 extern void net_run_wait_update_callback_pal(void);
-extern s32 timer_get_ticks(void);
-extern long func_0012FEB0(s32, long);
+extern s64 timer_get_ticks(void);
+extern long func_0012FEB0(s64, long);
 extern void mp_menu_web_result_reset(Ctx *, s32);
 extern void mp_web_manager_update(Ctx *);
 extern s32 text_get(s32);

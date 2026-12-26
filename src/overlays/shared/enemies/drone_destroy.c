@@ -18,7 +18,7 @@ typedef struct {
 } DroneMoby;
 
 extern void func_00591BD8(DroneMoby *o, u8 state, s32 type);
-extern s32 func_L01_0056CDB0(u8 *object);
+extern s32 encounter_refund_reinforcement(u8 *object);
 extern void spawn_link_clear(void *arg0);
 extern void moby_pool_release(void *);
 extern void moby_unit_disable(u8 *obj);
@@ -30,7 +30,7 @@ void drone_destroy(DroneMoby *moby, s32 keep_visible) {
     DroneVars *vars;
 
     vars = moby->vars;
-    func_L01_0056CDB0((u8 *)moby);
+    encounter_refund_reinforcement((u8 *)moby);
     spawn_link_clear(moby);
     moby_unit_disable((u8 *)moby);
     func_00591BD8(moby, 0xF, 7);

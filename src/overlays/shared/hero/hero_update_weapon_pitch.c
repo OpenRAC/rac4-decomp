@@ -74,7 +74,7 @@ extern Rate hero_motion_rate_scale;
 extern CollisionHit collision_hit;
 
 extern f32 angle_add(f32, f32);
-extern s32 func_004776D8(Moby *);
+extern s32 moby_is_crate(Moby *);
 extern s32 hero_check_obstacle_ahead(Hero *, f32 *, f32, f32);
 extern void func_L00_005F4638(void);
 extern void func_L00_005F4640(void);
@@ -135,7 +135,7 @@ void hero_update_weapon_pitch(Hero *hero) {
         pitch = 0.0f;
         func_L00_005F4640();
         if (hero_check_obstacle_ahead(hero, 0, height, reach)) {
-            if (hero->is_firing == 0 || collision_hit.moby == 0 || !func_004776D8(collision_hit.moby) ||
+            if (hero->is_firing == 0 || collision_hit.moby == 0 || !moby_is_crate(collision_hit.moby) ||
                 (collision_hit.moby != 0 && collision_hit.moby->class_data != 0 && collision_hit.moby->class_data->f46 == 5)) {
                 if (hero->weapon_id == 5) {
                     pitch = wall_pitch(distance(&hero->position, &collision_hit.position) - hero->radius, 1.3f, 1.25f, -0.5235988f);

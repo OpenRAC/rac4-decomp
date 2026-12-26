@@ -269,7 +269,7 @@ extern f32 difficulty_scale_value(f32);
 extern vu0_q projectile_lead_target(Moby *, void *, vu0_q, f32, f32);
 extern s32 encounter_request_reinforcement(s32, Moby *, s32);
 extern s32 moby_get_jump_state_pal(Moby *);
-extern void func_L01_0056F988(Moby *);
+extern void encounter_refund_reinforcement(Moby *);
 extern void moby_release_attack_slot(Moby *);
 extern void joint_layer_update(Moby *, void *, s32, f32, f32);
 extern void vehicle_spawn_damage_smoke(Seat *, Moby *);
@@ -681,7 +681,7 @@ void self_driving_vehicle_update(Moby *moby) {
             if (body->f3F == 0 || moby->state_frames >= 101 || moby_get_jump_state_pal(target) || still != 0) {
                 moby->state_frames = 0;
                 moby->state_type = 2;
-                func_L01_0056F988(moby);
+                encounter_refund_reinforcement(moby);
                 moby_release_attack_slot(target);
             }
             break;

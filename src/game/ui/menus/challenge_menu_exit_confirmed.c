@@ -5,7 +5,7 @@ extern s8 D_0021F93A;
 extern s8 D_0021F939;
 
 void ui_play_sound();                                 /* extern */
-void func_00498CF8();                                  /* extern */
+void pause_menu_request_open_sound();                                  /* extern */
 void challenge_menu_finish();                                  /* extern */
 extern s8 D_0021F938;
 
@@ -13,7 +13,7 @@ extern s8 D_0021F938;
    `challenge_menu_finish`; on no plays sound 12. */
 void challenge_menu_exit_confirmed(s32 confirmed) {
     if (confirmed != 0) {
-        func_00498CF8();
+        pause_menu_request_open_sound();
         D_0021F93A = 0;
         D_0021F939 = 0;
         D_0021F938 = 0;

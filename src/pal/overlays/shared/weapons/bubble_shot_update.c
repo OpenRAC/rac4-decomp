@@ -81,7 +81,7 @@ extern void func_00474368(Moby *, s32, s32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, s32);
 extern s32 func_00511D80(Moby *);
 extern s32 moby_collect_volumes(void *, s32);
-extern s32 func_L00_005EAAE0(Moby *);
+extern s32 moby_has_collision(Moby *);
 extern void bubble_hit_surface(Moby *, vu0_q, s32);
 extern void bubble_set_up_axis(Moby *, vu0_q, s32);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
@@ -96,7 +96,7 @@ extern void moby_damage_queue(Moby *, Damage *);
 extern void bubble_drift(Moby *);
 extern f32 rand_range_pal(f32, f32);
 extern void bubble_grow_and_split(Moby *);
-extern void func_L01_00447B50(Moby *);
+extern void bubble_shot_start_fade(Moby *);
 extern s32 tracked_moby_remove(s32);
 extern void bubble_remove(Moby *);
 
@@ -155,7 +155,7 @@ static __inline__ vu0_q bit_of_up(const vu0_q *basis) {
 static __inline__ s32 is_solid(s32 ground, Moby *hit) {
     s32 solid = 0;
 
-    if (ground || (hit != 0 && func_L00_005EAAE0(hit))) {
+    if (ground || (hit != 0 && moby_has_collision(hit))) {
         solid = 1;
     }
     return (u8)solid;
@@ -258,7 +258,7 @@ void bubble_shot_update(Moby *moby) {
     case 4:
         bubble_drift(moby);
         if (timer_tick_short(&vars->f44)) {
-            func_L01_00447B50(moby);
+            bubble_shot_start_fade(moby);
         }
         break;
     case 5: {
@@ -272,7 +272,7 @@ void bubble_shot_update(Moby *moby) {
             || (hit && vars->target != 0
                 && (coll_hit_moby[0] == 0 || coll_hit_moby[0]->state == 0xFE || coll_hit_moby[0]->state == 0xFD))
             || timer_tick_short(&vars->f44)) {
-            func_L01_00447B50(moby);
+            bubble_shot_start_fade(moby);
         }
         break;
     }
@@ -290,7 +290,7 @@ void bubble_shot_update(Moby *moby) {
             bubble_grow_and_split(moby);
         }
         if (timer_tick_short(&vars->f44)) {
-            func_L01_00447B50(moby);
+            bubble_shot_start_fade(moby);
         }
         break;
     case 7:

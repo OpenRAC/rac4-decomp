@@ -65,8 +65,8 @@ extern s32 vehicle_class_data[];
 extern u8 vehicle_state_pool_short[];
 extern OnlineSessionState online_session_state_short[];
 extern void *func_00595D70(void *);
-extern void *func_L01_006B3AB0(void *arg0);
-extern s32 func_L01_006ACBE8(void *arg0);
+extern void *vehicle_state_construct(void *arg0);
+extern s32 vehicle_class_data_register(void *arg0);
 extern void func_L01_006ACC28(void *arg0);
 extern void func_L00_005F4648(void *arg0, s32 arg1);
 extern void func_L00_007037C0(void *arg0, void *arg1, s32 arg2);
@@ -81,9 +81,9 @@ void *vehicle_state_create(void *arg0, void *moby) {
     Type3 *v;
 
     moby_bytes = moby;
-    entry_index = func_L01_006ACBE8(arg0);
+    entry_index = vehicle_class_data_register(arg0);
     entry = (u8 *)vehicle_class_data[entry_index];
-    object = (Vehicle *)func_L01_006B3AB0(vehicle_state_pool_short + vehicle_state_count * 0x340);
+    object = (Vehicle *)vehicle_state_construct(vehicle_state_pool_short + vehicle_state_count * 0x340);
     *(s32 *)(moby_bytes + 0x90) = (s32)object;
     *(s32 *)((u8 *)object + 0x324) = (s32)entry;
     {

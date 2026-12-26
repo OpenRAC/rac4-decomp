@@ -57,7 +57,7 @@ extern GetConfig *class_vtable_get(s32, s32, s32);
 extern s32 func_00484098(Moby *);
 extern void moby_motion_set_anim_sets(Moby *, s32, s32);
 extern void moby_set_state(Moby *, s32, s32);
-extern void func_0047BC38(Moby *, s32);
+extern void moby_set_target_flags(Moby *, s32);
 extern void moby_reaction_vars_setup(Moby *, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void carrier_sync_rider(Moby *, Carrier *);
 extern void moby_joint_get_scaled_position(Moby *, s32, vu0_q *);
@@ -109,7 +109,7 @@ void carrier_attach_rider(Moby *carrier, Carrier *vars, Moby *rider) {
     rider_vars->f64 = 2.0f;
     rider_vars->f80 = 30;
     rider_vars->f82 = 120;
-    func_0047BC38(rider, 8);
+    moby_set_target_flags(rider, 8);
     moby_reaction_vars_setup(rider, -1, -1, 2, vars->config->sound, 0xFFFF, 0xFFFF, -1, -1);
     carrier_sync_rider(carrier, vars);
     qzero(&vars->center);

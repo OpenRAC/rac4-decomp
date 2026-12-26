@@ -14,7 +14,7 @@ extern Node *net_object_list_head;
 extern Grp *net_client_record_get(s32, u32);
 extern Grp *net_client_record_alloc(s32, u32);
 extern s32 dme_get_client(s32, u32);
-extern void func_01ECCE40(Grp *);
+extern void net_peer_mark_streams(Grp *);
 extern void net_client_send_info(s32, u32);
 /* Adds client `client`: creates its record if needed, stamps the current time, marks its transfer
    records in use, clears the sent times of every local object for it, reports the event and
@@ -37,7 +37,7 @@ void net_add_peer(s32 conn, u32 client) {
         return;
     }
     peer->f0 = dme_runtime->f10;
-    func_01ECCE40(peer);
+    net_peer_mark_streams(peer);
     for (object = net_object_list_head; object != 0; object = object->f4C) {
         object->f40[client] = 0;
     }

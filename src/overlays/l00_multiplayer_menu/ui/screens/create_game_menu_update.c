@@ -203,14 +203,14 @@ extern char *libc_strcpy(char *, const char *);
 extern s32 libc_strlen(const char *);
 extern char *libc_strncpy(char *, const char *, s32);
 extern s32 text_get(s32);
-extern void func_L00_0070B098(void);
+extern void mp_clan_challenge_send_refusal(void);
 extern void mp_lobby_disband(void);
 extern s32 mp_lobby_move_to_new_channel(void);
 extern s32 mp_menu_show_message_box(void *, s32, s32, s32, s32, s32, s32, f32);
 extern s32 mp_menu_show_text_entry(void *, char *, char *, s32, s32, s32, s32, s32, s32);
 extern void mp_menu_show_four_toggle_screen(void *, s32 *, s32);
 extern void mp_menu_show_eight_toggle_screen(void *, void *, s32);
-extern void func_L00_00719EE8(void);
+extern void mp_lobby_must_abort(void);
 extern void mp_text_entry_set_keyboard_type(void *, s32);
 extern s32 mp_text_entry_adopt_keyboard(void *);
 extern char *mp_text_entry_get_trimmed_text(void *);
@@ -226,7 +226,7 @@ extern s32 mp_map_index_by_level(s32);
 extern s32 text_fit_length(const char *, s32, const char *, f32);
 extern void mp_menu_play_sound(s32);
 extern void mp_menu_scrollbar_place(s32, s32, s32, s32, s32, s32, s32, s32);
-extern s32 *func_L00_00764E48(s32);
+extern s32 *mp_map_info_get(s32);
 
 /* The window on top of the menu, if it is open. */
 static inline MenuPopup *open_popup(MpMenuManagerView *ctx)
@@ -416,7 +416,7 @@ s32 create_game_menu_update(CreateGameMenuUpdate *menu, s32 input)
             } else {
                 s32 title = text_get(0x3105);
 
-                mp_menu_show_message_box(g, title, text_get(0x3639), 4, (s32)func_L00_00719EE8, 0, 0, 0.6f);
+                mp_menu_show_message_box(g, title, text_get(0x3639), 4, (s32)mp_lobby_must_abort, 0, 0, 0.6f);
                 mp_lobby_disband();
             }
         }
@@ -426,7 +426,7 @@ s32 create_game_menu_update(CreateGameMenuUpdate *menu, s32 input)
             if (mp_menu_show_message_box(g, title, text_get(0x3423), 3, 0, 0, 0, 0.6f) == 2) {
                 leave = 0;
             } else {
-                func_L00_0070B098();
+                mp_clan_challenge_send_refusal();
             }
         }
         if (leave) {
@@ -448,7 +448,7 @@ s32 create_game_menu_update(CreateGameMenuUpdate *menu, s32 input)
         mp_menu_show_eight_toggle_screen(mp_menu_manager, menu->x734, 0);
     } else if (input == 7 && menu->focused_item == 0x24) {
         s32 buf[4];
-        s32 *p = func_L00_00764E48(menu->map_widget->vt->get_selected(menu->map_widget));
+        s32 *p = mp_map_info_get(menu->map_widget->vt->get_selected(menu->map_widget));
         s32 j, j2;
 
         for (j = 0; j < 4; j++) {

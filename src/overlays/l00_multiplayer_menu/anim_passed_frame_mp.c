@@ -1,14 +1,15 @@
 /* cflags: */
 /* Same code as `anim_passed_frame` (catalogue fingerprint), renamed to the US addresses retail uses. */
 #include "common.h"
+#include "names/game.h"
 #include "names/levels.h"
 
-extern f32 func_0046C060();
+extern f32 moby_compute_anim_time();
 
 /* Returns 1 when the animation passed the given frame during its last step, forward or backward
    by the speed at +0x48, comparing in 1/4096 units. */
 s32 anim_passed_frame_mp(f32 *anim, f32 frame) {
-    f32 current = func_0046C060();
+    f32 current = moby_compute_anim_time();
     f32 speed = anim[0x48 / 4];
     s32 a;
     s32 b;

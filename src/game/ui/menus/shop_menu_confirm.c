@@ -2,7 +2,7 @@
 #include "names/game.h"
 #include "names/game_data.h"
 
-extern s32 func_004E6FA0(s32 *);
+extern s32 shop_item_is_unlocked(s32 *);
 extern void ui_play_sound(s32);
 extern void shop_menu_buy(s32);
 extern const char *text_get(s32);
@@ -28,7 +28,7 @@ void shop_menu_confirm(void)
         p = (s32 *)(shop_menu_list[13] + index * 24);
     }
     entry = (s32 *)p[2];
-    if (func_004E6FA0(entry) == 0) {
+    if (shop_item_is_unlocked(entry) == 0) {
         goto fallback;
     }
     if (entry[2] <= 0) {

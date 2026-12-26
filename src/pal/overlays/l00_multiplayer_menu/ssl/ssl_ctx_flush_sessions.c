@@ -19,7 +19,7 @@ extern const char str_ssl_sess_c[];
 extern const char ssl_flush_all_time_string[];
 extern TimeValue *func_L00_00520F68__pal(TimeValue *out);
 extern TimeValue *ssl_time_new_pal(void);
-extern void func_L00_00521468(TimeValue *);
+extern void crypto_free_level(TimeValue *);
 extern s32 ssl_time_parse(const char *, s32, s32, TimeValue *);
 extern s32 crypto_lock_pal(s32, s32, const char *, s32);
 extern void ssl_session_flush_if_expired(void *, void *);
@@ -47,6 +47,6 @@ void ssl_ctx_flush_sessions(PalMenuPacketContext *arg0, s32 arg1)
         lh_doall_arg((PalL00Records *)context.sessions, ssl_session_flush_if_expired, &context);
         context.sessions->lowerLoad = lowerLoad;
         crypto_lock_pal(10, 12, file, 0x23A);
-        func_L00_00521468(context.time);
+        crypto_free_level(context.time);
     }
 }

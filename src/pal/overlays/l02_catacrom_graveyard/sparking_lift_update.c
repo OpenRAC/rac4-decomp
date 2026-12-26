@@ -67,7 +67,7 @@ extern void sound_stop_by_index(s32, Moby *);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
 extern void func_L00_0061C958(Moby *);
 extern void moby_set_phase(Moby *, s32);
-extern s32 func_L01_005A5078(Moby *, s32, s32);
+extern s32 moby_shock_update(Moby *, s32, s32);
 extern s32 moby_disable_interaction(Moby *);
 extern s32 sound_voice_is_active(s32, Moby *);
 extern void sparking_lift_init(Moby *);
@@ -213,7 +213,7 @@ void sparking_lift_update(Moby *moby) {
         if (first(moby)) {
             sound_stop_by_index(0, moby);
         }
-        if (func_L01_005A5078(moby, 0, 0) == 0) {
+        if (moby_shock_update(moby, 0, 0) == 0) {
             moby_disable_interaction(moby);
         }
         break;

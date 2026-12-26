@@ -2,9 +2,9 @@
 #include "common.h"
 #include "names/game.h"
 
-s32 func_004A7D48();
+s32 quick_select_clear_weapon_override();
 
-/* Calls func_004A7D48 and does nothing else. */
+/* Calls `quick_select_clear_weapon_override` and does nothing else. */
 void quick_select_clear_weapon_override_forward(void) {
-    func_004A7D48();
+    quick_select_clear_weapon_override();
 }

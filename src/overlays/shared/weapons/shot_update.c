@@ -77,10 +77,10 @@ extern s32 timer_tick_short(s16 *);
 extern void moby_delete(Moby *);
 extern void damage_record_init(void *, void *, s32, vu0_q, f32);
 extern s32 alpha_mod_installed_count(s32, s32, s32);
-extern void func_004EE000(s32);
+extern void player_mobys_restore_collision_except(s32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, void *);
 extern void moby_set_state(void *, s32, s32);
-extern void func_004EE150(void);
+extern void player_mobys_clear_collision(void);
 extern void shot_explode(Moby *);
 extern void comet_update(Moby *);
 extern void shot_spawn_impact_sparks(vu0_q *, void *);
@@ -128,14 +128,14 @@ static inline s32 trace(vu0_q *from, vu0_q *to, s32 mode, Moby *skip, void *dama
 {
     s32 hit;
 
-    func_004EE000(owner_of(index));
+    player_mobys_restore_collision_except(owner_of(index));
     hit = coll_test_line(from, to, mode, skip, damage);
     if (hit != 0) {
         if (is_pod(trace_result.moby) && in_state(trace_result.moby, 3)) {
             moby_set_state(trace_result.moby, 4, -1);
         }
     }
-    func_004EE150();
+    player_mobys_clear_collision();
     return hit;
 }
 

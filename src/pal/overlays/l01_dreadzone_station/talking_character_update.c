@@ -39,7 +39,7 @@ extern u32 D_00171C94[];
 extern StationObject *moby_array[1];
 extern s32 func_L01_004BC7A0(StationObject *);
 extern s32 talking_character_play_line(StationObject *);
-extern s64 func_L01_004BE7C0(StationObject *);
+extern s64 talking_character_line_is_pending(StationObject *);
 extern void talking_character_pick_look_point(StationObject *);
 extern s32 timer_tick_pal(s32 *);
 extern f32 math_atan2_pal(f32, f32);
@@ -148,7 +148,7 @@ void talking_character_update(StationObject *o)
                 break;
             }
         }
-        if (!func_L01_004BE7C0(o)) func_L01_00591BD8((u8 *)o, 1, 1);
+        if (!talking_character_line_is_pending(o)) func_L01_00591BD8((u8 *)o, 1, 1);
         break;
     }
     targetAngle = station_angle(o, v);

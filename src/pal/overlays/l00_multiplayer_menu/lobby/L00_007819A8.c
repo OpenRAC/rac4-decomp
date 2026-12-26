@@ -18,7 +18,7 @@ typedef struct {
 } Context;
 
 extern u16 D_00221A18[];
-extern void func_0015D4A8(void);
+extern void net_forward_player_mask_change_reply(void);
 extern char *libc_strcpy(char *, char *);
 extern s32 net_send_request_4_25(void *, void (*callback)(void), s32);
 
@@ -47,7 +47,7 @@ s32 func_L00_007819A8(u8 *object)
                 *byte-- = 0xFF;
             } while (--i >= 0);
         }
-        net_set_last_result(net_send_request_4_25(&request, func_0015D4A8, 0));
+        net_set_last_result(net_send_request_4_25(&request, net_forward_player_mask_change_reply, 0));
         object[0x2F5C] = 1;
         result = 1;
     }
@@ -71,7 +71,7 @@ s32 func_L00_00781A48(u8 *object)
                 *byte-- = 0;
             } while (--i >= 0);
         }
-        net_set_last_result(net_send_request_4_25(&request, func_0015D4A8, 0));
+        net_set_last_result(net_send_request_4_25(&request, net_forward_player_mask_change_reply, 0));
         object[0x2F5C] = 0;
         result = 1;
     }

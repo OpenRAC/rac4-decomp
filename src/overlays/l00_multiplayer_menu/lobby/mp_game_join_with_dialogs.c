@@ -65,7 +65,7 @@ extern int *mp_game_settings_construct(int *);
 extern void mp_game_settings_destructor(int *, int);
 extern s32 mp_game_setting_index(s32);
 extern s32 mp_game_setting_value_get(int *, s32);
-extern void func_L00_0070C8C0(int *, void *);
+extern void mp_game_settings_load_from_game_info(int *, void *);
 extern s32 mp_lobby_count_players(void);
 extern void mp_lobby_set_game_destination(s32, s32, s32, char *);
 extern s32 mp_menu_show_message_box(Ui *, char *, char *, s32, s32, s32, s32, f32);
@@ -161,7 +161,7 @@ s32 mp_game_join_with_dialogs(s32 channel_id, s32 game_id, char *password, s32 n
         return 0;
     }
     mp_game_settings_construct(object);
-    func_L00_0070C8C0(object, request);
+    mp_game_settings_load_from_game_info(object, request);
     if (setting(object, 0x44) == 1) {
         mp_menu_show_message_box(ui, mp_game_dialog_blank_title, text_get(0x12F4), 4, 0, 0, 0, 0.6f);
         mp_game_settings_destructor(object, 2);

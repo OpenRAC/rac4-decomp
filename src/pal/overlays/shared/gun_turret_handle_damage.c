@@ -94,7 +94,7 @@ extern s32 gun_turret_is_shielded(void *);
 extern void moby_update_status_effects(Moby *);
 extern void moby_resolve_hit(Moby *, f32 *, f32 *, vu0_q *, u8 *, Hit *);
 extern void gun_turret_note_hit_direction(void *, GunTurretPvars *, vu0_q);
-extern void func_L01_005A6848(void *, s32);
+extern void moby_start_hit_flash(void *, s32);
 extern void moby_set_tint(Moby *, s32, s32, s32);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
 extern void message_cancel_pal(s16, s32);
@@ -169,14 +169,14 @@ s32 gun_turret_handle_damage(Moby *moby) {
             }
             damage = 0.0f;
             if (vars->target < 0 && hit->attacker != NULL && TOP(hit->attacker)->cls != 0x268B) {
-                func_L01_005A6848(moby, 0xC8);
+                moby_start_hit_flash(moby, 0xC8);
             }
         } else {
             vars->health = fmax_asm(vars->health - damage, 0.0f);
             moby_set_tint(moby, 1, 0, 0);
             sound_play_moby_pal(3, 0, moby);
             if ((hit == NULL || (hit->attacker != NULL && TOP(hit->attacker)->cls != 0x268B)) && vars->target < 0) {
-                func_L01_005A6848(moby, 0xC8);
+                moby_start_hit_flash(moby, 0xC8);
             }
         }
     }

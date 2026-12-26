@@ -3,7 +3,7 @@
 #include "names/levels.h"
 
 void *D_gp_obj = 0;
-extern void func_L00_00710C10(u8 *);
+extern void func_L00_00710BD8(u8 *);
 extern void moby_set_state(u8 *, s32, s32);
 
 /* In state 0, sets up the objective: marks the goal counter shown when there is a goal, turns
@@ -23,7 +23,7 @@ s32 challenge_objective_init(u8 *moby) {
     }
     seconds = *(s32 *)(pvars + 0x70);
     *(s32 *)(pvars + 0x84) = (seconds < 0) ? 0 : (s32)((f32)seconds * 60.0f);
-    func_L00_00710C10(moby);
+    func_L00_00710BD8(moby);
     D_gp_obj = moby;
     moby_set_state(moby, 1, -1);
     return 1;

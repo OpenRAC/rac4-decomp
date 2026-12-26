@@ -8,7 +8,7 @@ typedef struct X509Lookup X509Lookup;
 typedef struct X509LookupMethod {
     char _p0[0x10];
     s32 (*f10)(X509Lookup *arg0);
-    s32 (*shutdown)(X509Lookup *arg0);
+    s32 (*shutdown)(X509Lookup *arg0, s32 command, const char *name, s32 type, char **result);
     s32 (*f18)(X509Lookup *arg0);
 } X509LookupMethod;
 
@@ -19,12 +19,12 @@ struct X509Lookup {
 };
 
 /* Runs the lookup type shutdown handler; returns -1 without a type and 1 without a handler. */
-s32 X509_LOOKUP_shutdown(X509Lookup *lookup) {
+s32 X509_LOOKUP_shutdown(X509Lookup *lookup, s32 command, const char *name, s32 type, char **result) {
     if (lookup->method == 0) {
         return -1;
     }
     if (lookup->method->shutdown == 0) {
         return 1;
     }
-    return lookup->method->shutdown(lookup);
+    return lookup->method->shutdown(lookup, command, name, type, result);
 }

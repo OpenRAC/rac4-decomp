@@ -18,7 +18,7 @@ typedef struct {
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
 extern SkillTuning online_session_state;
-extern f32 func_L00_0077A8C0(f32, f32, f32);
+extern f32 float_clamp_mp_menu(f32, f32, f32);
 extern f32 mp_skill_scale_difference(s32 a, s32 b, f32 x, f32 y);
 
 /* A part of a change in rank on top of another. */
@@ -44,7 +44,7 @@ f32 mp_skill_rating_delta(s32 a, s32 b, f32 x, f32 y) {
     if (x < online_session_state.f1664 + online_session_state.f1660 && difference < 0) {
         scale = MAX((x - online_session_state.f1660) / online_session_state.f1664, 0.0f);
     } else if (online_session_state.f166C - online_session_state.f1668 < x && difference > 0) {
-        scale = func_L00_0077A8C0((online_session_state.f166C - x) / online_session_state.f1668, online_session_state.f1670, 1.0f);
+        scale = float_clamp_mp_menu((online_session_state.f166C - x) / online_session_state.f1668, online_session_state.f1670, 1.0f);
     }
     tuning = &online_session_state;
     bonus = 0.0f;

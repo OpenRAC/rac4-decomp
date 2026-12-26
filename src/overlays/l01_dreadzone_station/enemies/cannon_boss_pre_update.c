@@ -7,20 +7,20 @@
 
 typedef int u128 __attribute__((mode(TI)));
 extern s64 cannon_boss_is_destroyed(u8 *object);
-extern s32 func_L01_004E3690(u8 *);
-extern void func_L01_004E35D0(void *arg0);
+extern s32 cannon_boss_update_has_target(u8 *);
+extern void boss_moby_reset(void *arg0);
 extern void cannon_boss_update_targeting(void *object);
 extern void cannon_boss_scale_damage(void *);
 extern s32 moby_set_far_drawing(void *, f32, f32, f32);
 extern s32 moby_handle_hit(void *p);
 extern void moby_update_tint(void *, s32);
-extern void func_L00_00658838(f32);
+extern void cheat_menu_change_value_level(f32);
 extern s32 timer_tick(void *p);
 extern s32 rand_below(s32);
 extern s32 message_request(s16, s16, s16, s32, f32, f32, f32, f32);
 extern void moby_set_state(u8 *object, u8 new_state, s32 param);
 extern void moby_set_anim(void *, s32, s32, f32);
-extern void map_selection_cancel_level(void *, s32, s32);
+extern void recent_weapons_try_add_level(void *, s32, s32);
 extern void frame_queue_push(s32 arg0);
 extern void moby_damage_sphere(void *, u128, s32, f32, f32, f32, s32, s32, s32);
 extern s32 multiplayer_match_mode;
@@ -46,8 +46,8 @@ void cannon_boss_pre_update(u8 *moby) {
     s32 i;
     if (cannon_boss_is_destroyed(moby)) {
         if (vars[0x458] != 0) {
-            if (func_L01_004E3690(moby) != 0) {
-                func_L01_004E35D0(moby);
+            if (cannon_boss_update_has_target(moby) != 0) {
+                boss_moby_reset(moby);
             }
         }
         return;
@@ -70,7 +70,7 @@ void cannon_boss_pre_update(u8 *moby) {
         moby_handle_hit(moby);
     }
     moby_update_tint(moby, 0);
-    func_L00_00658838(*(f32 *)(vars + 0x280) / (f32)*(s32 *)(vars + 0x284));
+    cheat_menu_change_value_level(*(f32 *)(vars + 0x280) / (f32)*(s32 *)(vars + 0x284));
     f20 = *(f32 *)(vars + 0x280) / (f32)*(s32 *)(vars + 0x284);
     if (f20 > 0.25f) {
         if (timer_tick(vars + 0x544)) {
@@ -116,7 +116,7 @@ void cannon_boss_pre_update(u8 *moby) {
         moby_set_state(moby, 0x17, -1);
         return;
     }
-    map_selection_cancel_level(moby, 5, -1);
+    recent_weapons_try_add_level(moby, 5, -1);
     cannon_boss_update_targeting(moby);
     frame_queue_push((s32)moby);
     for (i = 0; i < *hero_count_ptr; i++) {

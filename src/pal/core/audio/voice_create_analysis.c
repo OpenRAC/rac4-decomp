@@ -46,7 +46,7 @@ s32 voice_create_sample_ring(s32 arg0, void **arg1);
 s32 func_0014B890(s32 **arg0, f32 arg1);
 s32 voice_create_pitch_tracker(s32 **arg0);
 s32 voice_create_pitch_history(void **arg0);
-s32 func_00148D10(s32 **arg0);
+s32 voice_create_attack_tracker(s32 **arg0);
 
 /* Allocates the encoder analysis state and its sub-objects and sets the defaults; returns 1 on
    failure. */
@@ -90,7 +90,7 @@ s32 voice_create_analysis(EncoderState **out, s32 context) {
     if (voice_create_pitch_history(&state->pitch_history) != 0) {
         return 1;
     }
-    if (func_00148D10(&state->f18) != 0) {
+    if (voice_create_attack_tracker(&state->f18) != 0) {
         return 1;
     }
     state->f20 = 1;

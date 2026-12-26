@@ -2,7 +2,6 @@
 /* Ported by hdglifezach/openrac-deadlocked 2c4b3138 (decomp/matched) from rac3-decomp's func_L39_00500680 (src/levels/39_multiplayer_menu/L39_005004F8.c at fbb91ce4), with this game's names and offsets. */
 #include "common.h"
 #include "names/core.h"
-#include "names/game.h"
 #include "names/level_00.h"
 #include "names/levels.h"
 
@@ -25,7 +24,7 @@ s32 file_lseek(s32, s32, s32);
 s32 sceOpen(char *, s32);
 void ERR_put_error(s32, s32, s32, s32, s32);
 extern char str_sce_creat_sce_rdwr[] __attribute__((aligned(8)));
-extern char team_scoreboard_rebuild_if_changed[] __attribute__((aligned(8)));
+extern char D_004B0158[] __attribute__((aligned(8)));
 extern char str_sce_rdwr[] __attribute__((aligned(8)));
 extern char str_sce_wronly[] __attribute__((aligned(8)));
 extern char str_sce_creat_sce_trunc_sce_wronly[] __attribute__((aligned(8)));
@@ -60,7 +59,7 @@ s32 fd_ctrl(void *bio, s32 cmd, s64 num, s32 *ptr) {
                 __builtin_memcpy(mode_text, str_sce_creat_sce_rdwr, 21);
             } else {
                 flags = 0x202;
-                __builtin_memcpy(mode_text, team_scoreboard_rebuild_if_changed, 23);
+                __builtin_memcpy(mode_text, D_004B0158, 23);
             }
         } else if ((num & 6) == 6) {
             flags = 3;

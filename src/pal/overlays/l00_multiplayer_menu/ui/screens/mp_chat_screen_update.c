@@ -135,7 +135,7 @@ extern void mp_screen_set_hint(ChatScreen *, u32);
 extern void mp_screen_trim_widget_text(ChatScreen *, s32, s32);
 extern void mp_chat_screen_refresh_messages(ChatScreen *);
 extern void mp_chat_screen_refresh_players(ChatScreen *);
-extern s16 func_L00_00746148(Item *);
+extern s16 mp_keyboard_is_submitted(Item *);
 extern char *mp_keyboard_get_trimmed_text(Item *);
 extern void mp_keyboard_clear(Item *);
 extern void mp_keyboard_select_shift_layout(Item *);
@@ -221,7 +221,7 @@ static inline s32 type_text(ChatScreen *s, s32 msg) {
     } else {
         s32 used = s->text_entry->vt->f18(s->text_entry, msg);
 
-        if (used == 0 && func_L00_00746148(s->text_entry) != 0) {
+        if (used == 0 && mp_keyboard_is_submitted(s->text_entry) != 0) {
             s->items[9]->vt->set_text(s->items[9], D_00220F98);
             if (libc_strlen(mp_keyboard_get_trimmed_text(s->text_entry)) != 0) {
                 mp_chat_send_message(mp_keyboard_get_trimmed_text(s->text_entry), 0, -1);

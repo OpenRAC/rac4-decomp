@@ -24,11 +24,11 @@ extern vu0_q moby_get_random_surface_point(Type1 *, s32);
 extern f32 rand_range(f32, f32);
 extern f32 rand_angle(void);
 extern vu0_q vector_from_angles_pal(void *, f32, f32, f32);
-extern void func_0044E7A8(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
+extern void ribbon_moby_request_spawn(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
 extern void moby_emit_burn_effects(void *, Type1 *, vu0_q, s32, f32, s32, s32);
 extern s32 color_mix_pal(s32 from, s32 to, f32 blend);
 extern void moby_scatter_points_fill(Type1 *);
-extern void func_L01_00532B68(Type1 *);
+extern void moby_rising_spiral_spawn(Type1 *);
 extern void owner_sparks_update(Type1 *);
 extern void moby_rising_marks_update(Type1 *);
 extern void sparkle_points_update(void *);
@@ -57,13 +57,13 @@ void func_L01_005339B0(void)
             f32 angle = rand_angle();
             vu0_q direction = vector_from_angles_pal(&D_00223AD0, speed, angle, rand_angle());
             if (scripted_scene.state == 22)
-                func_0044E7A8(&D_00222C20, &position, &direction, 12, 2, 0, NULL, 0, 0, 0xFF204020);
+                ribbon_moby_request_spawn(&D_00222C20, &position, &direction, 12, 2, 0, NULL, 0, 0, 0xFF204020);
             if (scripted_scene.state == 23)
-                func_0044E7A8(&D_00222C20, &position, &direction, 12, 2, 0, NULL, 0, 0, 0xFFFF8040);
+                ribbon_moby_request_spawn(&D_00222C20, &position, &direction, 12, 2, 0, NULL, 0, 0, 0xFFFF8040);
             if (scripted_scene.state == 24)
-                func_0044E7A8(&D_00222C20, &position, &direction, 12, 2, 0, NULL, 0, 0, 0xFF20AAFF);
+                ribbon_moby_request_spawn(&D_00222C20, &position, &direction, 12, 2, 0, NULL, 0, 0, 0xFF20AAFF);
             if (scripted_scene.state == 25)
-                func_0044E7A8(&D_00222C20, &position, &direction, 12, 2, 0, NULL, 0, 0, 0xFFFFFFFF);
+                ribbon_moby_request_spawn(&D_00222C20, &position, &direction, 12, 2, 0, NULL, 0, 0, 0xFFFFFFFF);
         }
         if (scripted_scene.age == 67) {
             moby_scatter_points_fill(second);
@@ -75,7 +75,7 @@ void func_L01_005339B0(void)
                 view_flash_intensity = 0.0f;
         }
         if (!(game_frame_count & 7))
-            func_L01_00532B68(second);
+            moby_rising_spiral_spawn(second);
         if (scripted_scene.state == 22) {
             moby_emit_burn_effects(&D_00222C20, first, 0, 0xFFFF, 2.0f, 0xFF204020, 1);
             moby_emit_burn_effects(&D_00222C20, second, 0, 0xFFFF, 2.0f, 0xFF204020, 1);

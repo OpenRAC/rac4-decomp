@@ -55,7 +55,7 @@ typedef struct {
     vu0_q saved_velocity;
 } JumpMotion;
 
-extern f32 func_0046C060(Moby *);
+extern f32 moby_compute_anim_time(Moby *);
 extern s32 quadratic_solve(f32 *, f32 *, f32, f32, f32);
 extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
 extern JumpMotion *moby_get_motion_vars(Moby *);
@@ -112,7 +112,7 @@ s32 moby_jump_sync_anim(Moby *moby, f32 start_frame, f32 apex_frame, f32 land_fr
     }
     return 0;
 run:
-    frame = func_0046C060(moby);
+    frame = moby_compute_anim_time(moby);
     part = (frame - start_frame) / (land_frame - start_frame);
     if (part >= 0.0f && part <= 1.0f) {
         f32 scale = 0.00027777778f;

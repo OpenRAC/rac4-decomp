@@ -170,7 +170,7 @@ extern void match_queue_kill(const void *);
 extern void match_flush_kill_queue(void);
 extern void hero_clear_last_attacker(Hero *);
 extern void hero_send_item_masks(Hero *);
-extern s32 func_0047F5A8(s32);
+extern s32 match_get_team_lives_left(s32);
 extern void map_selection_begin_forward(s32, s32, void *, void *, s32, s32);
 
 /* The distance between two points on the ground plane. */
@@ -341,7 +341,7 @@ void hero_kill(Hero *hero, s32 quiet) {
         s32 pad = hero->ops->pad(hero);
         s32 state = ui_player_get_mode_forward(pad);
 
-        if (state != 2 && func_004985D0(pad) == state && func_0047F5A8(hero->ops->pad(hero)) > 0)
+        if (state != 2 && func_004985D0(pad) == state && match_get_team_lives_left(hero->ops->pad(hero)) > 0)
             map_selection_begin_forward(hero->ops->pad(hero), 0x10, D_0047F4F0, D_0047F538, 3, 0);
     }
 }

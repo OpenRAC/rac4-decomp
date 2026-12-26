@@ -40,7 +40,7 @@ extern f32 rand_range_pal(f32, f32);
 extern void func_00474368(Moby *, s32, s32);
 extern u8 *moby_damage_get(Moby *, s32, s32);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
-extern void func_L00_005F32B0(Moby *);
+extern void breakable_drop_bolts(Moby *);
 extern void effect_spawn_particle_burst(vu0_q, vu0_q, s32, s32, s32, f32, f32, f32);
 extern vu0_q moby_get_gravity_direction(Moby *, s32);
 extern void moby_spawn_copy(Moby *, s32, s32);
@@ -99,7 +99,7 @@ void breakable_container_update_l04(Moby *self) {
         length = rand_range_pal(0.075f, 0.13000001f);
         way = vu0_resize_at(&way, length);
         effect_spawn_particle_burst(self->position, way, 10, 0x80108010, 0, 0.010000001f, 0.99f, 1.0098f);
-        func_L00_005F32B0(self);
+        breakable_drop_bolts(self);
         moby_spawn_copy(self, 0x273B, 0);
         sound_play_moby_pal(0, 0, self);
         moby_delete_pal(self);

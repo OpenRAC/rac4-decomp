@@ -52,7 +52,7 @@ extern void func_00474368(void *, s32, s32);
 extern void damage_record_init_pal(void *, void *, s32, f32, vu0_q);
 extern void moby_damage_sphere(void *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
 extern void particle_spawn_flat_ring(vu0_q *, s32, f32, f32, u32, s32, s32, vu0_q, f32, s32);
-extern void func_L05_004DE4B0(void *);
+extern void projectile_draw_glow_l05(void *);
 
 /* A vector scaled to length 1, with the place of the result known before the copy. */
 static __inline__ vu0_q unit_of(vu0_q v) {
@@ -118,5 +118,5 @@ void spinning_projectile_update_l05(Moby *moby) {
     }
     turn_about(&moby->axes[2], moby->axes[2], moby->axes[1], spinning_projectile_spin_degrees * 0.017453292f);
     turn_about(&moby->axes[0], moby->axes[0], moby->axes[1], spinning_projectile_spin_degrees * 0.017453292f);
-    callback_list_append_pal(draw_callbacks, func_L05_004DE4B0, moby);
+    callback_list_append_pal(draw_callbacks, projectile_draw_glow_l05, moby);
 }

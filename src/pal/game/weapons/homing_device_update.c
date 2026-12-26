@@ -160,7 +160,7 @@ extern void homing_device_draw_glow(void);
 extern void shield_draw(void);
 extern void homing_device_draw_sheets(void);
 extern void homing_device_emit_shot_sparks(Moby *, vu0_q, vu0_q);
-extern s32 func_00433C40(Moby *);
+extern s32 homing_device_is_visible(Moby *);
 extern void point_light_remove(s32);
 extern SoundInstance *sound_from_handle(s16);
 extern void sound_stop_handle(s16);
@@ -170,7 +170,7 @@ extern void moby_delete_pal(Moby *);
 extern s32 player_moby_list_full(s32);
 extern void player_moby_list_add(Moby *, s32);
 extern s16 sound_play_moby_pal(s32, s32, Moby *);
-extern void func_00433688(Moby *, s32);
+extern void homing_device_add_experience(Moby *, s32);
 extern s32 coll_sphere_mobys(vu0_q *, s32, Moby *, s32, f32);
 extern Target *moby_get_damage_vars_pal(Moby *);
 extern s32 target_claim_is_free(Moby *, Moby *);
@@ -181,8 +181,8 @@ extern s16 weapon_get_omega_mod(s32, s32);
 extern s32 alpha_mod_installed_count(s32, s32, s32);
 extern void homing_device_fire_shot(Moby *, vu0_q, vu0_q, f32, s32, s32);
 extern void homing_device_damage_nearby(Moby *);
-extern s32 func_00433788(u8);
-extern void func_004EB098(vu0_q *, vu0_q *, f32);
+extern s32 homing_device_get_duration_seconds(u8);
+extern void projectile_offset_down(vu0_q *, vu0_q *, f32);
 extern void moby_set_rgb_pal(Moby *, s32, s32, s32);
 extern s32 sound_is_playing_on_moby_pal(Moby *, s16);
 extern void target_claims_release_expired(Moby *);
@@ -462,7 +462,7 @@ void homing_device_update(Moby *moby) {
         }
         move = vu0_resize_copy(pvars->x60, 0.01f);
         moby->position = vu0_add_xyz(moby->position, move);
-        if (func_00433C40(moby) != 0) {
+        if (homing_device_is_visible(moby) != 0) {
             callback_list_append_pal(D_0022131C, shield_draw, moby);
             homing_device_emit_shot_sparks(moby, moby->position, start_pos);
         }
@@ -476,7 +476,7 @@ void homing_device_update(Moby *moby) {
             pvars->x28++;
             pvars->x30 = 0x21;
             sound_play_moby_pal(2, 0, moby);
-            func_00433688(moby, 1);
+            homing_device_add_experience(moby, 1);
             if (pvars->phase >= 9) {
                 s32 i;
                 s32 count = coll_sphere_mobys(&moby->position, 1, D_0021EE38->moby, 0, 16.0f);
@@ -524,7 +524,7 @@ void homing_device_update(Moby *moby) {
             }
             pvars->target = 0;
         } else if (pvars->phase >= 9) {
-            if (pvars->target != 0 && pvars->target->state != 0xFE && pvars->target->state != 0xFD && func_00433C40(moby) != 0) {
+            if (pvars->target != 0 && pvars->target->state != 0xFE && pvars->target->state != 0xFD && homing_device_is_visible(moby) != 0) {
                 callback_list_append_pal(D_0022131C, homing_device_draw_sheets, moby);
                 homing_device_spawn_sparks(moby, t * 0.4f);
             }
@@ -567,7 +567,7 @@ void homing_device_update(Moby *moby) {
                     pvars->state_timer = 0x2EE;
                 }
             } else {
-                pvars->state_timer = (s32)((f32)func_00433788(pvars->phase) * 50.0f);
+                pvars->state_timer = (s32)((f32)homing_device_get_duration_seconds(pvars->phase) * 50.0f);
             }
         }
         pos = &moby->position;
@@ -579,7 +579,7 @@ void homing_device_update(Moby *moby) {
             hook->x0(0);
         }
         if (coll_test_line(&from, &to, 0, 0, 0) == 0) {
-            func_004EB098(pos, &pvars->velocity, 0.008f);
+            projectile_offset_down(pos, &pvars->velocity, 0.008f);
             pvars->velocity = vu0_resize_copy(pvars->velocity, 0.14000002f);
             moby->position = vu0_add_xyz(moby->position, pvars->velocity);
         } else if ((is_online_game != 1 || coll_test_line(&from, &to, 0x2002, 0, 0) != 0) && pvars->x32 == 0
@@ -611,7 +611,7 @@ void homing_device_update(Moby *moby) {
         if (sound_is_playing_on_moby_pal(moby, pvars->sound_handle) == 0) {
             pvars->sound_handle = sound_play_moby_pal(0, 4, moby);
         }
-        if (func_00433C40(moby) != 0) {
+        if (homing_device_is_visible(moby) != 0) {
             callback_list_append_pal(D_0022131C, shield_draw, moby);
         }
         if (pvars->phase >= 9) {
@@ -630,7 +630,7 @@ void homing_device_update(Moby *moby) {
             destroy(moby, pvars);
             return;
         }
-        if (func_00433C40(moby) != 0) {
+        if (homing_device_is_visible(moby) != 0) {
             moby->alpha = lerp_int(0, 0x32, t);
             callback_list_append_pal(D_0022131C, shield_draw, moby);
         }

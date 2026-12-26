@@ -1,7 +1,7 @@
 #include "common.h"
 #include "names/levels.h"
 
-extern s32 func_L01_0056CDB0(void *);
+extern s32 encounter_refund_reinforcement(void *);
 extern void spawn_link_clear(void *);
 extern void moby_unit_disable(void *);
 extern void func_00591BD8(void *, int, int);
@@ -12,7 +12,7 @@ extern void func_00586E80(void *);
 // when the +0x458 flag is clear, or func_00586E80 when flag is zero.
 void combat_bot_die(void *object, int flag) {
     unsigned char *linked = *(unsigned char **)((char *)object + 0xAC);
-    func_L01_0056CDB0(object);
+    encounter_refund_reinforcement(object);
     spawn_link_clear(object);
     moby_unit_disable(object);
     func_00591BD8(object, 0x15, 8);

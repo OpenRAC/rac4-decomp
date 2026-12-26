@@ -155,7 +155,7 @@ extern s32 weapon_has_ammo_pal(u8 *, s32);
 extern void hero_try_fire_or_click(Hero *);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern s32 hero_get_weapon_anim(Hero *, s32);
-extern s32 func_00523B98(Hero *, s32, s32, s32);
+extern s32 hero_peek_weapon_event(Hero *, s32, s32, s32);
 extern void hero_equip_item_mobys(Hero *, s32);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
 extern s32 weapon_is_owned(u8 *, s32);
@@ -398,7 +398,7 @@ s32 hero_check_attack_input(Hero *hero)
             hero->wrench_line_blocked = 0;
         }
         if (hero->state != 0x1D && hero->crouch_throwing == 0 && hero->is_firing == 0 && hero->state != 0x22) {
-            s32 result = func_00523B98(hero, 0, 1, 0);
+            s32 result = hero_peek_weapon_event(hero, 0, 1, 0);
 
             if (result == 8) {
                 hero_equip_item_mobys(hero, -1);

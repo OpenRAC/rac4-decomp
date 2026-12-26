@@ -74,9 +74,9 @@ extern f32 angle_add(f32, f32);
 extern f32 angle_sub(f32, f32);
 extern void *class_vtable_get(s32, s32, s32);
 extern f32 collision_sweep_sphere(vu0_q, vu0_q, s32, f32, void *);
-extern s32 func_0053E120(s32);
+extern s32 collision_surface_is_unstandable(s32);
 extern s32 hero_probe_capsule(vu0_q *, f32, f32, s32, void *);
-extern s32 func_L00_005E8130(Moby *);
+extern s32 moby_has_collision(Moby *);
 extern s32 vehicle_coll_test_line(vu0_q, vu0_q);
 
 /* The offset of an angle and a length on the ground. */
@@ -280,17 +280,17 @@ retry:
                 if (!vehicle_coll_test_line(to.at, from.at)) {
                     continue;
                 }
-                if (func_0053E120(collision_hit_material())) {
+                if (collision_surface_is_unstandable(collision_hit_material())) {
                     continue;
                 }
             } else if (vehicle_coll_test_line(to.at, from.at)) {
-                if (func_0053E120(collision_hit_material())) {
+                if (collision_surface_is_unstandable(collision_hit_material())) {
                     continue;
                 }
             }
             part = collision_sweep_sphere(to.at, from.at, 0x10004, radius, NULL);
             if (part > 0.0f) {
-                if (func_0053E120(collision_hit_material())) {
+                if (collision_surface_is_unstandable(collision_hit_material())) {
                     continue;
                 }
                 {
@@ -345,7 +345,7 @@ retry:
                         to.at = point;
                         from.at = vu0_sub_xyz(point, vu0_join(vu0_xy_const(0, 0), vu0_z_float(radius + 0.05f)));
                         if (vehicle_coll_test_line(to.at, from.at)) {
-                            if (func_0053E120(collision_hit_material())) {
+                            if (collision_surface_is_unstandable(collision_hit_material())) {
                                 continue;
                             }
                             if (rank < 4) {

@@ -10,7 +10,7 @@ extern s32 current_challenge_index;
 extern u32 D_00171C94[];
 extern s32 gui_context_current(void);
 extern void *local_hero_get(s32 player);
-extern s32 func_004CCFD8(s32 category);
+extern s32 item_select_get_split_screen_weapon(s32 category);
 extern s32 item_select_get_slot_item(s32 category);
 extern s32 squad_get(void);
 extern u8 squad_item_is_owned(s32 level);
@@ -30,7 +30,7 @@ s32 item_select_is_available(s32 category)
     if (category < 8) {
         if (is_online_game == 0 && D_0021EE58 == 1) {
             player = local_hero_get(gui_context_current());
-            level = func_004CCFD8(category);
+            level = item_select_get_split_screen_weapon(category);
             return weapon_is_owned_ntsc(*(void **)(player + 0x26E4), level);
         }
         scenario = (u8 *)squad_get();

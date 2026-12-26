@@ -24,7 +24,7 @@ s32 D_00221994 = 1;
 s32 D_00221998 = 0x35;
 extern s32 item_stand_has_item_pal(u8 *);
 extern s32 item_stand_get_weapon_id_pal(s32);
-extern GlowColors *func_L41_0043CD90(s32);
+extern GlowColors *item_stand_style_find(s32);
 extern s32 color_mix_pal(s32, s32, f32);
 extern Sprite *particle_spawn_attached_sprite(const vu0_q *, u32, u8, s32, s32, s32, s32, s32, f32);
 
@@ -56,7 +56,7 @@ void item_stand_glow_draw(u8 *moby) {
     if (!key) {
         return;
     }
-    colours = func_L41_0043CD90(key);
+    colours = item_stand_style_find(key);
     if (vars->glow) {
         centre = vu0_scale_xyz(*(vu0_q *)vars->glow, vu0_const_x(0x3A800000));
     } else {

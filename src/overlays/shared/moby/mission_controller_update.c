@@ -143,7 +143,7 @@ extern void func_L00_00753168(s32);
 extern void mission_controller_reset(Moby *);
 extern s32 func_L01_003CC228(void);
 extern s32 camera_scene_chain_is_done(s32);
-extern s32 func_L01_0054D320(f32);
+extern s32 view_blend_weights_fade_out(f32);
 extern Mission *mission_get_record(s32);
 extern s32 mission_world_is_ready(s32);
 extern s32 mission_start_load(s32);
@@ -151,11 +151,11 @@ extern void mission_world_preload_next(void);
 extern s32 mission_complete(void);
 extern void mission_record_completion(void);
 extern s32 deferred_callback_slots_run(s32 (**)(s32), s32 *, s32);
-extern s32 func_L01_00586750(void);
+extern s32 mission_start_scene(void);
 extern s32 func_L01_00586830(void);
 extern s32 func_L01_005B6C08(void *, s32, s32, s32, s32, s32);
 extern void water_start_ripple_patch(s32, s32);
-extern void func_L01_005D73D0(s32, s32);
+extern void ui_player_open_menu_page(s32, s32);
 extern void func_L01_00627378(s32);
 extern s32 level_asset_load_get_current(void);
 
@@ -314,9 +314,9 @@ void mission_controller_update(Moby *moby) {
     case 3:
         if (game_state == 0 && D_0021E814 == -2 && D_0021DD2C == 0 && func_L01_003CC228()) {
             if (is_set(row_of(current_level)->flags, 4) && current_level != 15 && current_level != 35) {
-                func_L01_005D73D0(0, 3);
+                ui_player_open_menu_page(0, 3);
             } else {
-                func_L01_005D73D0(0, 2);
+                ui_player_open_menu_page(0, 2);
             }
         }
         break;
@@ -365,7 +365,7 @@ void mission_controller_update(Moby *moby) {
         }
         break;
     case 8:
-        if (func_L01_0054D320(0.1f)) {
+        if (view_blend_weights_fade_out(0.1f)) {
             close_menus();
             moby_set_state(moby, 9, -1);
         }
@@ -448,7 +448,7 @@ void mission_controller_update(Moby *moby) {
         }
         audio_group_fade_levels[1] = audio_group_fade_levels[0] = (f32)vars->fade * 17.066668f;
         if ((u8)deferred_callback_slots_run(mission_fade_callback_count, mission_fade_callbacks, 4) && vars->fade == 0 && D_00223808 == 0 && pending_file() == 0xFFFFFFFF) {
-            if (func_L01_00586750()) {
+            if (mission_start_scene()) {
                 moby_set_state(moby, 11, -1);
             } else {
                 moby_set_state(moby, 13, -1);

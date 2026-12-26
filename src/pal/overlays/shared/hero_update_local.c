@@ -252,7 +252,7 @@ extern Request D_003D7DC8[];
 extern s32 ui_player_get_mode_level(s32);
 extern void hero_record_transform_history(Hero *);
 extern void hero_net_camera_pivot_delayed(Hero *);
-extern void func_L00_006CFD88(Hero *);
+extern void hero_update_animation(Hero *);
 extern char *text_get(s32);
 extern void func_L00_00621640(char *, s32);
 extern s32 hero_net_is_responsive(Hero *);
@@ -264,7 +264,7 @@ extern void hero_find_grapple_target(Hero *);
 extern void hero_find_swingshot_target(Hero *, s32);
 extern void hero_cancel_weapon_action(Hero *);
 extern void hero_update_state_transitions(Hero *);
-extern void func_L00_006BA928(Hero *);
+extern void hero_update_target_listing(Hero *);
 extern void hero_queued_sounds_update_mp(Hero *);
 extern void hero_update_extra_effects(Hero *);
 extern s32 func_00526388(Hero *);
@@ -308,7 +308,7 @@ extern void hero_net_record_update(Hero *);
 extern void hero_update_net_target(Hero *);
 extern void func_L00_00703160(Inventory *, u8 *, s32);
 extern f32 *moby_get_damage_vars_pal(Moby *);
-extern void func_0047F5F8(Moby *);
+extern void moby_apply_neutral_light(Moby *);
 
 /* Joins two pairs of lanes. */
 static __inline__ vu0_q join(vu0_q xy, vu0_q zw) {
@@ -388,7 +388,7 @@ void hero_update_local(Hero *hero) {
     if (hero->health < 0.0f) {
         hero->health = 0.0f;
     }
-    func_L00_006CFD88(hero);
+    hero_update_animation(hero);
     if (D_0021EED4 != 0) {
         func_L00_00621640(text_get(0x1280), 5);
     } else if (hero_net_is_responsive(hero) == 0) {
@@ -444,7 +444,7 @@ void hero_update_local(Hero *hero) {
     }
     hero_update_state_transitions(hero);
     if (is_multiplayer == 0) {
-        func_L00_006BA928(hero);
+        hero_update_target_listing(hero);
     }
     hero_queued_sounds_update_mp(hero);
     hero_update_extra_effects(hero);
@@ -663,12 +663,12 @@ void hero_update_local(Hero *hero) {
     *moby_get_damage_vars_pal(hero->moby) = hero->health;
     if (current_level == 0x36 || current_level == 0x4A) {
         if (hero->moby != 0 && !(match_rules.rules->is_juggernaut != 0 && match_rules.rules->f34 != 0 && hero->team == 1)) {
-            func_0047F5F8(hero->moby);
+            moby_apply_neutral_light(hero->moby);
             if (hero->weapon_moby != 0) {
-                func_0047F5F8(hero->weapon_moby);
+                moby_apply_neutral_light(hero->weapon_moby);
             }
             if (hero->second_weapon_moby != 0) {
-                func_0047F5F8(hero->second_weapon_moby);
+                moby_apply_neutral_light(hero->second_weapon_moby);
             }
         }
     }

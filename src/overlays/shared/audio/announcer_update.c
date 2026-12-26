@@ -31,7 +31,7 @@ extern s16 D_0024AD4C[];
 extern Hero *func_006658C0(s32);
 extern s32 func_L00_005A00F8(void);
 extern s32 func_L00_005BC980(void *);
-extern s32 func_L01_0049A8F0(Announcer *);
+extern s32 announcer_init(Announcer *);
 extern void announcer_play_comment(Announcer *);
 
 /* Updates the active announcer moby: runs its two pause timers, plays a comment when allowed and
@@ -42,7 +42,7 @@ void announcer_update(Announcer *moby) {
     u8 t;
 
     vars = moby->vars;
-    if (func_L01_0049A8F0(moby) != 0) {
+    if (announcer_init(moby) != 0) {
         return;
     }
     active = announcer_moby;

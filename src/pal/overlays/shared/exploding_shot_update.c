@@ -48,8 +48,8 @@ extern void damage_record_init_level(void *, Moby *, s32, f32);
 extern void vector_random_speed_pal(vu0_q *, f32, f32);
 extern s32 rand_int_pal(s32, s32);
 extern u8 *func_L00_0061AB40(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
-extern void func_004EF038(s32);
-extern void func_004EF188(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, void *);
 extern void func_00474368(Moby *, s32, s32);
 extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, vu0_q);
@@ -72,7 +72,7 @@ static __inline__ s32 is_target(Hit *hit) {
 
 /* Looks for something between two points; the result is in `trace_result`. */
 static __inline__ s32 trace(vu0_q *from, vu0_q *to, s32 flags, Moby *owner, void *damage) {
-    func_004EF038(-1);
+    player_mobys_restore_collision_except(-1);
     return coll_test_line(from, to, flags, owner, damage);
 }
 
@@ -120,7 +120,7 @@ void exploding_shot_update(Moby *moby) {
             func_00474368(trace_result.moby, 4, -1);
         }
     }
-    func_004EF188();
+    player_mobys_clear_collision();
     if (hit != 0) {
         if (trace_result.moby != 0 && trace_result.moby->kind == 0x23F7) {
             Hero *hero;

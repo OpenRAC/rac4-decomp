@@ -6,7 +6,7 @@ extern void func_L00_006AC9F0(void *, f32);
 extern void func_L00_006CBB48(void *, s32, s32, s32);
 extern void func_L00_006FF698(s32, s32, s32);
 extern u8 *func_L00_00700690(s32, s32);
-extern void func_L41_003BBFE8(s32, void *);
+extern void pickup_start_collected_state(s32, void *);
 extern s32 pickup_gives_weapon();
 extern s32 pickup_is_variable_weapon(void *);
 extern s32 pickup_is_health(void *);
@@ -35,7 +35,7 @@ s32 pickup_give_to_hero(void *pickup, void *hero) {
     } else if (pickup_is_health(pickup) != 0) {
         h = *(s32 *)(pvars + 0xE8);
         if (h != 0) {
-            func_L41_003BBFE8(h, hero);
+            pickup_start_collected_state(h, hero);
             *(s32 *)(pvars + 0xE8) = 0;
         }
         func_L00_006AC9F0(hero, *(f32 *)((u8 *)hero + 0x2F24));

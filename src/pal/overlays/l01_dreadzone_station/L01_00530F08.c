@@ -17,7 +17,7 @@ extern s32 D_00222C20;
 extern void moby_joint_world_position_pal(void *, s32, vu0_q *);
 extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
 extern void scene_glow_spark_ring_draw(vu0_q, f32);
-extern void func_L01_005558A8(s32 *, vu0_q, f32, f32, f32, f32, f32, s32);
+extern void scene_spark_box_scatter(s32 *, vu0_q, f32, f32, f32, f32, f32, s32);
 
 /* Places the effects between the linked object's first two points and on its other two, the latter lowered a little. */
 void func_L01_00530F08(void)
@@ -44,9 +44,9 @@ void func_L01_00530F08(void)
     left = vu0_add_xyz(left, drop);
     right = vu0_add_xyz(right, drop);
     if (scripted_scene.frame == 83) {
-        func_L01_005558A8(&D_00222C20, left, 0.3f, 0.015f, 0.015f, 0.00001f, 0.6f, 120);
+        scene_spark_box_scatter(&D_00222C20, left, 0.3f, 0.015f, 0.015f, 0.00001f, 0.6f, 120);
     }
     if (scripted_scene.frame == 119) {
-        func_L01_005558A8(&D_00222C20, right, 0.3f, 0.015f, 0.015f, 0.00001f, 0.6f, 120);
+        scene_spark_box_scatter(&D_00222C20, right, 0.3f, 0.015f, 0.015f, 0.00001f, 0.6f, 120);
     }
 }

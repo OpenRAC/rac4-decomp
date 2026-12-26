@@ -2,7 +2,7 @@
 #include "names/level_02.h"
 #include "names/levels.h"
 
-extern s32 func_L01_00513E78();
+extern s32 moby_scroll_glow_queue();
 extern u8 D_0039D730[];
 extern u8 D_0039D748[];
 extern u8 D_0039D760[];
@@ -26,5 +26,5 @@ void scroll_glow_26b3_update(u8 *arg0) {
         *(s32 *)(p + 0x0) = 0;
         *(s32 *)(p + 0x20) = scroll_glow_26b3_near_color;
     }
-    func_L01_00513E78(arg0);
+    moby_scroll_glow_queue(arg0);
 }

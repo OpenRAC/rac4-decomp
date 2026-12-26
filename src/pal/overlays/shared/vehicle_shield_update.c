@@ -71,7 +71,7 @@ extern void *class_vtable_get_pal(s32, s32, s32);
 extern void func_00474368(Moby *, s32, s32);
 extern s32 func_0053E038(Moby *);
 extern s32 coll_test_sphere(vu0_q *, f32, s32, Moby *, void *);
-extern s32 func_L00_005EAAE0(Moby *);
+extern s32 moby_has_collision(Moby *);
 extern void lamp_draw_callback_disc(Moby *);
 extern void lamp_draw_callback_cone_start(Moby *);
 extern void lamp_draw_callback_cone_end(Moby *);
@@ -123,7 +123,7 @@ void vehicle_shield_update(Moby *moby) {
                             sphere_hit_mobys[i]->class_id == 0x2722 || sphere_hit_mobys[i]->class_id == 0x2737) {
                             break;
                         }
-                        if (func_L00_005EAAE0(sphere_hit_mobys[i]) && !class_vtable_get_pal(sphere_hit_mobys[i]->class_id, 7, 0xC) &&
+                        if (moby_has_collision(sphere_hit_mobys[i]) && !class_vtable_get_pal(sphere_hit_mobys[i]->class_id, 7, 0xC) &&
                             (sphere_hit_mobys[i]->class_data == 0 ||
                              (sphere_hit_mobys[i]->class_data->f46 != 0 && sphere_hit_mobys[i]->class_data->f46 != 0x16))) {
                             break;

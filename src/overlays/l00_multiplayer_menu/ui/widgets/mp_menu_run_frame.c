@@ -31,7 +31,7 @@ extern void gfx_put_draw_env(void);
 extern void pad_update_all(void);
 extern void net_update(void);
 extern void usb_keyboard_poll(void);
-extern void func_L00_0061E178(void);
+extern void gui_manager_update_sources_level(void);
 extern s32 gui_update(s32);
 extern s32 sound_update(void);
 extern void mp_lobby_update_requests(s32);
@@ -87,7 +87,7 @@ void mp_menu_run_frame(void) {
         net_update();
     }
     usb_keyboard_poll();
-    func_L00_0061E178();
+    gui_manager_update_sources_level();
     gui_update(4);
     gui_update(0);
     sound_update();

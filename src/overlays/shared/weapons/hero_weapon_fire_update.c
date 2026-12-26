@@ -97,7 +97,7 @@ extern s32 hero_weapon_has_required_ammo(Hero *, s32, s32);
 extern s32 sound_play_class_on_moby(s32, s32, void *, s32);
 extern s32 sound_play_moby(s32, s32, void *);
 extern s32 alpha_mod_installed_count(u8 *, s32, s32);
-extern f32 func_00548580(s32);
+extern f32 weapon_get_fire_interval(s32);
 extern s32 weapon_get_omega_mod(u8 *, s32);
 extern void func_L00_006FFE18(u8 *, s32, s32);
 
@@ -193,9 +193,9 @@ void hero_weapon_fire_update(Hero *hero, s32 hand) {
                 hero_queue_slot_sound_event(hero, 8, -1, -1, 0, 0);
                 bonus = alpha_mod_installed_count(hero->inventory, id, 1);
                 if (id == 9) {
-                    hero->fire_cooldown = func_00548580(7);
+                    hero->fire_cooldown = weapon_get_fire_interval(7);
                 } else {
-                    hero->fire_cooldown = func_00548580(id);
+                    hero->fire_cooldown = weapon_get_fire_interval(id);
                 }
                 if (bonus != 0) {
                     if (id == 2) {

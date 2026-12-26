@@ -38,7 +38,7 @@ s32 hill_init(Moby *, HillVars *);
 void func_004E3900(s32, s32, s32);
 void func_0058F6D0(s32, s32, Moby *);
 void func_00502250(Moby *, s32, s32);
-void func_L41_00444F00(Moby *);
+void hill_apply_glow_color(Moby *);
 s32 func_004E3B20(s32, s32, s32, s32);
 void hill_update_occupants(Moby *);
 void func_004C4650(CallbackNode **, void (*)(void *), void *);
@@ -92,7 +92,7 @@ void hill_update(Moby *moby) {
             if (vars->f64 <= 0.0f) {
                 vars->f64 = 0.0f;
                 func_00502250(moby, 1, -1);
-                func_L41_00444F00(moby);
+                hill_apply_glow_color(moby);
                 if (match_rules->f2C != 0) {
                     func_004E3B20(0x29AF, 0x326, 0x258, 2);
                 }

@@ -6,7 +6,7 @@
 extern u8 jumping_bot_anim_sets[];
 
 extern s32 rand_below(s32);
-extern void func_L00_00710C48(u8 *);
+extern void func_L00_00710C18(u8 *);
 extern void func_00484098(u8 *);
 extern void moby_motion_set_collision_size(u8 *, f32, f32, f32, f32);
 extern void moby_motion_set_speed_params(u8 *, f32, f32, f32, f32, f32, f32, f32);
@@ -64,7 +64,7 @@ void jumping_bot_init(u8 *moby) {
     if (rand_below(2)) {
         *(u16 *)(moby + 0x34) |= 0x8000;
     }
-    func_L00_00710C48(moby);
+    func_L00_00710C18(moby);
     func_00484098(moby);
     moby_motion_set_collision_size(moby, 1.0f, 1.0f, 2.0f, 6.0f);
     moby_motion_set_speed_params(moby, 0.0055555557f, 0.0055555557f, 0.16666667f, 0.16666667f, 0.06666667f, 0.06666667f, 0.18333334f);

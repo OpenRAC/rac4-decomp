@@ -194,7 +194,7 @@ extern s32 map_selection_is_active_level(s32);
 extern void ui_ranked_list_set_priority_forward(Moby *, s32, s32);
 extern void func_L00_00757F50(s32);
 extern s32 station_object_setup(Moby *);
-extern s32 func_L01_00513D70(Moby *);
+extern s32 mission_station_run_transport_scene(Moby *);
 extern void D_00514B48(void);
 extern void D_00514B68(void);
 extern void moby_exhaust_bursts_spawn(Moby *);
@@ -202,7 +202,7 @@ extern void moby_set_phase(Moby *, s32);
 extern s32 moby_set_far_drawing(Moby *, f32, f32, f32);
 extern void joint_layer_update(Moby *, void *, s32, f32, f32);
 extern void water_start_ripple_patch(s32, s32);
-extern void func_L01_005DBE80(s32, s32);
+extern void ui_player_open_menu_page(s32, s32);
 extern s32 sound_voice_is_active(s32, Moby *);
 
 /* Whether the state has just been entered; marks it as seen. */
@@ -557,7 +557,7 @@ void mission_station_update(Moby *moby) {
         break;
     case 14:
         if (enter_state(moby)) {
-            func_L01_005DBE80(0, 14);
+            ui_player_open_menu_page(0, 14);
             screen_fade_to_black(5, 0);
         }
         if (D_0021DDB4 != 0) {
@@ -618,7 +618,7 @@ void mission_station_update(Moby *moby) {
         views_set_black();
         break;
     }
-    if (!func_L01_00513D70(moby)) {
+    if (!mission_station_run_transport_scene(moby)) {
         moby_position_sine_bob(moby, &vars->bob_phase, &vars->f24, 0.05f, 0.05235988f, vu0_lane_z(vars->pos));
         moby_wobble_pal(moby, &vars->wobble_x, &vars->wobble_y, 0.05235988f, 0.0069813174f, 0.010471976f);
     }

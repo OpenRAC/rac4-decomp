@@ -4,9 +4,10 @@
 #include "names/game.h"
 
 /* Rounds the address up to the next multiple of 0x2000 and advances it past size bytes. */
-void vram_reserve(s32 *address, s32 size)
+s32 vram_reserve(s32 *address, s32 size)
 {
     s32 start = *address;
     start = (start + 0x1FFF) & -0x2000;
     *address = start + size;
+    return start;
 }

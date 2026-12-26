@@ -3,8 +3,8 @@
 #include "names/levels.h"
 
 extern void moby_picker_start(void);
-extern void func_L01_004E51F0(void);
-void *moby_picker_interface[2] = {(void *)moby_picker_start, (void *)func_L01_004E51F0};
+extern void moby_picker_is_chosen_active(void);
+void *moby_picker_interface[2] = {(void *)moby_picker_start, (void *)moby_picker_is_chosen_active};
 
 /* For interface id 11, stores 16 in the size output and returns the picker's function table;
    returns 0 otherwise. */

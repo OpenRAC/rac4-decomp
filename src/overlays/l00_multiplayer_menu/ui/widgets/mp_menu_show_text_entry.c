@@ -4,7 +4,7 @@
 #include "names/levels.h"
 
 extern void mp_menu_run_modal_page(void *arg0, s32 arg1, s32 arg2);
-extern void func_L00_0071AB38(void *);
+extern void mp_text_entry_set_prompt(void *);
 extern void mp_text_entry_set_initial_text(void *, s32);
 extern void mp_text_entry_set_keyboard_type(void *, s32);
 extern void mp_text_entry_set_connection_check(void *, s32);
@@ -21,7 +21,7 @@ s32 mp_menu_show_text_entry(void *menu, s32 arg1, s32 destination, s32 arg3, s32
     u8 saved_flag;
 
     if (entry != 0) {
-        func_L00_0071AB38(entry);
+        mp_text_entry_set_prompt(entry);
         mp_text_entry_set_initial_text(entry, destination);
         mp_text_entry_set_keyboard_type(entry, keyboard_type);
         last_index = max_length - 1;

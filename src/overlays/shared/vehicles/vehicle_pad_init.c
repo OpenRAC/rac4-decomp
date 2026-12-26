@@ -90,7 +90,7 @@ extern s32 vehicle_pad_moby_in_range(Moby *, Moby *);
 extern void matrix_make_rotation_z(vu0_q *, f32);
 extern void matrix_get_euler_angles(vu0_q *, void *);
 extern Hook *class_vtable_get(s32, s32, s32);
-extern Vehicle *func_L01_006AE9E8(Moby *);
+extern Vehicle *vehicle_find_by_moby(Moby *);
 extern void moby_set_state(Moby *, s32, s32);
 extern s32 multiplayer_match_mode;
 extern u8 *moby_array;
@@ -217,7 +217,7 @@ s32 vehicle_pad_init(Moby *moby) {
                         }
                         part->position = vu0_add_xyz(part->position, vu0_scale_xyz(vu0_scale_xyz(moby->basis[0], vu0_load_x(vehicle_spawn_pad_offset_distance)), vu0_float_x(side)));
                     }
-                    guber = func_L01_006AE9E8(part);
+                    guber = vehicle_find_by_moby(part);
                     if (guber != 0) {
                         guber->position = part->position;
                         guber->angle = *(vu0_q *)part->angle;

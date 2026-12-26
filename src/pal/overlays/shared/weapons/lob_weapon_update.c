@@ -60,7 +60,7 @@ extern u8 D_L01_002206F4;
 extern u8 lob_weapon_cannot_aim;
 extern PalObjectCallbackNode *D_L01_00222B9C;
 extern void lob_weapon_draw_landing_marker(u8 *);
-extern s32 func_00523B98(Player *, s32, s32, s32);
+extern s32 hero_peek_weapon_event(Player *, s32, s32, s32);
 extern s32 hero_weapon_is_usable(Player *, s32);
 extern void moby_set_anim_flags(Moby *, s32, s32, s32, f32);
 extern f32 *moby_get_damage_vars_pal(Moby *);
@@ -74,7 +74,7 @@ extern void lob_weapon_reset_state(Moby *);
 extern void hero_cancel_weapon_action(Player *);
 extern s32 hero_take_weapon_message(Player *, s32, s32, u8 *);
 extern void lob_weapon_throw_shot(Moby *, Player *, u8 *, vu0_q);
-extern void func_L01_0040B450(Moby *, Player *);
+extern void lob_weapon_finish_throw(Moby *, Player *);
 extern void rumble_stop_hero(s32, s32);
 extern void func_L01_00591BD8(Moby *, s32, s32);
 static inline u8 player_missing(Player *player) { if (!player) return 1; return 0; }
@@ -91,7 +91,7 @@ void lob_weapon_update(Moby *moby) {
 
     u8 enabled = D_L01_002206F4;
     hero = vars->f40;
-    if (enabled != 0 && hero != NULL && hero->f266D == 0 && func_00523B98(hero, 0, 1, 0) == 0 && hero_weapon_is_usable(hero, 0) == 0) {
+    if (enabled != 0 && hero != NULL && hero->f266D == 0 && hero_peek_weapon_event(hero, 0, 1, 0) == 0 && hero_weapon_is_usable(hero, 0) == 0) {
         cannot_aim = 1;
         lob_weapon_cannot_aim = cannot_aim;
     }
@@ -170,7 +170,7 @@ held_check:
     }
 state4:
     if (message == 4) {
-        func_L01_0040B450(moby, hero);
+        lob_weapon_finish_throw(moby, hero);
     }
 end_state:
 

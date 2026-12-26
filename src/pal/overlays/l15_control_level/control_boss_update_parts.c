@@ -70,8 +70,8 @@ extern void moby_set_rgb_pal(Moby *, s32, s32, s32);
 extern void moby_get_rgb(Moby *, s32 *, s32 *, s32 *);
 extern void moby_set_anim(Moby *, s32, s32, f32);
 extern void moby_attach_to_joint(Moby *, Moby *, s32, s32);
-extern s32 func_L01_005BB5A0(s32 *, s32, s32 *);
-extern void func_L15_004E5878(Moby *, s32);
+extern s32 voice_stream_get_sound_id(s32 *, s32, s32 *);
+extern void control_boss_clear_preview(Moby *, s32);
 
 /* One row of a matrix. */
 static __inline__ vu0_q make_row(f32 x, f32 y, f32 z) {
@@ -158,15 +158,15 @@ void control_boss_update_parts(Moby *moby) {
 
         if (vars->f104->anim_id == 2) {
             if (moby->state_type == 3) {
-                func_L15_004E5878(moby, 1);
+                control_boss_clear_preview(moby, 1);
             }
             if (vars->f104->anim_flags & 2) {
                 moby_set_anim(vars->f104, 0, 7, 0.0f);
             }
         } else if (vars->f104->anim_id == 1) {
-            func_L15_004E5878(moby, moby->state_type == 3 ? 3 : 1);
+            control_boss_clear_preview(moby, moby->state_type == 3 ? 3 : 1);
         } else {
-            func_L15_004E5878(moby, moby->state_type == 3 ? 2 : 1);
+            control_boss_clear_preview(moby, moby->state_type == 3 ? 2 : 1);
         }
         playing = 0;
         if (vars->message_index != -1) {
@@ -175,7 +175,7 @@ void control_boss_update_parts(Moby *moby) {
             if (index >= 0) {
                 s32 id;
 
-                func_L01_005BB5A0(&message_voice_stream, message_playback_voice_handle_l15[0], &id);
+                voice_stream_get_sound_id(&message_voice_stream, message_playback_voice_handle_l15[0], &id);
                 if (id == (message_table[index].fC & 0x7FFF)) {
                     playing = 1;
                 } else if (message_is_pending(vars->message_index) == 0) {
@@ -196,7 +196,7 @@ void control_boss_update_parts(Moby *moby) {
                 hero_list[0]->invulnerable_timer = 3;
             }
             if (moby->state_type == 3) {
-                func_L15_004E5878(moby, 3);
+                control_boss_clear_preview(moby, 3);
             }
         }
         moby_attach_to_joint(moby, vars->f104, 7, 0);

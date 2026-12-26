@@ -118,7 +118,7 @@ extern void flying_enemy_fire_barrels(Moby *);
 extern s32 flying_enemy_fire_anim_callback(void *, s32);
 extern void moby_spawn_tumble_smoke(Moby *);
 extern s32 encounter_request_reinforcement(void *, Moby *, s32);
-extern s32 func_L01_0056F988(Moby *);
+extern s32 encounter_refund_reinforcement(Moby *);
 extern vu0_q moby_group_find_second_best_spot(Moby *, s32);
 extern s32 moby_turn_toward_point(Moby *, vu0_q);
 extern void func_L01_005B9478(Moby *, s32);
@@ -361,9 +361,9 @@ void flying_enemy_update(Moby *moby) {
         }
         if (moby_get_jump_state_pal(moby) != 0) {
             vars->timer = 0;
-            func_L01_0056F988(moby);
+            encounter_refund_reinforcement(moby);
         } else if (moby_get_action_pal(moby) == 0 && timer_tick_short(&vars->timer) != 0) {
-            func_L01_0056F988(moby);
+            encounter_refund_reinforcement(moby);
             func_00474368(moby, 4, -1);
         }
         break;

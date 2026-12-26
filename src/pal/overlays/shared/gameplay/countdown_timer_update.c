@@ -5,7 +5,7 @@
 
 const char *text_get(s32 id);
 void func_00474368(void *object, s32 state, s32 animation);
-void func_L01_005DBFA0(s32 a0, s32 a1, s32 a2);
+void hud_popup_show_time_default(s32 a0, s32 a1, s32 a2);
 
 s32 timer_tick_pal(void *);                             /* extern */
 extern s32 challenge_result;
@@ -33,7 +33,7 @@ void countdown_timer_update(void *moby) {
             challenge_result = 2;
             func_00474368(moby, 2, -1);
         }
-        func_L01_005DBFA0(0, (s32)text_get(0x255D), (*(s32 *)((s8 *)(vars) + (4))));
+        hud_popup_show_time_default(0, (s32)text_get(0x255D), (*(s32 *)((s8 *)(vars) + (4))));
         return;
     }
 }

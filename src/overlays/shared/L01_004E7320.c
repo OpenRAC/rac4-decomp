@@ -123,13 +123,13 @@ s32 ridden_vehicle_first_modifier_joints[2] = {0, 2};
 s32 ridden_vehicle_second_modifier_joints[2] = {1, 3};
 extern s8 *match_rules;
 extern void moby_add_joint_modifier(Moby *, s32, Joint *);
-extern void func_0047BC38(Moby *, s32);
-extern void func_0047EB60(Moby *, s32);
+extern void moby_set_target_flags(Moby *, s32);
+extern void moby_set_skin_bits(Moby *, s32);
 extern void autoaim_table_add_moby(Moby *, s32);
 extern Status *vehicle_state_create(s32, Moby *);
 extern void vehicle_stats_init(Status *, f32, f32, f32);
 extern void moby_set_state(Moby *, s32, s32);
-extern void func_L01_004EB3B8(Moby *);
+extern void walker_hide_and_drop_extras(Moby *);
 
 /* Reads the size of an object. */
 static __inline__ void size_of(const Moby *moby, f32 *size) {
@@ -161,9 +161,9 @@ s32 ridden_vehicle_init(Moby *moby, Vars *vars) {
     vars->f2C = 0;
     vars->f64 = 0.95f;
     vars->f8C = 3;
-    func_0047BC38(moby, 2);
+    moby_set_target_flags(moby, 2);
     moby->fBE &= 0xE7;
-    func_0047EB60(moby, 0);
+    moby_set_skin_bits(moby, 0);
     autoaim_table_add_moby(moby, -1);
     if (multiplayer_match_mode[0] == 0 && multiplayer_match_mode[1] == 0) {
         D_003AB9A4[0] = 0;
@@ -227,7 +227,7 @@ s32 ridden_vehicle_init(Moby *moby, Vars *vars) {
         moby_set_state(moby, 1, -1);
     } else {
         moby_set_state(moby, 2, -1);
-        func_L01_004EB3B8(moby);
+        walker_hide_and_drop_extras(moby);
     }
     return 1;
 }

@@ -121,9 +121,9 @@ extern s32 walker_set_ride_height(f32, Moby *, WalkerLegsVars *, f32, f32);
 extern void walker_step_up_ahead(Moby *, WalkerLegsVars *);
 extern void walker_drive_step(Moby *, WalkerLegsVars *, vu0_q *, s32);
 extern void walker_physics_step(Moby *, WalkerLegsVars *, s32);
-extern void func_L01_004F7940(Moby *, WalkerLegsVars *);
+extern void walker_parts_copy_lighting(Moby *, WalkerLegsVars *);
 extern void walker_parts_copy_flag_bits(Moby *, WalkerLegsVars *);
-extern void func_L01_004F7A00(Moby *, WalkerLegsVars *);
+extern void walker_update_shadows(Moby *, WalkerLegsVars *);
 extern void moby_pool_release_pal(Moby *);
 extern s32 func_L01_00595A80(Moby *);
 extern void squad_mobys_hide_collision(Moby *);
@@ -168,7 +168,7 @@ void walker_legs_moby_update(Moby *moby) {
     owner = moby->owner;
     methods = vars->owner_methods;
     hero = methods->hero(owner);
-    func_L01_004F7940(moby, vars);
+    walker_parts_copy_lighting(moby, vars);
     walker_parts_copy_flag_bits(moby, vars);
     rider = methods->rider(owner);
     if (rider != 0 && (rider->f2D8 & 8)) {
@@ -322,5 +322,5 @@ void walker_legs_moby_update(Moby *moby) {
         }
     }
     methods->mark(moby->owner, 1);
-    func_L01_004F7A00(moby, vars);
+    walker_update_shadows(moby, vars);
 }

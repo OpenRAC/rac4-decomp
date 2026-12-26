@@ -55,8 +55,8 @@ extern s32 current_level;
 extern s32 draw_callbacks;
 extern void *moby_get_damage_vars(void *);
 extern void damage_record_init(void *, void *, s32, f32, vu0_q);
-extern void func_004EE000(s32);
-extern void func_004EE150(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, void *);
 extern void moby_set_state(void *, s32, s32);
 extern f32 math_atan2(f32, f32);
@@ -106,7 +106,7 @@ static __inline__ s32 other_colour(Vars *vars) {
 static __inline__ s32 trace(vu0_q *from, vu0_q *to, s32 mask, void *skip, Damage *damage) {
     s32 found;
 
-    func_004EE000(-1);
+    player_mobys_restore_collision_except(-1);
     found = coll_test_line(from, to, mask, skip, damage);
     if (found) {
         u8 kind = is_kind(trace_result.f18);
@@ -115,7 +115,7 @@ static __inline__ s32 trace(vu0_q *from, vu0_q *to, s32 mask, void *skip, Damage
             moby_set_state(trace_result.f18, 4, -1);
         }
     }
-    func_004EE150();
+    player_mobys_clear_collision();
     return found;
 }
 

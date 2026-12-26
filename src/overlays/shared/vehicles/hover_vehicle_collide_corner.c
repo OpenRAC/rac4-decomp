@@ -82,11 +82,11 @@ extern f32 collision_sweep_sphere(vu0_q, vu0_q, f32, s32, void *);
 extern f32 lerp_float(f32, f32, f32);
 extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
 extern Health *moby_get_damage_vars(Moby *);
-extern s32 func_004776D8(Moby *);
+extern s32 moby_is_crate(Moby *);
 extern s32 func_00510CA8(Moby *);
 extern Player *moby_get_guber(Moby *);
-extern s32 func_L00_005E8130(Moby *);
-extern void func_L00_005E85D0(Moby *, Moby *, s32, vu0_q, f32);
+extern s32 moby_has_collision(Moby *);
+extern void moby_damage_queue_hit_default_direction(Moby *, Moby *, s32, vu0_q, f32);
 extern s32 func_L01_005917A0(Moby *);
 
 /* A vector read through its address. */
@@ -129,7 +129,7 @@ static __inline__ s32 strike(Moby *other, Moby *moby) {
 static __inline__ s32 hurt(Moby *other, Moby *moby, f32 amount) {
     s32 pushed = 1;
 
-    func_L00_005E85D0(other, moby, 0x820, collision_hit.position, amount);
+    moby_damage_queue_hit_default_direction(other, moby, 0x820, collision_hit.position, amount);
 
     return pushed;
 }
@@ -279,7 +279,7 @@ retry:
         vu0_normalize(&way);
         normal = way;
         if (collision_hit.moby != 0) {
-            if (func_004776D8(collision_hit.moby)) {
+            if (moby_is_crate(collision_hit.moby)) {
                 pushed = strike(collision_hit.moby, moby);
             } else if (func_00510CA8(collision_hit.moby)) {
                 if (is_multiplayer == 1 && vehicle->speed >= D_003A4844[0]) {
@@ -301,7 +301,7 @@ retry:
                 }
                 pushed = hurt(collision_hit.moby, moby, amount);
             }
-            if (func_L00_005E8130(collision_hit.moby) == 0) {
+            if (moby_has_collision(collision_hit.moby) == 0) {
                 normal = vu0_set_z(normal, vu0_const_x(0));
             }
         }

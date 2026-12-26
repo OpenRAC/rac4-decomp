@@ -119,12 +119,12 @@ extern void moby_delete(Moby *);
 extern void command_menu_build(s32);
 extern void moby_make_guber(Moby *, s32, s32);
 extern void moby_set_state(Moby *, s32, s32);
-extern void ui_widgets_destroy_level(s32);
-extern void mission_banner_close_level(s32, s32);
-extern void ui_menu_enter_pending_page_level(s32, s32);
-extern void gui_context_current_level(s32, f32);
+extern void ui_ranked_list_add_level(s32);
+extern void hud_multiplier_set_level(s32, s32);
+extern void func_L00_0061E868(s32, s32);
+extern void asset_load_start_next_level(s32, f32);
 extern f32 team_upgrade_get_duration_scale(Moby *, s32);
-extern s32 func_L41_0040E0E0(u8);
+extern s32 command_menu_is_visible(u8);
 extern void ui_play_sound(s32);
 extern char *text_get(s32);
 extern char *libc_strcpy(char *, const char *);
@@ -132,8 +132,8 @@ extern void libc_strcat(char *, char *);
 extern s32 libc_sprintf(char *, const char *, ...);
 extern s32 message_is_pending(s32);
 extern void message_cancel(s32, s32);
-extern s32 map_load_level_image_level(u8);
-extern void func_L00_0061E610(u8, char *, s32);
+extern s32 moby_marker_add_level(u8);
+extern void ui_player_get_layout_level(u8, char *, s32);
 extern s32 team_upgrade_event2_matches(Moby *, s32);
 extern s32 team_upgrade_event3_matches(Moby *, s32);
 extern s32 func_L41_0040DE98(u8);
@@ -147,7 +147,7 @@ extern void command_menu_show(u8);
 extern void sound_play_moby(s32, s32, Moby *);
 extern void message_request_once(s32, s32, s32);
 extern s32 command_menu_poll_buttons(Player *);
-extern void func_L41_0040F4E0(Moby *, s32, s32, s32);
+extern void mp_match_send_command_choice(Moby *, s32, s32, s32);
 extern s32 command_menu_is_idle(u8);
 extern void command_menu_hide(u8);
 extern void command_menu_fade_press(u8);
@@ -219,17 +219,17 @@ void mp_match_controller_update(Moby *moby)
         break;
     case 1:
         if (first_time(moby) && match_rules->f9) {
-            ui_widgets_destroy_level(match_player_stats_l41.f68);
+            ui_ranked_list_add_level(match_player_stats_l41.f68);
         }
         if ((game_frame_count & 3) == (((s32)moby >> 8) & 3)) {
             for (n = 0; n < match_player_stats_l41.count; n++) {
                 if (match_rules->f23) {
-                    mission_banner_close_level(n, match_player_stats_l41.f5F0[n]);
+                    hud_multiplier_set_level(n, match_player_stats_l41.f5F0[n]);
                 } else {
-                    mission_banner_close_level(n, match_player_stats_l41.f580[n]);
+                    hud_multiplier_set_level(n, match_player_stats_l41.f580[n]);
                 }
                 if (match_rules->f9) {
-                    ui_menu_enter_pending_page_level(n, match_player_stats_l41.f5F0[n]);
+                    func_L00_0061E868(n, match_player_stats_l41.f5F0[n]);
                 }
             }
         }
@@ -252,7 +252,7 @@ void mp_match_controller_update(Moby *moby)
 
                         if (t == 0.0f) left = 0.0f;
                         t = left;
-                        gui_context_current_level(side, t);
+                        asset_load_start_next_level(side, t);
                     } else {
                         if (match_rules->f28) {
                             if (60.0f <= t && vars->held[player->team] > 0) {
@@ -264,10 +264,10 @@ void mp_match_controller_update(Moby *moby)
                                 r = (f32)(duration_ms - elapsed_ms) / 1000.0f;
                                 r += 1.0f;
                                 if (r < 0.0f) r = 0.0f;
-                                gui_context_current_level(player->team, r);
+                                asset_load_start_next_level(player->team, r);
                             }
                         }
-                        if (match_rules->f27 != 3 && func_L41_0040E0E0(player->id)) {
+                        if (match_rules->f27 != 3 && command_menu_is_visible(player->id)) {
                             f32 r = (f32)(vars->f4 - (online_session_state.now - vars->next[player->team])) / 1000.0f;
                             s32 page;
                             s32 secs;
@@ -296,8 +296,8 @@ void mp_match_controller_update(Moby *moby)
                                     message_records.f48C8 |= 1 << ((current_level - 1) % 20);
                                 }
                             }
-                            if (!map_load_level_image_level(player->id)) {
-                                func_L00_0061E610(player->id, mp_match_countdown_texts[player->id], 2);
+                            if (!moby_marker_add_level(player->id)) {
+                                ui_player_get_layout_level(player->id, mp_match_countdown_texts[player->id], 2);
                             }
                         }
                     }
@@ -335,7 +335,7 @@ void mp_match_controller_update(Moby *moby)
                             }
                             break;
                         }
-                        if (!func_L41_0040E0E0(player->id) && !has_item) {
+                        if (!command_menu_is_visible(player->id) && !has_item) {
                             u8 id;
 
                             hud_popup_show_text_id(player->id, 0x2320);
@@ -348,7 +348,7 @@ void mp_match_controller_update(Moby *moby)
                             command_menu_show(id);
                             sound_play_moby(0, 0x10, moby);
                             message_request_once(0x2F5B, 0x63C, 2);
-                        } else if (func_L41_0040E0E0(player->id) && !has_item) {
+                        } else if (command_menu_is_visible(player->id) && !has_item) {
                             s32 choice;
 
                             hud_popup_show_text_id(player->id, 0x2320);
@@ -357,7 +357,7 @@ void mp_match_controller_update(Moby *moby)
                             choice = command_menu_poll_buttons(player);
                             if (choice >= 0) {
                                 sound_play_moby(1, 0x10, moby);
-                                func_L41_0040F4E0(moby, player->index, page, command_menu_entries_l41[player->id][choice].item);
+                                mp_match_send_command_choice(moby, player->index, page, command_menu_entries_l41[player->id][choice].item);
                                 switch (page) {
                                 case 1:
                                     vars->x[player->index] = command_menu_entries_l41[player->id][choice].item;
@@ -370,7 +370,7 @@ void mp_match_controller_update(Moby *moby)
                                     break;
                                 }
                             }
-                        } else if (func_L41_0040E0E0(player->id) && has_item) {
+                        } else if (command_menu_is_visible(player->id) && has_item) {
                             u8 id = player->id;
 
                             if (command_menu_is_idle(id)) {
@@ -381,7 +381,7 @@ void mp_match_controller_update(Moby *moby)
                         command_menu_fade_press(player->id);
                         command_menu_pulse_icons(player->id);
                         command_menu_flash_update(player->id);
-                    } else if (func_L41_0040E0E0(player->id)) {
+                    } else if (command_menu_is_visible(player->id)) {
                         if (command_menu_is_idle(player->id)) {
                             u8 id = player->id;
 

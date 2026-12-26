@@ -51,7 +51,7 @@ extern void moby_joint_world_matrix_pal(Moby *, s32, vu0_q *);
 extern void moby_set_anim_frame_pal(Moby *, s32, f32);
 extern void moby_set_anim(Moby *, s32, s32, f32);
 extern void moby_get_aim_point(void *, vu0_q *, s32);
-extern s32 func_L01_006BA920(Hero *, s32, u8, s32, vu0_q *, s32);
+extern s32 shot_net_note_fired(Hero *, s32, u8, s32, vu0_q *, s32);
 
 /* Distance between two points. */
 static __inline__ f32 distance(vu0_q a, vu0_q b)
@@ -122,7 +122,7 @@ void turret_fire_guns(Moby *moby)
         way = vu0_resize_at_slot(&vars->fire_direction, speed);
     }
     rumble_start_id(0x1B, hero->pad);
-    func_L01_006BA920(hero, 0xB, vars->side, 0, &way, 1);
+    shot_net_note_fired(hero, 0xB, vars->side, 0, &way, 1);
     vars->timer = 7;
     vars->side ^= 1;
 }

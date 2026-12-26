@@ -78,7 +78,7 @@ void gui_element_get_rect(void*, f32*, f32*, s32*, s32*);
 void gui_element_set_position(void*, f32, f32);
 void* weapon_def_get(s32, s32);
 s32 weapon_get_omega_mod(void*, s32);
-s32 func_004989F0(s32);
+s32 ui_palette_get_omega_mod_color(s32);
 void gui_element_set_color(void*, s32);
 void weapon_mod_menu_fill_mod_slots(void);
 s32 omega_mod_is_owned(void*, s32);
@@ -183,7 +183,7 @@ void weapon_mod_menu_init(void) {
                 s32 ret = weapon_get_omega_mod(hero->f26E4, s4);
                 if (ret != 0) {
                     gui_element_set_visible(ui_id_offset(&D_00221880, weapon_mod_menu_weapon_widgets[s3].omega_element), 1);
-                    gui_element_set_color(ui_id_offset(&D_00221880, weapon_mod_menu_weapon_widgets[s3].omega_element), func_004989F0(ret));
+                    gui_element_set_color(ui_id_offset(&D_00221880, weapon_mod_menu_weapon_widgets[s3].omega_element), ui_palette_get_omega_mod_color(ret));
                 }
             }
         } else {

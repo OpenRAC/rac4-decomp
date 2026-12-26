@@ -20,14 +20,14 @@ typedef struct {
 extern s32 game_state, current_level, current_mission;
 extern s32 multiplayer_match_mode, coop_campaign_active;
 u8 *active_challenge_objective = NULL;
-extern s32 func_L01_00585D40(void *);
+extern s32 mission_moby_take_out_if_marked(void *);
 extern s32 challenge_objective_init(void *);
 extern s32 area_contains_point(vu0_q, s32);
 extern s32 cuboid_contains_point(void *, s32, s32);
 extern void challenge_objective_count_hit(void *, s32);
 extern const char *text_get(s32);
 extern void hud_counter_show_default(s32, s32, s32, s32);
-extern void func_L01_005D74F0(s32, s32, s32);
+extern void hud_popup_show_time_default(s32, s32, s32);
 extern s32 challenge_check_result(void *);
 extern void hero_remove_withheld_weapons(void *);
 extern void weapon_withheld_list_clear(void *);
@@ -52,7 +52,7 @@ void challenge_objective_update(u8 *moby)
     u8 *p;
     s32 i;
     s32 active;
-    if (game_state == 2 || func_L01_00585D40(moby) || challenge_objective_init(moby)) return;
+    if (game_state == 2 || mission_moby_take_out_if_marked(moby) || challenge_objective_init(moby)) return;
     v = *(Vars **)(moby + 0xAC);
     if ((current_level == 1 || current_level == 21) && current_mission == 25) {
         u8 *other;
@@ -83,9 +83,9 @@ void challenge_objective_update(u8 *moby)
                 hud_counter_show_default(1, (s32)text_get(0x25A9), v->count < v->goal ? v->count : v->goal, v->goal);
         }
         if (v->seconds >= 0) {
-            func_L01_005D74F0(0, (s32)text_get(0x255D), v->timer);
+            hud_popup_show_time_default(0, (s32)text_get(0x255D), v->timer);
             if (!multiplayer_match_mode && coop_campaign_active == 1)
-                func_L01_005D74F0(1, (s32)text_get(0x255D), v->timer);
+                hud_popup_show_time_default(1, (s32)text_get(0x255D), v->timer);
         }
     }
     if (challenge_check_result(moby)) {

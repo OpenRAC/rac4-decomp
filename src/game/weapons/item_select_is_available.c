@@ -6,7 +6,7 @@
 extern s32 squad_item_is_owned(s32 arg0);
 extern void *squad_get(void);
 extern s32 item_select_get_slot_item(s32);
-extern s32 func_004CCFD8(s32 i);
+extern s32 item_select_get_split_screen_weapon(s32 i);
 extern s32 gui_context_current(void);
 extern void *local_hero_get(s32 arg0);
 extern s32 weapon_is_owned(s32, s32);
@@ -28,7 +28,7 @@ s32 item_select_is_available(s32 item) {
     if (item < 8) {
         if (is_online_game == 0 && D_0021EDD8 == 1) {
             s0 = local_hero_get(gui_context_current());
-            return weapon_is_owned(*(s32 *)(s0 + 0x26E4), func_004CCFD8(item));
+            return weapon_is_owned(*(s32 *)(s0 + 0x26E4), item_select_get_split_screen_weapon(item));
         }
         p = squad_get();
         if (p != 0 && *(s32 *)(p + 0x1D0) == 0) {

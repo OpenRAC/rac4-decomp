@@ -214,7 +214,7 @@ extern void camera_shake_in_range(s32, vu0_q, s32, f32, f32, f32);
 extern void hero_shape_knockback(Hero *, vu0_q *, f32, f32, s32);
 extern void hero_scale_point_height(Hero *, vu0_q *, vu0_q *, f32);
 extern vu0_q vector_limit_length(vu0_q, f32);
-extern void func_00477F78(Moby *, s32 *);
+extern void moby_flash_hit_tint(Moby *, s32 *);
 
 static __inline__ f32 scaled(f32 rate, f32 value, f32 step) {
     return rate * value * step;
@@ -625,6 +625,6 @@ s32 hero_handle_hit(Hero *hero, s32 apply) {
     }
     if (hero->local && !special)
         hero->ops->f40(hero, &push, held, team, light);
-    func_00477F78(hero->moby, &hero->f2EBC);
+    moby_flash_hit_tint(hero->moby, &hero->f2EBC);
     return 1;
 }

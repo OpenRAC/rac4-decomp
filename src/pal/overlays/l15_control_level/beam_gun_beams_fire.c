@@ -80,7 +80,7 @@ extern vu0_q beam_gun_second_arc_ends[2];
 extern u8 control_boss_arc_style[];
 
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, Damage *);
-extern Moby *func_0044E7A8(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
+extern Moby *ribbon_moby_request_spawn(void *, vu0_q *, vu0_q *, s32, s32, s32, void *, s32, s32, s32);
 extern void callback_list_append_pal(void *, void (*)(void *), void *);
 extern f32 math_cos(f32);
 extern f32 math_sin(f32);
@@ -91,9 +91,9 @@ extern s32 rand_int_pal(s32, s32);
 extern void func_00474368(Moby *, s32, s32);
 extern void damage_record_init_pal(Damage *, Moby *, s32, vu0_q, f32);
 extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
-extern void func_004EF038(s32);
-extern void func_004EF188(void);
-extern BeamCalls *func_L01_00434658(s32, s32, s32 *);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
+extern BeamCalls *beam_gun_arcs_get_interface(s32, s32, s32 *);
 extern void effect_spawn_spark_burst(void *, vu0_q, vu0_q, f32, f32, f32, s32, s32, s32, s32, s32);
 extern void beam_gun_glow_draw(void *);
 
@@ -129,14 +129,14 @@ static __inline__ s32 is_marking(Hit *hit) {
 static __inline__ s32 trace(Damage *damage, vu0_q *to, vu0_q *from, Moby *owner) {
     s32 hit;
 
-    func_004EF038(-1);
+    player_mobys_restore_collision_except(-1);
     hit = coll_test_line(from, to, 0, owner, damage);
     if (hit) {
         if (hit_shot(&collision_hit) && is_marking(&collision_hit)) {
             func_00474368(collision_hit.moby, 4, -1);
         }
     }
-    func_004EF188();
+    player_mobys_clear_collision();
     return hit;
 }
 
@@ -260,7 +260,7 @@ void beam_gun_beams_fire(Moby *moby, f32 power) {
     }
 
     size = 0;
-    calls = func_L01_00434658(0x2018, 0, &size);
+    calls = beam_gun_arcs_get_interface(0x2018, 0, &size);
     {
         vu0_q *ends[12] = {
             &a, &vars->ends[0],
@@ -278,7 +278,7 @@ void beam_gun_beams_fire(Moby *moby, f32 power) {
                 Moby **beam = &vars->beams[i];
 
                 if (*beam == 0 || (*beam)->class_id != 0x2018 || (*beam)->state == 0xFE || (*beam)->state == 0xFD) {
-                    *beam = func_0044E7A8(D_002225A0, ends[i * 2], ends[i * 2 + 1], (rand_int_pal(10, 20) * 5 + 2) / 6, 4, 1, control_boss_arc_style, 0, 0, 0xFFF1B0FF);
+                    *beam = ribbon_moby_request_spawn(D_002225A0, ends[i * 2], ends[i * 2 + 1], (rand_int_pal(10, 20) * 5 + 2) / 6, 4, 1, control_boss_arc_style, 0, 0, 0xFFF1B0FF);
                 } else {
                     calls->set_start(*beam, ends[i * 2]);
                     calls->set_end(*beam, ends[i * 2 + 1]);
@@ -291,7 +291,7 @@ void beam_gun_beams_fire(Moby *moby, f32 power) {
                 Moby **beam = &vars->beams[i];
 
                 if (*beam == 0 || (*beam)->class_id != 0x2018 || (*beam)->state == 0xFE || (*beam)->state == 0xFD) {
-                    *beam = func_0044E7A8(D_002225A0, ends[i * 2], ends[i * 2 + 1], (rand_int_pal(10, 20) * 5 + 2) / 6, 4, 1, control_boss_arc_style, 0, 0, 0xFFFF7F7F);
+                    *beam = ribbon_moby_request_spawn(D_002225A0, ends[i * 2], ends[i * 2 + 1], (rand_int_pal(10, 20) * 5 + 2) / 6, 4, 1, control_boss_arc_style, 0, 0, 0xFFFF7F7F);
                 } else {
                     calls->set_start(*beam, ends[i * 2]);
                     calls->set_end(*beam, ends[i * 2 + 1]);

@@ -287,7 +287,7 @@ static inline void initializeMethodStorage(PalMenuConnectionMethods *table, u8 *
 
 extern s32 sslv3_client_method_needs_init[];
 extern PalMenuConnectionMethods sslv3_client_method_data;
-extern PalMenuConnectionMethods *func_L00_004FE258(void);
+extern PalMenuConnectionMethods *ssl3_base_method(void);
 extern s32 ssl3_connect(void *object);
 extern void *ssl3_client_method_for_version(s32 type);
 
@@ -297,7 +297,7 @@ PalMenuConnectionMethods *sslv3_client_method(void)
 {
     if (sslv3_client_method_needs_init[0] != 0) {
         sslv3_client_method_needs_init[0] = 0;
-        sslv3_client_method_data = *func_L00_004FE258();
+        sslv3_client_method_data = *ssl3_base_method();
         sslv3_client_method_data.connect = ssl3_connect;
         sslv3_client_method_data.method_for_version = ssl3_client_method_for_version;
     }

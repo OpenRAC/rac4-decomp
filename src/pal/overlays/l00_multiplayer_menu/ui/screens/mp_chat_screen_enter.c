@@ -83,7 +83,7 @@ extern void gui_element_get_position_level_pal(s32, f32 *, f32 *);
 extern void mp_keyboard_set_position(Widget *, f32, f32);
 extern void mp_keyboard_set_buffer_pal(Widget *, s32);
 extern void mp_keyboard_clear(Widget *);
-extern void func_L00_0070EF18(void);
+extern void mp_clan_channel_create(void);
 extern void mp_chat_screen_setup_widgets(ChatScreen *);
 
 void mp_chat_screen_enter(ChatScreen *p) {
@@ -143,7 +143,7 @@ void mp_chat_screen_enter(ChatScreen *p) {
     p->typing = 0;
     p->x2881 = 0;
     p->text_entry->vtable->update(p->text_entry);
-    func_L00_0070EF18();
+    mp_clan_channel_create();
     mp_chat_screen_setup_widgets(p);
     p->x2882 = 0;
 }

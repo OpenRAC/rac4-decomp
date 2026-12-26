@@ -74,7 +74,7 @@ extern void sound_stop_moby_voices(s32 object, s32 only_flagged);
 extern s32 func_00525190(Hero *hero);
 extern void moby_delete(void *);
 extern void matrix_normalize_columns(Mtx3 *);
-extern void func_L00_00520F68(u8 *object);
+extern void evp_pkey_free_forward(u8 *object);
 extern void moby_joint_world_matrix(u8 *, s32, Bone *);
 
 static inline void copyRotation(Mtx3 *dst, const Mtx3 *src)
@@ -158,12 +158,12 @@ void hero_attachment_update(Moby *moby)
         moby->position = hero->weapon_moby->position;
         moby->fC0 = hero->weapon_moby->fC0;
         matrix_normalize_columns(&moby->fC0);
-        func_L00_00520F68((u8 *)moby);
+        evp_pkey_free_forward((u8 *)moby);
     } else {
         moby_joint_world_matrix(hero->moby, 0, &bone);
         moby->position = bone.pos;
         copyRotation(&moby->fC0, &bone.m);
         matrix_normalize_columns(&moby->fC0);
-        func_L00_00520F68((u8 *)moby);
+        evp_pkey_free_forward((u8 *)moby);
     }
 }

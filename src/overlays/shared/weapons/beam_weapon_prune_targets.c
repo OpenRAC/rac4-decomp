@@ -28,7 +28,7 @@ typedef struct {
 } Moby;
 
 extern s32 moby_is_dead_or_excluded(Target *);
-extern vu0_q func_L01_00465FE8(Target *);
+extern vu0_q beam_weapon_get_aim_point(Target *);
 extern void beam_weapon_remove_target(Moby *, s32);
 extern void beam_weapon_move_target_slot(Moby *, s32, s32);
 
@@ -62,7 +62,7 @@ void beam_weapon_prune_targets(Moby *moby, vu0_q eye) {
         } else if (vars->targets[i]->cls != vars->classes[i]) {
             drop = 1;
         } else {
-            vu0_q point = func_L01_00465FE8(vars->targets[i]);
+            vu0_q point = beam_weapon_get_aim_point(vars->targets[i]);
 
             if (dot(point, point) != 0.0f) {
                 if (dot(unit_of(vu0_sub_xyz(point, eye)), vars->hero->forward) < 0.8f) {

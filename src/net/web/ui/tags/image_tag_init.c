@@ -5,7 +5,7 @@
 
 extern void ui_widget_init(void *);
 extern void image_tag_set_defaults(u8 *p);
-extern s32 func_01EF89D8(s32 arg0, s32 arg1, s32 arg2, s32 *arg3);
+extern s32 image_tag_parse_type(s32 arg0, s32 arg1, s32 arg2, s32 *arg3);
 extern s32 ui_read_int_attribute(s32 arg0, s32 arg1, s32 *arg2);
 extern s32 ui_read_string_attribute(s32 a, void *b, void *out);
 extern void html_decode_in_place(s8 *arg0);
@@ -31,7 +31,7 @@ void image_tag_init(u8 *tag, s32 node) {
     ui_widget_init(tag);
     *(char **)(tag + 0xB0) = image_tag_vtable;
     image_tag_set_defaults(tag);
-    func_01EF89D8((s32)tag, *(s32 *)tag, (s32)str_type, (s32 *)(tag + 0x13C));
+    image_tag_parse_type((s32)tag, *(s32 *)tag, (s32)str_type, (s32 *)(tag + 0x13C));
     ui_read_int_attribute(node, (s32)image_tag_id_attribute_name, &id);
     ui_read_int_attribute(node, (s32)str_width_3, (s32 *)(tag + 0x154));
     ui_read_int_attribute(node, (s32)str_height_3, (s32 *)(tag + 0x158));

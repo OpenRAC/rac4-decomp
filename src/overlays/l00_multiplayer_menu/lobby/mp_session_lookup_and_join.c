@@ -37,8 +37,8 @@ extern s32 net_request_check_timeout(u8 *arg0, s32 arg1);
 extern s32 mp_session_fetch_key(s8 *arg0);
 extern s32 mp_session_connect_world_server(u8 *st, char *name, s32 id);
 extern s32 mp_session_disconnect(void *arg0);
-extern void func_0015D448(void);
-extern void func_0015D700(void);
+extern void net_forward_session_lookup_reply(void);
+extern void net_forward_session_join_reply(void);
 
 extern u16 mp_session_message_header[];
 extern u16 mp_session_path_format[];
@@ -67,7 +67,7 @@ s32 mp_session_lookup_and_join(u8 *st, u8 flag, char *name, s32 id) {
     st[0x121] = 1;
     g[0] = 1;
     *(s32 *)(g + 8) = (s32)func_0012FEB0(timer_get_ticks(), 0x24000);
-    net_set_last_result(net_send_request_4_27(&query, (s32)func_0015D448, 0));
+    net_set_last_result(net_send_request_4_27(&query, (s32)net_forward_session_lookup_reply, 0));
     ok = 1;
     tbl = online_session_state_short;
     while (st[0x121] != 0) {
@@ -130,7 +130,7 @@ s32 mp_session_lookup_and_join(u8 *st, u8 flag, char *name, s32 id) {
                 st[0x174] = 1;
                 g[0] = 1;
                 *(s32 *)(g + 8) = (s32)func_0012FEB0(timer_get_ticks(), 0x24000);
-                net_set_last_result(func_1ED7CA8(&buf.join, (s32)func_0015D700, 0));
+                net_set_last_result(func_1ED7CA8(&buf.join, (s32)net_forward_session_join_reply, 0));
                 while (st[0x174] != 0) {
                     if (net_get_last_result() != 0 || ((MpSessionNetState *)online_session_state_short)->f2C4 != 0) {
                         *(s32 *)(g + 0x10) = 0x5C;

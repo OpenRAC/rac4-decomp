@@ -8,7 +8,7 @@ extern void ui_list_open(s32 arg0, void (*arg1)());
 extern void ui_list_set_geometry(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
 extern void ui_list_set_items(s32 slot, s32 count, void *items);
 extern void ui_list_set_header_image(s32 arg0, s8 arg1);
-extern void *func_004A1D88(void);
+extern void *title_menu_screen_get(void);
 extern s32 sound_play_by_index(u32 index, s32 param_a, s32 param_b);
 extern void gui_id_base_reset(void *arg0);
 extern s32 gui_queue_screen(void *arg0);
@@ -37,6 +37,6 @@ void title_menu_open(s32 screen) {
     ui_list_set_header_image(screen, 0);
     ui_list_set_items(screen, 5, title_menu_entries);
     ui_list_open(screen, 0);
-    gui_id_base_reset(func_004A1D88());
-    gui_queue_screen(func_004A1D88());
+    gui_id_base_reset(title_menu_screen_get());
+    gui_queue_screen(title_menu_screen_get());
 }

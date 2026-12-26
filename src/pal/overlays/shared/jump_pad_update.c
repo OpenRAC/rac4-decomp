@@ -100,8 +100,8 @@ extern s32 sound_play_moby_pal(s32, s32, Moby *);
 extern f32 angle_add_pal(f32, f32);
 extern f32 math_sin(f32);
 extern s32 color_mix_pal(s32, s32, f32);
-extern void func_L01_004B2A90(Moby *);
-extern void func_L01_004B2CF8(void);
+extern void rising_sparks_update(Moby *);
+extern void rising_sparks_draw_glows(void);
 extern void callback_list_append_pal(void *, void (*)(void), Moby *);
 extern s32 camera_scene_chain_is_done(s32);
 extern void launch_pad_get_target_position(Moby *, vu0_q *);
@@ -143,8 +143,8 @@ static __inline__ void pulse(Moby *moby, Vars *vars) {
 
 /* Draws the sparks and asks for the beam. */
 static __inline__ void show(Moby *moby) {
-    func_L01_004B2A90(moby);
-    callback_list_append_pal(&D_00222B98, func_L01_004B2CF8, moby);
+    rising_sparks_update(moby);
+    callback_list_append_pal(&D_00222B98, rising_sparks_draw_glows, moby);
 }
 
 /* The way from one place to another. */

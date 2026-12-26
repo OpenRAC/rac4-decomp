@@ -13,7 +13,7 @@ struct ListBox {
 };
 
 void assert_fail(char *, s32);
-void *func_01EEE39C(void);
+void *web_get_sound(void);
 extern s32 ui_list_box_file_name[];
 extern char ui_list_box_empty_argument[];
 
@@ -75,7 +75,7 @@ void ui_list_box_move_selection(ListBox *list, s32 direction) {
             assert_fail((char *)ui_list_box_file_name, 0x177);
         }
         if (old_selected != list->selected_index) {
-            void *t = func_01EEE39C();
+            void *t = web_get_sound();
             (*(void (**)(void *, s32, void *))(*(u32 *)t + 0xC))(t, 5, ui_list_box_empty_argument);
         }
     }

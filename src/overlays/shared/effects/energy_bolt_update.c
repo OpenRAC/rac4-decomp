@@ -73,8 +73,8 @@ extern void moby_delete(void *);
 extern void moby_set_state(void *, s32, s32);
 extern void damage_record_init(void *, void *, s32, f32, vu0_q);
 extern void moby_damage_sphere(void *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
-extern void func_004EE000(s32);
-extern void func_004EE150(void);
+extern void player_mobys_restore_collision_except(s32);
+extern void player_mobys_clear_collision(void);
 extern s32 coll_test_sphere(vu0_q *, s32, void *, void *, f32);
 extern void energy_bolt_spawn_burst(vu0_q *, s32, s32, s32, f32, s32, s32);
 extern void energy_bolt_draw(void *);
@@ -151,7 +151,7 @@ static __inline__ s32 hit_shield(Hit *hit) {
 static __inline__ s32 find_hit(vu0_q *from, vu0_q *to, s32 flags, void *skip, void *damage, s32 player) {
     s32 hit;
 
-    func_004EE000(owner_at(player));
+    player_mobys_restore_collision_except(owner_at(player));
     hit = coll_test_line(from, to, flags, skip, damage);
     if (hit) {
         if (hit_shield(&trace_result)) {
@@ -162,15 +162,15 @@ static __inline__ s32 find_hit(vu0_q *from, vu0_q *to, s32 flags, void *skip, vo
             }
         }
     }
-    func_004EE150();
+    player_mobys_clear_collision();
     return hit;
 }
 
 /* Damages everything within a radius of a point. */
 static __inline__ void blast(vu0_q *position, s32 flags, void *skip, void *damage, f32 radius, s32 player) {
-    func_004EE000(owner_of(player));
+    player_mobys_restore_collision_except(owner_of(player));
     coll_test_sphere(position, flags, skip, damage, radius);
-    func_004EE150();
+    player_mobys_clear_collision();
 }
 
 /* The bolt's push, faster by a factor and with a weight. */

@@ -204,7 +204,7 @@ extern void shorten_vector_off_heading(Hero *, vu0_q *);
 extern void hero_apply_gravity(f32, Hero *, vu0_q *, const vu0_q *);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, s32, s32);
 extern s32 collision_hit_material(void);
-extern s32 func_L01_00596DE8(Moby *);
+extern s32 wrench_can_hit_moby(Moby *);
 extern s32 sound_play_moby(s32, s32, Moby *);
 extern void wrench_spawn_hit_sparks(Moby *, Hero *);
 extern void moby_damage_queue_hit(Moby *, Moby *, s32, vu0_q, vu0_q, f32);
@@ -227,7 +227,7 @@ extern void hero_play_sound(Hero *, s32, s32);
 extern u8 *sound_from_handle(s16);
 extern void sound_stop_handle(s32);
 extern void afterimage_clear(void *);
-extern s32 func_004776D8(Moby *);
+extern s32 moby_is_crate(Moby *);
 extern DamageRecord *moby_get_damage_vars(Moby *);
 extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
 extern void wrench_spawn_spark_rings(vu0_q *, s32);
@@ -700,7 +700,7 @@ void wrench_update(Moby *wrench)
             shorten_vector_off_heading(hero, &offset);
             end = vu0_add_xyz(end, offset);
             if (hero->swing_blocked == 0 && is_blocked(&start, &end) && is_solid()) {
-                if (trace_result.x18 == 0 || func_L01_00596DE8(trace_result.x18) != 0) {
+                if (trace_result.x18 == 0 || wrench_can_hit_moby(trace_result.x18) != 0) {
                     hero->swing_blocked = 1;
                     sound_play_moby(2, 0, wrench);
                     wrench_spawn_hit_sparks(wrench, hero);
@@ -924,7 +924,7 @@ void wrench_update(Moby *wrench)
         }
         hit = 0;
         if (is_blocked(&saved, &wrench->position) && is_solid()) {
-            if (trace_result.x18 == 0 || func_004776D8(trace_result.x18) == 0) {
+            if (trace_result.x18 == 0 || moby_is_crate(trace_result.x18) == 0) {
                 hit = trace_result.x1C != 0;
             }
         }

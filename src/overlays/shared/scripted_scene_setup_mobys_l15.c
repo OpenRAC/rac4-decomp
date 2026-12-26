@@ -33,7 +33,7 @@ extern SceneMobyList scripted_scene;
 extern Hero *hero_list[11];
 extern s32 current_level;
 extern void scripted_scene_moby_pulse_color(s32, s32, u32, u32);
-extern void func_L15_00500480(void);
+extern void scene_update_effects_by_mode_l15(void);
 extern void exhaust_flames_set_enabled(s32);
 
 /* Sets class-specific effects and resets a state byte on each player. */
@@ -78,7 +78,7 @@ void scripted_scene_setup_mobys_l15(void) {
         }
     }
 
-    func_L15_00500480();
+    scene_update_effects_by_mode_l15();
     exhaust_flames_set_enabled(0);
     player = hero_list[0];
     slot = hero_list;

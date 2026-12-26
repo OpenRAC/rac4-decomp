@@ -71,7 +71,7 @@ extern s32 *hero_count_ptr;
 extern void popup_queue_flush(void *);
 extern s32 popup_queue_show_next_pal(void *);
 extern void game_state_request_previous(s32, s32);
-extern void func_004E64B8(void);
+extern void scene_callbacks_reset(void);
 extern void scene_screen_refresh(void);
 extern void moby_update_all_by_order(void);
 extern void sound_instances_update(void);
@@ -139,7 +139,7 @@ void scripted_scene_update_level(void) {
 
         D_002212D0 = (D_00237100.frame - start) * 0.06666667f;
     }
-    func_004E64B8();
+    scene_callbacks_reset();
     scene_screen_refresh();
     moby_update_all_by_order();
     sound_instances_update();

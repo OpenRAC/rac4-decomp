@@ -27,9 +27,9 @@ extern s32 libc_strlen(u8 *);
 extern s32 font_decode_char(const u8 *text, s32 position, s32 *glyph);
 extern s32 font_string_width(const u8 *text, s32 length, f32 scale);
 extern void text_copy_bounded_wide_safe(u8 *dst, const u8 *src, s32 size);
-extern s32 func_L00_005BE048(void);
-extern void func_L00_005BE050(s32);
-extern s32 func_L00_0069CD40(s32, s32, u8 *);
+extern s32 font_get_scale_rounding_level(void);
+extern void font_set_scale_rounding_level(s32);
+extern s32 gui_element_get_alignment_level(s32, s32, u8 *);
 extern TextStyle *gui_element_find_level(s32);
 extern s32 text_truncate_to_width(TextBox *, u8 *, s32, f32);
 extern void mp_text_box_insert_space(TextBox *, u8 *, s32, s32, s32);
@@ -69,10 +69,10 @@ void mp_text_box_wrap_lines(TextBox *box) {
     }
     scale = 1.0f;
     style = gui_element_find_level(box->handle);
-    saved = func_L00_005BE048();
+    saved = font_get_scale_rounding_level();
     font[0] = 0;
-    func_L00_0069CD40(box->handle, 2, font);
-    func_L00_005BE050(font[0]);
+    gui_element_get_alignment_level(box->handle, 2, font);
+    font_set_scale_rounding_level(font[0]);
     if (style != NULL) {
         scale = style->scale;
     }
@@ -152,6 +152,6 @@ void mp_text_box_wrap_lines(TextBox *box) {
         }
         lines++;
     }
-    func_L00_005BE050(saved);
+    font_set_scale_rounding_level(saved);
     box->lines = lines;
 }

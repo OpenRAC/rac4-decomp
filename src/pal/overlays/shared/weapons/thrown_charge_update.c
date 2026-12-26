@@ -65,7 +65,7 @@ extern f32 rand_range_pal(f32, f32);
 extern void func_00474368(Moby *, s32, s32);
 extern void shadow_blob_add(Moby *, f32, f32);
 extern void moby_update_tint(Moby *, s32);
-extern s32 func_00478000(Moby *);
+extern s32 moby_is_crate(Moby *);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
 extern vu0_q vector_reflect_off_plane(vu0_q, vu0_q);
 extern void func_L01_00444FF8(Moby *, s32);
@@ -150,7 +150,7 @@ void thrown_charge_update(Moby *moby) {
             vars->owner->solid = vars->owner->model->f10;
         }
         if (vars->hits == 0 && coll_sphere_push(position, 1.5f, 0, vars->owner) != 0 && trace_result.moby != NULL
-            && func_00478000(trace_result.moby) == 0 && trace_result.moby != NULL && trace_result.moby->model != NULL
+            && moby_is_crate(trace_result.moby) == 0 && trace_result.moby != NULL && trace_result.moby->model != NULL
             && trace_result.moby->model->f46 == 5) {
             func_L01_00444FF8(moby, 1);
         }

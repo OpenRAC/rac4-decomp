@@ -30,7 +30,7 @@ typedef struct {
 
 s32 flail_transition_frames = 25;
 
-extern void func_L01_00451D68(PathObject *object, vu0_q start, vu0_q end);
+extern void flail_chain_draw_segment(PathObject *object, vu0_q start, vu0_q end);
 
 /* Connect the twenty points and skip a coincident final endpoint. */
 void flail_chain_draw(void *arg)
@@ -52,7 +52,7 @@ void flail_chain_draw(void *arg)
     ones = vu0_ones();
     next = &data->points[1];
     for (i = 18; i >= 0; i--, next++)
-        func_L01_00451D68(object, next[-1], next[0]);
+        flail_chain_draw_segment(object, next[-1], next[0]);
 
     delta = vu0_sub_xyz(data->points[19], data->end->position);
     do {
@@ -61,5 +61,5 @@ void flail_chain_draw(void *arg)
     } while (0);
     scratch[1] = vu0_sqrt_x(&scratch[0], delta);
     if (vu0_read_x(scratch[1]) > 0.01f)
-        func_L01_00451D68(object, data->points[19], data->end->position);
+        flail_chain_draw_segment(object, data->points[19], data->end->position);
 }

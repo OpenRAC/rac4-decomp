@@ -3,6 +3,7 @@
 #include "vu0.h"
 #include "names/game.h"
 #include "names/level_15.h"
+#include "names/levels.h"
 
 typedef struct {
     char _p0[0x64];
@@ -29,7 +30,7 @@ extern s32 explosion_spawn(vu0_q, s32, s32, s32, s32, s32, s32, s32, f32, f32, f
 extern void moby_delete(Moby *);
 extern void moby_set_state(Moby *, s32, s32);
 extern void func_L15_003F8A38(Moby *);
-extern void func_L15_003F8AC0(Moby *);
+extern void moby_set_eased_height(Moby *);
 
 /* Blows the moby up with an effect when it is active and hit, and otherwise drives its state from the
    wanted state, easing its amount up or down. */
@@ -64,7 +65,7 @@ void func_L15_003F8768(Moby *moby) {
                 data->amount = 1.0f;
                 moby_set_state(moby, 3, -1);
             }
-            func_L15_003F8AC0(moby);
+            moby_set_eased_height(moby);
         }
         break;
     case 3:
@@ -81,7 +82,7 @@ void func_L15_003F8768(Moby *moby) {
                 data->amount = 0.0f;
                 moby_set_state(moby, 1, -1);
             }
-            func_L15_003F8AC0(moby);
+            moby_set_eased_height(moby);
         }
         break;
     }

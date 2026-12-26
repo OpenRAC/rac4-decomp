@@ -46,7 +46,7 @@ extern void moby_update_bounds(u8 *);
 extern s32 rand_below(s32);
 /* The callers pass the object in a0 to the empty callback and
  * to the lookup routines that also accept floating-point inputs. */
-extern void func_L00_00710C48(u8 *);
+extern void func_L00_00710C18(u8 *);
 extern void func_00484098(u8 *);
 extern s32 moby_motion_attach_partner(u8 *, u8 *, s32, f32);
 extern s32 moby_motion_set_collision_size(u8 *, f32, f32, f32, f32);
@@ -85,9 +85,9 @@ void bot_init(u8 *moby)
         *(u16 *)(*held_slot + 0x34) |= 0x8000;
     }
     half = 0.5f;
-    func_L00_00710C48(moby);
+    func_L00_00710C18(moby);
     two = 2.0f;
-    func_L00_00710C48(*held_slot);
+    func_L00_00710C18(*held_slot);
     func_00484098(moby);
     moby_motion_attach_partner(moby, *held_slot, 0, 3.1415927f);
     moby_motion_set_collision_size(moby, 1.0f, half, two, 6.0f);

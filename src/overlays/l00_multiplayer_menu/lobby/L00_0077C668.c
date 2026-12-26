@@ -15,7 +15,7 @@ extern void *mp_session;
 extern u16 D_00221928[];
 extern char *libc_strcpy(char *, char *);
 extern void net_set_last_result(s32);
-extern void func_0015D498(void);
+extern void net_forward_player_mask_change_reply(void);
 extern s32 net_send_request_4_25(PlayerMaskRequest *, void (*)(void), s32);
 
 /* Send the disable mask when the local state is enabled. */
@@ -34,7 +34,7 @@ s32 func_L00_0077C668(u8 *arg0)
         do {
             *p-- = 0;
         } while (--i >= 0);
-        net_set_last_result(net_send_request_4_25(&packet, func_0015D498, 0));
+        net_set_last_result(net_send_request_4_25(&packet, net_forward_player_mask_change_reply, 0));
         result = 1;
         arg0[0x2F5C] = 0;
     }

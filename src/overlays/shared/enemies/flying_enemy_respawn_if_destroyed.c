@@ -13,15 +13,15 @@ struct FlyingEnemyRespawnMoby {
 };
 
 s32 flying_enemy_respawn(void *);
-void func_L01_004ADF78(void *);
+void flying_enemy_spawn_death_effect(void *);
 s32 flying_enemy_is_destroyed(void *);
 
 
 /* Once the moby is destroyed and vars member 0x3C0 is set, runs `flying_enemy_respawn` and
-   func_L01_004ADF78 on it. */
+   `flying_enemy_spawn_death_effect` on it. */
 void flying_enemy_respawn_if_destroyed(FlyingEnemyRespawnMoby *moby) {
     if ((moby->vars->encounter != 0) && (flying_enemy_is_destroyed(moby) != 0)) {
         flying_enemy_respawn(moby);
-        func_L01_004ADF78(moby);
+        flying_enemy_spawn_death_effect(moby);
     }
 }

@@ -38,16 +38,16 @@ extern s32 multiplayer_match_mode;
 extern s32 coop_campaign_active;
 extern Moby *hero_pointers[10];
 
-extern s32 func_L01_00585D40(void *);
+extern s32 mission_moby_take_out_if_marked(void *);
 extern s32 timed_kill_objective_count_mobys(s32);
-extern void func_L00_00710C10(void *);
+extern void func_L00_00710BD8(void *);
 extern s32 timer_tick(s32 *);
 extern void sound_play_moby(s32 a, s32 b, Moby *m);
 extern s32 challenge_check_result(Moby *m);
 extern void moby_set_state(Moby *m, s32 a, s32 b);
 extern s32 text_get(s32 id);
 extern void hud_counter_show_default(s32 a, s32 b, s32 c, s32 d);
-extern void func_L01_005D74F0(s32 a, s32 b, s32 c);
+extern void hud_popup_show_time_default(s32 a, s32 b, s32 c);
 extern void hero_remove_withheld_weapons(Moby *);
 extern void weapon_withheld_list_clear(Moby *);
 
@@ -67,7 +67,7 @@ void timed_kill_objective_update(Moby *moby) {
     if (game_state == 2) {
         return;
     }
-    if (func_L01_00585D40(moby) != 0) {
+    if (mission_moby_take_out_if_marked(moby) != 0) {
         return;
     }
     vars = moby->vars;
@@ -88,7 +88,7 @@ void timed_kill_objective_update(Moby *moby) {
             }
         }
         vars->frames_left = (f32)vars->time_limit_seconds[game_difficulty] * 6e+01f;
-        func_L00_00710C10(moby);
+        func_L00_00710BD8(moby);
         if (vars->target_percent[0] == 0) {
             for (k = 0; k < 5; k++) {
                 vars->target_percent[k] = vars->default_percent;
@@ -108,10 +108,10 @@ void timed_kill_objective_update(Moby *moby) {
             sound_play_moby(0, 0x130, moby);
         }
         target_count = (f32)vars->total_count * (f32)vars->target_percent[game_difficulty] / 100.0f + 0.5f;
-        func_L01_005D74F0(0, text_get(0x255D), vars->frames_left);
+        hud_popup_show_time_default(0, text_get(0x255D), vars->frames_left);
         hud_counter_show_default(0, text_get(0x255C), vars->count, target_count);
         if (multiplayer_match_mode == 0 && coop_campaign_active == 1) {
-            func_L01_005D74F0(1, text_get(0x255D), vars->frames_left);
+            hud_popup_show_time_default(1, text_get(0x255D), vars->frames_left);
             hud_counter_show_default(1, text_get(0x255C), vars->count, target_count);
         }
         if (challenge_check_result(moby) != 0) {

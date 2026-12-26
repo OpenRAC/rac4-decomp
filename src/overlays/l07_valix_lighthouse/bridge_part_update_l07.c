@@ -52,7 +52,7 @@ extern s32 sound_play_moby(s32, s32, Moby *);
 extern void matrix_make_rotation_z(vu0_q *, f32);
 extern s32 camera_scene_is_running(s32);
 extern void bridge_part_reset(Moby *);
-extern void func_L07_003CAFE8(Moby *);
+extern void bridge_part_draw_beams(Moby *);
 
 /* The length of v. */
 static __inline__ f32 length(vu0_q v) {
@@ -106,7 +106,7 @@ void bridge_part_update_l07(Moby *moby) {
         } else {
             vars->progress = moby->state_frames / 60.0f;
         }
-        callback_list_append(&draw_callbacks, func_L07_003CAFE8, moby);
+        callback_list_append(&draw_callbacks, bridge_part_draw_beams, moby);
         break;
     case 4:
         if (moby->state_frames >= 31) {
@@ -161,13 +161,13 @@ f32 reach = vars->f30 + 1.0f;
                 moby->position = vu0_add_xyz(vu0_scale_xyz(way, vu0_float_x(vars->progress - 3.0f)), from->position);
             }
         }
-        callback_list_append(&draw_callbacks, func_L07_003CAFE8, moby);
+        callback_list_append(&draw_callbacks, bridge_part_draw_beams, moby);
         break;
     case 5:
         if (camera_scene_is_running(vars->second_camera_scene)) {
             moby_set_state(moby, 6, -1);
         }
-        callback_list_append(&draw_callbacks, func_L07_003CAFE8, moby);
+        callback_list_append(&draw_callbacks, bridge_part_draw_beams, moby);
         break;
     case 6:
         if (moby->state_frames >= 60) {
@@ -175,7 +175,7 @@ f32 reach = vars->f30 + 1.0f;
             moby_set_state(moby, 7, -1);
         }
         { Moby *base = &moby_array[vars->anchor_moby_index]; moby->position = base->position; }
-        callback_list_append(&draw_callbacks, func_L07_003CAFE8, moby);
+        callback_list_append(&draw_callbacks, bridge_part_draw_beams, moby);
         break;
     case 7: {
         Moby *base;
@@ -191,7 +191,7 @@ f32 reach = vars->f30 + 1.0f;
         base = &moby_array[vars->anchor_moby_index];
         base->yaw = angle_sub(vars->base_yaw, vars->turn_angle);
         moby->position = vu0_add_xyz(vu0_scale_xyz(vu0_sub_xyz(vars->start_position, base->position), vu0_float_x(vars->turn_angle / -0.34906584f)), base->position);
-        callback_list_append(&draw_callbacks, func_L07_003CAFE8, moby);
+        callback_list_append(&draw_callbacks, bridge_part_draw_beams, moby);
         break;
     }
     case 8:
@@ -215,13 +215,13 @@ f32 reach = vars->f30 + 1.0f;
             moby->position = vars->start_position;
             moby->position = vu0_add_z(moby->position, vu0_float_x((vars->progress - 4.0f) * height));
         }
-        callback_list_append(&draw_callbacks, func_L07_003CAFE8, moby);
+        callback_list_append(&draw_callbacks, bridge_part_draw_beams, moby);
         break;
     case 9:
-        callback_list_append(&draw_callbacks, func_L07_003CAFE8, moby);
+        callback_list_append(&draw_callbacks, bridge_part_draw_beams, moby);
         break;
     case 10:
-        callback_list_append(&draw_callbacks, func_L07_003CAFE8, moby);
+        callback_list_append(&draw_callbacks, bridge_part_draw_beams, moby);
         break;
     }
     moby->state_frames++;

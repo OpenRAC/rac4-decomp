@@ -35,7 +35,7 @@ typedef struct {
 extern u8 weapon_inventories_short[];
 extern PlayerProgress player_progress_short[];
 extern u8 D_171B80[];
-extern u8 level_challenge_flags_short[];
+extern u8 skill_point_flags_short[];
 extern u8 omega_mod_unlock_flags_short[];
 extern u8 unlock_flags_short[];
 extern u8 vendor_vehicle_unlocked_flags_short[];
@@ -89,7 +89,7 @@ void save_reset_keep_records(void) {
     func_L00_005BCBF0(saved_block0, weapon_inventories_short, 0x12B0);
     func_L00_005BCBF0(save1, player_progress_short, 0x3C);
     func_L00_005BCBF0(save2, D_171B80, 0x28);
-    func_L00_005BCBF0(save6, level_challenge_flags_short, 0x3C);
+    func_L00_005BCBF0(save6, skill_point_flags_short, 0x3C);
     func_L00_005BCBF0(save3, omega_mod_unlock_flags_short, 9);
     func_L00_005BCBF0(save4, unlock_flags_short, 0x14);
     func_L00_005BCBF0(save5, vendor_vehicle_unlocked_flags_short, 0x11);
@@ -116,7 +116,7 @@ void save_reset_keep_records(void) {
     func_L00_005BCBF0(weapon_inventories_short, saved_block0, 0x12B0);
     func_L00_005BCBF0(player_progress_short, save1, 0x3C);
     func_L00_005BCBF0(D_171B80, save2, 0x28);
-    func_L00_005BCBF0(level_challenge_flags_short, save6, 0x3C);
+    func_L00_005BCBF0(skill_point_flags_short, save6, 0x3C);
     func_L00_005BCBF0(omega_mod_unlock_flags_short, save3, 9);
     func_L00_005BCBF0(unlock_flags_short, save4, 0x14);
     func_L00_005BCBF0(vendor_vehicle_unlocked_flags_short, save5, 0x11);

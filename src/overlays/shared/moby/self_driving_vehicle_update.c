@@ -297,7 +297,7 @@ extern void moby_get_aim_point(void *, vu0_q *, s32);
 extern void camera_scripted_start(s32, vu0_q, vu0_q *, s32, s32, s32);
 extern void target_marker_add(s32, Moby *, u32, f32, vu0_q *, f32, f32, s32, s32, s32, f32, f32, f32, f32);
 extern s32 encounter_request_reinforcement(s32, void *, s32);
-extern s32 func_L01_0056CDB0(Moby *);
+extern s32 encounter_refund_reinforcement(Moby *);
 extern void joint_layer_update(Moby *, void *, s32, f32, f32);
 extern s32 func_L01_005A2F40(void *, void *);
 extern f32 difficulty_scale_value(f32);
@@ -712,7 +712,7 @@ void self_driving_vehicle_update(Moby *moby) {
                 if (target->f3F == 0 || moby->state_frames > 120 || moby_get_jump_state(enemy) || dead) {
                     moby->state_type = 2;
                     moby->state_frames = 0;
-                    func_L01_0056CDB0(moby);
+                    encounter_refund_reinforcement(moby);
                     moby_release_attack_slot(enemy);
                 }
                 break;

@@ -3,7 +3,7 @@
 #include "names/pal/game_data.h"
 
 extern u8 squad_item_is_owned(s32);
-extern s32 func_004CCFD8(s32);
+extern s32 item_select_get_split_screen_weapon(s32);
 extern s32 item_select_slot_items[];
 
 s32 item_select_slot_items_initialized = 0;
@@ -47,5 +47,5 @@ s32 item_select_get_slot_item(s32 arg0)
         }
         return item_select_slot_items[arg0];
     }
-    return func_004CCFD8(arg0);
+    return item_select_get_split_screen_weapon(arg0);
 }

@@ -56,12 +56,12 @@ extern void moby_set_state(void *, s32, s32);
 extern void moby_damage_queue(Moby *, Damage *);
 extern s32 sound_play_moby(s32, s32, void *);
 extern vu0_q vector_reflect_off_plane(vu0_q, vu0_q);
-extern Moby **func_L00_004F72B0(void);
+extern Moby **bio_get_socket_method(void);
 extern s32 level_loop_exit_is_requested(void);
 extern s32 memcard_screen_get_state_level(void);
 extern s32 func_L00_005DB7B0(void);
 extern void func_L01_00474E58(void);
-extern vu0_q func_L01_00474E70(void);
+extern vu0_q charge_blast_get_center(void);
 extern void weapon10_fill_damage(Moby *, Damage *, vu0_q);
 extern void charge_blast_mark_players(Moby *);
 extern void moby_throw_sparks(Moby *);
@@ -214,7 +214,7 @@ void charge_blast_update(Moby *moby) {
 
             weapon10_fill_damage(moby, &damage, 0);
             count = func_L00_005DB7B0();
-            list = func_L00_004F72B0();
+            list = bio_get_socket_method();
             gone = 0;
             for (i = 0; i < count; i++) {
                 Moby *other = list[i];
@@ -223,7 +223,7 @@ void charge_blast_update(Moby *moby) {
                     list[i] = 0;
                     gone++;
                 } else {
-                    f32 part = distance(other->position, func_L01_00474E70());
+                    f32 part = distance(other->position, charge_blast_get_center());
 
                     part /= 70.0f;
                     if (part > reach) {

@@ -193,11 +193,11 @@ extern void moby_update_bounds(Moby *);
 extern void moby_set_anim(Moby *, s32, s32, f32);
 extern void moby_copy_placement(void *, void *);
 extern vu0_q vector_from_angles(void *, f32, f32, f32);
-extern s32 func_00522868(void *, s32);
+extern s32 hero_equip_weapon_slot(void *, s32);
 extern void hero_give_weapon(Hero *, s32, s32, s32);
 extern void weapon_set_ammo(s32, s32, s32);
 extern s16 weapon_get_max_ammo(s32, s32);
-extern s32 func_L00_005A02D8(void *);
+extern s32 remote_hero_record_construct(void *);
 extern s32 player_get_skin_class_id(s32);
 extern void autoaim_table_add_moby(Moby *, s32);
 extern void hero_init_defaults(void *);
@@ -209,7 +209,7 @@ extern s32 vehicle_color_get(s32);
 static __inline__ Hero *make_hero(Hero *hero) {
     hero_construct_base(hero);
     hero->methods = &remote_hero_vtable;
-    func_L00_005A02D8(hero->f2FE0);
+    remote_hero_record_construct(hero->f2FE0);
     return hero;
 }
 
@@ -357,7 +357,7 @@ void hero_net_spawn_remote(RemotePlayer *remote) {
     hero->view_pad_index = 0;
     hero->view_player_index = hero->player_index;
     hero->look_direction = vector_from_angles(&D_00223120, 1.0f, hero->camera_heading, -hero->camera_pitch);
-    func_00522868(hero, 2);
+    hero_equip_weapon_slot(hero, 2);
     weapon_set_ammo(hero->inventory, 2, weapon_get_max_ammo(hero->inventory, 2));
     hero->state = 0;
     if (match_rules->f1F != 0) {

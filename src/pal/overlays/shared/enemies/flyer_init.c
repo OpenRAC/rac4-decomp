@@ -15,7 +15,7 @@ extern void moby_motion_set_speed_params(u8 *, f32, f32, f32, f32, f32, f32, f32
 extern void moby_motion_set_turn_rates(u8 *, f32, f32, f32);
 extern void moby_motion_set_anim_sets_pal(u8 *, void *, s32);
 extern void nav_target_init(u8 *, u8 *, s32, f32, f32);
-extern void func_0047C570(u8 *, s32);
+extern void moby_set_target_flags(u8 *, s32);
 extern void moby_reaction_vars_setup(u8 *, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void func_00474368(u8 *, s32, s32);
 extern void spawn_link_clear_pal(u8 *);
@@ -55,7 +55,7 @@ s32 flyer_init(u8 *moby) {
     nav_target_init(pvars + 0x3E0, moby + 0x10, 0x8000, 1.0f, 4.0f);
     *(s16 *)(pvars + 0x6C) = 1;
     *(s16 *)(pvars + 0x6A) = 1;
-    func_0047C570(moby, 0x10);
+    moby_set_target_flags(moby, 0x10);
     n = *(s32 *)(pvars + 0x34C);
     if (n <= 0) {
         n = 1;

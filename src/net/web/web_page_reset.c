@@ -3,7 +3,7 @@
 #include "names/net.h"
 
 extern void xml_node_free(void **p);
-extern void web_page_notify_loaded(void *a0);
+extern void web_page_notify_reset(void *a0);
 extern void web_page_set_state(s32, s32);
 extern void *web_page_get_element(void *arg0, s32 arg1);
 extern void web_manager_reset_plugins(void);
@@ -28,7 +28,7 @@ void web_page_reset(s32 page, s32 keep_transport) {
         }
     }
     if (web_page_get_element((void *)page, 0) != 0) {
-        web_page_notify_loaded((void *)page);
+        web_page_notify_reset((void *)page);
     }
     temp_v0_2 = *(s32 *)(page + 0x3A34);
     if (temp_v0_2 != 0) {

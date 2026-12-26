@@ -7,9 +7,13 @@ extern void *mem_set_checked(void *, s32, u32);
 s32 item_list_create(Asn1EncodeCtx *);
 /* Clears an encoder context after its first word, creates its item list and, if that works,
    stores the output sink. */
-void asn1_encode_ctx_init(Asn1EncodeCtx *ctx, s32 sink) {
+s32 asn1_encode_ctx_init(Asn1EncodeCtx *ctx, s32 sink) {
+    s32 status;
+
     mem_set_checked(ctx->f4, 0, 0x18);
-    if (item_list_create(ctx) == 0) {
+    status = item_list_create(ctx);
+    if (status == 0) {
         ctx->sink = sink;
     }
+    return status;
 }

@@ -133,7 +133,7 @@ extern void ui_message_box_open(s32, const char *, void (*)(s32), s32, s32, s32,
 extern s32 ui_message_box_is_buttonless(s32);
 extern s32 sound_update(void);
 extern void sound_play_by_index(s32, s32, s32);
-extern void func_004E6478(void);
+extern void game_request_level_one(void);
 extern vu0_q vector_limit_length(vu0_q, f32);
 extern vu0_q quat_nlerp_shortest(vu0_q, vu0_q, f32);
 extern s32 func_00506B70__pal(s32);
@@ -284,7 +284,7 @@ void overlay_update(void) {
         if (overlay_state.f60 == 0) {
             if (first_player_pad->f1A4 & 0x40) {
                 D_00171BAC[0] = 0;
-                func_004E6478();
+                game_request_level_one();
             }
         }
         break;
@@ -346,7 +346,7 @@ void overlay_update(void) {
             } else if (overlay_state.f44 == 0 && (first_player_pad->f1A4 & 0x10)) {
                 if (D_0021EE99) {
                     overlay_state.answer = 2;
-                    func_004E6478();
+                    game_request_level_one();
                 } else {
                     memcard_screen_set_reply(2);
                     if (!func_00496F60()) {
@@ -371,7 +371,7 @@ void overlay_update(void) {
             } else if (overlay_state.f44 == 0 && (first_player_pad->f1A4 & 0x10)) {
                 if (D_0021EE99) {
                     overlay_state.answer = 2;
-                    func_004E6478();
+                    game_request_level_one();
                 } else {
                     memcard_screen_set_reply(2);
                     memcard_request_clear(0);
@@ -420,7 +420,7 @@ void overlay_update(void) {
                         }
                     } else {
                         overlay_state.answer = 2;
-                        func_004E6478();
+                        game_request_level_one();
                     }
                 }
             } else if (overlay_state.f60 == 0 && (first_player_pad->f1A4 & 0x40)) {
@@ -468,7 +468,7 @@ void overlay_update(void) {
                         savegame_load_default();
                         memcard_request_clear(0);
                         overlay_state.answer = 2;
-                        func_004E6478();
+                        game_request_level_one();
                     } else if (is_online_game == 0 && (first_player_pad->f1A4 & 0x10)) {
                         memcard_request_clear(0);
                         overlay_state.answer = 1;
@@ -478,7 +478,7 @@ void overlay_update(void) {
             } else if (D_0021EE99) {
                 if (overlay_state.f60 == 0 && (first_player_pad->f1A4 & 0x40)) {
                     overlay_state.answer = 2;
-                    func_004E6478();
+                    game_request_level_one();
                 }
             } else if (overlay_state.f60 == 0) {
                 s32 buttons = first_player_pad->f1A4;
@@ -504,7 +504,7 @@ void overlay_update(void) {
                     memcard_request_clear(0);
                     memcard_screen_set_reply(3);
                     overlay_state.answer = 2;
-                    func_004E6478();
+                    game_request_level_one();
                 } else if (first_player_pad->f1A4 & 0x10) {
                     memcard_screen_set_reply(3);
                     overlay_state.answer = 1;
@@ -519,7 +519,7 @@ void overlay_update(void) {
                         savegame_load_default();
                         overlay_state.answer = 2;
                         memcard_request_clear(0);
-                        func_004E6478();
+                        game_request_level_one();
                     }
                     if (overlay_state.f60 == 0 && (first_player_pad->f1A4 & 0x10)) {
                         memcard_request_clear(0);
@@ -538,7 +538,7 @@ void overlay_update(void) {
             } else if (D_0021EE99) {
                 if (overlay_state.f60 == 0 && (first_player_pad->f1A4 & 0x20)) {
                     overlay_state.answer = 2;
-                    func_004E6478();
+                    game_request_level_one();
                 }
             } else {
                 if (overlay_state.f60 == 0) {

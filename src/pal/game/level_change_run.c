@@ -19,16 +19,16 @@ s32 pending_tip_id = 0;
 void memcard_request_autosave(s32, s32);
 void voice_headset_update_pal(void);
 void net_update(void);
-void func_004F4BE0(void);
+void level_shutdown_systems(void);
 s32 level_change_begin(void);
 void packet_buffer_send(void);
 void packet_buffer_swap(void);
 void gfx_queue_second_draw_env(void);
-void func_004F64A8(void);
+void display_list_add_setup_packets(void);
 void gfx_queue_frame_composite(s32);
 void gfx_put_draw_env_pal(void);
 void screen_copy_buffer_draw(s32);
-void func_00448D60(void);
+void level_render_state_reset(void);
 void pad_update_all(void);
 s32 level_change_update(s32);
 void occlusion_update(void);
@@ -53,7 +53,7 @@ s32 level_change_run(void) {
         net_update();
     }
     if (next_level < 0) {
-        func_004F4BE0();
+        level_shutdown_systems();
         return 1;
     }
     if (is_online_game == 1) {
@@ -72,13 +72,13 @@ s32 level_change_run(void) {
         packet_buffer_swap();
         gfx_queue_second_draw_env();
         if (D_00220A14 != 0) {
-            func_004F64A8();
+            display_list_add_setup_packets();
         } else {
             gfx_queue_frame_composite(1);
         }
         gfx_put_draw_env_pal();
         screen_copy_buffer_draw(0);
-        func_00448D60();
+        level_render_state_reset();
         pad_update_all();
         if (is_online_game == 1) {
             voice_headset_update_pal();

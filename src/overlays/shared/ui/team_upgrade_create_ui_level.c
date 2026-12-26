@@ -1,9 +1,10 @@
 #include "common.h"
+#include "names/game.h"
 #include "names/levels.h"
 
-void func_004AF9F0();                                  /* extern */
+void team_upgrade_create_ui();                                  /* extern */
 
-/* Forwards its arguments to func_004AF9F0 and does nothing else. */
+/* Forwards its arguments to `team_upgrade_create_ui` and does nothing else. */
 void team_upgrade_create_ui_level(void) {
-    func_004AF9F0();
+    team_upgrade_create_ui();
 }

@@ -14,10 +14,10 @@ typedef struct LobbyPlayerSlot {
 } LobbyPlayerSlot;
 
 extern s32 libc_sscanf(void *p, const char *fmt, ...);
-extern s32 timer_get_ticks(void);
+extern s64 timer_get_ticks(void);
 extern s64 func_0012FEB0(s64, s64);
 extern void mp_lobby_host_time_stamp(void);
-extern void func_L00_0070F9E0(void);
+extern void mp_lobby_send_destination_request(void);
 extern void func_L00_0070D1A0(void);
 extern void mp_lobby_send_state_reply(s32 id, s32 full);
 extern LobbyPlayerSlot mp_lobby_slots[];
@@ -51,7 +51,7 @@ s32 mp_lobby_on_state_request(s32 status, PalRequest761C88 *req)
         ok = 1;
         p = (u8 *)req->text_1b;
         if ((*p == 'R' && mp_lobby_destination_kind != 1) || (*p == 'G' && mp_lobby_destination_kind != 2)) {
-            func_L00_0070F9E0();
+            mp_lobby_send_destination_request();
         }
         p += 2;
         if (libc_sscanf(p, D_L00_00220C20, &value) != 1 || value != mp_lobby_id) {

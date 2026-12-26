@@ -121,7 +121,7 @@ extern vu0_q collision_hit_point[];
 extern vu0_q rocket_trail_points[][4];
 
 extern Moby *moby_spawn_pal(s32, s32);
-extern f32 func_00549AB8(s32);
+extern f32 weapon_get_shot_speed(s32);
 extern s32 weapon_get_special_mod(s32, s32);
 extern void homing_rocket_slot_unreserve_level(s32);
 extern Hero *moby_get_guber(Moby *);
@@ -131,9 +131,9 @@ extern f32 rand_range_pal(f32, f32);
 extern f32 rand_range_signed_pal(f32, f32);
 extern f32 rand_angle_pal(void);
 extern Health *moby_get_damage_vars_pal(Moby *);
-extern void func_004EF038(s32);
+extern void player_mobys_restore_collision_except(s32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, Moby *, void *);
-extern void func_004EF188(void);
+extern void player_mobys_clear_collision(void);
 extern void func_00474368(Moby *, s32, s32);
 extern void homing_rocket_get_tail_position_level(Moby *, vu0_q *);
 extern void func_00421C48(HomingRocketPvars *);
@@ -244,14 +244,14 @@ static __inline__ s32 in_state(Moby *m, s32 state) {
 static __inline__ s32 trace(vu0_q *from, vu0_q *to, s32 mode, Moby *ignore, void *record, s32 team) {
     s32 hit;
 
-    func_004EF038(team);
+    player_mobys_restore_collision_except(team);
     hit = coll_test_line(from, to, mode, ignore, record);
     if (hit != 0) {
         if (is_pod(trace_result.moby) && in_state(trace_result.moby, 3)) {
             func_00474368(trace_result.moby, 4, -1);
         }
     }
-    func_004EF188();
+    player_mobys_clear_collision();
     return hit;
 }
 
@@ -313,7 +313,7 @@ Moby *homing_rocket_fire(Moby *launcher, vu0_q *pos, Moby *target, vu0_q directi
         rocket_slot_counter.value = (s32)(rocket_slot_counter.value + 1) % 0x30;
         vars->owner = hero;
         rocket->owner = hero->id;
-        speed = func_00549AB8(4);
+        speed = weapon_get_shot_speed(4);
         if (is_slow(hero) & 0xFF) {
             speed = 0.6f;
         }

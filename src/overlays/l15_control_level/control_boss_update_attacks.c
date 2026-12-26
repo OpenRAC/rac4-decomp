@@ -167,7 +167,7 @@ extern s32 anim_passed_frame_mp(Moby *, f32);
 extern void effect_spawn_spark_burst(void *, vu0_q, vu0_q, s32, f32, f32, s32, s32, s32, f32, s32);
 extern void moby_set_phase(Moby *, s32);
 extern Moby *control_boss_pick_side_moby(s32, const vu0_q *, f32);
-extern void func_L15_004CC3A0(Moby *, vu0_q *);
+extern void control_boss_send_moby_to_point(Moby *, vu0_q *);
 extern s32 func_L15_004CC400(Moby *);
 extern void func_L15_004CC478(Moby *, vu0_q *, Moby *, f32);
 extern void control_boss_say_general(Moby *, s32);
@@ -176,13 +176,13 @@ extern void control_boss_say_new_attack(Moby *);
 extern void control_boss_say_state_ten(Moby *);
 extern void control_boss_say_periodic(Moby *);
 extern void func_L15_004DD510(Moby *, u16, f32);
-extern void func_L15_004DD538(Moby *);
+extern void control_boss_init_motion_params(Moby *);
 extern void control_boss_cache_players(Moby *);
 extern void beam_gun_arcs_queue(Moby *, f32);
 extern void beam_gun_beams_fire(Moby *, f32);
 extern void control_boss_release_effects(Moby *);
 extern s32 control_boss_pick_next_attack(Moby *, s32);
-extern Path *func_L15_004E37A0(Moby *);
+extern Path *control_boss_get_target_spline(Moby *);
 extern void control_boss_set_anim(Moby *, s32, s32, s32);
 extern s32 func_L15_004E38A8(Moby *);
 extern f32 func_L15_004E38D8(Moby *, f32, f32);
@@ -383,7 +383,7 @@ void control_boss_update_attacks(Moby *m) {
             control_boss_set_anim(m, 0, 0, 10);
         }
         control_boss_cache_players(m);
-        func_L15_004DD538(m);
+        control_boss_init_motion_params(m);
         if (D_00222118 != 0) {
             f32 half = (f32)(s->f54 >> 1);
             s->health = s->health > half ? half : s->health;
@@ -626,7 +626,7 @@ void control_boss_update_attacks(Moby *m) {
                     } else {
                         kind = control_boss_thrown_debris_classes[s->throw_index % 6];
                     }
-                    path = func_L15_004E37A0(m);
+                    path = control_boss_get_target_spline(m);
                     vec_copy(&target, *(path->points + s->throw_index % path->count));
                     set_z(&target, vu0_load_x(s->f1B8));
                     s->throw_index++;
@@ -859,7 +859,7 @@ void control_boss_update_attacks(Moby *m) {
             s->turn_braking = 0.019392548f;
             moby_joint_world_position(s->body_moby, s->f3E4 ? 9 : 8, &hand);
             callback_list_append(&draw_callbacks, control_boss_side_glow_draw, m);
-            func_L15_004CC3A0(s->f3E0, &hand);
+            control_boss_send_moby_to_point(s->f3E0, &hand);
             if (func_L15_004CC400(s->f3E0)) {
                 s->f3E0->mode_flags |= 2;
                 moby_set_phase(m, 2);

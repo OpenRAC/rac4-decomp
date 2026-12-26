@@ -118,7 +118,7 @@ extern SnowState snow;
 extern s32 func_L00_006A9E60(void);
 extern s32 func_L00_005A00F8(void);
 extern void *class_vtable_get_kind0(s32, s32);
-extern void func_004F81E0(void);
+extern void screen_effects_update_enabled(void);
 extern void view_side_planes_build(void);
 extern void level_render_settings_apply(void);
 extern void screen_effects_build_alpha_ramp(void);
@@ -132,7 +132,7 @@ extern void gs_state_cache_begin(void *);
 extern void snow_update_and_draw(void);
 extern s32 func_004F86B8(void);
 extern void screen_downscale_copy(void);
-extern void func_L00_0068C840(void);
+extern void screen_effect_draw_downscaled(void);
 extern void screen_layers_update_wave_motion(void);
 extern s32 screen_layer_build(s32, Col *, Rect *, s32);
 extern s32 color_mix(s32, s32, f32);
@@ -315,7 +315,7 @@ void screen_effects_draw(void) {
                     draw_surfaces = 0;
                 }
                 if (screen_layers_were_enabled != screen_layers_enabled) {
-                    func_004F81E0();
+                    screen_effects_update_enabled();
                 }
                 if (draw_surfaces != 0 || (screen_layers_enabled == 0 && is_active != 0)) {
                     view_side_planes_build();
@@ -339,7 +339,7 @@ void screen_effects_draw(void) {
                 level_render_settings_apply();
                 screen_effects_build_alpha_ramp();
                 screen_blur_build_list();
-                func_004F81E0();
+                screen_effects_update_enabled();
                 screen_effects_last_settings = active_screen_layer_settings;
             } else if (game_frame_count < screen_layer_step_frame) {
                 level_render_settings_apply();
@@ -406,7 +406,7 @@ void screen_effects_draw(void) {
                     emit_packet();
                 }
                 if (draw_overlay != 0) {
-                    func_L00_0068C840();
+                    screen_effect_draw_downscaled();
                 }
                 {
                     s32 draw_tint;
@@ -546,7 +546,7 @@ void screen_effects_draw(void) {
                 emit_packet();
             }
             if (draw_overlay != 0) {
-                func_L00_0068C840();
+                screen_effect_draw_downscaled();
             }
             if (D_0021DED0 != 0) {
                 screen_draw_buffer_overlay(screen_overlay_texture_address, 0x100, 0x100, flip(active_screen_layer_settings->tint_alpha), 1,

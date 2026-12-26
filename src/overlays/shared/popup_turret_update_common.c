@@ -5,11 +5,11 @@
 typedef int u128 __attribute__((mode(TI)));
 
 extern void moby_update_tint(u8 *, s32);
-extern void map_selection_cancel_level(u8 *, s32, s32);
+extern void recent_weapons_try_add_level(u8 *, s32, s32);
 extern void joint_layer_update(u8 *, u8 *, s32, f32, f32);
 extern void moby_update_status_effects(u8 *);
 
-// Outside states 7 and 9: calls `moby_update_tint`, `map_selection_cancel_level`(5) when bit 0 of +0x34 is
+// Outside states 7 and 9: calls `moby_update_tint`, `recent_weapons_try_add_level`(5) when bit 0 of +0x34 is
 // clear, copies the position to the object at +0x2C0 of its block, then `joint_layer_update`
 // on +0x340 and `moby_update_status_effects`.
 void popup_turret_update_common(u8 *arg0) {
@@ -22,7 +22,7 @@ void popup_turret_update_common(u8 *arg0) {
     vars = *(u8 **)(arg0 + 0xAC);
     moby_update_tint(arg0, 0);
     if ((arg0[0x34] ^ 1) & 1) {
-        map_selection_cancel_level(arg0, 5, -1);
+        recent_weapons_try_add_level(arg0, 5, -1);
     }
     other = *(u8 **)(vars + 0x2C0);
     if (other != NULL) {

@@ -87,10 +87,10 @@ typedef struct { u8 pad0[0x32]; u8 b32; u8 pad33[7]; u8 b3A; } Glob;
 extern s32 session_host_client_id[];
 extern s32 is_multiplayer;
 extern Glob *match_rules;
-extern Hero *func_00511D08(Hero *);
+extern Hero *hero_if_local(Hero *);
 extern void vehicle_event_send(Veh *, u32, u16, s32);
 extern void moby_get_aim_point(void *, void *, s32);
-extern void func_L00_006D55A8(void *);
+extern void hero_position_history_reset(void *);
 extern void vehicle_eject_hero(Veh *, Hero *);
 
 /* Copies the three rows of an orientation and gives it a fourth row without translation. */
@@ -121,7 +121,7 @@ static __inline__ u8 riding(Hero *hero) {
 void vehicle_seats_update(Veh *vehicle, u8 *done) {
     s32 swap = 0;
     Ops *ops = vehicle->methods;
-    Hero *hero = func_00511D08(vehicle->driver);
+    Hero *hero = hero_if_local(vehicle->driver);
 
     if (hero != 0) {
         s32 leave = 0;
@@ -149,7 +149,7 @@ void vehicle_seats_update(Veh *vehicle, u8 *done) {
                     hero->position = vehicle->moby->position;
                     hero->rotation = vehicle->moby->rotation;
                     frame(hero->m, &vehicle->moby->qC0);
-                    func_L00_006D55A8(hero);
+                    hero_position_history_reset(hero);
                     moby_get_aim_point(vehicle->moby, (u8 *)hero + 0xE0, 0);
                     hero->w2F0 = vehicle->b2E0 == 0;
                 }
@@ -166,7 +166,7 @@ void vehicle_seats_update(Veh *vehicle, u8 *done) {
             }
         }
     }
-    hero = func_00511D08(vehicle->passenger);
+    hero = hero_if_local(vehicle->passenger);
     if (hero != 0) {
         if (is_multiplayer == 1 && match_rules->b32 != 0 && hero->team == 1 && vehicle->moby->state == 9) {
             swap = 1;
@@ -182,8 +182,8 @@ void vehicle_seats_update(Veh *vehicle, u8 *done) {
         }
     }
     if (swap) {
-        Hero *driver = func_00511D08(vehicle->driver);
-        Hero *passenger = func_00511D08(vehicle->passenger);
+        Hero *driver = hero_if_local(vehicle->driver);
+        Hero *passenger = hero_if_local(vehicle->passenger);
 
         if (driver != 0) {
             vehicle_eject_hero(vehicle, driver);

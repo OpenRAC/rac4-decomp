@@ -43,7 +43,7 @@ extern s32 func_L01_005B93B8(void *, s32);
 extern s32 moby_set_far_drawing(void *, f32, f32, f32);
 extern f32 int_move_toward(s32 *current, s32 target, s32 step);
 extern void moby_pack_render_fields_pal(void *object, u32 color, u64 first, u64 second, u64 third);
-extern void func_0047F5F8(u8 *);
+extern void moby_apply_neutral_light(u8 *);
 
 /* Skip states 8, 12 and 13. Refresh the saved position only beyond 30 units and
  * step a started fade toward 255, scaling two axes by it. */
@@ -93,7 +93,7 @@ s32 npc_update_motion_and_fade(u8 *object)
         self->field36 |= 8;
     }
     if (self->fieldBC == 0x2758) {
-        func_0047F5F8(object);
+        moby_apply_neutral_light(object);
     }
     return 1;
 }
