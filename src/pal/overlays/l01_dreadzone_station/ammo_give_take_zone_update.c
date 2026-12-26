@@ -9,11 +9,11 @@
 extern s32 game_frame_count;
 extern void func_L00_00652E40(s32, s32);
 extern s32 weapon_is_selectable(s32);
-extern s32 func_00548018(s32);
+extern s32 weapon_is_ammoless(s32);
 extern s16 weapon_get_ammo(u8 *, s32);
 extern void *weapon_def_get(s32, s32);
-extern void func_00547FF8(void *, s32, s32);
-extern s32 func_00547F58(void *, s32, s32);
+extern void weapon_remove_ammo(void *, s32, s32);
+extern s32 weapon_add_ammo(void *, s32, s32);
 
 /* FAKEMATCH: the disc saves $s0, which holds the size of the rate (a 32-bit word from abs_asm) and a loop counter, with sq. GCC saves
  * with sq only a register that an insn sets in a 128-bit mode. A 128-bit form of the helper gives the sq, but computes the word in
@@ -53,7 +53,7 @@ void ammo_give_take_zone_update(u8 *obj)
             s32 id;
 
             for (id = 2; id < 20; id++) {
-                if (!weapon_is_selectable(id) || func_00548018(id))
+                if (!weapon_is_selectable(id) || weapon_is_ammoless(id))
                     continue;
                 if ((*rate > 0 && weapon_get_ammo(items, id) && *(s32 *)(player + 0x2318) == id) || *rate < 0) {
                     s32 amount = abs_asm(*rate);
@@ -62,9 +62,9 @@ void ammo_give_take_zone_update(u8 *obj)
 
                     if (game_frame_count % period == 0) {
                         if (*rate > 0)
-                            func_00547FF8(items, id, 1);
+                            weapon_remove_ammo(items, id, 1);
                         else
-                            func_00547F58(items, id, 1);
+                            weapon_add_ammo(items, id, 1);
                     }
                 }
             }

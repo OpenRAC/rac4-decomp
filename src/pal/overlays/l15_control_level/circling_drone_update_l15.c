@@ -79,7 +79,7 @@ extern f32 rand_range_pal(f32, f32);
 extern void func_00474368(Moby *, s32, s32);
 extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
 extern Hit *moby_damage_get(Moby *, s32, s32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern f32 math_approach_accel(f32 *, f32 *, f32, f32, f32, f32);
 extern f32 angle_approach_accel_pal(f32 *, f32, f32 *, f32, f32, f32, s32);
 extern void moby_resolve_hit_damage_pal(Moby *, f32 *, Hit *);
@@ -250,7 +250,7 @@ void circling_drone_update_l15(Moby *moby) {
             vars->gap_timer = (rand_int_pal(45, 90) * 5 + 2) / 6;
         }
         speed = sqrt_asm(distance(moby->pos, vars->goal_position) * 80.0f) * 0.020000001f;
-        func_00476080(&vars->speed, speed, 0.016f);
+        math_approach(&vars->speed, speed, 0.016f);
         vars->speed = speed < vars->speed ? speed : vars->speed;
         step_to_goal(moby, vars);
         face_target(moby, vars);
@@ -263,13 +263,13 @@ void circling_drone_update_l15(Moby *moby) {
     }
     moby->rot[0] = angle_add_pal(moby->rot[0], vars->bank_angle);
     vars->ring_angle = angle_add_pal(vars->ring_angle, 0.015707964f);
-    func_00476080(&vars->bank_angle, vars->bank_angle_goal, 0.010053097f);
+    math_approach(&vars->bank_angle, vars->bank_angle_goal, 0.010053097f);
     moby->time++;
     damage = 0.0f;
     hit = hit_of(moby);
     moby_resolve_hit_damage_pal(moby, &damage, hit);
     if (hit != 0 && (hit->source == 0 || hit->source->class_id != moby->class_id) && damage > 0.0f) {
-        func_00476080(&vars->health, 0.0f, damage);
+        math_approach(&vars->health, 0.0f, damage);
         if (vars->health == 0.0f) {
             explosion_spawn_full(moby, vu0_join(vu0_pair_const_q(0, 0), vu0_pair_const_q(0, 0)), 0, 0.0f, 0.0f, 10, 3, 16, -1, 1, 1, -1, 0, 0x80801, 4.0f, 2.0f, 9.0f, 1.0f, 15.0f);
             if (vars->sound_handle != -1) {

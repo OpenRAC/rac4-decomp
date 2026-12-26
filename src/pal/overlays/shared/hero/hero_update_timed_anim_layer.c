@@ -5,7 +5,7 @@
 extern u8 D_0021DEC5;
 f32 D_00220610 = 0;
 void *moby_add_anim_layer(void *, s32, s32, s32, f32, s32, s32);
-void func_0046F220(void *, void *, s32);
+void moby_fade_out_anim_layer(void *, void *, s32);
 
 /* While the hero's timer at +0x418 runs, keeps an animation layer playing sequence 99 on his
    moby, and releases the layer when the timer ends or animation 7, 91 or 92 plays. */
@@ -35,7 +35,7 @@ void hero_update_timed_anim_layer(u8 *hero) {
     }
     layer = *(u8 **)(hero + 0x7F0);
     if ((!active && layer != 0) || (layer != 0 && *(u8 *)(layer + 0x16) == 0)) {
-        func_0046F220(*(void **)(hero + 0x2EF0), *(void **)(hero + 0x7F0), 0x19);
+        moby_fade_out_anim_layer(*(void **)(hero + 0x2EF0), *(void **)(hero + 0x7F0), 0x19);
         *(void **)(hero + 0x7F0) = 0;
     }
     if (active && *(void **)(hero + 0x7F0) == 0) {

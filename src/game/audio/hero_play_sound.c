@@ -11,6 +11,6 @@ struct Hero {
 s32 sound_play_moby(s32, s32, s32);
 
 /* Plays one of the sounds of the hero moby's class on that moby with the given flags. */
-void hero_play_sound(Hero *hero, s32 sound, s32 flags) {
-    sound_play_moby(sound, flags, hero->moby);
+s32 hero_play_sound(Hero *hero, s32 sound, s32 flags) {
+    return sound_play_moby(sound, flags, hero->moby);
 }

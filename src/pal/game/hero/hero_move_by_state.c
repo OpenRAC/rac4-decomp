@@ -320,7 +320,7 @@ extern s32 quadratic_solve(f32 *, f32 *, f32, f32, f32);
 extern void damage_record_init_pal(void *, Moby *, s32, vu0_q, f32);
 extern void moby_damage_sphere(Moby *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
 extern void moby_damage_queue_hit_pal(Moby *, Moby *, s32, f32, vu0_q, vu0_q);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern f32 game_spring(f32 *, f32 *, f32, f32, f32, f32);
 extern void vector_spring(vu0_q *, vu0_q *, f32 *, f32, f32, f32);
 extern f32 angle_sub_directed(f32, f32, s32);
@@ -575,7 +575,7 @@ void hero_move_by_state(Hero *hero) {
         f32 speed;
         vu0_q v;
         vu0_store_x_star(&speed, length_s(hero->f1A0));
-        func_00476080(&speed, 0.0f, scaled(seconds_per_frame_squared.rate, 4.0f, hero->time_scale));
+        math_approach(&speed, 0.0f, scaled(seconds_per_frame_squared.rate, 4.0f, hero->time_scale));
         v = vu0_resize_at(&hero->f1A0, speed);
         hero->f1A0 = v;
         hero->velocity = v;
@@ -599,7 +599,7 @@ void hero_move_by_state(Hero *hero) {
             }
         }
         hero->float_vertical_velocity = MIN(hero->float_vertical_velocity, 0.0f);
-        func_00476080(&hero->float_vertical_velocity, -(scaled(seconds_per_frame.rate, 1.5f, hero->time_scale)), scaled(seconds_per_frame_squared.rate, 1.5f, hero->time_scale));
+        math_approach(&hero->float_vertical_velocity, -(scaled(seconds_per_frame.rate, 1.5f, hero->time_scale)), scaled(seconds_per_frame_squared.rate, 1.5f, hero->time_scale));
         hero->velocity = vec_set_z(vu0_load_x(hero->float_vertical_velocity), hero->velocity);
         break;
     }
@@ -812,7 +812,7 @@ void hero_move_by_state(Hero *hero) {
                 break;
             }
             if (less(vec_length_xy(hero->velocity), scaled(seconds_per_frame.rate, 2.5f, hero->time_scale))) {
-                func_00476080(&hero->speed, scaled(seconds_per_frame.rate, 4.0f, hero->time_scale), scaled(seconds_per_frame_squared.rate, 40.0f, hero->time_scale));
+                math_approach(&hero->speed, scaled(seconds_per_frame.rate, 4.0f, hero->time_scale), scaled(seconds_per_frame_squared.rate, 40.0f, hero->time_scale));
                 hero->velocity = vu0_set_xy(hero->velocity, vec_polar(hero->rail_yaw, hero->speed));
             }
             hero->velocity = vu0_sub_z(hero->velocity, vu0_float_x(scaled(seconds_per_frame_squared.rate, 22.0f, hero->time_scale)));
@@ -962,7 +962,7 @@ void hero_move_by_state(Hero *hero) {
                 lean = MAX(lean, -0.7853982f);
             }
             angle_spring_step(&hero->rail_lean, lean, &hero->rail_lean_velocity, scaled(hero_motion_rate_scale.rate, 0.015f, hero->time_scale), scaled(hero_motion_rate_scale.rate, 0.3f, hero->time_scale), 0.0f, 0);
-            func_00476080(&hero->rail_base_speed, limit, scaled(seconds_per_frame_squared.rate, 17.0f, hero->time_scale));
+            math_approach(&hero->rail_base_speed, limit, scaled(seconds_per_frame_squared.rate, 17.0f, hero->time_scale));
             index = hero->rail_point;
             t = hero->rail_t;
             behind = hero->position.q;
@@ -987,9 +987,9 @@ void hero_move_by_state(Hero *hero) {
                 }
             }
             if (hero->rail_slope_speed < target) {
-                func_00476080(&hero->rail_slope_speed, target, scaled(seconds_per_frame_squared.rate, 9.0f, hero->time_scale));
+                math_approach(&hero->rail_slope_speed, target, scaled(seconds_per_frame_squared.rate, 9.0f, hero->time_scale));
             } else {
-                func_00476080(&hero->rail_slope_speed, target, scaled(seconds_per_frame_squared.rate, 2.0f, hero->time_scale));
+                math_approach(&hero->rail_slope_speed, target, scaled(seconds_per_frame_squared.rate, 2.0f, hero->time_scale));
             }
             hero->rail_slope_speed = CLAMP(hero->rail_slope_speed, scaled(seconds_per_frame.rate, -2.5f, hero->time_scale), scaled(seconds_per_frame.rate, 14.0f, hero->time_scale));
             hero->rail_speed = MAX(hero->rail_base_speed + hero->rail_slope_speed, 0.0f);
@@ -1058,8 +1058,8 @@ void hero_move_by_state(Hero *hero) {
     case 0x76:
         if (hero->substate != 8) {
             hero->item_switch_blocked = 1;
-            func_00476080(&hero->fall_spin_rate_x, hero->fall_spin_target_x, scaled(seconds_per_frame_squared.rate, 8.726646f, hero->time_scale));
-            func_00476080(&hero->fall_spin_rate_y, hero->fall_spin_target_y, scaled(seconds_per_frame_squared.rate, 8.726646f, hero->time_scale));
+            math_approach(&hero->fall_spin_rate_x, hero->fall_spin_target_x, scaled(seconds_per_frame_squared.rate, 8.726646f, hero->time_scale));
+            math_approach(&hero->fall_spin_rate_y, hero->fall_spin_target_y, scaled(seconds_per_frame_squared.rate, 8.726646f, hero->time_scale));
             hero_rotate_about_center(hero, hero->fall_spin_rate_x, hero->fall_spin_rate_y, 0.0f);
             length = vec_length_xy(hero->velocity) * 0.88f;
             hero->velocity = vector_limit_length_xy(hero->velocity, length);
@@ -1193,9 +1193,9 @@ void hero_move_by_state(Hero *hero) {
             if (is_online_game.v == 1) {
                 hero->hit_immunity_timer = 2;
             }
-            func_00476080(&hero->f100, 0.0f, scaled(seconds_per_frame.rate, 8.0f, hero->time_scale));
-            func_00476080(&hero->f104, 0.0f, scaled(seconds_per_frame.rate, 8.0f, hero->time_scale));
-            func_00476080(&hero->f108, 2.0f, scaled(seconds_per_frame.rate, 8.0f, hero->time_scale));
+            math_approach(&hero->f100, 0.0f, scaled(seconds_per_frame.rate, 8.0f, hero->time_scale));
+            math_approach(&hero->f104, 0.0f, scaled(seconds_per_frame.rate, 8.0f, hero->time_scale));
+            math_approach(&hero->f108, 2.0f, scaled(seconds_per_frame.rate, 8.0f, hero->time_scale));
             hero->f2E34 = 1;
             hero->teleport_delay_frames--;
         }
@@ -1279,7 +1279,7 @@ void hero_move_by_state(Hero *hero) {
             hero->grapple_arrive_frames = hero->grapple_distance / hero->f1B0;
         }
         if (hero->substate == 0) {
-            func_00476080(&hero->grapple_pull_speed, scaled(seconds_per_frame.rate, 27.0f, hero->time_scale), scaled(seconds_per_frame_squared.rate, 80.0f, hero->time_scale));
+            math_approach(&hero->grapple_pull_speed, scaled(seconds_per_frame.rate, 27.0f, hero->time_scale), scaled(seconds_per_frame_squared.rate, 80.0f, hero->time_scale));
             angle = vec_heading(hero->grapple_target->position, moby->position);
             if (hero->f360 != 0 && angle_distance(hero->rotation.f[2], angle) > 1.5707964f) {
                 angle = angle_add_pal(angle, 3.1415927f);
@@ -1287,7 +1287,7 @@ void hero_move_by_state(Hero *hero) {
             hero->target_yaw = angle;
             hero_turn_to_heading(hero, 0, scaled(hero_motion_rate_scale.rate, 0.03f, hero->time_scale), scaled(hero_motion_rate_scale.rate, 0.15f, hero->time_scale), scaled(seconds_per_frame.rate, 7.330383f, hero->time_scale));
         } else if (hero->substate == 1) {
-            func_00476080(&hero->grapple_pull_speed, 0.0f, scaled(seconds_per_frame_squared.rate, 42.0f, hero->time_scale));
+            math_approach(&hero->grapple_pull_speed, 0.0f, scaled(seconds_per_frame_squared.rate, 42.0f, hero->time_scale));
         }
         reach = hero->grapple_distance;
         gap = reach - 1.9f;
@@ -1318,7 +1318,7 @@ void hero_move_by_state(Hero *hero) {
     case 0x25: {
         vu0_q target;
         vu0_q delta;
-        func_00476080(&hero->pull_rope_length, hero->pull_rope_target_length, scaled(seconds_per_frame.rate, 10.0f, hero->time_scale));
+        math_approach(&hero->pull_rope_length, hero->pull_rope_target_length, scaled(seconds_per_frame.rate, 10.0f, hero->time_scale));
         vec_copy(&hero->velocity, hero->f150.q);
         hero->velocity = vu0_scale_xyz(hero->velocity, vu0_const_x(0x3F666666));
         hero->velocity = vu0_sub_z(hero->velocity, vu0_float_x(scaled(seconds_per_frame_squared.rate, 15.0f, hero->time_scale)));
@@ -1410,7 +1410,7 @@ void hero_move_by_state(Hero *hero) {
         }
         hero->velocity = sub_from(hero->position.q, hero->f1DA0);
         hero->velocity = vector_limit_length(hero->velocity, scaled(seconds_per_frame.rate, 4.0f, hero->time_scale));
-        func_00476080(&hero->ledge_start_height, vu0_lane_z(hero->position.q), scaled(seconds_per_frame.rate, 3.0f, hero->time_scale));
+        math_approach(&hero->ledge_start_height, vu0_lane_z(hero->position.q), scaled(seconds_per_frame.rate, 3.0f, hero->time_scale));
         break;
     case 0x19: case 0x1A: { {
         vu0_q side;
@@ -1443,7 +1443,7 @@ void hero_move_by_state(Hero *hero) {
     }
     }
     case 0x79:
-        func_00476080(&hero->speed, 0.0f, scaled(seconds_per_frame_squared.rate, 24.0f, hero->time_scale));
+        math_approach(&hero->speed, 0.0f, scaled(seconds_per_frame_squared.rate, 24.0f, hero->time_scale));
         if (D_0021EEA8.v != 0) {
             hero->velocity = vu0_resize_at(&hero->push_back_direction, hero->speed);
             if (hero->height_above_ground > 0.0f) {
@@ -1520,7 +1520,7 @@ void hero_move_by_state(Hero *hero) {
         game_spring(&rise, &hero->glide_spring_velocity, -speed * scale, scaled(hero_motion_rate_scale.rate, 0.025f, hero->time_scale), scaled(hero_motion_rate_scale.rate, 0.3f, hero->time_scale), scaled(seconds_per_frame.rate, 17.0f, hero->time_scale));
         hero_apply_gravity(-rise, hero, &hero->velocity, &hero->velocity);
         if (is_below_start(hero)) {
-            func_00476080(&hero->lowest_height, vu0_lane_z(hero->position.q), scaled(seconds_per_frame.rate, 4.0f, hero->time_scale));
+            math_approach(&hero->lowest_height, vu0_lane_z(hero->position.q), scaled(seconds_per_frame.rate, 4.0f, hero->time_scale));
         }
         break;
     }

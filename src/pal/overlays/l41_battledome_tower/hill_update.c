@@ -17,7 +17,7 @@ extern void help_message_show_with_cooldown(s32, s32, s32, s32);
 extern void hill_update_occupants(u8 *);
 extern void callback_list_append_pal(void *, void (*)(), u8 *);
 extern void hill_draw_wall();
-extern void func_L00_005C07A8(u8 *, s32, s32);
+extern void font_get_line_metrics_level(u8 *, s32, s32);
 
 static inline s32 once(u8 *moby) {
     if ((moby[0xBE] ^ 1) & 1) {
@@ -29,7 +29,7 @@ static inline s32 once(u8 *moby) {
 
 static inline void tail(u8 *moby, u8 *vars) {
     callback_list_append_pal(&D_0022261C, hill_draw_wall, moby);
-    func_L00_005C07A8(moby, 0x12, *(s16 *)(vars + 0x7C) == 10 ? -1 : *(s16 *)(vars + 0x7C));
+    font_get_line_metrics_level(moby, 0x12, *(s16 *)(vars + 0x7C) == 10 ? -1 : *(s16 *)(vars + 0x7C));
 }
 
 void hill_update(u8 *moby) {

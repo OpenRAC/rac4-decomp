@@ -48,7 +48,7 @@ extern s32 gui_element_set_rect_corners(u32 a0, f32 a1, f32 a2, f32 a3, f32 a4);
 extern s32 gui_element_set_position_ntsc(s32 handle, f32 a, f32 b);
 extern void ui_window_attach(s32 arg0, s32 arg1, s32 arg2);
 extern void ui_window_set_rect_from_element(s32 param_a, s32 param_b, s32 source);
-extern void ui_box_detach(s32 mode, s32 index);
+extern void ui_window_show(s32 mode, s32 index);
 extern void ui_box_attach_before_ntsc(s32 slot, s32 offset, s32 param_a, s32 param_b, s32 mode);
 extern void ui_message_box_highlight_button(s32 context, s32 row);
 extern void ui_box_set_corners(s32 arg0, s32 arg1, s32 arg2);
@@ -234,7 +234,7 @@ void ui_message_box_open(s32 context, const char *text, void (*callback)(s32), s
         gui_element_set_rect_corners(base + 0x130003, left, top, right, bottom);
         ui_window_attach(context, 1, base + 0x130002);
         ui_window_set_rect_from_element(context, 1, base + 0x130003);
-        ui_box_detach(context, 1);
+        ui_window_show(context, 1);
         if (box->button_count > 0) {
             ui_box_attach_before_ntsc(context, 3, base + 0x130002, base + 0x130003, 0);
             ui_message_box_highlight_button(context, box->selected_button);

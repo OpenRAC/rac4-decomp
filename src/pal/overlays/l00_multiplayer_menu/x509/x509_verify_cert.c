@@ -46,7 +46,7 @@ extern const char str_x509_vfy_c[];
 
 extern s32 ERR_put_error(s32 lib, s32 func, s32 reason, s32 file, s32 line);
 extern void *sk_new(void *);
-extern s32 ssl_session_list_add(CertStack *, s32);
+extern s32 sk_push(CertStack *, s32);
 extern s32 crypto_add_lock(s32 *handle, s32 value, s32 group, const char *file, s32 line);
 extern CertStack *sk_dup(CertStack *);
 extern u8 *stack_find_by_name(CertStack *, s32);
@@ -93,7 +93,7 @@ s32 X509_verify_cert(ChainContext *ctx, s32 arg)
         report = x509_verify_default_callback;
     }
     if (ctx->chain == 0) {
-        if ((ctx->chain = sk_new(0)) == 0 || !ssl_session_list_add(ctx->chain, (s32)ctx->cert)) {
+        if ((ctx->chain = sk_new(0)) == 0 || !sk_push(ctx->chain, (s32)ctx->cert)) {
             ERR_put_error(0xB, 0xEC, 0x21, 0, 0);
             goto end;
         }
@@ -118,7 +118,7 @@ s32 X509_verify_cert(ChainContext *ctx, s32 arg)
         if (ctx->untrusted != 0) {
             next = (Cert *)stack_find_by_name(untrusted, issuer);
             if (next != 0) {
-                if (!ssl_session_list_add(ctx->chain, (s32)next)) {
+                if (!sk_push(ctx->chain, (s32)next)) {
                     ERR_put_error(0xB, 0xEC, 0x21, 0, 0);
                     goto end;
                 }
@@ -172,7 +172,7 @@ s32 X509_verify_cert(ChainContext *ctx, s32 arg)
             break;
         }
         x = obj.cert;
-        if (!ssl_session_list_add(ctx->chain, (s32)x)) {
+        if (!sk_push(ctx->chain, (s32)x)) {
             x509_object_free_contents((s32 *)&obj);
             ERR_put_error(0xB, 0xEC, 0x21, 0, 0);
             return 0;
@@ -190,7 +190,7 @@ s32 X509_verify_cert(ChainContext *ctx, s32 arg)
             }
             ctx->currentCert = x;
         } else {
-            ssl_session_list_add(ctx->chain, (s32)selfSigned);
+            sk_push(ctx->chain, (s32)selfSigned);
             num++;
             ctx->lastUntrusted = num;
             ctx->currentCert = selfSigned;

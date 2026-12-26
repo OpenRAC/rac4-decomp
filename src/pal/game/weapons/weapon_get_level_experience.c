@@ -7,7 +7,7 @@
 s32 weapon_get_level_experience(s32 weapon, s32 level)
 {
     s32 low = level < 9;
-    const WeaponStatSlot *entry = func_00548D68(weapon, low ? level : 8);
+    const WeaponStatSlot *entry = weapon_level_stats_get(weapon, low ? level : 8);
     WeaponStatSlot data = *entry;
     s32 experience = data.value;
     if (game_is_challenge_mode_ntsc() && !low) {

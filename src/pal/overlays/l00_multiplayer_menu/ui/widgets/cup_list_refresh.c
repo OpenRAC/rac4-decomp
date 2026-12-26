@@ -77,20 +77,20 @@ extern s32 gui_context_current(void);
 extern void ui_list_clear_rows_ntsc(List *);
 extern s32 star_map_init_destinations_ntsc(void);
 extern s32 challenge_id_get_ntsc(s32, s32);
-extern Inf *vendor_weapon_level_up(s32);
+extern Inf *challenge_def_get(s32);
 extern s32 cup_is_locked(s32);
 extern s32 cup_is_completed(s32);
 extern s32 cup_is_new(s32);
 extern s32 game_is_challenge_mode_ntsc(void);
 extern void ui_list_insert_row(List *, Ent *, s32);
 extern s32 menu_list_get_entry_icon_level(Ent *, s32);
-extern s32 func_L00_00648E78(Ent *, s32);
+extern s32 menu_list_get_entry_color_for_cup_level(Ent *, s32);
 extern s32 ui_id_offset(s32 *, s32);
 extern s32 gui_element_set_visible_ntsc(s32, s32);
 extern s32 gui_element_set_image_index_level(s32, s32);
 extern s32 gui_element_set_color_level(s32, s32);
 extern s32 gui_text_box_set_options(u32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern s32 gui_element_apply_anim_frame(u32, s32);
+extern s32 gui_element_set_shadow(u32, s32);
 extern s32 gui_text_box_set_scroll(u32, s32, s32, f32);
 extern void ui_list_set_selected_ntsc(List *, s32);
 extern s32 star_map_default_selection(void);
@@ -138,7 +138,7 @@ void cup_list_refresh(void)
             if (id == one || id == 0x15) {
                 s32 j;
                 for (j = 0; j < 8; j++) {
-                    Inf *p = vendor_weapon_level_up(challenge_id_get_ntsc(id, j));
+                    Inf *p = challenge_def_get(challenge_id_get_ntsc(id, j));
                     s32 g = ((MissionProgress *)((id - 1) % 20 * 0x304 + j * 12 + (u8 *)level_progress))->flags;
                     if (((g >> 1) & 1) && p->x14 == 0 && !((g >> 2) & 1)) {
                         cup_list_entries[i].is_new = 1;
@@ -185,7 +185,7 @@ void cup_list_refresh(void)
                     gui_element_set_visible_ntsc(ui_id_offset(q, 2), 1);
                     gui_element_set_image_index_level(ui_id_offset(q, 2), h);
                     t = ui_id_offset(q, 2);
-                    gui_element_set_color_level(t, func_L00_00648E78(e, 0));
+                    gui_element_set_color_level(t, menu_list_get_entry_color_for_cup_level(e, 0));
                 } else {
                     gui_element_set_visible_ntsc(ui_id_offset(&it->x4, 2), 0);
                 }
@@ -195,7 +195,7 @@ void cup_list_refresh(void)
         }
     }
     gui_text_box_set_options(ui_id_offset(&cup_list_widget_id_base, 0x13), 1, 1, 1, 0, 0, 0, 0, 0);
-    gui_element_apply_anim_frame(ui_id_offset(&cup_list_widget_id_base, 0x13), 1);
+    gui_element_set_shadow(ui_id_offset(&cup_list_widget_id_base, 0x13), 1);
     gui_text_box_set_scroll(ui_id_offset(&cup_list_widget_id_base, 0x13), 0xB4, 10, 0.00031f);
     if (cup_list_keep_selection != 0) {
         if (cup_list_restore_saved_pending != 0) {

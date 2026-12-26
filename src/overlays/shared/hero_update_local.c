@@ -539,9 +539,9 @@ void hero_update_local(Hero *hero) {
                     packet.aim[k] = hero->aim_history[entry];
                 }
             }
-            packet.x = vec_x(hero->position) * 64.0f + 0.5f;
-            packet.y = vec_y(hero->position) * 64.0f + 0.5f;
-            packet.z = vec_z(hero->position) * 64.0f + 0.5f;
+            packet.x = (s32)(vec_x(hero->position) * 64.0f + 0.5f);
+            packet.y = (s32)(vec_y(hero->position) * 64.0f + 0.5f);
+            packet.z = (s32)(vec_z(hero->position) * 64.0f + 0.5f);
             if (--hero->state_packet_countdown == 0) {
                 s32 angles;
 

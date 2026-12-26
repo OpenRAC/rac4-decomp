@@ -11,12 +11,12 @@ extern char D_004B0B28[];
 extern char D_004B0B30[];
 extern char D_004B0B38[];
 extern void func_L00_00556FD8();
-extern void dnas_read_file_length_mp();
+extern s32 dnas_read_file_length_mp();
 
 /* Records two arguments, clears a third word and starts `dnas_read_file_length_mp` with three tables and a callback. */
-void dnas_memory_read_length(s32 first, s32 second, s32 arg2) {
+s32 dnas_memory_read_length(s32 first, s32 second, s32 arg2) {
     D_004A3B30 = second;
     dnas_memory_source_buffer = first;
     dnas_memory_source_offset = 0;
-    dnas_read_file_length_mp(D_004B0B28, D_004B0B30, D_004B0B38, arg2, func_L00_00556FD8);
+    return dnas_read_file_length_mp(D_004B0B28, D_004B0B30, D_004B0B38, arg2, func_L00_00556FD8);
 }

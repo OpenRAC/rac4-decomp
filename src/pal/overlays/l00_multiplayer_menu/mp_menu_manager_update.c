@@ -43,12 +43,12 @@ extern s32 online_session_state_pal[];
 extern u8 D_L00_00220DE0;
 extern s32 mp_menu_pad_event(struct Context *, struct Flags *);
 extern s32 func_0015C818(void);
-extern void func_L00_0071A200(char *);
+extern void mp_web_reply_poll(char *);
 extern s32 func_L00_00709E20(s32);
 extern void mp_lobby_update(void);
 extern void mp_menu_change_page(struct Context *);
 extern s32 gui_context_select(s32);
-extern s32 net_set_last_result_pal(void);
+extern s32 net_get_last_result(void);
 extern void net_set_last_result(s32);
 extern s32 ez_net_ctl_get_status(void *, s32, s32);
 extern const char *text_get(s32);
@@ -76,7 +76,7 @@ void mp_menu_manager_update(struct Context *ctx)
     s32 message;
 
     if (!modalPage(ctx)) {
-        if (func_0015C818()) func_L00_0071A200((char *)ctx);
+        if (func_0015C818()) mp_web_reply_poll((char *)ctx);
         used = func_L00_00709E20(action);
         mp_lobby_update();
         mp_menu_change_page(ctx);
@@ -100,7 +100,7 @@ void mp_menu_manager_update(struct Context *ctx)
     if (!mp_menu_manager) return;
     message = ((Session *)mp_session_pal)->message;
     ((Session *)mp_session_pal)->message = 0;
-    if (!message && !online_session_state_pal[0x2C4 / 4] && !net_set_last_result_pal()) {
+    if (!message && !online_session_state_pal[0x2C4 / 4] && !net_get_last_result()) {
         ctx->timer = 0;
     } else if (!ctx->blocked) {
         if (online_session_state_pal[0x2C4 / 4] == 2 || message == 8 || message == 2) {

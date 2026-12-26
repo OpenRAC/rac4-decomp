@@ -38,7 +38,7 @@ extern void func_L15_004DF1B8(Moby *, s32, f32);
 extern void moby_set_anim(void *, s32, s32, f32);
 extern void control_boss_switch_group(Moby *m, s32 a, s32 b);
 extern void control_boss_say_form_two(Moby *m, s32 a);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern s32 cuboid_contains_point(void *, s32, s32);
 extern void func_00474368(void *, s32, s32);
 
@@ -65,7 +65,7 @@ void control_boss_update_form_two(Moby *o)
         control_boss_say_form_two(o, 0);
     }
     if (v->x302 == 1) {
-        func_00476080(&v->x260, 1.0f, 0.0198675506f);
+        math_approach(&v->x260, 1.0f, 0.0198675506f);
         ok = 1;
         i = 0;
         p = hero_list[0];

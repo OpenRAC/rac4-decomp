@@ -8,6 +8,6 @@ extern s32 movie_audio_decoder_short_view[];
 #define D_221ED8 (D_221ED8_[0])
 
 /* Calls `audio_decoder_is_ready` on the movie's audio decoder. */
-void movie_audio_is_ready(void) {
-    audio_decoder_is_ready(movie_audio_decoder_short);
+s32 movie_audio_is_ready(void) {
+    return audio_decoder_is_ready(movie_audio_decoder_short);
 }

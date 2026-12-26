@@ -5,7 +5,7 @@
 #include "names/pal/levels.h"
 
 extern void lh_free(HashTable *);
-extern void func_L00_004F8C38(s32, s32);
+extern void lh_doall(s32, s32);
 extern void sk_free(MenuEntryArray *);
 
 extern HashTable *obj_name_table;
@@ -13,7 +13,7 @@ extern MenuEntryArray *obj_name_cmp_funcs;
 extern MenuEntryArray *obj_name_hash_funcs;
 extern MenuEntryArray *obj_name_free_funcs;
 extern s32 obj_name_cleanup_type;
-extern s32 func_L00_0051C3B0(s32, s32);
+extern s32 obj_name_remove(s32, s32);
 
 typedef struct {
     s32 index;
@@ -26,7 +26,7 @@ typedef struct {
 void obj_name_cleanup_entry(const PalRegistryEntry *entry)
 {
     if (obj_name_cleanup_type < 0 || obj_name_cleanup_type == entry->index) {
-        func_L00_0051C3B0((s32)entry->key, entry->index);
+        obj_name_remove((s32)entry->key, entry->index);
     }
 }
 
@@ -36,7 +36,7 @@ void obj_name_cleanup(s32 status)
         u64 lowerLoad = obj_name_table->lowerLoad;
         obj_name_cleanup_type = status;
         obj_name_table->lowerLoad = 0;
-        func_L00_004F8C38((s32)obj_name_table, (s32)obj_name_cleanup_entry);
+        lh_doall((s32)obj_name_table, (s32)obj_name_cleanup_entry);
         if (status < 0) {
             lh_free(obj_name_table);
             sk_free(obj_name_hash_funcs);

@@ -34,8 +34,8 @@ extern s32 lesson_target_init(Moby *moby);
 extern s32 lesson_target_handle_hit(Moby *moby);
 extern s32 moby_mover_hold_position_ntsc(Moby *moby);
 extern s32 lesson_target_is_aimed_at(Moby *player, Moby *moby, s32 arg2);
-extern s32 func_004E2118(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-extern void func_L01_00591C70(Moby *moby, s8 arg1);
+extern s32 sound_play_class_at(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern void moby_set_phase(Moby *moby, s8 arg1);
 extern void moby_delete(Moby *moby);
 extern void lesson_target_update_shield(Moby *moby);
 extern void moby_motion_update(Moby *moby);
@@ -66,10 +66,10 @@ void lesson_target_update(Moby *moby)
             }
         }
         if (moby->f67 == 0 && found != NULL) {
-            func_004E2118(2, 0, (s32)moby, (s32)found->fA0, moby->class_id);
-            func_L01_00591C70(moby, 1);
+            sound_play_class_at(2, 0, (s32)moby, (s32)found->fA0, moby->class_id);
+            moby_set_phase(moby, 1);
         } else if (moby->f67 == 1 && found == NULL) {
-            func_L01_00591C70(moby, 0);
+            moby_set_phase(moby, 0);
         }
         break;
     case 4:

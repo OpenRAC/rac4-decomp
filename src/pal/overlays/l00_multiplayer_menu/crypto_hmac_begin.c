@@ -24,7 +24,7 @@ typedef struct {
     void *data;
 } BufferRequest;
 
-extern s32 func_L00_0051B060(void *buffer, void *data, s32 count, s32 configAddress);
+extern s32 hmac_init(void *buffer, void *data, s32 count, s32 configAddress);
 
 s32 crypto_hmac_begin(BufferCallback *callback, const BufferRequest *request)
 {
@@ -45,7 +45,7 @@ s32 crypto_hmac_begin(BufferCallback *callback, const BufferRequest *request)
             data = request->data;
         }
         buffer = callback->buffer;
-        if (func_L00_0051B060(buffer, data, (s32)count, (s32)buffer->config) == 0) {
+        if (hmac_init(buffer, data, (s32)count, (s32)buffer->config) == 0) {
             result = 0x2711;
         }
     }

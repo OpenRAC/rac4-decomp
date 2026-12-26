@@ -4,7 +4,7 @@
 #include "names/pal/levels.h"
 extern void moby_unit_enable(u8 *);
 extern void path_store_segment_lengths_l10(void *);
-extern s32 func_L01_00550790(s32, s32, s32, s32, s32, s32, s32);
+extern s32 spawn_effect_class_dispatch(s32, s32, s32, s32, s32, s32, s32);
 extern void moby_set_state(u8 *, u8, s32);
 extern u8 D_L10_002227A0;
 extern void *level_splines_l10[];
@@ -32,7 +32,7 @@ void ship_start_path(u8 *moby) {
     if (entry != 0) {
         path_store_segment_lengths_l10(entry);
     }
-    func_L01_00550790((s32)&D_L10_002227A0, (s32)moby, (s32)(moby + 0x10),
+    spawn_effect_class_dispatch((s32)&D_L10_002227A0, (s32)moby, (s32)(moby + 0x10),
                       (s32)(moby + 0xF0), 0, 0, 0);
     moby_set_state(moby, 2, 1);
 }

@@ -44,7 +44,7 @@ extern Hero *D_L01_003660F8[];
 extern s32 control_layout[];
 extern void pad_reset_input();
 extern void fill_words(void *, s32, s32);
-extern void func_L01_005D72F8(s32, s32);
+extern void water_start_ripple_patch(s32, s32);
 
 /* Restores a saved buffer to each eligible object in the pool. */
 void lesson_restore_hero_pads(void)
@@ -81,7 +81,7 @@ void lesson_restore_hero_pads(void)
         for (i = 0, player = slot[0]; i < 10; player = D_L01_003660F8[++i]) {
             if (player != NULL) {
                 player->f3BA = 25;
-                func_L01_005D72F8(player->player_index, 25);
+                water_start_ripple_patch(player->player_index, 25);
             }
         }
         control_layout[state->hero->player_index] = state->saved_control_layout;

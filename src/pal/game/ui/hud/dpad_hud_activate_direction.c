@@ -139,10 +139,10 @@ extern s32 gui_element_set_alpha(u32, f32);
 extern s32 func_0047CE20(u32);
 extern s32 gui_element_set_text_ntsc(s32, u32);
 extern s32 gui_element_set_position_ntsc(s32, f32, f32);
-extern s32 func_00498158(s32, s32);
+extern s32 ui_player_can_equip_weapon(s32, s32);
 extern void func_004AF168(void);
 extern void func_004A90A0(void);
-extern s32 func_004981F8(s32, s32);
+extern s32 ui_player_try_equip_weapon(s32, s32);
 
 /* Activate one of the four HUD rows for the current player. */
 void dpad_hud_activate_direction(s32 row)
@@ -165,11 +165,11 @@ void dpad_hud_activate_direction(s32 row)
         handle = ui_id_offset(&dpad_hud_widgets, 100);
         gui_element_set_text_ntsc(handle, func_0047CE20(dpad_commands[row].a));
         gui_element_set_position_ntsc(ui_id_offset(&dpad_hud_widgets, 100), 0.128f, 0.7f);
-    } else if (func_00498158(player, D_0021F7C8[row])) {
+    } else if (ui_player_can_equip_weapon(player, D_0021F7C8[row])) {
         func_004AF168();
         func_004A90A0();
         hud->value[1][row] = 15;
         hud->value[3][row] = 0;
-        func_004981F8(player, D_0021F7C8[row]);
+        ui_player_try_equip_weapon(player, D_0021F7C8[row]);
     }
 }

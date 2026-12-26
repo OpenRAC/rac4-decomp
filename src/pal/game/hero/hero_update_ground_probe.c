@@ -113,7 +113,7 @@ extern f32 func_0047B7E8(vu0_q);
 extern f32 hero_get_slope_angle(Hero *, const vu0_q *);
 extern f32 math_atan2_pal(f32, f32);
 extern s32 hero_had_recent_action(Hero *, s32, s32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern void hero_get_local_angles(Hero *, vu0_q *, f32 *);
 extern void object_offset_point_polar(Hero *, vu0_q *, f32, f32, f32, s32);
 
@@ -345,7 +345,7 @@ end:
     case 1:
         low = 0.0f;
         if (((f32 *)&hero->f2A0)[3] != low) {
-            func_00476080(&((f32 *)&hero->f2A0)[3], low, 1.0f);
+            math_approach(&((f32 *)&hero->f2A0)[3], low, 1.0f);
             hero->down = hero->f2A0;
             hero->f250 = vu0_scale_xyz(hero->f2A0, vu0_const_x(0xBF800000));
         } else {

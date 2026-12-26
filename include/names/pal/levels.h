@@ -3055,6 +3055,7 @@
 #define dnas_encrypt_blocks func_L00_0050D6F8
 #define dnas_update_triple_encrypt func_L00_0050D760
 #define dnas_finish_encrypt func_L00_0050D780
+#define station_boss_enter_next_state func_L01_0050D7A0
 #define dnas_finish_triple_encrypt func_L00_0050D7C8
 #define dnas_init_decrypt_menu func_L00_0050D7E0
 #define station_boss_choose_attack_state_pal func_L01_0050D840
@@ -4545,7 +4546,7 @@
 #define ammo_pickup_choose_weapon func_L01_00594638
 #define level_messages_reload func_L00_005949D0
 #define split_screen_draw_borders func_L00_00594AC8
-#define math_approach func_L01_00594AE8
+#define float_move_toward func_L01_00594AE8
 #define level_main_loop func_L00_00594E80
 #define level_bss_clear func_L00_00595640
 #define moby_scale_damage_vars_by_difficulty func_L01_00595AD0
@@ -6715,6 +6716,7 @@
 #define mp_mail_initialize func_L00_0077AB50
 #define mp_mail_update func_L00_0077AC90
 #define mp_mail_outbox_step func_L00_0077ACD0
+#define mp_mail_outbox_index_deleted func_L00_0077B1D8
 #define mp_mail_outbox_save_done func_L00_0077B2B8
 #define mp_mail_inbox_step func_L00_0077B3C8
 #define mp_mail_inbox_index_listed func_L00_0077B660
@@ -6756,6 +6758,7 @@
 #define mp_session_lookup_and_join func_L00_0077E658
 #define mp_session_close_session func_L00_0077E978
 #define mp_session_fetch_key func_L00_0077EB30
+#define mp_session_lookup_reply func_L00_0077EBE8
 #define mp_session_connect_world_server func_L00_0077EC68
 #define mp_session_connect_server func_L00_0077EF00
 #define mp_session_connect_reply func_L00_0077F1B0

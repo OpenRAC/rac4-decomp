@@ -1,7 +1,8 @@
 #include "common.h"
+#include "names/pal/game.h"
 #include "names/pal/levels.h"
 
-extern s32 func_0053F550(void *object);
+extern s32 hero_vehicle_is_wrecked(void *object);
 
 s64 hero_hold_action_allowed(u8 *hero) {
     s64 result;
@@ -19,7 +20,7 @@ s64 hero_hold_action_allowed(u8 *hero) {
             goto done;
         if (state == 0x99)
             goto done;
-        if (func_0053F550(hero) != 0)
+        if (hero_vehicle_is_wrecked(hero) != 0)
             goto done;
         v = !*(u32 *)(hero + 0x2EF4); result = v;
     }

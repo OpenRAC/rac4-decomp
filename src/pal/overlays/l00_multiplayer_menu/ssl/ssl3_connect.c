@@ -97,7 +97,7 @@ extern void *bio_push(void *, void *);
 extern s32 ssl3_get_server_certificate_ntsc(SSL *);
 extern s32 ssl3_get_certificate_request_ntsc(SSL *);
 extern s32 ssl3_send_client_certificate_ntsc(SSL *);
-extern s32 ssl3_ca_name_compare(SSL *);
+extern s32 ssl3_send_cert_verify(SSL *);
 extern s32 ssl3_send_finished(SSL *, s32, s32, char *, s32);
 extern void *buf_mem_new(void);
 extern s32 buf_mem_grow(void *, s32);
@@ -295,7 +295,7 @@ s32 ssl3_connect(SSL *ssl) {
 
         case 0x1190:
         case 0x1191:
-            ret = ssl3_ca_name_compare(ssl);
+            ret = ssl3_send_cert_verify(ssl);
             if (ret <= 0) {
                 goto end;
             }

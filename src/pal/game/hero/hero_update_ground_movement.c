@@ -111,7 +111,7 @@ extern s32 coll_test_line(vu0_q *, vu0_q *, s32, s32, s32);
 extern f32 math_sin(f32);
 extern f32 angle_sub_pal(f32, f32);
 extern f32 angle_distance(f32, f32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern f32 angle_spring_step(f32 *, f32 *, s32, f32, f32, f32, f32);
 extern s32 pad_pressed_within(s32, s32, s32, s32);
 extern void hero_rotate_about_center(Hero *, f32, f32, f32);
@@ -197,7 +197,7 @@ void hero_update_ground_movement(Hero *hero) {
         hero->goalSpeed = hero->ownSpeed;
     } else if (hero->state == 16) {
         if (hero->stateTimer >= 0x2E) {
-            func_00476080(&hero->gravity, paced(seconds_per_frame_squared.value, 25.0f, hero->timeScale), paced(seconds_per_frame_squared.value, 7.0f, hero->timeScale));
+            math_approach(&hero->gravity, paced(seconds_per_frame_squared.value, 25.0f, hero->timeScale), paced(seconds_per_frame_squared.value, 7.0f, hero->timeScale));
         }
         if (hero->stateTimer < 0x2E) {
             hero->speed = hero->jump_forward_speed;
@@ -214,9 +214,9 @@ void hero_update_ground_movement(Hero *hero) {
         }
         if (hero->anim_frame >= 13.0f && hero->anim_frame <= 30.0f) {
             if (hero->anim_frame > 27.0f) {
-                func_00476080(&hero->f1D2C, 0.0f, paced(seconds_per_frame_squared.value, 8.0f, hero->timeScale));
+                math_approach(&hero->f1D2C, 0.0f, paced(seconds_per_frame_squared.value, 8.0f, hero->timeScale));
             } else {
-                func_00476080(&hero->f1D2C, paced(seconds_per_frame.value, 2.0f, hero->timeScale), paced(seconds_per_frame_squared.value, 8.0f, hero->timeScale));
+                math_approach(&hero->f1D2C, paced(seconds_per_frame.value, 2.0f, hero->timeScale), paced(seconds_per_frame_squared.value, 8.0f, hero->timeScale));
             }
         }
         {
@@ -254,13 +254,13 @@ void hero_update_ground_movement(Hero *hero) {
                 f32 step = paced(seconds_per_frame.value, 5.5f, hero->timeScale) * hero->stickLength;
                 f32 least = paced(seconds_per_frame.value, 2.0f, hero->timeScale);
 
-                func_00476080(&hero->flip_speed, step < least ? least : step, paced(seconds_per_frame_squared.value, 47.0f, hero->timeScale));
+                math_approach(&hero->flip_speed, step < least ? least : step, paced(seconds_per_frame_squared.value, 47.0f, hero->timeScale));
                 hero->goalSpeed = hero->ownSpeed;
             }
         } else if (hero->jump_falling && hero->jump_frames_to_land < 10) {
-            func_00476080(&hero->flip_speed, 0.0f, paced(seconds_per_frame_squared.value, 8.0f, hero->timeScale));
+            math_approach(&hero->flip_speed, 0.0f, paced(seconds_per_frame_squared.value, 8.0f, hero->timeScale));
         } else if (!stopped) {
-            func_00476080(&hero->flip_speed, paced(seconds_per_frame.value, 4.2f, hero->timeScale), paced(seconds_per_frame_squared.value, 8.0f, hero->timeScale));
+            math_approach(&hero->flip_speed, paced(seconds_per_frame.value, 4.2f, hero->timeScale), paced(seconds_per_frame_squared.value, 8.0f, hero->timeScale));
         }
         if (!hero->onSurface) {
             hero->velocity = vu0_set_xy(hero->velocity, ahead(hero->flip_yaw, hero->flip_speed));
@@ -334,7 +334,7 @@ void hero_update_ground_movement(Hero *hero) {
                 f32 target = hero->coast_deceleration;
                 f32 along = hero_get_ground_speed(hero, &hero->velocity);
 
-                func_00476080(&along, 0.0f, target);
+                math_approach(&along, 0.0f, target);
                 hero_set_ground_length(hero, &hero->velocity, &hero->velocity, along);
                 return;
             }

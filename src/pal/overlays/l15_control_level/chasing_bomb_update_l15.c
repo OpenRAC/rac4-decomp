@@ -107,7 +107,7 @@ extern f32 rand_range_signed_pal(f32, f32);
 extern void moby_set_anim(Moby *, s32, s32, f32);
 extern void func_00474368(Moby *, s32, s32);
 extern Hit *moby_damage_get(Moby *, s32, s32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern f32 angle_approach_accel_pal(f32 *, f32, f32 *, f32, f32, f32, s32);
 extern void moby_update_tint(Moby *, void *);
 extern void moby_resolve_hit_damage_pal(Moby *, f32 *, Hit *);
@@ -201,7 +201,7 @@ void chasing_bomb_update_l15(Moby *moby) {
         hit = hit_of(moby);
         moby_resolve_hit_damage_pal(moby, &damage, hit);
         if (hit != 0 && damage > 0.0f) {
-            func_00476080(&vars->health, 0.0f, damage);
+            math_approach(&vars->health, 0.0f, damage);
             sound_play_moby_pal(4, 0, moby);
             if (vars->health == 0.0f) {
                 f32 speed;
@@ -311,7 +311,7 @@ void chasing_bomb_update_l15(Moby *moby) {
             }
         }
         yaw = face(moby, vars);
-        func_00476080(&vars->step, 0.18f, 0.006f);
+        math_approach(&vars->step, 0.18f, 0.006f);
         size = vars->step / full;
         size = size > 2.0f ? 2.0f : size;
         size = size < 0.0f ? 0.0f : size;

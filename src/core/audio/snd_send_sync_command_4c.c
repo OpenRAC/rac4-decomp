@@ -1,10 +1,10 @@
 #include "common.h"
 #include "names/core.h"
 
-extern void snd_send_sync_command(s32 code, s32 len, s32 *args);
+extern s32 snd_send_sync_command(s32 code, s32 len, s32 *args);
 
 /* Sends sound command 0x4C with seven words and waits for it. */
-void snd_send_sync_command_4c(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6) {
+s32 snd_send_sync_command_4c(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6) {
     s32 payload[7];
 
     payload[0] = a0;
@@ -15,5 +15,5 @@ void snd_send_sync_command_4c(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s3
     payload[5] = a5;
     payload[6] = a6;
 
-    snd_send_sync_command(0x4C, 0x1C, payload);
+    return snd_send_sync_command(0x4C, 0x1C, payload);
 }

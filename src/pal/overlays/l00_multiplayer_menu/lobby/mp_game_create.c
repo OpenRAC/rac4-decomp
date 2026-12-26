@@ -76,12 +76,12 @@ extern s32 net_send_request_4_2f(Request *, s32, s32);
 extern void net_run_wait_update_callback(void);
 extern s32 net_request_check_timeout(u8 *, s32);
 extern void net_game_set_status(s32);
-extern s32 net_game_set_world_id(void);
+extern s32 net_game_get_world_id(void);
 extern void net_game_report_init(char *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void net_request_game_report(void);
 extern s32 net_connect_game(void);
 extern s32 dme_get_time(s32, s32 *);
-extern s32 net_request_game_report_pal(s32);
+extern s32 net_send_game_report(s32);
 extern s32 mp_game_leave(u8 *);
 extern void voice_timer_start_ntsc(s32);
 extern void voice_set_team_channel(s32);
@@ -147,7 +147,7 @@ s32 mp_game_create(u8 *state, MenuOptionValues *values, s32 mode, s32 count, s32
     session->error = 0;
     if (ok) {
         net_game_set_status(1);
-        ok = mp_game_join(state, net_game_set_world_id(), (char *)values + 0x140, mode, req.mode, 0, -1);
+        ok = mp_game_join(state, net_game_get_world_id(), (char *)values + 0x140, mode, req.mode, 0, -1);
         if (ok) {
             net_game_report_init((char *)values, values->f148[8], values->f148[7], values->f148[9],
                           values->f148[10], values->f148[11], values->f148[12], values->f148[13],
@@ -171,7 +171,7 @@ s32 mp_game_create(u8 *state, MenuOptionValues *values, s32 mode, s32 count, s32
     if (ok && online_session_state_pal.f260 && net_connect_game()) ok = 0;
     if (ok) {
         dme_get_time(online_session_state_pal.handle, &handle);
-        ok = net_request_game_report_pal(handle);
+        ok = net_send_game_report(handle);
     }
     if (!ok) mp_game_leave(state);
     else {

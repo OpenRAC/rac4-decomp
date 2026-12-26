@@ -5,7 +5,7 @@
 
 extern s32 mp_screen_input_selected_widget_ntsc();
 extern s32 mp_screen_next_selectable(void *, s32);
-extern s32 mp_text_field_allow_char(void *, s32);
+extern s32 mp_screen_previous_selectable(void *, s32);
 extern void mp_screen_set_selection_ntsc(void *, s32, s32);
 extern s32 mp_menu_play_sound(s32 identifier);
 extern void *D_L00_00220DD4;
@@ -42,7 +42,7 @@ s32 mp_button_prompt_screen_update(void *screen, s32 input)
         return 1;
     }
     if (input == 3) {
-        idx = mp_text_field_allow_char(screen, -1);
+        idx = mp_screen_previous_selectable(screen, -1);
         mp_screen_set_selection_ntsc(screen, idx, 3);
         mp_menu_play_sound(5);
         return 1;

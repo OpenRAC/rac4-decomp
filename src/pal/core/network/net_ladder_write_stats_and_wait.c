@@ -29,12 +29,12 @@ extern u64 timer_get_ticks(void);
 extern s64 func_0012FEB0(s64, s64);
 extern s32 net_send_request_4_0b(u8 *, s32, s32);
 extern void net_set_last_result(s32);
-extern s32 net_set_last_result_pal(void);
-extern void net_set_wait_begin_callback(void);
+extern s32 net_get_last_result(void);
+extern void net_run_wait_begin_callback(void);
 extern void net_run_wait_update_callback(void);
 
 /* Sends a message (`net_stats_packet_header` header, `which` at +0x18, the 0x190-byte block at +0x1C) with
-   `net_on_ladder_write_reply` as callback, then polls until the +0x610 flag clears: 0 on a `net_set_last_result_pal`
+   `net_on_ladder_write_reply` as callback, then polls until the +0x610 flag clears: 0 on a `net_get_last_result`
    error, a 5000-tick timeout or a set +0x614 field, else 1. */
 s32 net_ladder_write_stats_and_wait(s32 which, Blk *src)
 {
@@ -48,10 +48,10 @@ s32 net_ladder_write_stats_and_wait(s32 which, Blk *src)
     online_session_state_pal.ladder_write_pending = 1;
     start = func_0012FEB0(timer_get_ticks(), 0x24000);
     net_set_last_result(net_send_request_4_0b((u8 *)&msg, (s32)net_on_ladder_write_reply, 0));
-    net_set_wait_begin_callback();
+    net_run_wait_begin_callback();
     ok = 1;
     while (online_session_state_pal.ladder_write_pending != 0) {
-        if (net_set_last_result_pal() != 0) {
+        if (net_get_last_result() != 0) {
             ok = 0;
             break;
         }

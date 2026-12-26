@@ -30,11 +30,11 @@ extern f32 hud_popup_message_text_scales[], hud_popup_widths[], hud_popup_meter_
 extern s32 gui_context_current(void);
 extern s32 ui_player_get_layout_forward(s32);
 extern u32 ui_player_get_color(s32, s32);
-extern s32 gui_context_select_pal(u32);
+extern s32 gui_group_create(u32);
 extern s32 gui_page_add_text_ntsc(u32);
 extern s32 gui_element_set_position_ntsc(s32, f32, f32);
 extern s32 gui_element_set_size_ntsc(u32, f32, f32);
-extern s32 gui_element_apply_anim_frame(u32, s32);
+extern s32 gui_element_set_shadow(u32, s32);
 extern s32 gui_element_set_alignment_by_id(s32, s32, s32);
 extern s32 gui_element_set_visible_ntsc(u32, s32);
 extern s32 gui_group_append_element_ntsc(u32, s32);
@@ -68,12 +68,12 @@ void hud_popup_build_ui(void)
     state->y = 0.0f;
     state->timer = 0.0f;
     state->active = 0;
-    gui_context_select_pal(0xE0000);
+    gui_group_create(0xE0000);
 
     gui_page_add_text_ntsc(0xE0007);
     gui_element_set_position_ntsc(0xE0007, D_003D16F0[layout].x, D_003D16F0[layout].y);
     gui_element_set_size_ntsc(0xE0007, 0.8f, 0.8f);
-    gui_element_apply_anim_frame(0xE0007, 1);
+    gui_element_set_shadow(0xE0007, 1);
     gui_element_set_alignment_by_id(0xE0007, 3, 3);
     gui_element_set_visible_ntsc(0xE0007, 0);
     gui_group_append_element_ntsc(0xE0000, 0xE0007);
@@ -81,7 +81,7 @@ void hud_popup_build_ui(void)
     gui_page_add_text_ntsc(0xE0008);
     gui_element_set_position_ntsc(0xE0008, D_003D16F0[layout].x, D_003D16F0[layout].y + 0.04f);
     gui_element_set_size_ntsc(0xE0008, 1.2f, 1.2f);
-    gui_element_apply_anim_frame(0xE0008, 1);
+    gui_element_set_shadow(0xE0008, 1);
     gui_element_set_alignment_by_id(0xE0008, 3, 3);
     gui_element_set_visible_ntsc(0xE0008, 0);
     gui_element_set_text(0xE0008, hud_popups[player].text);
@@ -90,7 +90,7 @@ void hud_popup_build_ui(void)
     gui_page_add_text_ntsc(0xE0009);
     gui_element_set_position_ntsc(0xE0009, hud_popup_three_line_positions[layout].x, hud_popup_three_line_positions[layout].y);
     gui_element_set_size_ntsc(0xE0009, 0.8f, 0.8f);
-    gui_element_apply_anim_frame(0xE0009, 1);
+    gui_element_set_shadow(0xE0009, 1);
     gui_element_set_alignment_by_id(0xE0009, 2, 3);
     gui_element_set_visible_ntsc(0xE0009, 0);
     gui_group_append_element_ntsc(0xE0000, 0xE0009);
@@ -100,7 +100,7 @@ void hud_popup_build_ui(void)
     y = hud_popup_three_line_positions[layout].y + 0.04f;
     gui_element_set_position_ntsc(0xE000B, x + 0.1f, y);
     gui_element_set_size_ntsc(0xE000B, 1.2f, 1.2f);
-    gui_element_apply_anim_frame(0xE000B, 1);
+    gui_element_set_shadow(0xE000B, 1);
     gui_element_set_alignment_by_id(0xE000B, 2, 3);
     gui_element_set_visible_ntsc(0xE000B, 0);
     gui_element_set_text(0xE000B, hud_popups[player].right);
@@ -109,7 +109,7 @@ void hud_popup_build_ui(void)
     gui_page_add_text_ntsc(0xE000A);
     gui_element_set_position_ntsc(0xE000A, x, y);
     gui_element_set_size_ntsc(0xE000A, 1.2f, 1.2f);
-    gui_element_apply_anim_frame(0xE000A, 1);
+    gui_element_set_shadow(0xE000A, 1);
     gui_element_set_alignment_by_id(0xE000A, 3, 3);
     gui_element_set_visible_ntsc(0xE000A, 0);
     gui_element_set_text(0xE000A, hud_popups[player].left);
@@ -132,7 +132,7 @@ void hud_popup_build_ui(void)
     gui_element_set_text_scale_ntsc(0xE0001, hud_popup_message_text_scales[layout]);
     gui_element_set_size_ntsc(0xE0001, hud_popup_widths[layout], 1.0f);
     gui_element_set_color_ntsc(0xE0001, 0x80D0D0D0);
-    gui_element_apply_anim_frame(0xE0001, 1);
+    gui_element_set_shadow(0xE0001, 1);
     gui_text_box_set_layout(0xE0001, 1, 1);
     gui_element_set_alpha(0xE0001, 0.0f);
     gui_text_box_set_option(0xE0001, 0x1000, game_settings[0xBD] != 3);
@@ -156,7 +156,7 @@ void hud_popup_build_ui(void)
     gui_element_set_size_ntsc(0xE0004, hud_popup_widths[layout], 1.0f);
     gui_element_set_color_ntsc(0xE0004, 0x80D0D0D0);
     gui_element_set_text(0xE0004, hud_popups[player].label);
-    gui_element_apply_anim_frame(0xE0004, 1);
+    gui_element_set_shadow(0xE0004, 1);
     gui_text_box_set_layout(0xE0004, 1, 1);
     gui_element_set_alpha(0xE0004, 0.0f);
     gui_text_box_set_option(0xE0004, 0x1000, game_settings[0xBD] != 3);
@@ -164,7 +164,7 @@ void hud_popup_build_ui(void)
     if (is_online_game == 1) {
         f32 bottom;
         gui_page_add_text_box_ntsc(0xE000C);
-        gui_element_apply_anim_frame(0xE000C, 1);
+        gui_element_set_shadow(0xE000C, 1);
         gui_element_set_color_ntsc(0xE000C, 0x80D0D0D0);
         gui_element_set_alpha(0xE000C, 0.0f);
         gui_text_box_set_layout(0xE000C, 1, 1);

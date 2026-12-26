@@ -1,7 +1,7 @@
 #include "common.h"
 #include "names/pal/game.h"
 
-extern void func_0046F220(void *, void *, s32);
+extern void moby_fade_out_anim_layer(void *, void *, s32);
 extern void moby_set_anim(void *, s32, s32, f32);
 extern s32 hero_get_weapon_anim(void *, s32);
 extern void hero_set_anim(void *, s32, s32, s32, f32);
@@ -17,7 +17,7 @@ void hero_cancel_weapon_action(u8 *arg0) {
         for (i = 0; i < 2; i++) {
             void **slot = (void **)(arg0 + 0x7E8) + i;
             if (*slot != 0) {
-                func_0046F220(*(void **)(arg0 + 0x2EF0), *slot, 0);
+                moby_fade_out_anim_layer(*(void **)(arg0 + 0x2EF0), *slot, 0);
                 *slot = 0;
             }
         }
@@ -37,7 +37,7 @@ void hero_cancel_weapon_action(u8 *arg0) {
             for (i = 0; i < 2; i++) {
                 void **slot = (void **)(arg0 + 0x7E8) + i;
                 if (*slot != 0) {
-                    func_0046F220(*(void **)(arg0 + 0x2EF0), *slot, 8);
+                    moby_fade_out_anim_layer(*(void **)(arg0 + 0x2EF0), *slot, 8);
                     *slot = 0;
                 }
             }

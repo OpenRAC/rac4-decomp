@@ -118,7 +118,7 @@ extern void teleporter_restore_hero_alpha(Player *);
 extern void teleporter_set_camera_blend();
 extern s32 screen_fade_to_black(s32, s32);
 extern void hero_teleport(Player *, vu0_q *, f32 *, s32, s32, s32, s32, s32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern void callback_list_append_pal(void *, void (*)(), Moby *);
 extern void chunk_switch(s32, s32);
 extern f32 math_sin(f32);
@@ -329,7 +329,7 @@ void teleporter_update(Moby *moby) {
                     func_00474368(moby, 1, -1);
                 }
             }
-            func_00476080(&vars->f24, 1.95f, 0.020000001f);
+            math_approach(&vars->f24, 1.95f, 0.020000001f);
         } else {
             func_00474368(moby, 1, -1);
         }

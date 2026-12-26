@@ -12,7 +12,7 @@ extern s32 gui_element_set_rotation(u32, f32);
 extern s32 gui_group_append_element_ntsc(u32, s32);
 extern u32 ui_palette_get_color(s32, s32);
 extern s32 gui_element_set_color_ntsc(s32, u32);
-extern s32 gui_element_apply_anim_frame(u32, s32);
+extern s32 gui_element_set_shadow(u32, s32);
 extern s32 gui_page_add_text_ntsc(u32);
 
 /* Creates all GUI elements of a list widget (root, header, decorations and eight rows) under
@@ -21,11 +21,11 @@ s32 ui_list_create(s32 parent, s32 context)
 {
     s32 i, j;
 
-    gui_context_select_pal(((u32)context << 6) + 0x140002);
+    gui_group_create(((u32)context << 6) + 0x140002);
     gui_element_set_visible_ntsc(((u32)context << 6) + 0x140002, 0);
-    gui_context_select_pal(((u32)context << 6) + 0x140006);
+    gui_group_create(((u32)context << 6) + 0x140006);
     gui_group_set_flag_ntsc(((u32)context << 6) + 0x140006, 8, 1);
-    gui_context_select_pal(((u32)context << 6) + 0x140007);
+    gui_group_create(((u32)context << 6) + 0x140007);
     gui_group_set_flag_ntsc(((u32)context << 6) + 0x140007, 2, 1);
     gui_page_add_element_ntsc(((u32)context << 6) + 0x140008);
     gui_element_set_size_ntsc(((u32)context << 6) + 0x140008, 0.015f, 0.015f * 5.0f);
@@ -53,7 +53,7 @@ s32 ui_list_create(s32 parent, s32 context)
 
     for (i = 0; i < 8; i++) {
         gui_page_add_element_ntsc(((u32)context << 6) + 0x14000D + i * 2);
-        gui_element_apply_anim_frame(((u32)context << 6) + 0x14000D + i * 2, 1);
+        gui_element_set_shadow(((u32)context << 6) + 0x14000D + i * 2, 1);
         gui_element_set_color_ntsc(((u32)context << 6) + 0x14000D + i * 2, 0x40202020);
         gui_group_append_element_ntsc(((u32)context << 6) + 0x140002, ((u32)context << 6) + 0x14000D + i * 2);
     }
@@ -62,12 +62,12 @@ s32 ui_list_create(s32 parent, s32 context)
     gui_group_append_element_ntsc(((u32)context << 6) + 0x140002, ((u32)context << 6) + 0x140003);
     for (j = 0; j < 8; j++) {
         gui_page_add_text_ntsc(((u32)context << 6) + 0x14000E + j * 2);
-        gui_element_apply_anim_frame(((u32)context << 6) + 0x14000E + j * 2, 1);
+        gui_element_set_shadow(((u32)context << 6) + 0x14000E + j * 2, 1);
         gui_element_set_alignment_by_id(((u32)context << 6) + 0x14000E + j * 2, 3, 3);
         gui_group_append_element_ntsc(((u32)context << 6) + 0x140002, ((u32)context << 6) + 0x14000E + j * 2);
     }
     gui_page_add_text_ntsc(((u32)context << 6) + 0x14000C);
-    gui_element_apply_anim_frame(((u32)context << 6) + 0x14000C, 1);
+    gui_element_set_shadow(((u32)context << 6) + 0x14000C, 1);
     gui_element_set_alignment_by_id(((u32)context << 6) + 0x14000C, 3, 3);
     gui_element_set_color_ntsc(((u32)context << 6) + 0x14000C, 0x80D0D0D0);
     gui_group_append_element_ntsc(((u32)context << 6) + 0x140002, ((u32)context << 6) + 0x14000C);

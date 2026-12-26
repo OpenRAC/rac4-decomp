@@ -46,7 +46,7 @@ typedef struct {
 
 extern s32 pickup_class_keeps_angle(s32);
 extern f32 angle_add_pal(f32, f32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern void moby_update_bounds(Moby *);
 extern void moby_attach_to_joint(Moby *, Moby *, s32, s32);
 
@@ -68,9 +68,9 @@ void item_pad_spin_display(Owner *owner) {
         owner->f67 = 1;
     }
     if (owner->f67 == 1) {
-        func_00476080(&vars->grow_factor, 0.0f, 0.120000005f);
+        math_approach(&vars->grow_factor, 0.0f, 0.120000005f);
     } else if (vars->grow_factor < 1.0f) {
-        func_00476080(&vars->grow_factor, 1.0f, 0.120000005f);
+        math_approach(&vars->grow_factor, 1.0f, 0.120000005f);
     }
     child->scale = child->shape->base_scale * 1.2f * vars->grow_factor;
     offset = vu0_scale_xyz(vu0_scale_xyz(child->f0, vu0_const_x(0x3F800000)), vu0_const_x(0x3A800000));

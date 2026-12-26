@@ -41,14 +41,14 @@ extern char *libc_strcat(char *, const char *);
 extern char *libc_strncpy(char *, const char *, u32);
 extern char *libc_strcpy(char *, const char *);
 extern s32 libc_sprintf(char *, const char *, ...);
-extern s32 func_L00_0069CC48(s32, s32, s32);
+extern s32 gui_element_set_flags_level(s32, s32, s32);
 extern u32 ui_color_pulse_mp(u32, u32, s32, s32, s32, s32);
 extern s32 gui_element_set_text_level(s32, u32);
 extern s32 gui_element_set_color_level(s32, u32);
 extern s32 func_L00_0069E7A8(s32, s32);
 extern s32 gui_element_set_position_mp_menu(s32, f32, f32);
-extern void func_L00_0069D2F0(s32, s32 *);
-extern s32 func_L00_0069CE38(s32, s32, s32);
+extern void gui_element_get_rect_level(s32, s32 *);
+extern s32 gui_element_set_alignment_by_id_level(s32, s32, s32);
 
 static inline u32 field_color(s32 state)
 {
@@ -76,12 +76,12 @@ void mp_text_field_update(Field *s)
     }
     if (s->title || s->value) {
         if (s->state == 1) {
-            if (s->title) func_L00_0069CC48(s->title, 1, 0);
-            if (s->value) func_L00_0069CC48(s->value, 1, 0);
+            if (s->title) gui_element_set_flags_level(s->title, 1, 0);
+            if (s->value) gui_element_set_flags_level(s->value, 1, 0);
             return;
         }
-        if (s->title) func_L00_0069CC48(s->title, 1, 1);
-        if (s->value) func_L00_0069CC48(s->value, 1, 1);
+        if (s->title) gui_element_set_flags_level(s->title, 1, 1);
+        if (s->value) gui_element_set_flags_level(s->value, 1, 1);
         color = field_color(s->state);
         if (s->title) {
             gui_element_set_text_level(s->title, (u32)s->label);
@@ -101,15 +101,15 @@ void mp_text_field_update(Field *s)
     }
     if (s->titleItem == -1) return;
     if (s->state == 1) {
-        func_L00_0069CC48(s->titleItem, 1, 0);
-        func_L00_0069CC48(s->separator, 1, 0);
-        func_L00_0069CC48(s->prefix, 1, 0);
-        func_L00_0069CC48(s->cursor, 1, 0);
-        func_L00_0069CC48(s->suffix, 1, 0);
+        gui_element_set_flags_level(s->titleItem, 1, 0);
+        gui_element_set_flags_level(s->separator, 1, 0);
+        gui_element_set_flags_level(s->prefix, 1, 0);
+        gui_element_set_flags_level(s->cursor, 1, 0);
+        gui_element_set_flags_level(s->suffix, 1, 0);
         return;
     }
-    func_L00_0069CC48(s->titleItem, 1, 1);
-    func_L00_0069CC48(s->separator, 1, 1);
+    gui_element_set_flags_level(s->titleItem, 1, 1);
+    gui_element_set_flags_level(s->separator, 1, 1);
     color = field_color(s->state);
     s->methods->position(s, &x, &y);
     s->methods->size(s, &width, &height);
@@ -117,10 +117,10 @@ void mp_text_field_update(Field *s)
         gui_element_set_text_level(s->titleItem, (u32)s->label);
         gui_element_set_position_mp_menu(s->titleItem, x, y);
         gui_element_set_color_level(s->titleItem, color);
-        func_L00_0069D2F0(s->titleItem, bounds.i);
+        gui_element_get_rect_level(s->titleItem, bounds.i);
         x = bounds.f[2] + 0.005f;
         gui_element_set_position_mp_menu(s->separator, x, y);
-        func_L00_0069D2F0(s->separator, bounds.i);
+        gui_element_get_rect_level(s->separator, bounds.i);
         x = bounds.f[2] + 0.005f;
         if (s->index > 0) {
             libc_strncpy(s->left, (char *)s->edit, s->index);
@@ -128,11 +128,11 @@ void mp_text_field_update(Field *s)
             s->methods->position(s, &x, &y);
             gui_element_set_text_level(s->prefix, (u32)s->left);
             gui_element_set_color_level(s->prefix, color);
-            func_L00_0069CC48(s->prefix, 1, 1);
-            func_L00_0069D2F0(s->prefix, bounds.i);
+            gui_element_set_flags_level(s->prefix, 1, 1);
+            gui_element_get_rect_level(s->prefix, bounds.i);
             x = bounds.f[2];
         } else {
-            func_L00_0069CC48(s->prefix, 1, 0);
+            gui_element_set_flags_level(s->prefix, 1, 0);
         }
         if (s->index >= 0) {
             if (s->edit[s->index] != ' ') {
@@ -145,11 +145,11 @@ void mp_text_field_update(Field *s)
             gui_element_set_text_level(s->cursor, (u32)s->current);
             gui_element_set_position_mp_menu(s->cursor, x, y);
             gui_element_set_color_level(s->cursor, 0x80DDDDDD);
-            func_L00_0069CC48(s->cursor, 1, 1);
-            func_L00_0069D2F0(s->cursor, bounds.i);
+            gui_element_set_flags_level(s->cursor, 1, 1);
+            gui_element_get_rect_level(s->cursor, bounds.i);
             x = bounds.f[2];
         } else {
-            func_L00_0069CC48(s->cursor, 1, 0);
+            gui_element_set_flags_level(s->cursor, 1, 0);
         }
         if (s->index < s->length - 1) {
             if (s->index >= 0) {
@@ -161,18 +161,18 @@ void mp_text_field_update(Field *s)
             gui_element_set_text_level(s->suffix, (u32)s->right);
             gui_element_set_position_mp_menu(s->suffix, x, y);
             gui_element_set_color_level(s->suffix, color);
-            func_L00_0069CC48(s->suffix, 1, 1);
+            gui_element_set_flags_level(s->suffix, 1, 1);
         } else {
-            func_L00_0069CC48(s->suffix, 1, 0);
+            gui_element_set_flags_level(s->suffix, 1, 0);
         }
     } else {
-        func_L00_0069CC48(s->prefix, 1, 1);
-        func_L00_0069CC48(s->cursor, 1, 0);
-        func_L00_0069CC48(s->suffix, 1, 0);
+        gui_element_set_flags_level(s->prefix, 1, 1);
+        gui_element_set_flags_level(s->cursor, 1, 0);
+        gui_element_set_flags_level(s->suffix, 1, 0);
         gui_element_set_text_level(s->titleItem, (u32)s->label);
         gui_element_set_position_mp_menu(s->titleItem, x, y);
         gui_element_set_color_level(s->titleItem, color);
-        func_L00_0069D2F0(s->titleItem, bounds.i);
+        gui_element_get_rect_level(s->titleItem, bounds.i);
         x = bounds.f[2] + 0.005f;
         gui_element_set_position_mp_menu(s->separator, x, y);
         gui_element_set_color_level(s->separator, color);
@@ -180,7 +180,7 @@ void mp_text_field_update(Field *s)
             s->methods->position(s, &x, &y);
         } else {
             if (!s->align) func_L00_0069E7A8(s->prefix, 0);
-            func_L00_0069CE38(s->prefix, 2, 3);
+            gui_element_set_alignment_by_id_level(s->prefix, 2, 3);
         }
         if (s->hidden) gui_element_set_text_level(s->prefix, (u32)s->masked);
         else gui_element_set_text_level(s->prefix, (u32)s->text);

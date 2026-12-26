@@ -15,7 +15,7 @@ typedef struct {
 } Type1;
 
 extern Type1 lob_weapon_search_params;
-extern s32 *func_L01_0068EC48(u8 *arg0);
+extern s32 *hero_team_ignore_list_build(u8 *arg0);
 extern s32 alpha_mod_installed_count(const u8 *inventory, s32 slot, s32 kind);
 extern s32 target_find_aim(u128, u128, u128 *, s32, s32, s32 *,
                          f32, f32, f32, f32, f32, s32, Type1 *, s32, s32, s32, s32);
@@ -29,7 +29,7 @@ void lob_weapon_find_target(u8 *moby, u8 *owner, u128 pos) {
     s32 *slot;
     f32 level;
 
-    slot = func_L01_0068EC48(owner);
+    slot = hero_team_ignore_list_build(owner);
     level = alpha_mod_installed_count(*(u8 **)(owner + 0x26E4), 7, 3);
     *(s32 *)(vars + 0x44) = target_find_aim(pos, *(u128 *)(owner + 0x5C0), &out, 0, 0, slot,
                                           (level * 0.01f + 0.125f) * 3.1415927f, 0.7853982f,

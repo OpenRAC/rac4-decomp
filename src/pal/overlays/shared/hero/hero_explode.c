@@ -13,12 +13,12 @@ typedef struct {
 extern s32 D_0021E734;
 extern s32 session_host_client_id[];
 extern PalEffectQuad D_L00_00222390;
-extern void func_0051A638(u8 *);
-extern void func_00522BF8(u8 *, s32);
+extern void hero_reset_inventory(u8 *);
+extern void hero_restore_current_weapon(u8 *, s32);
 extern PalEffectQuad vector_limit_length(PalEffectQuad, f32);
 extern void moby_spawn_particles_pal(void *, s32, PalEffectQuad, s32, s32, u8, s32, s32, f32, f32, f32, f32, f32, f32, f32, s32);
 extern s32 sound_play_class_on_moby(s32, s32, s32, s32);
-extern void func_0053CCF0(char *, u32, u16, s32);
+extern void vehicle_event_send(char *, u32, u16, s32);
 
 #define F(p, T, o) (*(T *)((u8 *)(p) + (o)))
 
@@ -40,8 +40,8 @@ void hero_explode(u8 *p)
         obj[0x31] = 0;
         F(p, PlayerMethods *, 0x14)->f3C(p, 0, 1, 0, 1);
         if (D_0021E734 == 1) {
-            func_0051A638(p);
-            if (F(p, s32, 0x2EE8)) func_00522BF8(p, 0);
+            hero_reset_inventory(p);
+            if (F(p, s32, 0x2EE8)) hero_restore_current_weapon(p, 0);
         }
         p[0x2663] = 1;
         F(p, s16, 0x3BA) = 0xA7;
@@ -73,7 +73,7 @@ void hero_explode(u8 *p)
         F(aux, s32, 0x2E8) = 0;
         aux = F(aux, u8 *, 0x2B0);
         if ((u32)(aux[0x67] - 9) >= 3)
-            func_0053CCF0(F(p, char *, 0x2EF4), 0xFFFFFFFF, 6, session_host_client_id[0]);
+            vehicle_event_send(F(p, char *, 0x2EF4), 0xFFFFFFFF, 6, session_host_client_id[0]);
     }
     if (D_0021E734 == 1) {
         explosion_spawn(F(p, PalEffectQuad, 0xA0), 1, 15, 10, 4, 8, 25, 3, 1.0f, 0.0f, 0.0f, 2.0f,

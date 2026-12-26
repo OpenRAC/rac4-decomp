@@ -33,7 +33,7 @@ extern s32 ui_id_offset(s32 *arg0, s32 arg1);
 extern s32 gui_element_set_visible(s32 handle, s32 enabled);
 extern s32 gui_element_set_image_index(s32 handle, u32 value);
 extern s32 gui_element_set_color(s32 handle, u32 value);
-extern void *func_00549AE8(s32 arg0);
+extern void *alpha_mod_def_get(s32 arg0);
 
 // Refreshes the ten slot rows of the current menu state: each row pair is
 // shown when its slot byte is nonzero; empty slots get text 0x754B in colour
@@ -56,8 +56,8 @@ void weapon_mod_menu_refresh_mod_slots(void)
             gui_element_set_image_index(ui_id_offset(&D_00221988, weapon_mod_menu_weapon_mod_icons[i].id), 0x754B);
             gui_element_set_color(ui_id_offset(&D_00221988, weapon_mod_menu_weapon_mod_icons[i].id), 0x80404040);
         } else {
-            gui_element_set_image_index(ui_id_offset(&D_00221980, weapon_mod_menu_slot_elements[i].id), ((Item *)func_00549AE8(slot))->text);
-            gui_element_set_image_index(ui_id_offset(&D_00221988, weapon_mod_menu_weapon_mod_icons[i].id), ((Item *)func_00549AE8(slot))->text);
+            gui_element_set_image_index(ui_id_offset(&D_00221980, weapon_mod_menu_slot_elements[i].id), ((Item *)alpha_mod_def_get(slot))->text);
+            gui_element_set_image_index(ui_id_offset(&D_00221988, weapon_mod_menu_weapon_mod_icons[i].id), ((Item *)alpha_mod_def_get(slot))->text);
             gui_element_set_color(ui_id_offset(&D_00221980, weapon_mod_menu_slot_elements[i].id), 0x80808080);
             if (state->phase == 2 && state->selected == slot - 1) {
                 gui_element_set_color(ui_id_offset(&D_00221988, weapon_mod_menu_weapon_mod_icons[i].id), 0x80D0D0D0);

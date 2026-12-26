@@ -102,7 +102,7 @@ extern WeaponDef *func_0054A290__pal(s32, s32);
 extern void hud_popup_show_time_default_mp_menu(s32, s32, s32);
 extern void func_00474368(Moby *, s32, s32);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern void moby_delete_pal(Moby *);
 extern s32 spheres_intersect(Moby *, s32);
 
@@ -323,18 +323,18 @@ void ammo_pickup_update(Moby *moby) {
 
         offset = between(&local_hero_get_pal(pvars->player)->position, &moby->pos);
         target = 0.0f < height(offset, local_hero_get_pal(pvars->player)->f60) ? 0.0f : 8.0f;
-        func_00476080(&pvars->pull, target, 0.0096f);
+        math_approach(&pvars->pull, target, 0.0096f);
         pull = pvars->pull;
         step = vu0_resize_copy(local_hero_get_pal(pvars->player)->f40, pull);
         moby->pos = vu0_add_xyz(moby->pos, step);
         move_by(&moby->pos, &local_hero_get_pal(pvars->player)->f190);
         vu0_store_x(&speed, length_over(pvars->speed));
-        func_00476080(&speed, 1.2800001f, 0.0096f);
+        math_approach(&speed, 1.2800001f, 0.0096f);
         place = moby->pos;
         way = vu0_sub_xyz(local_hero_get_pal(pvars->player)->fF0, place);
         time = vu0_read_x(length(way)) / speed;
         if (time < 25.0f) {
-            func_00476080(&moby->scale, 0.0f, moby->class_->scale / 25.0f);
+            math_approach(&moby->scale, 0.0f, moby->class_->scale / 25.0f);
         }
         if (moby->scale == 0.0f || time <= 1.0f) {
             moby_delete_pal(moby);

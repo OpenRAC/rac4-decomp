@@ -14,7 +14,7 @@ extern s32 moby_change_class_level(u8 *, s32, s32);
 extern void moby_apply_class_replacement_level(void *);
 extern s32 moby_handle_hit(void *);
 extern s32 sound_play_moby(s32, s32, void *);
-extern f32 moby_motion_pick_anim_by_masks(void *);
+extern f32 moby_get_time_scale(void *);
 extern s32 moby_get_motion_vars(void *);
 extern void moby_set_state(void *, u8, s32);
 extern void moby_update_tint(u8 *, u8 *);
@@ -50,7 +50,7 @@ void bot_update_common(u8 *obj)
         moby_apply_class_replacement_level(*(u8 **)(vars + 0xAC));
     }
     if (moby_handle_hit(obj)) sound_play_moby(8, 0, obj);
-    if (moby_motion_pick_anim_by_masks(obj) <= 0.0f && moby_get_motion_vars(obj) &&
+    if (moby_get_time_scale(obj) <= 0.0f && moby_get_motion_vars(obj) &&
         !(*(s32 *)((u8 *)moby_get_motion_vars(obj) + 4) & 0x100)) {
         moby_set_state(obj, 2, 2);
     }

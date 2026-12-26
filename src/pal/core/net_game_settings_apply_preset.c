@@ -9,10 +9,10 @@ typedef struct Type5 {
 } Type5;
 
 extern Type5 net_game_settings_short;
-extern void func_00160870(void);
+extern void net_settings_restore(void);
 
 void net_game_settings_apply_preset(s32 mode) {
-    func_00160870();
+    net_settings_restore();
     switch (mode) {
     case 0:
         net_game_settings_short.b[0x2F] = 1;

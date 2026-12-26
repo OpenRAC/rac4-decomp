@@ -60,7 +60,7 @@ u8 *mp_clan_find_by_id(u8 *clan, s32 player_id, s32 clan_id) {
     g = (u8 *)&online_session_state_pal;
     ok = 1;
     while (clan[0x23C] != 0) {
-        if (net_set_last_result_pal() != 0 || *(s32 *)(g + 0x2C4) != 0) {
+        if (net_get_last_result() != 0 || *(s32 *)(g + 0x2C4) != 0) {
             c->x10 = 0x27;
             if (c->x14 == 0) {
                 c->x14 = 0x27;

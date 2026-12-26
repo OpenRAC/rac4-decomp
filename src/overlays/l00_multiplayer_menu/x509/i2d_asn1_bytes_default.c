@@ -8,9 +8,9 @@ typedef struct Asn1String {
     s32 type;
 } Asn1String;
 
-extern void i2d_ASN1_bytes(Asn1String *arg0, s32 arg1, s32 arg2, s32 arg3);
+extern s32 i2d_ASN1_bytes(Asn1String *arg0, s32 arg1, s32 arg2, s32 arg3);
 
 /* Encodes a string with its own type as the tag. */
-void i2d_ASN1_bytes_default(Asn1String *string, s32 out) {
-    i2d_ASN1_bytes(string, out, string->type, 0);
+s32 i2d_ASN1_bytes_default(Asn1String *string, s32 out) {
+    return i2d_ASN1_bytes(string, out, string->type, 0);
 }

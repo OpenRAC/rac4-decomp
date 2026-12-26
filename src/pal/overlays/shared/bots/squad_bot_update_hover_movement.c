@@ -120,7 +120,7 @@ extern f32 math_atan2_pal(f32, f32);
 extern f32 angle_add_pal(f32, f32);
 extern f32 angle_sub_pal(f32, f32);
 extern s32 rand_below_pal(s32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern Motion *moby_get_motion_vars_pal(Moby *);
 extern Squad *squad_get_pal(void);
 extern void moby_stop_action(Moby *, s32, s32);
@@ -279,7 +279,7 @@ void squad_bot_update_hover_movement(Moby *moby) {
     if (current_level == 11 && D_0021F218 == 2) {
         vars->f758 = 2.0f;
     }
-    func_00476080(&vars->hover_offset, vars->f758, 0.10000001f);
+    math_approach(&vars->hover_offset, vars->f758, 0.10000001f);
     if (vars->f8E != 0) {
         SET_MODE(vars, rand_below_pal(2) ? 4 : 5);
         moby_stop_action(moby, moby_get_action_pal(moby), 0);

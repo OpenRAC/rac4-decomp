@@ -16,11 +16,11 @@ typedef struct {
 } ASN1_CTX;
 
 extern void *sk_new_ntsc(void *);
-extern s32 func_L00_00535C18(u8 **, long *, s32 *, s32 *, long);
+extern s32 ASN1_get_object(u8 **, long *, s32 *, s32 *, long);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
-extern s32 func_L00_005463B0(u8 **, long);
+extern s32 asn1_check_infinite_end(u8 **, long);
 extern void asn1_add_error(u8 *, s32);
-extern s32 ssl_session_list_add(void *, void *);
+extern s32 sk_push(void *, void *);
 extern void sk_pop_free(void *, void *);
 extern void sk_free(void *);
 
@@ -43,7 +43,7 @@ void *d2i_ASN1_SET(void **a, u8 **pp, long length, void *(*func)(), void (*free_
     c.p = *pp;
     c.max = (length == 0) ? 0 : (c.p + length);
 
-    c.inf = func_L00_00535C18(&c.p, &c.slen, &c.tag, &c.xclass, c.max - c.p);
+    c.inf = ASN1_get_object(&c.p, &c.slen, &c.tag, &c.xclass, c.max - c.p);
     if (c.inf & 0x80) {
         goto err;
     }
@@ -65,7 +65,7 @@ void *d2i_ASN1_SET(void **a, u8 **pp, long length, void *(*func)(), void (*free_
     c.max = c.p + c.slen;
 
     while (c.p < c.max) {
-        if (((c.inf & 1) == 0) ? (c.slen <= 0) : (c.eos = func_L00_005463B0(&c.p, c.slen))) {
+        if (((c.inf & 1) == 0) ? (c.slen <= 0) : (c.eos = asn1_check_infinite_end(&c.p, c.slen))) {
             break;
         }
         s = func(0, &c.p, c.slen, c.max - c.p);
@@ -74,7 +74,7 @@ void *d2i_ASN1_SET(void **a, u8 **pp, long length, void *(*func)(), void (*free_
             asn1_add_error(*pp, c.q - *pp);
             goto err;
         }
-        if (!ssl_session_list_add(ret, s)) {
+        if (!sk_push(ret, s)) {
             goto err;
         }
     }

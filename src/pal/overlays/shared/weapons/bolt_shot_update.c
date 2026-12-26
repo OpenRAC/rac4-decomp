@@ -60,7 +60,7 @@ extern void player_mobys_clear_collision(void);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, void *);
 extern void func_00474368(void *, s32, s32);
 extern f32 math_atan2_pal(f32, f32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern void moby_delete_pal(void *);
 extern void vector_random_speed_pal(vu0_q *, f32, f32);
 extern f32 rand_range_signed_pal(f32, f32);
@@ -156,7 +156,7 @@ void bolt_shot_update(Moby *moby) {
 
             if (math_atan2_pal(vec_z(normal), length_xy(normal)) < 0.43633232f) {
                 z = vu0_lane_z(point);
-                func_00476080(&z, vu0_lane_z(collision_hit_point), 0.5f);
+                math_approach(&z, vu0_lane_z(collision_hit_point), 0.5f);
                 end = vu0_set_z(point, vu0_load_x(z));
             } else {
                 end = collision_hit_point;

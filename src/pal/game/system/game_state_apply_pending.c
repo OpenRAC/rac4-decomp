@@ -57,11 +57,11 @@ extern void pause_menu_open_ntsc(s32);
 extern void overlay_enter_state(s32, s32);
 extern void tip_movie_request(s32);
 extern void func_00489F10(s32);
-extern s32 func_00489C28(s32);
+extern s32 disc_read_wait_update_streams(s32);
 extern s32 func_004E2AF8(s32);
 extern void packet_buffer_set_level_size_ntsc(void);
 extern s32 disc_read_start(s32, u32, s32, s32, void *, s32, s32);
-extern f32 moby_random_points_in_volumes(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern void level_chunk_load(s32);
 extern void game_state_7_enter(s32, s32);
 extern void menu_preview_start(void *);
@@ -159,12 +159,12 @@ void game_state_apply_pending(void)
             if (D_002212D0 > level_fade_in_progress)
                 level_fade_in_progress = D_002212D0;
             func_00489F10(0);
-            func_00489C28(0);
+            disc_read_wait_update_streams(0);
             if (level_fade_in_progress < 0.25f) {
                 id = func_004E2AF8(game_state_request_arg);
                 if (disc_file_table_pal.rows[id].offsets[1] > 0) {
                     if (D_002069D4[0])
-                        func_00489C28(1);
+                        disc_read_wait_update_streams(1);
                     packet_buffer_set_level_size_ntsc();
                     packet_buffer_size -= 4096;
                     disc_read_start(0, D_0023AC0C[0] + packet_buffer_size, disc_file_table_pal.rows[id].offsets[0] + disc_file_table_pal.base,
@@ -173,7 +173,7 @@ void game_state_apply_pending(void)
             }
         }
         target = 1.12f;
-        moby_random_points_in_volumes(&level_fade_in_progress, target, 0.060000002f);
+        math_approach(&level_fade_in_progress, target, 0.060000002f);
         fade = level_fade_in_progress < 1.0f ? level_fade_in_progress : 1.0f;
         D_002212D0 = fade;
         D_002212D4 = fade;

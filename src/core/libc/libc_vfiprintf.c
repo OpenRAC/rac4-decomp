@@ -12,6 +12,6 @@ s32 libc_vfiprintf_r(s32, void *, s32, s32);
 
 /* Calls the formatter `libc_vfiprintf_r` with the stream's reentrancy pointer, the stream, the format
    and the argument list. */
-void libc_vfiprintf(FileStream *file, s32 format, s32 args) {
-    libc_vfiprintf_r(file->reent, file, format, args);
+s32 libc_vfiprintf(FileStream *file, s32 format, s32 args) {
+    return libc_vfiprintf_r(file->reent, file, format, args);
 }

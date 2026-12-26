@@ -32,7 +32,7 @@ extern u32 libc_strlen(const char *);
 extern const char *text_get(s32);
 extern s32 libc_sprintf(s8 *, s8 *, ...);
 extern Type3 *mp_player_lookup_find_by_name(void *, const char *);
-extern void func_L00_00739E80(void *, s32, const char *);
+extern void player_picker_menu_set_player(void *, s32, const char *);
 
 /* Asks the player to type a name, looks the player up and selects them; shows a popup when no
    player of that name is found. */
@@ -59,7 +59,7 @@ void player_picker_menu_enter_name(SearchScreen *screen)
     if (result != 2 && libc_strlen(name) != 0) {
         Type3 *match = mp_player_lookup_find_by_name(*(void **)((u8 *)mp_session_pal + 0x5C), name);
         if (match != NULL && match->f48 >= 0) {
-            func_L00_00739E80(screen, match->f48, name);
+            player_picker_menu_set_player(screen, match->f48, name);
         } else {
             libc_sprintf((s8 *)message, (s8 *)text_get(0x1175), name);
             mp_menu_show_message_box_pal(mp_menu_manager, (s32)player_picker_blank_title, (s32)message, 4, mp_lobby_must_abort, 0, 0.6f, 0);

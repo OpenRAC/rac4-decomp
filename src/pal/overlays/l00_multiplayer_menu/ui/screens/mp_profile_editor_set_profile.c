@@ -20,7 +20,7 @@ void mp_profile_editor_set_profile(s32 profile_index, s32 flag) {
 extern s32 memcard_state_pal[];
 s32 D_L00_00221494 = 0;
 
-s32 func_L00_0069DCD8(s32);
+s32 gui_manager_set_page_skip_draw_frames(s32);
 
 /* When card word +8 is 2, open menu page 7 and invoke the object callback; always publish mode 2. */
 void func_L00_00757640(PalMenuHandoffChild *obj) {
@@ -30,7 +30,7 @@ void func_L00_00757640(PalMenuHandoffChild *obj) {
 
     mode = 2;
     if (memcard_state_pal[2] == mode) {
-        func_L00_0069DCD8(0xA);
+        gui_manager_set_page_skip_draw_frames(0xA);
         game_state_request(0x10, 1, 3, 0, 0);
         page = 7;
         slot = &frontend_return_screen_l00;

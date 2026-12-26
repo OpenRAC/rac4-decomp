@@ -82,7 +82,7 @@ extern Rate seconds_per_frame_squared;
 extern f32 angle_add_pal(f32, f32);
 extern f32 angle_distance(f32, f32);
 extern f32 math_atan2_pal(f32, f32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern f32 game_spring(f32 *, f32 *, f32, f32, f32, f32);
 extern f32 angle_spring_step(f32 *, f32 *, f32, f32, f32, f32, s32);
 extern void hero_read_stick_movement(Hero *, s32, f32);
@@ -291,7 +291,7 @@ void hero_swing_update(Hero *hero) {
 
             limit = line->max_speed * hero->time_scale;
             if (limit < speed) {
-                func_00476080(&speed, limit, paced(seconds_per_frame_squared.value, 15.0f, hero->time_scale));
+                math_approach(&speed, limit, paced(seconds_per_frame_squared.value, 15.0f, hero->time_scale));
                 hero->velocity = vu0_resize_at(&hero->velocity, speed);
             }
         }

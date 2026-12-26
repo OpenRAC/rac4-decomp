@@ -29,7 +29,7 @@ typedef struct {
 
 extern char mp_clan_message_entry_title[];
 extern s32 mp_clan_message_screen_check_forced_exit(u8 *screen);
-extern void func_L00_007223F0(u8 *screen);
+extern void mp_clan_message_screen_refresh(u8 *screen);
 extern s32 mp_screen_input_selected_widget(PalMultiplayerMenu *menu, s32 action);
 extern char *libc_strncpy(char *destination, const char *source, u32 length);
 extern u32 libc_strlen(const char *string);
@@ -48,7 +48,7 @@ s32 mp_clan_message_screen_update(ActionScreen *screen, s32 action)
     if (mp_clan_message_screen_check_forced_exit((u8 *)screen)) {
         return 1;
     }
-    func_L00_007223F0((u8 *)screen);
+    mp_clan_message_screen_refresh((u8 *)screen);
     if (mp_screen_input_selected_widget((PalMultiplayerMenu *)screen, action)) {
         return 1;
     }

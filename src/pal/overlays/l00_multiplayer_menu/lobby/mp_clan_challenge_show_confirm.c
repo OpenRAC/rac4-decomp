@@ -20,7 +20,7 @@ typedef struct {
 } MenuPeerState;
 
 extern const char *text_get(s32 id);
-extern void func_L00_0070B098(void);
+extern void mp_clan_challenge_send_refusal(void);
 extern s32 libc_sprintf(s8 *destination, s8 *format, ...);
 extern s32 mp_message_send(PalRequest761C88 *request);
 
@@ -54,7 +54,7 @@ void mp_clan_challenge_show_confirm(void)
             ctx->pending_state = 12;
         }
     } else {
-        func_L00_0070B098();
+        mp_clan_challenge_send_refusal();
     }
 }
 

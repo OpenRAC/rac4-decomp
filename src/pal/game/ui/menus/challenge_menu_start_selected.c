@@ -41,7 +41,7 @@ extern u8 D_0021F9DA, D_0021F9D9, D_0021F9D8;
 extern void pause_menu_request_open_sound(void);
 extern void challenge_menu_finish(void);
 extern void challenge_start(s32);
-extern void func_0045CA60(s32, s32, s32);
+extern void level_change_request(s32, s32, s32);
 
 static inline UiListRow *rowAt(Page *p, s32 idx)
 {
@@ -60,7 +60,7 @@ static inline UiListRow *rowAt(Page *p, s32 idx)
 // calls `pause_menu_request_open_sound` and `challenge_menu_finish`. When `current_level` % 20 is 1 it calls
 // `challenge_start`(item->x4); otherwise it calls the start callback of the 0x208A
 // record from `class_vtable_get` when both callbacks exist and ready() is nonzero,
-// else func_0045CA60.
+// else level_change_request.
 void challenge_menu_start_selected(void)
 {
     ChallengeListEntry *data = rowAt(challenge_menus, -1)->x8;
@@ -88,5 +88,5 @@ void challenge_menu_start_selected(void)
         hook->start(world, challenge_id, 1);
         return;
     }
-    func_0045CA60(world, 1, challenge_id);
+    level_change_request(world, 1, challenge_id);
 }

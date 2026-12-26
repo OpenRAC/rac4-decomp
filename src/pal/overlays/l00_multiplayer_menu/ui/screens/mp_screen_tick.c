@@ -1,8 +1,9 @@
 #include "pal/multiplayer_menu_items.h"
+#include "names/pal/game.h"
 #include "names/pal/levels.h"
 
 extern s32 mp_screen_validate_selection(PalMultiplayerMenu *menu);
-extern void func_00476080(s32 *, f32, f32);
+extern void math_approach(s32 *, f32, f32);
 extern void func_L00_005E64A8(s32);
 
 s32 D_L00_00220E54 = 0;
@@ -34,9 +35,9 @@ void mp_screen_tick(PalMultiplayerMenu *menu) {
         menu->fC->f58->f1C(menu->fC);
     }
     if (D_L00_00220E58 != 0) {
-        func_00476080(&D_L00_00220E54, 0.0f, 0.0779220834f);
+        math_approach(&D_L00_00220E54, 0.0f, 0.0779220834f);
     } else {
-        func_00476080(&D_L00_00220E54, 1.0f, 0.0779220834f);
+        math_approach(&D_L00_00220E54, 1.0f, 0.0779220834f);
     }
     for (i = 0; i < menu->fAC; i++) {
         menu->fB0[i]->f58->f1C(menu->fB0[i]);

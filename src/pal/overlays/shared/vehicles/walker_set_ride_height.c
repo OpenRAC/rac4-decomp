@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/game.h"
 #include "names/pal/levels.h"
 
 typedef struct {
@@ -10,7 +11,7 @@ typedef struct {
     f32 f24;
 } State;
 
-extern f32 func_00475AD0(f32 *pos, f32 *vel, f32 target, f32 step, f32 accel, f32 max_speed);
+extern f32 math_approach_accel(f32 *pos, f32 *vel, f32 target, f32 step, f32 accel, f32 max_speed);
 
 /* Advance the position toward target and lower the cached bound if needed. */
 s32 walker_set_ride_height(void *unused, State *state, f32 target, f32 speed, f32 cap)
@@ -21,7 +22,7 @@ s32 walker_set_ride_height(void *unused, State *state, f32 target, f32 speed, f3
     if (target == state->f18)
         return 0;
 
-    func_00475AD0(&state->f18, &state->f20, target, cap, cap, speed);
+    math_approach_accel(&state->f18, &state->f20, target, cap, cap, speed);
     value = state->f14 + state->f18;
     limit = state->f24;
     if (value < limit)

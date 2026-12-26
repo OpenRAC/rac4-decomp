@@ -44,7 +44,7 @@ s32 mp_game_request_player_refresh(u8 *state)
     state[0x12] = 1;
     *(s32 *)(state + 0x18) = (s32)func_0012FEB0(timer_get_ticks(), 0x24000);
     net_set_last_result(net_send_request_1_2f(&request, (void *)net_forward_game_player_refresh_reply, 0));
-    if (net_set_last_result_pal() != 0) {
+    if (net_get_last_result() != 0) {
         context->result = 0x39;
         if (context->previousResult == 0)
             context->previousResult = 0x39;

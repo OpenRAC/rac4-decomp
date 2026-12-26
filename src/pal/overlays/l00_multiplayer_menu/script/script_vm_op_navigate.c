@@ -109,7 +109,7 @@ typedef struct {
     s32 fD0;
 } T_00516960;
 
-extern s32 func_L00_005533C0(void *, s64 *);
+extern s32 ber_node_get_integer(void *, s64 *);
 
 /* Script instruction that reads the current node: op 0 stores its class bits, tag and flag bits
    in registers, op 1 reads its integer value (of a copy retagged as INTEGER when asked). Returns
@@ -150,7 +150,7 @@ s32 script_vm_op_node_value(T_00516960 *a0, s32 op, s32 a2, s32 a3, s32 a4)
         } else {
             p = e;
         }
-        return func_L00_005533C0(p, a0->regs + (a2 & 0xF));
+        return ber_node_get_integer(p, a0->regs + (a2 & 0xF));
     }
     return 2;
 }

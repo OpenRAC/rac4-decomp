@@ -5,6 +5,6 @@
 s32 net_clock_ms_since();
 
 /* Forwards its arguments to `net_clock_ms_since`, giving the milliseconds elapsed since a timestamp. */
-void net_clock_elapsed_ms(void) {
-    net_clock_ms_since();
+s32 net_clock_elapsed_ms(void) {
+    return net_clock_ms_since();
 }

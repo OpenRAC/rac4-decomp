@@ -119,7 +119,7 @@ extern f32 rand_range_signed_pal(f32, f32);
 extern void moby_damage_queue(Moby *, DamageRecord *);
 extern void shadow_blob_add(Moby *, f32, f32);
 extern u8 *func_004756A8(Moby *, s32, s32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern Health *moby_get_damage_vars_pal(Moby *);
 extern s32 moby_is_crate(Moby *);
 extern vu0_q gravity_get_direction(vu0_q, s32);
@@ -318,7 +318,7 @@ void bouncing_bomb_update_l05(Moby *moby) {
     if (hero_held_class_id_pal(0)) {
         platform_carry_point(&moby->position, &moby->position, 0);
     }
-    func_00476080(&bomb->f34, 2.0f, 0.040000003f);
+    math_approach(&bomb->f34, 2.0f, 0.040000003f);
     moby->scale = moby->class_data->scale * bomb->f34;
     switch (moby->state) {
     case 0: {

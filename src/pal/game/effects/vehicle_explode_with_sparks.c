@@ -12,13 +12,13 @@ extern vu0_q cameras;
 extern s16 player_max_health[];
 extern s32 D_002213B0__pal[2];
 extern s32 is_online_game;
-extern void func_0042ED30(void *);
+extern void vehicle_release_rider(void *);
 extern void moby_delete(void *);
 extern void moby_set_state(u8 *, u8, s32);
 
 static __inline__ void startObjectEffect(u8 *moby)
 {
-    func_0042ED30(moby);
+    vehicle_release_rider(moby);
     explosion_spawn(*(PalEffectQuad *)(moby + 0x10),
                   0, 20, 20, 20, 30, 10, 4, 0.75f, 0.0f, player_max_health[0] / 5.0f, 5.0f,
                   0, 1, 0, 0, 1, 0, 0x88800, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF,

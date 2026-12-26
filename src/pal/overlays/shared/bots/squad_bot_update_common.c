@@ -128,7 +128,7 @@ extern f32 angle_add_pal(f32, f32);
 extern f32 angle_sub_pal(f32, f32);
 extern Sound *sound_from_handle(s16);
 extern f32 lerp_float_pal(f32, f32, f32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern Motion *moby_get_motion_vars_pal(Moby *);
 extern void moby_attach_to_joint(Moby *, Moby *, s32, s32);
 extern s32 moby_get_action_pal(Moby *);
@@ -395,7 +395,7 @@ void squad_bot_update_common(Moby *moby) {
                 vu0_q turn, offset, moved;
                 vu0_q m[3];
 
-                func_00476080(&vars->f750, moby->state == 0x12 && moby->f67 != 0 ? 1.0f : 0.0f, 0.11538461f);
+                math_approach(&vars->f750, moby->state == 0x12 && moby->f67 != 0 ? 1.0f : 0.0f, 0.11538461f);
                 turn = pack(vu0_xy_const(0x3D99999A, 0x3E4CCCCD), vu0_z_const(0xBE800000));
                 offset = pack(vu0_xy_const(0x3DCCCCCD, 0x3ECCCCCD), vu0_z_const(0));
                 vars->gun->scale = vars->gun->class_->scale * lerp_float_pal(1.0f, 2.5f, vars->f750);

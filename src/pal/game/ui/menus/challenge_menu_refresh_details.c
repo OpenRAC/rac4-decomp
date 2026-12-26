@@ -46,7 +46,7 @@ extern const char *text_get(s32);
 extern s32 mission_points_reward(s32, s32);
 extern s32 challenge_bolt_reward(s32, s32);
 extern void text_format_signed_number(void *, s32, s32);
-extern void func_00498C98(void *arg0);
+extern void mission_rewards_copy(void *arg0);
 extern s32 ui_id_offset(s32 *arg0, s32 arg1);
 extern s32 mission_rewards_get(void *dst, s32 a, s32 b, s32 force);
 extern s32 gui_element_set_visible_ntsc(u32, s32);
@@ -54,7 +54,7 @@ extern s32 gui_element_set_text_ntsc(s32, u32);
 extern s32 gui_element_set_color_ntsc(s32, u32);
 extern s32 gui_element_set_image_index_ntsc(u32 id, s32 amount);
 extern s32 gui_context_current(void);
-extern void *vendor_weapon_level_up(s32 arg0);
+extern void *challenge_def_get(s32 arg0);
 extern s32 challenge_id_get_ntsc(s32 arg0, s32 arg1);
 
 extern s32 challenge_menu_detail_icon_ids[2];
@@ -91,7 +91,7 @@ void challenge_menu_refresh_details(void)
             s32 *widget_ids = challenge_menu_detail_icon_ids;
             s32 *descriptor;
             s32 a, b, reward_count;
-            descriptor = vendor_weapon_level_up(challenge_id_get_ntsc(menu->level, data->challenge_index));
+            descriptor = challenge_def_get(challenge_id_get_ntsc(menu->level, data->challenge_index));
             gui_element_set_text_ntsc(ui_id_offset(&challenge_menu_widgets, 0x30), (u32)text_get(descriptor[3]));
             gui_element_set_visible_ntsc(ui_id_offset(&challenge_menu_widgets, 0x30), 1);
             a = mission_points_reward(menu->level, data->challenge_index);
@@ -106,7 +106,7 @@ void challenge_menu_refresh_details(void)
             gui_element_set_visible_ntsc(ui_id_offset(&challenge_menu_widgets, 0x20), 1);
             reward_count = mission_rewards_get(rewards, menu->level, data->challenge_index, 0);
             for (i = 0; i < 2; i++) {
-                func_00498C98(&rewards[i]);
+                mission_rewards_copy(&rewards[i]);
                 gui_element_set_visible_ntsc(ui_id_offset(&challenge_menu_widgets, *widget_ids), i < reward_count);
                 gui_element_set_image_index_ntsc(ui_id_offset(&challenge_menu_widgets, *widget_ids), rewards[i].image);
                 gui_element_set_color_ntsc(ui_id_offset(&challenge_menu_widgets, *widget_ids), rewards[i].color);

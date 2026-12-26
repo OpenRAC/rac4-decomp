@@ -3,9 +3,9 @@
 #include "common.h"
 #include "names/levels.h"
 
-extern void inet_aton_mp();
+extern s32 inet_aton_mp();
 
 /* Passes the call on to inet_aton_mp. The arguments stay in their registers. */
-void inet_aton_forward(void) {
-    inet_aton_mp();
+s32 inet_aton_forward(void) {
+    return inet_aton_mp();
 }

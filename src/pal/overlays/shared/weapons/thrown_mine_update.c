@@ -161,7 +161,7 @@ extern f32 weapon_get_distance_damage(Player *, s32, f32, f32, f32);
 extern void damage_record_init_pal(void *, Moby *, s32, vu0_q, f32);
 extern f32 math_atan2_pal(f32, f32);
 extern f32 angle_approach(f32, f32, f32);
-extern f32 func_00476080(void *, f32, f32);
+extern f32 math_approach(void *, f32, f32);
 extern s32 moby_pvar_header_word08(Moby *);
 extern void platform_move_pose(Moby *, Moby *, vu0_q, f32 *, vu0_q *, f32 *);
 extern SoundSlot *sound_from_handle(s16);
@@ -560,7 +560,7 @@ void thrown_mine_update(Moby *moby) {
         f32 h;
         s32 gone;
 
-        func_00476080(moby->anim, *(f32 *)(moby->cls + 0x24) * 1.25f, *(f32 *)(moby->cls + 0x24) * 0.05f);
+        math_approach(moby->anim, *(f32 *)(moby->cls + 0x24) * 1.25f, *(f32 *)(moby->cls + 0x24) * 0.05f);
         h = collision_ground_height(moby->pos, 0, 0, 0.5f, 32.0f);
         if (vars->stuck_to != 0) {
             Moby *o = vars->stuck_to;

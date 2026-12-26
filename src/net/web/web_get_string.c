@@ -14,7 +14,7 @@ extern WebManager *web_manager;
 extern char str_svbrowser_cpp[];
 
 /* Passes a key to the manager's string table, probably removing its entry. */
-void web_get_string(s32 key) {
+s32 web_get_string(s32 key) {
     WebManager *p;
     if (web_manager == NULL) {
         assert_fail(str_svbrowser_cpp, 0x6B4);
@@ -24,5 +24,5 @@ void web_get_string(s32 key) {
         assert_fail(str_svbrowser_cpp, 0x6B5);
     }
     p = web_manager;
-    ui_string_table_find(p->string_table, (const char *)key);
+    return ui_string_table_find(p->string_table, (const char *)key);
 }

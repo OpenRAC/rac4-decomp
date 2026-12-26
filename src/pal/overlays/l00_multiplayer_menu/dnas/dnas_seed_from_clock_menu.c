@@ -16,7 +16,7 @@ typedef union {
 extern s32 dnas_get_clock(u8 *output);
 extern void dnas_set_random_seed(u32 seed);
 extern s32 dnas_get_driver_clock(u8 *output);
-extern void func_L00_00559850(u32 seed);
+extern void dnas_random_seed_mp(u32 seed);
 
 /* Pack the four seed bytes returned by the record routines. */
 static inline u32 record_seed(const u8 *output)
@@ -47,6 +47,6 @@ s32 dnas_seed_from_clock_mp(void)
     u8 output[8];
 
     dnas_get_driver_clock(output);
-    func_L00_00559850(record_seed(output));
+    dnas_random_seed_mp(record_seed(output));
     return 0;
 }

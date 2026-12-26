@@ -417,7 +417,7 @@ f32 rand_angle_pal(void);
 void moby_set_anim(void *, s32, s32, f32);
 f32 ballistic_descent_height(vu0_q, vu0_q, s32, f32);
 f32 ballistic_launch_speed(vu0_q, vu0_q, s32, f32, f32);
-f32 func_00476080(f32 *, f32, f32);
+f32 math_approach(f32 *, f32, f32);
 Moby *moby_get_damage_vars_pal(void *);
 s32 moby_anim_passed_frame(void *, f32);
 s32 match_get_team_lives_left(s32);
@@ -2414,7 +2414,7 @@ void hero_update_state_transitions(Hero *hero) {
             if (hero->jump_falling != 0) {
                 if (hero_moby->anim_frame < hero->jump_recover_anim_frame) {
                     if (hero->state == 0xE && hero->anim_frame < 37.0f) {
-                        func_00476080(&hero->anim_speed, 1.0f, 0.21600002f);
+                        math_approach(&hero->anim_speed, 1.0f, 0.21600002f);
                     } else {
                         hero->jump_frames_to_land = hero_ticks_until_landing(hero, 60.0f, hero->jump_gravity, -1.0f);
                         hero_set_anim_speed_to_frame(hero, hero->jump_land_anim_frame, hero->jump_frames_to_land, hero->jump_anim_rate_scale, 0.28800002f);
@@ -2480,7 +2480,7 @@ void hero_update_state_transitions(Hero *hero) {
             s32 n;
             if (hero->state == 0xE && hero->ground_distance > 4.0f) {
                 if (hero->jump_falling == 0 && hero->anim_speed < 1.3f) {
-                    func_00476080(&hero->anim_speed, 1.3f, 0.120000005f);
+                    math_approach(&hero->anim_speed, 1.3f, 0.120000005f);
                 }
                 wait = 0xE;
                 hero->jump_glide_delay_frames = 0xE;

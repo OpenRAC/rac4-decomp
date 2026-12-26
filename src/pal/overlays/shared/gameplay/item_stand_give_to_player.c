@@ -68,7 +68,7 @@ extern void weapon_set_ammo(void *, s32, s32);
 extern s32 message_request_once_pal(s32, s32, s32);
 extern void *weapon_def_get(s32, s32);
 extern void hud_popup_show_text_id_ntsc(s32, s32);
-extern void func_L00_0061E5A0(s32, s32, s32);
+extern void hud_popup_show_time_default_mp_menu(s32, s32, s32);
 extern s32 item_stand_is_empty(void *);
 
 /* A valid player triggers the pickup. Only raise the amount to the
@@ -123,7 +123,7 @@ s32 item_stand_give_to_player(Pickup *obj, Hero *player)
                         const ItemInfo *info = weapon_def_get(item, 0);
                         s32 name = info->ammoName;
                         if (name) {
-                            func_L00_0061E5A0(player->methods->getDisplayIndex(player), name, added);
+                            hud_popup_show_time_default_mp_menu(player->methods->getDisplayIndex(player), name, added);
                             message_request_once_pal(0x2988, 0x2FF, 2);
                         }
                     }

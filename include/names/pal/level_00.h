@@ -221,7 +221,7 @@
 #define mp_clan_leader_record_format D_00220F70
 #define mp_clan_leader_count_format D_L00_00220F78
 #define mp_clan_invite_blank_text D_00220F88
-#define multiplayer_screen_empty_text D_00220F98__pal
+#define mp_chat_empty_text D_00220F98__pal
 #define mp_chat_choice_actions_initial D_00220FA0
 #define mp_chat_name_format D_00220FB0
 #define mp_button_prompt_glyph_19 D_00220FD0

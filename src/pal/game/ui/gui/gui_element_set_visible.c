@@ -23,7 +23,7 @@ typedef struct {
 } GuiManager;
 extern GuiManager gui_manager[];
 extern void *gui_manager_init_ntsc(void);
-extern void *gui_timeline_update(s32 *, s32);
+extern void *gui_page_find_element(s32 *, s32);
 extern u32 gui_element_type;
 static inline Object *resolve(s32 handle)
 {
@@ -37,7 +37,7 @@ static inline Object *resolve(s32 handle)
     world = 0;
     if (m->context)
         world = *(void **)((u32)m->context + ((u32) * (s32 *)((char *)m->context + 0x14) << 2));
-    obj = gui_timeline_update(world, handle);
+    obj = gui_page_find_element(world, handle);
     if (obj && obj->vtable->supports(obj, gui_element_type))
         return obj;
     return 0;

@@ -84,7 +84,7 @@ extern void copy_aligned(void*, void*, s32);
 extern void net_retained_client_set_ntsc(s32);
 extern void net_leave_game_ntsc(void);
 extern void dme_update(void);
-extern void net_retained_client_set(void);
+extern void net_retained_client_clear(void);
 extern void level_asset_load_update(void);
 extern void moby_attached_effect_update(void);
 extern void nav_graph_build_routes(void);
@@ -177,7 +177,7 @@ void level_frame_update(void) {
                 net_retained_client_set_ntsc(online_session_state_pal.f10);
                 net_leave_game_ntsc();
                 dme_update();
-                net_retained_client_set();
+                net_retained_client_clear();
                 {
                     u8* p = (u8*)&online_session_state_pal;
                     *(s32*)(p + 0x258) = 1;

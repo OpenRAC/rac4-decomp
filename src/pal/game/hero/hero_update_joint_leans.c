@@ -74,7 +74,7 @@ extern f32 math_cos(f32);
 extern f32 math_sin(f32);
 extern f32 angle_add_pal(f32, f32);
 extern f32 angle_sub_pal(f32, f32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern s32 pad_pressed_within(s32, s32, s32, s32);
 extern s32 hero_get_held_weapon_id(Hero *);
 extern f32 hero_local_heading(Hero *, const f32 *, s32);
@@ -189,7 +189,7 @@ void hero_update_joint_leans(Hero *hero) {
             f32 lean;
 
             if (hero->stickLength < 0.8f && hero->stateTimer < 33) {
-                func_00476080(&turn, 0.0f, (f32)(33 - hero->stateTimer) * 0.08726646f);
+                math_approach(&turn, 0.0f, (f32)(33 - hero->stateTimer) * 0.08726646f);
             }
             lean = turn * 0.5f;
             lean = lean > 0.8f ? 0.8f : lean;

@@ -54,7 +54,7 @@ extern Grid D_001729E3;
 extern Pl *hero_list[];
 extern u8 D_0038C04C[];
 
-extern void func_L00_006295A0(s32);
+extern void ui_menu_enter_pending_page_level(s32);
 extern void ui_widgets_destroy_level(s32, s32);
 extern s32 match_get_player_score(s32);
 extern s32 func_00513820(Pl *);
@@ -70,13 +70,13 @@ void score_display_update_l05(void) {
     s32 total;
 
     if (D_0038BA00.x0 == -1) {
-        func_L00_006295A0(-1);
+        ui_menu_enter_pending_page_level(-1);
     } else {
         n = D_0038BA00.x0 - (level_game_time_pal[0] - D_0038BA00.x4);
         if (n < 0) {
             n = 0;
         }
-        func_L00_006295A0(n);
+        ui_menu_enter_pending_page_level(n);
     }
     o = match_rules;
     if (o->x1D != 0 || mode == 3) {

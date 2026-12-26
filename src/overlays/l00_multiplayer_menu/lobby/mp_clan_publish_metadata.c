@@ -9,12 +9,12 @@ typedef struct Clan {
 } Clan;
 
 extern void mp_clan_format_metadata(u8 *arg0);
-extern void net_clan_publish_metadata_and_wait(s32 arg0, u8 *arg1);
+extern s32 net_clan_publish_metadata_and_wait(s32 arg0, u8 *arg1);
 
 /* Formats the clan's tag metadata into a 256-byte string and publishes it for the clan id. */
-void mp_clan_publish_metadata(Clan *clan) {
+s32 mp_clan_publish_metadata(Clan *clan) {
     u8 buf[0x100];
 
     mp_clan_format_metadata(buf);
-    net_clan_publish_metadata_and_wait(clan->id, buf);
+    return net_clan_publish_metadata_and_wait(clan->id, buf);
 }

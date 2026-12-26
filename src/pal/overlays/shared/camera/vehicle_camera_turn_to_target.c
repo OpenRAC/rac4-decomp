@@ -85,7 +85,7 @@ extern Vehicle *vehicle_find_by_moby(Moby *);
 extern f32 game_spring(f32 *, f32 *, f32, f32, f32, f32);
 extern f32 angle_add_pal(f32, f32);
 extern Hook *class_vtable_get_pal(s32, s32, s32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern void camera_set_fov(s32, s32, s32, f32, f32, f32, f32);
 
 /* A vector scaled to length 1; a zero vector stays zero. */
@@ -183,9 +183,9 @@ void vehicle_camera_turn_to_target(Camera *camera) {
             f32 speed = class_vtable_get_pal(moby->kind, 0, 8)->speed(moby) * 0.020000001f;
 
             if (speed < vehicle->speed && vars->last_speed[player] <= vehicle->speed) {
-                func_00476080(&vars->view[player], 97.0f, 0.34906587f);
+                math_approach(&vars->view[player], 97.0f, 0.34906587f);
             } else {
-                func_00476080(&vars->view[player], D_L04_003A55B0[0], 0.10471976f);
+                math_approach(&vars->view[player], D_L04_003A55B0[0], 0.10471976f);
             }
             view = vars->view[player];
             vars->last_speed[player] = vehicle->speed;

@@ -8,11 +8,11 @@ extern int create_sema();
 
 /* Fills a semaphore parameter block with the initial count, maximum count and option word, and
    creates the semaphore. */
-void dnas_create_semaphore(s32 initial, s32 maximum, s32 option) {
+s32 dnas_create_semaphore(s32 initial, s32 maximum, s32 option) {
     s32 params[6];
     libc_memset(params, 0, 0x18);
     params[2] = initial;
     params[1] = maximum;
     params[5] = option;
-    create_sema(params);
+    return create_sema(params);
 }

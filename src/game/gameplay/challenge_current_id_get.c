@@ -12,6 +12,6 @@ extern s32 current_challenge_index_view[];
 
 /* Looks up the id of the current challenge of the current level: the set's first id plus
    `current_challenge_index`. */
-void challenge_current_id_get(void) {
-    challenge_id_get(current_level, current_challenge_index);
+s32 challenge_current_id_get(void) {
+    return challenge_id_get(current_level, current_challenge_index);
 }

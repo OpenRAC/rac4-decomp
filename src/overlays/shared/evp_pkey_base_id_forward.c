@@ -3,9 +3,9 @@
 #include "common.h"
 #include "names/levels.h"
 
-extern void evp_pkey_base_id();
+extern s32 evp_pkey_base_id();
 
 /* Passes the call on to evp_pkey_base_id. The arguments stay in their registers. */
-void evp_pkey_base_id_forward(void) {
-    evp_pkey_base_id();
+s32 evp_pkey_base_id_forward(void) {
+    return evp_pkey_base_id();
 }

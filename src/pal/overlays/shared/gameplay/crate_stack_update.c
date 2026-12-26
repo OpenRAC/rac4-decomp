@@ -67,7 +67,7 @@ extern Player *current_hero;
 extern vu0_q collision_hit_point;
 extern s32 moby_is_crate(Moby *);
 extern Carrier *moby_pvar_header_word08(Moby *);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern void moby_joint_offset_to_world(Moby *, Moby *, vu0_q, vu0_q *, vu0_q *, vu0_q *);
 extern void joint_set_turn_between_angles(void *, vu0_q, vu0_q *, vu0_q *);
@@ -121,12 +121,12 @@ static __inline__ void ride(Moby *moby, Vars *vars) {
 
     if (vars->f134 == 0) {
         vars->f120 = vu0_sub_w(vars->f120, vu0_const_x(0x3B83126F));
-        if (func_00476080(&vars->f194, 0.0f, fabs_asm(vec_w(vars->f120))) == 0.0f) {
+        if (math_approach(&vars->f194, 0.0f, fabs_asm(vec_w(vars->f120))) == 0.0f) {
             stop_rise(vars);
         }
     } else {
         vars->f120 = vu0_sub_w(vars->f120, vu0_const_x(0x3B83126F));
-        if (func_00476080(&vars->f194, vars->f134->pvars->f194 + 1.0f, fabs_asm(vec_w(vars->f120))) == 0.0f) {
+        if (math_approach(&vars->f194, vars->f134->pvars->f194 + 1.0f, fabs_asm(vec_w(vars->f120))) == 0.0f) {
             stop_rise(vars);
         }
     }

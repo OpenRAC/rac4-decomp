@@ -28,7 +28,7 @@ extern f32 station_target_get_damage_fraction(DreadzoneTarget *object);
 extern u32 color_mix_pal(u32 from, u32 to, f32 blend);
 extern f32 angle_add_pal(f32 angle, f32 step);
 extern f32 lerp_float_pal(f32 first, f32 last, f32 fraction);
-extern f32 func_004767E0__pal(f32 *pos, f32 target, f32 *vel, f32 step,
+extern f32 angle_approach_accel_pal(f32 *pos, f32 target, f32 *vel, f32 step,
                              f32 accel, f32 maxSpeed, s32 mode);
 
 /* Pulse the target color over 50 frames and scale spin speed with depletion. */
@@ -64,7 +64,7 @@ void station_target_pulse_color_by_damage(void *arg)
         f32 target = angle_add_pal(object->yaw, 50.2654839f);
         f32 speed = lerp_float_pal(0.0f, 1440.0f, station_target_get_damage_fraction(arg));
 
-        func_004767E0__pal(&object->yaw, target, &vars->angularVelocity,
+        angle_approach_accel_pal(&object->yaw, target, &vars->angularVelocity,
                            0.0100530973f, 0.0100530973f,
                            speed * 0.0174532924f * 0.0200000014f, -1);
     }

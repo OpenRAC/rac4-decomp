@@ -10,7 +10,7 @@ typedef struct {
     u32 fC;
     f32 f10[4];
 } __attribute__((packed, aligned(4))) WeaponStatSlot;
-const WeaponStatSlot *func_00548D68(s32 kind, s32 level);
+const WeaponStatSlot *weapon_level_stats_get(s32 kind, s32 level);
 
 extern s32 message_request_once(s16 a, s16 b, s32 c);
 extern s32 rand_below(s32 a0);
@@ -69,7 +69,7 @@ void hero_score_weapon_hit(u8 *hero, u8 *report) {
             level = weapon_get_level(*(s32 *) (hero + 0x26E4), (s8) report[3]);
             temp_a0_2 = (s8) report[3];
             if (temp_a0_2 > 0) {
-                slot_stats = func_00548D68(temp_a0_2, level);
+                slot_stats = weapon_level_stats_get(temp_a0_2, level);
             } else {
                 slot_stats = NULL;
             }
@@ -154,7 +154,7 @@ void hero_score_weapon_hit(u8 *hero, u8 *report) {
                                     *(s32 *) (g2 + 0x25A0) |= bit2;
                                 }
                             }
-                            stats = *func_00548D68(weapon, weapon_get_level(*(s32 *) (hero + 0x26E4), weapon));
+                            stats = *weapon_level_stats_get(weapon, weapon_get_level(*(s32 *) (hero + 0x26E4), weapon));
                             if (weapon_get_experience(*(u8 **) (hero + 0x26E4), weapon) == stats.limit) {
                                 var_a2 = 0;
                                 if (*(s32 *) (hero + 0x2318) == weapon) {

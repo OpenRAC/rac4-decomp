@@ -16,7 +16,7 @@ typedef struct Manager {
 extern Manager gui_manager[];
 extern void gui_event_init(State *state, u32 value, u32 low, u32 high, u32 extra);
 extern void *gui_manager_init_ntsc(void);
-extern s32 func_005005D8(s32 *arg0);
+extern s32 gui_page_event_queue(s32 *arg0);
 extern s32 gui_event_queue_push(void *p, State *entry);
 extern s32 gui_context_select(s32 a);
 extern void gui_manager_update(Manager *manager);
@@ -49,7 +49,7 @@ void gui_update(s32 context)
             gui_event_init(&state, 0, 1, D_0021F5D0, 0);
             manager = get_manager();
             table = manager->table;
-            gui_event_queue_push((void *)func_005005D8(table != NULL ? *(s32 **)(table + (*(s32 *)(table + 0x14) << 2)) : NULL), &state);
+            gui_event_queue_push((void *)gui_page_event_queue(table != NULL ? *(s32 **)(table + (*(s32 *)(table + 0x14) << 2)) : NULL), &state);
         }
         gui_context_select(context);
         gui_manager_update(get_manager());

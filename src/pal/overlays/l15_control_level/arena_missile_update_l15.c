@@ -83,7 +83,7 @@ extern s32 view_classify_sphere(vu0_q *, f32);
 extern s32 rand_below_pal(s32);
 extern f32 rand_range_signed_pal(f32, f32);
 extern void func_00474368(Moby *, s32, s32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
 extern Moby *func_L00_005DE130(void);
 extern void explosion_spawn_full(Moby *, vu0_q, vu0_q *, s32, s32, s32, s32, s32, s32, s32, u8, s32, f32, f32, f32, f32, f32, f32, f32);
@@ -175,7 +175,7 @@ void arena_missile_update_l15(Moby *moby) {
 
         far = length_of(way);
 
-        func_00476080(&vars->step, 1.0000001f, 0.020000001f);
+        math_approach(&vars->step, 1.0000001f, 0.020000001f);
         vars->step = far < vars->step ? far : vars->step;
         add_to(&moby->pos.q, resized(way, vars->step));
         break;
@@ -217,7 +217,7 @@ void arena_missile_update_l15(Moby *moby) {
         }
         vars->radius += 0.40000004f;
         if (vars->radius > 20.0f) {
-            func_00476080(&vars->height, 0.0f, 0.040000003f);
+            math_approach(&vars->height, 0.0f, 0.040000003f);
         }
         if (vars->height <= 0.0f) {
             func_00474368(moby, 5, -1);

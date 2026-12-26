@@ -12,17 +12,17 @@ typedef struct {
 } Video;
 
 extern Video *movie_frame_queue;
-extern s32 func_004F0D68(void *);
+extern s32 vi_buf_reset(void *);
 extern void vo_buf_reset(Video *);
 extern s32 video_dec_decode_stream(void *);
-extern s32 func_004F1CA8(void *, s32);
+extern s32 video_dec_set_state(void *, s32);
 
 s32 video_dec_thread(u8 *task)
 {
-    func_004F0D68(task + 0x48);
+    vi_buf_reset(task + 0x48);
     vo_buf_reset(movie_frame_queue);
     video_dec_decode_stream(task);
     while (movie_frame_queue->used != 0)
         ;
-    return func_004F1CA8(task, 3);
+    return video_dec_set_state(task, 3);
 }

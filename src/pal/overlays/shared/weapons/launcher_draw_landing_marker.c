@@ -36,7 +36,7 @@ typedef struct {
     Hero *hero;
 } EffectData;
 
-extern s32 func_L00_006CE468(void *hero);
+extern s32 hero_current_weapon_has_ammo(void *hero);
 extern void weapon_landing_marker_draw(void *first, void *second, s32 flags, s32 reserved, Hero *hero, f32 scale);
 
 /* Draws the marker where the launcher's throw will land, if there is one and the owner passes
@@ -45,7 +45,7 @@ void launcher_draw_landing_marker(PalObject *object)
 {
     EffectData *data = (EffectData *)object->data;
 
-    if (data == NULL || data->enabled == 0 || !func_L00_006CE468(data->hero)) {
+    if (data == NULL || data->enabled == 0 || !hero_current_weapon_has_ammo(data->hero)) {
         return;
     }
     weapon_landing_marker_draw(data, (u8 *)data + 0x10, 0, 1, NULL, 1.0f);

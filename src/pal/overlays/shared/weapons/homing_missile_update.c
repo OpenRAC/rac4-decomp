@@ -121,7 +121,7 @@ extern f32 rand_range_signed_pal(f32, f32);
 extern void func_00474368(Moby *, s32, s32);
 extern void damage_record_init_pal(void *, void *, s32, vu0_q, f32);
 extern f32 lerp_float_pal(f32, f32, f32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern void player_mobys_restore_collision_except(s32);
 extern void player_mobys_clear_collision(void);
 extern Player *moby_get_guber(Moby *);
@@ -334,7 +334,7 @@ void homing_missile_update(Moby *moby) {
                 Player *player;
 
                 if (distance > 25.0f) {
-                    func_00476080(&vars->f70, 0.6f, 0.018000001f);
+                    math_approach(&vars->f70, 0.6f, 0.018000001f);
                 } else if (distance < 5.0f) {
                     vars->f70 = 0.9f;
                 } else {

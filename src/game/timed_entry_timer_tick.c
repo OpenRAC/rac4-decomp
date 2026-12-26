@@ -7,6 +7,6 @@ extern s32 timed_entry_timer_short_view[];
 #define D_23596C (D_23596C_[0])
 
 /* Counts down the timer at `timed_entry_timer` by one tick. */
-void timed_entry_timer_tick(void) {
-    timer_tick(&timed_entry_timer);
+s32 timed_entry_timer_tick(void) {
+    return timer_tick(&timed_entry_timer);
 }

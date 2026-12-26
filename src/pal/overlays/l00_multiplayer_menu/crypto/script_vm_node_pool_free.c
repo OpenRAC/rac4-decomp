@@ -4,7 +4,7 @@
 #include "names/pal/core.h"
 #include "names/pal/levels.h"
 
-extern s32 func_L00_00554050(MenuNodePool *, u32);
+extern s32 ber_node_table_grow(MenuNodePool *, u32);
 extern void *libc_memset(void *, s32, u32);
 
 void script_vm_node_pool_free(MenuNodePool *pool)
@@ -54,7 +54,7 @@ s32 ber_node_alloc(MenuNodePool *pool, u32 *index)
     s32 result;
 
     if (count >= pool->capacity) {
-        result = func_L00_00554050(pool, (count + 2) * 2);
+        result = ber_node_table_grow(pool, (count + 2) * 2);
         if (result != 0) {
             return result;
         }

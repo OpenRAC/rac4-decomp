@@ -41,13 +41,13 @@ extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 extern void *evp_md_ctx_new(void);
 extern s32 evp_digest_init(void *, void *);
 extern s32 evp_md_get_size(void *);
-extern void *err_free_strings(void);
+extern void *evp_cipher_ctx_new(void);
 extern s32 evp_cipher_ctx_reset(u8 *);
 extern void evp_md_ctx_free(PalMenuBufferHandle *);
 extern s32 evp_cipher_key_length(void *);
-extern void func_L00_004FDD40(Type1 *);
-extern s32 func_L00_0051A3D0(u8 *, s32, s32, s32);
-extern s32 err_get_error_values(u8 *, s32, s32, s32);
+extern void ssl2_generate_key_material(Type1 *);
+extern s32 evp_encrypt_init(u8 *, s32, s32, s32);
+extern s32 evp_decrypt_init(u8 *, s32, s32, s32);
 
 /* Creates the cipher and digest contexts, derives the key material and sets up the read and
    write keys for the client or server side. Returns 1, or 0 on error. */
@@ -76,7 +76,7 @@ s32 ssl2_init_cipher_state(Type1 *ssl, s32 client)
             goto error;
         }
         pair[i]->type = evp_md_get_size(md);
-        if (!pair[i]->context && !(pair[i]->context = err_free_strings())) {
+        if (!pair[i]->context && !(pair[i]->context = evp_cipher_ctx_new())) {
             goto error;
         }
         if (!evp_cipher_ctx_reset(pair[i]->context)) {
@@ -89,11 +89,11 @@ s32 ssl2_init_cipher_state(Type1 *ssl, s32 client)
     read = ssl->read.context;
     size = evp_cipher_key_length(enc);
     ssl->block->length = size * 2;
-    func_L00_004FDD40(ssl);
-    if (!func_L00_0051A3D0(write, (s32)enc, (s32)(ssl->block->data + (client ? size : 0)), (s32)ssl->session->iv)) {
+    ssl2_generate_key_material(ssl);
+    if (!evp_encrypt_init(write, (s32)enc, (s32)(ssl->block->data + (client ? size : 0)), (s32)ssl->session->iv)) {
         goto error;
     }
-    if (!err_get_error_values(read, (s32)enc, (s32)(ssl->block->data + (client ? 0 : size)), (s32)ssl->session->iv)) {
+    if (!evp_decrypt_init(read, (s32)enc, (s32)(ssl->block->data + (client ? 0 : size)), (s32)ssl->session->iv)) {
         goto error;
     }
     ssl->block->readKey = ssl->block->data + (client ? 0 : size);

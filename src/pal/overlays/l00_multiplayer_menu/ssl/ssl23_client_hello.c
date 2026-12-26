@@ -39,7 +39,7 @@ struct Type1 {
 
 extern void *crypto_random_get_method(void);
 extern s32 crypto_random_bytes(void *object, s32 bufferAddress, s32 length);
-extern s32 func_L00_004FFF68(Type1 *connection);
+extern s32 ssl_get_ciphers(Type1 *connection);
 extern s32 ssl_encode_cipher_list(Type1 *connection, void *records, u8 *destination);
 extern void *libc_memset(void *dest, s32 value, u32 size);
 extern void *libc_memcpy(void *dest, const void *source, u32 size);
@@ -98,7 +98,7 @@ s32 ssl23_client_hello(Type1 *connection)
             return -1;
         }
 
-        i = ssl_encode_cipher_list(connection, (void *)func_L00_004FFF68(connection), p);
+        i = ssl_encode_cipher_list(connection, (void *)ssl_get_ciphers(connection), p);
         if (i == 0) {
             if (callback != NULL) {
                 callback(connection, 0x4004, 1, argument);

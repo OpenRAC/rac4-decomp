@@ -84,7 +84,7 @@ extern vu0_q vector_from_angles_pal(void *, f32, f32, f32);
 extern u8 *func_L00_0061AB40(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern f32 math_atan2_pal(f32, f32);
 extern f32 difficulty_scale_value(f32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern void damage_record_init_pal(void *, void *, s32, vu0_q, f32);
 extern void player_mobys_restore_collision_except(s32);
 extern void player_mobys_clear_collision(void);
@@ -131,7 +131,7 @@ static __inline__ vu0_q grow(DroneBeamVars *vars, vu0_q v, vu0_q to) {
     turn = turn < -0.5235988f ? -0.5235988f : turn;
     yaw = angle_add_pal(front, turn);
     pitch = math_atan2_pal(length_xy(to), vu0_lane_z(to));
-    func_00476080(&vars->beam_length, 64.0f, 2.0000002f);
+    math_approach(&vars->beam_length, 64.0f, 2.0000002f);
     return vector_from_angles_pal(&D_00223220, vars->beam_length, yaw, pitch);
 }
 

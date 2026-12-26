@@ -190,7 +190,7 @@ extern f32 rand_range_pal(f32, f32);
 extern f32 math_ease_out_quad_pal(f32);
 extern void moby_damage_queue_hit_pal(void *, void *, s32, f32, vu0_q, vu0_q);
 extern f32 lerp_float_pal(f32, f32, f32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern f32 game_spring(f32 *, f32 *, f32, f32, f32, f32);
 extern f32 angle_spring_step(f32 *, f32 *, s32, f32, f32, f32, f32);
 extern Type9 *moby_get_damage_vars_pal(void *);
@@ -664,9 +664,9 @@ void hover_vehicle_update(Moby *moby) {
             grip = 0.6f;
         }
         if (grip < vars->grip) {
-            func_00476080(&vars->grip, grip, damping(vars->grip_rate * 5.0f));
+            math_approach(&vars->grip, grip, damping(vars->grip_rate * 5.0f));
         } else {
-            func_00476080(&vars->grip, grip, damping(vars->grip_rate));
+            math_approach(&vars->grip, grip, damping(vars->grip_rate));
         }
     }
     a = 0.0115200011f;
@@ -709,7 +709,7 @@ void hover_vehicle_update(Moby *moby) {
         turn_rate = turn_rate * 1.15f;
     }
     turn_rate = MAX(turn_rate, 0.000349065871f);
-    func_00476080(&vars->f2E4, turn_rate, 0.00698131742f);
+    math_approach(&vars->f2E4, turn_rate, 0.00698131742f);
     if (driver != 0) {
         if (vehicle->airborne) {
             if (old_yaw == *driver_yaw) {
@@ -920,7 +920,7 @@ void hover_vehicle_update(Moby *moby) {
         if (vehicle->air_frames > 25) {
             vars->grip_rate = 0.007f;
         }
-        func_00476080(&vars->grip_rate, 0.007f, 0.000120000012f);
+        math_approach(&vars->grip_rate, 0.007f, 0.000120000012f);
         vehicle->air_frames = 0;
     }
     if (vehicle->passenger != 0 || (is_multiplayer == 0 && local_play_mode == 0 && vehicle->driver != 0)) {

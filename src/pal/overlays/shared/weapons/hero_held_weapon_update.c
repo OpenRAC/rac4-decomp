@@ -126,7 +126,7 @@ extern f32 math_sin(f32);
 extern f32 angle_add_pal(f32, f32);
 extern void moby_update_bounds(Moby *);
 extern void moby_set_anim_flags(Moby *, s32, s32, s32, f32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern f32 math_approach_accel(f32 *, f32 *, f32, f32, f32, f32);
 extern void matrix_get_euler_angles_pal(vu0_q *, void *);
 extern void hero_cancel_weapon_action(Player *);
@@ -375,7 +375,7 @@ void hero_held_weapon_update(Player *p, Moby *moby, Pose *pose) {
                 step = sway(hero_held_weapon_sway_rates[1], step);
             else
                 step = sway(hero_held_weapon_sway_rates[0], step);
-            func_00476080(&p->weapon_bob_rate, step, accel(25.132742f, p->time_scale));
+            math_approach(&p->weapon_bob_rate, step, accel(25.132742f, p->time_scale));
             p->weapon_bob_phase = angle_add_pal(p->weapon_bob_phase, p->weapon_bob_rate);
         }
         at = vu0_add_z(point, vu0_float_x(math_sin(p->weapon_bob_phase) * 0.02f));

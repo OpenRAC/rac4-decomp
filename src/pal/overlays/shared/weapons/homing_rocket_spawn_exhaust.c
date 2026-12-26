@@ -34,10 +34,10 @@ typedef struct {
 
 extern ExhaustTrail shot_trail_effect_defaults;
 extern f32 rand_range(f32 a0, f32 a1);
-extern void shatter_explosion_spawn_simple(ExhaustTrail *arg0, s32 arg1);
+extern void *shatter_explosion_spawn_simple(ExhaustTrail *arg0, s32 arg1);
 
 /* Copies the template `shot_trail_effect_defaults`, sets its fields from the object position, arg2 and `rand_range`(0.4f, 1.0f), and passes it to `shatter_explosion_spawn_simple`. */
-void homing_rocket_spawn_exhaust(Type2 *obj, s32 arg1, vu0_q arg2)
+void *homing_rocket_spawn_exhaust(Type2 *obj, s32 arg1, vu0_q arg2)
 {
     ExhaustTrail fx;
 
@@ -56,5 +56,5 @@ void homing_rocket_spawn_exhaust(Type2 *obj, s32 arg1, vu0_q arg2)
     fx.f3C = 4;
     fx.f50 = 2.0f;
     fx.f0 = obj->f10;
-    shatter_explosion_spawn_simple(&fx, 2);
+    return shatter_explosion_spawn_simple(&fx, 2);
 }

@@ -28,7 +28,7 @@ extern void *lh_retrieve(void *, void *);
 extern void *crypto_malloc_ntsc(s32);
 extern void *lh_insert_ntsc(void *, void *);
 extern void err_state_free(void *);
-extern s64 func_L00_004F8680(s64 *);
+extern s64 err_thread_hash(s64 *);
 extern s32 func_L00_004F8698(s64 *, s64 *);
 extern char str_err_c[];
 extern ERR_STATE ssl_error_state;
@@ -49,7 +49,7 @@ void *ERR_get_state(void) {
         crypto_lock(6, 1, str_err_c, 0x2B5);
         crypto_lock(9, 1, str_err_c, 0x2B6);
         if (g->thread_hash == 0) {
-            g->thread_hash = lh_new_ntsc(func_L00_004F8680, func_L00_004F8698);
+            g->thread_hash = lh_new_ntsc(err_thread_hash, func_L00_004F8698);
             crypto_lock(10, 1, str_err_c, 0x2BC);
             if (g->thread_hash == 0) {
                 return &ssl_error_state;

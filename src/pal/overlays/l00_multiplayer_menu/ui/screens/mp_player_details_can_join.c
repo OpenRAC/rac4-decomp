@@ -21,7 +21,7 @@ typedef struct {
 
 extern u8 *mp_game_get_info(u8 *, s32);
 extern s32 *mp_game_settings_construct_ntsc(s32 *);
-extern void func_L00_0070C8C0(s32, s32);
+extern void mp_game_settings_load_from_game_info(s32, s32);
 extern s32 mp_game_setting_index(s32);
 extern s32 mp_game_setting_value_get(s32 *, s32);
 extern void mp_game_settings_destructor_ntsc(s32 *, s32);
@@ -48,7 +48,7 @@ s32 mp_player_details_can_join(Type1 *object)
             u8 *data = mp_game_get_info(context->entryList, identifier);
             if (data) {
                 mp_game_settings_construct_ntsc(workspace);
-                func_L00_0070C8C0((s32)workspace, (s32)data);
+                mp_game_settings_load_from_game_info((s32)workspace, (s32)data);
                 selected = mp_game_setting_value_get(workspace, mp_game_setting_index(7));
                 mp_game_settings_destructor_ntsc(workspace, 2);
             }

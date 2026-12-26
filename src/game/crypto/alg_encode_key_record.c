@@ -16,12 +16,12 @@ typedef struct {
 } KeyRecord;
 extern void mem_set_checked(void *, s32, s32);
 extern void *codec_run_with_output_sink(void *, s32, KeyRecord *, s32);
-extern void codec_error_to_status(void *);
+extern s32 codec_error_to_status(void *);
 extern s32 alg_key_record_asn1_type[];
 
 /* Encodes a record built from the two words of key and the two given values with the `alg_key_record_asn1_type`
    description, writing to target. */
-void alg_encode_key_record(s32 target, s32 value_a, s32 value_b, KeyWords *key) {
+s32 alg_encode_key_record(s32 target, s32 value_a, s32 value_b, KeyWords *key) {
     KeyWords key_words;
     KeyRecord record;
 
@@ -32,5 +32,5 @@ void alg_encode_key_record(s32 target, s32 value_a, s32 value_b, KeyWords *key) 
     key_words.f4 = key->f4;
     key_words.f8 = 0;
     record.key = &key_words;
-    codec_error_to_status(codec_run_with_output_sink(alg_key_record_asn1_type, 0, &record, target));
+    return codec_error_to_status(codec_run_with_output_sink(alg_key_record_asn1_type, 0, &record, target));
 }

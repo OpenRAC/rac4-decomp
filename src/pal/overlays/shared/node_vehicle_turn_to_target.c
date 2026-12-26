@@ -25,7 +25,7 @@ typedef struct {
     f32 yaw;
 } AimObject;
 
-extern f32 func_004767E0__pal(f32 *pos, f32 target, f32 *vel, f32 step, f32 accel, f32 maxSpeed, s32 mode);
+extern f32 angle_approach_accel_pal(f32 *pos, f32 target, f32 *vel, f32 step, f32 accel, f32 maxSpeed, s32 mode);
 
 f32 D_L01_002220F0 = 90.0f;
 
@@ -48,7 +48,7 @@ void node_vehicle_turn_to_target(AimObject *object)
             offset = 0.0f;
 
         heading = angle_add_pal(heading, offset);
-        func_004767E0__pal(&object->yaw, heading, &state->angularVelocity,
+        angle_approach_accel_pal(&object->yaw, heading, &state->angularVelocity,
                            0.00502654864f, 0.00502654864f, 0.251327425f, 0);
     }
 }

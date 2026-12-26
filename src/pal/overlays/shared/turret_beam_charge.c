@@ -79,7 +79,7 @@ extern vu0_q vector_from_angles_pal(void *, f32, f32, f32);
 extern u8 *func_L00_0061AB40(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern f32 math_atan2_pal(f32, f32);
 extern f32 difficulty_scale_value(f32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern void damage_record_init_pal(void *, void *, s32, vu0_q, f32);
 extern void player_mobys_restore_collision_except(s32);
 extern void player_mobys_clear_collision(void);
@@ -110,7 +110,7 @@ static __inline__ vu0_q grow(Vars *vars, vu0_q v) {
     f32 yaw = math_atan2_pal(vec_x(v), vec_y(v));
     f32 pitch = math_atan2_pal(length_xy(v), vec_z(v));
 
-    func_00476080(&vars->beam_length, vars->f294, difficulty_scale_value(1.3400001f));
+    math_approach(&vars->beam_length, vars->f294, difficulty_scale_value(1.3400001f));
     return vector_from_angles_pal(&D_00223220, vars->beam_length, yaw, pitch);
 }
 

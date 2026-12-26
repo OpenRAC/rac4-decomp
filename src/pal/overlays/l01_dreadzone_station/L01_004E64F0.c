@@ -47,7 +47,7 @@ typedef struct {
 extern s32 sound_is_playing_on_moby_pal(Moby *, s16);
 extern s32 sound_play_class_on_moby_pal(s32, s32, Moby *, s32);
 extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern void moby_damage_sphere(Moby *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
 extern f32 math_atan2_pal(f32, f32);
 extern f32 rand_range_signed_pal(f32, f32);
@@ -86,7 +86,7 @@ void func_L01_004E64F0(Moby *moby) {
     {
         f32 ground = collision_ground_height(moby->position, 0, 0, 0.5f, 32.0f);
         height = vu0_lane_z(moby->position);
-        func_00476080(&height, ground, 5.0f * (1.2f / 60.0f));
+        math_approach(&height, ground, 5.0f * (1.2f / 60.0f));
     }
     moby->position = vu0_set_z(moby->position, vu0_load_x(height));
     moby_damage_sphere(moby, moby->position, 1, 0, radius, (f32)vars->damage, 1.0f, 1, 0);

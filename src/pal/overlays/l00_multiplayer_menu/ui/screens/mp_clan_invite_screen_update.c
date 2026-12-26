@@ -50,7 +50,7 @@ extern s32 mp_screen_input_selected_widget_ntsc(PalMultiplayerMenu *, s32);
 extern const char *text_get(s32);
 extern s32 libc_sprintf(char *, const char *, ...);
 extern s32 mp_menu_show_message_box(void *, s32, s32, s32, s32, s32, s32, f32);
-extern s32 func_L00_007274E0(u8 *, s32);
+extern s32 mp_clan_invite_screen_cancel_invite(u8 *, s32);
 extern s32 mp_menu_play_sound(s32);
 extern u32 libc_strlen(const char *);
 extern u8 *mp_player_lookup_account_by_name(u8 *, char *);
@@ -103,7 +103,7 @@ s32 mp_clan_invite_screen_update(Menu *s, s32 input)
                 format = text_get(0x1B76);
                 libc_sprintf(question, format, ((Methods *)s->menu.fB0[4]->f58)->name(s->menu.fB0[4]));
                 if (mp_menu_show_message_box(mp_menu_manager, (s32)question, (s32)mp_clan_invite_blank_text, 3, 0, 0, 0, 0.6f) == 1)
-                    func_L00_007274E0((u8 *)s, id);
+                    mp_clan_invite_screen_cancel_invite((u8 *)s, id);
             }
             return 1;
         }

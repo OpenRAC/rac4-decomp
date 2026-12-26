@@ -402,7 +402,6 @@
 #define str_host_game D_00220F78
 #define str_refresh_list D_00220F88
 #define str_debug D_00220F98
-#define multiplayer_screen_empty_text D_00220F98__pal
 #define str_back D_00220FA0
 #define str_initializing D_00220FA8
 #define lobby_list_blank_message D_00220FB8

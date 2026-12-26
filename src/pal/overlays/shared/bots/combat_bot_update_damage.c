@@ -13,7 +13,7 @@ extern void moby_update_tint(void *, int);
 extern void sound_play_moby_pal(int, int, void *);
 extern int moby_get_jump_state_pal(void *);
 extern void func_00474368(void *, int, int);
-extern void func_L00_0061E5D0(void *, int, int);
+extern void recent_weapons_try_add_level(void *, int, int);
 extern void target_list_update(void *);
 extern void frame_queue_push(void *);
 extern void timer_tick_short(void *);
@@ -31,7 +31,7 @@ void combat_bot_update_damage(void *arg) {
         moby_update_tint(arg, 0);
         if (!v && *(float *)(q + 0x280) < f) sound_play_moby_pal(20, 0, arg);
         if ((u32)(p[0x69] - 6) >= 2 && moby_get_jump_state_pal(arg)) func_00474368(arg, 19, 6);
-        func_L00_0061E5D0(arg, 5, -1);
+        recent_weapons_try_add_level(arg, 5, -1);
         target_list_update(arg);
         frame_queue_push(arg);
         q[0x482] = 0;

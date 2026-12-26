@@ -72,7 +72,7 @@ extern Type2 *moby_spawn_pal(s32 classId, s32 privateSize);
 extern void moby_set_anim_frame(u8 *arg0, s32 arg1, f32 fparg0);
 extern void moby_get_rgb(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3);
 extern void moby_set_rgb(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-extern s32 func_L01_005B4FE8(void *object, s32 index, s32 enabled);
+extern s32 moby_set_anim_mask_bit(void *object, s32 index, s32 enabled);
 
 /* Switch the object's attached model to the one for type: drop the old one, spawn the new one, copy
  * the owner's colour and fields into it, then enable only the matching part (1..5). */
@@ -141,7 +141,7 @@ void squad_bot_set_weapon_model(Type1 *obj, u32 type, s32 animate, s32 force)
         part = 4;
     }
     for (i = 1; i < 6; i++) {
-        func_L01_005B4FE8(obj, i, i == part);
+        moby_set_anim_mask_bit(obj, i, i == part);
     }
     self->f750 = 0;
     if (self->gun != 0) {

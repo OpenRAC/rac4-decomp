@@ -11,8 +11,8 @@ typedef struct {
 
 extern s32 dnas_initialized_l00;
 extern u8 D_L00_004885B0[];
-extern s32 func_L00_005116E0(void);
-extern s32 func_L00_005116F0(void);
+extern s32 dnas_waiting_for_request(void);
+extern s32 dnas_waiting_for_followup(void);
 extern s32 refer_thread_status(s32, void *);
 extern s32 wait_sema(s32);
 extern s32 signal_sema(s32);
@@ -35,7 +35,7 @@ s32 dnas_abort(void)
 
 
     if (!dnas_initialized_l00) return -8;
-    if (func_L00_005116E0() > 0 || func_L00_005116F0() > 0) {
+    if (dnas_waiting_for_request() > 0 || dnas_waiting_for_followup() > 0) {
         u8 *state = D_L00_004885B0;
 
         status = refer_thread_status(*(s32 *)(state + 0x418), &info);

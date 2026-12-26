@@ -1,8 +1,8 @@
 #include "common.h"
 #include "names/core.h"
 #include "names/game.h"
-s32 libc_atof(u8 *);
-f32 func_00131628(s32);
+f64 libc_atof(u8 *);
+f32 func_00131628(f64);
 
 /* Converts the number at text to a float in *value and returns a pointer past its digits, dots
    and minus signs. */

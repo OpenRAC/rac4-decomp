@@ -14,7 +14,7 @@ s32 buffer_wipe_and_free(PalOwnedRecordBuffer *buffer)
         return 0;
     }
     if (buffer->data != NULL) {
-        func_L00_005332F8(buffer->data, 0, buffer->length);
+        mem_set_checked_mp_menu(buffer->data, 0, buffer->length);
         lib_free(buffer->data);
     }
     return 0;

@@ -9,7 +9,7 @@
 extern void terminal_moby_first_update(void *);
 extern s32 bonus_goal_try_award(s32, s32 *, s32 *);
 extern void prompt_claim_pal(s32, s32, s32);
-extern void func_L01_005D73D0();
+extern void ui_player_open_menu_page();
 extern f32 angle_add_pal(f32, f32);
 extern void moby_position_sine_bob(void *, s32 *, s32 *, f32, f32, f32);
 extern u8 *D_L01_003660F8[];
@@ -66,7 +66,7 @@ void terminal_moby_update(u8 *moby)
                     if (*(s32 *)((u8 *)D_L01_003B6FB8 + index * stride) == mode &&
                         (*(u32 *)(*(u8 **)(hero + 0x2F00) + 0x1A4) & 0x10)) {
                         terminal_opening_class_id = *(s16 *)(moby + 0xBC);
-                        func_L01_005D73D0(*(void **)(hero + 0x2F10), 0x1D);
+                        ui_player_open_menu_page(*(void **)(hero + 0x2F10), 0x1D);
                     }
                 }
             }

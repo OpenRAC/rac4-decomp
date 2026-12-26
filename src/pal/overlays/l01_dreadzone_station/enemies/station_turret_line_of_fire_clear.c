@@ -33,8 +33,8 @@ typedef struct {
 extern Type4 D_00242440;
 
 extern void *local_hero_get(s32 arg0);
-extern s32 func_0053F550(void *object);
-extern void func_004EE000(s32 owner_id);
+extern s32 hero_vehicle_is_wrecked(void *object);
+extern void player_mobys_restore_collision_except(s32 owner_id);
 extern s32 coll_test_line(u128 *, void *, s32, s32, s32);
 extern void moby_set_state(void *o, u8 state, s32 type);
 extern void player_mobys_clear_collision(void);
@@ -60,7 +60,7 @@ static inline s32 func_L01_00510860_trace(u128 *from, u128 *to, Type2 *obj)
     s32 found;
     Type3 *m;
 
-    func_004EE000(-1);
+    player_mobys_restore_collision_except(-1);
     hit = coll_test_line(from, to, 0, (s32)obj, 0);
     if (hit != 0) {
         found = 0;
@@ -95,7 +95,7 @@ s32 station_turret_line_of_fire_clear(Type2 *obj, s32 index)
         || hero->f25CC == 0x94 || hero->f25CC == 0x99) {
         return 1;
     }
-    if (func_0053F550(hero) != 0) {
+    if (hero_vehicle_is_wrecked(hero) != 0) {
         return 1;
     }
     to = hero->qA0;

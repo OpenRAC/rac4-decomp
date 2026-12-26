@@ -715,10 +715,12 @@
 #define net_set_last_result_pal func_0015B558
 #define net_get_last_result func_0015B568
 #define net_request_player_report func_0015B578
+#define net_send_player_report func_0015B588
 #define net_game_report_set_from_info func_0015B680
 #define net_game_report_init func_0015B858
 #define net_request_game_report func_0015B960
 #define net_request_game_report_pal func_0015B970
+#define net_send_game_report func_0015B980
 #define net_ladder_write_stats_and_wait func_0015BA30
 #define net_voice_frame_update func_0015BC08
 #define net_on_ladder_write_reply func_0015BC58
@@ -736,6 +738,7 @@
 #define net_retained_client_set_ntsc func_0015C750
 #define net_retained_client_set func_0015C760
 #define net_retained_client_clear func_0015C770
+#define net_retained_client_is_set func_0015C780
 #define net_on_time_reply func_0015CAF8
 #define net_forward_clan_request_challenges_reply func_0015CE18
 #define net_forward_clan_request_invitations_reply func_0015CE68
@@ -774,6 +777,7 @@
 #define net_set_player_join_callback func_0015EEF0
 #define net_set_player_leave_callback func_0015EEF8
 #define net_set_player_join_callback_pal func_0015EF00
+#define net_player_record_spawn func_0015EF10
 #define net_on_player_name_reply func_0015EF58
 #define net_player_record_release func_0015EF98
 #define net_session_on_create func_0015F028
@@ -800,11 +804,13 @@
 #define net_game_set_status func_00161158__pal
 #define net_lobby_has_connection_ntsc func_00161270
 #define net_lobby_has_connection func_00161280
+#define net_menu_pump_connection func_00161290
 #define net_lobby_set_connected func_00161308
 #define net_lobby_clear_connected func_00161320
 #define net_is_game_creator func_00161330
 #define net_set_game_creator func_00161340
 #define net_lobby_is_connected func_00161350
+#define net_headset_init func_00161360
 #define voice_headset_open func_00161390
 #define voice_headset_poll_connection func_00161448
 #define voice_headset_is_open func_001614A8

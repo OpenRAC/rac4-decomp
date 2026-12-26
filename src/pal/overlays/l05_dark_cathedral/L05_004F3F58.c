@@ -6,8 +6,8 @@
 
 extern PalEffectQuad zero_vector;
 extern s64 flying_rider_is_destroyed(u8 *);
-extern f32 moby_motion_pick_anim_by_masks(void *);
-extern void func_L00_005E85D0(u8 *, f32, s32, s32, PalEffectQuad);
+extern f32 moby_get_time_scale(void *);
+extern void moby_damage_queue_hit_default_direction(u8 *, f32, s32, s32, PalEffectQuad);
 extern s32 moby_handle_hit(void *);
 extern void moby_update_tint(u8 *, u8 *);
 extern s32 sound_play_class_on_moby(s32, s32, u8 *, s32);
@@ -25,8 +25,8 @@ void func_L05_004F3F58(u8 *p)
         return;
 
     s = *(u8 **)(p + 0xAC);
-    if (moby_motion_pick_anim_by_masks(p) == 0.0f)
-        func_L00_005E85D0(p, (f32)*(s32 *)(s + 0x284), *(s32 *)(s + 0x298), 0x800, (PalEffectQuad)0);
+    if (moby_get_time_scale(p) == 0.0f)
+        moby_damage_queue_hit_default_direction(p, (f32)*(s32 *)(s + 0x284), *(s32 *)(s + 0x298), 0x800, (PalEffectQuad)0);
     moby_handle_hit(p);
     moby_update_tint(p, NULL);
 

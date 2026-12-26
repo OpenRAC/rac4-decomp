@@ -152,7 +152,7 @@ extern f32 angle_distance(f32, f32);
 extern void func_00474368(Moby *, s32, s32);
 extern f32 math_lerp_cosine(f32, f32, f32);
 extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern f32 game_spring(f32 *, f32 *, f32, f32, f32, f32);
 extern f32 angle_approach_directed(f32 *, f32, f32, s32);
 extern s32 moby_is_crate(Moby *);
@@ -484,7 +484,7 @@ void bolt_crank_update(Moby *moby) {
                 }
                 vars->time++;
                 if (multiplayer_match_mode.mode != 1) {
-                    f32 ticks = 100.0f; func_00476080(&vars->turned, 0.0f, vars->start / ticks);
+                    f32 ticks = 100.0f; math_approach(&vars->turned, 0.0f, vars->start / ticks);
                     if (0.0f < vars->turned) {
                         f32 full = vars->turns * 6.2831855f; moby->heading = angle_wrap_floor(math_lerp_cosine(0.0f, full * vars->start, vars->turned / vars->start));
                     }

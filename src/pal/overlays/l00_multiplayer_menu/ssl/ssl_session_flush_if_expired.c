@@ -33,7 +33,7 @@ typedef struct Sess {
 extern s32 ssl_time_new(void);
 extern void ssl_time_add(s32, s32, s32, s32);
 extern s32 ssl_time_cmp(s32, s32);
-extern void ssl_time_now(s32);
+extern void crypto_free_level(s32);
 
 void ssl_session_flush_if_expired(Sess *s, SslSessionTimeoutView2 *p)
 {
@@ -43,7 +43,7 @@ void ssl_session_flush_if_expired(Sess *s, SslSessionTimeoutView2 *p)
     t = ssl_time_new();
     ssl_time_add(t, s->time, s->timeout, 0);
     c = ssl_time_cmp(t, p->time);
-    ssl_time_now(t);
+    crypto_free_level(t);
     if (c <= 0) {
         ((void *(*)(s32, void *))lh_delete_ntsc)(p->cache, s);
         ssl_session_list_remove((struct S_004CBE68 *)p->ctx, (struct S_004CBE68 *)s);

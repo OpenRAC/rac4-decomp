@@ -15,7 +15,7 @@ typedef struct {
 
 extern u64 timer_get_ticks(void);
 extern u64 func_0012FEB0(u64, u64);
-extern s32 func_L00_00770BE8(u8 *);
+extern s32 mp_game_list_request_refresh(u8 *);
 
 /* Start a pending timer or restart it after its response timeout. */
 s32 mp_game_list_poll(Type1 *state)
@@ -35,7 +35,7 @@ s32 mp_game_list_poll(Type1 *state)
                 ready = elapsed < interval ? 0 : result;
             }
             if (ready) {
-                result = func_L00_00770BE8((u8 *)state);
+                result = mp_game_list_request_refresh((u8 *)state);
             }
         }
     } else {
@@ -43,7 +43,7 @@ s32 mp_game_list_poll(Type1 *state)
 
         if (now - state->started > 15000) {
             state->pending = 0;
-            func_L00_00770BE8((u8 *)state);
+            mp_game_list_request_refresh((u8 *)state);
             result = 0;
         }
     }

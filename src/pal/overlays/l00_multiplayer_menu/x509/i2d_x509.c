@@ -29,10 +29,10 @@ extern void *d2i_ASN1_BIT_STRING(EncodedBits **, u8 **, s64);
 extern void *X509_NAME_oneline(void *, s32, s32);
 extern void ERR_put_error_pal(s32, s32, s32, s32, s32);
 
-extern s32 func_L00_0052E950(s32 *, u8 **);
-extern s32 func_L00_00542110(s32 *, s32 *);
-extern s32 func_L00_00534888(EncodedBits *, u8 **);
-extern s32 func_L00_00535FB0(s32, s32, s32);
+extern s32 i2d_X509_CINF(s32 *, u8 **);
+extern s32 i2d_X509_ALGOR(s32 *, s32 *);
+extern s32 i2d_ASN1_BIT_STRING(EncodedBits *, u8 **);
+extern s32 ASN1_object_size(s32, s32, s32);
 extern void ASN1_put_object(u8 **, s32, s32, s32, s32);
 
 /* Encodes a certificate (to-be-signed part, signature algorithm, signature) as a DER SEQUENCE;
@@ -46,18 +46,18 @@ s32 i2d_X509(X509Certificate *certificate, u8 **output)
     if (certificate == NULL) {
         return 0;
     }
-    length = func_L00_0052E950((s32 *)certificate->cert_info, NULL);
-    length += func_L00_00542110(certificate->signature_algorithm, NULL);
-    length += func_L00_00534888(certificate->signature, NULL);
-    result = func_L00_00535FB0(1, length, 0x10);
+    length = i2d_X509_CINF((s32 *)certificate->cert_info, NULL);
+    length += i2d_X509_ALGOR(certificate->signature_algorithm, NULL);
+    length += i2d_ASN1_BIT_STRING(certificate->signature, NULL);
+    result = ASN1_object_size(1, length, 0x10);
     if (output == NULL) {
         return result;
     }
     cursor = *output;
     ASN1_put_object(&cursor, 1, length, 0x10, 0);
-    func_L00_0052E950((s32 *)certificate->cert_info, &cursor);
-    func_L00_00542110(certificate->signature_algorithm, (s32 *)&cursor);
-    func_L00_00534888(certificate->signature, &cursor);
+    i2d_X509_CINF((s32 *)certificate->cert_info, &cursor);
+    i2d_X509_ALGOR(certificate->signature_algorithm, (s32 *)&cursor);
+    i2d_ASN1_BIT_STRING(certificate->signature, &cursor);
     *output = cursor;
     return result;
 }

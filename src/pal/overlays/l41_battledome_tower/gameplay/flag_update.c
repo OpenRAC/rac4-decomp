@@ -169,7 +169,7 @@ extern f32 collision_ground_height(vu0_q, f32, f32, s32, s32);
 extern void func_00474368(void *, s32, s32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern void *class_vtable_get_pal(s32, s32, s32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern void callback_list_append_pal(void *, void (*)(void *), void *);
 extern void flag_glow_draw(void *);
 extern f32 math_atan2_pal(f32, f32);
@@ -334,9 +334,9 @@ static __inline__ void approach(vu0_q *pos, vu0_q goal) {
     f32 s = 0.19600002f;
 
     tmp.q = *pos;
-    func_00476080(&tmp.f[0], vec_x(goal), s);
-    func_00476080(&tmp.f[1], vec_y(goal), s);
-    func_00476080(&tmp.f[2], vec_z(goal), s);
+    math_approach(&tmp.f[0], vec_x(goal), s);
+    math_approach(&tmp.f[1], vec_y(goal), s);
+    math_approach(&tmp.f[2], vec_z(goal), s);
     *pos = tmp.q;
 }
 

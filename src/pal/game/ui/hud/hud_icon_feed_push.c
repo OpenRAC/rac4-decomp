@@ -68,7 +68,7 @@ extern s32 gui_page_add_text(u32);
 extern s32 gui_page_add_element(u32);
 extern s32 gui_element_set_position(s32, f32, f32);
 extern s32 gui_element_set_visible(s32, s32);
-extern s32 gui_element_apply_anim_frame(u32, s32);
+extern s32 gui_element_set_shadow(u32, s32);
 extern s32 gui_element_set_color(s32, u32);
 extern s32 gui_element_set_alpha(u32, f32);
 extern s32 gui_element_set_size(s32, f32, f32);
@@ -94,9 +94,9 @@ void hud_popup_shared_build_ui(void)
         }
     }
 
-    gui_context_select_pal(0xE0000);
+    gui_group_create(0xE0000);
     gui_page_add_text_box(0xE0002);
-    gui_element_apply_anim_frame(0xE0002, 1);
+    gui_element_set_shadow(0xE0002, 1);
     gui_element_set_color(0xE0002, 0x80D0D0D0U);
     gui_element_set_alpha(0xE0002, 0.0f);
     gui_text_box_set_layout(0xE0002, 1, 1);

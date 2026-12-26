@@ -20,9 +20,9 @@ typedef struct UiList {
     f32 scroll_target;
 } UiList;
 
-void ui_list_set_items(UiList *p, f32 *a, f32 *b, f32 *c, f32 *d, s32 mode);
+void ui_anim_get_rect(UiList *p, f32 *a, f32 *b, f32 *c, f32 *d, s32 mode);
 
-/* Calls `ui_list_set_items` for its fourth output h, then sets p->f5C to the larger of min(-(p->f40 - h), 0)
+/* Calls `ui_anim_get_rect` for its fourth output h, then sets p->f5C to the larger of min(-(p->f40 - h), 0)
  * and min(h * 0.5 + the f10 of row p->f54, 0); 0 when p has no rows. */
 void ui_list_update_scroll_target(UiList *p)
 {
@@ -32,7 +32,7 @@ void ui_list_update_scroll_target(UiList *p)
     f32 h;
 
     if (p->row_count != 0) {
-        ui_list_set_items(p, &a, &a, &a, &b, 0);
+        ui_anim_get_rect(p, &a, &a, &a, &b, 0);
         h = b;
         lo = p->f40 - h;
         h *= 0.5f;

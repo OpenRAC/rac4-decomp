@@ -238,7 +238,7 @@ extern void camera_scripted_start(s32, vu0_q, vu0_q *, s32, s32, s32);
 extern void camera_state_reset(vu0_q *, vu0_q *, Moby *, f32, f32);
 extern void aim_search_update(void);
 extern void math_approach_accel(f32 *, f32 *, f32, f32, f32, f32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern Body *moby_pvar_header_word0c(Moby *);
 extern s32 func_L01_005A72B8(Moby *, Body *);
 extern void turret_aim_at_target(Moby *);
@@ -523,7 +523,7 @@ void self_driving_vehicle_update(Moby *moby) {
             func_00474368(moby, 1, -1);
         }
         if (vars->f151 != 0) {
-            func_00476080(&vars->f260, 0.0f, 0.030000001f);
+            math_approach(&vars->f260, 0.0f, 0.030000001f);
             vars->f1B8 = vars->f260;
             vars->f238 = vars->f260;
         }

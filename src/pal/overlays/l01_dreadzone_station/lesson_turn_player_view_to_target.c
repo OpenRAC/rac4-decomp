@@ -38,7 +38,7 @@ typedef struct {
 
 extern f32 math_atan2_pal(f32, f32);
 extern f32 angle_distance(f32, f32);
-extern f32 func_004767E0__pal(f32 *pos, f32 target, f32 *vel, f32 step, f32 accel, f32 maxSpeed, s32 mode);
+extern f32 angle_approach_accel_pal(f32 *pos, f32 target, f32 *vel, f32 step, f32 accel, f32 maxSpeed, s32 mode);
 extern Player *func_L00_00508A18(void);
 
 static __inline__ vu0_q make_row(f32 x, f32 y, f32 z) {
@@ -126,7 +126,7 @@ s32 lesson_turn_player_view_to_target(Moby *moby, s32 up) {
         if (angle_distance(yaw_to_target(vars), vars->angle) < 0.01f) {
             return 1;
         }
-        func_004767E0__pal(&vars->angle, yaw_to_target(vars), &vars->speed, 0.0050265486f, 0.0050265486f, 0.18849558f, 0);
+        angle_approach_accel_pal(&vars->angle, yaw_to_target(vars), &vars->speed, 0.0050265486f, 0.0050265486f, 0.18849558f, 0);
         {
             vu0_q m[4];
             f32 angle[4];
@@ -144,7 +144,7 @@ s32 lesson_turn_player_view_to_target(Moby *moby, s32 up) {
         if (angle_distance(pitch_to_target(vars), vars->angle) < 0.01f) {
             return 1;
         }
-        func_004767E0__pal(&vars->angle, pitch_to_target(vars), &vars->speed, 0.0050265486f, 0.0050265486f, 0.18849558f, 0);
+        angle_approach_accel_pal(&vars->angle, pitch_to_target(vars), &vars->speed, 0.0050265486f, 0.0050265486f, 0.18849558f, 0);
         {
             vu0_q m[4];
             f32 angle[4];

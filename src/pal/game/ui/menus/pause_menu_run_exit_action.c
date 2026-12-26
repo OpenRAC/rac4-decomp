@@ -2,10 +2,10 @@
 #include "names/pal/game.h"
 #include "names/pal/game_data.h"
 
-extern void func_0045CA60(s32, s32, s32);
-extern s32 func_0047F568(s32, s32, s32, s32, u8 *);
+extern void level_change_request(s32, s32, s32);
+extern s32 game_state_request(s32, s32, s32, s32, u8 *);
 extern s32 game_state_request_previous(s32, s32);
-extern void func_004E5550(void);
+extern void game_request_level_one(void);
 
 typedef struct {
     s32 mode;
@@ -21,14 +21,14 @@ extern State pause_menu;
 void pause_menu_run_exit_action(void) {
     switch (pause_menu.dispatchMode) {
     case 5:
-        func_004E5550();
+        game_request_level_one();
         game_state_request_previous(0, 0);
         break;
     case 3:
-        func_0047F568(4, 1, 10, 0, NULL);
+        game_state_request(4, 1, 10, 0, NULL);
         break;
     case 1:
-        func_0045CA60(pause_menu.argument, 0, -1);
+        level_change_request(pause_menu.argument, 0, -1);
         game_state_request_previous(0, 0);
         break;
     case 6:

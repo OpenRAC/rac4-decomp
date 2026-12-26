@@ -130,7 +130,7 @@ extern s32 rand_below(s32);
 extern void moby_release_attack_slot_ntsc(Moby *);
 extern void moby_walk_to(Moby *, vu0_q, f32);
 extern s32 timer_tick(s32 *);
-extern void station_boss_setup(Moby *);
+extern void station_boss_enter_next_state(Moby *);
 extern void station_boss_handle_message(void);
 extern void boss_get_phase_progress(void);
 extern void func_L00_005E61D8(void);
@@ -171,10 +171,10 @@ extern void station_boss_draw_shield(Moby *);
 extern void func_L01_0050BC88(Moby *);
 extern Moby *moby_spawn(s32, s32);
 extern void moby_copy_placement_ntsc(Moby *, Moby *);
-extern void func_004DFF28(s32 *, Moby *, s32);
+extern void sound_keep_playing_on_moby(s32 *, Moby *, s32);
 extern void moby_delete(Moby *);
 extern Sound *sound_from_handle(s16);
-extern void func_004E1AE8(s32);
+extern void sound_stop_handle(s32);
 extern void station_boss_revive_if_dead(Moby *, s32);
 extern void station_boss_post_update(Moby *);
 extern s32 game_state;
@@ -394,7 +394,7 @@ static __inline__ void stop_sound(Moby *moby, StationBossVars *vars) {
     Sound *sound = sound_from_handle(vars->sound);
 
     if (sound != 0 && moby == sound->moby && sound->active != 0) {
-        func_004E1AE8(vars->sound);
+        sound_stop_handle(vars->sound);
         vars->sound = -1;
     }
 }
@@ -496,7 +496,7 @@ void station_boss_run_states(Moby *moby) {
         if (timer_tick(&vars->walk_time) ||
             (vars->target != 0 && flat_length(vu0_sub_xyz(moby->position, vars->target->position)) < 15.0f)) {
             vars->walk_time = 0;
-            station_boss_setup(moby);
+            station_boss_enter_next_state(moby);
         }
         break;
     case 16:
@@ -510,7 +510,7 @@ void station_boss_run_states(Moby *moby) {
         moby_mover_walk_to_facing_point(moby, vu0_sub_xyz(moby->position, vu0_scale_xyz(moby->basis[0], vu0_const_x(0x41A00000))), 0.39600003f, vars->aim);
         if (walked_off(moby, vars)) {
             vars->walk_time = 0;
-            station_boss_setup(moby);
+            station_boss_enter_next_state(moby);
         }
         break;
     case 17:
@@ -524,7 +524,7 @@ void station_boss_run_states(Moby *moby) {
         moby_walk_to(moby, vars->spot, 0.19800001f);
         if (timer_tick(&vars->walk_time) || flat_length(vu0_sub_xyz(moby->position, vars->spot)) < 2.0f) {
             vars->walk_time = 0;
-            station_boss_setup(moby);
+            station_boss_enter_next_state(moby);
         }
         break;
     case 4: {
@@ -933,7 +933,7 @@ void station_boss_run_states(Moby *moby) {
         if (vars->glow != 0) {
             moby_copy_placement_ntsc(vars->glow, moby);
         }
-        func_004DFF28(&vars->sound, moby, 14);
+        sound_keep_playing_on_moby(&vars->sound, moby, 14);
     }
     if (vars->glow_time == 0 && vars->glow != 0) {
         moby_delete(vars->glow);

@@ -18,7 +18,7 @@ typedef struct {
     s32 detail;
 } MenuFieldResult;
 
-extern s32 func_L00_0052D728(u8 *);
+extern s32 x509_get_not_after(u8 *);
 
 typedef struct {
     s32 length;
@@ -52,7 +52,7 @@ static inline s32 read_menu_field(u8 *source, MenuFieldResult *output, s32 (*get
 
 s32 ssl_get_not_after(MenuFieldSource *source, MenuFieldResult *output)
 {
-    return read_menu_field((u8 *)source, output, func_L00_0052D728);
+    return read_menu_field((u8 *)source, output, x509_get_not_after);
 }
 
 /* Copies the certificate's validity start into out as a borrowed value (type, length and data).

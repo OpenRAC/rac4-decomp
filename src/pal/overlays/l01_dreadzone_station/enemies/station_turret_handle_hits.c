@@ -14,7 +14,7 @@ extern s32 station_turret_assign_frame;
 extern s32 game_frame_count;
 
 extern void station_boss_assign_turrets(void);
-extern void func_L00_0061E5D0(u8 *, s32, s32);
+extern void recent_weapons_try_add_level(u8 *, s32, s32);
 extern u8 *moby_damage_get(u8 *, s32, s32);
 extern s32 timer_tick_pal(void *);
 extern s32 sound_play_class_on_moby_pal(s32, s32, u8 *, s32);
@@ -39,7 +39,7 @@ s32 station_turret_handle_hits(u8 *moby) {
     } else {
         hit = moby_damage_get(moby, 0x800, 0);
     }
-    func_L00_0061E5D0(moby, 7, -1);
+    recent_weapons_try_add_level(moby, 7, -1);
     timer_tick_pal(vars + 0x4A0);
     if (hit != NULL && moby[0x20] != 0 && moby[0x20] != 4) {
         if (*(s16 *)(*(u8 **)(hit + 0x20) + 0xBC) == 0x2106) {

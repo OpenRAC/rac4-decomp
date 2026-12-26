@@ -5,7 +5,7 @@
 
 extern void ERR_put_error_pal(s32, s32, s32, const char *, s32);
 extern MenuEntryArray *sk_new(s32);
-extern void func_L00_00508240(void *);
+extern void sk_zero(void *);
 extern void sk_free(MenuEntryArray *);
 
 /* Decodes a wire-format cipher list into a stack of ciphers, reusing the caller's stack if
@@ -23,7 +23,7 @@ MenuEntryArray *ssl_decode_cipher_list(PalMenuConnection *connection, u8 *buffer
         array = sk_new(0);
     } else {
         array = *out;
-        func_L00_00508240(array);
+        sk_zero(array);
     }
     done = 0;
     while (done < length) {
@@ -31,7 +31,7 @@ MenuEntryArray *ssl_decode_cipher_list(PalMenuConnection *connection, u8 *buffer
 
         buffer += size;
         if (item != NULL) {
-            if (ssl_session_list_add(array, (s32)item) == 0) {
+            if (sk_push(array, (s32)item) == 0) {
                 ERR_put_error_pal(0x14, 0xA2, 0x21, NULL, 0);
                 if (out != NULL) {
                     if (*out != NULL) {

@@ -16,7 +16,7 @@ extern void hero_cancel_weapon_action(u8 *);
 extern void hero_release_item_slot(u8 *, s32, s32);
 extern void hero_update_item_switch(u8 *, s32);
 extern s64 hero_weapon_is_usable_ntsc(u8 *, s32);
-extern s32 func_005229A0(u8 *, u8, s32, void *);
+extern s32 hero_peek_weapon_event(u8 *, u8, s32, void *);
 extern void func_L00_006FF428(u8 *, s32);
 extern void func_L00_006FF458(u8 *, s32);
 extern void func_L00_007023C8(s32);
@@ -68,7 +68,7 @@ static inline void update_slot(u8 *p, u8 *obj)
     u8 deferred = 0;
     D_L00_00220574[7] = deferred;
     if (!D_L00_00220574[2] || (F(p, s32, 0x2F10) & 7) == (game_frame_count & 7) || p[0x266D] ||
-        func_005229A0(p, 0, 1, 0) || hero_weapon_is_usable_ntsc(p, 0) || F(obj, s16, 0xBC) == 0x18DF) {
+        hero_peek_weapon_event(p, 0, 1, 0) || hero_weapon_is_usable_ntsc(p, 0) || F(obj, s16, 0xBC) == 0x18DF) {
         F(obj, Update, 0xA8)(obj);
     } else {
         deferred = 1;

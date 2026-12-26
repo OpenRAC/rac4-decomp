@@ -12,8 +12,8 @@ extern u8 input_idle_timeout_reached;
 extern u8 D_L00_0021DDB4;
 s32 input_idle_timeout_countdown = 0;
 u8 memcard_flow_finish_pending = 0;
-extern void disc_read_on_drive_event(f32 fparg0);
-extern s32 func_L00_005D6FC8(void);
+extern void disc_read_update(f32 fparg0);
+extern s32 memcard_screen_get_state_level(void);
 extern void gui_manager_update_sources_level(void);
 extern void gui_update(s32 arg0);
 extern s32 ui_player_get_mode(s32 arg0);
@@ -24,7 +24,7 @@ extern u8 func_L00_006268E8(s32 arg0);
 extern void sound_update(void);
 
 /* Per-frame update: updates the GUI for each player, counts down 1500 frames since the last
-   button press (`input_idle_timeout_reached` is set when it runs out) and, once func_L00_005D6FC8 has returned
+   button press (`input_idle_timeout_reached` is set when it runs out) and, once memcard_screen_get_state_level has returned
    3, waits for player 0 to settle before closing the open slots and setting D_L00_0021DDB4. */
 void memcard_flow_update(void) {
     s32 i;
@@ -41,7 +41,7 @@ void memcard_flow_update(void) {
     }
     gui_update(4);
     sound_update();
-    disc_read_on_drive_event(0.0f);
+    disc_read_update(0.0f);
     if (*(s32 *)(first_player_pad + 0x1A0) != 0) {
         input_idle_timeout_countdown = 0x5DC;
     }
@@ -51,7 +51,7 @@ void memcard_flow_update(void) {
     } else {
         input_idle_timeout_reached = 0;
     }
-    if (func_L00_005D6FC8() == 3) {
+    if (memcard_screen_get_state_level() == 3) {
         memcard_flow_finish_pending = 1;
     }
     if (memcard_flow_finish_pending != 0) {

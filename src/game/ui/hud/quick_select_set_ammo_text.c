@@ -13,10 +13,10 @@ typedef struct {
 
 extern T_004A89A0 quick_select[];
 extern char quick_select_ammo_format[];
-extern void libc_sprintf(void *dst, void *fmt, s32 v, s64 v2);
+extern void libc_sprintf(void *dst, void *fmt, s32 v, s32 v2);
 
 /* Formats the ammo count to the same width as the maximum, when a maximum is shown. */
-void quick_select_set_ammo_text(s32 player, s64 ammo) {
+void quick_select_set_ammo_text(s32 player, s32 ammo) {
     T_004A89A0 *menu = &quick_select[player];
     s32 width = menu->f94;
     if (width != 0) {

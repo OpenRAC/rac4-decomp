@@ -24,8 +24,8 @@ typedef struct Vec3Obj Vec3Obj;
 
 extern u8 tactical_paint_shape_short[];
 extern u8 D_L01_0024B0A0[];
-extern s32 func_L01_00573B80(Vec3Obj *record, f32 x, f32 y, f32 size);
-extern s32 func_L01_00572B30(u8 *record, u8 *test, f32 z, s32 value);
+extern s32 tactical_shape_set_circle(Vec3Obj *record, f32 x, f32 y, f32 size);
+extern s32 tactical_map_paint(u8 *record, u8 *test, f32 z, s32 value);
 
 /* Draw-queue callback of a trooper: sets the byte at pvars +0x482 and paints a circle of radius
    2.5 around the moby onto the tactical map; returns the paint result. */
@@ -37,8 +37,8 @@ void route_trooper_paint_tactical_map(void *data, s32 value)
 
     vars->f482 = 1;
     position = object->position.packed;
-    func_L01_00573B80((Vec3Obj *)tactical_paint_shape_short, vec_x(position), vec_y(position), 2.5f);
+    tactical_shape_set_circle((Vec3Obj *)tactical_paint_shape_short, vec_x(position), vec_y(position), 2.5f);
     do {
-        func_L01_00572B30(tactical_paint_shape_short, D_L01_0024B0A0, object->position.lane[2], value);
+        tactical_map_paint(tactical_paint_shape_short, D_L01_0024B0A0, object->position.lane[2], value);
     } while (0);
 }

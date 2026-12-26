@@ -74,7 +74,7 @@ extern void hero_apply_gravity(Hero *, vu0_q *, vu0_q *, f32);
 extern f32 hero_get_point_height(Hero *, vu0_q *);
 extern void hero_offset_up(Hero *, vu0_q *, vu0_q *, f32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, s32, s32);
-extern f32 func_00476080(f32 *current, f32 target, f32 step);
+extern f32 math_approach(f32 *current, f32 target, f32 step);
 extern s32 pad_button_remap_for_player(s32 button, s32 player);
 
 /* The vector with the given z and w, and no x or y. */
@@ -145,7 +145,7 @@ void hero_update_vertical_speed(Hero *hero) {
             f32 up = hero_get_point_height(hero, &hero->velocity);
 
             if (up < limit) {
-                func_00476080(&up, limit, seconds_per_frame_squared * (hero->timeScale * 150.0f));
+                math_approach(&up, limit, seconds_per_frame_squared * (hero->timeScale * 150.0f));
             }
             hero_set_point_height(hero, &hero->velocity, &hero->velocity, up);
         }

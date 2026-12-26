@@ -37,7 +37,7 @@ extern MatchRules *match_rules;
 
 extern s32 hero_net_is_responsive(void *);
 extern void match_reward_hill_holder(s32);
-extern f32 func_00476080(f32 *value, f32 target, f32 step);
+extern f32 math_approach(f32 *value, f32 target, f32 step);
 
 /* Adds up each player's hill time while he holds it, eases the shown value toward it and clamps
    both to the rules' limit. */
@@ -62,7 +62,7 @@ void match_update_hill_time(void) {
                 match_stats.hill_time[player] = match_stats.shown_hill_time[player];
                 match_hill_time_records[player][0] = 0;
             } else {
-                func_00476080(&match_stats.shown_hill_time[player], match_stats.hill_time[player], 0.020000001f);
+                math_approach(&match_stats.shown_hill_time[player], match_stats.hill_time[player], 0.020000001f);
             }
             if (match_rules->hill_time_limit != 0) {
                 f32 limit = (f32)match_rules->hill_time_limit * 30.0f;

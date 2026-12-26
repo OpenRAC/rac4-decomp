@@ -26,7 +26,7 @@ void quick_select_xp_bar_update(void)
     if (is_online_game == 1) {
         s32 first = weapon_get_level_pal(*(void **)(object + 0x26E4), context);
         s32 second = weapon_get_experience_pal(*(void **)(object + 0x26E4), context);
-        const WeaponStatSlot *table = func_00548D68(context, first);
+        const WeaponStatSlot *table = weapon_level_stats_get(context, first);
         f32 numerator = (f32)second;
         f32 denominator = (f32)table->limit;
         value = numerator / denominator;

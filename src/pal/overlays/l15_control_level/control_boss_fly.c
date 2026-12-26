@@ -109,7 +109,7 @@ extern f32 rand_range_pal(f32, f32);
 extern f32 rand_angle_pal(void);
 extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
 extern vu0_q vector_lerp(vu0_q, vu0_q, f32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern f32 angle_approach_directed(f32 *, f32, f32, s32);
 extern f32 angle_approach_accel_pal(f32 *, f32, f32 *, f32, f32, f32, s32);
 extern vu0_q vector_level_from_angle(void *, f32, f32);
@@ -405,7 +405,7 @@ void control_boss_fly(Moby *moby) {
         f32 raise;
 
         vu0_store_x_star(&speed, ground_length(vars->fall_velocity));
-        func_00476080(&speed, 0.0f, number_at(&vars->fall_deceleration));
+        math_approach(&speed, 0.0f, number_at(&vars->fall_deceleration));
         vars->fall_velocity = vu0_resize_copy_xy(vars->fall_velocity, speed);
         vars->fall_velocity = vu0_set_z(vars->fall_velocity, vu0_float_x(fall - 0.006f));
         body->position = vu0_add_xyz(body->position, vars->fall_velocity);

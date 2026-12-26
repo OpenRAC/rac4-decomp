@@ -13,7 +13,7 @@ typedef struct {
     u8 pad40[0x10];
 } EffectSlot;
 
-extern void *func_L15_004D71F0(void);
+extern void *spark_pool_alloc(void);
 extern f32 rand_range(f32, f32);
 extern s32 rand_int(s32, s32);
 
@@ -26,7 +26,7 @@ void beam_gun_spark_spawn(vu0_q position) {
     s32 duration;
     f32 scale;
 
-    slot = func_L15_004D71F0();
+    slot = spark_pool_alloc();
     if (slot != NULL) {
         copy.vector = vu0_copy(position);
         slot->position = copy.vector;

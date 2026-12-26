@@ -25,7 +25,7 @@ extern HeldItemRecord *weapon_def_get_pal(s32, s32);
 extern void func_00515B28(u8 *);
 extern s32 rand_int_pal(s32, s32);
 extern void hero_set_anim(u8 *, s32, s32, s32, f32);
-extern void func_0046F220(void *, void *, s32);
+extern void moby_fade_out_anim_layer(void *, void *, s32);
 extern void *moby_add_anim_layer(u8 *, s32, s32, s32, f32, s32, s32);
 
 /* Sets up the hero's held item (given or current): loads its record, starts the matching hero
@@ -92,7 +92,7 @@ void hero_equip_item_mobys(u8 *hero, s32 item_id) {
         slot = (void **)(hero + 0x7E8);
         for (i = 1; i >= 0; i--) {
             if (*slot != 0) {
-                func_0046F220(*(void **)(hero + 0x2EF0), *slot, 0);
+                moby_fade_out_anim_layer(*(void **)(hero + 0x2EF0), *slot, 0);
                 *slot = 0;
             }
             *(s32 *)(hero + 0x7F4) = 0;

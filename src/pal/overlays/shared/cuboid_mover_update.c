@@ -37,7 +37,7 @@ typedef struct {
 extern void moby_set_always_update(Type2 *);
 extern void func_00474368(Type2 *, s32, s32);
 extern f32 (**class_vtable_get_pal(s32, s32, s32))(Type3 *);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern Type3 *D_002214F4;
 extern Type4 *level_cuboids_l01;
 
@@ -64,7 +64,7 @@ void cuboid_mover_update(Type2 *self) {
                 if (vars->f38 <= 0.0f) {
                     vars->f3C = share;
                 } else {
-                    func_00476080(&vars->f3C, share, 1.0f / (s32)(vars->f38 * 50.0f));
+                    math_approach(&vars->f3C, share, 1.0f / (s32)(vars->f38 * 50.0f));
                 }
                 for (i = 0; i < 4; i++) {
                     if (vars->out[i] != -1 && vars->from[i] != -1 && vars->to[i] != -1) {

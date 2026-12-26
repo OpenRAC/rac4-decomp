@@ -97,7 +97,7 @@ f32 D_00222074 = 0;
 s32 D_00222078 = 0;
 
 extern f32 camera_spring_value(f32 *v, f32 cur, f32 target, f32 k, f32 damp, f32 limit);
-extern f32 func_00475AD0(f32 *, f32 *, f32, f32, f32, f32);
+extern f32 math_approach_accel(f32 *, f32 *, f32, f32, f32, f32);
 extern void camera_follow_set_look_spring(s32, f32, f32);
 
 void camera_follow_update_springs(Obj *p)
@@ -154,9 +154,9 @@ void camera_follow_update_springs(Obj *p)
     r->x20 = 0.2f;
     r->x2 = 0;
     if (r->x2C != 0.0f) {
-        func_00475AD0(&r->x28, &r->x30, r->x2C, r->x34, r->x38, 1.0f);
+        math_approach_accel(&r->x28, &r->x30, r->x2C, r->x34, r->x38, 1.0f);
     } else if (r->x28 != 0.0f) {
-        func_00475AD0(&r->x28, &r->x30, 0.0f, r->x34, r->x38, 1.0f);
+        math_approach_accel(&r->x28, &r->x30, 0.0f, r->x34, r->x38, 1.0f);
     }
     *(s32 *)&r->x2C = 0;
     camera_follow_set_look_spring(p->x94, D_0022206C, D_00222074);

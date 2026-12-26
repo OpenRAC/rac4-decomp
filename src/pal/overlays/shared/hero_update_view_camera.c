@@ -153,7 +153,7 @@ extern void hero_set_camera_mode(Player *, s32);
 extern void copy_aligned(void *, const void *, u32);
 extern s32 func_00526388(Player *);
 extern void hero_update_camera_height(Player *);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern vu0_q vector_from_angles_pal(void *, f32, f32, f32);
 extern f32 math_atan2_pal(f32, f32);
 extern Moby *func_0054A290__pal(s32, s32);
@@ -362,7 +362,7 @@ void hero_update_view_camera(Player *p) {
                 degrees = 10.0f;
             degrees *= 0.017453292f;
             if (p->view_min_pitch != degrees)
-                func_00476080(&p->view_min_pitch, degrees, seconds_per_frame * 2.0943952f * p->time_scale);
+                math_approach(&p->view_min_pitch, degrees, seconds_per_frame * 2.0943952f * p->time_scale);
             {
                 vu0_q point = vu0_scale_xyz(p->view_level_basis[2], vu0_const_x(0x3F333333));
 

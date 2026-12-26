@@ -242,8 +242,8 @@ extern s32 moby_get_target_flags_ntsc(void *);
 extern s32 squad_item_is_owned(s32);
 extern s32 sound_play_moby(s32, s32, void *);
 extern void sound_stop_moby_voices_ntsc(void *, s32);
-extern void func_004E1AE8(s32);
-extern void func_004DFF28(s32 *, void *, s32);
+extern void sound_stop_handle(s32);
+extern void sound_keep_playing_on_moby(s32 *, void *, s32);
 extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern void moby_set_tint(void *, s32, s32, s32);
 extern void moby_clear_tint(void *, s32);
@@ -297,7 +297,7 @@ extern vu0_q squad_get_member_goal(u8);
 extern s32 func_L01_005A5850(void);
 extern s32 squad_bot_warp_to_goal(void *);
 extern void squad_update(void);
-extern s32 func_L01_005AB4A0(void *, vu0_q, f32);
+extern s32 moby_move_toward_point(void *, vu0_q, f32);
 extern void moby_motion_reset(void *);
 extern s32 func_L01_005B4EB0(void *, void *);
 extern Moby *moby_group_find_closest(void *);
@@ -1316,7 +1316,7 @@ void squad_bot_update_state(Moby *moby) {
             }
             moby_set_tint(moby, 3, 0x80808080, 0);
             drop_target(moby, vars);
-            func_004DFF28(&vars->f734, moby, 14);
+            sound_keep_playing_on_moby(&vars->f734, moby, 14);
         }
         if (squad_bot_update_rise(moby)) {
             Handle *h;
@@ -1331,7 +1331,7 @@ void squad_bot_update_state(Moby *moby) {
             vars->override_state = 0;
             h = sound_from_handle(vars->f734);
             if (h != 0 && moby == h->f1C && h->f10 != 0) {
-                func_004E1AE8(vars->f734);
+                sound_stop_handle(vars->f734);
                 vars->f734 = -1;
             }
             vars->f734 = -1;
@@ -1395,7 +1395,7 @@ void squad_bot_update_state(Moby *moby) {
                 moby->step++;
             }
         } else if (moby->step == 3) {
-            func_L01_005AB4A0(moby, vars->f6F0.v, 0.28000003f);
+            moby_move_toward_point(moby, vars->f6F0.v, 0.28000003f);
             if (moby->f31 == 0 && length_sq(vu0_sub_xyz(moby->f10.v, current_hero->position)) > 1024.0f) {
                 moby->collision = 0;
                 moby->f31 = 0;

@@ -6,7 +6,7 @@ struct Obj;
 struct Type1;
 extern void moby_jump_sync_anim(void *object, f32 x, f32 y, f32 z);
 extern void moby_set_state(struct Obj *object, u8 state, s32 type);
-extern void func_L01_00591C70(struct Type1 *object, s8 state);
+extern void moby_set_phase(struct Type1 *object, s8 state);
 extern void turret_fire_narrow_shot(void *object);
 extern s32 moby_stop_action(void *object, s32 mode, s32 temporary);
 extern s32 moby_start_action(s32 object, s32 mode, void (*callback)(s32, s32),
@@ -52,7 +52,7 @@ s32 bot_jump_action(StationObject *object, s32 event)
         s32 flags = vars->flags;
         vars->flags = flags & ~STATION_EVENT_FLAG;
         vars->f9C = 0;
-        func_L01_00591C70((void *)object, 5);
+        moby_set_phase((void *)object, 5);
         moby_set_state((void *)object, 2, 2);
         break;
     }

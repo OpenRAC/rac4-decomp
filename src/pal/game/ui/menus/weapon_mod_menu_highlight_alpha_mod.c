@@ -35,7 +35,7 @@ extern void ui_box_hide(s32 a, s32 b);
 extern s32 gui_element_get_position(s32 handle, f32 *a, f32 *b);
 extern s32 gui_element_get_size(s32 handle, f32 *a, f32 *b);
 extern void ui_box_set_rect(s32, s32, s32, f32, f32, f32, f32);
-extern void *func_00549AE8(s32 arg0);
+extern void *alpha_mod_def_get(s32 arg0);
 extern const char *text_get(s32 id);
 extern s32 gui_element_set_text(u32, const char *);
 
@@ -85,5 +85,5 @@ void weapon_mod_menu_highlight_alpha_mod(void)
         ui_box_hide(index, 2);
     }
     text = ui_id_offset(&D_00221988, 0x50);
-    gui_element_set_text(text, text_get(((Entry *)func_00549AE8(p->selected + 1))->name));
+    gui_element_set_text(text, text_get(((Entry *)alpha_mod_def_get(p->selected + 1))->name));
 }

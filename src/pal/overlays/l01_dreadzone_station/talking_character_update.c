@@ -43,7 +43,7 @@ extern s64 talking_character_line_is_pending(StationObject *);
 extern void talking_character_pick_look_point(StationObject *);
 extern s32 timer_tick_pal(s32 *);
 extern f32 math_atan2_pal(f32, f32);
-extern s32 func_L01_0056DB18(s32);
+extern s32 area_contains_any_player(s32);
 extern s32 cuboid_contains_point_ntsc(s32, s32, void *);
 extern s32 rand_int(s32, s32);
 extern void moby_set_anim(StationObject *, s32, s32, f32);
@@ -51,7 +51,7 @@ extern void func_L01_00591BD8(u8 *, s32, s32);
 /* The level entry takes pos, vel, mode in a0-a2 and the four floats
  * in f12-f15, like the resident angle helper. Its caller interleaves
  * target and vel, so keep its declaration separate. */
-extern f32 func_004767E0__pal(f32 *pos, f32 target, f32 *vel, f32 step, f32 accel, f32 maxSpeed, s32 mode);
+extern f32 angle_approach_accel_pal(f32 *pos, f32 target, f32 *vel, f32 step, f32 accel, f32 maxSpeed, s32 mode);
 
 static inline s32 first_update(StationObject *o, u8 mask)
 {
@@ -111,7 +111,7 @@ void talking_character_update(StationObject *o)
     case 0:
         if (first_update(o, 2)) refresh_station(o, v);
         if (timer_tick_pal(&v->updateTimer)) refresh_station(o, v);
-        if (func_L01_0056DB18(v->enterRegion)) func_L01_00591BD8((u8 *)o, 1, 1);
+        if (area_contains_any_player(v->enterRegion)) func_L01_00591BD8((u8 *)o, 1, 1);
         break;
     case 1:
         if (first_update(o, 2)) {
@@ -125,7 +125,7 @@ void talking_character_update(StationObject *o)
                 if (talking_character_play_line(o)) func_L01_00591BD8((u8 *)o, 2, -1);
             }
         }
-        if (!func_L01_0056DB18(v->stayRegion)) func_L01_00591BD8((u8 *)o, 1, 0);
+        if (!area_contains_any_player(v->stayRegion)) func_L01_00591BD8((u8 *)o, 1, 0);
         break;
     }
 
@@ -152,7 +152,7 @@ void talking_character_update(StationObject *o)
         break;
     }
     targetAngle = station_angle(o, v);
-    func_004767E0__pal(&o->transform.angles[2], targetAngle, &v->angularVelocity,
+    angle_approach_accel_pal(&o->transform.angles[2], targetAngle, &v->angularVelocity,
                   0.0050265486f, 0.0050265486f, 0.18849558f, 0);
     moby_array[0][v->linkedIndex].transform.rotation = o->transform.rotation;
 }

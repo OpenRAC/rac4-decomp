@@ -19,8 +19,8 @@ typedef struct {
 
 extern f32 fabsf(f32);
 extern void *sound_from_handle(s16);
-extern void func_004DFF28(s32 *, s32, s32);
-extern void func_004E1AE8(s32);
+extern void sound_keep_playing_on_moby(s32 *, s32, s32);
+extern void sound_stop_handle(s32);
 extern void turret_stop_pitch(void *);
 extern void joint_set_turn_between_angles(void *, u128, void *, void *);
 extern u128 D_L05_00222A50;
@@ -42,13 +42,13 @@ void turret_update_motion(u8 *arg0) {
         turret_stop_pitch(arg0);
     }
     if (arg0[0x20] == 3) {
-        func_004DFF28((s32 *)(state + 0x274), (s32)arg0, 3);
+        sound_keep_playing_on_moby((s32 *)(state + 0x274), (s32)arg0, 3);
     } else if (fabsf(*(f32 *)(arg0 + 0xF8) - local.f[2]) > 0.001f) {
-        func_004DFF28((s32 *)(state + 0x274), (s32)arg0, 4);
+        sound_keep_playing_on_moby((s32 *)(state + 0x274), (s32)arg0, 4);
     } else {
         entry = sound_from_handle(*(s16 *)(state + 0x274));
         if (entry != 0 && arg0 == entry->f1C && entry->f10 != 0) {
-            func_004E1AE8(*(s32 *)(state + 0x274));
+            sound_stop_handle(*(s32 *)(state + 0x274));
             *(s32 *)(state + 0x274) = -1;
         }
     }

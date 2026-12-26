@@ -76,7 +76,7 @@ extern s32 gui_context_current(void);
 extern void ui_list_clear_rows_ntsc(List *);
 extern s32 star_map_init_destinations_ntsc(void);
 extern s32 challenge_id_get_ntsc(s32, s32);
-extern ChallengeDef *vendor_weapon_level_up(s32);
+extern ChallengeDef *challenge_def_get(s32);
 extern s32 cup_is_locked(s32);
 extern s32 cup_is_completed(s32);
 extern s32 cup_is_new(s32);
@@ -89,7 +89,7 @@ extern s32 gui_element_set_visible(s32, s32);
 extern s32 gui_element_set_image_index(s32, u32);
 extern s32 gui_element_set_color(s32, u32);
 extern s32 gui_text_box_set_options(u32, s32, s32, s32, s32, s32, s32, s32, s32);
-extern s32 gui_element_apply_anim_frame(u32, s32);
+extern s32 gui_element_set_shadow(u32, s32);
 extern s32 gui_text_box_set_scroll(u32, s32, s32, f32);
 extern void ui_list_set_selected(List *, s32);
 extern s32 star_map_default_selection(void);
@@ -139,7 +139,7 @@ void star_map_fill_list(void)
             if (id == one || id == 0x15) {
                 s32 j;
                 for (j = 0; j < 8; j++) {
-                    ChallengeDef *p = vendor_weapon_level_up(challenge_id_get_ntsc(id, j));
+                    ChallengeDef *p = challenge_def_get(challenge_id_get_ntsc(id, j));
                     s32 g = ((ChallengeProgress *)((id - 1) % 20 * 0x304 + j * 12 + (u8 *)level_progress))->status_flags;
                     if (((g >> 1) & 1) && p->x14 == 0 && !((g >> 2) & 1)) {
                         star_map_arena_entries[i].is_new = 1;
@@ -196,7 +196,7 @@ void star_map_fill_list(void)
         }
     }
     gui_text_box_set_options(ui_id_offset(&star_map_page, 0x13), 1, 1, 1, 0, 0, 0, 0, 0);
-    gui_element_apply_anim_frame(ui_id_offset(&star_map_page, 0x13), 1);
+    gui_element_set_shadow(ui_id_offset(&star_map_page, 0x13), 1);
     gui_text_box_set_scroll(ui_id_offset(&star_map_page, 0x13), 0xB4, 10, 0.00031f);
     if (D_0021F9D8 != 0) {
         if (D_0021F9D9 != 0) {

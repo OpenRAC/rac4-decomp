@@ -36,7 +36,7 @@ void riser_init(u8 *object)
     moby_get_bangle_mask(object, &bits.word, &unused);
     *(u16 *)(object + 0x74) = bits.half[0];
     *(u16 *)(*slot + 0x74) = bits.half[0];
-    func_00473DE0((struct Type0 *)*slot, 0x24AE);
+    moby_change_class((struct Type0 *)*slot, 0x24AE);
     moby_update_bounds(*slot);
     *(u16 *)(*slot + 0x34) |= 1;
     (*slot)[0x31] = 0;

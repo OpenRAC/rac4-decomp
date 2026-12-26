@@ -2,10 +2,10 @@
 #include "common.h"
 #include "names/pal/levels.h"
 
-// Five word passes over the words in [start, end) that func_L00_00566188 does not exclude. They use
+// Five word passes over the words in [start, end) that dnas_offset_not_listed_mp_2 does not exclude. They use
 // right rotations and the reverse of the byte shuffle in L00_005645B8.c, some with an xor key.
 
-extern s32 func_L00_00566188(s32 offset, s32 count, s32 *offsets);
+extern s32 dnas_offset_not_listed_mp_2(s32 offset, s32 count, s32 *offsets);
 
 static inline u32 rotate_right_eight(u32 value)
 {
@@ -26,7 +26,7 @@ static inline u32 unshuffle_bytes(u32 value)
 s32 dnas_word_rotr8_mp_2(u32 *start, u32 *end, u32 *base, s32 count, s32 *excluded)
 {
     while ((s32)start < (s32)end) {
-        if (func_L00_00566188((u32)start - (u32)base, count, excluded) > 0) {
+        if (dnas_offset_not_listed_mp_2((u32)start - (u32)base, count, excluded) > 0) {
             *start = rotate_right_eight(*start);
         }
         ++start;
@@ -37,7 +37,7 @@ s32 dnas_word_rotr8_mp_2(u32 *start, u32 *end, u32 *base, s32 count, s32 *exclud
 s32 dnas_word_unshuffle_mp_2(u32 *start, u32 *end, u32 *base, s32 count, s32 *excluded)
 {
     while ((s32)start < (s32)end) {
-        if (func_L00_00566188((u32)start - (u32)base, count, excluded) > 0) {
+        if (dnas_offset_not_listed_mp_2((u32)start - (u32)base, count, excluded) > 0) {
             *start = unshuffle_bytes(*start);
         }
         ++start;
@@ -50,7 +50,7 @@ s32 dnas_word_unshuffle_mp_2(u32 *start, u32 *end, u32 *base, s32 count, s32 *ex
 s32 dnas_word_xor_rotr13_mp_2(u32 *start, u32 *end, u32 *base, s32 count, s32 *excluded)
 {
     while ((s32)start < (s32)end) {
-        if (func_L00_00566188((u32)start - (u32)base, count, excluded) > 0) {
+        if (dnas_offset_not_listed_mp_2((u32)start - (u32)base, count, excluded) > 0) {
             *start = rotate_right_thirteen(*start ^ 0x09F8ED17);
         }
         ++start;
@@ -63,7 +63,7 @@ s32 dnas_word_xor_rotr13_mp_2(u32 *start, u32 *end, u32 *base, s32 count, s32 *e
 s32 dnas_word_unshuffle_xor_rotr8_mp_2(u32 *start, u32 *end, u32 *base, s32 count, s32 *excluded)
 {
     while ((s32)start < (s32)end) {
-        if (func_L00_00566188((u32)start - (u32)base, count, excluded) > 0) {
+        if (dnas_offset_not_listed_mp_2((u32)start - (u32)base, count, excluded) > 0) {
             *start = rotate_right_eight(unshuffle_bytes(*start) ^ 0xA95128C3);
         }
         ++start;
@@ -77,7 +77,7 @@ s32 dnas_word_unshuffle_xor_rotr8_mp_2(u32 *start, u32 *end, u32 *base, s32 coun
 s32 dnas_word_xor_rotr_unshuffle_mp_2(u32 *start, u32 *end, u32 *base, s32 count, s32 *excluded)
 {
     while ((s32)start < (s32)end) {
-        if (func_L00_00566188((u32)start - (u32)base, count, excluded) > 0) {
+        if (dnas_offset_not_listed_mp_2((u32)start - (u32)base, count, excluded) > 0) {
             *start = unshuffle_bytes(rotate_right_thirteen(rotate_right_eight(*start ^ 0x09F8ED17)));
         }
         ++start;

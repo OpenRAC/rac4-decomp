@@ -78,7 +78,7 @@ extern s32 func_L00_00764E60(void);
 extern const char *text_get(s32 id);
 extern u8 mp_chat_screen_vtable[];
 /* Empty string read through $gp. */
-char multiplayer_screen_empty_text[8] = "";
+char mp_chat_empty_text[8] = "";
 
 static inline void init_slider(Slider *s, u32 id, s32 label, s32 count, f32 scale, u32 color) {
     s->base.type = -1;
@@ -139,7 +139,7 @@ Screen *mp_chat_screen_init(Screen *screen) {
     screen->widget_memory = (u8 *)screen + 0x2884;
 
     init_slider(&slider, 0x28, screen->widget_id_base | 0x27, func_L00_00764E60(), 1.0f, 0x70B6AB9E);
-    init_text(&item0, 0xFFFFFFFFU, screen->widget_id_base | 0x54, multiplayer_screen_empty_text);
+    init_text(&item0, 0xFFFFFFFFU, screen->widget_id_base | 0x54, mp_chat_empty_text);
     init_text(&item1, 0xFFFFFFFFU, screen->widget_id_base | 0x53, 0);
     init_text(&item2, 0xFFFFFFFFU, screen->widget_id_base | 0x51, text_get(0x3108));
     init_text(&item3, 0xFFFFFFFFU, screen->widget_id_base | 0x50, text_get(0x1005));
@@ -172,7 +172,7 @@ Screen *mp_chat_screen_init(Screen *screen) {
                 List list;
 
                 init_choice(&choice2, ids2, values2, 10, 0, 2);
-                init_text(&item5, 4, screen->widget_id_base | 0x30, multiplayer_screen_empty_text);
+                init_text(&item5, 4, screen->widget_id_base | 0x30, mp_chat_empty_text);
                 separator.type = -1;
                 mp_widget_desc_set(&separator, 0xFFFFFFFFU, 0, 0);
                 separator.type = 0;

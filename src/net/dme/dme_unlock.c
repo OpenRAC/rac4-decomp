@@ -7,6 +7,6 @@ extern s32 dme_runtime[];
 s32 dme_lock_release(s32, s32);
 
 /* Releases one level of the runtime lock. */
-void dme_unlock(void) {
-    dme_lock_release(dme_runtime[0] + 0x28, 0);
+s32 dme_unlock(void) {
+    return dme_lock_release(dme_runtime[0] + 0x28, 0);
 }

@@ -74,7 +74,7 @@ extern u8 *D_L01_00298B2C[];
 /* Points of an object, sparks, glows and quads. */
 extern u64 texture_cache_get_tex0(s32, s32);
 extern void moby_joint_world_position_pal(Moby *, s32, vu0_q *);
-extern u8 *particle_type_61_spawn(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
+extern u8 *func_L00_0061AB40(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 extern void draw_billboard(const vu0_q *, s32, u32, s32, f32, f32, f32);
 extern void gfx_draw_textured_quad(void *, Quad *, vu0_q *, s32);
 
@@ -263,12 +263,12 @@ void swingshot_cable_draw(Moby *moby) {
         flat_velocity(&velocity.q, angle_add_pal(heading, rand_range_signed_pal(0.0f, 1.3962634f)), speed * 0.020000001f);
         rise = rand_range_pal(0.0f, 0.5f) * 0.020000001f;
         velocity.q = vu0_set_z(velocity.q, vu0_float_x(rise));
-        particle_type_61_spawn(&start.q, &velocity.q, (s32)(rand_int_pal(15, 25) * 5 + 2) / 6, 0x40FF7F, spin, 0x7F, 0x7F, size * 210000.0f,
+        func_L00_0061AB40(&start.q, &velocity.q, (s32)(rand_int_pal(15, 25) * 5 + 2) / 6, 0x40FF7F, spin, 0x7F, 0x7F, size * 210000.0f,
                           2100.0f, 0.0064000003f, 6);
         spin = -(spin * 2);
         n = (rand_int_pal(15, 25) * 5 + 2) / 6;
         size *= 3.0f;
-        spark = particle_type_61_spawn(&start.q, &velocity.q, n, 0xFF20, spin, 0x30, 0x30, size * 210000.0f, 4200.0f,
+        spark = func_L00_0061AB40(&start.q, &velocity.q, n, 0xFF20, spin, 0x30, 0x30, size * 210000.0f, 4200.0f,
                                   0.0064000003f, 0);
         if (spark) {
             spark[2] = *D_L01_00298B2C[0];

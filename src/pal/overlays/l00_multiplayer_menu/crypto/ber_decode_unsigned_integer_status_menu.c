@@ -5,10 +5,10 @@
 #include "names/pal/levels.h"
 
 extern s32 codec_error_to_status(s32 code);
-extern s32 func_0040BAB8__pal(void *a0, void *a1);
+extern s32 ber_decode_unsigned_integer(void *a0, void *a1);
 
 /* Calls ber_decode_unsigned_integer and converts the codec error into a status code. */
 s32 ber_decode_unsigned_integer_status_menu(void *a0, void *a1)
 {
-    return codec_error_to_status(func_0040BAB8__pal(a0, a1));
+    return codec_error_to_status(ber_decode_unsigned_integer(a0, a1));
 }

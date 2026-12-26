@@ -5,7 +5,7 @@
 s32 is_online_game = 0;
 extern s32 D_0021EE58;
 extern s32 gui_context_current(void);
-extern const char *func_004CCCD0(void);
+extern const char *item_select_setting_text(void);
 extern s32 item_select_get_slot_item(s32);
 extern s32 item_select_get_split_screen_weapon(s32);
 extern const char *text_get(s32);
@@ -18,12 +18,12 @@ const char *item_select_get_item_description(s32 index)
     if (index == 8) {
         event.type = 5;
         event.selection = state->selection;
-        func_00498C98(&event);
+        mission_rewards_copy(&event);
         text = event.description;
         goto display;
     }
     if (index == 9)
-        return func_004CCCD0();
+        return item_select_setting_text();
     if (is_online_game != 0 || D_0021EE58 != 1) {
         if (index < 8) {
             text = ((PalCategoryResource *)squad_item_get_def(item_select_get_slot_item(index)))->text_id;

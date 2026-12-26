@@ -144,26 +144,26 @@ extern f32 rand_range_signed(f32, f32);
 extern void vector_random_speed(vu0_q *, f32, f32);
 extern void moby_set_anim_ntsc(Moby *, s32, s32, f32);
 extern void moby_set_state(Moby *, s32, s32);
-extern f32 moby_random_points_in_volumes(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern void moby_walk_to(Moby *, vu0_q, f32);
-extern void func_004DFF28(s32 *, Moby *, s32);
+extern void sound_keep_playing_on_moby(s32 *, Moby *, s32);
 extern void sound_stop_moby_voices_ntsc(Moby *, s32);
-extern void func_004E1AE8(s32);
+extern void sound_stop_handle(s32);
 extern s32 anim_passed_frame_mp(Moby *, f32);
 extern u8 *func_L00_00617B48(vu0_q *, vu0_q *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
-extern void func_L00_006295A0(s32, s32, s32);
+extern void ui_menu_enter_pending_page_level(s32, s32, s32);
 extern void func_L00_00658440(s32);
 extern void enemy_missile_spawn(Moby *, vu0_q, vu0_q, Moby *, s32, s32);
-extern void func_L01_00506C30(Moby *, s32);
+extern void shield_boss_revive_if_dead(Moby *, s32);
 extern void func_L01_00506C78(Moby *);
 extern void func_L01_00506CC8(Moby *, s32);
 extern void shield_boss_init(Moby *);
 extern s32 shield_boss_update(Moby *);
 extern s32 ball_damage_pushed_at_joint_ntsc(Moby *, s32, f32, f32, s32, f32, s32, s32, s32);
-extern s32 func_L01_005AB2A0(Moby *, vu0_q, f32, vu0_q);
+extern s32 moby_mover_walk_to_facing_point(Moby *, vu0_q, f32, vu0_q);
 extern s32 moby_mover_turn_to_point(Moby *, vu0_q);
-extern s32 func_L01_005B4FE8(Moby *, s32, s32);
-extern s32 func_L01_0064E8F0(Group *);
+extern s32 moby_set_anim_mask_bit(Moby *, s32, s32);
+extern s32 moby_switch_is_satisfied(Group *);
 
 /* The distance of two points on the ground. */
 static __inline__ f32 flat_distance(vu0_q a, vu0_q b) {
@@ -232,9 +232,9 @@ static __inline__ void show_part(Moby *moby, s32 part) {
     s32 i;
 
     for (i = 1; i < 0x21; i++) {
-        func_L01_005B4FE8(moby, i, 0);
+        moby_set_anim_mask_bit(moby, i, 0);
     }
-    func_L01_005B4FE8(moby, part, 1);
+    moby_set_anim_mask_bit(moby, part, 1);
 }
 
 typedef struct {
@@ -320,7 +320,7 @@ void shield_boss_run_states(Moby *moby) {
     switch (moby->state_type) {
     case 0:
         if (vars->target != 0) {
-            func_L00_006295A0(0, 0x400, 1);
+            ui_menu_enter_pending_page_level(0, 0x400, 1);
             func_L00_00658440(0x75AE);
             moby_set_state(moby, 2, 1);
         }
@@ -396,7 +396,7 @@ void shield_boss_run_states(Moby *moby) {
             moby_mover_turn_to_point(moby, vars->goal);
         }
         group = vars->phase == 1 ? &moby_array[0][vars->f540] : &moby_array[0][vars->f544];
-        if (func_L01_0064E8F0(group) != 0 || moby->state_frames >= 0x14E) {
+        if (moby_switch_is_satisfied(group) != 0 || moby->state_frames >= 0x14E) {
             vars->f548 = 0;
             moby_set_state(moby, 6, -1);
             set_animation(moby, 0x1F, 5, 0.0f);
@@ -406,14 +406,14 @@ void shield_boss_run_states(Moby *moby) {
     }
     case 6:
         vars->f85 = 2;
-        moby_random_points_in_volumes(&D_002227B0, 3.5f, 0.32000002f);
+        math_approach(&D_002227B0, 3.5f, 0.32000002f);
         if (anim_passed_frame_mp(moby, 9.0f) != 0) {
             moby_set_state(moby, 2, -1);
         }
         break;
     case 7:
         vars->f85 = 2;
-        moby_random_points_in_volumes(&D_002227B0, 3.5f, 0.32000002f);
+        math_approach(&D_002227B0, 3.5f, 0.32000002f);
         if (anim_passed_frame_mp(moby, 9.0f) != 0) {
             moby_set_state(moby, 0xC, -1);
             set_animation(moby, 3, 8, 0.0f);
@@ -464,7 +464,7 @@ void shield_boss_run_states(Moby *moby) {
         ball_damage_pushed_at_joint_ntsc(moby, 3, 0.75f, (f32)vars->f288, 1, 1.0f, 0, 1, 0);
         break;
     case 0xB:
-        func_L01_005AB2A0(moby, vu0_add_xyz(vu0_resize_copy(moby->basis[1], -4.0f), moby->position), 0.16000001f, vars->goal);
+        moby_mover_walk_to_facing_point(moby, vu0_add_xyz(vu0_resize_copy(moby->basis[1], -4.0f), moby->position), 0.16000001f, vars->goal);
         if (moby->anim_flags & 2) {
             moby_set_state(moby, 0xE, -1);
             set_animation(moby, 0x1B, 5, 0.0f);
@@ -512,7 +512,7 @@ void shield_boss_run_states(Moby *moby) {
     case 0xE:
         vars->f85 = 2;
         moby_mover_turn_to_point(moby, vars->goal);
-        moby_random_points_in_volumes(&D_002227B0, D_002227B4, 0.32000002f);
+        math_approach(&D_002227B0, D_002227B4, 0.32000002f);
         if (moby->state_frames >= 0x33) {
             Moby *orb;
             OrbVars *orb_vars;
@@ -621,16 +621,16 @@ void shield_boss_run_states(Moby *moby) {
         break;
     }
     if (vars->orb != 0) {
-        func_004DFF28(&vars->sound, moby, 0x12);
+        sound_keep_playing_on_moby(&vars->sound, moby, 0x12);
     } else {
         Voice *voice = sound_from_handle(vars->sound);
 
         if (voice != 0 && moby == voice->owner && voice->f10 != 0) {
-            func_004E1AE8(vars->sound);
+            sound_stop_handle(vars->sound);
             vars->sound = -1;
         }
     }
-    func_L01_00506C30(moby, 1);
+    shield_boss_revive_if_dead(moby, 1);
     func_L01_00506C78(moby);
     if (is_stuck(moby, before)) {
         vars->stuck++;

@@ -31,7 +31,7 @@ extern s32 gui_element_set_position_mp_menu(s32, f32, f32);
 extern void *weapon_def_get(s32, s32);
 extern s32 gui_element_set_image_index_level(s32, u32);
 extern s32 gui_element_set_color_level(s32, u32);
-extern s32 gui_element_apply_anim_frame(u32, s32);
+extern s32 gui_element_set_shadow(u32, s32);
 extern s32 gui_element_set_visible(s32, s32);
 extern s32 gui_element_set_alpha_level(u32, f32);
 
@@ -81,7 +81,7 @@ void weapon_pickup_hud_layout(Object *obj, s32 index)
                 gui_element_set_color_level(0x1D0001 + used, 0x80734C00);
             else
                 gui_element_set_color_level(0x1D0001 + used, 0x80D0D0D0);
-            gui_element_apply_anim_frame(0x1D0001 + used, 1);
+            gui_element_set_shadow(0x1D0001 + used, 1);
             gui_element_set_visible(0x1D0001 + used, 1);
             gui_element_set_alpha_level(0x1D0001 + used, 1.0f);
             used++;

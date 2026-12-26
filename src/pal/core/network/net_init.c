@@ -49,13 +49,13 @@ extern s32 voice_codec;
 
 extern s32 voice_codec_init(void);
 extern s32 voice_stream_state_reset(Obj *o);
-extern s32 net_lobby_is_connected(void);
+extern s32 net_headset_init(void);
 extern s32 voice_thread_create(void);
 extern void *libc_memset(void *, s32, u32);
 extern s32 net_library_start(void);
 /* PAL checks v0 from either path through the initialization wrapper (US 0015DD78). */
 extern s32 net_register_handlers_and_objects(void);
-extern void net_retained_client_set(void);
+extern void net_retained_client_clear(void);
 extern void net_reset_game_data(void);
 extern s32 dme_get_local_address_string(s32 arg0);
 extern void net_kicked_ids_clear(void);
@@ -68,7 +68,7 @@ s32 net_init(void) {
 
     voice_codec = voice_codec_init();
     voice_stream_state_reset(&voice_send_stream);
-    if (net_lobby_is_connected() != 0) {
+    if (net_headset_init() != 0) {
         return 1;
     }
     voice_thread_create();
@@ -96,7 +96,7 @@ s32 net_init(void) {
     if (net_register_handlers_and_objects() != 0) {
         return 1;
     }
-    net_retained_client_set();
+    net_retained_client_clear();
     net_reset_game_data();
     dme_get_local_address_string((s32)&online_session_state_pal.f149);
     online_session_state_pal.f265 = 0;

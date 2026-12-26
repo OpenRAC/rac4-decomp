@@ -11,7 +11,7 @@ extern vu0_q vector_level_from_angle(u8 *, f32, f32);
 extern void thrown_bomb_launch(s32, u8 *, u8 *, s32, f32);
 extern void moby_fade_out_anim_layer(u8 *, s32, s32);
 extern s32 sound_play_moby(s32, s32, u8 *);
-extern s32 func_L01_0056CDB0(u8 *);
+extern s32 encounter_refund_reinforcement(u8 *);
 extern s32 spawn_link_release_order(s32, u8 *);
 extern void spawn_link_clear(u8 *);
 extern void moby_unit_disable(u8 *);
@@ -64,7 +64,7 @@ s32 trooper_die(u8 *moby) {
     }
     sound_play_moby(12, 0, moby);
     *(f32 *)(moby + 0x70) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
-    func_L01_0056CDB0(moby);
+    encounter_refund_reinforcement(moby);
     value11 = *(s32 *)(pvars + 0x324);
     if (value11 != 0) {
         if (*(s32 *)(pvars + 0x320) != 0) {

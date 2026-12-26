@@ -42,7 +42,7 @@ void net_connect_params_init(void *, s32, void *, s32, s32);
 void net_copy_default_key(void *);
 s32 net_connect(void *, void *, s32);
 void net_set_last_result(s32);
-s32 net_set_last_result_pal(void);
+s32 net_get_last_result(void);
 void net_run_wait_update_callback(void);
 s32 net_request_check_timeout(u8 *c, s32 a);
 /* This PAL caller passes the state to the empty completion hook. */
@@ -92,7 +92,7 @@ s32 mp_session_connect_world_server(u8 *session, char *address, s32 port)
             lobby->x0 = 1;
             lobby->deadline = func_0012FEB0(timer_get_ticks(), 0x24000);
             while (session[0x11D] != 0) {
-                if (net_set_last_result_pal() != 0 || *(s32 *)(net + 0x2C4) != 0) {
+                if (net_get_last_result() != 0 || *(s32 *)(net + 0x2C4) != 0) {
                     lobby->pending_error = 0x58;
                     if (lobby->error_code == 0) {
                         lobby->error_code = 0x58;

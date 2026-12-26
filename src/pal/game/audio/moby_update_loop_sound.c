@@ -25,7 +25,7 @@ typedef struct {
 extern s32 is_online_game;
 s32 func_00510CA8(void *object);
 void *sound_from_handle(s16 index);
-void func_004E1AE8(s32 arg0);
+void sound_stop_handle(s32 arg0);
 s32 sound_play_moby(s32 arg0, s32 arg1, void *arg2);
 
 /* Releases the object's sound handle +0x6E when it no longer matches, or starts sound +0x6D. */
@@ -50,7 +50,7 @@ void moby_update_loop_sound(Moby *obj) {
         if (entry->owner != obj) {
             obj->loop_sound_handle = -1;
         } else if (entry->sound_index != obj->loop_sound || muted || (obj->unk74 & 0x8000)) {
-            func_004E1AE8(obj->loop_sound_handle);
+            sound_stop_handle(obj->loop_sound_handle);
             obj->loop_sound_handle = -1;
         }
     } else if (obj->loop_sound != 0xFF && !muted && !(obj->unk74 & 0x8000) && !(obj->unk36 & 4)) {

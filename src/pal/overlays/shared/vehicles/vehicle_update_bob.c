@@ -36,7 +36,7 @@ typedef struct {
 } Moby4D6DD8;
 
 extern f32 math_approach_accel(f32 *pos, f32 *vel, f32 target, f32 step, f32 accel, f32 max_speed);
-extern f32 func_00476080(f32 *value, f32 target, f32 step);
+extern f32 math_approach(f32 *value, f32 target, f32 step);
 extern s32 sound_is_playing_on_moby_pal(void *, s16);
 extern void sound_keep_playing_on_moby(s32 *, void *, s32);
 extern char *sound_from_handle(s16);
@@ -73,7 +73,7 @@ void vehicle_update_bob(u8 *moby) {
                 sound_keep_playing_on_moby(&data->loop_sound_handle, moby, 5);
             }
         } else if (data->bob_speed != 0.0f && height > 0.0f && height < 4.5f) {
-            func_00476080(&data->bob_speed, 0.0f, 0.0024000001f);
+            math_approach(&data->bob_speed, 0.0f, 0.0024000001f);
             ((Moby4D6DD8 *)moby)->pos = vu0_set_zf(((Moby4D6DD8 *)moby)->pos, height + data->bob_speed);
         } else {
             sound = sound_from_handle(data->loop_sound_handle);

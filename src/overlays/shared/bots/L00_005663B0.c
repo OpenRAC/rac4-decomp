@@ -3,10 +3,10 @@
 #include "common.h"
 #include "names/levels.h"
 
-extern void net_socket_connect_mp();
+extern s32 net_socket_connect_mp();
 
 /* Passes the call on to one other function. The arguments stay in their registers. Levels share
    the code of this wrapper and call other functions with it. */
-void func_L00_005663B0(void) {
-    net_socket_connect_mp();
+s32 func_L00_005663B0(void) {
+    return net_socket_connect_mp();
 }

@@ -46,7 +46,7 @@ extern union {
     s32 word;
 } match_setup;
 extern void net_send_match_rules(s32);
-extern u8 net_retained_client_clear(void);
+extern u8 net_retained_client_is_set(void);
 extern s32 net_retained_client_get_id(void);
 extern char *libc_strcpy(char *, const char *);
 extern void net_request_game_report(void);
@@ -70,7 +70,7 @@ void net_on_client_event(const ClientEvent *event) {
     if (event->kind != 1)
         return;
     do_remove = 1;
-    if (net_retained_client_clear() && event->id == net_retained_client_get_id())
+    if (net_retained_client_is_set() && event->id == net_retained_client_get_id())
         do_remove = 0;
 
     if (match_setup.ptr && do_remove) {

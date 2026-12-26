@@ -22,7 +22,7 @@ typedef struct {
 } Profile;
 
 extern void *libc_memset(void *, s32, s32);
-extern u8 net_retained_client_clear(void);
+extern u8 net_retained_client_is_set(void);
 extern Profile online_session_state;
 extern Slot net_player_records[];
 extern u8 local_match_setup[];
@@ -35,7 +35,7 @@ void net_reset_game_data(void)
 {
     s32 i;
 
-    if (net_retained_client_clear() == 0) {
+    if (net_retained_client_is_set() == 0) {
         D_0021DFE8__pal = 0;
         online_session_state.local_match = 0;
         D_0021E078__pal = 0;

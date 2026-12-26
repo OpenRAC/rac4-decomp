@@ -59,7 +59,7 @@ s32 D_L00_0021E3DC = 0x60008000;
 f32 lock_on_arc_reference_radius = 6.0f;
 f32 lock_on_arc_angle_multiplier = 2.0f;
 
-f32 func_00476080(f32 *, f32, f32);
+f32 math_approach(f32 *, f32, f32);
 f32 angle_add_pal(f32, f32);
 f32 angle_sub_pal(f32, f32);
 f32 math_atan2_pal(f32, f32);
@@ -96,12 +96,12 @@ void hud_lock_on_marker_draw(s32 player_index) {
         return;
     }
     if (player->auto_aim_target != player->lock_marker_target) {
-        func_00476080(&player->lock_marker_blend, 0.0f, per_frame(lock_on_marker_appear_rate));
+        math_approach(&player->lock_marker_blend, 0.0f, per_frame(lock_on_marker_appear_rate));
         if (player->lock_marker_blend <= 0.0f) {
             player->lock_marker_target = player->auto_aim_target;
         }
     } else if (player->auto_aim_target != 0 && player->lock_marker_blend < 1.0f) {
-        func_00476080(&player->lock_marker_blend, 1.0f, per_frame(lock_on_marker_appear_rate));
+        math_approach(&player->lock_marker_blend, 1.0f, per_frame(lock_on_marker_appear_rate));
         player->lock_marker_angle = angle_add_pal(player->lock_marker_angle, per_frame(lock_on_ring_spin_speed * 0.017453292f));
     }
     player->lock_marker_angle = angle_add_pal(player->lock_marker_angle, per_frame(lock_on_ring_spin_speed * 0.017453292f));

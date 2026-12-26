@@ -106,7 +106,7 @@ extern Moby *moby_spawn_pal(s32, s32);
 extern void moby_delete_pal(Moby *);
 extern void moby_joint_world_position_pal(Moby *, s32, vu0_q *);
 extern void func_00474368(Moby *, s32, s32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern Record *moby_get_motion_vars_pal(Moby *);
 extern Record *moby_get_reaction_vars(Moby *);
 extern Body *moby_get_damage_vars_pal(Moby *);
@@ -276,7 +276,7 @@ void aimed_mount_update(Moby *moby) {
     if (vars->fF != 0) {
         vu0_q place;
 
-        func_00476080(&vars->f10, 1.0f, 0.41666666f);
+        math_approach(&vars->f10, 1.0f, 0.41666666f);
         callback_list_append_pal(D_00222B9C__pal, target_shell_draw, moby);
         place = moby_cover_sphere_get_pal(vars->target);
         if (vars->beam_moby == 0 || vars->beam_moby->state == 0xFE || vars->beam_moby->state == 0xFD) {
@@ -303,7 +303,7 @@ void aimed_mount_update(Moby *moby) {
         } else if (vars->target->flags & 1) {
             vars->f10 = 0.0f;
         } else {
-            func_00476080(&vars->f10, 0.0f, 0.35833335f);
+            math_approach(&vars->f10, 0.0f, 0.35833335f);
             if (vars->f10 > 0.0f)
                 callback_list_append_pal(D_00222B9C__pal, target_shell_draw, moby);
         }

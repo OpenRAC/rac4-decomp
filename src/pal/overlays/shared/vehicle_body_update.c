@@ -225,7 +225,7 @@ extern void camera_state_reset(void *, vu0_q *, f32, f32, Moby *);
 extern void aim_search_update(void);
 extern f32 math_approach_accel(f32 *, f32 *, f32, f32, f32, f32);
 extern void joint_set_turn_between_angles(void *, vu0_q, vu0_q *, vu0_q *);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern s32 sound_play_moby_pal(s32, s32, void *);
 extern void vehicle_event_send(Vehicle *, u32, u16, s32);
 extern void vehicle_eject_rider(Moby *);
@@ -434,7 +434,7 @@ void vehicle_body_update(Moby *moby) {
             }
         }
         if (vars->f140[1] != 0) {
-            func_00476080(&vars->f250, 0.0f, 0.030000001f);
+            math_approach(&vars->f250, 0.0f, 0.030000001f);
             vars->f228 = vars->f1A8 = vars->f250;
         }
         break;
@@ -469,7 +469,7 @@ void vehicle_body_update(Moby *moby) {
         f32 z;
 
         z = vu0_lane_z(moby->f10.all);
-        func_00476080(&z, vu0_load_f((f32 *)&vehicle->fB0 + 2), 0.080000006f);
+        math_approach(&z, vu0_load_f((f32 *)&vehicle->fB0 + 2), 0.080000006f);
         moby->f10.all = vu0_set_z(moby->f10.all, vu0_load_x(z));
         angle_spring_step(&moby->fF0.f[2], &vehicle->turn_speed, 0, vehicle->net_yaw, 0.072000004f, 0.21600002f, 0.09424779f);
         if (vehicle->driver == 0) {

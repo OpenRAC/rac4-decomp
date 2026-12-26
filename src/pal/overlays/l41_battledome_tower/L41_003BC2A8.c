@@ -43,7 +43,7 @@ extern void spark_glow_ring_spawn(Moby *, Hero *);
 /* Counts a timer down; nonzero once it has run out. */
 extern s32 timer_tick_short(s16 *);
 /* Moves a value towards a goal by at most a step. */
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 /* Takes two points and a fraction; gives the flier's position. */
 extern vu0_q gravity_move_point(vu0_q, vu0_q, f32);
 /* Fills an array with points of a moby; 0 when it gives none. */
@@ -113,7 +113,7 @@ void spark_glow_fly_to_player(Moby *moby) {
     /* Speed up, but never past the player. */
     way = vu0_sub_xyz(target->position, vars->position);
     length = length_of(way);
-    func_00476080(&vars->speed, 0.6f, 0.008f);
+    math_approach(&vars->speed, 0.6f, 0.008f);
     vars->speed = clamp(vars->speed, 0.0f, length);
     part = vars->speed / length;
     moby->position = vu0_add_xyz(moby->position, vu0_scale_xyz(way, vu0_float_x(part)));

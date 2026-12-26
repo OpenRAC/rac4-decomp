@@ -1,6 +1,7 @@
 /* cflags: -mvu0-use-vf0-vf2 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 #include "names/pal/level_01.h"
 #include "names/pal/levels.h"
 #include "names/pal/resident_data.h"
@@ -56,7 +57,7 @@ extern Moby *D_002214F4;
 extern Cuboid *level_cuboids_l01;
 
 extern void func_00474368(Moby *, s32, s32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern void link_beam_stretch(Moby *);
 extern void link_beam_init(Moby *);
 extern void link_beam_reset_link(Moby *);
@@ -142,7 +143,7 @@ void link_beam_update(Moby *moby) {
         if (state_begins(moby)) {
             moby_disable_interaction(moby);
         }
-        func_00476080(&vars->progress, 1.0f, 0.036000002f);
+        math_approach(&vars->progress, 1.0f, 0.036000002f);
         link_beam_stretch(moby);
         if (!link_beam_is_attached(moby)) {
             func_00474368(moby, 4, -1);
@@ -163,7 +164,7 @@ void link_beam_update(Moby *moby) {
         if (state_begins(moby)) {
             vars->f70->f18 = 1;
         }
-        func_00476080(&vars->progress, 0.0f, 0.036000002f);
+        math_approach(&vars->progress, 0.0f, 0.036000002f);
         link_beam_stretch(moby);
         if (link_beam_is_attached(moby)) {
             func_00474368(moby, 2, -1);

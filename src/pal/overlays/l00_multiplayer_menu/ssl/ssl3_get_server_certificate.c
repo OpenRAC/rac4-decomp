@@ -22,11 +22,11 @@ typedef struct {
     void *primary;
 } SessionItems;
 
-extern s64 func_L00_00527340(PalMenuConnection *, s32, s32, s32, u64, s32 *);
+extern s64 ssl3_get_message(PalMenuConnection *, s32, s32, s32, u64, s32 *);
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 extern MenuEntryArray *sk_new(s32);
-extern void *func_L00_004F7A78(void *, u8 **, u64);
-extern s32 func_L00_004FF3D8(PalMenuConnection *, MenuEntryArray *);
+extern void *ssl_dispatch_cert_decode(void *, u8 **, u64);
+extern s32 ssl_verify_peer_chain(PalMenuConnection *, MenuEntryArray *);
 extern s32 ssl_verify_error_to_alert(s64);
 extern void *ssl_cert_new(void);
 extern void ssl_cert_free(MenuResources *);
@@ -56,7 +56,7 @@ s32 ssl3_get_server_certificate(PalMenuConnection *s)
     amount = 0x19000;
     if (*(u64 *)(s->pad118 + 8)) amount = *(u64 *)(s->pad118 + 8);
 
-    size = func_L00_00527340(s, 0x1130, 0x1131, -1, amount, &ready);
+    size = ssl3_get_message(s, 0x1130, 0x1131, -1, amount, &ready);
     if (!ready) return (s32)size;
     if (*(s32 *)(s->state->pad124 + 0x34) == 12) {
         *(s32 *)(s->state->pad164 + 4) = 1;
@@ -89,7 +89,7 @@ s32 ssl3_get_server_certificate(PalMenuConnection *s)
             goto alert;
         }
         next = p;
-        item = func_L00_004F7A78(NULL, &next, amount);
+        item = ssl_dispatch_cert_decode(NULL, &next, amount);
         if (!item) {
             error = 42;
             ERR_put_error(20, 144, 0x80D, 0, 0);
@@ -100,14 +100,14 @@ s32 ssl3_get_server_certificate(PalMenuConnection *s)
             ERR_put_error(20, 144, 0x87, 0, 0);
             goto alert;
         }
-        if (!ssl_session_list_add(entries, (s32)item)) {
+        if (!sk_push(entries, (s32)item)) {
             ERR_put_error(20, 144, 0x21, 0, 0);
             goto cleanup;
         }
         item = NULL;
         p = next;
     }
-    kind = func_L00_004FF3D8(s, entries);
+    kind = ssl_verify_peer_chain(s, entries);
     if (s->fB4 && !kind) {
         error = ssl_verify_error_to_alert(s->fE8);
         ERR_put_error(20, 144, 0x86, 0, 0);

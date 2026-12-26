@@ -51,7 +51,7 @@ s32 mp_clan_request_challenges(u8 *obj, s32 mode, s32 start) {
         obj[0x500] = ok;
         *(s32 *)(obj + 0x504) = func_0012FEB0(timer_get_ticks(), 0x24000);
         net_set_last_result(net_send_request_1_82(&req, net_forward_clan_request_challenges_reply, 0));
-        if (net_set_last_result_pal() != 0) {
+        if (net_get_last_result() != 0) {
             ok = 0;
         }
     }

@@ -33,7 +33,7 @@ typedef struct {
     BigNumber *r;
 } DsaKey;
 
-extern void bn_mod_inverse_pal(BigNumberContext *);
+extern void bn_ctx_init(BigNumberContext *);
 extern void bn_init(BigNumber *);
 extern s32 bn_num_bits(BigNumber *);
 extern s32 dsa_method_sign_setup(DsaKey *, BigNumberContext *, BigNumber **, BigNumber **);
@@ -65,7 +65,7 @@ s32 DSA_sign(s32 type, u8 *dgst, s32 dlen, u8 *sig, u32 *siglen, DsaKey *dsa) {
 
     r = 0;
     kinv = 0;
-    bn_mod_inverse_pal(&ctx);
+    bn_ctx_init(&ctx);
     bn_init(&m);
     bn_init(&xr);
     bn_init(&s);

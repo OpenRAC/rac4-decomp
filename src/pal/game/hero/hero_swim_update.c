@@ -119,7 +119,7 @@ extern Sound *sound_from_handle(s16);
 extern void moby_joint_world_position_pal(Moby *, s32, vu0_q *);
 extern s32 rand_below_pal(s32);
 extern s32 rand_int_pal(s32, s32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern f32 angle_spring_step(f32 *, f32 *, f32, f32, f32, f32, s32);
 extern void particle_spawn_over_floor(vu0_q *, vu0_q *, f32, f32, s32);
 extern void sound_stop_handle(s32);
@@ -354,9 +354,9 @@ void hero_swim_update(Hero *hero) {
         saved[1] = root = vu0_root_into(sum, squares);
         vu0_store_x(&speed.f[0], root);
         if (hero->previous_state == 0x34) {
-            func_00476080(&speed.f[0], 0.0f, paced(seconds_per_frame_squared, 8.0f, hero->time_scale));
+            math_approach(&speed.f[0], 0.0f, paced(seconds_per_frame_squared, 8.0f, hero->time_scale));
         } else {
-            func_00476080(&speed.f[0], 0.0f, paced(seconds_per_frame_squared, 4.0f, hero->time_scale));
+            math_approach(&speed.f[0], 0.0f, paced(seconds_per_frame_squared, 4.0f, hero->time_scale));
         }
         hero->f1A0 = vu0_resize_copy_in(hero->f1A0, speed.f[0], saved);
         hero->velocity = hero->f1A0;

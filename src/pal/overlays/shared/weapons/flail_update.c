@@ -164,7 +164,7 @@ extern void moby_joint_world_position_pal(void *, s32, void *);
 extern void moby_update_bounds(void *);
 extern void func_L01_00591BD8(void *, s32, s32);
 extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
-extern f32 math_approach(f32 *, f32, f32);
+extern f32 float_move_toward(f32 *, f32, f32);
 extern void moby_attach_to_joint(void *, void *, s32, s32);
 extern s32 color_cycle_get(s32);
 extern void sound_keep_playing_on_moby(s32 *, void *, s32);
@@ -430,7 +430,7 @@ void flail_update(Moby *moby) {
             v->anim = D_L01_003A6850;
         }
         if (1.75f < v->tip_scale) {
-            math_approach(&v->tip_scale, 1.75f, 0.16000001f);
+            float_move_toward(&v->tip_scale, 1.75f, 0.16000001f);
             v->tip_moby->scale = v->tip_moby->cls->scale * v->tip_scale;
         }
         if (v->owner->state == 0x91 || v->owner->state == 0x14) {
@@ -448,7 +448,7 @@ void flail_update(Moby *moby) {
         }
         slam = 0x91;
         if (v->tip_scale < 5.5f) {
-            math_approach(&v->tip_scale, 5.5f, 0.14000002f);
+            float_move_toward(&v->tip_scale, 5.5f, 0.14000002f);
             v->tip_moby->scale = v->tip_moby->cls->scale * v->tip_scale;
         }
         if (v->owner->state == slam) {

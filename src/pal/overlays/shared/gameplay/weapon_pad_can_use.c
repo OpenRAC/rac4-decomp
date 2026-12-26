@@ -52,7 +52,7 @@ typedef struct MatchRules {
 extern MatchRules *match_rules;
 
 extern s32 pickup_is_barred_for_hero(void *);
-extern s32 func_0053F550(void *);
+extern s32 hero_vehicle_is_wrecked(void *);
 extern s32 hero_net_is_responsive(void *);
 extern s32 weapon_pad_kind_to_item(s32);
 extern s32 weapon_is_owned_ntsc(u8 *, s32);
@@ -86,7 +86,7 @@ static inline long func_L41_00447608_flag(Hero *b) {
      (b)->state != 0x7F && \
      (b)->state != 0x94 && \
      (b)->state != 0x99 && \
-     func_0053F550(b) == 0 && \
+     func_00540958(b) == 0 && \
      !(func_L41_00447608_flag(b) & 0xFF))
 
 /* Returns 1 when the hero standing on the pad can use it, by pad type (ammo only when not full,

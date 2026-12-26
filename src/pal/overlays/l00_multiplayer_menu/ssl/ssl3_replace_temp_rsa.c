@@ -4,7 +4,7 @@
 #include "names/pal/levels.h"
 
 extern s32 *func_L00_00526938(s32 *);
-extern void func_L00_00526210(void *);
+extern void rsa_free(void *);
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 
 /* Duplicates the RSA key and stores it in the slot in place of the old one. Returns 1, or 0
@@ -18,7 +18,7 @@ s32 ssl3_replace_temp_rsa(s32 **slot, s32 *source)
         return 0;
     }
     if (*slot != NULL) {
-        func_L00_00526210(*slot);
+        rsa_free(*slot);
     }
     *slot = copy;
     return 1;
@@ -139,7 +139,7 @@ s64 ssl3_ctx_ctrl(PalMenuCertificateContext *ctx, s32 command, s64 larg, void *p
                 return 0;
             }
         }
-        ssl_session_list_add(ctx->extraCertificates, (s32)parg);
+        sk_push(ctx->extraCertificates, (s32)parg);
         break;
     default:
         return 0;

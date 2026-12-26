@@ -62,7 +62,7 @@ extern f32 rand_range_pal(f32, f32);
 extern f32 rand_angle_pal(void);
 extern void func_00474368(void *, s32, s32);
 extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern s32 sound_play_class_at(s32, s32, void *, void *, s32);
 extern void player_mobys_restore_collision_except(s32);
 extern void player_mobys_clear_collision(void);
@@ -202,8 +202,8 @@ void homing_shot_update_l15(Moby *moby) {
         pvars->trail[2] = pvars->trail[1];
         pvars->trail[1] = pvars->trail[0];
         pvars->trail[0] = moby->position;
-        func_00476080(&pvars->yaw, pvars->yaw_goal, 0.03141593f);
-        func_00476080(&pvars->pitch, 1.5707964f, 0.03141593f);
+        math_approach(&pvars->yaw, pvars->yaw_goal, 0.03141593f);
+        math_approach(&pvars->pitch, 1.5707964f, 0.03141593f);
         floor_limit = unit_share(1.0f - (vu0_lane_z(moby->position) - pvars->floor));
         if (floor_limit != 0.0f) {
             floor_limit = (1.0f - floor_limit) * -1.5707964f;

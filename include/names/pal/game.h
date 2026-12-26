@@ -1331,6 +1331,7 @@
 #define vector_lerp func_00475FC0
 #define math_unlerp_clamped func_00475FF0
 #define math_spring_velocity func_00476020
+#define math_approach func_00476080
 #define math_approach_fraction_pal func_004760C0
 #define math_approach_fraction_int func_00476138
 #define game_spring func_004761C8

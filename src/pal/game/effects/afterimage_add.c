@@ -43,7 +43,7 @@ extern s32 is_online_game;
 extern s32 D_0021EE58;
 extern Type3 *hero_list[];
 extern Type1 *moby_spawn_pal(s32, s32);
-extern void func_00461E90(Type1 *);
+extern void moby_set_streamed_class(Type1 *);
 
 /* Adds a copy of the source moby to the owner's list of up to four: it spawns the same class,
    copies its look and sets its alpha, then stores the two extra values. Does nothing when full
@@ -78,7 +78,7 @@ void afterimage_add(Type2 *self, s32 kind, s32 id, f32 value)
     obj->f34 |= self->f144->f34 & 0x8000;
     obj->f98 = 0;
     if (flag) {
-        func_00461E90(obj);
+        moby_set_streamed_class(obj);
     }
     obj->f23 = kind;
     self->f110[self->f148] = id;

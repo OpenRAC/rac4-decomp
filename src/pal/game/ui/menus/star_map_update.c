@@ -6,16 +6,16 @@
 extern char star_map_menus[];
 extern s32 star_map_page_ntsc;
 extern s32 gui_context_current(void);
-extern void arena_menu_find_unfinished_entry(void);
+extern void star_map_handle_input(void);
 extern void star_map_queue_hints(void);
 extern s32 timer_tick_pal(s32 *);
 extern void gui_id_base_clear_ntsc(s32 *a0);
 extern s32 scene_fade_in_advance(f32);
 extern s32 gui_element_set_alpha(u32 id, f32 amount);
 extern void star_map_fill_list(void);
-extern void func_004BFB88(void);
+extern void star_map_show_details(void);
 extern s32 ui_list_update(void *);
-extern void func_004C1068(void);
+extern void star_map_update_selection_box(void);
 
 static inline f32 unit_ratio(f32 x, f32 start, f32 length)
 {
@@ -36,7 +36,7 @@ void star_map_update(s32 *descriptor)
         *(s32 *)p = 1;
         break;
     case 1:
-        arena_menu_find_unfinished_entry();
+        star_map_handle_input();
         star_map_queue_hints();
         break;
     case 2:
@@ -51,8 +51,8 @@ void star_map_update(s32 *descriptor)
     if (*(s32 *)(p + 4) & 2)
         star_map_fill_list();
     if (*(s32 *)(p + 4) & 4)
-        func_004BFB88();
+        star_map_show_details();
     ui_list_update(p + 0x1EC);
     if (*(s32 *)(p + 4) & 1)
-        func_004C1068();
+        star_map_update_selection_box();
 }

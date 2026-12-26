@@ -73,12 +73,12 @@ extern u8 results_screen_local_play_image_asset[];
 void mission_results_get(s32*);
 void* ui_id_offset(void*, s32);
 s32 gui_element_set_visible_ntsc(void*, s32);
-s32 gui_element_apply_anim_frame(void*, s32);
+s32 gui_element_set_shadow(void*, s32);
 s32 gui_element_set_size_ntsc(void*, f32, f32);
 s32 gui_element_get_size(void*, f32*, f32*);
 s32 gui_element_set_position_ntsc(void*, f32, f32);
 s32 challenge_id_get_ntsc(s32, s32);
-void* vendor_weapon_level_up(s32);
+void* challenge_def_get(s32);
 s32 text_get_ntsc(s32);
 s32 gui_element_set_text_ntsc(void*, s32);
 s32 ui_player_get_color(s32, s32);
@@ -91,7 +91,7 @@ void asset_cache_release_handle_ntsc(s32);
 s32 asset_cache_request(void*, s32);
 s32 gui_image_set_source(void*, s32);
 s32 gui_element_set_image_index_ntsc(void*, s32);
-void func_00498C98(void*);
+void mission_rewards_copy(void*);
 void results_screen_set_unlock_slot_ntsc(s32, void*);
 
 /* Builds the results screen from the mission statistics: headline, player colors, stat rows and
@@ -110,9 +110,9 @@ void results_screen_setup(void) {
     mission_results_get(&results_screen_state.f8);
     for (m = 0; m < 3; m++) {
         gui_element_set_visible_ntsc(ui_id_offset(&results_screen_widgets, results_screen_unlock_elements[m].f4), 0);
-        gui_element_apply_anim_frame(ui_id_offset(&results_screen_widgets, results_screen_unlock_elements[m].f4), 1);
+        gui_element_set_shadow(ui_id_offset(&results_screen_widgets, results_screen_unlock_elements[m].f4), 1);
         gui_element_set_visible_ntsc(ui_id_offset(&results_screen_widgets, results_screen_unlock_elements[m].f0), 0);
-        gui_element_apply_anim_frame(ui_id_offset(&results_screen_widgets, results_screen_unlock_elements[m].f0), 1);
+        gui_element_set_shadow(ui_id_offset(&results_screen_widgets, results_screen_unlock_elements[m].f0), 1);
         gui_element_set_visible_ntsc(ui_id_offset(&results_screen_widgets, results_screen_unlock_elements[m].f8), 0);
     }
 
@@ -122,7 +122,7 @@ void results_screen_setup(void) {
     if (results_screen_state.f8 != 0) {
         mission = current_challenge_index;
         level = current_level % 20;
-        if (*(s32*)((u8*)vendor_weapon_level_up(challenge_id_get_ntsc(level, mission)) + 0x14) != 0) {
+        if (*(s32*)((u8*)challenge_def_get(challenge_id_get_ntsc(level, mission)) + 0x14) != 0) {
             gui_element_set_text_ntsc(ui_id_offset(&results_screen_widgets, 0xE), text_get_ntsc(0x2F05));
             gui_element_set_text_ntsc(ui_id_offset(&results_screen_widgets, 0x2C), text_get_ntsc(0x2F05));
         } else if (((Elem *)((u8 *)level_progress + (((current_level - 1) % 20) * 0x304 + mission * 0xC)))->f9 == 1 &&
@@ -190,7 +190,7 @@ void results_screen_setup(void) {
         gui_element_set_image_index_ntsc(ui_id_offset(&results_screen_widgets, 0x12), 1);
 
         for (k = 0; k < results_screen_state.f164; k++) {
-            func_00498C98(results_screen_state.f30 + k * 0x18);
+            mission_rewards_copy(results_screen_state.f30 + k * 0x18);
         }
 
         switch (results_screen_state.f164) {

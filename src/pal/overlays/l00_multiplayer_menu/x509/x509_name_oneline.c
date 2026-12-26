@@ -38,7 +38,7 @@ extern s32 buf_mem_grow(void *, s32);
 extern void buf_mem_free(void *arg0);
 extern s32 obj_obj2nid(void *arg0);
 extern s32 obj_nid2sn(u32 index);
-extern s32 func_L00_00515AA0(s8 *arg0, s32 arg1, void *arg2);
+extern s32 asn1_object_to_text(s8 *arg0, s32 arg1, void *arg2);
 extern void crypto_free(void *memory);
 extern u32 libc_strlen(const char *string);
 extern void *libc_memcpy(void *dest, const void *source, u32 size);
@@ -81,7 +81,7 @@ char *X509_NAME_oneline(Name *name, char *buf, s32 buf_size)
         entry = name->entries->data[i];
         n = obj_obj2nid(entry->object);
         if (n == 0 || (key = (const char *)obj_nid2sn(n)) == NULL) {
-            func_L00_00515AA0((s8 *)name_text, sizeof(name_text), entry->object);
+            asn1_object_to_text((s8 *)name_text, sizeof(name_text), entry->object);
             key = name_text;
         }
         key_len = libc_strlen(key);

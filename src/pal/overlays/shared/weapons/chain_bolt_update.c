@@ -39,7 +39,7 @@ extern void callback_list_append_pal(void *, void (*)(Moby *), Moby *);
 extern f32 angle_add_pal(f32, f32);
 extern void moby_delete_pal(Moby *);
 extern f32 rand_angle_pal(void);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern vu0_q vector_level_from_angle(void *, f32, f32);
 extern void particle_spawn_type2(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, s32, s32);
 extern Moby *chain_bolt_find_target(Moby *);
@@ -134,7 +134,7 @@ void chain_bolt_update(Moby *moby) {
 
         if (vars->trail[i].f[3] > 0.0f) {
             fade = vars->trail[i].f[3];
-            func_00476080(&fade, 0.0f, 0.05882353f);
+            math_approach(&fade, 0.0f, 0.05882353f);
             set_w(&vars->trail[i].q, vu0_load_w(fade));
         }
     }

@@ -2,7 +2,7 @@
 #include "common.h"
 #include "names/pal/levels.h"
 
-extern s32 func_L00_00566188(s32 offset, s32 count, s32 *offsets);
+extern s32 dnas_offset_not_listed_mp_2(s32 offset, s32 count, s32 *offsets);
 
 static inline u32 shuffle_then_rotate(u32 value)
 {
@@ -29,7 +29,7 @@ static inline s32 transform_words(u32 *start, u32 *end, u32 *base, s32 count,
 {
     while ((s32)start < (s32)end) {
         const u32 key = mask;
-        if (func_L00_00566188((u32)start - (u32)base, count, excluded) > 0) {
+        if (dnas_offset_not_listed_mp_2((u32)start - (u32)base, count, excluded) > 0) {
             switch (transform) {
             case ShuffleRotateAndXor:
                 *start = shuffle_then_rotate(*start);

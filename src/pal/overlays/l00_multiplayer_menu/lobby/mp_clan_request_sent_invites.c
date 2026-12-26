@@ -67,7 +67,7 @@ s32 mp_clan_request_sent_invites(u8 *state) {
         request.value = slots->f440.value;
         slots->f440.timestamp = (s32)func_0012FEB0(timer_get_ticks(), 0x24000);
         net_set_last_result(net_send_request_1_7a((u8 *)&request, (s32)net_forward_clan_request_sent_invites_reply, 0));
-        if (net_set_last_result_pal() != 0) {
+        if (net_get_last_result() != 0) {
             ok = 0;
         }
     }
@@ -87,7 +87,7 @@ s32 mp_clan_request_invitations(u8 *state) {
         request.value = slots->f478.value;
         slots->f478.timestamp = (s32)func_0012FEB0(timer_get_ticks(), 0x24000);
         net_set_last_result(lobby_send_request_64((u8 *)&request, (s32)net_forward_clan_request_invitations_reply, 0));
-        if (net_set_last_result_pal() != 0) {
+        if (net_get_last_result() != 0) {
             ok = 0;
         }
     }

@@ -3,8 +3,8 @@
 #include "names/pal/levels.h"
 #define M2C_FIELD(base, kind, offset) (*(kind)((u8 *)(base) + (offset)))
 
-s32 func_L01_004CA908(s32);                      /* extern */
-s32 func_L01_004CA930(s32);                  /* extern */
+s32 capture_point_event9_pending(s32);                      /* extern */
+s32 capture_point_new_event9(s32);                  /* extern */
 
 s32 node_request_hide(void *arg0) {
     s32 var_2;
@@ -15,8 +15,8 @@ s32 node_request_hide(void *arg0) {
         return 0;
     }
     var_2 = 0;
-    if (func_L01_004CA908((s32)arg0) == 0) {
-        func_L01_004CA930((s32)arg0);
+    if (capture_point_event9_pending((s32)arg0) == 0) {
+        capture_point_new_event9((s32)arg0);
         M2C_FIELD(temp_17, s8 *, 0x2DF) = 1;
         var_2 = 1;
     }

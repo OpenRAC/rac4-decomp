@@ -24,11 +24,11 @@ typedef struct {
 
 extern Type1 D_0038EAC0;
 extern u8 *moby_array;
-extern s32 func_L01_004CA868(s32 arg0);
+extern s32 capture_point_event8_pending(s32 arg0);
 extern void capture_point_send_event8(s32 arg0, s32 arg1, s32 arg2);
 
 /* For both slots of D_0038EAC0.f658, finds the moby of type 0x2075 they name; for each one that
- * func_L01_004CA868 returns 0, calls `capture_point_send_event8` and stores the slot index in it.
+ * capture_point_event8_pending returns 0, calls `capture_point_send_event8` and stores the slot index in it.
  * Returns 1 when such a moby was found. */
 s32 func_L01_004D1B18(void)
 {
@@ -47,7 +47,7 @@ s32 func_L01_004D1B18(void)
             if (m == NULL || m->class_id != 0x2075) {
                 continue;
             }
-            if (func_L01_004CA868((s32)m) == 0) {
+            if (capture_point_event8_pending((s32)m) == 0) {
                 capture_point_send_event8((s32)m, 1, i);
                 m->f2E7 = 1;
                 m->f2E6 = i;

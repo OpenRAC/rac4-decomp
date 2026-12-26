@@ -14,8 +14,8 @@ extern s32 save_indicator_frames, D_0022228C;
 extern u16 D_001F73E4[];
 u8 D_L00_0021E26D = 0;
 
-extern void func_0045C598(s32, s32, void *);
-extern s32 func_0047F568(s32, s32, s32, s32, u8 *);
+extern void overlay_open_with_callback(s32, s32, void *);
+extern s32 game_state_request(s32, s32, s32, s32, u8 *);
 extern const char *text_get(s32);
 extern void ui_message_box_open(s32, const char *, void (*)(s32), s32, s32, s32, s32, f32);
 extern void texture_uploads_frame_begin(s32);
@@ -25,7 +25,7 @@ extern void screen_texture_draw(s32, s32, s32, s32, s32, s32);
 extern s64 hud_texture_get_tex0(s32);
 extern void gfx_draw_rotated_sprite(f32, f32, f32, f32, s32, s32, u64, f32);
 extern void dma_close_draw_section_ntsc(void);
-extern s32 func_L00_005D6FC8(void);
+extern s32 memcard_screen_get_state_level(void);
 
 /* Update the card activity notice, count its first display and draw its rotating icon. */
 void save_indicator_update(void)
@@ -35,9 +35,9 @@ void save_indicator_update(void)
     if (D_L00_0021DDB4 && game_frame_count > 60) {
         if (!game_state && queued_game_state_full == -2 && frame_counter >= 2 && !D_0017123E[0]) {
             if (((u8 *)first_player_pad)[0x550])
-                func_0045C598(0x1758, 2, 0);
+                overlay_open_with_callback(0x1758, 2, 0);
             else
-                func_0045C598(0x194, 2, 0);
+                overlay_open_with_callback(0x194, 2, 0);
             D_L00_0021DDB4 = 0;
         }
         return;
@@ -56,7 +56,7 @@ void save_indicator_update(void)
             return;
         }
         if (!game_state && !D_001F73E4[0]) {
-            func_0047F568(4, 1, 2, 0, 0);
+            game_state_request(4, 1, 2, 0, 0);
             save_indicator_frames = -1;
             return;
         }
@@ -99,7 +99,7 @@ void save_indicator_update(void)
             gfx_draw_rotated_sprite(7312.0f, 4512.0f, size, size, 64, 64, hud_texture_get_tex0(hud_id_find_index(30002)), angle);
         }
         dma_close_draw_section_ntsc();
-        if (func_L00_005D6FC8() == 3)
+        if (memcard_screen_get_state_level() == 3)
             save_indicator_frames = 0;
     } else {
         D_L00_0021E26D = 0;

@@ -83,7 +83,7 @@ void hud_health_build_ui(void)
     gui_element_set_fill_fraction(ui_id_offset(&health_hud_widgets, 6), ui_id_offset(&health_hud_widgets, 7), 0, 1.0f, 0.0f);
     gui_element_set_fill_fraction(ui_id_offset(&hud_health_gui, 6), ui_id_offset(&hud_health_gui, 8), 0, 1.0f, 0.0f);
     gui_element_set_fill_fraction(ui_id_offset(&hud_health_gui, 6), ui_id_offset(&hud_health_gui, 7), 0, 1.0f, 0.0f);
-    gui_context_select_pal(ui_id_offset(&health_hud_widgets, -1));
+    gui_group_create(ui_id_offset(&health_hud_widgets, -1));
     gui_group_append_element_ntsc(ui_id_offset(&health_hud_widgets, -1), health_hud_widgets);
     gui_group_append_element_ntsc(ui_id_offset(&health_hud_widgets, -1), hud_health_gui);
     gui_set_page_root_ntsc(8, ui_id_offset(&health_hud_widgets, -1));

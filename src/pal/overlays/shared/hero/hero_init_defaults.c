@@ -63,8 +63,8 @@ struct Hero {
 extern void func_005140F0(Hero *hero);
 extern void moby_get_rgb(void *arg0, s32 *arg1, s32 *arg2, s32 *arg3);
 extern u8 *moby_spawn_pal(s32 classId, s32 privateSize);
-extern void func_0047EB60(char *p, int a);
-extern s32 func_L00_006F5670(s32 arg0);
+extern void moby_set_skin_bits(char *p, int a);
+extern s32 vehicle_color_get(s32 arg0);
 
 extern s32 is_multiplayer;
 extern Info *D_0021E078__pal;
@@ -105,8 +105,8 @@ void hero_init_defaults(Hero *hero)
                 D_00220580 = moby_spawn_pal(0x2751, 0x80);
             }
             slot = hero->f2F10;
-            func_0047EB60((char *)hero->f2EF0, slot);
-            *(s32 *)(hero->f2EF0 + 0x60) = func_L00_006F5670(slot);
+            moby_set_skin_bits((char *)hero->f2EF0, slot);
+            *(s32 *)(hero->f2EF0 + 0x60) = vehicle_color_get(slot);
             (D_L00_0021E070 + hero->f2F10)[0xFA] = 0;
             hero->f2F24 = 50.0f;
             hero->f2F14 = 0;

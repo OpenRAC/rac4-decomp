@@ -41,9 +41,9 @@ s32 tactical_map_ready = 0;
 
 extern int tactical_cell_clear(u16 index, long flag);
 /* PAL passes the final flag in a3, independently of f12/f13. */
-extern s32 func_L01_00573B60(void *arg0, void *arg1, s32 arg2, f32 arg4, f32 arg5, s32 arg3);
+extern s32 tactical_brush_init(void *arg0, void *arg1, s32 arg2, f32 arg4, f32 arg5, s32 arg3);
 extern void cell_list_clear(void *);
-extern void func_L00_005CB580(void);
+extern void deferred_callback_queue_reset(void);
 
 /* Builds the tactical map once: empties the buckets, links all 2048 cells into the free list,
    resets the eight queries, sets up the six brushes and clears the best-cell list. Returns 0 if
@@ -75,26 +75,26 @@ s32 tactical_map_init(void)
         tactical_queries[i].f6 = 0;
         tactical_queries[i].fC = 0xFFFF;
     }
-    if (!func_L01_00573B60(&tactical_brush_layer_0, D_00222C50, 0, 0.0f, 1024.0f, 1)) {
+    if (!tactical_brush_init(&tactical_brush_layer_0, D_00222C50, 0, 0.0f, 1024.0f, 1)) {
         return 1;
     }
-    if (!func_L01_00573B60(&D_0024B040, D_00222C50, 1, 1.0f, 128.0f, 1)) {
+    if (!tactical_brush_init(&D_0024B040, D_00222C50, 1, 1.0f, 128.0f, 1)) {
         return 1;
     }
-    if (!func_L01_00573B60(&tactical_brush_layer_3, D_00222C50, 3, 0.0f, 1024.0f, 1)) {
+    if (!tactical_brush_init(&tactical_brush_layer_3, D_00222C50, 3, 0.0f, 1024.0f, 1)) {
         return 1;
     }
-    if (!func_L01_00573B60(&D_0024B080, D_00222C50, 4, 0.0f, 1024.0f, 1)) {
+    if (!tactical_brush_init(&D_0024B080, D_00222C50, 4, 0.0f, 1024.0f, 1)) {
         return 1;
     }
-    if (!func_L01_00573B60(&D_0024B0A0, D_00222C50, 5, 0.0f, 1024.0f, 0)) {
+    if (!tactical_brush_init(&D_0024B0A0, D_00222C50, 5, 0.0f, 1024.0f, 0)) {
         return 1;
     }
-    if (!func_L01_00573B60(&D_0024B0C0, D_00222C50, 6, 0.0f, 1024.0f, 0)) {
+    if (!tactical_brush_init(&D_0024B0C0, D_00222C50, 6, 0.0f, 1024.0f, 0)) {
         return 1;
     }
     cell_list_clear(tactical_cell_list);
-    func_L00_005CB580();
+    deferred_callback_queue_reset();
     tactical_map_ready = 1;
     return 1;
 }

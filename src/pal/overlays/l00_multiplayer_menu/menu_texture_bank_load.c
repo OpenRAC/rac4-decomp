@@ -40,8 +40,8 @@ extern DiscFileTable disc_file_table_pal;
 extern u64 menu_texture_registers[];
 u8 D_0021EA00__pal[8] = { 0, 1, 2, 3, 4, 5, 6, 7 };
 
-extern void func_004E7830(s32 mask);
-extern s32 func_00489C28(s32 a0);
+extern void packet_wait_flags(s32 mask);
+extern s32 disc_read_wait_update_streams(s32 a0);
 extern void disc_read_wait_ntsc(s32 repeat);
 extern u32 disc_read_blocking(s32 a0, u32 a1, u32 a2, u32 a3, u32 a4, s32 a5, s32 a6);
 extern void sce_gs_set_def_load_image(void *, s16, s16, s16, s32, s32, s16, s16);
@@ -85,8 +85,8 @@ void menu_texture_bank_load(s32 bank, s32 slot)
         *(s32 *)(t + 0x20) = bank;
         cbp = p[7];
     }
-    func_004E7830(1);
-    func_00489C28(1);
+    packet_wait_flags(1);
+    disc_read_wait_update_streams(1);
     disc_read_wait_ntsc(1);
     disc_read_blocking(0, (u32)bundle, disc_file_table_pal.texture_banks[bank].headOff + disc_file_table_pal.base_sector, disc_file_table_pal.texture_banks[bank].headSize,
                   0, 0, 0);

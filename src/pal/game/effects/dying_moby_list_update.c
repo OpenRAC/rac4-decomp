@@ -20,7 +20,7 @@ DeathColorPair dying_moby_blue_death_colors = {0xFF8040, 0x8F1010};
 DeathColorPair dying_moby_orange_death_colors = {0x407FFF, 0x0020FF};
 DeathColorPair dying_moby_pink_death_colors = {0xA0A0FF, 0x1515FF};
 DeathColorPair dying_moby_magenta_death_colors = {0xDE5CED, 0xE01FC8};
-extern void func_00476080(f32 *, f32, f32);
+extern void math_approach(f32 *, f32, f32);
 extern int camera_test_sphere(vu0_q, f32, f32 *);
 extern void moby_spawn_death_sparks(u8 *, DeathColorPair *, s32, f32, s32);
 extern u8 **moby_get_linked_moby_vars(u8 *);
@@ -63,7 +63,7 @@ void dying_moby_list_update(void) {
             moby = dying_moby_list[i].obj;
             if (dying_moby_list[i].fade != 0.0f) {
                 colors = 0;
-                func_00476080(&dying_moby_list[i].fade, 0.0f, dying_moby_fade_rate * 0.020000001f);
+                math_approach(&dying_moby_list[i].fade, 0.0f, dying_moby_fade_rate * 0.020000001f);
                 bounds = vu0_set_w(*(vu0_q *)(moby + 0x10), vu0_w_const(0x40A0));
                 switch (dying_moby_list[i].kind) {
                 case 0: colors = &dying_moby_orange_death_colors; break;
@@ -88,7 +88,7 @@ void dying_moby_list_update(void) {
             moby = dying_moby_list[i].obj;
             fade = &dying_moby_list[i].fade;
             if (*fade != 0.0f) {
-                func_00476080(fade, 0.0f, dying_moby_fade_rate * 0.020000001f);
+                math_approach(fade, 0.0f, dying_moby_fade_rate * 0.020000001f);
                 moby_spawn_death_flames(moby, &dying_moby_blue_death_colors, *fade);
                 death_entry_apply_fade(i, dying_moby_blue_death_colors.second);
                 break;
@@ -99,7 +99,7 @@ void dying_moby_list_update(void) {
             moby = dying_moby_list[i].obj;
             fade = &dying_moby_list[i].fade;
             if (*fade != 0.0f) {
-                func_00476080(fade, 0.0f, dying_moby_fade_rate * 0.020000001f);
+                math_approach(fade, 0.0f, dying_moby_fade_rate * 0.020000001f);
                 if (0.9f <= *fade) {
                     ((void (*)(u8 *, DeathColorPair *, f32))dying_moby_emit_puffs)(moby, &dying_moby_blue_death_colors, *fade);
                     linked_moby = moby_get_linked_moby_vars(moby);
@@ -116,7 +116,7 @@ void dying_moby_list_update(void) {
             moby = dying_moby_list[i].obj;
             fade = &dying_moby_list[i].fade;
             if (*fade != 0.0f) {
-                func_00476080(fade, 0.0f, dying_moby_fade_rate * 0.020000001f);
+                math_approach(fade, 0.0f, dying_moby_fade_rate * 0.020000001f);
                 if (0.9f <= *fade) {
                     ((void (*)(u8 *, DeathColorPair *, f32))dying_moby_emit_puffs_second_textures)(moby, &dying_moby_blue_death_colors, *fade);
                     linked_moby = moby_get_linked_moby_vars(moby);

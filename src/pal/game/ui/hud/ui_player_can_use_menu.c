@@ -22,7 +22,7 @@ extern s32 pending_game_state;
 /* Keep the retail gp-relative load. The strong definition is in src/pal/game/ui/menus/item_select_get_item_description.c. */
 s32 is_online_game __attribute__((weak)) = 0;
 extern void *local_hero_get(s32 arg0);
-extern s32 func_0053F550(void *object);
+extern s32 hero_vehicle_is_wrecked(void *object);
 
 /* Returns whether a player may use the menu: a global state must be -2, and unless owner matches
    the record's allowed owner there must be no lock, with further checks that the hero is alive
@@ -48,7 +48,7 @@ s32 ui_player_can_use_menu(s32 index, s32 owner) {
         state = hero->state;
         if (state == 0x39 || state == 0x68 || state == 0x6A || state == 0x76 || state == 0x7A ||
             state == 0x7B || state == 0x7E || state == 0x7F || state == 0x94 || state == 0x99 ||
-            func_0053F550(hero) != 0) {
+            hero_vehicle_is_wrecked(hero) != 0) {
             return 0;
         }
     }

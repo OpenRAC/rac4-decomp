@@ -5,15 +5,15 @@
 #include "names/pal/levels.h"
 
 extern void libc_memcpy(u8 *, u8 *, s32);
-extern void func_L00_004F7228(void *);
+extern void bio_reset_retry_flags(void *);
 extern s32 ERR_put_error(s32, s32, s32, s32, s32);
 extern void *crypto_malloc(s32);
 extern void crypto_free(void *);
-extern s32 buffer_gets(void *, void *, s32);
-extern s32 func_L00_00516C28(void *, s32, s32, s32);
+extern s32 bio_write(void *, void *, s32);
+extern s32 bio_int_ctrl(void *, s32, s32, s32);
 /* The PAL dispatcher forwards the full option and result registers. */
 extern s64 bio_ctrl_pal(void *, s32, s64, s32);
-extern void func_L00_00516E90(BufferedMenuIo *);
+extern void bio_copy_next_retry(BufferedMenuIo *);
 
 /* Handles control commands for the buffering filter: reset, pending counts, line count, preload
    of input, buffer resize, flush and duplicate; others go to the next object. */
@@ -118,19 +118,19 @@ s64 buffer_ctrl(BufferedMenuIo *io, s32 command, s64 option, void *data)
         }
         break;
     case 101:
-        func_L00_004F7228(io);
+        bio_reset_retry_flags(io);
         result = bio_ctrl_pal(io->next, command, option, (s32)data);
-        func_L00_00516E90(io);
+        bio_copy_next_retry(io);
         break;
     case 11:
         if (b->output_length > 0) {
             do {
-                func_L00_004F7228(io);
+                bio_reset_retry_flags(io);
                 if (b->output_length <= b->output_offset) {
                     break;
                 }
-                written = buffer_gets(io->next, b->output_data + b->output_offset, b->output_length - b->output_offset);
-                func_L00_00516E90(io);
+                written = bio_write(io->next, b->output_data + b->output_offset, b->output_length - b->output_offset);
+                bio_copy_next_retry(io);
                 if (written <= 0) {
                     return written;
                 }
@@ -141,8 +141,8 @@ s64 buffer_ctrl(BufferedMenuIo *io, s32 command, s64 option, void *data)
         result = bio_ctrl_pal(io->next, command, option, (s32)data);
         break;
     case 12:
-        if (!func_L00_00516C28(data, 117, b->input_size, 0) ||
-            !func_L00_00516C28(data, 117, b->output_size, 1)) {
+        if (!bio_int_ctrl(data, 117, b->input_size, 0) ||
+            !bio_int_ctrl(data, 117, b->output_size, 1)) {
             result = 0;
         }
         break;

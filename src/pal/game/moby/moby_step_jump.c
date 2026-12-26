@@ -85,7 +85,7 @@ extern Jump *moby_get_reaction_vars(Moby *);
 extern Motion *moby_get_motion_vars_pal(Moby *);
 extern f32 moby_compute_anim_time(Moby *);
 extern f32 moby_get_time_scale(Moby *);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern s32 moby_motion_collide(Moby *, Motion *, s32);
 extern void angle_approach_accel_pal(f32 *, f32, f32 *, f32, f32, f32, s32);
 extern void moby_motion_find_ground(Moby *, Motion *, vu0_q *, f32);
@@ -132,7 +132,7 @@ static __inline__ void slow(Motion *motion, Jump *jump) {
     f32 speed;
 
     vu0_store_x(&speed, length_xy(motion->velocity));
-    func_00476080(&speed, 0.0f, jump->ground_deceleration);
+    math_approach(&speed, 0.0f, jump->ground_deceleration);
     motion->velocity = vu0_resize_xy(&motion->velocity, speed);
     motion->velocity = vu0_set_z(motion->velocity, vu0_const_x(0));
 }
@@ -217,7 +217,7 @@ s32 moby_step_jump(Moby *moby) {
     if (reaction->phase >= 2) {
         amount = 0.0f;
     }
-    func_00476080(&speed, amount, limit);
+    math_approach(&speed, amount, limit);
     motion->velocity = vu0_resize_xy(&motion->velocity, speed);
     if (moby_motion_collide(moby, motion, 1)) {
         result = 4;
@@ -308,7 +308,7 @@ s32 moby_step_jump(Moby *moby) {
     }
     rate = rate > 10.0f ? 10.0f : rate;
     rate = rate < 0.0f ? 0.0f : rate;
-    func_00476080(&moby->anim_speed, rate, 0.24000001f);
+    math_approach(&moby->anim_speed, rate, 0.24000001f);
     if (outside(moby->position, reaction->min_height)) {
         result |= 3;
     }

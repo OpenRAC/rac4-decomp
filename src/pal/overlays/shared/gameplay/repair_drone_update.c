@@ -103,7 +103,7 @@ extern void particle_spawn_type2(vu0_q *, vu0_q *, vu0_q *, u32, u32, s32, s32, 
 extern void message_request_once_pal(s32, s32, s32);
 extern f32 rand_range_pal(f32, f32);
 extern void func_00474368(Moby *, s32, s32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern void moby_set_tint(Moby *, s32, s32, s32 *);
 extern vu0_q gravity_move_point(vu0_q, vu0_q, f32);
 extern s32 moby_get_random_volume_points(Moby *, vu0_q *, s32, s32);
@@ -164,7 +164,7 @@ static __inline__ void approach(Moby *moby, RepairDroneVars *vars, vu0_q target)
     vu0_q way = vu0_sub_xyz(target, vars->place);
     f32 far = length_of(way);
 
-    func_00476080(&vars->speed, 0.6f, 0.008f);
+    math_approach(&vars->speed, 0.6f, 0.008f);
     vars->speed = clamp(vars->speed, 0.0f, far);
     way = vu0_scale_xyz(way, vu0_float_x(vars->speed / far));
     moby->position = vu0_add_xyz(moby->position, way);

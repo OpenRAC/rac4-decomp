@@ -5,8 +5,8 @@
 
 extern s32 *net_errno_ptr_forward(void);
 extern s64 net_socket_send_call_mp(s32 handle, const void *data, u32 count, u32 flags);
-extern void func_L00_004F7228(PalConnectionRequest *request);
-extern s32 func_L00_00506028(s32 result);
+extern void bio_reset_retry_flags(PalConnectionRequest *request);
+extern s32 bio_socket_should_retry(s32 result);
 
 /* Sends bytes from `src` through the BIO socket and sets the write retry flags when needed.
    Returns the send result. */
@@ -16,8 +16,8 @@ s32 bio_socket_write(PalConnectionRequest *request, const void *data, u32 count)
 
     *net_errno_ptr_forward() = 0;
     result = net_socket_send_call_mp(*(s32 *)((u8 *)request + 0x1C), data, count, 0);
-    func_L00_004F7228(request);
-    if (result <= 0 && func_L00_00506028(result)) {
+    bio_reset_retry_flags(request);
+    if (result <= 0 && bio_socket_should_retry(result)) {
         bio_set_retry_write(request);
     }
     return result;

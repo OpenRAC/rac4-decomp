@@ -28,7 +28,7 @@ typedef struct {
 
 extern vu0_q flying_rider_get_offset_point(f32, f32, f32);
 extern f32 math_atan2_pal(f32, f32);
-extern f32 func_004767E0__pal(f32 *pos, f32 target, f32 *vel, f32 step, f32 accel, f32 maxSpeed, s32 mode);
+extern f32 angle_approach_accel_pal(f32 *pos, f32 target, f32 *vel, f32 step, f32 accel, f32 maxSpeed, s32 mode);
 extern void moby_motion_move(Moby *, vu0_q, f32);
 
 /* The angle from one point to another in the ground plane. */
@@ -44,7 +44,7 @@ void flying_rider_move_to_offset(Moby *moby) {
     vu0_q way = vu0_sub_xyz(place, moby->position);
     f32 wanted = heading(&place, &state->target);
 
-    func_004767E0__pal(&yaw, wanted, &state->turnSpeed, 0.010053097f, 0.010053097f, 0.08f * 3.1415927f, 0);
+    angle_approach_accel_pal(&yaw, wanted, &state->turnSpeed, 0.010053097f, 0.010053097f, 0.08f * 3.1415927f, 0);
     state->busy = 1;
     moby_motion_move(moby, way, yaw);
     state->busy = 0;

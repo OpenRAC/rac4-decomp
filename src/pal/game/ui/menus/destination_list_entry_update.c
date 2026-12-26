@@ -23,8 +23,8 @@ typedef struct Owner {
     s32 selected;
 } Owner;
 
-extern s32 func_0054AAD8(s32);
-extern void *func_0054A980(s32);
+extern s32 level_get_challenge_set(s32);
+extern void *challenge_set_get(s32);
 extern s32 func_004BF098(s32);
 extern s32 ui_id_offset(s32 *, s32);
 extern const char *text_get(s32);
@@ -41,7 +41,7 @@ void destination_list_entry_update(Owner *owner, Row *row, s32 index)
     u8 *flags;
 
     if (e->custom == 0) {
-        Level *info = func_0054A980(func_0054AAD8(e->id));
+        Level *info = challenge_set_get(level_get_challenge_set(e->id));
         gui_element_set_text(ui_id_offset(&row->group, 3), text_get(info->name));
     } else {
         s32 name = func_004BF098(e->id);

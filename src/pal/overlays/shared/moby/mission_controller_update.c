@@ -95,45 +95,45 @@ extern s32 D_00222CC4;
 extern u32 mission_result_voice_handle;
 
 extern void func_L01_003CC170(void *);
-extern Mission *func_L01_00584068(s32);
+extern Mission *mission_get_record(s32);
 extern void views_set_black(void);
 extern s32 func_0046AC80(void);
 extern s32 challenge_id_get_ntsc(s32, s32);
-extern void *vendor_weapon_level_up(s32);
+extern void *challenge_def_get(s32);
 extern void func_L01_00591BD8(u8 *, s32, s32);
-extern s32 func_0053F550(void *);
+extern s32 hero_vehicle_is_wrecked(void *);
 extern void hero_respawn(void *);
 extern s32 func_L01_003CC228(void);
-extern void func_L01_005D73D0(s32, s32);
+extern void ui_player_open_menu_page(s32, s32);
 extern void chunk_switch(s32, s32);
-extern s32 func_L01_00653498(void);
+extern s32 level_asset_load_get_current(void);
 extern void *class_vtable_get(s32, s32, s32);
 extern s32 mission_complete(void);
 extern void music_restart_track(s32, s32, s32);
 extern void func_L01_00627378(s32);
-extern s32 func_L01_005840A8(s32);
-extern s32 func_L01_00524428(s32);
+extern s32 mission_world_is_ready(s32);
+extern s32 camera_scene_chain_is_done(s32);
 extern void ui_player_set_mode(s32, s32);
-extern s32 func_L01_0054D320(f32);
+extern s32 view_blend_weights_fade_out(f32);
 extern void func_L00_00753168(s32);
 extern void func_L01_005841D0(void);
 extern s32 timer_tick_pal(s32 *);
-extern void func_L01_005D72F8(s32, s32);
+extern void water_start_ripple_patch(s32, s32);
 extern s32 func_L01_005853C8(Check *, s32 *, s32);
 extern s32 func_L01_00586750(void);
 extern void func_L00_0061E868(s32);
 extern void map_selection_begin_level(s32, s32);
 extern void func_001588C8(s32);
 extern s32 func_L01_005B6C08(void *, s32, s32, s32, s32, s32);
-extern void func_00489368(void);
-extern void func_L01_00584568(void);
-extern s32 func_0047F568(s32, s32, s32, s32, u8 *);
+extern void music_stop_and_wait(void);
+extern void mission_record_completion(void);
+extern s32 game_state_request(s32, s32, s32, s32, u8 *);
 extern void func_L00_00519040(s32);
-extern void func_L00_0061E6E0(s32, s32);
+extern void map_selection_cancel_level(s32, s32);
 extern u32 voice_stream_play(void *, s32, s32, void *, u32);
 extern s32 scene_fade_in_advance(f32);
 extern s32 func_L01_00586830(void);
-extern s32 func_L01_00584118(s32);
+extern s32 mission_start_load(s32);
 
 static inline Level *currentLevel(void)
 {
@@ -164,7 +164,7 @@ static inline void restorePlayers(void)
                 (state = *(s32 *)(player + 0x25CC)) == 0x39 ||
                 state == 0x68 || state == 0x6A || state == 0x76 ||
                 state == 0x7A || state == 0x7B || state == 0x7E || state == 0x7F ||
-                state == 0x94 || state == 0x99 || func_0053F550(player)))
+                state == 0x94 || state == 0x99 || hero_vehicle_is_wrecked(player)))
             hero_respawn(player);
     }
 }
@@ -203,7 +203,7 @@ static inline void track(s32 id)
 
 static inline ChallengeDef *lookup(s32 level, s32 mission)
 {
-    return vendor_weapon_level_up(challenge_id_get_ntsc(level, mission));
+    return challenge_def_get(challenge_id_get_ntsc(level, mission));
 }
 
 static inline void countResult(s32 won)
@@ -233,7 +233,7 @@ void mission_controller_update(Object *obj)
     if (!obj->state)
         func_L01_003CC170(obj);
     v = obj->vars;
-    mission = func_L01_00584068(current_mission);
+    mission = mission_get_record(current_mission);
     switch (obj->state) {
     case 1:
         if (entered(obj))
@@ -280,9 +280,9 @@ void mission_controller_update(Object *obj)
         if (!game_state && D_0021E894__pal == -2 && !D_0021DDB4 && func_L01_003CC228()) {
             if (testFlag(currentLevel()->flags, 4) &&
                 current_level != 15 && current_level != 35)
-                func_L01_005D73D0(0, 3);
+                ui_player_open_menu_page(0, 3);
             else
-                func_L01_005D73D0(0, 2);
+                ui_player_open_menu_page(0, 2);
         }
         break;
     case 4:
@@ -290,7 +290,7 @@ void mission_controller_update(Object *obj)
         func_L01_00591BD8((u8 *)obj, 5, -1);
         break;
     case 5:
-        if (mission->owner == func_L01_00653498()) {
+        if (mission->owner == level_asset_load_get_current()) {
             if (level_change_state.pending) {
                 hooks = class_vtable_get(0x208A, 0, 20);
                 if (!hooks)
@@ -307,13 +307,13 @@ void mission_controller_update(Object *obj)
             } else {
                 func_L01_00591BD8((u8 *)obj, 8, -1);
             }
-        } else if (func_L01_005840A8(mission->owner)) {
+        } else if (mission_world_is_ready(mission->owner)) {
             func_L01_00591BD8((u8 *)obj, 6, -1);
         }
         break;
 
     case 7:
-        if (mission->intro != -1 && func_L01_00524428(mission->intro)) {
+        if (mission->intro != -1 && camera_scene_chain_is_done(mission->intro)) {
             start(obj);
         } else if (mission->introObject != -1) {
             entity = &moby_array[mission->introObject];
@@ -323,7 +323,7 @@ void mission_controller_update(Object *obj)
         }
         break;
     case 8:
-        if (func_L01_0054D320(0.120000005f))
+        if (view_blend_weights_fade_out(0.120000005f))
             start(obj);
         break;
 
@@ -364,7 +364,7 @@ void mission_controller_update(Object *obj)
                             (state = *(s32 *)(player + 0x25CC)) == 0x39 ||
                             state == 0x68 || state == 0x6A || state == 0x76 ||
                             state == 0x7A || state == 0x7B || state == 0x7E || state == 0x7F ||
-                            state == 0x94 || state == 0x99 || func_0053F550(player))
+                            state == 0x94 || state == 0x99 || hero_vehicle_is_wrecked(player))
                             ++down;
                     }
                 }
@@ -399,7 +399,7 @@ void mission_controller_update(Object *obj)
             s32 screen;
             for (screen = 0; screen < *hero_count_ptr; ++screen) {
                 f32 value;
-                func_L01_005D72F8(screen, 2);
+                water_start_ripple_patch(screen, 2);
                 value = D_00222B50__pal[screen] + 0.012f;
                 D_00222B50__pal[screen] = value < 0.8f ? value : 0.8f;
             }
@@ -415,7 +415,7 @@ void mission_controller_update(Object *obj)
         break;
     case 11:
         holdPlayers();
-        if (mission->outro != -1 && func_L01_00524428(mission->outro)) {
+        if (mission->outro != -1 && camera_scene_chain_is_done(mission->outro)) {
             func_L01_00591BD8((u8 *)obj, 13, -1);
         } else if (mission->outroObject != -1) {
             entity = &moby_array[mission->outroObject];
@@ -435,18 +435,18 @@ void mission_controller_update(Object *obj)
             func_L00_00753168(0);
             func_001588C8(9);
             func_L01_005B6C08(&D_00222EF8__pal, 6, 0, 300, 0, 0);
-            func_00489368();
+            music_stop_and_wait();
             audio_group_fade_levels[0] = 0x400;
             audio_group_fade_levels[1] = 0x400;
             v->previous = testFlag(level_progress[0].flags, 3);
             if (v->won)
-                func_L01_00584568();
+                mission_record_completion();
             if (mission->showResults) {
                 if (!D_0021E8A4 && coop_campaign_active == 1)
                     restorePlayers();
-                func_0047F568(4, 1, 13, 0, NULL);
+                game_state_request(4, 1, 13, 0, NULL);
                 func_L00_00519040(D_00222CC4);
-                func_L00_0061E6E0(0, 4);
+                map_selection_cancel_level(0, 4);
                 mission_result_voice_handle = voice_stream_play(&D_00222EF8__pal, v->won ? 0 : 2, 6, NULL, 6);
             }
         }
@@ -490,7 +490,7 @@ void mission_controller_update(Object *obj)
     case 16:
         if (!game_state && scene_fade_in_advance(0.120000005f)) {
             clearViews();
-            if (func_L01_00584118(current_mission) & 0xFF)
+            if (mission_start_load(current_mission) & 0xFF)
                 func_L01_00591BD8((u8 *)obj, 6, -1);
         }
         break;

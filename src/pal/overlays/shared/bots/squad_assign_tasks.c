@@ -37,10 +37,10 @@ extern Search squad_task_search_ntsc;
 extern s32 game_frame_count;
 
 extern void *func_0045D090(void *arg0);
-extern s32 func_L01_0056D6F8(const u8 *list, const void *item, s32 *out_index);
+extern s32 moby_list_find(const u8 *list, const void *item, s32 *out_index);
 extern s32 spawn_link_release_order(void *arg0, void *arg1);
-extern int func_L01_0056D748(int *arg0, fn_0056D748 arg1, int arg2);
-extern s32 func_L01_0056E8E0(void *arg0, u8 *arg1, void *arg2, f32 arg3);
+extern int moby_list_for_each(int *arg0, fn_0056D748 arg1, int arg2);
+extern s32 spawn_link_set_order(void *arg0, u8 *arg1, void *arg2, f32 arg3);
 extern void squad_task_rate_member();
 
 /* Drops stale assignments from a chain of squad tasks, then for each task that needs one rates
@@ -57,7 +57,7 @@ void squad_assign_tasks(u8 *owner, s32 arg, Node *node)
         if (node->target != NULL) {
             obj = func_0045D090(node->target);
             if (node->target == NULL || node->target->kind == 0xFE || node->target->kind == 0xFD
-                || !func_L01_0056D6F8(owner + 0xD0, node->target, NULL) || obj == NULL
+                || !moby_list_find(owner + 0xD0, node->target, NULL) || obj == NULL
                 || obj->state == 2) {
                 spawn_link_release_order(node, node->target);
             }
@@ -70,7 +70,7 @@ void squad_assign_tasks(u8 *owner, s32 arg, Node *node)
         squad_task_search_ntsc.node = node;
         squad_task_search_ntsc.found = NULL;
         squad_task_search_ntsc.arg = arg;
-        if (!func_L01_0056D748((int *)(owner + 0xD0), (fn_0056D748)squad_task_rate_member, (int)&squad_task_search_ntsc)) {
+        if (!moby_list_for_each((int *)(owner + 0xD0), (fn_0056D748)squad_task_rate_member, (int)&squad_task_search_ntsc)) {
             continue;
         }
         if (squad_task_search_ntsc.found == NULL) {
@@ -86,6 +86,6 @@ void squad_assign_tasks(u8 *owner, s32 arg, Node *node)
         if (obj != NULL && obj->f1C != 0) {
             spawn_link_release_order(obj->f4, squad_task_search_ntsc.found);
         }
-        func_L01_0056E8E0(owner, (u8 *)node, squad_task_search_ntsc.found, squad_task_search_ntsc.dist);
+        spawn_link_set_order(owner, (u8 *)node, squad_task_search_ntsc.found, squad_task_search_ntsc.dist);
     }
 }

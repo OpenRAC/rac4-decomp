@@ -80,7 +80,7 @@ typedef struct {
 
 extern Settings game_settings;
 extern s32 camera_invert_yaw[][10];
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern f32 angle_add_pal(f32 angle, f32 change);
 extern f32 angle_spring_step(f32 *position, f32 *velocity, f32 target, f32 acceleration, f32 damping, f32 limit, s32 mode);
 
@@ -185,8 +185,8 @@ void hover_ship_animate_parts(Moby *moby) {
         right = MAX(MIN(right, 0.3f), -0.4f);
         lean = MAX(MIN(lean - stick * 0.2f, 0.2f), -0.2f);
     }
-    func_00476080(&vars->right_flap_angle, left, 0.03490659f);
-    func_00476080(&vars->left_flap_angle, right, 0.03490659f);
+    math_approach(&vars->right_flap_angle, left, 0.03490659f);
+    math_approach(&vars->left_flap_angle, right, 0.03490659f);
     vars->turn_2F0 = axis_turn(1, vars->right_flap_angle, &vf15);
     vars->turn_330 = axis_turn(1, vars->left_flap_angle, &vf15);
     if (pad) {

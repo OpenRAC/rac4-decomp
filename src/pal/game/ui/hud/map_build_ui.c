@@ -36,7 +36,7 @@ extern s32 gui_element_set_visible_ntsc(u32 id, s32 enabled);
 extern s32 gui_page_add_text_box_ntsc(u32 key);
 extern s32 gui_element_set_position_ntsc(s32 handle, f32 a, f32 b);
 extern s32 gui_element_set_text_scale_ntsc(u32 id, f32 amount);
-extern s32 gui_element_apply_anim_frame(u32 id, s32 enabled);
+extern s32 gui_element_set_shadow(u32 id, s32 enabled);
 extern s32 gui_text_box_set_layout(u32 id, s32 mask, s32 enabled);
 extern s32 gui_page_add_text_ntsc(u32 key);
 extern s32 gui_element_set_alpha(u32 id, f32 amount);
@@ -50,11 +50,11 @@ void map_build_ui(void)
     u32 color;
     s32 row;
 
-    gui_context_select_pal(0x70000);
-    gui_context_select_pal(0x70001);
+    gui_group_create(0x70000);
+    gui_group_create(0x70001);
     gui_container_set_clip(0x70001, 1);
     gui_group_set_flag_ntsc(0x70001, 8, 1);
-    gui_context_select_pal(0x70002);
+    gui_group_create(0x70002);
     gui_group_set_flag_ntsc(0x70002, 2, 1);
 
     gui_page_add_element_ntsc(0x70003);
@@ -105,7 +105,7 @@ void map_build_ui(void)
     gui_group_append_element_ntsc(0x70000, map_frame_gui);
     gui_element_set_visible_ntsc(ui_id_offset(&map_frame_gui, 2), 0);
 
-    gui_context_select_pal(0x7000F);
+    gui_group_create(0x7000F);
     gui_page_add_element_ntsc(0x7000E);
     gui_element_set_size_ntsc(0x7000E, 0.04f, 0.0533332f);
     gui_element_set_color_ntsc(0x7000E, 0x80D0D0D0);
@@ -134,7 +134,7 @@ void map_build_ui(void)
     gui_element_set_text_scale_ntsc(0x7000B, map_title_scales[layout]);
     gui_element_set_size_ntsc(0x7000B, map_text_widths[layout], 1.0f);
     gui_element_set_color_ntsc(0x7000B, 0x80D0D0D0);
-    gui_element_apply_anim_frame(0x7000B, 1);
+    gui_element_set_shadow(0x7000B, 1);
     gui_text_box_set_layout(0x7000B, 1, 1);
     gui_element_set_visible_ntsc(0x7000B, 0);
     gui_group_append_element_ntsc(0x70000, 0x7000B);
@@ -144,7 +144,7 @@ void map_build_ui(void)
     gui_element_set_text_scale_ntsc(0x7000C, map_hint_text_scales[layout]);
     gui_element_set_size_ntsc(0x7000C, map_text_widths[layout], 1.0f);
     gui_element_set_color_ntsc(0x7000C, 0x80D0D0D0);
-    gui_element_apply_anim_frame(0x7000C, 1);
+    gui_element_set_shadow(0x7000C, 1);
     gui_text_box_set_layout(0x7000C, 1, 1);
     gui_element_set_visible_ntsc(0x7000C, 0);
     gui_group_append_element_ntsc(0x70000, 0x7000C);
@@ -153,7 +153,7 @@ void map_build_ui(void)
     gui_element_set_position_ntsc(0x70011, D_003D92A0[layout].x, D_003D92A0[layout].y);
     gui_element_set_size_ntsc(0x70011, map_title_scales[layout], map_title_scales[layout]);
     gui_element_set_color_ntsc(0x70011, 0x80D0D0D0);
-    gui_element_apply_anim_frame(0x70011, 1);
+    gui_element_set_shadow(0x70011, 1);
     gui_element_set_alpha(0x70011, 0.0f);
     gui_element_set_alignment_by_id(0x70011, 3, 3);
     gui_group_append_element_ntsc(0x70000, 0x70011);

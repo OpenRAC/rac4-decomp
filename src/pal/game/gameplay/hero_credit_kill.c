@@ -61,7 +61,7 @@ extern s32 is_online_game;
 extern s32 D_0021EE58;
 
 extern void *moby_get_damage_vars(void *object);
-extern s32 func_00476660(void *o);
+extern s32 moby_get_reaction_vars(void *o);
 extern s32 mp_player_from_moby_ntsc(s32 arg0);
 extern void *class_vtable_get(s32 object_class, s32 selector, s32 unused);
 extern s32 rand_below(s32 a0);
@@ -141,7 +141,7 @@ void hero_credit_kill(void *moby, s32 flag) {
     Hero *other;
 
     damage = moby_get_damage_vars(moby);
-    damage_info = (Info *)func_00476660(moby);
+    damage_info = (Info *)moby_get_reaction_vars(moby);
     if (damage == 0) {
         return;
     }

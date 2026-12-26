@@ -111,7 +111,7 @@ extern s32 weapon_pad_claim_event_pending(Moby *);
 extern void weapon_pad_send_claim(Moby *, s32, s32);
 extern void callback_list_append_pal(void *, void (*)(void *), void *);
 extern void weapon_pad_draw_rings(void *);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern s32 color_mix_pal(s32, s32, f32);
 extern void pad_store_pulse_color(Moby *, void *, s32, s32, f32);
 extern void moby_remove_joint_modifier_pal(Moby *, void *);
@@ -231,7 +231,7 @@ void item_pad_update(Moby *moby)
         if (enter_state(moby)) vars->alpha = 0.0f;
         if (vars->alpha < 0.85f) {
             callback_list_append_pal(&D_00222618, weapon_pad_draw_rings, moby);
-            func_00476080(&vars->alpha, 0.85f, 0.036000002f);
+            math_approach(&vars->alpha, 0.85f, 0.036000002f);
         } else {
             func_00474368(moby, 1, -1);
         }

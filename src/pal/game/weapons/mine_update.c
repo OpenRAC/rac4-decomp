@@ -311,7 +311,7 @@ extern f32 mine_height_of_point(Moby *, vu0_q *);
 extern void mine_flatten_velocity(Moby *);
 extern s32 coll_sphere_mobys(vu0_q *, s32, Moby *, DamageRecord *, f32);
 extern s32 coll_sphere_push(vu0_q *, s32, Moby *, f32);
-extern void func_00476080(f32 *, f32, f32);
+extern void math_approach(f32 *, f32, f32);
 extern void platform_move_pose(Moby *, Moby *, vu0_q, f32 *, vu0_q *, f32 *);
 extern SoundInstance *sound_from_handle(s16);
 extern void sound_stop_handle(s32);
@@ -1049,7 +1049,7 @@ void func_00417038__pal(Moby *moby) {
             vu0_q ground;
 
             if (vars->f1FC == 0) {
-                func_00476080(&moby->scale, moby->cls->scale * 1.85f, moby->cls->scale * 0.05f);
+                math_approach(&moby->scale, moby->cls->scale * 1.85f, moby->cls->scale * 0.05f);
             }
             mine_find_ground_point(moby, &ground, &moby->pos);
             if (vars->f8C != 0) {

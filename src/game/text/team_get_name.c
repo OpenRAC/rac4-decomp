@@ -7,6 +7,6 @@ extern s32 team_name_text_ids[];
 
 /* Looks up the game text for the id at this index of a table; callers use the index as a team
    number and format the result as the team's name. */
-void team_get_name(s32 team) {
-    text_get(team_name_text_ids[team]);
+const char *team_get_name(s32 team) {
+    return text_get(team_name_text_ids[team]);
 }

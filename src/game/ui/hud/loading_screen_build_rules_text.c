@@ -54,14 +54,14 @@ extern MatchRules local_match_rules;
 extern LoadingScreenRulesText loading_screen_rule_columns;
 extern char loading_screen_number_format[];
 
-char D_00222188__pal[8] = { 0 };
+char D_00222088[8] = { 0 };
 char loading_screen_node_limit_text[8] = { 0 };
-char D_00222198__pal[8] = { 0 };
-char D_002221A0__pal[8] = { 0 };
+char D_00222098[8] = { 0 };
+char D_002220A0[8] = { 0 };
 char loading_screen_capture_limit_text[8] = { 0 };
 char loading_screen_kill_limit_text[8] = { 0 };
 char loading_screen_hill_time_limit_text[8] = { 0 };
-char D_002221C0__pal[8] = { 0 };
+char D_002220C0[8] = { 0 };
 char loading_screen_last_page_kill_limit_text[8] = { 0 };
 
 extern const char *text_get(s32 id);
@@ -93,19 +93,19 @@ void loading_screen_build_rules_text(void)
         libc_strcpy(loading_screen_rule_columns.left[n++], text_get(0x3120));
         n = 0;
         if (local_match_rules.fA == 0) {
-            libc_sprintf(D_00222188__pal, loading_screen_number_format, local_match_rules.f29);
-            libc_strcpy(loading_screen_rule_columns.right[n++], D_00222188__pal);
+            libc_sprintf(D_00222088, loading_screen_number_format, local_match_rules.f29);
+            libc_strcpy(loading_screen_rule_columns.right[n++], D_00222088);
         }
         if (local_match_rules.f23 == 0 && local_match_rules.fA == 0) {
             libc_sprintf(loading_screen_node_limit_text, loading_screen_number_format, local_match_rules.f1B * 10);
             libc_strcpy(loading_screen_rule_columns.right[n++], loading_screen_node_limit_text);
         }
         if (local_match_rules.fA == 0) {
-            libc_sprintf(D_00222198__pal, loading_screen_number_format, local_match_rules.f26);
-            libc_strcpy(loading_screen_rule_columns.right[n++], D_00222198__pal);
+            libc_sprintf(D_00222098, loading_screen_number_format, local_match_rules.f26);
+            libc_strcpy(loading_screen_rule_columns.right[n++], D_00222098);
         }
-        libc_sprintf(D_002221A0__pal, loading_screen_number_format, local_match_rules.f24);
-        libc_strcpy(loading_screen_rule_columns.right[n++], D_002221A0__pal);
+        libc_sprintf(D_002220A0, loading_screen_number_format, local_match_rules.f24);
+        libc_strcpy(loading_screen_rule_columns.right[n++], D_002220A0);
         text = text_get(local_match_rules.f2A > 0 ? 0x311B : 0x311C);
         libc_strcpy(loading_screen_rule_columns.right[n++], text);
         if (local_match_rules.f23 != 0) {
@@ -174,8 +174,8 @@ void loading_screen_build_rules_text(void)
         } else {
             libc_strcpy(loading_screen_rule_columns.right[n++], text_get(0x1328));
         }
-        libc_sprintf(D_002221C0__pal, loading_screen_number_format, local_match_rules.f2C);
-        libc_strcpy(loading_screen_rule_columns.right[n++], D_002221C0__pal);
+        libc_sprintf(D_002220C0, loading_screen_number_format, local_match_rules.f2C);
+        libc_strcpy(loading_screen_rule_columns.right[n++], D_002220C0);
         text = text_get(local_match_rules.f22 > 0 ? 0xF3E : 0xF3F);
         libc_strcpy(loading_screen_rule_columns.right[n++], text);
         text = text_get(local_match_rules.f2D > 0 ? 0xF3E : 0xF3F);

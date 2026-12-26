@@ -20,9 +20,9 @@ extern s32 vram_alloc_base;
 extern u64 display_setup_image[];
 extern void gfx_init_display(s32, s32, s32, s32, s32, s32);
 extern void screen_info_update_pixel_size(void);
-extern void func_00459430(void);
+extern void gfx_put_draw_env_pal(void);
 extern void screen_copy_buffer_draw(s32);
-extern void func_00459408(void);
+extern void display_env_apply(void);
 extern void fill_words(void *, s32, s32);
 extern void func_L00_006F91C0(void);
 enum { KiB = 1024 };
@@ -94,11 +94,11 @@ void gfx_init_display_l10(s32 init) {
         flush_cache(0);
         graphics_wait_paths_idle(0, 0);
         flush_cache(0);
-        func_00459430();
+        gfx_put_draw_env_pal();
         screen_copy_buffer_draw(0);
         flush_cache(0);
         graphics_wait_paths_idle(0, 0);
-        func_00459408();
+        display_env_apply();
         fill_words(display_setup_image, 0, 4096);
         tiles = (display_settings[172] * display_settings[173]) >> 10;
         for (i = 0; i < tiles; i++) {

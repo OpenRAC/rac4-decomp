@@ -43,7 +43,7 @@ extern u32 func_L00_005BD140(u32, u32, f32);
 extern s32 gui_element_set_position_mp_menu(s32 handle, f32 a, f32 b);
 extern s32 gui_element_set_color_by_id_level(s32 handle, u32 value);
 extern s32 func_L00_0069D028(s32, s32);
-extern void func_L00_0069DC48(s32);
+extern s32 func_L00_0069DC48(s32);
 extern s32 func_L00_0069DC90(void);
 
 static __inline__ f32 text_width(s8 *str, f32 size) {
@@ -54,7 +54,7 @@ static __inline__ f32 text_width(s8 *str, f32 size) {
 }
 
 /* Show an entry's counter: format its texts, scale and tint the labels and place them. */
-void hud_counter_show(s32 index, s32 label, s32 value, s32 total) {
+s32 hud_counter_show(s32 index, s32 label, s32 value, s32 total) {
     s32 saved = func_L00_0069DC90();
     s32 slot;
     s32 over_limit;
@@ -119,5 +119,5 @@ void hud_counter_show(s32 index, s32 label, s32 value, s32 total) {
     half *= 1.05f;
     gui_element_set_position_mp_menu(0xE000B, hud_counter_slot_positions[slot].x, y);
     gui_element_set_position_mp_menu(0xE000A, hud_counter_slot_positions[slot].x - width - half, y);
-    func_L00_0069DC48(saved);
+    return func_L00_0069DC48(saved);
 }

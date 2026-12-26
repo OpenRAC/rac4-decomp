@@ -32,7 +32,7 @@ typedef struct {
 extern s32 timer_tick_short(s16 *);
 extern void particle_free(Particle *);
 extern s32 rand_below_pal(s32);
-extern void func_00476080(f32 *, f32, f32);
+extern void math_approach(f32 *, f32, f32);
 extern f32 angle_add_pal(f32, f32);
 extern f32 math_sin(f32);
 extern f32 camera_yaw[];
@@ -93,7 +93,7 @@ void particle_update_falling_swirl(Particle *p)
         {
             f32 speed;
 
-            func_00476080(&speed, 0.026f, 0.002f);
+            math_approach(&speed, 0.026f, 0.002f);
             vars->velocity_z = speed;
             step = vu0_set_z(step, vu0_float_x(speed));
         }

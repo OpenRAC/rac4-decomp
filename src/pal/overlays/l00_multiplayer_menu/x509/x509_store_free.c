@@ -14,11 +14,11 @@ typedef struct MenuCertificateStore {
     MenuEntryArray *entries;
 } MenuCertificateStore;
 
-extern s32 func_L00_00541C38(PalDescriptorItem *);
+extern s32 X509_LOOKUP_init(PalDescriptorItem *);
 extern void X509_LOOKUP_free(PalDescriptorItem *);
 extern void sk_free(MenuEntryArray *);
 extern void crypto_free_ex_data(MenuEntryArray *, s32, MenuEntryArray **);
-extern void func_L00_004F8C38(s32, s32);
+extern void lh_doall(s32, s32);
 extern void x509_object_free(MenuCertificateRecord *);
 extern void lh_free(HashTable *);
 extern MenuEntryArray *x509_store_ex_data_methods;
@@ -30,12 +30,12 @@ void x509_store_free(MenuCertificateStore *store)
 
     for (i = 0; i < items->count; i++) {
         PalDescriptorItem *item = items->entries[i];
-        func_L00_00541C38(item);
+        X509_LOOKUP_init(item);
         X509_LOOKUP_free(item);
     }
     sk_free(items);
     crypto_free_ex_data(x509_store_ex_data_methods, (s32)store, &store->entries);
-    func_L00_004F8C38((s32)store->records, (s32)x509_object_free);
+    lh_doall((s32)store->records, (s32)x509_object_free);
     lh_free(store->records);
     crypto_free(store);
 }

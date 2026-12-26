@@ -78,7 +78,7 @@ extern void sound_instances_update(void);
 extern void deferred_callbacks_run_pal(void);
 extern void heroes_update_all_pal(void);
 extern void particle_update_all(void);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern s32 voice_stream_start(s32 *, u32);
 extern void disc_read_wait(s32);
 extern void level_header_load(void);
@@ -149,7 +149,7 @@ void scripted_scene_update_level(void) {
     D_00237100.time++;
     D_00237100.frame++;
     if (D_00237100.frame < 25) {
-        func_00476080(&D_002212D0, 0.0f, 0.048000004f);
+        math_approach(&D_002212D0, 0.0f, 0.048000004f);
         D_002212D0 = MIN(D_002212D0, 1.0f);
     }
     if (D_00237100.frame >= D_00237100.cue) {

@@ -2,7 +2,7 @@
 #include "ui_object.h"
 #include "names/pal/game.h"
 
-extern s32 gui_sweep_step_pal(u8 *arg0);
+extern s32 gui_layout_read_int(u8 *arg0);
 extern s32 gui_layout_read_word(u8 *arg0);
 extern f32 gui_layout_read_float(u8 *arg0);
 extern u8 gui_layout_read_byte(u8 *arg0);
@@ -52,7 +52,7 @@ u8 *gui_layout_load_model(u8 *stream, s32 id_base, s32 parent, u32 flags)
     p += 4;
     w = gui_layout_read_float(p);
     p += 4;
-    anim_index = gui_sweep_step_pal(p);
+    anim_index = gui_layout_read_int(p);
     p += 4;
     visible = gui_layout_read_word(p) != 0;
     p += 4;

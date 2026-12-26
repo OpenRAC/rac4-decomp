@@ -33,7 +33,7 @@ extern s32 libc_sprintf(s8 *arg0, s8 *arg1, ...);
 extern s32 net_file_upload(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 extern s32 net_file_delete(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern s32 net_file_download(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
-extern s32 func_L00_0076CED0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern s32 net_file_list(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern void mp_mail_entry_begin_save(s32 *arg0);
 extern void mp_mail_entry_format_path(s32 *arg0, u8 *arg1);
 extern s32 mp_mail_entry_start_transfer(u8 *request);
@@ -41,7 +41,7 @@ extern void mp_mail_pool_reset(MpMailOutboxRows *arg0);
 extern void *mp_mail_pool_get(MpMailOutboxRows *arg0, u32 arg1);
 extern void mp_mail_outbox_index_listed(s32 unused0, u8 *arg1, s32 unused2, u8 *arg3);
 extern void mp_mail_outbox_index_loaded(s32 a0, s32 a1, s32 arg2, void *arg3);
-extern void mp_ignore_bytes(s32 u0, s32 u1, s32 u2, u8 *a3);
+extern void mp_mail_outbox_index_deleted(s32 u0, s32 u1, s32 u2, u8 *a3);
 extern void mp_mail_outbox_message_listed(s32 unused, void *source, s32 skip, u8 *record);
 extern void mp_mail_outbox_save_done_ntsc(s32 unused0, s32 unused1, s32 flag, void *ctx);
 
@@ -59,7 +59,7 @@ void mp_mail_outbox_step(MpMailOutboxCommand *cmd)
         cmd->current_file_slot = -1;
         cmd->f10 = 0;
         cmd->f30 = 0;
-        cmd->result = func_L00_0076CED0(service, (s32)mp_mail_outbox_list_pattern, (s32)mp_mail_outbox_index_listed, (s32)cmd);
+        cmd->result = net_file_list(service, (s32)mp_mail_outbox_list_pattern, (s32)mp_mail_outbox_index_listed, (s32)cmd);
         if (cmd->result != 0xFFFFFFFF) {
             cmd->state = 7;
         }
@@ -71,7 +71,7 @@ void mp_mail_outbox_step(MpMailOutboxCommand *cmd)
         break;
     case 2:
         libc_sprintf(path, str_msgs_u_out_idx, id, cmd->write_file_slot);
-        cmd->result = net_file_delete(service, (s32)path, (s32)mp_ignore_bytes, (s32)cmd);
+        cmd->result = net_file_delete(service, (s32)path, (s32)mp_mail_outbox_index_deleted, (s32)cmd);
         if (cmd->result != 0xFFFFFFFF) {
             cmd->state = 8;
         }
@@ -104,7 +104,7 @@ void mp_mail_outbox_step(MpMailOutboxCommand *cmd)
         if (found) {
             mp_mail_entry_format_path(row, (u8 *)path);
             cmd->f2C = 0;
-            cmd->result = func_L00_0076CED0(service, (s32)path, (s32)mp_mail_outbox_message_listed, (s32)cmd);
+            cmd->result = net_file_list(service, (s32)path, (s32)mp_mail_outbox_message_listed, (s32)cmd);
             if (cmd->result != 0xFFFFFFFF) {
                 cmd->state = 10;
             }

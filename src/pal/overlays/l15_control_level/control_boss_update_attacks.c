@@ -159,7 +159,7 @@ extern f32 rand_angle_pal(void);
 extern void moby_set_anim(Moby *, s32, s32, f32);
 extern void func_00474368(Moby *, s32, s32);
 extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern f32 angle_approach_accel_pal(f32 *, f32 *, s32, f32, f32, f32, f32);
 extern void sound_stop_handle(s32);
 extern s32 sound_play_class_at(s32, s32, void *, void *, s32);
@@ -355,7 +355,7 @@ void control_boss_update_attacks(Moby *m) {
     Player *p;
     f32 turn;
 
-    func_00476080(s->f260, 0.0f, 0.01986755f);
+    math_approach(s->f260, 0.0f, 0.01986755f);
     control_boss_say_periodic(m);
     for (i = 0, p = hero_list[0]; i < 10; i++, p = hero_list[i]) {
         if (p != 0) {
@@ -559,7 +559,7 @@ void control_boss_update_attacks(Moby *m) {
             vec_add(&s->aim_point, &s->aim_point, &m->position);
             set_z(&s->aim_point, vu0_float_x(vu0_lane_z(control_boss_arena_center)));
             beam_gun_beams_fire(m, 1.0f);
-            func_00476080(&control_boss_beam_aim_blend[0], 1.0f, 0.1f);
+            math_approach(&control_boss_beam_aim_blend[0], 1.0f, 0.1f);
             if (done) {
                 sound_stop_handle(s->sound_handle);
                 s->sound_handle = -1;

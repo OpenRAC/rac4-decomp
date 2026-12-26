@@ -16,7 +16,7 @@ typedef struct {
 extern Type1 challenge_menus[];
 extern s32 challenge_menu_widgets;
 extern s32 gui_context_current(void);
-extern void func_004C7240(void);
+extern void challenge_menu_handle_input(void);
 extern s32 timer_tick_pal(s32 *);
 extern void gui_id_base_clear_ntsc(s32 *a0);
 extern s32 scene_fade_in_advance(f32);
@@ -35,7 +35,7 @@ static inline f32 unit_ratio(f32 x, f32 start, f32 length)
 }
 
 /* Per-frame update of the current player's entry in `challenge_menus` (stride 0xB30). State 0 moves to 1, state 1
-   calls func_004C7240, state 2 calls `timer_tick_pal` on the timer at +8: if it returns nonzero,
+   calls challenge_menu_handle_input, state 2 calls `timer_tick_pal` on the timer at +8: if it returns nonzero,
    `gui_id_base_clear_ntsc`(descriptor); otherwise `scene_fade_in_advance`(0.05f) and `gui_element_set_alpha` on `challenge_menu_widgets` with
    (timer - 10) / 20 clamped to [0, 1]. Then the flag bits at +0x10 select updates, and the list at +0xAB4 is run. */
 void challenge_menu_update(s32 *descriptor)
@@ -48,7 +48,7 @@ void challenge_menu_update(s32 *descriptor)
         p->f0 = 1;
         break;
     case 1:
-        func_004C7240();
+        challenge_menu_handle_input();
         break;
     case 2:
         if (timer_tick_pal(&p->f8)) {

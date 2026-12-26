@@ -26,14 +26,14 @@ typedef struct {
 extern s32 D_L00_00498D74;
 extern s32 dnas_resolver_semaphore;
 extern void poll_sema(s32);
-extern u16 func_L00_00566370(u16);
+extern u16 byte_swap_u16_wrapper_mp(u16);
 extern s32 inet_aton_forward(char *, void *);
 extern S_004B87B0_he *gethostbyname_forward(char *);
 extern s32 *func_L00_00566250(void);
-extern s32 func_L00_004F5440(s32);
-extern s32 *func_L00_00566230(void);
-extern s32 func_L00_004F53C0(s32);
-extern s32 func_L00_00566440(s32, s32);
+extern s32 dnas_resolver_error(s32);
+extern s32 *net_errno_ptr_forward(void);
+extern s32 dnas_socket_error(s32);
+extern s32 net_socket_close_mp(s32, s32);
 extern s32 func_L00_00566488(s32, s32, s32);
 extern s32 func_L00_005668B0(s32, void *, s32);
 
@@ -66,7 +66,7 @@ s32 dnas_connect_host(char *host, u16 port) {
     giveup = 0;
     bzero(&sa, 16);
     sa.sin_family = 2;
-    sa.sin_port = func_L00_00566370(port);
+    sa.sin_port = byte_swap_u16_wrapper_mp(port);
     numeric = inet_aton_forward(host, sa.sin_addr);
     i = 0;
     if (!numeric) {
@@ -74,7 +74,7 @@ s32 dnas_connect_host(char *host, u16 port) {
         h = gethostbyname_forward(host);
         poll_sema(dnas_resolver_semaphore);
         if (h == 0) {
-            ret = func_L00_004F5440(*func_L00_00566250());
+            ret = dnas_resolver_error(*func_L00_00566250());
             goto out;
         }
         if (h->h_length > 4) {
@@ -93,24 +93,24 @@ s32 dnas_connect_host(char *host, u16 port) {
         if (func_L00_005668B0(D_L00_00498D74, &sa, 16) == 0) {
             break;
         }
-        if (func_L00_004F53C0(*func_L00_00566230()) == -0x259 || numeric != 0 || h->h_addr_list[++i] == 0) {
+        if (dnas_socket_error(*net_errno_ptr_forward()) == -0x259 || numeric != 0 || h->h_addr_list[++i] == 0) {
             giveup = 1;
             break;
         }
-        func_L00_00566440(D_L00_00498D74, 0);
+        net_socket_close_mp(D_L00_00498D74, 0);
         bzero(&sa, 16);
         sa.sin_family = 2;
-        sa.sin_port = func_L00_00566370(port);
+        sa.sin_port = byte_swap_u16_wrapper_mp(port);
         bcopy(h->h_addr_list[i], sa.sin_addr, 4);
     }
     if (giveup <= 0) {
         return 0;
     }
 fail:
-    ret = func_L00_004F53C0(*func_L00_00566230());
+    ret = dnas_socket_error(*net_errno_ptr_forward());
 out:
     if (D_L00_00498D74 >= 0) {
-        func_L00_00566440(D_L00_00498D74, 0);
+        net_socket_close_mp(D_L00_00498D74, 0);
         D_L00_00498D74 = -1;
     }
     return ret;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/game.h"
 #include "names/pal/level_41.h"
 
 typedef struct LeaderScoreEntry {
@@ -11,7 +12,7 @@ typedef struct LeaderScoreEntry {
     s32 f30;
 } LeaderScoreEntry;
 
-extern void func_004B01F0(u8 **, u8 **);
+extern void team_scoreboard_get_teams(u8 **, u8 **);
 extern u8 leader_score_entries_changed_l41[];
 extern LeaderScoreEntry leader_score_entries_l41[];
 
@@ -20,7 +21,7 @@ extern LeaderScoreEntry leader_score_entries_l41[];
 void func_L41_0055EE78(s32 id, s32 value) {
     u8 *p[2];
 
-    func_004B01F0(&p[0], &p[1]);
+    team_scoreboard_get_teams(&p[0], &p[1]);
     if (*(s32 *)p[0] == id) {
         id = 0;
     } else if (*(s32 *)p[1] == id) {

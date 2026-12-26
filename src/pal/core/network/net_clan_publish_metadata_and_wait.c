@@ -30,12 +30,12 @@ extern s64 func_0012FEB0(s64, s64);
 extern s32 net_send_request_1_84(u8 *obj, s32 arg1, s32 arg2);
 extern void net_on_clan_metadata_reply(u8 *o);
 extern void net_set_last_result(s32);
-extern s32 net_set_last_result_pal(void);
-extern void net_set_wait_begin_callback(void);
+extern s32 net_get_last_result(void);
+extern void net_run_wait_begin_callback(void);
 extern void net_run_wait_update_callback(void);
 
 // Sends a 0x12C-byte packet (header, name, arg0, a copy of the 0x100-byte block at arg1) with `net_on_clan_metadata_reply` as
-// callback, then polls the +0x624 flag: 0 on a `net_set_last_result_pal` error, a 5000-tick timeout or a set +0x628 field, else 1.
+// callback, then polls the +0x624 flag: 0 on a `net_get_last_result` error, a 5000-tick timeout or a set +0x628 field, else 1.
 s32 net_clan_publish_metadata_and_wait(s32 arg0, Block100 *arg1) {
     Packet pkt;
     s32 start;
@@ -48,10 +48,10 @@ s32 net_clan_publish_metadata_and_wait(s32 arg0, Block100 *arg1) {
     online_session_state_pal.clan_write_pending = 1;
     start = func_0012FEB0(timer_get_ticks(), 0x24000);
     net_set_last_result(net_send_request_1_84((u8 *)&pkt, (s32)net_on_clan_metadata_reply, 0));
-    net_set_wait_begin_callback();
+    net_run_wait_begin_callback();
     ok = 1;
     while (online_session_state_pal.clan_write_pending != 0) {
-        if (net_set_last_result_pal() != 0) {
+        if (net_get_last_result() != 0) {
             ok = 0;
             break;
         }

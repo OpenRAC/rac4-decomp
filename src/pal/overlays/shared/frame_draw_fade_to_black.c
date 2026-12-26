@@ -19,7 +19,7 @@ extern void gui_show_page(s32);
 extern void gui_manager_run_deferred_calls_2_level(void);
 extern void dma_close_draw_section_ntsc(void);
 extern void hud_moby_draw(void);
-extern void func_004E7830(s32);
+extern void packet_wait_flags(s32);
 extern void moby_patch_gifs(void);
 extern void font_request_texture_refresh(void);
 extern void func_L00_005AB748(void);
@@ -45,7 +45,7 @@ void frame_draw_fade_to_black(void)
     }
     dma_close_draw_section_ntsc();
     hud_moby_draw();
-    func_004E7830(0x10);
+    packet_wait_flags(0x10);
     moby_patch_gifs();
     gs_add_register_write_ntsc(0x47, 0x33001, 0);
     texture_uploads_frame_begin(0);

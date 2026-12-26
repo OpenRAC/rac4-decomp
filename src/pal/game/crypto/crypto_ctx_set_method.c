@@ -6,7 +6,7 @@ typedef struct PalRegistryItem PalRegistryItem;
 typedef struct PalRegistryObject PalRegistryObject;
 
 typedef struct {
-    s32 (*initialize)(PalRegistryItem *, PalRegistryObject *);
+    s32 (*initialize)(PalRegistryItem *, PalRegistryObject *, s32);
     void *(*allocate)(PalRegistryItem *, PalRegistryObject *);
 } PalRegistryMethods;
 
@@ -26,7 +26,7 @@ extern PalRegistryItem D_004A3490;
 extern PalRegistryItem D_004A34E0;
 extern PalRegistryItem D_004A3530;
 
-s32 crypto_ctx_set_method(PalRegistryObject *object, PalRegistryItem *item)
+s32 crypto_ctx_set_method(PalRegistryObject *object, PalRegistryItem *item, s32 params)
 {
     s32 result;
 
@@ -40,7 +40,7 @@ s32 crypto_ctx_set_method(PalRegistryObject *object, PalRegistryItem *item)
         }
     }
 
-    result = item->methods->initialize(item, object);
+    result = item->methods->initialize(item, object, params);
     if (result != 0) {
         return result;
     }

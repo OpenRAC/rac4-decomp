@@ -79,7 +79,7 @@ extern Sound *sound_from_handle(s16);
 extern void moby_delete_pal(Moby *);
 extern void func_00474368(Moby *, s32, s32);
 extern void moby_damage_sphere(Moby *, vu0_q, s32, s32, f32, f32, f32, s32, s32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern void sound_stop_handle(s32);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
 extern s32 sound_play_class_at(s32, s32, Moby *, vu0_q *, s32);
@@ -166,7 +166,7 @@ void piece_burst_update(Moby *moby) {
     case 1:
         add_to(&moby->position, vars->speed);
         vars->speed = vu0_sub_z(vars->speed, vu0_load_x(vars->gravity));
-        func_00476080(&vars->size, 1.0f, 0.033333335f);
+        math_approach(&vars->size, 1.0f, 0.033333335f);
         if (moby->timer > 17 && coll_sphere_push(&moby->position, 0.4f, 2, 0)) {
             vec_remove_along_axis(&vars->speed, &vars->speed, &collision_hit_point.normal, 1.75f);
         }

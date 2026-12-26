@@ -25,7 +25,7 @@ typedef struct {
 extern TeamScoreboardTeam team_scoreboard_teams[];
 extern Type2 team_scoreboard_team_elements[];
 
-extern void func_004B01F0(u8 **arg0, u8 **arg1);
+extern void team_scoreboard_get_teams(u8 **arg0, u8 **arg1);
 extern u32 ui_palette_get_color(s32 row, s32 column);
 extern f32 lerp_float(f32 a, f32 b, f32 t);
 extern s32 ui_color_pulse_pal(f32 *a, s32 b, f32 x, s32 c);
@@ -43,7 +43,7 @@ void team_scoreboard_update_icon_colors(void)
     u32 color;
     f32 value;
 
-    func_004B01F0(&objs[0], &objs[1]);
+    team_scoreboard_get_teams(&objs[0], &objs[1]);
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 3; j++) {
             if (team_scoreboard_teams[i].entry_filled[j] != 0) {

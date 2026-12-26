@@ -38,7 +38,7 @@ typedef struct S {
     char pad3[0x2C]; Sess *session;
 } S;
 
-extern s32 err_free_strings(void);
+extern s32 evp_cipher_ctx_new(void);
 extern s32 evp_md_get_size(void *);
 extern s32 evp_cipher_ctx_reset(s32);
 extern s32 evp_cipher_key_length(void *);
@@ -71,7 +71,7 @@ s32 ssl3_change_cipher_state(S *ssl, s32 direction) {
         mac_secret = ssl->s3->write_mac_secret;
     }
     if (dd->cipher_ctx == 0) {
-        if ((dd->cipher_ctx = err_free_strings()) == 0) goto err;
+        if ((dd->cipher_ctx = evp_cipher_ctx_new()) == 0) goto err;
     }
     if (dd->md_ctx == 0) {
         if ((dd->md_ctx = evp_md_ctx_new()) == 0) goto err;

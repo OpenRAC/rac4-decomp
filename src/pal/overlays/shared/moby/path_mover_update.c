@@ -44,7 +44,7 @@ extern s32 current_level;
 extern Moby *moby_array;
 extern s32 *D_00297780[];
 
-extern void *func_L01_00588BC0(s32 arg0);
+extern void *moby_list_take_stored(s32 arg0);
 extern char *moby_spawn_pal(s32 classId, s32 privateSize);
 extern void moby_update_bounds(void *object);
 extern void moby_delete(Moby *arg0);
@@ -85,7 +85,7 @@ s32 path_mover_update(Moby *moby) {
         moby->state = 1;
         vars->xEC = -1;
         if (vars->x118 < 0) {
-            vars->x11C = func_L01_00588BC0(vars->x114);
+            vars->x11C = moby_list_take_stored(vars->x114);
             if (vars->x11C != NULL || (vars->x11C = (Moby *)moby_spawn_pal(vars->x114, 0x80)) != NULL) {
                 vars->x11C->x30 = moby->x30;
                 vars->x11C->x32 = moby->x32;

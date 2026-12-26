@@ -8,17 +8,17 @@ extern void vu0_dma_send_chain_and_wait(void *);
 extern void net_clock_sync();
 extern void net_frame_clock_advance(void);
 extern void net_set_last_result(s32 val);
-extern s32 net_set_last_result_pal(void);
-extern s32 net_request_player_report(s32 arg0, void *arg1);
-extern s32 net_request_game_report_pal(s32 value);
+extern s32 net_get_last_result(void);
+extern s32 net_send_player_report(s32 arg0, void *arg1);
+extern s32 net_send_game_report(s32 value);
 extern void net_upload_skill_record(void *arg0, s32 arg1);
 extern void net_reset_report_timers(void);
 extern void net_player_records_release_all(void);
-extern s32 net_game_set_world_id(void);
+extern s32 net_game_get_world_id(void);
 extern u8 net_lobby_has_connection_ntsc(void);
-extern s32 net_lobby_has_connection(void);
-extern u8 net_lobby_clear_connected(void);
-extern u8 net_set_game_creator(void);
+extern s32 net_menu_pump_connection(void);
+extern u8 net_is_game_creator(void);
+extern u8 net_lobby_is_connected(void);
 extern void voice_chat_update(void);
 extern void voice_end_frame(void);
 extern void func_00162740(void);
@@ -132,21 +132,21 @@ s32 net_update(void) {
                 net_clock_sync();
                 if (online_session_state.f2D6 != 0) {
                     net_set_last_result(net_lobby_update_with_disconnect_wait());
-                    net_set_last_result_pal();
+                    net_get_last_result();
                 } else {
-                    if (net_set_game_creator() != 0) {
+                    if (net_lobby_is_connected() != 0) {
                         net_set_last_result(net_lobby_update_resolve_only());
                     } else {
                         net_set_last_result(net_lobby_update());
                     }
-                    net_set_last_result_pal();
+                    net_get_last_result();
                 }
-                if ((net_lobby_has_connection_ntsc() != 0) && (net_game_set_world_id() != -1)) {
+                if ((net_lobby_has_connection_ntsc() != 0) && (net_game_get_world_id() != -1)) {
                     if ((online_session_state.server_time >= (online_session_state.last_report_time + 0x3A98)) || (online_session_state.report_requested != 0)) {
-                        net_request_player_report(online_session_state.server_time, online_session_state.player_report);
+                        net_send_player_report(online_session_state.server_time, online_session_state.player_report);
                     }
-                    if ((net_lobby_clear_connected() != 0) && (online_session_state.connection_stage >= 7) && ((online_session_state.server_time >= (online_session_state.last_game_report_time + 0x3A98)) || (online_session_state.game_report_requested != 0))) {
-                        net_request_game_report_pal(online_session_state.server_time);
+                    if ((net_is_game_creator() != 0) && (online_session_state.connection_stage >= 7) && ((online_session_state.server_time >= (online_session_state.last_game_report_time + 0x3A98)) || (online_session_state.game_report_requested != 0))) {
+                        net_send_game_report(online_session_state.server_time);
                     }
                 } else {
                     if (online_session_state.report_requested != 0) {
@@ -155,9 +155,9 @@ s32 net_update(void) {
                     }
                     net_reset_report_timers();
                 }
-                if (net_set_game_creator() != 0) {
+                if (net_lobby_is_connected() != 0) {
                     voice_end_frame();
-                    net_lobby_has_connection();
+                    net_menu_pump_connection();
                     online_session_state.last_error_code = 0;
                     info.size = 0x28;
                     dme_get_poll_status((s32)&info);

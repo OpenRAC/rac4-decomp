@@ -19,9 +19,9 @@ typedef struct {
 
 extern f32 fabsf(f32);
 extern void *sound_from_handle(s16);
-extern void func_004DFF28(s32 *, s32, s32);
+extern void sound_keep_playing_on_moby(s32 *, s32, s32);
 extern s32 sound_is_playing_on_moby(s32, s16);
-extern void func_004E1AE8(s32);
+extern void sound_stop_handle(s32);
 extern void vehicle_update_bob(void);
 extern void joint_set_turn_between_angles(void *, u128, void *, void *);
 extern u128 D_00222C50;
@@ -46,12 +46,12 @@ void vehicle_update_height_sound(u8 *moby) {
     if (fabsf(*(f32 *)(state + 0x240)) > 0.0f || fabsf(*(f32 *)(state + 0x244)) > 0.0f) {
         if (*(s32 *)(state + 0x264) == -1 || sound_is_playing_on_moby((s32)moby, *(s16 *)(state + 0x264)) == 0) {
             *(s32 *)(state + 0x264) = -1;
-            func_004DFF28((s32 *)(state + 0x264), (s32)moby, 4);
+            sound_keep_playing_on_moby((s32 *)(state + 0x264), (s32)moby, 4);
         }
     } else {
         entry = sound_from_handle(*(s16 *)(state + 0x264));
         if (entry != 0 && moby == entry->f1C && entry->f10 != 0) {
-            func_004E1AE8(*(s32 *)(state + 0x264));
+            sound_stop_handle(*(s32 *)(state + 0x264));
             *(s32 *)(state + 0x264) = -1;
         }
     }

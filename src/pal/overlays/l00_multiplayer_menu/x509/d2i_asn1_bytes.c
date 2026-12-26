@@ -7,7 +7,7 @@
 
 extern void *libc_memcpy(void *, const void *, u32);
 extern void ERR_put_error_pal(s32 library, s32 function, s32 reason, const char *file, s32 line);
-extern s32 func_L00_00535C18(u8 **cursor, s64 *length, s32 *tag, s32 *klass, s64 limit);
+extern s32 ASN1_get_object(u8 **cursor, s64 *length, s32 *tag, s32 *klass, s64 limit);
 extern PalMenuEncodedData *ASN1_OCTET_STRING_new(void);
 extern s32 func_L00_005461D8(PalMenuEncodedData *value, PalParserContext *state);
 
@@ -32,7 +32,7 @@ PalMenuEncodedData *d2i_ASN1_bytes(PalMenuEncodedData **output, u8 **input, s64 
         value = *output;
     }
     cursor = *input;
-    header = func_L00_00535C18(&cursor, &length, &parsedTag, &parsedClass, limit);
+    header = ASN1_get_object(&cursor, &length, &parsedTag, &parsedClass, limit);
     if ((header & 0x80) || limit - (cursor - *input) < length) {
         error = 0x65;
         goto fail;

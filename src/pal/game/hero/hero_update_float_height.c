@@ -33,7 +33,7 @@ extern f32 frame_time_scale;
 extern f32 hero_motion_rate_scale;
 extern f32 seconds_per_frame;
 extern f32 game_spring(f32 *, f32 *, f32, f32, f32, f32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 
 /* value held at or below upper. */
 static __inline__ f32 clamp_above(f32 value, f32 upper) {
@@ -77,7 +77,7 @@ void hero_update_float_height(Hero *hero) {
         {
             f32 t = seconds_per_frame * 0.7f;
             t *= hero->scale;
-            func_00476080(&hero->bob, 0.0f, t);
+            math_approach(&hero->bob, 0.0f, t);
         }
     }
     if (hero->state != 0x7E && hero->state != 0x99) {

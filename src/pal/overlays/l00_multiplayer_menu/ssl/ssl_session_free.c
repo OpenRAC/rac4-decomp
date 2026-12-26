@@ -29,7 +29,7 @@ extern s32 ssl_session_ex_data_class_l00[];
 extern s32 crypto_add_lock(void *, s32, s32, char *, s32);
 extern void crypto_free_ex_data(s32, void *, void *);
 extern void libc_memset(void *, s32, s32);
-extern void ssl_time_now(s32);
+extern void crypto_free_level(s32);
 extern void ssl_cert_free(void *);
 extern void ssl_dispatch_cert_free_ntsc(void *);
 extern void sk_free(void *);
@@ -48,7 +48,7 @@ void ssl_session_free(void *arg0) {
     libc_memset(ss->master_key, 0, sizeof(ss->master_key));
     libc_memset(ss->session_id, 0, sizeof(ss->session_id));
     if (ss->time != 0) {
-        ssl_time_now(ss->time);
+        crypto_free_level(ss->time);
     }
     if (ss->sess_cert != 0) {
         ssl_cert_free(ss->sess_cert);

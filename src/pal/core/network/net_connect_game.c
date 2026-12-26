@@ -4,9 +4,9 @@
 #include "names/pal/resident_data.h"
 
 extern char *libc_strncpy(char *, char *, s32);
-extern void net_set_wait_begin_callback(void);
+extern void net_run_wait_begin_callback(void);
 extern void net_run_wait_update_callback(void);
-extern void func_0015B2C8(s32 *arg0);
+extern void net_on_connect_done(s32 *arg0);
 extern void net_setup_host_role(void);
 extern void net_on_client_event(void);
 extern void net_on_host_changed(u8 *o);
@@ -85,14 +85,14 @@ s32 net_connect_game(void) {
     libc_strncpy((char *)(frame + 2), (char *)online_session_state_pal.fFE, 0xC);
     frame[5] = 3;
     frame[7] = 2;
-    frame[8] = (s32)func_0015B2C8;
+    frame[8] = (s32)net_on_connect_done;
     frame[10] = (s32)net_on_client_event;
     frame[12] = (s32)net_on_host_changed;
     frame[6] = 0;
     if (dme_join((s32)frame, (s32)(frame + 0x14)) != 0) {
         return 1;
     }
-    net_set_wait_begin_callback();
+    net_run_wait_begin_callback();
     do {
         net_run_wait_update_callback();
         r = dme_update();

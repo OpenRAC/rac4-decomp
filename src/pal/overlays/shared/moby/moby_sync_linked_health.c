@@ -11,7 +11,7 @@ extern void moby_start_hit_flash(void *, s32);
 extern void moby_start_death(void *, s32, s32);
 extern void func_00474368(void *, s32, s32);
 extern void frame_queue_push(void *);
-extern void func_L00_0061E5D0(void *, s32, s32);
+extern void recent_weapons_try_add_level(void *, s32, s32);
 extern s32 func_L01_005A72B8(void *, void *);
 extern void target_list_update(void *);
 extern void moby_update_tint(void *, s32);
@@ -44,7 +44,7 @@ s32 moby_sync_linked_health(u8 *moby, u8 *pvars) {
     if (((*(u64 *)(linked + 0x30) & ((u64)0x8208 << 29)) != ((u64)0x8200 << 23) || *(s32 *)(linked + 0x98) != 0) &&
         *health > 0.0f) {
         frame_queue_push(linked);
-        func_L00_0061E5D0(moby, 5, -1);
+        recent_weapons_try_add_level(moby, 5, -1);
     }
     if (*(s32 *)(pvars + 0x60) != 0 && func_L01_005A72B8(moby, pvars + 0x50) != 0) {
         pvars[0x1D6] = 1;

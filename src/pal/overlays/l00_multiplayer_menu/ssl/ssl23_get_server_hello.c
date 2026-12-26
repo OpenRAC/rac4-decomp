@@ -73,7 +73,7 @@ extern s32 ERR_put_error(s32 lib, s32 func, s32 reason, s32 file, s32 line);
 extern s32 ssl23_read_bytes(HelloConnection *connection, u32 length);
 extern s32 ssl2_new(HelloConnection *connection);
 extern void ssl2_clear(HelloConnection *connection);
-extern void func_L00_004FE388(HelloConnection *connection);
+extern void ssl3_free(HelloConnection *connection);
 extern s32 buf_mem_grow(void *, s32);
 extern s32 ssl2_setup_buffers(HelloConnection *connection);
 extern s32 ssl2_grow_read_buffer(HelloConnection *connection, s32 size);
@@ -137,7 +137,7 @@ s32 ssl23_get_server_hello(HelloConnection *connection)
         connection->v2->challengeLength = i;
         libc_memcpy(connection->v2->challenge, &connection->v3->clientRandom[32 - i], i);
         if (connection->v3 != NULL) {
-            func_L00_004FE388(connection);
+            ssl3_free(connection);
         }
         if (!buf_mem_grow(connection->initBuffer, 0x800)) {
             if (event != NULL) {

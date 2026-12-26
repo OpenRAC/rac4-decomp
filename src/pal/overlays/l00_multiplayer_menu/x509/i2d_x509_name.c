@@ -14,7 +14,7 @@ typedef struct {
     PalStreamSpan *encoded;
 } PalStreamRecord;
 
-extern s32 func_L00_00536448(PalStreamRecord *);
+extern s32 i2d_X509_NAME_entries(PalStreamRecord *);
 extern void *libc_memcpy(void *, const void *, u32);
 
 /* Encodes a distinguished name from its cached DER bytes, rebuilding them first when the name
@@ -28,7 +28,7 @@ s32 i2d_X509_NAME(PalStreamRecord *record, u8 **cursor)
         return 0;
     }
     if (record->needsEncoding != 0) {
-        length = func_L00_00536448(record);
+        length = i2d_X509_NAME_entries(record);
         if (length < 0) {
             return length;
         }

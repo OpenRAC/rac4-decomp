@@ -5,7 +5,7 @@ extern f32 math_approach_fraction(f32 *value, f32 target, f32 fraction, f32 mini
 
 /* Eases a float toward an integer target, covering 0.3 of the distance per call with a minimum
    step of 0.03. */
-void ui_value_approach_quick(f32 *value, s32 target)
+f32 ui_value_approach_quick(f32 *value, s32 target)
 {
-    math_approach_fraction(value, (f32)target, 0.3f, 0.03f);
+    return math_approach_fraction(value, (f32)target, 0.3f, 0.03f);
 }

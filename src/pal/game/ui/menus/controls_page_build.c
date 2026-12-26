@@ -25,7 +25,7 @@ void controls_page_build(void)
     s32 page;
 
     gui_id_base_ensure(&controls_page);
-    gui_context_select_pal(controls_page);
+    gui_group_create(controls_page);
 
     gui_page_add_element(ui_id_offset(&controls_page, 1));
     gui_element_set_position(ui_id_offset(&controls_page, 1), 0.5f, 0.39f);

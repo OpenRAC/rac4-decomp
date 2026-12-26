@@ -17,15 +17,15 @@ typedef struct SslConnection {
     s32 f44;
 } SslConnection;
 
-extern void ssl3_do_write(SslConnection *arg0, s32 arg1);
+extern s32 ssl3_do_write(SslConnection *arg0, s32 arg1);
 
 /* In state A, builds the one-byte ChangeCipherSpec record and moves to state B; then writes it. */
-void ssl3_send_change_cipher_spec(SslConnection *ssl, s32 state_a, s32 state_b) {
+s32 ssl3_send_change_cipher_spec(SslConnection *ssl, s32 state_a, s32 state_b) {
     if (ssl->state == state_a) {
         *ssl->f3C->f4 = 1;
         ssl->init_num = 1;
         ssl->state = state_b;
         ssl->f44 = 0;
     }
-    ssl3_do_write(ssl, 0x14);
+    return ssl3_do_write(ssl, 0x14);
 }

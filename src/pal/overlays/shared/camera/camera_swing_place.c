@@ -77,7 +77,7 @@ extern View cameras[];
 extern u16 *D_L01_0028C0E0[];
 extern Moby *D_002214F4;
 extern f32 camera_spring_angle(f32, f32, f32 *, f32, f32, f32);
-extern void func_00476080(f32 *, f32, f32);
+extern void math_approach(f32 *, f32, f32);
 extern f32 math_atan2_pal(f32, f32);
 
 /* The part of a range that a value covers, 0 to 1, on one line because of the division's padding. */
@@ -143,9 +143,9 @@ void camera_swing_place(Camera *camera) {
         distance = 6.0f;
         height = 2.0f;
     }
-    func_00476080(&camera->vars->follow[0], distance, 0.16000001f);
-    func_00476080(&camera->vars->follow[4], height, 0.080000006f);
-    func_00476080((f32 *)((u8 *)camera->vars + 0x8C), height - 0.5f, 0.16000001f);
+    math_approach(&camera->vars->follow[0], distance, 0.16000001f);
+    math_approach(&camera->vars->follow[4], height, 0.080000006f);
+    math_approach((f32 *)((u8 *)camera->vars + 0x8C), height - 0.5f, 0.16000001f);
     if (hero->state == 0x2B) {
         Moby *anchor = hero->anchor;
 

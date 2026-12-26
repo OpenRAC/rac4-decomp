@@ -100,7 +100,7 @@ extern s32 coll_sphere_mobys(vu0_q *, f32, s32, void *, Damage *);
 extern s32 hero_anim_passed_frame(Hero *, f32);
 extern s32 rumble_start_id(s32, s32);
 extern f32 hero_get_point_height(Hero *, vu0_q *);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern void hero_set_point_height(Hero *, vu0_q *, vu0_q *, f32);
 
 static __inline__ f32 paced(f32 rate, f32 factor, f32 step) {
@@ -187,7 +187,7 @@ void hero_jump_attack_update(Hero *hero) {
     if (hero->state_frames < 7) {
         f32 up = hero_get_point_height(hero, hero->velocity);
 
-        func_00476080(&up, rise, step);
+        math_approach(&up, rise, step);
         hero_set_point_height(hero, hero->velocity, hero->velocity, up);
     } else if (hero->state_frames > late) {
         f32 lowest;

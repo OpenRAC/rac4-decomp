@@ -18,7 +18,7 @@ struct Type1 {
 };
 
 extern s32 moby_get_motion_vars(void *);
-extern s32 func_00476660(void *);
+extern s32 moby_get_reaction_vars(void *);
 extern s32 moby_stop_action(void *object, s32 mode, s32 temporary);
 
 /* Moves the object's record up to a stronger reaction level if its state and flags allow it;
@@ -30,7 +30,7 @@ s32 moby_raise_reaction_level(void *moby, s32 level) {
     if (e == NULL) {
         return 0;
     }
-    if (func_00476660(moby) == 0) {
+    if (moby_get_reaction_vars(moby) == 0) {
         return 0;
     }
     if ((e->f0 & 0x40) == 0) {

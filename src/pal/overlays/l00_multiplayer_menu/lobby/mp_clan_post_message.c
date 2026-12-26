@@ -63,7 +63,7 @@ s32 mp_clan_post_message(u8 *clan, char *text) {
     g = (u8 *)&online_session_state_pal;
     ok = 1;
     while (clan[0x78] != 0) {
-        if (net_set_last_result_pal() != 0 || *(s32 *)(g + 0x2C4) != 0) {
+        if (net_get_last_result() != 0 || *(s32 *)(g + 0x2C4) != 0) {
             c->x10 = 0x1D;
             if (c->x14 == 0) {
                 c->x14 = 0x1D;

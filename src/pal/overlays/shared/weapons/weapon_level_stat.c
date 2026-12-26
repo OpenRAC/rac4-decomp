@@ -17,7 +17,7 @@ f32 weapon_level_stat(s32 weapon, s32 level, s32 column, s32 scale)
             column = 3;
         }
     }
-    entry = func_00548D68(weapon, level);
+    entry = weapon_level_stats_get(weapon, level);
     result = entry->f10[column] * (f32)scale;
     if (game_is_challenge_mode_ntsc() != 0 && level >= 10) {
         result += (f32)(level - 9) * weapon_high_level_stat_increments[weapon].f4;

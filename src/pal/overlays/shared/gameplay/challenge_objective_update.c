@@ -27,7 +27,7 @@ extern s32 cuboid_contains_point_ntsc(void *, s32, s32);
 extern void challenge_objective_count_hit(void *, s32);
 extern const char *text_get(s32);
 extern void hud_counter_show_default(s32, s32, s32, s32);
-extern void func_L01_005D74F0(s32, s32, s32);
+extern void hud_popup_show_time_default(s32, s32, s32);
 extern s32 challenge_check_result_ntsc(void *);
 extern void hero_remove_withheld_weapons(void *);
 extern void weapon_withheld_list_clear_ntsc(void *);
@@ -81,9 +81,9 @@ void challenge_objective_update(u8 *moby)
                 hud_counter_show_default(1, (s32)text_get(0x25A9), v->count < v->goal ? v->count : v->goal, v->goal);
         }
         if (v->seconds >= 0) {
-            func_L01_005D74F0(0, (s32)text_get(0x255D), v->timer);
+            hud_popup_show_time_default(0, (s32)text_get(0x255D), v->timer);
             if (!D_0021E8A4 && coop_campaign_active == 1)
-                func_L01_005D74F0(1, (s32)text_get(0x255D), v->timer);
+                hud_popup_show_time_default(1, (s32)text_get(0x255D), v->timer);
         }
     }
     if (challenge_check_result_ntsc(moby)) {

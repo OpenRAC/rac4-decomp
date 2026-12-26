@@ -88,7 +88,7 @@ extern f32 angle_add_pal(f32, f32);
 extern f32 angle_sub_pal(f32, f32);
 extern void camera_place_around_pivot(FirstPersonCamera *, vu0_q, vu0_q);
 extern f32 lerp_float_pal(f32, f32, f32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern vu0_q vector_from_angles_pal(void *, f32, f32, f32);
 extern f32 camera_get_look_height(FirstPersonCamera *);
 extern s32 camera_turn_is_toward_target(FirstPersonCamera *, f32);
@@ -210,7 +210,7 @@ void camera_first_person_update(FirstPersonCamera *camera, PadState *pad, vu0_q 
     f32 yaw_step, pitch_step;
     Moby *target;
 
-    func_00476080(&camera->f134, zoom_rate * first_person_zoom_rate_factor, 0.040000003f);
+    math_approach(&camera->f134, zoom_rate * first_person_zoom_rate_factor, 0.040000003f);
     if (profile_override == -1) {
         if (length_xyz(camera->velocity) != 0.0f) {
             profile = 1;
@@ -349,7 +349,7 @@ void camera_first_person_update(FirstPersonCamera *camera, PadState *pad, vu0_q 
         angle = angle_sub_pal(math_atan2_pal(vec_x(target->position) - vec_x(*eye), vec_y(target->position) - vec_y(*eye)),
                               camera->yaw);
         next = camera->yaw_speed;
-        func_00476080(&next, yaw_goal, yaw_step);
+        math_approach(&next, yaw_goal, yaw_step);
         next = smaller(next, yaw_goal);
         next = larger(next, -yaw_goal);
         if (fabs_asm(angle) < fabs_asm(next)) {
@@ -415,12 +415,12 @@ apply:
     if (fabs_asm(pitch_goal) < fabs_asm(camera->pitch_speed)) {
         camera->pitch_speed = pitch_goal;
     } else {
-        func_00476080(&camera->pitch_speed, pitch_goal, pitch_step);
+        math_approach(&camera->pitch_speed, pitch_goal, pitch_step);
     }
     if (fabs_asm(yaw_goal) < fabs_asm(camera->yaw_speed)) {
         camera->yaw_speed = yaw_goal;
     } else {
-        func_00476080(&camera->yaw_speed, yaw_goal, yaw_step);
+        math_approach(&camera->yaw_speed, yaw_goal, yaw_step);
     }
     camera->pitch = angle_add_pal(camera->pitch, camera->pitch_speed);
     camera->yaw = angle_add_pal(camera->yaw, camera->yaw_speed);

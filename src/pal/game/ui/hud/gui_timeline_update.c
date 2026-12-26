@@ -31,7 +31,7 @@ typedef struct {
 u32 gui_anim_type_id = 0;
 extern Manager gui_manager[];
 extern void *gui_manager_init_ntsc(void);
-extern void *gui_timeline_update(s32 *, s32);
+extern void *gui_page_find_element(s32 *, s32);
 extern s32 gui_id_list_at(s32 *, s32);
 
 static inline Manager *manager(void)
@@ -56,7 +56,7 @@ static inline Object *lookup(s32 id)
     void *table = NULL;
     if (state)
         table = *(void **)((u32)state + ((u32) * (s32 *)(state + 0x14) << 2));
-    return valid(gui_timeline_update(table, id));
+    return valid(gui_page_find_element(table, id));
 }
 
 /* Advances a timeline by dt in its direction, clamping, looping or ping-ponging by its mode, and

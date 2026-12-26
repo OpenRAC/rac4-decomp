@@ -27,11 +27,11 @@ typedef struct PalTransport {
     PalTransportState *state;
 } PalTransport;
 
-extern s32 func_L00_005184C8(PalTransport *transport);
+extern s32 crypto_create_cipher(PalTransport *transport);
 
 s32 crypto_create_des_ede3(PalTransport *transport)
 {
-    s32 status = func_L00_005184C8(transport);
+    s32 status = crypto_create_cipher(transport);
 
     if (status == 0) {
         transport->state->options->option1 = 0x18;
@@ -64,7 +64,7 @@ s32 crypto_get_cipher_attribute(const PalTransport *transport, s32 option, void 
 /* Creates the cipher context with an 8-byte key and IV and returns the setup status. */
 s32 crypto_create_des(PalTransport *transport)
 {
-    s32 status = func_L00_005184C8(transport);
+    s32 status = crypto_create_cipher(transport);
 
     if (status == 0) {
         transport->state->options->option1 = 8;
@@ -107,8 +107,8 @@ typedef struct {
     void **state;
 } PalTransportFactory;
 
-extern void *func_L00_0051AE10(void);
-extern void func_L00_0051AEE0(u8 *state);
+extern void *hmac_ctx_new(void);
+extern void hmac_ctx_free(u8 *state);
 
 /* Replaces the operation's HMAC context and selects its digest method. Returns 0, 0x2715 if
    allocation fails or 0x2711 without a method. */
@@ -118,10 +118,10 @@ s32 crypto_create_digest(PalTransportFactory *factory)
     void *result;
 
     if (factory->state != NULL) {
-        func_L00_0051AEE0((u8 *)factory->state);
+        hmac_ctx_free((u8 *)factory->state);
         factory->state = NULL;
     }
-    factory->state = func_L00_0051AE10();
+    factory->state = hmac_ctx_new();
     if (factory->state == NULL) {
         status = 0x2715;
     } else {

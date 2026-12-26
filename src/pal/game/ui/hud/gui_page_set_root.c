@@ -21,7 +21,7 @@ typedef struct {
 } Owner;
 
 extern u32 gui_element_type;
-extern void *gui_timeline_update(s32 *, s32);
+extern void *gui_page_find_element(s32 *, s32);
 extern void gui_object_retain(s32 *);
 extern s32 gui_object_release(s32 *);
 
@@ -50,7 +50,7 @@ s32 gui_page_set_root(Owner *owner, u32 index, s32 id)
     if (index < 35) {
         if (*(owner->table->slots + index))
             return 0;
-        obj = valid(gui_timeline_update((s32 *)owner, id));
+        obj = valid(gui_page_find_element((s32 *)owner, id));
         if (obj) {
             assign(&owner->table->slots[index], obj);
             return 1;

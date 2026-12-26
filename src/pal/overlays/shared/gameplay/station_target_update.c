@@ -5,7 +5,7 @@
 
 extern int station_target_init(void *);
 extern int station_target_handle_damage(void *);
-extern void func_L00_0061E5D0(void *, int, int);
+extern void recent_weapons_try_add_level(void *, int, int);
 extern void func_00474368(void *, int, int);
 extern void sound_play_moby_pal(int, int, void *);
 extern void moby_set_tint(void *, int, int, int);
@@ -19,7 +19,7 @@ void station_target_update(unsigned char *moby)
     if (station_target_handle_damage(moby)) return;
     switch (moby[0x20]) {
     case 2: {
-        func_L00_0061E5D0(moby, 17, -1);
+        recent_weapons_try_add_level(moby, 17, -1);
         if (station_target_is_destroyed((DreadzoneTarget *)moby)) func_00474368(moby, 3, -1);
     break; }
     case 3: {

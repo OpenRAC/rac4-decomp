@@ -37,7 +37,7 @@ extern s32 sound_voice_is_active(s32, Moby *);
 extern s32 func_L00_005A1078(void);
 extern s32 sound_play_class_on_moby_pal(s32, s32, Moby *, s32);
 extern s32 sound_play_class_at(s32, s32, Moby *, void *, s32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern void progress_mover_blend_rail(Moby *, s32, f32);
 extern void progress_mover_carry_riders(Moby *, s32);
 
@@ -93,7 +93,7 @@ void progress_mover_update(Moby *m)
             } else {
                 d = 150.0f;
             }
-            func_00476080(&v->x3C, t, divh(__builtin_fabsf(t - v->x3C), d));
+            math_approach(&v->x3C, t, divh(__builtin_fabsf(t - v->x3C), d));
             progress_mover_blend_rail(m, i, v->x3C);
             progress_mover_carry_riders(m, i);
             continue;

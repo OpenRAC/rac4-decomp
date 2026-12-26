@@ -37,8 +37,8 @@ extern void ui_box_set_rect(s32, s32, s32, f32, f32, f32, f32);
 extern void *hud_moby_get(s32);
 extern void shop_menu_show_bot_part(void *, void *, u32);
 extern void menu_preview_load_texture_set(s32, s32);
-extern u32 func_0047D420(u32);
-extern u32 func_0047D4B0(u32);
+extern u32 bot_skin_get_selected(u32);
+extern u32 bot_model_part_get_selected(u32);
 extern void gui_moby_animate_and_draw(void *);
 extern void moby_update_pose(void *);
 extern void moby_update_bounds(void *);
@@ -74,15 +74,15 @@ void shop_menu_show_selected(void)
             switch (entry[0]) {
             case 11:
                 shop_menu_show_bot_part(first, second, entry[1]);
-                menu_preview_load_texture_set((s32)first, func_0047D420(0));
+                menu_preview_load_texture_set((s32)first, bot_skin_get_selected(0));
                 break;
             case 10:
-                shop_menu_show_bot_part(first, second, func_0047D4B0(0));
+                shop_menu_show_bot_part(first, second, bot_model_part_get_selected(0));
                 menu_preview_load_texture_set((s32)first, entry[1]);
                 break;
             default:
-                shop_menu_show_bot_part(first, second, func_0047D4B0(0));
-                menu_preview_load_texture_set((s32)first, func_0047D420(0));
+                shop_menu_show_bot_part(first, second, bot_model_part_get_selected(0));
+                menu_preview_load_texture_set((s32)first, bot_skin_get_selected(0));
                 break;
             }
             gui_moby_animate_and_draw(first);

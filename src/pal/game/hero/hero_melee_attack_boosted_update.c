@@ -79,7 +79,7 @@ extern Rate seconds_per_frame_squared;
 extern s32 is_online_game;
 extern s32 D_0021EEA8;
 extern f32 angle_sub_pal(f32, f32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern void hero_turn_to_heading(Hero *, s32, f32, f32, f32);
 extern void hero_approach_speed(Hero *, f32, f32);
 extern void hero_set_velocity_from_speed(Hero *, f32);
@@ -182,7 +182,7 @@ void hero_melee_attack_boosted_update(Hero *hero) {
         upgrade_scale += 1.0f;
         anim_rate *= upgrade_scale;
     }
-    func_00476080(&hero->anim_speed, anim_rate, 0.25f);
+    math_approach(&hero->anim_speed, anim_rate, 0.25f);
     if (hero->has_input != 0 || hero->target != 0) {
         if (hero->gravity_mode != 0) {
             angle = hero_local_heading(hero, &hero->input_direction, 0);

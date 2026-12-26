@@ -22,7 +22,7 @@ typedef struct Manager {
 
 extern Manager gui_manager[];
 extern void *gui_manager_init_ntsc(void);
-extern u8 func_00500DF0(u8 *a0);
+extern u8 gui_manager_get_frame_rate(u8 *a0);
 
 /* Calls vtable slot 0x18 with value / n, n = (s32)(f60 * byte 0x84 of the manager table): 0 when n <= 0, 1 when value >= n. */
 void gui_anim_set_frame(Object *anim, f32 frame)
@@ -35,7 +35,7 @@ void gui_anim_set_frame(Object *anim, f32 frame)
         manager = gui_manager;
     else
         manager = gui_manager_init_ntsc();
-    n = anim->f60 * func_00500DF0((u8 *)manager);
+    n = anim->f60 * gui_manager_get_frame_rate((u8 *)manager);
     if (n <= 0)
         ratio = 0.0f;
     else if (frame >= n)

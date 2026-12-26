@@ -65,7 +65,7 @@ extern u32 disc_read_blocking(s32, u32, u32, u32, u32, s32, s32);
 extern u32 voice_stream_play(s32, s32, s32, void *, u32);
 extern void text_screen_fix_table(void);
 extern s32 timer_tick_pal(s32 *);
-extern f32 moby_random_points_in_volumes(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 /* This wrapper returns the status from `timer_tick_pal` unchanged. */
 extern s32 timed_entry_timer_tick(void);
 extern void credits_advance_entry(void);
@@ -214,7 +214,7 @@ void credits_update(void)
         }
         break;
     case 6:
-        moby_random_points_in_volumes(&D_002212D0, 0.0f, 0.080000006f);
+        math_approach(&D_002212D0, 0.0f, 0.080000006f);
         if (timed_entry_timer_tick()) {
             credits_advance_entry();
             if (credits_state.phase != 7 && credits_state.step % 3 == 2)

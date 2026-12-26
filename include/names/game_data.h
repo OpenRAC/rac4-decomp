@@ -93,7 +93,6 @@
 #define screen_copy_tex0 D_0021EB60
 #define screen_draw_depth D_0021EC20
 #define ribbon_style_table D_0021EC58
-#define voice_stream_next_serial D_0021EC9C__pal
 #define font_round_scale D_0021ECD8
 #define font_textures_reload_pending D_0021ECDC
 #define font_texture_refresh_frame D_0021ECE0
@@ -191,6 +190,7 @@
 #define music_stop_spin_count D_0021F350
 #define mission_voice_stream D_0021F354
 #define voice_stream_free_count D_0021F358
+#define voice_stream_next_serial D_0021F35C
 #define dialog_price_format D_0021F380
 #define dialog_price_placeholder D_0021F390
 #define particle_alloc_throttle_count D_0021F398
@@ -410,6 +410,10 @@
 #define loading_text_join_format D_002209A8
 #define transition_picture_corners_ptr D_002209B0
 #define texture_vram_reserved_size D_002209BC
+#define screen_capture_color_red D_002209C0
+#define screen_capture_color_green D_002209C4
+#define screen_capture_color_blue D_002209C8
+#define screen_capture_color_alpha D_002209CC
 #define screen_blur_overlay_alpha D_002209D0
 #define screen_region_effect_pending D_002209D8
 #define view_copy_width D_002209E4
@@ -421,11 +425,7 @@
 #define inverse_alpha_palette_index D_00220A1C
 #define screen_region_overlay_sprite_enabled D_00220A20
 #define model_viewer_selected_entry_id D_00220A30
-#define screen_capture_color_red D_00220A60__pal
-#define screen_capture_color_green D_00220A64__pal
 #define vu0_register_save_count D_00220A68
-#define screen_capture_color_blue D_00220A68__pal
-#define screen_capture_color_alpha D_00220A6C__pal
 #define quaternion_next_axis D_00220A80
 #define gui_anim_type_id D_00220A90
 #define gui_anim_value_sizes D_00220AA0
@@ -1038,6 +1038,11 @@
 #define hud_popup_second_player D_222070
 #define loading_screen_setup_number_text D_00222078
 #define loading_screen_rule_number_text D_00222080
+#define loading_screen_node_limit_text D_00222090
+#define loading_screen_capture_limit_text D_002220A8
+#define loading_screen_kill_limit_text D_002220B0
+#define loading_screen_hill_time_limit_text D_002220B8
+#define loading_screen_last_page_kill_limit_text D_002220C8
 #define loading_splash_second_scroll_x D_002220F4
 #define loading_splash_scroll_initialized D_002220F8
 #define loading_screen_half_width D_002220FC
@@ -1068,11 +1073,6 @@
 #define gui_handlers_void_deleted_key D_00222123
 #define guber_local_console_id D_00222124
 #define intro_banner_text_buffer D_00222140
-#define loading_screen_node_limit_text D_00222190__pal
-#define loading_screen_capture_limit_text D_002221A8__pal
-#define loading_screen_kill_limit_text D_002221B0__pal
-#define loading_screen_hill_time_limit_text D_002221B8__pal
-#define loading_screen_last_page_kill_limit_text D_002221C8__pal
 #define thruster_flame_cone_positions D_002224A0
 #define hero_light_burst_spirals D_00222EC0
 #define hero_light_burst_motes D_00223100

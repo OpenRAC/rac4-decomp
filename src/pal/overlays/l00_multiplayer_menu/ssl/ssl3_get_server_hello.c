@@ -44,7 +44,7 @@ typedef struct Type1 {
     unsigned long f100;
 } Type1;
 
-extern s64 func_L00_00527340(Type1 *, s32, s32, s32, u64, s32 *);
+extern s64 ssl3_get_message(Type1 *, s32, s32, s32, u64, s32 *);
 extern s32 ssl3_send_alert(Type1 *, s32, s32);
 extern void ERR_put_error(s32, s32, s32, s32, s32);
 extern s32 libc_memcmp(const void *, const void *, u32);
@@ -65,7 +65,7 @@ s32 ssl3_get_server_hello(Type1 *arg0)
     u32 j;
     s32 al;
 
-    n = func_L00_00527340(arg0, 0x1120, 0x1121, 2, 0x400, &ok);
+    n = ssl3_get_message(arg0, 0x1120, 0x1121, 2, 0x400, &ok);
     if (!ok) {
         return n;
     }

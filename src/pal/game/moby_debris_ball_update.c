@@ -33,7 +33,7 @@ extern void moby_debris_ball_tumble_step(Moby *);
 extern s32 moby_debris_ball_collide(Moby *);
 extern void quat_add_limited_spin(Moby *, vu0_q *, vu0_q *);
 extern vu0_q gravity_get_direction(vu0_q, s32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern vu0_q vector_reflect_off_plane(vu0_q, vu0_q);
 extern vu0_q quat_nlerp_shortest(vu0_q, vu0_q, f32);
 extern s32 sound_play_moby_pal(s32, s32, Moby *);
@@ -98,7 +98,7 @@ s32 moby_debris_ball_update(Moby *moby) {
                 s32 acc;
 
                 vu0_store_x(&speed, length_xyz(vars->normal.q));
-                func_00476080(&speed, 0.040000003f, 0.0028000001f);
+                math_approach(&speed, 0.040000003f, 0.0028000001f);
                 axis = vu0_resize_at(&vars->normal.q, speed);
                 vars->normal.q = axis;
                 vu0_cross_to(spin, coll_hit_normal.q, axis);

@@ -5,7 +5,7 @@
 #include "names/pal/game_data.h"
 
 extern s32 days_in_month_by_number[];
-extern void mem_set_checked(void *, s32, s32);
+extern s32 mem_set_checked(void *, s32, s32);
 extern s32 date_record_normalise_to_utc(void *);
 
 typedef struct {
@@ -32,7 +32,7 @@ s32 generalized_time_parse(DateRecord *date, const u8 *text, u32 length)
     s32 error;
 
     zone_seen = 0;
-    ((s32 (*)(void *, s32, s32))mem_set_checked)(date, 0, 0x14);
+    mem_set_checked(date, 0, 0x14);
     error = 0;
     state = 1;
     if (!((u8)(text[0] - '0') < 10 && (u8)(text[1] - '0') < 10 && (u8)(text[2] - '0') < 10 && (u8)(text[3] - '0') < 10 &&

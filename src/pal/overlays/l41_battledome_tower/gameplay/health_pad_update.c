@@ -127,7 +127,7 @@ extern s32 health_pad_event_pending(Moby *);
 extern void health_pad_send_used(Moby *, s32);
 extern void callback_list_append_pal(void *, void (*)(Moby *), Moby *);
 extern void health_pad_draw(Moby *);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern s32 color_mix_pal(s32, s32, f32);
 extern void pad_store_pulse_color(Moby *, s32 *, s32, s32, f32);
 extern f32 angle_sub_pal(f32, f32);
@@ -264,7 +264,7 @@ void health_pad_update(Moby *moby) {
         }
         if (vars->ring < 0.85f) {
             callback_list_append_pal(&D_00222618, health_pad_draw, moby);
-            func_00476080(&vars->ring, 0.85f, 0.040000003f);
+            math_approach(&vars->ring, 0.85f, 0.040000003f);
         } else {
             func_00474368(moby, 1, -1);
         }

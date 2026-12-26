@@ -33,7 +33,7 @@ typedef struct {
     MenuDigestValue *digest;
 } MenuDigestInfo;
 
-extern MenuAlgorithm *func_L00_0051C858(s32);
+extern MenuAlgorithm *obj_nid2obj(s32);
 extern s32 i2d_X509_SIG(MenuDigestInfo *, u8 **);
 extern s32 rsa_size(void *);
 extern s32 rsa_private_encrypt(s32, u8 *, u8 *, void *, s32);
@@ -52,7 +52,7 @@ s32 RSA_sign(s32 algorithm, const u8 *digestData, u32 digestLength, u8 *output, 
     MenuDigestValue digest;
 
     info.identifier = &identifier;
-    info.identifier->algorithm = func_L00_0051C858(algorithm);
+    info.identifier->algorithm = obj_nid2obj(algorithm);
     if (info.identifier->algorithm == NULL) {
         ERR_put_error_pal(4, 0x7E, 0x78, NULL, 0);
         return 0;

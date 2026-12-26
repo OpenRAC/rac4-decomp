@@ -1,6 +1,7 @@
 /* cflags: @divpad -ffast-math -mvu0-use-vf0-vf5 */
 #include "common.h"
 #include "vu0.h"
+#include "names/pal/game.h"
 #include "names/pal/levels.h"
 
 typedef struct {
@@ -17,7 +18,7 @@ typedef struct {
     Vars *pvars;
 } Moby;
 
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 
 static __inline__ f32 distance(vu0_q a, vu0_q b) {
     vu0_q saved[2];
@@ -31,7 +32,7 @@ void moby_approach_goal(Moby *moby) {
     vu0_q step;
     f32 target_speed = sqrt_asm(distance(moby->position, pvars->goal) * 80.0f) * 0.020000001f;
 
-    func_00476080(&pvars->speed, target_speed, 0.016f);
+    math_approach(&pvars->speed, target_speed, 0.016f);
     pvars->speed = target_speed < pvars->speed ? target_speed : pvars->speed;
     step = vu0_resize_copy(vu0_sub_xyz(pvars->goal, moby->position), pvars->speed);
     moby->position = vu0_add_xyz(moby->position, step);

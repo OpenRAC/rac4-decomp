@@ -68,7 +68,7 @@ static __inline__ f32 min_of(f32 a, f32 b) { return a > b ? b : a; }
 static __inline__ f32 max_of(f32 a, f32 b) { return a < b ? b : a; }
 
 extern f32 lerp_float_pal(f32, f32, f32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern s32 timer_tick_byte(void *);
 extern void math_velocity_approach_accel(void *, f32, f32, f32, f32);
 
@@ -143,12 +143,12 @@ s32 hoverbike_read_input(void *moby, Vehicle4C52A0 *vars) {
     } else if ((hoverbike_work.stick[2] < 0.0f && 0.0f < turn) || (0.0f < hoverbike_work.stick[2] && turn < 0.0f)) {
         brake = fabsf(hoverbike_work.stick[2]);
     }
-    func_00476080(&vars->f218, lerp_float_pal(1.0f, 1.5f, brake), 0.020000001f);
+    math_approach(&vars->f218, lerp_float_pal(1.0f, 1.5f, brake), 0.020000001f);
     brake = 0.0f;
     if (0.0f < hoverbike_work.stick[3]) {
         brake = hoverbike_work.stick[3];
     }
-    func_00476080(&vars->f21C, lerp_float_pal(1.0f, 2.0f, brake), 0.020000001f);
+    math_approach(&vars->f21C, lerp_float_pal(1.0f, 2.0f, brake), 0.020000001f);
     if (0.99f < fabs_asm(turn)) {
         s32 count = vars->full_turn_frames + 1;
 

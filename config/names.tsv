@@ -5016,7 +5016,6 @@ D_0021EC70	particle_drift_velocity	descriptive	level_00	matched C	Velocity vecto
 D_0021EC80	particle_drift_velocity_ptr	descriptive	level_00	matched C	Its quadword is added to particle positions and zeroed each frame
 D_0021EC88	broken_part_life	descriptive	level_01	matched C	Life given to thrown parts
 D_0021EC8C	particle_spin_fade_duration	descriptive	level_00	matched C	Duration 600 of the spinning fade particle.
-D_0021EC9C__pal	voice_stream_next_serial	descriptive	game	matched C	Stamped on each voice record and advanced modulo 0xFFFE
 D_0021ECA0	braking_puff_end_size	descriptive	level_00	matched C	End size 0.25 of the braking puff.
 D_0021ECA4	braking_puff_start_size_factor	descriptive	level_00	matched C	Start size factor 1.25 of the braking puff.
 D_0021ECC0	braking_puff_flagged_end_size	descriptive	level_00	matched C	End size 1.0 used when the puff flag bit is set.
@@ -5256,6 +5255,7 @@ D_0021F350	music_stop_spin_count	descriptive	game	matched C	Argument of spin_wai
 D_0021F350	item_select_screen_table_level	descriptive	level_00	matched C	item_select_get_screen_level copies it and returns the screen of the asked index
 D_0021F354	mission_voice_stream	descriptive	game	matched C	Voice stream id: passed to the stream functions, minus one when there is none
 D_0021F358	voice_stream_free_count	descriptive	game	matched C	Counts down on take and up on free
+D_0021F35C	voice_stream_next_serial	descriptive	game	matched C	Stamped on each voice record and advanced modulo 0xFFFE
 D_0021F368	tip_menu_screen_table_level	descriptive	level_00	matched C	tip_menu_screen_get_level copies it and returns the screen of the asked index
 D_0021F380	dialog_price_format	descriptive	game	matched C	dialog_show_step splits a price into thousands, separator and remainder with it
 D_0021F380	skill_point_screen_table_level	descriptive	level_00	matched C	skill_point_screen_get_level copies it and returns the screen of the asked index
@@ -5686,6 +5686,10 @@ D_002209B8	mp_menu_previous_handle	candidate	level_00	matched C	Saved before the
 D_002209BC	texture_vram_reserved_size	descriptive	game	matched C	Subtracted from the top of video memory before caching textures
 D_002209BC	mp_menu_data_loaded	descriptive	level_00	matched C	Guards loading the menu data twice and is cleared by shutdown
 D_002209C0	mp_menu_data_buffer	descriptive	level_00	matched C	Base address of the loaded menu file that offsets are added to
+D_002209C0	screen_capture_color_red	descriptive	game	matched C	Red byte of the color register in the capture pass
+D_002209C4	screen_capture_color_green	descriptive	game	matched C	Green byte of the color register in the capture pass
+D_002209C8	screen_capture_color_blue	descriptive	game	matched C	Third of the four channels of the color, after screen_capture_color_green and before screen_capture_color_alpha
+D_002209CC	screen_capture_color_alpha	descriptive	game	matched C	Alpha byte of the color register in the capture pass
 D_002209D0	screen_blur_overlay_alpha	descriptive	game	matched C	Alpha argument of the blur buffer overlay draw
 D_002209D8	screen_region_effect_pending	descriptive	game	matched C	The transition draws the region effect once and clears it
 D_002209DC	screen_offset_setting	candidate	game	matched C	Set from saved and cheat menu values and copied into the display settings
@@ -5734,12 +5738,8 @@ D_00220A5D	mp_clan_challenge_accept_notice_pending	descriptive	level_00	matched 
 D_00220A5E	mp_clan_challenge_decline_notice_pending	descriptive	level_00	matched C	Set by the decline handler and consumed by the message box routine
 D_00220A5F	mp_clan_challenge_reply_text_notice_pending	descriptive	level_00	matched C	Set by the text reply handler and consumed by the same routine
 D_00220A60	mp_clan_challenge_busy	candidate	level_00	matched C	While set, new challenges get a busy reply
-D_00220A60__pal	screen_capture_color_red	descriptive	game	matched C	Red byte of the color register in the capture pass
-D_00220A64__pal	screen_capture_color_green	descriptive	game	matched C	Green byte of the color register in the capture pass
 D_00220A68	vu0_register_save_count	descriptive	game	matched C	vu0_registers_save stops if it is nonzero and otherwise increments it.
 D_00220A68	mp_clan_challenge_accept_scan_format	descriptive	level_00	matched C	Format scanning three hex words out of the accept message
-D_00220A68__pal	screen_capture_color_blue	descriptive	game	matched C	Third of the four channels of the color, after screen_capture_color_green and before screen_capture_color_alpha
-D_00220A6C__pal	screen_capture_color_alpha	descriptive	game	matched C	Alpha byte of the color register in the capture pass
 D_00220A78	mp_clan_join_empty_text	candidate	level_00	matched C	Empty string used as message box title and join password
 D_00220A80	quaternion_next_axis	descriptive	game	matched C	Gives the following axis indices in matrix_to_quaternion
 D_00220A80	mp_clan_channel_text_format	descriptive	level_00	matched C	Formats the selection as C: and hex into the channel text
@@ -6141,7 +6141,6 @@ D_00220F90	homing_rocket_default_aim	descriptive	level_01	matched C	Vector taken
 D_00220F94	loading_logo_width_fraction	descriptive	game	matched C	Screen width fraction for the logo width
 D_00220F98	loading_logo_height_fraction	descriptive	game	matched C	Screen height fraction for the logo height
 D_00220F98	str_debug	descriptive	level_00	matched C	Holds the text "DEBUG"
-D_00220F98__pal	multiplayer_screen_empty_text	descriptive	level_00	matched C	An empty string; the screen starts its text widget with it
 D_00220F9C	loading_spinner_left_fraction	descriptive	game	matched C	Screen width fraction for the rotating sprite x
 D_00220FA0	loading_spinner_top_fraction	descriptive	game	matched C	Screen height fraction for the rotating sprite y
 D_00220FA0	str_back	descriptive	level_00	matched C	Holds the text "BACK"
@@ -7542,6 +7541,7 @@ D_00222084	level_main_loop_progressive_saved	candidate	level_00	matched C	One ti
 D_00222088	save_indicator_frames	descriptive	level_00	matched C	Countdown for the spinning icon, -1 while the popup is up
 D_00222090	view_time_left	descriptive	level_00	matched C	Per view, the frame time budget minus the timer at draw
 D_00222090	node_turret_muzzle_joints	descriptive	level_01	matched C	Joint numbers the muzzle matrices are read from
+D_00222090	loading_screen_node_limit_text	descriptive	game	matched C	Receives the node point limit times ten for the rules column
 D_00222098	node_turret_bolt_color	descriptive	level_01	matched C	Bolt color for other teams
 D_0022209C	node_turret_bolt_color_team0	descriptive	level_01	matched C	Bolt color when the team is 0
 D_002220A0	node_turret_bolt_color_team1	descriptive	level_01	matched C	Bolt color when the team is 1
@@ -7550,16 +7550,20 @@ D_002220A4	scene_screen_pending_stage_handle	candidate	level_00	matched C	Passed
 D_002220A4	node_turret_bolt_glow_color	descriptive	level_01	matched C	Second bolt color for other teams
 D_002220A8	scene_screen_current_stage	descriptive	level_00	matched C	Compared with the chosen stage so sounds restart on change
 D_002220A8	node_turret_bolt_glow_color_team0	descriptive	level_01	matched C	Second bolt color when the team is 0
+D_002220A8	loading_screen_capture_limit_text	descriptive	game	matched C	Receives the capture limit printed into the rules column
 D_002220AC	scene_screen_picture	descriptive	level_00	matched C	Texture and blend record that scene_screen_draw uses
 D_002220AC	node_turret_bolt_glow_color_team1	descriptive	level_01	matched C	Second bolt color when the team is 1
 D_002220B0	scene_screen_noise_picture	descriptive	level_00	matched C	Record drawn as a quad with random texture offsets and alpha
 D_002220B0	node_turret_pitch_min	descriptive	level_01	matched C	Lower limit of the clamped pitch, in radians
 D_002220B0	hoverbike_seat_offset_ptr	descriptive	level_02	matched C	Pointer to hoverbike_seat_offset that the seating code dereferences
+D_002220B0	loading_screen_kill_limit_text	descriptive	game	matched C	Receives the kill limit for the rules page without elimination
 D_002220B4	node_turret_pitch_max	descriptive	level_01	matched C	Upper limit of the clamped pitch, in radians
+D_002220B8	loading_screen_hill_time_limit_text	descriptive	game	matched C	Receives the hill time limit times thirty for the rules column
 D_002220C0	hoverbike_first_seat_offset	candidate	level_02	matched C	Local vector turned by the bike to place a seat
 D_002220C0	spectator_wave_start_level	descriptive	level_08	matched C	Below it the idle spectator may start waving
 D_002220C4	spectator_return_idle_level	descriptive	level_08	matched C	Crossing it sends a cheering or waving spectator back to idle
 D_002220C8	spectator_cheer_start_level	descriptive	level_08	matched C	Above it the idle spectator may start cheering
+D_002220C8	loading_screen_last_page_kill_limit_text	descriptive	game	matched C	Receives the kill limit on the last rules page, case 4
 D_002220CC	spectator_wave_period_frames	descriptive	level_08	matched C	Game frames are taken modulo it to turn the stadium wave
 D_002220D0	gameplay_camera_table	descriptive	level_00	matched C	Camera records indexed by id whose vars the camera update reads
 D_002220D0	vehicle_rider_seat_offset	descriptive	level_01	matched C	Point in the vehicle's frame where the rider is put
@@ -7673,7 +7677,6 @@ D_0022218C	hoverbike_thrust_min_pitch	descriptive	level_02	matched C	Lower end o
 D_0022218C	artillery_shell_remove_delay_frames	candidate	level_05	matched C	Timer set in state 6 after the shell has exploded
 D_00222190	view_black_fade	descriptive	level_00	matched C	Per view alpha of the black screen fill
 D_00222190	artillery_shell_trail_colors	descriptive	level_05	matched C	Sixteen bytes copied into the shell trail block at spawn
-D_00222190__pal	loading_screen_node_limit_text	descriptive	game	matched C	Receives the node point limit times ten for the rules column
 D_00222194	split_screen_fade_view1	descriptive	level_00	matched C	Tint amount of the second player's pictures, reset to 1
 D_00222198	split_screen_fade_view2	descriptive	level_00	matched C	Reset to 1 with the other split screen tint amounts
 D_00222198	artillery_shell_trail_start_size	descriptive	level_05	matched C	Times the size fraction to give the trail start value
@@ -7684,18 +7687,15 @@ D_002221A0	view_white_fades	descriptive	level_00	matched C	view_draw_frame fills
 D_002221A0	artillery_marker_texture	descriptive	level_05	matched C	Texture number fetched for the marker quad
 D_002221A4	artillery_marker_radius	descriptive	level_05	matched C	Marker quad size, also used to pull a blocked target off a wall
 D_002221A8	artillery_target_height_offset	descriptive	level_05	matched C	Height added to every chosen target spot
-D_002221A8__pal	loading_screen_capture_limit_text	descriptive	game	matched C	Receives the capture limit printed into the rules column
 D_002221AC	hoverbike_hover_sound_volume	candidate	level_02	matched C	Volume given to sound 0xB from the hover forces
 D_002221AC	artillery_target_tries	descriptive	level_05	matched C	Loop bound of the random spots tried near the hero
 D_002221B0	letterbox_active	descriptive	level_00	matched C	The bars slide in while it is set
 D_002221B0	hoverbike_start_ride_volume	descriptive	level_02	matched C	Volume of sound 2 played at the start of a ride
 D_002221B0	artillery_target_min_owner_distance	descriptive	level_05	matched C	Spots nearer than this to the shell owner are rejected
-D_002221B0__pal	loading_screen_kill_limit_text	descriptive	game	matched C	Receives the kill limit for the rules page without elimination
 D_002221B4	letterbox_step	descriptive	level_00	matched C	Current bar height step, 0 to 52
 D_002221B4	artillery_target_spread_degrees	descriptive	level_05	matched C	Random angle range around the hero facing for a candidate spot
 D_002221B8	hoverbike_interface	descriptive	level_02	matched C	Returned by hoverbike_get_interface
 D_002221B8	artillery_target_scatter_radius	descriptive	level_05	matched C	Upper bound of the random circle radius around the hero
-D_002221B8__pal	loading_screen_hill_time_limit_text	descriptive	game	matched C	Receives the hill time limit times thirty for the rules column
 D_002221BC	artillery_target_behind_distance	descriptive	level_05	matched C	Negated length of the offset taken along the hero first axis
 D_002221C0	hoverbike_pitch_damping_threshold	candidate	level_02	matched C	Compared with error times pitch speed when airborne
 D_002221C0	artillery_target_no_moby_radius	descriptive	level_05	matched C	Circle radius used when the hero has no moby
@@ -7703,7 +7703,6 @@ D_002221C0	path_ship_nozzle_offsets	descriptive	level_10	matched C	Vectors turne
 D_002221C4	winged_vehicle_muzzle_points_pointer	descriptive	level_02	matched C	Per gun local point turned into the shot origin
 D_002221C4	artillery_target_max_height_below	descriptive	level_05	matched C	Compared with how far the spot lies below the hero
 D_002221C8	winged_vehicle_muzzle_directions_pointer	candidate	level_02	matched C	Per gun vector handed to the muzzle flash
-D_002221C8__pal	loading_screen_last_page_kill_limit_text	descriptive	game	matched C	Receives the kill limit on the last rules page, case 4
 D_002221D0	screen_effect_draw_callbacks	descriptive	level_00	matched C	Run under the screen effects cache when layer bit 0x20 is set
 D_002221D0	path_ship_nozzle_offsets_ptr	descriptive	level_10	matched C	Holds the address of the nozzle offsets and is dereferenced
 D_002221D4	hero_overlay_draw_callbacks	candidate	level_00	matched C	List that each hero registers one draw function on

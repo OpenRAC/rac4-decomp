@@ -63,7 +63,7 @@ s32 mp_clan_edit_message(u8 *clan, s32 message_id, char *text) {
     g = (u8 *)&online_session_state_pal;
     ok = 1;
     while (clan[0x80] != 0) {
-        if (net_set_last_result_pal() != 0 || *(s32 *)(g + 0x2C4) != 0) {
+        if (net_get_last_result() != 0 || *(s32 *)(g + 0x2C4) != 0) {
             menu->error_code = 0x1E;
             if (menu->first_error_code == 0) {
                 menu->first_error_code = 0x1E;

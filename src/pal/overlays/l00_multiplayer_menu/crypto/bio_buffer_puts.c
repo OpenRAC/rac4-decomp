@@ -5,8 +5,8 @@
 #include "names/pal/levels.h"
 
 extern s32 libc_strlen(const char *);
-extern s32 buffer_gets(void *, const char *, s32);
+extern s32 bio_write(void *, const char *, s32);
 
 s32 bio_buffer_puts(void *arg0, const char *arg1) {
-    return buffer_gets(arg0, arg1, libc_strlen(arg1));
+    return bio_write(arg0, arg1, libc_strlen(arg1));
 }

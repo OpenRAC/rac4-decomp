@@ -88,7 +88,7 @@ extern s32 coll_test_line(vu0_q *, vu0_q *, s32, void *, s32);
 extern s32 collision_hit_material(void);
 extern f32 func_L00_00699630(void *, vu0_q, vu0_q, s32);
 extern f32 lerp_float_pal(f32, f32, f32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern void hero_clear_last_attacker(void *);
 extern void vehicle_event_send(void *, u32, u16, s32);
 
@@ -333,15 +333,15 @@ void hover_vehicle_update_springs(Vars *vars) {
                 gap = lerp_float_pal(gap, gap * 0.75f, depth);
                 gap = gap > 0.34906584f ? 0.34906584f : gap;
                 gap = gap < -0.34906584f ? -0.34906584f : gap;
-                func_00476080(&vars->spring_angle[i], gap, 0.041887905f);
+                math_approach(&vars->spring_angle[i], gap, 0.041887905f);
             }
         } else {
             if (coasting == 0 || vehicle->air_frames >= 0x9) {
                 add_vector(&vars->corner_push[i], drift);
             }
-            func_00476080(&vars->spring_height[i], hover_vehicle_spring_travel[i], 0.080000006f);
+            math_approach(&vars->spring_height[i], hover_vehicle_spring_travel[i], 0.080000006f);
             if (i >= 2 && vehicle->air_frames >= 0xd) {
-                func_00476080(&vars->spring_angle[i], 0.0f, 0.03141593f);
+                math_approach(&vars->spring_angle[i], 0.0f, 0.03141593f);
             }
         }
         total += (hover_spring_lengths[i] - vars->spring_height[i]) / hover_spring_lengths[i];
@@ -370,7 +370,7 @@ void hover_vehicle_update_springs(Vars *vars) {
     }
     if (vars->f308 == 0) {
         vars->f310 = 1;
-        func_00476080(&vars->ride_offset, (1.0f - total * 0.25f) * -0.4f, 0.040000003f);
+        math_approach(&vars->ride_offset, (1.0f - total * 0.25f) * -0.4f, 0.040000003f);
         /* FAKEMATCH: do while (0), final.c aligns the label behind a loop note (the nop at 00499734). */
         do {
             lower(&body->position, vu0_load_x(vars->ride_offset));

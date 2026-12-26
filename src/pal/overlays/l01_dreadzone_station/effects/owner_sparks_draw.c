@@ -86,7 +86,7 @@ static __inline__ void set_rows(vu0_q *m, vu0_q x, vu0_q y, vu0_q z, vu0_q w) {
     m[3] = w;
 }
 
-/* Two sparks of one color at a place, the second one fainter. */
+/* Two sparks of one color at a place, the second one fainter; the routine called is draw_camera_facing_sprite. */
 #define PUT_SPARKS(at, color)                                                                                 \
     func_004FCAC8(at, spark->size, color, spark->f34, spark->f2C, 0x31, 2, 0.001f);                         \
     func_004FCAC8(at, spark->second_size, color, spark->f34 >> 1, spark->f2C, 0x31, 2, 0.001f)

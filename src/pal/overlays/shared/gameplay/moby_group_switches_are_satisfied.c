@@ -5,9 +5,9 @@
 extern s32 moby_array;
 extern s32 moby_group_last_index;
 extern u16 *moby_group_lists[];
-extern s32 func_L01_0064E8F0(void *);
+extern s32 moby_switch_is_satisfied(void *);
 
-/* Returns 0 when one object of the u16 id list of slot arg0 in `moby_group_lists` fails func_L01_0064E8F0, else 1. */
+/* Returns 0 when one object of the u16 id list of slot arg0 in `moby_group_lists` fails moby_switch_is_satisfied, else 1. */
 s32 moby_group_switches_are_satisfied(s32 arg0) {
     u16 *ent;
     s32 r;
@@ -27,7 +27,7 @@ s32 moby_group_switches_are_satisfied(s32 arg0) {
         if (r == 0) {
             break;
         }
-        if (!func_L01_0064E8F0((void *)r)) {
+        if (!moby_switch_is_satisfied((void *)r)) {
             return 0;
         }
         ent++;

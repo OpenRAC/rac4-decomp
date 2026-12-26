@@ -74,7 +74,7 @@ extern s32 collision_hit_material(void);
 extern void callback_list_append_pal(void *, void (*)(void), void *);
 extern void func_00474368(Moby *, s32, s32);
 extern f32 collision_ground_height(vu0_q, s32, s32, f32, f32);
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern void sound_stop_moby_voices(Moby *, s32);
 extern Player *local_hero_get_pal(s32);
 extern Player *hero_find_by_uid(u32);
@@ -224,7 +224,7 @@ void item_stand_update(Moby *moby) {
     if (vars->model != 0 && vars->model->f31 == 0) {
         item_stand_release_effects(moby);
     }
-    func_00476080(&vars->scale, 1.0f, 0.120000005f);
+    math_approach(&vars->scale, 1.0f, 0.120000005f);
     if (vars->model != 0) {
         vars->model->scale = vars->model->shape->scale * 2.0f * vars->scale;
         if (vars->model->class == 0x2106 && vars->extra != 0) {

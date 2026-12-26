@@ -1,4 +1,5 @@
 #include "common.h"
+#include "names/pal/game.h"
 #include "names/pal/level_00.h"
 #include "names/pal/levels.h"
 
@@ -13,7 +14,7 @@ u8 D_L00_0021E63D = 0;
 extern u8 *D_L00_0021E640;
 
 extern u8 charset_data[];
-extern s32 func_00454400(void);
+extern s32 font_glyph_count(void);
 
 /* Update the marker flags and publish the table after them. */
 static inline void publish_marker_table(u8 *updated, u8 *second, u8 **table, s32 *status)
@@ -28,7 +29,7 @@ static inline void publish_marker_table(u8 *updated, u8 *second, u8 **table, s32
         *second = 1;
     }
     *table = &charset_data[2];
-    *status = func_00454400();
+    *status = font_glyph_count();
 }
 
 void mp_keyboard_init_charset(void)

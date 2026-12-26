@@ -5,12 +5,12 @@
 
 // A word-scrambling pass list: `dnas_run_encrypt_schedule_mp` decodes a code into up to seven 4-bit steps and runs
 // each step's pass from the table; the passes transform the words in [start, end) that
-// func_L00_00566188 does not exclude (xor with a key, rotate left, swap bytes).
+// dnas_offset_not_listed_mp_2 does not exclude (xor with a key, rotate left, swap bytes).
 
 typedef s32 (*WordPass)(u32 *start, u32 *end, u32 *base, s32 count, s32 *excluded);
 
-extern u32 func_L00_005661C8(s32 value);
-extern s32 func_L00_00566188(s32 offset, s32 count, s32 *offsets);
+extern u32 dnas_normalize_code_mp_2(s32 value);
+extern s32 dnas_offset_not_listed_mp_2(s32 offset, s32 count, s32 *offsets);
 extern WordPass dnas_mp_encrypt_word_ops[];
 
 static inline u32 shuffle_bytes(u32 value)
@@ -44,7 +44,7 @@ static inline s32 transform_words(u32 *start, u32 *end, u32 *base, s32 count,
 {
     while ((s32)start < (s32)end) {
         const u32 key = mask;
-        if (func_L00_00566188((u32)start - (u32)base, count, excluded) > 0) {
+        if (dnas_offset_not_listed_mp_2((u32)start - (u32)base, count, excluded) > 0) {
             switch (transform) {
             case Xor:
                 *start ^= key;
@@ -73,7 +73,7 @@ static inline s32 transform_words(u32 *start, u32 *end, u32 *base, s32 count,
 
 s32 dnas_run_encrypt_schedule_mp(u32 *start, u32 *end, u32 *base, s32 code, s32 count, s32 *excluded)
 {
-    s32 steps = func_L00_005661C8(code);
+    s32 steps = dnas_normalize_code_mp_2(code);
     s32 n = (u32)steps >> 28;
     s32 i;
 

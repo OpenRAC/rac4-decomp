@@ -13,7 +13,7 @@ typedef struct {
     s32 set;
 } PalNameEntry;
 
-extern PalNameEntry *func_L00_00536998(void);
+extern PalNameEntry *X509_NAME_ENTRY_new(void);
 extern s32 asn1_GetSequence(PalParserContext *, s64 *);
 extern PalMenuSharedObject *d2i_asn1_object(PalMenuSharedObject **, u8 **, s64);
 extern PalEncodedValue *d2i_ASN1_text_string(PalEncodedValue **, u8 **, s64);
@@ -33,7 +33,7 @@ PalNameEntry *d2i_X509_NAME_ENTRY(PalNameEntry **destination, u8 **input, s64 le
     context.q = *input;
     context.error = 4;
     if (destination == NULL || *destination == NULL) {
-        entry = func_L00_00536998();
+        entry = X509_NAME_ENTRY_new();
         if (entry == NULL) {
             context.line = 0x3E;
             goto error;

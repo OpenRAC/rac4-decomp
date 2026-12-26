@@ -183,7 +183,7 @@ extern s32 sce_gs_sync_v(s32);
 extern s32 snd_dispatch_callbacks_ntsc(void);
 extern void func_00159120(void);
 extern s32 net_update(void);
-extern void net_set_player_join_callback_pal(void *);
+extern void net_player_record_spawn(void *);
 extern void voice_headset_update(void);
 extern void camera_update_all(void);
 extern void gs_reset_display_registers(void);
@@ -228,7 +228,7 @@ extern void packet_buffer_send(void);
 extern void packet_wait_flags(s32);
 extern s32 level_is_current_21_to_35(void);
 extern s32 dme_send_app(s32, s32, s32, s32, s32, void *);
-extern void staging_buffer_pool_reset(void);
+extern void func_FB_004E3178(void);
 extern void split_screen_load_images(void);
 extern void split_screen_draw_borders_ntsc(void);
 extern void level_bss_clear(void);
@@ -362,7 +362,7 @@ void level_main_loop(void) {
             net_level_connect_ntsc();
         }
     }
-    staging_buffer_pool_reset();
+    func_FB_004E3178();
     if (current_level == 0) {
         if (frontend_return_screen == 4 || (frontend_return_screen == 5 || frontend_return_screen == 1) || frontend_return_screen == 2) {
             D_L00_0021E720 = -2;
@@ -593,7 +593,7 @@ void level_main_loop(void) {
                     Slot *slot = &net_player_records[i];
 
                     if (slot->fA != 0 && slot->fE == 0 && slot->f8 == 0) {
-                        net_set_player_join_callback_pal(slot);
+                        net_player_record_spawn(slot);
                     }
                 }
                 if ((online_session_state_pal.is_host == 0 && match_ready_report_sent == 0) || all) {

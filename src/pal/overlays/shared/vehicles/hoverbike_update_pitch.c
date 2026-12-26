@@ -1,5 +1,6 @@
 /* cflags: -ffast-math */
 #include "common.h"
+#include "names/pal/game.h"
 #include "names/pal/levels.h"
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -18,7 +19,7 @@ typedef struct {
 } ObjB;
 
 extern s32 hoverbike_get_ground_pitch(ObjA *, ObjB *, f32 *);
-extern f32 func_00475AD0(f32 *, f32 *, f32, f32, f32, f32);
+extern f32 math_approach_accel(f32 *, f32 *, f32, f32, f32, f32);
 
 /* Eases the hoverbike's pitch towards the slope of the ground under it; with no ground contact
    the pitch speed dies down or the pitch returns to the last slope. */
@@ -42,9 +43,9 @@ void hoverbike_update_pitch(ObjA *moby, ObjB *vars)
                 vars->pitch_speed = MAX(0.0f, speed - 0.00349065871f);
             }
         } else if (0.0f < moby->pitch) {
-            func_00475AD0(&moby->pitch, &vars->pitch_speed, slope[0], 0.000558505359f, 0.000279252679f, 0.0104719764f);
+            math_approach_accel(&moby->pitch, &vars->pitch_speed, slope[0], 0.000558505359f, 0.000279252679f, 0.0104719764f);
         } else {
-            func_00475AD0(&moby->pitch, &vars->pitch_speed, slope[0], 0.000558505359f, 0.000279252679f, 0.00523598818f);
+            math_approach_accel(&moby->pitch, &vars->pitch_speed, slope[0], 0.000558505359f, 0.000279252679f, 0.00523598818f);
         }
     }
     moby->pitch = MAX(-0.785398185f, MIN(0.785398185f, moby->pitch + vars->pitch_speed));

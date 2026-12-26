@@ -14,7 +14,7 @@ typedef struct {
 } CameraBlendRates;
 extern CameraBlendRates camera_states[];
 extern f32 D_002212E0;
-extern f32 func_00476080(f32 *, f32, f32);
+extern f32 math_approach(f32 *, f32, f32);
 extern s32 timer_tick_pal(s32 *);
 /* Like `camera_update_scene_fade` for the value in D_002212E0, with a separate rate for the way back. */
 void func_0043D878(s32 player)
@@ -22,9 +22,9 @@ void func_0043D878(s32 player)
     CameraBlendRates *state = (CameraBlendRates *)((u32)camera_states + (u32)player * 0x470);
     if (state->approach_rate != 0.0f) {
         if (state->target.value != 0.0f)
-            func_00476080((f32 *)((u32)player * 4 + (u32)&D_002212E0), state->target.value, state->approach_rate);
+            math_approach((f32 *)((u32)player * 4 + (u32)&D_002212E0), state->target.value, state->approach_rate);
         else
-            func_00476080((f32 *)((u32)player * 4 + (u32)&D_002212E0), state->target.value, state->return_rate);
+            math_approach((f32 *)((u32)player * 4 + (u32)&D_002212E0), state->target.value, state->return_rate);
         if (*(f32 *)((u32)player * 4 + (u32)&D_002212E0) == state->target.value) {
             if (timer_tick_pal(&state->hold_timer) == 1)
                 state->target.bits = 0;
